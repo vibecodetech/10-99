@@ -55,7 +55,7 @@ class GameUI:
         self.button("Enter World").click(timeout=30000)
         expect(self.page.locator(".hud-shell")).to_be_visible(timeout=90000)
         expect(self.page.locator(".title-overlay")).to_be_hidden(timeout=90000)
-        return self.near({"lat":lat,"lon":lon})
+        return self.near({"lat":lat,"lon":lon},tolerance=12)
 
     def open_dev(self, tab):
         drawer = self.page.locator(".dev-drawer")
@@ -181,4 +181,7 @@ class GameUI:
         drawer.get_by_text("Spawn playable character at destination",exact=True).locator("..").locator("input").set_checked(player)
         self.button("Teleport to Coordinate").click(timeout=20000)
         self.close_dev()
-        return self.near({"lat":lat,"lon":lon})
+        actual=self.near({"lat":lat,"lon":lon})
+        if not player:
+            assert "free-flight" in actual["raw"].lower(), "Developer flight mode not observed: "+str(actual)
+        return actual

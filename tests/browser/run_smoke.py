@@ -62,11 +62,12 @@ def bridge_verify(ui):
             raise AssertionError("Bridge mesh/support verifier reports FAIL: "+str(surface))
         raise NotVerified("No local parity PASS at actual player location: "+str(surface))
     assert any(k in diag.get("Active Surface","").lower() for k in ("bridge","sidewalk")),str(diag)
+    assert "swing" in diag.get("Road / Structure","").lower(), "Unexpected supporting structure: "+str(diag)
     return {"diagnostics":diag,"local_parity":surface,"all_verification_rows":rows}
 
 def search(ui,query,pattern):
     hits=ui.search(query)
-    if not any(pattern.lower() in h.lower() for h in hits):
+    if not any(pattern.lower() in h.lower() and (query != "Haulover Creek" or "haulover creek street" not in h.lower()) for h in hits):
         raise AssertionError("Expected Atlas match missing: "+str(hits))
     return {"query":query,"hits":hits}
 
@@ -125,6 +126,13 @@ def main():
                     E.case("20_north_front_street_diagnostics",ui.diagnostics)
                     E.case("21_offshore_spawn",lambda:ui.teleport(17.4956,-88.1500,0,True))
                     E.case("22_offshore_diagnostics",ui.diagnostics)
+                    def observe_swim():
+                        ui.close_dev()
+                        current=ui.hud()
+                        if "swim" not in current["raw"].lower():
+                            raise NotVerified("Swimming not observed after offshore spawn: "+str(current))
+                        return current
+                    E.case("22b_offshore_swimming_state",observe_swim)
                     E.case("23_free_flight",lambda:ui.teleport(17.4956,-88.1864,120,False))
                 else:
                     E.case("gameplay_coverage",lambda:(_ for _ in ()).throw(NotVerified("Startup or spawn failed")),capture=False)
