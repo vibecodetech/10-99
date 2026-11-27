@@ -1,5 +1,5 @@
 /**
- * Purpose: validate a completed static release for Cloudflare Pages free hosting.
+ * Purpose: validate a completed static release for Cloudflare static hosting (Pages or Workers).
  * Responsibilities: file limits, copied world-byte parity and release identification.
  * Non-responsibilities: building the game, external network access, deployment.
  * Architecture layer: release tooling. Depends on Node filesystem and crypto APIs.
@@ -40,9 +40,9 @@ if(builtWorld.size) throw Error('Unexpected stale world assets: '+[...builtWorld
 const files=inventory(dist).filter(f=>f.rel!=='release.json');
 if(files.length+1>maxFiles) throw Error('Cloudflare Pages free file count exceeded');
 for(const f of files) if(f.size>maxBytes) throw Error('Cloudflare Pages file size exceeded: '+f.rel);
-const commit=process.env.CF_PAGES_COMMIT_SHA||process.env.GITHUB_SHA||execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+const commit=process.env.WORKERS_CI_COMMIT_SHA||process.env.CF_PAGES_COMMIT_SHA||process.env.GITHUB_SHA||execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
 if(!/^[a-f0-9]{40}$/i.test(commit)) throw Error('Invalid build commit identity');
-const branch=process.env.CF_PAGES_BRANCH||process.env.GITHUB_REF_NAME||execFileSync('git',['rev-parse','--abbrev-ref','HEAD'],{encoding:'utf8'}).trim();
+const branch=process.env.WORKERS_CI_BRANCH||process.env.CF_PAGES_BRANCH||process.env.GITHUB_REF_NAME||execFileSync('git',['rev-parse','--abbrev-ref','HEAD'],{encoding:'utf8'}).trim();
 const pkg=JSON.parse(fs.readFileSync('package.json','utf8'));
 const largest=files.reduce((a,b)=>a.size>b.size?a:b);
 const release={name:'10-99',version:pkg.version,commit,branch,worldFiles:source.length,worldManifestSha256:hash(path.join(distWorld,'manifest.json')),productionFiles:files.length+1,largestAssetBytes:largest.size};

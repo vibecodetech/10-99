@@ -22,3 +22,9 @@ References:
 - https://developers.cloudflare.com/pages/platform/limits/
 
 Status: GitHub configuration prepared; Cloudflare authorization and first live deployment require the account owner.
+
+## Existing Cloudflare Workers project (alternative to Pages)
+
+The 10-99 Worker uses the committed `wrangler.jsonc` static-assets configuration. Keep Git repository `vibecodetech/10-99`, production branch `engineering/smoke-remediation`, root `/`, build command `npm run build:pages`, and deploy command `npx wrangler deploy --assets ./dist --name 10-99`. Set the build variables above. Enable production builds and keep preview builds optional. Cloudflare manages the deployment API token; replace it if unavailable. Never share its secret.
+
+If a build reports missing `package.json`, inspect the build's source branch and commit. The README-only main branch is not the game source. Trigger a fresh build from the engineering branch rather than retrying an old main-branch commit. Workers release metadata uses WORKERS_CI_COMMIT_SHA and WORKERS_CI_BRANCH. Live deployment and automatic redeployment must be verified separately.
