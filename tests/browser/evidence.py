@@ -1,0 +1,97 @@
+"""Collect bounded browser evidence and explicit per-case acceptance results.
+
+Responsibility: evidence capture and reporting, not game control or deployment.
+No production code injection, credentials, or external geographical acquisition.
+"""
+import json
+import os
+import time
+from pathlib import Path
+from urllib.parse import urlsplit
+
+class NotVerified(Exception):
+    """Required evidence or capability was unavailable."""
+
+class Evidence:
+    def __init__(self, output, url):
+        self.root = Path(output)
+        self.root.mkdir(parents=True, exist_ok=True)
+        self.origin = urlsplit(url).netloc
+        self.report = {"url": url, "cases": [], "events": [], "event_count": 0,
+                       "external_requests": [], "page_errors": [],
+                       "world_http_errors": [], "release": None}
+        self.page = None
+
+    def event(self, kind, **data):
+        self.report["event_count"] += 1
+        if len(self.report["events"]) < 2000:
+            self.report["events"].append({"kind": kind, **data})
+
+    def bind(self, page):
+        self.page = page
+        page.on("console", lambda msg: self.event("console", level=msg.type, text=msg.text[:2000]))
+        def page_error(error):
+            self.report["page_errors"].append(str(error)[:2000])
+        page.on("pageerror", page_error)
+        def request(req):
+            parsed = urlsplit(req.url)
+            if parsed.scheme in ("http", "https") and parsed.netloc != self.origin:
+                entry = {"origin": parsed.netloc, "path": parsed.path, "type": req.resource_type}
+                if len(self.report["external_requests"]) < 500:
+                    self.report["external_requests"].append(entry)
+        page.on("request", request)
+        def response(res):
+            if res.status >= 400:
+                self.event("http_error", url=res.url, status=res.status)
+                if urlsplit(res.url).netloc == self.origin and "/narco-world/" in urlsplit(res.url).path:
+                    self.report["world_http_errors"].append({"url": res.url, "status": res.status})
+        page.on("response", response)
+        page.on("requestfailed", lambda req: self.event("request_failed", url=req.url, error=req.failure))
+
+    def screenshot(self, name):
+        if not self.page or self.page.is_closed():
+            return
+        try:
+            self.page.screenshot(path=str(self.root / (name + ".png")), timeout=15000)
+        except Exception as exc:
+            self.event("screenshot_error", name=name, error=str(exc)[:500])
+
+    def case(self, name, fn, required=True, capture=True):
+        start = time.monotonic()
+        status, detail = "PASS", None
+        try:
+            detail = fn()
+        except NotVerified as exc:
+            status, detail = "NOT VERIFIED", str(exc)
+        except Exception as exc:
+            status, detail = "FAIL", str(exc)
+        result = {"name": name, "status": status, "required": required,
+                  "detail": detail, "elapsed_seconds": round(time.monotonic()-start, 2)}
+        self.report["cases"].append(result)
+        print("SMOKE_CASE " + json.dumps(result, ensure_ascii=True), flush=True)
+        if capture:
+            self.screenshot(name)
+        self.save()
+        return status == "PASS"
+
+    def save(self):
+        (self.root / "report.json").write_text(json.dumps(self.report, indent=2), encoding="utf-8")
+
+    def finish(self):
+        self.save()
+        counts = {s: sum(c["status"] == s for c in self.report["cases"])
+                  for s in ("PASS", "FAIL", "NOT VERIFIED")}
+        lines = ["# 10-99 deployed browser smoke", "",
+                 "Release: " + str(self.report["release"]), "",
+                 " | ".join(f"{k}: {v}" for k,v in counts.items()), "",
+                 "| Case | Result | Required |", "|---|---|---|"]
+        lines += [f"| {c['name']} | {c['status']} | {c['required']} |" for c in self.report["cases"]]
+        summary = "\n".join(lines) + "\n"
+        (self.root / "summary.md").write_text(summary, encoding="utf-8")
+        if os.environ.get("GITHUB_STEP_SUMMARY"):
+            with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as file:
+                file.write(summary)
+        print("SMOKE_TOTAL " + json.dumps(counts), flush=True)
+        return 1 if any(c["status"] == "FAIL" or
+                        (c["required"] and c["status"] != "PASS")
+                        for c in self.report["cases"]) else 0

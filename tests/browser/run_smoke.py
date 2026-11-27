@@ -1,0 +1,156 @@
+"""Orchestrate live Cloudflare smoke tests using pinned Playwright Chromium.
+
+Only the exact intended release is tested; unavailable deployment or rendering
+capability is NOT VERIFIED and fails required coverage. Browser evidence is
+collected via ordinary UI and actual network events, never patched game code.
+"""
+import json
+import os
+import time
+from urllib.request import Request, urlopen
+from playwright.sync_api import sync_playwright, expect
+from evidence import Evidence, NotVerified
+from game_ui import GameUI
+
+URL=os.environ.get("SMOKE_URL","https://10-99.10-99.workers.dev").rstrip("/")
+EXPECTED=os.environ.get("SMOKE_EXPECTED_COMMIT","")
+E=Evidence(os.environ.get("SMOKE_OUTPUT","smoke-evidence"),URL)
+FLAGS=["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader","--disable-dev-shm-usage"]
+
+def release():
+    deadline=time.monotonic()+600
+    last=None
+    while time.monotonic()<deadline:
+        try:
+            req=Request(URL+"/release.json?smoke="+str(time.time_ns()),headers={"Cache-Control":"no-cache"})
+            with urlopen(req,timeout=15) as res:
+                last=json.load(res)
+            if last.get("name")=="10-99" and last.get("commit") and (not EXPECTED or last["commit"]==EXPECTED):
+                E.report["release"]=last
+                return last
+        except Exception as exc:
+            last=str(exc)
+        print("Awaiting Cloudflare release:",str(last)[:350],flush=True)
+        time.sleep(15)
+    raise NotVerified("Expected release not available: "+str(last))
+
+def require_move(ui,sprint):
+    data=ui.move(sprint)
+    E.report["sprint" if sprint else "walk"]=data
+    if data["max_hud_displacement_m"]<8:
+        raise NotVerified("Movement below rounded HUD resolution; see recorded samples")
+    if sprint and not any("sprint" in s["raw"].lower() for s in data["samples"]):
+        raise NotVerified("Displacement observed but sprint state not sampled")
+    return data
+
+def jump(ui):
+    data=ui.jump()
+    E.report["jump"]=data
+    if not data["observed"]:
+        raise NotVerified("Jump not observable at sampled software-rendering cadence")
+    return data
+
+def bridge_verify(ui):
+    diag=ui.diagnostics()
+    rows=ui.verify()
+    E.report["swing_bridge_diagnostics"]=diag
+    E.report["swing_bridge_verifier"]=rows
+    assert diag.get("Active Surface") not in (None,"—"),"Missing live surface diagnostic"
+    surface=[r for r in rows if "parity" in (r.get("title") or "").lower()]
+    if not surface or not any(r.get("status")=="PASS" for r in surface):
+        if any(r.get("status")=="FAIL" for r in surface):
+            raise AssertionError("Bridge mesh/support verifier reports FAIL: "+str(surface))
+        raise NotVerified("No local parity PASS at actual player location: "+str(surface))
+    assert any(k in diag.get("Active Surface","").lower() for k in ("bridge","sidewalk")),str(diag)
+    return {"diagnostics":diag,"local_parity":surface,"all_verification_rows":rows}
+
+def search(ui,query,pattern):
+    hits=ui.search(query)
+    if not any(pattern.lower() in h.lower() for h in hits):
+        raise AssertionError("Expected Atlas match missing: "+str(hits))
+    return {"query":query,"hits":hits}
+
+def inspect_spawn(ui,query,pattern):
+    result=ui.atlas_spawn(query,pattern)
+    result["diagnostics"]=ui.diagnostics()
+    ui.close_dev()
+    return result
+
+def network():
+    assert not E.report["page_errors"],str(E.report["page_errors"])
+    assert not E.report["world_http_errors"],str(E.report["world_http_errors"])
+    assert not E.report["external_requests"],str(E.report["external_requests"])
+    return {"external_requests":0,"page_errors":0,"world_http_errors":0,
+            "scope":"observed browser session only; failed/aborted requests recorded separately"}
+
+def main():
+    if not E.case("01_release_identity",release,capture=False):
+        return E.finish()
+    try:
+        with sync_playwright() as p:
+            browser=p.chromium.launch(headless=True,args=FLAGS)
+            context=browser.new_context(viewport={"width":960,"height":600},device_scale_factor=1,
+                record_video_dir=str(E.root/"video"),record_video_size={"width":960,"height":600})
+            context.tracing.start(screenshots=True,snapshots=True,sources=False)
+            page=context.new_page()
+            E.bind(page)
+            ui=GameUI(page,URL)
+            try:
+                def renderer():
+                    value=page.evaluate("""() => {
+                      const gl=document.createElement('canvas').getContext('webgl2');
+                      if(!gl)return null;
+                      const ext=gl.getExtension('WEBGL_debug_renderer_info');
+                      return gl.getParameter(ext?ext.UNMASKED_RENDERER_WEBGL:gl.RENDERER);
+                    }""")
+                    if not value: raise NotVerified("Runner has no WebGL 2")
+                    if "swiftshader" not in value.lower() and "software" not in value.lower() and "llvmpipe" not in value.lower():
+                        raise NotVerified("Software renderer not confirmed: "+value)
+                    return {"renderer":value,"browser":browser.version}
+                ready=E.case("02_software_webgl",renderer) and E.case("03_title_screen",ui.launch)
+                entered=ready and E.case("04_cold_swing_bridge_spawn",lambda:ui.enter(17.495376,-88.186983))
+                if entered:
+                    E.case("05_swing_bridge_collision",lambda:bridge_verify(ui))
+                    E.case("06_walk",lambda:require_move(ui,False))
+                    E.case("07_sprint",lambda:require_move(ui,True))
+                    E.case("08_jump",lambda:jump(ui))
+                    E.case("09_camera_toggle",ui.camera)
+                    for i,query,pattern in [(10,"Cleopatra","Cleopatra White"),(11,"Haulover Creek","Haulover Creek"),(12,"Pallotti","Pallotti")]:
+                        E.case(f"{i:02d}_atlas_search_{query.lower().replace(' ','_')}",lambda q=query,p=pattern:search(ui,q,p),required=query!="Pallotti")
+                    for i,query,pattern in [(13,"BelCan Bridge","BelCan Bridge"),(14,"Manuel Esquivel","Manuel Esquivel"),(15,"Belcan Flag Roundabout","Belcan Flag Roundabout"),(16,"Princess Margaret Drive","Princess Margaret Drive"),(17,"Baron Bliss Lighthouse","Baron Bliss Lighthouse"),(18,"Belmopan","Belmopan")]:
+                        E.case(f"{i:02d}_visit_{query.lower().replace(' ','_')}",lambda q=query,p=pattern:inspect_spawn(ui,q,p))
+                    if page.locator(".full-map-overlay").is_visible():
+                        ui.button("Close (M)").click(timeout=20000)
+                    E.case("19_north_front_street_spawn",lambda:ui.teleport(17.499995,-88.191960,0,True))
+                    E.case("20_north_front_street_diagnostics",ui.diagnostics)
+                    E.case("21_offshore_spawn",lambda:ui.teleport(17.4956,-88.1500,0,True))
+                    E.case("22_offshore_diagnostics",ui.diagnostics)
+                    E.case("23_free_flight",lambda:ui.teleport(17.4956,-88.1864,120,False))
+                else:
+                    E.case("gameplay_coverage",lambda:(_ for _ in ()).throw(NotVerified("Startup or spawn failed")),capture=False)
+                E.case("24_browser_network_and_errors",network,capture=False)
+            finally:
+                try: context.tracing.stop(path=str(E.root/"trace.zip"))
+                finally:
+                    context.close()
+                    browser.close()
+            def recovery():
+                other=p.chromium.launch(headless=True,args=["--disable-webgl","--disable-webgl2"])
+                ctx=other.new_context(viewport={"width":960,"height":600})
+                try:
+                    pg=ctx.new_page()
+                    pg.goto(URL,wait_until="domcontentloaded",timeout=90000)
+                    expect(pg.get_by_role("heading",name="10-99 could not start")).to_be_visible(timeout=45000)
+                    expect(pg.get_by_role("button",name="Retry startup")).to_be_visible(timeout=15000)
+                    pg.screenshot(path=str(E.root/"25_webgl_disabled_recovery.png"),timeout=15000)
+                    return {"dialog":pg.locator("dialog").inner_text()}
+                finally:
+                    ctx.close()
+                    other.close()
+            E.case("25_webgl_disabled_recovery",recovery,capture=False)
+    except Exception as exc:
+        E.case("runner_failure",lambda:(_ for _ in ()).throw(exc),capture=False)
+    return E.finish()
+
+if __name__=="__main__":
+    raise SystemExit(main())
