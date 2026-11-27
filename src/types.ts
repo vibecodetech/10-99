@@ -85,7 +85,9 @@ export type SurfaceKind =
   | 'bridge'
   | 'overpass'
   | 'building_roof'
-  | 'canal_bed';
+  | 'canal_bed'
+  | 'river_bed'
+  | 'water_bed';
 
 export interface SurfaceCollisionSample {
   /** Authoritative supporting elevation in metres ASL. */

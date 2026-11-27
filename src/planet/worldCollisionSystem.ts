@@ -30,6 +30,7 @@
  *     deterministic zero-allocation O(1) frame performance.
  */
 
+import {narcoHydrology} from '../world/narcoHydrology.ts';
 import type {SurfaceCollisionSample, SurfaceKind} from '../types.ts';
 
 const M_PER_LAT = 111_132.0;
@@ -44,7 +45,7 @@ export interface SurfaceStripCollider {
   halfWidthM: number;
   startElevM: number;
   endElevM: number;
-  kind: Exclude<SurfaceKind, 'terrain' | 'canal_bed' | 'building_roof'>;
+  kind: Exclude<SurfaceKind, 'terrain' | 'canal_bed' | 'river_bed' | 'water_bed' | 'building_roof'>;
   roadName: string;
   roadWidthM: number;
   /** True only for elevated grade-separated pedestrian overpasses/flyovers. */
@@ -411,7 +412,14 @@ export class WorldCollisionSystem {
     const cellKey = packCellKey(Math.floor(latDeg / CELL_LAT), Math.floor(lonDeg / CELL_LON));
 
     let bestColliderElev = -Infinity;
-    let bestKind: SurfaceKind = rawTerrainElevM < 0 ? 'canal_bed' : 'terrain';
+    const waterway = rawTerrainElevM < 0 ? narcoHydrology.queryWaterway(latDeg, lonDeg) : null;
+    let bestKind: SurfaceKind = 'terrain';
+    if (rawTerrainElevM < 0) {
+      bestKind = 'water_bed';
+      if (waterway && waterway.distM <= waterway.halfWidthM) {
+        bestKind = waterway.kind === 'river' ? 'river_bed' : 'canal_bed';
+      }
+    }
     let bestName: string | null = null;
     let bestWidth: number | null = null;
     let hasCollider = false;

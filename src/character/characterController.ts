@@ -20,7 +20,6 @@ import {
   LocomotionState,
   PlayerTelemetry,
   SurfaceCollisionSample,
-  WalkableBridgeDeck,
 } from '../types.ts';
 import type {WorldCollisionSystem} from '../planet/worldCollisionSystem.ts';
 import {HumanRig} from './humanRig.ts';
@@ -93,16 +92,12 @@ export class CharacterController {
   };
   private onFootstepCallback?: (biome: PlayerTelemetry['biome']) => void;
   private onPerspectiveChange?: (p: CameraPerspective) => void;
-  private bridgeProvider?: () => readonly WalkableBridgeDeck[];
   private collisionSystem?: WorldCollisionSystem;
 
   constructor(private readonly pipeline: GeospatialPipeline) {
     this.spawnAt(DEFAULT_SPAWN_BELIZE.latDeg, DEFAULT_SPAWN_BELIZE.lonDeg);
   }
 
-  setBridgeProvider(provider: () => readonly WalkableBridgeDeck[]): void {
-    this.bridgeProvider = provider;
-  }
 
   setCollisionSystem(collision: WorldCollisionSystem): void {
     this.collisionSystem = collision;
@@ -404,66 +399,18 @@ export class CharacterController {
     currentAltM: number,
   ): SurfaceCollisionSample {
     if (this.collisionSystem) {
-      const hit = this.collisionSystem.querySurface(latDeg, lonDeg, currentAltM, terrainElev);
-      if (hit.hasCollider) return hit;
-    }
-
-    let bestHeight = terrainElev;
-    let kind: SurfaceCollisionSample['surfaceKind'] = terrainElev < 0 ? 'canal_bed' : 'terrain';
-    let hasCollider = false;
-
-    const bridges = this.bridgeProvider?.();
-    if (bridges && bridges.length > 0) {
-      const mPerLon = Math.max(12_000, 111_320.0 * Math.cos((latDeg * Math.PI) / 180));
-      for (let i = 0; i < bridges.length; i++) {
-        const b = bridges[i];
-        const px = (lonDeg - b.lon1) * mPerLon;
-        const py = (latDeg - b.lat1) * 111_132.0;
-        const dx = (b.lon2 - b.lon1) * mPerLon;
-        const dy = (b.lat2 - b.lat1) * 111_132.0;
-        const lenSq = dx * dx + dy * dy;
-        if (lenSq < 1.0) continue;
-        const t = (px * dx + py * dy) / lenSq;
-        if (t < -0.02 || t > 1.02) continue;
-        const tc = Math.max(0, Math.min(1, t));
-        const perpDist = Math.hypot(px - dx * tc, py - dy * tc);
-        if (perpDist > b.halfWidthM) continue;
-
-        const deckY = b.startElevM + (b.endElevM - b.startElevM) * tc;
-        if (deckY > bestHeight) {
-          bestHeight = deckY;
-          kind = 'bridge';
-          hasCollider = true;
-        }
-      }
-    } else {
-      const dLat = latDeg - DEFAULT_SPAWN_BELIZE.latDeg;
-      const dLon = lonDeg - DEFAULT_SPAWN_BELIZE.lonDeg;
-      if (Math.abs(dLat) < 0.004 && Math.abs(dLon) < 0.004) {
-        const eastM = dLon * 106_180.0;
-        const northM = dLat * 110_670.0;
-        if (eastM >= -25.5 && eastM <= -14.5 && northM >= 70 && northM <= 164) {
-          let deckY = 3.55;
-          if (northM < 84) deckY = 2.15 + ((northM - 70) / 14.0) * 1.4;
-          else if (northM > 150) deckY = 2.15 + ((164 - northM) / 14.0) * 1.4;
-          if (deckY > bestHeight) {
-            bestHeight = deckY;
-            kind = 'bridge';
-            hasCollider = true;
-          }
-        }
-      }
+      return this.collisionSystem.querySurface(latDeg, lonDeg, currentAltM, terrainElev);
     }
 
     return {
-      elevM: bestHeight,
-      surfaceKind: kind,
-      visibleElevM: bestHeight,
-      colliderElevM: bestHeight,
+      elevM: terrainElev,
+      surfaceKind: 'terrain',
+      visibleElevM: terrainElev,
+      colliderElevM: terrainElev,
       deltaM: 0,
-      roadName: kind === 'bridge' ? 'Swing Bridge' : null,
-      roadWidthM: kind === 'bridge' ? 8.5 : null,
-      hasCollider,
+      roadName: null,
+      roadWidthM: null,
+      hasCollider: false,
     };
   }
 

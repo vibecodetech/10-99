@@ -116,7 +116,6 @@ export class EarthSceneScript extends xb.Script {
 
     const canvas = renderer.domElement;
     this.character.setCollisionSystem(this.localEnv.getCollisionSystem());
-    this.character.setBridgeProvider(() => this.localEnv.getWalkableBridges());
     this.character.setCallbacks({
       onFootstep: (biome) => this.audio.playFootstep(biome),
       onPerspectiveChange: (p) => this.hud?.setPerspectiveLabel(p),
@@ -826,7 +825,7 @@ export class EarthSceneScript extends xb.Script {
       memoryMb: perf.memory ? perf.memory.usedJSHeapSize / (1024 * 1024) : null,
       originShifts: this.origin.getShiftCount(),
       offlineModeOnly: true,
-      activeSettlementName: this.localEnv.getActiveSettlement()?.name ?? null,
+      activeSettlementName: this.lastLocationCtx?.settlement?.name ?? null,
       americasAtlasCount: AMERICAS_ATLAS.length,
     };
   }
