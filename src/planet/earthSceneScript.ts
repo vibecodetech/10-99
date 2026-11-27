@@ -31,6 +31,7 @@ import {
 } from '../types.ts';
 import {HudController} from '../ui/hudController.ts';
 import {narcoWorldRepo} from '../world/narcoWorldRepo.ts';
+import {runtimeNetworkGuard} from '../world/runtimeNetworkGuard.ts';
 import {AtmosphereSystem} from './atmosphereSystem.ts';
 import {LocalEnvironment} from './localEnvironment.ts';
 import {OceanSystem} from './oceanSystem.ts';
@@ -879,7 +880,7 @@ export class EarthSceneScript extends xb.Script {
       droppedSimulationSeconds: this.characterClock.droppedSeconds,
       memoryMb: perf.memory ? perf.memory.usedJSHeapSize / (1024 * 1024) : null,
       originShifts: this.origin.getShiftCount(),
-      offlineModeOnly: true,
+      offlineModeOnly: runtimeNetworkGuard.getStats().blockExternalGeoHosts && runtimeNetworkGuard.getStats().installed,
       activeSettlementName: this.lastLocationCtx?.settlement?.name ?? null,
       americasAtlasCount: AMERICAS_ATLAS.length,
     };

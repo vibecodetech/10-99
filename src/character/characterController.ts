@@ -248,7 +248,8 @@ export class CharacterController {
    */
   regroundIfSettling(): void {
     const horizSpeed = Math.hypot(this.vEast, this.vNorth);
-    if (horizSpeed > 0.15 || this.keys.size > 0 || this.vUp > 0.3) return;
+    // Do not snap a descending/jumping/swimming player to a distant surface when an unrelated chunk hydrates.
+    if (!this.grounded || horizSpeed > 0.15 || this.keys.size > 0 || Math.abs(this.vUp) > 0.3) return;
     const rawElev = this.pipeline.sampleElevation(this.geodetic.latDeg, this.geodetic.lonDeg);
     const hit = this.queryEffectiveSurface(
       this.geodetic.latDeg,
@@ -267,7 +268,7 @@ export class CharacterController {
       this.spawnAt(this.geodetic.latDeg, this.geodetic.lonDeg);
       return;
     }
-    if (hit.elevM >= 0.1) {
+    if (Math.abs(hit.elevM - this.geodetic.altMeters) <= 0.32) {
       this.geodetic.altMeters = hit.elevM;
       this.vUp = 0;
       this.grounded = true;
@@ -466,10 +467,11 @@ export class CharacterController {
 
     // Check swimming state (deep enough water to float/swim)
     const waterDepth = -groundElev;
-    const inWater =
+    const waterPresent = sample.isInlandWaterway === true || !sample.isLand;
+    const inWater = waterPresent &&
       this.geodetic.altMeters <= 0.15 &&
       waterDepth >= Math.abs(CHARACTER_CONSTANTS.waterEntryDepth);
-    this.isSubmerged = this.geodetic.altMeters + CHARACTER_CONSTANTS.eyeHeightStanding < 0;
+    this.isSubmerged = waterPresent && this.geodetic.altMeters + CHARACTER_CONSTANTS.eyeHeightStanding < 0;
 
     // Local ENU horizontal wish vector
     const fwdEast = -Math.sin(this.yawRad);

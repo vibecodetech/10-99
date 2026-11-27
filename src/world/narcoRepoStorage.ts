@@ -18,6 +18,7 @@
  *   - Browser Web Crypto SHA-256 verification runs in secure contexts.
  */
 
+import {verifyBytes, verifyJsonPayload} from './artifactIntegrity.ts';
 import {NarcoIndexedDb, sha256HexBrowser} from './narcoIndexedDb.ts';
 import type {
   NarcoChunkData,
@@ -43,13 +44,12 @@ export async function loadCachedJson<T>(
   buildId: string,
   sha256: string
 ): Promise<T | null> {
-  const cached = await idb.get<T>(store, key);
-  if (cached && cached.buildId === buildId && cached.sha256 === sha256 && cached.payload) return cached.payload;
+  const cached = await idb.get<T>(store, key) ?? await idb.get<T>(store, key.replace(buildId + ':', ''));
+  if (cached && cached.buildId === buildId && cached.sha256 === sha256 && cached.payload && await verifyJsonPayload(cached.payload, sha256)) return cached.payload;
   const res = await fetch(url);
   if (!res.ok) return null;
   const text = await res.text();
-  const actual = await sha256HexBrowser(new TextEncoder().encode(text).buffer);
-  if (actual && actual !== sha256) throw new Error('Artifact checksum mismatch: ' + url);
+  if (!await verifyBytes(new TextEncoder().encode(text).buffer, sha256)) throw new Error('Artifact checksum unavailable or mismatched: ' + url);
   const payload = JSON.parse(text) as T;
   await idb.put(store, {
     key,
@@ -69,15 +69,14 @@ export async function loadCachedBinary(
   buildId: string,
   sha256: string
 ): Promise<ArrayBuffer | null> {
-  const cached = await idb.get<ArrayBuffer>('elevation_grids', key);
-  if (cached && cached.buildId === buildId && cached.sha256 === sha256 && cached.payload instanceof ArrayBuffer) {
+  const cached = await idb.get<ArrayBuffer>('elevation_grids', key) ?? await idb.get<ArrayBuffer>('elevation_grids', key.replace(buildId + ':', ''));
+  if (cached && cached.buildId === buildId && cached.sha256 === sha256 && cached.payload instanceof ArrayBuffer && await verifyBytes(cached.payload, sha256)) {
     return cached.payload;
   }
   const res = await fetch(url);
   if (!res.ok) return null;
   const buf = await res.arrayBuffer();
-  const actual = await sha256HexBrowser(buf);
-  if (actual && actual !== sha256) throw new Error('Artifact checksum mismatch: ' + url);
+  if (!await verifyBytes(buf, sha256)) throw new Error('Artifact checksum unavailable or mismatched: ' + url);
   await idb.put('elevation_grids', {
     key,
     buildId,
@@ -97,15 +96,14 @@ export async function loadCachedRaster(
   sha256: string
 ): Promise<HTMLImageElement | null> {
   let blob: Blob | null = null;
-  const cached = await idb.get<Blob>('baked_rasters', key);
-  if (cached && cached.buildId === buildId && cached.sha256 === sha256 && cached.payload instanceof Blob) {
+  const cached = await idb.get<Blob>('baked_rasters', key) ?? await idb.get<Blob>('baked_rasters', key.replace(buildId + ':', ''));
+  if (cached && cached.buildId === buildId && cached.sha256 === sha256 && cached.payload instanceof Blob && await verifyBytes(await cached.payload.arrayBuffer(), sha256)) {
     blob = cached.payload;
   } else {
     const res = await fetch(url);
     if (res.ok) {
       blob = await res.blob();
-      const actual = await sha256HexBrowser(await blob.arrayBuffer());
-      if (actual && actual !== sha256) throw new Error('Artifact checksum mismatch: ' + url);
+      if (!await verifyBytes(await blob.arrayBuffer(), sha256)) throw new Error('Artifact checksum unavailable or mismatched: ' + url);
       await idb.put('baked_rasters', {
         key,
         buildId,
@@ -155,7 +153,7 @@ export async function hydrateRegionChunksToIdb(
     const missing: string[] = [];
     for (const id of chunkIds) {
       const existing = await idb.get<NarcoChunkData>('baseline_chunks', id);
-      if (!existing || existing.buildId !== manifest.buildId) missing.push(id);
+      if (!existing || existing.buildId !== manifest.buildId || existing.sha256 !== region.chunks[id].sha256 || existing.payload?.id !== id || !await verifyJsonPayload(existing.payload, region.chunks[id].sha256)) missing.push(id);
       else done++;
     }
     if (missing.length > 0) {
@@ -164,7 +162,7 @@ export async function hydrateRegionChunksToIdb(
         const pack = (await res.json()) as Record<string, NarcoChunkData>;
         for (const id of missing) {
           const payload = pack[id];
-          if (payload) {
+          if (payload?.id === id && await verifyJsonPayload(payload, region.chunks[id].sha256)) {
             await idb.put('baseline_chunks', {
               key: id,
               buildId: manifest.buildId,
@@ -173,11 +171,9 @@ export async function hydrateRegionChunksToIdb(
               storedAt: Date.now(),
               payload,
             });
+            done++;
           }
-          done++;
         }
-      } else {
-        done += missing.length;
       }
     }
     onProgress?.(done, ids.length);
@@ -186,21 +182,17 @@ export async function hydrateRegionChunksToIdb(
     await Promise.all(
       looseIds.slice(i, i + 8).map(async (id) => {
         const existing = await idb.get<NarcoChunkData>('baseline_chunks', id);
-        if (!existing || existing.buildId !== manifest.buildId) {
+        if (!existing || existing.buildId !== manifest.buildId || existing.sha256 !== region.chunks[id].sha256 || existing.payload?.id !== id || !await verifyJsonPayload(existing.payload, region.chunks[id].sha256)) {
           const res = await fetch(`${region.artifacts.basePath}chunks/${id}.json`);
           if (res.ok) {
             const text = await res.text();
-            await idb.put('baseline_chunks', {
-              key: id,
-              buildId: manifest.buildId,
-              sha256: region.chunks[id].sha256,
-              byteSize: text.length,
-              storedAt: Date.now(),
-              payload: JSON.parse(text) as NarcoChunkData,
-            });
+            const payload = JSON.parse(text) as NarcoChunkData;
+            if (payload.id === id && await verifyJsonPayload(payload, region.chunks[id].sha256)) {
+              await idb.put('baseline_chunks', {key:id, buildId:manifest.buildId, sha256:region.chunks[id].sha256, byteSize:text.length, storedAt:Date.now(), payload});
+              done++;
+            }
           }
-        }
-        done++;
+        } else done++;
       })
     );
     onProgress?.(done, ids.length);

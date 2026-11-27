@@ -26,6 +26,7 @@ import {
   parseNarcoElevationBinary,
 } from './narcoElevationGrid.ts';
 import {narcoHydrology} from './narcoHydrology.ts';
+import {verifyJsonPayload} from './artifactIntegrity.ts';
 import {NarcoIndexedDb, type IndexedDbStats} from './narcoIndexedDb.ts';
 import {
   hydrateRegionChunksToIdb,
@@ -72,9 +73,8 @@ class NarcoWorldRepo {
 
   init(): Promise<void> {
     if (!this.initPromise) {
-      this.initPromise = this.bootstrap().catch((err) => {
-        console.warn('[NARCO Repo] Bootstrap warning:', err);
-      });
+      // Never swallow an initialization error and expose a partial world as ready.
+      this.initPromise = this.bootstrap();
     }
     return this.initPromise;
   }
@@ -89,100 +89,57 @@ class NarcoWorldRepo {
   }
 
   private async bootstrap(): Promise<void> {
+    // Stage every required artifact before publishing a coherent world snapshot.
     let manifest: NarcoWorldManifest | null = null;
+    const previous = await this.idb.get<NarcoWorldManifest>('manifests', 'root_manifest');
     try {
       const res = await fetch('/narco-world/manifest.json', {cache: 'no-cache'});
-      if (res.ok) {
-        const text = await res.text();
-        manifest = JSON.parse(text) as NarcoWorldManifest;
-        await this.idb.put('manifests', {
-          key: 'root_manifest',
-          buildId: manifest.buildId,
-          byteSize: text.length,
-          storedAt: Date.now(),
-          payload: manifest,
-        });
-      }
+      if (res.ok) manifest = await res.json() as NarcoWorldManifest;
     } catch {
-      const cached = await this.idb.get<NarcoWorldManifest>('manifests', 'root_manifest');
-      manifest = cached?.payload ?? null;
+      // The last accepted manifest remains available for offline startup.
     }
-
-    if (!manifest || manifest.regions.length === 0) return;
-    this.manifest = manifest;
-    this.belizeRegion =
-      manifest.regions.find((r) => r.geographicalCoverage.iso3 === 'BLZ') ??
-      manifest.regions[0];
-    this.emit();
-
-    const reg = this.belizeRegion;
-    const base = reg.artifacts.basePath;
-
-    await Promise.all([
-      loadCachedJson<NarcoOverviewData>(
-        this.idb,
-        'manifests',
-        'belize_overview',
-        `${base}${reg.artifacts.overviewVectors.file}`,
-        manifest.buildId,
-        reg.artifacts.overviewVectors.sha256
-      ).then((d) => {
-        if (d) {
-          this.overview = d;
-          narcoHydrology.ingestOverview(d);
-        }
-      }),
-      loadCachedJson<NarcoSearchEntry[]>(
-        this.idb,
-        'search_index',
-        'belize_search',
-        `${base}${reg.artifacts.searchIndex.file}`,
-        manifest.buildId,
-        reg.artifacts.searchIndex.sha256
-      ).then((d) => {
-        if (d) this.searchIndex = d;
-      }),
-      loadCachedBinary(
-        this.idb,
-        'belize_dem_national',
-        `${base}${reg.artifacts.nationalElevation.file}`,
-        manifest.buildId,
-        reg.artifacts.nationalElevation.sha256
-      ).then((buf) => {
-        const grid = buf ? parseNarcoElevationBinary('belize_national', buf) : null;
-        if (grid) narcoElevationGrid.setNationalGrid(grid);
-      }),
-      loadCachedBinary(
-        this.idb,
-        'belize_dem_city',
-        `${base}${reg.artifacts.cityInsetElevation.file}`,
-        manifest.buildId,
-        reg.artifacts.cityInsetElevation.sha256
-      ).then((buf) => {
-        const grid = buf ? parseNarcoElevationBinary('belize_city', buf) : null;
-        if (grid) narcoElevationGrid.setCityInsetGrid(grid);
-      }),
-      loadCachedRaster(
-        this.idb,
-        'belize_albedo',
-        `${base}${reg.artifacts.bakedAlbedo.file}`,
-        manifest.buildId,
-        reg.artifacts.bakedAlbedo.sha256
-      ).then((img) => {
-        if (img) this.albedoImage = img;
-      }),
-      loadCachedRaster(
-        this.idb,
-        'belize_relief',
-        `${base}${reg.artifacts.bakedRelief.file}`,
-        manifest.buildId,
-        reg.artifacts.bakedRelief.sha256
-      ).then((img) => {
-        if (img) this.reliefImage = img;
-      }),
-    ]);
-
-    this.emit();
+    const candidates = [manifest, previous?.payload].filter((m): m is NarcoWorldManifest => Boolean(m && typeof m.buildId === 'string' && Array.isArray(m.regions)));
+    const tried = new Set<string>();
+    let failure: unknown = new Error('No world manifest available.');
+    for (const candidate of candidates) {
+      if (tried.has(candidate.buildId)) continue;
+      tried.add(candidate.buildId);
+      const reg = candidate.regions.find(r => r.geographicalCoverage.iso3 === 'BLZ');
+      if (!reg || reg.constructionStatus !== 'READY') continue;
+      const base = reg.artifacts.basePath;
+      const a = reg.artifacts;
+      const version = candidate.buildId;
+      const key = (name: string) => version + ':' + name;
+      try {
+        const [overview, search, national, city, albedo, relief] = await Promise.all([
+          loadCachedJson<NarcoOverviewData>(this.idb, 'manifests', key('belize_overview'), base + a.overviewVectors.file, version, a.overviewVectors.sha256),
+          loadCachedJson<NarcoSearchEntry[]>(this.idb, 'search_index', key('belize_search'), base + a.searchIndex.file, version, a.searchIndex.sha256),
+          loadCachedBinary(this.idb, key('belize_dem_national'), base + a.nationalElevation.file, version, a.nationalElevation.sha256),
+          loadCachedBinary(this.idb, key('belize_dem_city'), base + a.cityInsetElevation.file, version, a.cityInsetElevation.sha256),
+          loadCachedRaster(this.idb, key('belize_albedo'), base + a.bakedAlbedo.file, version, a.bakedAlbedo.sha256),
+          loadCachedRaster(this.idb, key('belize_relief'), base + a.bakedRelief.file, version, a.bakedRelief.sha256),
+        ]);
+        const nationalGrid = national && parseNarcoElevationBinary('belize_national', national);
+        const cityGrid = city && parseNarcoElevationBinary('belize_city', city);
+        if (!overview || !search || !nationalGrid || !cityGrid || !albedo || !relief) throw new Error('Required world artifact missing or invalid: ' + version);
+        narcoElevationGrid.setNationalGrid(nationalGrid);
+        narcoElevationGrid.setCityInsetGrid(cityGrid);
+        narcoHydrology.ingestOverview(overview);
+        this.overview = overview;
+        this.searchIndex = search;
+        this.albedoImage = albedo;
+        this.reliefImage = relief;
+        this.manifest = candidate;
+        this.belizeRegion = reg;
+        // Only the fully loaded version becomes the last accepted manifest.
+        await this.idb.put('manifests', {key:'root_manifest', buildId:version, byteSize:JSON.stringify(candidate).length, storedAt:Date.now(), payload:candidate});
+        this.emit();
+        return;
+      } catch (err) {
+        failure = err;
+      }
+    }
+    throw failure;
   }
 
   getManifest(): NarcoWorldManifest | null {
@@ -290,8 +247,9 @@ class NarcoWorldRepo {
 
     const promise = (async () => {
       try {
+        const entry = reg.chunks[chunkId];
         const cached = await this.idb.get<NarcoChunkData>('baseline_chunks', chunkId);
-        if (cached && cached.buildId === manifest.buildId && cached.payload) {
+        if (cached && cached.buildId === manifest.buildId && cached.sha256 === entry.sha256 && cached.payload?.id === chunkId && await verifyJsonPayload(cached.payload, entry.sha256)) {
           narcoHydrology.ingestChunk(cached.payload);
           record.data = cached.payload;
           record.memoryState = 'ACTIVE';
@@ -302,7 +260,6 @@ class NarcoWorldRepo {
           return cached.payload;
         }
 
-        const entry = reg.chunks[chunkId];
         let data: NarcoChunkData | null = null;
         let byteLen = entry.bytes ?? 0;
         if (entry.pack) {
@@ -320,6 +277,8 @@ class NarcoWorldRepo {
           byteLen = text.length;
           data = JSON.parse(text) as NarcoChunkData;
         }
+        // A sector pack is only a transport container; validate the individual record.
+        if (data.id !== chunkId || !await verifyJsonPayload(data, entry.sha256)) throw new Error('Chunk integrity failure: ' + chunkId);
         narcoHydrology.ingestChunk(data);
         await this.idb.put('baseline_chunks', {
           key: chunkId,
@@ -443,9 +402,9 @@ class NarcoWorldRepo {
       verifiedChunks,
       mismatchedChunks,
       notes:
-        mismatchedChunks === 0
-          ? 'Layer 2 manifest, binary DEM, baked rasters, and sampled chunks verified.'
-          : `${mismatchedChunks} chunk checksum mismatch(es) detected.`,
+        mismatchedChunks > 0 ? `${mismatchedChunks} chunk checksum mismatch(es) detected.`
+          : verifiedChunks > 0 ? `${verifiedChunks} sampled chunk checksums verified; full region not verified.`
+          : 'No persisted chunk checksum verified.',
     };
   }
 

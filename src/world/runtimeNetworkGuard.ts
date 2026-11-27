@@ -27,23 +27,6 @@ import type {
   RuntimeNetworkGuardStats,
 } from './worldRegistryTypes';
 
-const EXTERNAL_GEO_HOST_PATTERNS: RegExp[] = [
-  /openstreetmap\.org/i,
-  /overpass-api\.de/i,
-  /overpass\.kumi\.systems/i,
-  /nominatim\./i,
-  /arcgisonline\.com/i,
-  /arcgis\.com/i,
-  /elevation-tiles-prod/i,
-  /tile\.opentopomap\.org/i,
-  /tiles\.stadiamaps\.com/i,
-  /cartocdn\.com/i,
-  /mapbox\.com/i,
-  /maps\.googleapis\.com/i,
-  /geofabrik\.de/i,
-  /opentopodata\.org/i,
-];
-
 function isExternalGeoUrl(rawUrl: string): boolean {
   if (!rawUrl || rawUrl.startsWith('data:') || rawUrl.startsWith('blob:')) {
     return false;
@@ -51,7 +34,8 @@ function isExternalGeoUrl(rawUrl: string): boolean {
   try {
     const resolved = new URL(rawUrl, window.location.origin);
     if (resolved.origin === window.location.origin) return false;
-    return EXTERNAL_GEO_HOST_PATTERNS.some((rx) => rx.test(resolved.href));
+    // Phase 1 has no approved external runtime HTTP providers. Block unknown hosts too.
+    return resolved.protocol === 'http:' || resolved.protocol === 'https:';
   } catch {
     return false;
   }
