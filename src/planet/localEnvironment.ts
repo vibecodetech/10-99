@@ -1,0 +1,369 @@
+/**
+ * NARCO System B — Local High-Detail Environment Streamer
+ *
+ * Purpose:
+ *   Streams street-level WGS84-curved micro-terrain, biome-matched instanced
+ *   foliage, persistent Layer 2 Belize 3D chunks (roads, walkable bridges,
+ *   multi-part buildings), and Americas settlement fallbacks around the player.
+ * Responsibilities:
+ *   - Pair a circularly clipped local micro-terrain patch with TerrainQuadtree's
+ *     exact cutout (289.2 m) so dual terrain meshes never z-fight.
+ *   - Drape local ground detail using NARCO's permanently baked regional albedo
+ *     raster (`belize_albedo.png`) with ZERO external tile requests.
+ *   - Coordinate `NarcoChunk3dManager`, `BiomeFoliageLayer`, and `SettlementBuilder`.
+ * Dependencies:
+ *   - `three`, `./biomeGeometryFactory.ts`, `./biomeFoliageLayer.ts`,
+ *     `./narcoChunk3dManager.ts`, `./settlementBuilder.ts`,
+ *     `../world/narcoWorldRepo.ts`, `../geospatial/geospatialPipeline.ts`.
+ * Invariants:
+ *   - Zero external geographical URLs; 100% Layer 2 persistent + embedded assets.
+ *   - Vegetation never spawns on top of persistent chunk roads or buildings.
+ * Limitations:
+ *   - Micro-terrain patch covers a 290 m circular radius around the local anchor.
+ */
+
+import * as THREE from 'three';
+
+import {WGS84_MEAN_RADIUS} from '../constants.ts';
+import {FloatingOrigin} from '../geodesy/floatingOrigin.ts';
+import {
+  geodesicDistanceMeters,
+  geodeticToEcef,
+  setEnuQuaternion,
+} from '../geodesy/wgs84.ts';
+import {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
+import {
+  GeodeticCoord,
+  LandmarkSpec,
+  SettlementRecord,
+  StreetSegmentSpec,
+  WalkableBridgeDeck,
+} from '../types.ts';
+import {
+  narcoWorldRepo,
+  type ActiveStreetMatch,
+} from '../world/narcoWorldRepo.ts';
+import {BiomeFoliageLayer} from './biomeFoliageLayer.ts';
+import {createGroundDetailTexture} from './biomeGeometryFactory.ts';
+import {NarcoChunk3dManager} from './narcoChunk3dManager.ts';
+import {SettlementBuilder} from './settlementBuilder.ts';
+
+const PATCH_CUTOUT_RADIUS_M = 289.2;
+const PATCH_OUTER_CLIP_M = 290.0;
+const PATCH_HALF_SIZE_M = 310.0;
+
+export class LocalEnvironment extends THREE.Group {
+  private readonly patchGroup = new THREE.Group();
+  private readonly foliage = new BiomeFoliageLayer();
+  private readonly settlements: SettlementBuilder;
+  private readonly chunk3d: NarcoChunk3dManager;
+
+  private readonly groundDetailTex: THREE.CanvasTexture;
+  private readonly bakedPatchCanvas: HTMLCanvasElement;
+  private readonly bakedPatchTex: THREE.CanvasTexture;
+  private readonly drapeUniforms = {
+    uBakedMap: {value: null as THREE.Texture | null},
+    uBakedBlend: {value: 0.0},
+  };
+  private readonly microTerrainGeo: THREE.BufferGeometry;
+  private readonly microTerrainMat: THREE.MeshStandardMaterial;
+  private readonly microTerrainMesh: THREE.Mesh;
+
+  private lastAnchorLat = NaN;
+  private lastAnchorLon = NaN;
+  private lastSettlementId: string | null = null;
+  private lastDemRev = -1;
+  private lastChunkRev = -1;
+  private bakedRasterLoaded = false;
+  private readonly patchOriginEcef = {x: 0, y: 0, z: 0};
+  private readonly patchQuat = new THREE.Quaternion();
+
+  constructor(
+    private readonly pipeline: GeospatialPipeline,
+    isSoftwareGl = false
+  ) {
+    super();
+    this.name = 'LocalHighDetailEnvironment';
+
+    const segs = isSoftwareGl ? 64 : 128;
+    const vertCount = (segs + 1) * (segs + 1);
+    this.groundDetailTex = createGroundDetailTexture();
+    this.bakedPatchCanvas = document.createElement('canvas');
+    this.bakedPatchCanvas.width = 256;
+    this.bakedPatchCanvas.height = 256;
+    this.bakedPatchTex = new THREE.CanvasTexture(this.bakedPatchCanvas);
+    this.bakedPatchTex.colorSpace = THREE.SRGBColorSpace;
+    this.bakedPatchTex.wrapS = THREE.ClampToEdgeWrapping;
+    this.bakedPatchTex.wrapT = THREE.ClampToEdgeWrapping;
+    this.drapeUniforms.uBakedMap.value = this.bakedPatchTex;
+
+    this.microTerrainGeo = new THREE.PlaneGeometry(
+      PATCH_HALF_SIZE_M * 2,
+      PATCH_HALF_SIZE_M * 2,
+      segs,
+      segs
+    );
+    this.microTerrainGeo.rotateX(-Math.PI * 0.5);
+    this.microTerrainGeo.setAttribute(
+      'color',
+      new THREE.BufferAttribute(new Float32Array(vertCount * 3), 3)
+    );
+    this.microTerrainMat = new THREE.MeshStandardMaterial({
+      vertexColors: true,
+      map: this.groundDetailTex,
+      roughness: 0.88,
+      metalness: 0.04,
+      side: THREE.FrontSide,
+    });
+    this.microTerrainMat.onBeforeCompile = (shader) => {
+      shader.uniforms.uBakedMap = this.drapeUniforms.uBakedMap;
+      shader.uniforms.uBakedBlend = this.drapeUniforms.uBakedBlend;
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec2 vMicroXZ;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMicroXZ = position.xz;');
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+           uniform sampler2D uBakedMap;
+           uniform float uBakedBlend;
+           varying vec2 vMicroXZ;`
+        )
+        .replace(
+          '#include <clipping_planes_fragment>',
+          `#include <clipping_planes_fragment>
+           float microDist = length(vMicroXZ);
+           if (microDist > ${PATCH_OUTER_CLIP_M.toFixed(1)}) discard;`
+        )
+        .replace(
+          '#include <color_fragment>',
+          `#include <color_fragment>
+           if (uBakedBlend > 0.01) {
+             vec2 bUv = vec2(
+               vMicroXZ.x / ${(PATCH_HALF_SIZE_M * 2).toFixed(1)} + 0.5,
+               0.5 - vMicroXZ.y / ${(PATCH_HALF_SIZE_M * 2).toFixed(1)}
+             );
+             vec4 bSample = texture2D(uBakedMap, clamp(bUv, 0.002, 0.998));
+             float edgeFade = 1.0 - smoothstep(205.0, 282.0, microDist);
+             float grain = 0.86 + 0.28 * fract(sin(dot(floor(vMicroXZ * 1.8), vec2(12.9898, 78.233))) * 43758.5453);
+             float macroVar = 0.92 + 0.16 * sin(vMicroXZ.x * 0.09) * cos(vMicroXZ.y * 0.09);
+             vec3 groundedBaked = bSample.rgb * grain * macroVar;
+             diffuseColor.rgb = mix(diffuseColor.rgb, groundedBaked, uBakedBlend * 0.62 * edgeFade * bSample.a);
+           }`
+        );
+    };
+    this.microTerrainMat.customProgramCacheKey = () => 'narco-micro-terrain-v4';
+
+    this.microTerrainMesh = new THREE.Mesh(this.microTerrainGeo, this.microTerrainMat);
+    this.microTerrainMesh.receiveShadow = true;
+    this.microTerrainMesh.frustumCulled = false;
+    this.patchGroup.add(this.microTerrainMesh, this.foliage);
+
+    this.settlements = new SettlementBuilder(this.pipeline);
+    this.chunk3d = new NarcoChunk3dManager(this.pipeline, isSoftwareGl);
+    this.add(this.patchGroup, this.settlements, this.chunk3d);
+  }
+
+  invalidate(): void {
+    this.lastAnchorLat = NaN;
+    this.lastAnchorLon = NaN;
+  }
+
+  flushChunkGpuCache(): void {
+    this.chunk3d.flushGpuCache();
+    this.invalidate();
+  }
+
+  getActiveSettlement(): SettlementRecord | null {
+    return this.settlements.getActiveSettlement();
+  }
+
+  getActiveStreets(): readonly StreetSegmentSpec[] {
+    return this.settlements.getActiveStreets();
+  }
+
+  getActiveLandmarks(): readonly LandmarkSpec[] {
+    return this.settlements.getActiveLandmarks();
+  }
+
+  queryPersistentStreet(latDeg: number, lonDeg: number): ActiveStreetMatch | null {
+    return narcoWorldRepo.queryActiveStreet(latDeg, lonDeg);
+  }
+
+  getWalkableBridges(): readonly WalkableBridgeDeck[] {
+    return this.chunk3d.getWalkableBridges();
+  }
+
+  getCollisionSystem() {
+    return this.chunk3d.collision;
+  }
+
+  setInfraDebugOptions(opts: Partial<import('../types.ts').InfrastructureDebugOptions>): void {
+    this.chunk3d.setInfraDebugOptions(opts);
+  }
+
+  getCollisionStats() {
+    return this.chunk3d.collision.getActiveStats();
+  }
+
+  getChunkRevision(): number {
+    return this.chunk3d.getRevision();
+  }
+
+  isUsingPersistentBelizeChunks(): boolean {
+    return this.chunk3d.hasActiveGeometry();
+  }
+
+  getCutoutState(): {center: THREE.Vector3 | null; radius: number} {
+    if (!this.patchGroup.visible || Number.isNaN(this.lastAnchorLat)) {
+      return {center: null, radius: 0};
+    }
+    return {center: this.patchGroup.position, radius: PATCH_CUTOUT_RADIUS_M};
+  }
+
+  update(focusGeo: GeodeticCoord, origin: FloatingOrigin, cameraAltMeters: number): void {
+    this.pipeline.prefetchElevation(focusGeo.latDeg, focusGeo.lonDeg, cameraAltMeters < 18_000);
+
+    this.chunk3d.syncAround(focusGeo.latDeg, focusGeo.lonDeg, origin, cameraAltMeters);
+    const hasPersistent3D = this.chunk3d.hasActiveGeometry();
+
+    this.settlements.update(focusGeo, origin, cameraAltMeters);
+    this.settlements.setGroundGeometryHidden(hasPersistent3D);
+
+    const showLocalPatch = cameraAltMeters < 1_650;
+    this.patchGroup.visible = showLocalPatch;
+    if (!showLocalPatch) return;
+
+    const activeSettlementId = this.settlements.getActiveSettlement()?.id ?? null;
+    const settlementChanged = activeSettlementId !== this.lastSettlementId;
+    const demRev = this.pipeline.getElevationRevision();
+    const chunkRev = this.chunk3d.getRevision();
+    const hasRasterNow = Boolean(narcoWorldRepo.getBakedRaster('albedo'));
+
+    const movedMeters = Number.isNaN(this.lastAnchorLat)
+      ? Infinity
+      : geodesicDistanceMeters(focusGeo, {
+          latDeg: this.lastAnchorLat,
+          lonDeg: this.lastAnchorLon,
+        });
+
+    if (
+      movedMeters > 110.0 ||
+      settlementChanged ||
+      demRev !== this.lastDemRev ||
+      chunkRev !== this.lastChunkRev ||
+      hasRasterNow !== this.bakedRasterLoaded
+    ) {
+      this.lastSettlementId = activeSettlementId;
+      this.lastDemRev = demRev;
+      this.lastChunkRev = chunkRev;
+      this.bakedRasterLoaded = hasRasterNow;
+      this.rebuildLocalPatch(focusGeo.latDeg, focusGeo.lonDeg);
+      this.refreshBakedRegionalDrape(focusGeo.latDeg, focusGeo.lonDeg);
+    }
+
+    origin.ecefToLocal(this.patchOriginEcef, this.patchGroup.position);
+    this.patchGroup.quaternion.copy(this.patchQuat);
+  }
+
+  private refreshBakedRegionalDrape(centerLat: number, centerLon: number): void {
+    const img = narcoWorldRepo.getBakedRaster('albedo');
+    const reg = narcoWorldRepo.getBelizeRegion();
+    if (!img || !reg || !narcoWorldRepo.isInsideBelize(centerLat, centerLon)) {
+      this.drapeUniforms.uBakedBlend.value = 0.0;
+      return;
+    }
+    const b = reg.geographicalCoverage.bounds;
+    const mPerLat = 111_132.0;
+    const mPerLon = Math.max(12_000, 111_320.0 * Math.cos((centerLat * Math.PI) / 180));
+    const dLat = PATCH_HALF_SIZE_M / mPerLat;
+    const dLon = PATCH_HALF_SIZE_M / mPerLon;
+
+    const u0 = ((centerLon - dLon - b.minLon) / (b.maxLon - b.minLon)) * img.width;
+    const u1 = ((centerLon + dLon - b.minLon) / (b.maxLon - b.minLon)) * img.width;
+    const v0 = ((b.maxLat - (centerLat + dLat)) / (b.maxLat - b.minLat)) * img.height;
+    const v1 = ((b.maxLat - (centerLat - dLat)) / (b.maxLat - b.minLat)) * img.height;
+
+    const ctx = this.bakedPatchCanvas.getContext('2d');
+    if (!ctx) return;
+    ctx.clearRect(0, 0, 256, 256);
+    ctx.drawImage(
+      img,
+      Math.max(0, u0),
+      Math.max(0, v0),
+      Math.max(1, u1 - u0),
+      Math.max(1, v1 - v0),
+      0,
+      0,
+      256,
+      256
+    );
+    this.bakedPatchTex.needsUpdate = true;
+    this.drapeUniforms.uBakedBlend.value = 0.55;
+  }
+
+  private rebuildLocalPatch(centerLat: number, centerLon: number): void {
+    this.lastAnchorLat = centerLat;
+    this.lastAnchorLon = centerLon;
+    geodeticToEcef(centerLat, centerLon, 0, this.patchOriginEcef);
+    setEnuQuaternion(centerLat, centerLon, this.patchQuat);
+
+    const metersPerLat = 111_132.0;
+    const metersPerLon = Math.max(
+      12_000,
+      111_320.0 * Math.cos(THREE.MathUtils.degToRad(centerLat))
+    );
+
+    const posAttr = this.microTerrainGeo.getAttribute('position') as THREE.BufferAttribute;
+    const colAttr = this.microTerrainGeo.getAttribute('color') as THREE.BufferAttribute;
+    const hasInfra = this.chunk3d.hasActiveGeometry();
+
+    for (let i = 0; i < posAttr.count; i++) {
+      const lx = posAttr.getX(i);
+      const lz = posAttr.getZ(i);
+      const lat = centerLat - lz / metersPerLat;
+      const lon = centerLon + lx / metersPerLon;
+      const sample = this.pipeline.sampleTerrain(lat, lon, true);
+      let elevM = sample.elevationMeters;
+      if (hasInfra && elevM > -0.25) {
+        const infraElev = this.chunk3d.collision.queryInfrastructureSupportElev(lat, lon);
+        if (infraElev !== null) {
+          // Seat micro-terrain cleanly beneath active roads/sidewalks so earth supports
+          // infrastructure without poking through asphalt or curbs.
+          elevM = Math.min(elevM, infraElev - 0.08);
+        }
+      }
+      const curveDrop = (lx * lx + lz * lz) / (2.0 * WGS84_MEAN_RADIUS);
+      posAttr.setY(i, elevM - curveDrop);
+      colAttr.setXYZ(i, sample.colorR, sample.colorG, sample.colorB);
+    }
+    posAttr.needsUpdate = true;
+    colAttr.needsUpdate = true;
+    this.microTerrainGeo.computeVertexNormals();
+
+    this.foliage.populate(
+      this.pipeline,
+      centerLat,
+      centerLon,
+      metersPerLat,
+      metersPerLon,
+      (lat, lon) =>
+        this.chunk3d.isPointOccupied(lat, lon) ||
+        (!this.chunk3d.hasActiveGeometry() && this.settlements.isPointOnRoadOrPlot(lat, lon))
+    );
+  }
+
+  inspectNearestBuilding(lat: number, lon: number) {
+    return this.chunk3d.inspectNearestBuilding(lat, lon);
+  }
+
+  dispose(): void {
+    this.settlements.dispose();
+    this.chunk3d.dispose();
+    this.foliage.dispose();
+    this.groundDetailTex.dispose();
+    this.bakedPatchTex.dispose();
+    this.microTerrainGeo.dispose();
+    this.microTerrainMat.dispose();
+  }
+}

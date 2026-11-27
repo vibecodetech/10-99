@@ -1,0 +1,348 @@
+/**
+ * NARCO System B — Developer Diagnostics, 1:1 Scale Inspector & Verification Tabs
+ *
+ * Purpose:
+ *   Builds and updates the Diagnostics (streaming metrics, 1:1 Building &
+ *   Scale Inspector, wireframe/LOD heat, geospatial dataset licenses) and
+ *   Verify (live numerical acceptance suite) panels for the F2 Developer Drawer.
+ * Responsibilities:
+ *   - Maintain real-time telemetry DOM elements for FPS, memory, tiles, LOD,
+ *     floating-origin shifts, and Layer 2 data mode.
+ *   - Display live 1:1 physical building measurements (name, semantic type,
+ *     width × depth × height, floor count, door height, provenance, and scale
+ *     ratio against the 1.80 m human character) for the nearest structure.
+ *   - Execute and render PASS / FAIL / NOT VERIFIED verification checks.
+ * Dependencies:
+ *   - `../constants.ts`, `../types.ts`, `../planet/chunkBuildingDetails.ts`.
+ * Invariants:
+ *   - Pure DOM presentation; zero external network requests.
+ * Limitations:
+ *   - Updated only when the developer drawer is open.
+ */
+
+import {CHARACTER_CONSTANTS, GEOSPATIAL_DATASETS} from '../constants.ts';
+import type {BuildingInspectRecord} from '../planet/chunkBuildingDetails.ts';
+import type {CollisionStats} from '../planet/worldCollisionSystem.ts';
+import type {
+  GeodeticCoord,
+  StreamingDiagnostics,
+  SurfaceCollisionSample,
+  VerificationResult,
+} from '../types.ts';
+
+export interface DevDiagnosticsCallbacks {
+  onToggleWireframe: (enabled: boolean) => void;
+  onToggleLodHeat: (enabled: boolean) => void;
+  onToggleCollisionOverlay: (enabled: boolean) => void;
+  onToggleTopologyOverlay: (enabled: boolean) => void;
+  onToggleRoadWireframe: (enabled: boolean) => void;
+  onToggleWaterwayOverlay: (enabled: boolean) => void;
+  onRunVerification: () => VerificationResult[];
+}
+
+export class DevDiagnosticsPanel {
+  readonly diagnosticsElement: HTMLDivElement;
+  readonly verifyElement: HTMLDivElement;
+
+  private diagFpsEl!: HTMLSpanElement;
+  private diagMemEl!: HTMLSpanElement;
+  private diagTilesEl!: HTMLSpanElement;
+  private diagCacheEl!: HTMLSpanElement;
+  private diagLodEl!: HTMLSpanElement;
+  private diagTrisEl!: HTMLSpanElement;
+  private diagOriginEl!: HTMLSpanElement;
+  private diagElevEl!: HTMLSpanElement;
+  private diagSettlementEl!: HTMLSpanElement;
+  private diagProvEl!: HTMLSpanElement;
+
+  private surfKindEl!: HTMLSpanElement;
+  private surfRoadEl!: HTMLSpanElement;
+  private surfWidthEl!: HTMLSpanElement;
+  private surfElevEl!: HTMLSpanElement;
+  private surfStatusEl!: HTMLSpanElement;
+  private surfCountsEl!: HTMLSpanElement;
+
+  private bldNameEl!: HTMLSpanElement;
+  private bldKindEl!: HTMLSpanElement;
+  private bldDimsEl!: HTMLSpanElement;
+  private bldFloorsEl!: HTMLSpanElement;
+  private bldDoorEl!: HTMLSpanElement;
+  private bldAslEl!: HTMLSpanElement;
+  private bldRatioEl!: HTMLSpanElement;
+  private bldProvEl!: HTMLSpanElement;
+
+  private auditListEl!: HTMLDivElement;
+
+  constructor(private readonly callbacks: DevDiagnosticsCallbacks) {
+    this.diagnosticsElement = this.buildDiagnosticsTab();
+    this.verifyElement = this.buildVerifyTab();
+  }
+
+  updateLiveMetrics(
+    coord: GeodeticCoord,
+    terrainElevMeters: number,
+    provenance: string,
+    diag: StreamingDiagnostics,
+    nearestBuilding?: BuildingInspectRecord | null,
+    surfaceSample?: SurfaceCollisionSample | null,
+    collisionStats?: CollisionStats | null
+  ): void {
+    this.diagFpsEl.textContent = `${Math.round(diag.fps)} fps`;
+    this.diagMemEl.textContent =
+      diag.memoryMb !== null ? `${diag.memoryMb.toFixed(1)} MB` : 'N/A';
+    this.diagTilesEl.textContent = `${diag.activeTiles} active / ${diag.queuedBuilds} queued`;
+    this.diagCacheEl.textContent = `${diag.cachedTiles} tiles`;
+    this.diagLodEl.textContent = `LOD ${diag.maxLodLevel}`;
+    this.diagTrisEl.textContent = `${(diag.visibleTriangles / 1000).toFixed(1)}k`;
+    this.diagOriginEl.textContent = `${diag.originShifts} shifts`;
+    this.diagElevEl.textContent = `${terrainElevMeters.toFixed(2)} m ASL (Cam ${Math.round(coord.altMeters)} m)`;
+    this.diagSettlementEl.textContent = diag.activeSettlementName
+      ? `${diag.activeSettlementName} (${diag.americasAtlasCount} indexed)`
+      : `None in 7.5 km (${diag.americasAtlasCount} indexed)`;
+    this.diagProvEl.textContent = `${provenance} · Layer 2 Independent`;
+
+    if (surfaceSample) {
+      this.surfKindEl.textContent = surfaceSample.surfaceKind.toUpperCase();
+      this.surfRoadEl.textContent = surfaceSample.roadName ?? 'Ground / Terrain';
+      this.surfWidthEl.textContent =
+        surfaceSample.roadWidthM !== null
+          ? `${surfaceSample.roadWidthM.toFixed(1)} m`
+          : '—';
+      const deltaMm = Math.round(surfaceSample.deltaM * 1000);
+      this.surfElevEl.textContent =
+        `Vis ${surfaceSample.visibleElevM.toFixed(2)} m · Col ${surfaceSample.colliderElevM.toFixed(2)} m (Δ ${deltaMm} mm)`;
+      this.surfStatusEl.textContent = surfaceSample.hasCollider
+        ? 'PASS · 1:1 Mesh Collider'
+        : 'TERRAIN · DEM Surface';
+      this.surfStatusEl.style.color = surfaceSample.hasCollider ? '#3ddc84' : '#e5a93c';
+    } else {
+      this.surfKindEl.textContent = '—';
+      this.surfRoadEl.textContent = '—';
+      this.surfWidthEl.textContent = '—';
+      this.surfElevEl.textContent = '—';
+      this.surfStatusEl.textContent = '—';
+    }
+
+    if (collisionStats) {
+      this.surfCountsEl.textContent =
+        `${collisionStats.stripCount} strips · ${collisionStats.diskCount} disks · ${collisionStats.buildingCount} bldgs · ${collisionStats.barrierCount} rails · ${collisionStats.culvertCount} culverts`;
+    } else {
+      this.surfCountsEl.textContent = '—';
+    }
+
+    if (nearestBuilding) {
+      const distStr =
+        nearestBuilding.distanceM !== undefined
+          ? ` (${nearestBuilding.distanceM.toFixed(1)} m away)`
+          : '';
+      this.bldNameEl.textContent = `${nearestBuilding.name}${distStr}`;
+      this.bldKindEl.textContent = `${nearestBuilding.semanticKind} (OSM: ${nearestBuilding.osmKind})`;
+      this.bldDimsEl.textContent = `${nearestBuilding.widthM.toFixed(1)} m × ${nearestBuilding.depthM.toFixed(1)} m × ${nearestBuilding.heightM.toFixed(1)} m`;
+      this.bldFloorsEl.textContent = `${nearestBuilding.levels} fl · ${nearestBuilding.floorHeightM.toFixed(2)} m/fl`;
+      this.bldDoorEl.textContent = `${nearestBuilding.doorHeightM.toFixed(2)} m (Player ${CHARACTER_CONSTANTS.heightMeters.toFixed(2)} m)`;
+      this.bldAslEl.textContent = `Base ${nearestBuilding.baseElevM.toFixed(2)} m · Roof ${nearestBuilding.roofElevM.toFixed(2)} m`;
+      this.bldRatioEl.textContent = `${(nearestBuilding.heightM / CHARACTER_CONSTANTS.heightMeters).toFixed(2)}× human height (1:1)`;
+      this.bldProvEl.textContent = nearestBuilding.provenance;
+    } else {
+      this.bldNameEl.textContent = 'No Layer 2 structure within 85 m';
+      this.bldKindEl.textContent = '—';
+      this.bldDimsEl.textContent = '—';
+      this.bldFloorsEl.textContent = '—';
+      this.bldDoorEl.textContent = '—';
+      this.bldAslEl.textContent = '—';
+      this.bldRatioEl.textContent = '—';
+      this.bldProvEl.textContent = '—';
+    }
+  }
+
+  renderVerificationResults(results: VerificationResult[]): void {
+    this.auditListEl.innerHTML = '';
+    for (const res of results) {
+      const item = document.createElement('div');
+      item.className = 'audit-item';
+      const head = document.createElement('div');
+      head.className = 'audit-head';
+      const titleSpan = document.createElement('span');
+      titleSpan.textContent = res.title;
+      const statusSpan = document.createElement('span');
+      statusSpan.className = `tabular status-${res.status}`;
+      statusSpan.textContent = res.status.replace('_', ' ');
+      head.append(titleSpan, statusSpan);
+
+      const detail = document.createElement('div');
+      detail.className = 'audit-detail tabular';
+      detail.textContent = `Measured: ${res.measured} | Target: ${res.expected}`;
+      item.append(head, detail);
+      this.auditListEl.appendChild(item);
+    }
+  }
+
+  private buildDiagnosticsTab(): HTMLDivElement {
+    const panel = document.createElement('div');
+    panel.style.cssText = 'flex-direction: column; gap: 14px;';
+
+    const perfSec = document.createElement('div');
+    perfSec.className = 'dev-section';
+    perfSec.appendChild(this.makeTitle('Streaming, Precision & Performance'));
+    this.diagFpsEl = this.createMetricRow(perfSec, 'Frame Rate', '60 fps');
+    this.diagMemEl = this.createMetricRow(perfSec, 'JS Heap Memory', 'N/A');
+    this.diagTilesEl = this.createMetricRow(perfSec, 'Terrain Tiles', '0');
+    this.diagCacheEl = this.createMetricRow(perfSec, 'Tile Cache', '0');
+    this.diagLodEl = this.createMetricRow(perfSec, 'Deepest Active LOD', 'LOD 0');
+    this.diagTrisEl = this.createMetricRow(perfSec, 'Streamed Triangles', '0');
+    this.diagOriginEl = this.createMetricRow(perfSec, 'Floating Origin', '0 shifts');
+    this.diagElevEl = this.createMetricRow(perfSec, 'Terrain Elevation', '0 m');
+    this.diagSettlementEl = this.createMetricRow(perfSec, 'Active Settlement', 'Belize City');
+    this.diagProvEl = this.createMetricRow(perfSec, 'Data Mode', '10-99 Layer 2 Persistent');
+
+    const surfSec = document.createElement('div');
+    surfSec.className = 'dev-section';
+    surfSec.appendChild(this.makeTitle('Road Surface & Physical Collision Inspector'));
+    this.surfKindEl = this.createMetricRow(surfSec, 'Active Surface', '—');
+    this.surfRoadEl = this.createMetricRow(surfSec, 'Road / Structure', '—');
+    this.surfWidthEl = this.createMetricRow(surfSec, 'Surface Width', '—');
+    this.surfElevEl = this.createMetricRow(surfSec, 'Vis / Col Elev', '—');
+    this.surfStatusEl = this.createMetricRow(surfSec, 'Collider Sync', '—');
+    this.surfCountsEl = this.createMetricRow(surfSec, 'Active Colliders', '—');
+
+    const bldSec = document.createElement('div');
+    bldSec.className = 'dev-section';
+    bldSec.appendChild(this.makeTitle('1:1 Building & Physical Scale Inspector'));
+    this.bldNameEl = this.createMetricRow(bldSec, 'Nearest Building', '—');
+    this.bldKindEl = this.createMetricRow(bldSec, 'Semantic Class', '—');
+    this.bldDimsEl = this.createMetricRow(bldSec, 'W × D × H', '—');
+    this.bldFloorsEl = this.createMetricRow(bldSec, 'Floors / Story H', '—');
+    this.bldDoorEl = this.createMetricRow(bldSec, 'Door Clearance', '—');
+    this.bldAslEl = this.createMetricRow(bldSec, 'Base / Roof ASL', '—');
+    this.bldRatioEl = this.createMetricRow(bldSec, 'Scale Ratio', '—');
+    this.bldProvEl = this.createMetricRow(bldSec, 'Provenance', '—');
+
+    const vizSec = document.createElement('div');
+    vizSec.className = 'dev-section';
+    vizSec.appendChild(this.makeTitle('Infrastructure & Terrain Diagnostics'));
+    vizSec.appendChild(
+      this.createToggle('Physical Collision & Railing Overlay', false, (v) =>
+        this.callbacks.onToggleCollisionOverlay(v)
+      )
+    );
+    vizSec.appendChild(
+      this.createToggle('Road Topology & Roundabout Rings', false, (v) =>
+        this.callbacks.onToggleTopologyOverlay(v)
+      )
+    );
+    vizSec.appendChild(
+      this.createToggle('Road & Sidewalk Wireframe', false, (v) =>
+        this.callbacks.onToggleRoadWireframe(v)
+      )
+    );
+    vizSec.appendChild(
+      this.createToggle('Canal & Waterway Boundaries', false, (v) =>
+        this.callbacks.onToggleWaterwayOverlay(v)
+      )
+    );
+    vizSec.appendChild(
+      this.createToggle('Active Terrain Tile Wireframe', false, (v) =>
+        this.callbacks.onToggleWireframe(v)
+      )
+    );
+    vizSec.appendChild(
+      this.createToggle('LOD Level Color Overlay', false, (v) =>
+        this.callbacks.onToggleLodHeat(v)
+      )
+    );
+
+    const note = document.createElement('p');
+    note.className = 'audit-detail';
+    note.textContent =
+      '10-99 Permanent World Repository active: zero runtime calls to external geographical services. All Belize chunks, binary DEM grids, coastlines, and baked rasters stream exclusively from Layer 2 storage.';
+    vizSec.appendChild(note);
+
+    const dsSec = document.createElement('div');
+    dsSec.className = 'dev-section';
+    dsSec.appendChild(this.makeTitle('Geospatial Dataset Licensing & Attribution'));
+    for (const ds of GEOSPATIAL_DATASETS) {
+      const card = document.createElement('div');
+      card.className = 'audit-item';
+      const head = document.createElement('div');
+      head.className = 'audit-head';
+      const nameSpan = document.createElement('span');
+      nameSpan.textContent = ds.name;
+      head.appendChild(nameSpan);
+      const det = document.createElement('div');
+      det.className = 'audit-detail';
+      det.textContent = `${ds.license} · ${ds.resolutionDesc}`;
+      card.append(head, det);
+      dsSec.appendChild(card);
+    }
+
+    panel.append(perfSec, surfSec, bldSec, vizSec, dsSec);
+    return panel;
+  }
+
+  private buildVerifyTab(): HTMLDivElement {
+    const panel = document.createElement('div');
+    panel.style.cssText = 'flex-direction: column; gap: 12px;';
+
+    const runBtn = document.createElement('button');
+    runBtn.className = 'btn btn-primary';
+    runBtn.style.height = '38px';
+    runBtn.textContent = 'Run Live In-Engine Verification Suite';
+    runBtn.addEventListener('click', () => {
+      const results = this.callbacks.onRunVerification();
+      this.renderVerificationResults(results);
+    });
+
+    this.auditListEl = document.createElement('div');
+    this.auditListEl.style.cssText = 'display: flex; flex-direction: column; gap: 8px;';
+    const hint = document.createElement('p');
+    hint.className = 'audit-detail';
+    hint.textContent =
+      'Executes real numerical checks on WGS84 dimensions, Vincenty distances, elevation anchors, floating-origin stability, radial gravity, zero external geographical requests, and 10-99 Layer 2 Belize persistence.';
+    this.auditListEl.appendChild(hint);
+
+    panel.append(runBtn, this.auditListEl);
+    return panel;
+  }
+
+  private makeTitle(text: string): HTMLHeadingElement {
+    const h = document.createElement('h3');
+    h.className = 'dev-section-title';
+    h.textContent = text;
+    return h;
+  }
+
+  private createMetricRow(
+    parent: HTMLElement,
+    label: string,
+    initialValue: string
+  ): HTMLSpanElement {
+    const row = document.createElement('div');
+    row.className = 'metric-row';
+    const lbl = document.createElement('span');
+    lbl.className = 'metric-label';
+    lbl.textContent = label;
+    const val = document.createElement('span');
+    val.className = 'metric-value tabular';
+    val.textContent = initialValue;
+    row.append(lbl, val);
+    parent.appendChild(row);
+    return val;
+  }
+
+  private createToggle(
+    label: string,
+    initial: boolean,
+    onChange: (checked: boolean) => void
+  ): HTMLLabelElement {
+    const row = document.createElement('label');
+    row.className = 'toggle-row';
+    const span = document.createElement('span');
+    span.textContent = label;
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.checked = initial;
+    input.addEventListener('change', () => onChange(input.checked));
+    row.append(span, input);
+    return row;
+  }
+}

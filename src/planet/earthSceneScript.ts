@@ -1,0 +1,846 @@
+import * as THREE from 'three';
+import * as xb from 'xrblocks';
+
+import {AmbientAudioEngine} from '../audio/ambientAudio.ts';
+import {CharacterController} from '../character/characterController.ts';
+import {DEFAULT_SPAWN_BELIZE} from '../constants.ts';
+import {FreeFlightController} from '../dev/freeFlightController.ts';
+import {GeodesicMeasurer} from '../dev/geodesicMeasure.ts';
+import {runPlanetVerificationSuite} from '../dev/verificationSuite.ts';
+import {FloatingOrigin} from '../geodesy/floatingOrigin.ts';
+import {
+  ecefToGeodetic,
+  geodeticToEcef,
+  getGeodeticNormal,
+  setEnuQuaternion,
+} from '../geodesy/wgs84.ts';
+import {
+  AMERICAS_ATLAS,
+  resolveLocationContext,
+} from '../geospatial/americasAtlas.ts';
+import {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
+import {
+  AppMode,
+  EcefVec3,
+  GeodeticCoord,
+  LocationContext,
+  PlayerTelemetry,
+  StreamingDiagnostics,
+} from '../types.ts';
+import {HudController} from '../ui/hudController.ts';
+import {narcoWorldRepo} from '../world/narcoWorldRepo.ts';
+import {AtmosphereSystem} from './atmosphereSystem.ts';
+import {LocalEnvironment} from './localEnvironment.ts';
+import {OceanSystem} from './oceanSystem.ts';
+import {TerrainQuadtree} from './terrainQuadtree.ts';
+import {XrSessionBridge} from './xrSessionBridge.ts';
+
+/**
+ * Main XR Blocks Script orchestrating NARCO — Phase 1: Full-Scale Planet Earth.
+ * Connects runtime-independent WGS84 Geodesy, Floating Origin, Cube-Sphere
+ * Quadtree Streaming, NARCO Layer 2 Persistent Belize Chunks & Binary DEM,
+ * Rayleigh/Mie Atmosphere, 3D Ocean, 1.8 m Playable Character, and Dev Tools.
+ */
+export class EarthSceneScript extends xb.Script {
+  private readonly pipeline = new GeospatialPipeline();
+  private readonly origin = new FloatingOrigin(256.0);
+  private readonly terrain: TerrainQuadtree;
+  private readonly atmosphere: AtmosphereSystem;
+  private readonly ocean = new OceanSystem();
+  private readonly localEnv: LocalEnvironment;
+  private readonly character: CharacterController;
+  private readonly freeFlight = new FreeFlightController();
+  private readonly measurer = new GeodesicMeasurer();
+  private readonly audio = new AmbientAudioEngine();
+  private readonly xrBridge = new XrSessionBridge();
+
+  private hud: HudController | null = null;
+  private appMode: AppMode = 'title';
+  private elapsedSec = 0;
+  private smoothedFps = 60;
+  private hudUpdateAccum = 0;
+  private lastCamNear = 0.25;
+  private lastDemRevision = -1;
+  private lastChunkRevision = -1;
+
+  private readonly activeCamEcef: EcefVec3 = {x: 0, y: 0, z: 0};
+  private readonly activeCamGeo: GeodeticCoord = {...DEFAULT_SPAWN_BELIZE};
+  private readonly tempNormal: EcefVec3 = {x: 0, y: 0, z: 1};
+  private readonly titleQuat = new THREE.Quaternion();
+  private readonly titleLookEuler = new THREE.Euler(0, 0, 0, 'YXZ');
+  private readonly titleLookQuat = new THREE.Quaternion();
+  private lastLocationCtx: LocationContext | null = null;
+
+  private cleanupInputFns: Array<() => void> = [];
+
+  constructor(private readonly isSoftwareGl: boolean) {
+    super();
+    this.name = 'NarcoPlanetEarthRoot';
+    this.terrain = new TerrainQuadtree(this.pipeline, isSoftwareGl);
+    this.atmosphere = new AtmosphereSystem(!isSoftwareGl);
+    this.localEnv = new LocalEnvironment(this.pipeline, isSoftwareGl);
+    this.character = new CharacterController(this.pipeline);
+  }
+
+  init(): void {
+    const renderer = xb.core.renderer as THREE.WebGLRenderer;
+    const scene = xb.core.scene;
+    const camera = xb.core.camera as THREE.PerspectiveCamera;
+
+    this.cleanupInputFns.push(
+      this.xrBridge.configureRenderer(
+        renderer,
+        scene,
+        camera,
+        this.isSoftwareGl,
+        (msg) => this.hud?.showToast(msg),
+      ),
+    );
+
+    this.add(
+      this.atmosphere,
+      this.terrain,
+      this.ocean,
+      this.localEnv,
+      this.character.rig,
+      this.measurer,
+    );
+
+    const titleFocus = geodeticToEcef(16.8, -86.2, 1_150_000);
+    this.origin.setOrigin(titleFocus);
+    this.freeFlight.teleportTo(
+      DEFAULT_SPAWN_BELIZE.latDeg,
+      DEFAULT_SPAWN_BELIZE.lonDeg,
+      140,
+    );
+
+    const canvas = renderer.domElement;
+    this.character.setCollisionSystem(this.localEnv.getCollisionSystem());
+    this.character.setBridgeProvider(() => this.localEnv.getWalkableBridges());
+    this.character.setCallbacks({
+      onFootstep: (biome) => this.audio.playFootstep(biome),
+      onPerspectiveChange: (p) => this.hud?.setPerspectiveLabel(p),
+    });
+    this.pipeline.prefetchElevation(
+      DEFAULT_SPAWN_BELIZE.latDeg,
+      DEFAULT_SPAWN_BELIZE.lonDeg,
+      true,
+    );
+    this.freeFlight.setOnSpeedChange((speed) => {
+      this.hud?.devDrawer.syncFreeFlightState(this.freeFlight.isActive(), speed);
+    });
+    this.cleanupInputFns.push(this.character.bindInputEvents(canvas));
+    this.cleanupInputFns.push(this.freeFlight.bindInputEvents(canvas));
+    this.cleanupInputFns.push(this.bindGlobalShortcuts(canvas));
+
+    this.initHudShell();
+    this.xrBridge.buildSpatialCard(this, {
+      onBelizeSpawn: () => this.resetToBelizeSpawn(),
+      onOrbitView: () => this.teleportDeveloper(17.5, -84.0, 1_850_000, false),
+      onToast: (msg) => this.hud?.showToast(msg),
+    });
+
+    this.updateTitleCamera(camera);
+    this.updateAdaptiveCameraNear(camera, this.activeCamGeo.altMeters);
+    this.terrain.syncRenderState(
+      this.atmosphere.sunDirection,
+      0,
+      this.activeCamGeo.altMeters,
+      null,
+      0,
+    );
+    this.terrain.prewarmAround(this.activeCamEcef, camera, this.origin);
+  }
+
+  private initHudShell(): void {
+    const uiRoot = document.getElementById('ui-root');
+    if (!uiRoot) return;
+    this.hud = new HudController(
+      uiRoot,
+      this.pipeline,
+      {
+        onStartWorld: (lat, lon) => this.enterPlayableWorld(lat, lon),
+        onResume: () => this.setAppMode('playing'),
+        onReturnToTitle: () => this.returnToTitle(),
+        onEnterXr: () =>
+          void this.xrBridge.requestXrSession((msg) => this.hud?.showToast(msg)),
+        onTogglePerspective: () => this.character.togglePerspective(),
+        onSetUtcHours: (h) => this.atmosphere.setUtcHours(h),
+        onToggleMute: () => {
+          const next = !this.audio.isMuted();
+          this.audio.setMuted(next);
+          return next;
+        },
+        onResetBelize: () => this.resetToBelizeSpawn(),
+        onToggleDevMode: () => this.toggleDevDrawer(),
+        onToggleFullMap: () => this.toggleFullMap(),
+      },
+      {
+        onClose: () => this.closeDevDrawer(),
+        onToggleFreeFlight: (en) => this.setFreeFlightMode(en),
+        onSetFlightSpeed: (s) => this.freeFlight.setBaseSpeed(s),
+        onToggleAutoSpeed: (en) => this.freeFlight.setAutoAltitudeSpeed(en),
+        onTeleport: (lat, lon, alt, moveChar) =>
+          this.teleportDeveloper(lat, lon, alt, moveChar),
+        onSetPointA: () => this.measurer.setPointA(this.getCurrentPointOnSurface()),
+        onSetPointB: () => this.measurer.setPointB(this.getCurrentPointOnSurface()),
+        onClearMeasure: () => this.measurer.resetMeasurement(),
+        onToggleWireframe: (en) => this.terrain.setWireframe(en),
+        onToggleLodHeat: (en) => this.terrain.setLodHeatMode(en),
+        onToggleCollisionOverlay: (en) =>
+          this.localEnv.setInfraDebugOptions({collisionOverlay: en}),
+        onToggleTopologyOverlay: (en) =>
+          this.localEnv.setInfraDebugOptions({topologyOverlay: en}),
+        onToggleRoadWireframe: (en) =>
+          this.localEnv.setInfraDebugOptions({roadWireframe: en}),
+        onToggleWaterwayOverlay: (en) =>
+          this.localEnv.setInfraDebugOptions({waterwayOverlay: en}),
+        onRunVerification: () =>
+          runPlanetVerificationSuite(
+            this.pipeline,
+            this.origin,
+            this.collectDiagnostics(),
+            this.terrain.getEarthTextureDimensions(),
+            this.localEnv.getCollisionSystem(),
+            this.character.getLastSurfaceSample(),
+          ),
+        onFlushRamCache: () => {
+          const flushed = narcoWorldRepo.flushLayer3RamCache();
+          this.localEnv.flushChunkGpuCache();
+          return flushed;
+        },
+        onRequestLiveRefresh: () => this.pushLiveHudSnapshot(),
+        onStatusToast: (msg) => this.hud?.showToast(msg),
+      },
+      {
+        onClose: () => this.closeFullMap(),
+        onTeleportCamera: (lat, lon, alt) => this.teleportDeveloper(lat, lon, alt, false),
+        onSpawnCharacter: (lat, lon) => this.teleportDeveloper(lat, lon, 0, true),
+      },
+    );
+    this.hud.setMode('title');
+  }
+
+  onXRSessionStarted(): void {
+    if (this.appMode === 'title') {
+      this.enterPlayableWorld(
+        DEFAULT_SPAWN_BELIZE.latDeg,
+        DEFAULT_SPAWN_BELIZE.lonDeg,
+      );
+    }
+    this.xrBridge.onSessionStarted();
+  }
+
+  onXRSessionEnded(): void {
+    this.xrBridge.onSessionEnded();
+  }
+
+  private bindGlobalShortcuts(canvas: HTMLCanvasElement): () => void {
+    const isTyping = (target: EventTarget | null): boolean =>
+      target instanceof HTMLElement &&
+      (target.tagName === 'INPUT' ||
+        target.tagName === 'TEXTAREA' ||
+        target.tagName === 'SELECT');
+
+    const onKeyDown = (e: KeyboardEvent): void => {
+      if (this.appMode === 'title') {
+        if ((e.code === 'Enter' || e.code === 'Space') && !isTyping(e.target)) {
+          e.preventDefault();
+          this.hud?.triggerStartFromInputs();
+        }
+        return;
+      }
+      if (e.code === 'KeyM' && !isTyping(e.target) && this.appMode === 'playing') {
+        e.preventDefault();
+        this.toggleFullMap();
+        return;
+      }
+      if (e.code === 'F2') {
+        e.preventDefault();
+        if (this.hud?.fullMap.isOpen()) this.closeFullMap();
+        this.toggleDevDrawer();
+        return;
+      }
+      if (e.code === 'KeyH' && !isTyping(e.target) && this.appMode === 'playing' && !this.hud?.fullMap.isOpen()) {
+        this.hud?.toggleDockCollapse();
+        return;
+      }
+      if (e.code === 'KeyI' && !isTyping(e.target) && this.appMode === 'playing' && !this.hud?.fullMap.isOpen()) {
+        this.hud?.toggleLocationInfo();
+        return;
+      }
+      if (e.code === 'Escape') {
+        if (this.hud?.fullMap.isOpen()) {
+          this.closeFullMap();
+        } else if (this.hud?.devDrawer.isOpen()) {
+          this.closeDevDrawer();
+        } else if (this.appMode === 'playing') {
+          this.setAppMode('paused');
+        } else if (this.appMode === 'paused') {
+          this.setAppMode('playing');
+        }
+      }
+    };
+
+    const onDoubleClick = (): void => {
+      if (
+        this.appMode === 'playing' &&
+        !this.hud?.devDrawer.isOpen() &&
+        !this.hud?.fullMap.isOpen() &&
+        document.pointerLockElement !== canvas
+      ) {
+        void canvas.requestPointerLock?.();
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    canvas.addEventListener('dblclick', onDoubleClick);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      canvas.removeEventListener('dblclick', onDoubleClick);
+    };
+  }
+
+  private enterPlayableWorld(latDeg: number, lonDeg: number): void {
+    this.audio.start();
+    this.freeFlight.setActive(false);
+    this.character.spawnAt(latDeg, lonDeg);
+    this.origin.setOrigin(this.character.positionEcef);
+    this.setAppMode('playing');
+    this.hud?.devDrawer.setOpen(false);
+    this.hud?.setDevActiveIndicator(false);
+    this.hud?.devDrawer.syncFreeFlightState(false, this.freeFlight.getBaseSpeed());
+    this.hud?.setPerspectiveLabel(this.character.getPerspective());
+
+    const camera = xb.core.camera as THREE.PerspectiveCamera;
+    this.pipeline.prefetchElevation(latDeg, lonDeg, true);
+    this.localEnv.invalidate();
+    this.character.update(0.016, this.origin, camera, true);
+    this.localEnv.update(this.character.geodetic, this.origin, this.character.geodetic.altMeters);
+    const cutout = this.localEnv.getCutoutState();
+    this.terrain.syncRenderState(
+      this.atmosphere.sunDirection,
+      this.elapsedSec,
+      this.character.geodetic.altMeters,
+      cutout.center,
+      cutout.radius,
+    );
+    this.terrain.prewarmAround(this.character.positionEcef, camera, this.origin);
+    this.lastLocationCtx = this.buildLiveLocationContext(
+      this.character.geodetic.latDeg,
+      this.character.geodetic.lonDeg,
+      0,
+    );
+    this.hud?.updateMinimap(
+      this.character.geodetic,
+      this.character.getTelemetry().headingDeg,
+      false,
+      this.lastLocationCtx,
+      true,
+    );
+    const placeLabel = this.lastLocationCtx.activeStreet
+      ? `${this.lastLocationCtx.activeStreet}, ${this.lastLocationCtx.settlement?.name ?? 'Earth'}`
+      : `${latDeg.toFixed(4)}°, ${lonDeg.toFixed(4)}°`;
+    this.hud?.showToast(
+      `Spawned on ${placeLabel} — Drag or double-click canvas to look.`,
+    );
+  }
+
+  private returnToTitle(): void {
+    if (document.pointerLockElement) document.exitPointerLock();
+    this.freeFlight.setActive(false);
+    this.hud?.devDrawer.setOpen(false);
+    this.setAppMode('title');
+  }
+
+  private setAppMode(mode: AppMode): void {
+    this.appMode = mode;
+    this.hud?.setMode(mode);
+    const playing = mode === 'playing';
+    this.character.setEnabled(playing && !this.freeFlight.isActive());
+    if (!playing && document.pointerLockElement) document.exitPointerLock();
+  }
+
+  private resetToBelizeSpawn(): void {
+    this.freeFlight.setActive(false);
+    this.character.spawnAt(
+      DEFAULT_SPAWN_BELIZE.latDeg,
+      DEFAULT_SPAWN_BELIZE.lonDeg,
+    );
+    this.origin.setOrigin(this.character.positionEcef);
+    this.localEnv.invalidate();
+    this.hud?.invalidateMinimap();
+    this.character.setEnabled(this.appMode === 'playing');
+    this.hud?.devDrawer.syncFreeFlightState(false, this.freeFlight.getBaseSpeed());
+    this.hud?.showToast('Returned to Belize City Waterfront (Regent St).');
+  }
+
+  private toggleFullMap(): void {
+    if (!this.hud) return;
+    if (this.hud.fullMap.isOpen()) {
+      this.closeFullMap();
+      return;
+    }
+    if (document.pointerLockElement) document.exitPointerLock();
+    const inFreeFlight = this.freeFlight.isActive();
+    const coord = inFreeFlight ? this.activeCamGeo : this.character.geodetic;
+    const heading = inFreeFlight
+      ? this.freeFlight.getHeadingDeg()
+      : this.character.getTelemetry().headingDeg;
+    this.character.setEnabled(false);
+    this.hud.fullMap.openMap(coord, heading);
+    this.hud.setFullMapIndicator(true);
+  }
+
+  private closeFullMap(): void {
+    if (!this.hud) return;
+    this.hud.fullMap.closeMap();
+    this.hud.setFullMapIndicator(false);
+    this.character.setEnabled(this.appMode === 'playing' && !this.freeFlight.isActive());
+  }
+
+  private toggleDevDrawer(): void {
+    if (!this.hud) return;
+    const nextOpen = !this.hud.devDrawer.isOpen();
+    this.hud.devDrawer.setOpen(nextOpen);
+    this.hud.setDevActiveIndicator(nextOpen || this.freeFlight.isActive());
+    if (nextOpen) {
+      if (document.pointerLockElement) document.exitPointerLock();
+      this.pushLiveHudSnapshot();
+    }
+  }
+
+  private closeDevDrawer(): void {
+    this.hud?.devDrawer.setOpen(false);
+    this.hud?.setDevActiveIndicator(this.freeFlight.isActive());
+  }
+
+  private setFreeFlightMode(enabled: boolean): void {
+    if (enabled) {
+      const p = this.character.geodetic;
+      this.freeFlight.teleportTo(p.latDeg, p.lonDeg, p.altMeters + 45, -24);
+      this.freeFlight.setActive(true);
+      this.character.setEnabled(false);
+      this.hud?.showToast(
+        'Developer Free-Flight active — WASD + Q/E to fly, Scroll for speed.',
+      );
+    } else {
+      this.freeFlight.setActive(false);
+      this.character.setEnabled(this.appMode === 'playing');
+      this.origin.setOrigin(this.character.positionEcef);
+      this.hud?.showToast('Returned to playable 1.8m character.');
+    }
+    this.hud?.setDevActiveIndicator(enabled || Boolean(this.hud?.devDrawer.isOpen()));
+    this.hud?.devDrawer.syncFreeFlightState(enabled, this.freeFlight.getBaseSpeed());
+  }
+
+  private teleportDeveloper(
+    latDeg: number,
+    lonDeg: number,
+    altMeters: number,
+    moveCharacter: boolean,
+  ): void {
+    const camera = xb.core.camera as THREE.PerspectiveCamera;
+    this.pipeline.prefetchElevation(latDeg, lonDeg, true);
+    if (moveCharacter) {
+      this.freeFlight.setActive(false);
+      this.character.spawnAt(latDeg, lonDeg);
+      this.origin.setOrigin(this.character.positionEcef);
+      this.character.setEnabled(this.appMode === 'playing');
+      this.character.update(0.016, this.origin, camera, true);
+      this.localEnv.invalidate();
+      this.localEnv.update(this.character.geodetic, this.origin, this.character.geodetic.altMeters);
+      const cutout = this.localEnv.getCutoutState();
+      this.terrain.syncRenderState(
+        this.atmosphere.sunDirection,
+        this.elapsedSec,
+        this.character.geodetic.altMeters,
+        cutout.center,
+        cutout.radius,
+      );
+      this.terrain.prewarmAround(this.character.positionEcef, camera, this.origin);
+    } else {
+      this.freeFlight.setActive(true);
+      this.character.setEnabled(false);
+      const ground = this.pipeline.sampleElevation(latDeg, lonDeg);
+      const safeAlt = altMeters < ground + 25 ? ground + 45 : altMeters;
+      this.freeFlight.teleportTo(latDeg, lonDeg, safeAlt);
+      this.origin.setOrigin(this.freeFlight.positionEcef);
+      this.freeFlight.update(0.016, this.origin, camera, (lat, lon) =>
+        this.pipeline.sampleElevation(lat, lon),
+      );
+      this.localEnv.invalidate();
+      this.localEnv.update(this.freeFlight.geodetic, this.origin, safeAlt);
+      const cutout = this.localEnv.getCutoutState();
+      this.terrain.syncRenderState(
+        this.atmosphere.sunDirection,
+        this.elapsedSec,
+        safeAlt,
+        cutout.center,
+        cutout.radius,
+      );
+      this.terrain.prewarmAround(this.freeFlight.positionEcef, camera, this.origin);
+    }
+    this.hud?.invalidateMinimap();
+    this.hud?.devDrawer.syncFreeFlightState(
+      this.freeFlight.isActive(),
+      this.freeFlight.getBaseSpeed(),
+    );
+    this.hud?.setDevActiveIndicator(true);
+    this.hud?.showToast(`Teleported to ${latDeg.toFixed(4)}°, ${lonDeg.toFixed(4)}°`);
+  }
+
+  private getCurrentPointOnSurface(): GeodeticCoord {
+    const src = this.freeFlight.isActive()
+      ? this.freeFlight.geodetic
+      : this.character.geodetic;
+    const elev = this.pipeline.sampleElevation(src.latDeg, src.lonDeg);
+    return {latDeg: src.latDeg, lonDeg: src.lonDeg, altMeters: Math.max(0, elev)};
+  }
+
+  private updateAdaptiveCameraNear(
+    camera: THREE.PerspectiveCamera,
+    altMeters: number,
+  ): void {
+    const safeAlt = Math.max(0, altMeters);
+    const desiredNear =
+      safeAlt < 40
+        ? 0.22
+        : safeAlt < 300
+          ? 0.22 + ((safeAlt - 40) / 260) * 1.4
+          : safeAlt < 5_000
+            ? 1.62 + ((safeAlt - 300) / 4_700) * 18.0
+            : safeAlt < 80_000
+              ? 19.6 + ((safeAlt - 5_000) / 75_000) * 380.0
+              : Math.min(8_000, 400 + (safeAlt - 80_000) * 0.004);
+
+    if (Math.abs(desiredNear - this.lastCamNear) / Math.max(0.1, this.lastCamNear) > 0.08) {
+      this.lastCamNear = desiredNear;
+      camera.near = desiredNear;
+      camera.updateProjectionMatrix();
+    }
+  }
+
+  private updateTitleCamera(camera: THREE.PerspectiveCamera): void {
+    const orbitAngle = this.elapsedSec * 0.035;
+    const lat = 17.5 + Math.sin(orbitAngle) * 7.5;
+    const lon = -84.0 + Math.cos(orbitAngle) * 14.0;
+    const alt = 3_150_000;
+
+    geodeticToEcef(lat, lon, alt, this.activeCamEcef);
+    this.activeCamGeo.latDeg = lat;
+    this.activeCamGeo.lonDeg = lon;
+    this.activeCamGeo.altMeters = alt;
+    this.origin.updateFromFocus(this.activeCamEcef);
+
+    this.origin.ecefToLocal(this.activeCamEcef, camera.position);
+    setEnuQuaternion(lat, lon, this.titleQuat);
+    this.titleLookEuler.set(-Math.PI * 0.44, -0.35 + orbitAngle * 0.25, 0, 'YXZ');
+    this.titleLookQuat.setFromEuler(this.titleLookEuler);
+    camera.quaternion.copy(this.titleQuat).multiply(this.titleLookQuat);
+
+    this.atmosphere.setUtcHours(15.8 + Math.sin(this.elapsedSec * 0.05) * 0.6);
+  }
+
+  update(): void {
+    const rawDt = xb.getDeltaTime();
+    const dt = Math.min(Math.max(rawDt, 0.0001), 0.05);
+    this.elapsedSec += dt;
+    if (rawDt > 0) {
+      this.smoothedFps = THREE.MathUtils.lerp(
+        this.smoothedFps,
+        Math.min(120, 1 / rawDt),
+        0.08,
+      );
+    }
+
+    const camera = xb.core.camera as THREE.PerspectiveCamera;
+    const scene = xb.core.scene;
+
+    if (this.appMode === 'title') {
+      this.updateTitleCamera(camera);
+    } else if (this.freeFlight.isActive()) {
+      if (!this.hud?.fullMap.isOpen()) {
+        this.freeFlight.update(dt, this.origin, camera, (lat, lon) =>
+          this.pipeline.sampleElevation(lat, lon),
+        );
+      }
+      this.origin.updateFromFocus(this.freeFlight.positionEcef);
+      this.origin.ecefToLocal(this.freeFlight.positionEcef, camera.position);
+      Object.assign(this.activeCamEcef, this.freeFlight.positionEcef);
+      Object.assign(this.activeCamGeo, this.freeFlight.geodetic);
+      this.origin.ecefToLocal(this.character.positionEcef, this.character.rig.position);
+    } else {
+      const controlCam = !this.xrBridge.isSessionActive();
+      const prevOx = this.origin.originEcef.x;
+      const prevOy = this.origin.originEcef.y;
+      const prevOz = this.origin.originEcef.z;
+
+      this.character.update(dt, this.origin, camera, controlCam);
+
+      if (this.origin.updateFromFocus(this.character.positionEcef)) {
+        // Shift camera & rig immediately by the exact inverse origin delta -> ZERO 1-frame snap!
+        const dx = prevOx - this.origin.originEcef.x;
+        const dy = prevOy - this.origin.originEcef.y;
+        const dz = prevOz - this.origin.originEcef.z;
+        this.character.shiftLocalCamera(dx, dy, dz);
+        if (controlCam) {
+          camera.position.x += dx;
+          camera.position.y += dy;
+          camera.position.z += dz;
+        }
+      }
+      this.origin.ecefToLocal(this.character.positionEcef, this.character.rig.position);
+      if (controlCam) {
+        this.origin.localToEcef(camera.position, this.activeCamEcef);
+        ecefToGeodetic(
+          this.activeCamEcef.x,
+          this.activeCamEcef.y,
+          this.activeCamEcef.z,
+          this.activeCamGeo,
+        );
+      } else {
+        Object.assign(this.activeCamEcef, this.character.positionEcef);
+        Object.assign(this.activeCamGeo, this.character.geodetic);
+      }
+    }
+
+    this.updateAdaptiveCameraNear(camera, this.activeCamGeo.altMeters);
+
+    getGeodeticNormal(this.activeCamGeo.latDeg, this.activeCamGeo.lonDeg, this.tempNormal);
+    this.atmosphere.update(
+      dt,
+      this.elapsedSec,
+      this.activeCamEcef,
+      this.tempNormal,
+      this.origin,
+      this.activeCamGeo.altMeters,
+      scene,
+      camera.position,
+    );
+
+    // Update LocalEnvironment BEFORE TerrainQuadtree so the circular micro-terrain
+    // cutout is 100% synchronized in the same frame (zero surface overlap or seam lag)
+    const envFocusGeo = this.freeFlight.isActive()
+      ? this.activeCamGeo
+      : this.character.geodetic;
+    this.localEnv.update(envFocusGeo, this.origin, this.activeCamGeo.altMeters);
+
+    const cutout = this.localEnv.getCutoutState();
+    this.terrain.syncRenderState(
+      this.atmosphere.sunDirection,
+      this.elapsedSec,
+      this.activeCamGeo.altMeters,
+      cutout.center,
+      cutout.radius,
+    );
+    this.terrain.updateStreaming(this.activeCamEcef, camera, this.origin);
+
+    this.ocean.update(
+      this.elapsedSec,
+      this.activeCamGeo,
+      this.origin,
+      this.atmosphere.sunDirection,
+      this.activeCamGeo.altMeters,
+      this.atmosphere.horizonColor,
+      this.atmosphere.zenithColor,
+      this.atmosphere.getFogDensity(),
+    );
+    this.measurer.update(this.origin, this.activeCamEcef);
+
+    const telemetry = this.character.getTelemetry();
+    const activeSpeed = this.freeFlight.isActive()
+      ? this.freeFlight.getEffectiveSpeed() * 0.25
+      : telemetry.speedMetersPerSec;
+    this.audio.update(
+      this.elapsedSec,
+      this.activeCamGeo.altMeters,
+      activeSpeed,
+      this.activeCamGeo.altMeters < 0,
+    );
+
+    const inFreeFlight = this.freeFlight.isActive();
+    const mapCoord = inFreeFlight ? this.activeCamGeo : telemetry.geodetic;
+
+    const demRev = this.pipeline.getElevationRevision();
+    const chunkRev = this.localEnv.getChunkRevision();
+    if (demRev !== this.lastDemRevision || chunkRev !== this.lastChunkRevision) {
+      this.lastDemRevision = demRev;
+      this.lastChunkRevision = chunkRev;
+      this.hud?.invalidateMinimap();
+      if (this.appMode === 'playing' && !inFreeFlight) {
+        this.character.regroundIfSettling();
+      }
+    }
+
+    this.hudUpdateAccum += dt;
+    const shouldRefreshContext = this.hudUpdateAccum >= 0.08 || !this.lastLocationCtx;
+    if (shouldRefreshContext) {
+      const aglMeters = inFreeFlight
+        ? Math.max(
+            0,
+            this.activeCamGeo.altMeters -
+              Math.max(0, this.pipeline.sampleElevation(mapCoord.latDeg, mapCoord.lonDeg)),
+          )
+        : telemetry.altitudeAglMeters;
+      this.lastLocationCtx = this.buildLiveLocationContext(
+        mapCoord.latDeg,
+        mapCoord.lonDeg,
+        aglMeters,
+      );
+    }
+
+    if (this.appMode === 'playing' && this.lastLocationCtx) {
+      const mapHeading = inFreeFlight
+        ? this.freeFlight.getHeadingDeg()
+        : telemetry.headingDeg;
+      if (this.hud?.fullMap.isOpen()) {
+        this.hud.fullMap.syncPlayer(mapCoord, mapHeading);
+      } else {
+        this.hud?.updateMinimap(
+          mapCoord,
+          mapHeading,
+          inFreeFlight,
+          this.lastLocationCtx,
+        );
+      }
+    }
+
+    if (this.hudUpdateAccum >= 0.08 && this.lastLocationCtx) {
+      this.hudUpdateAccum = 0;
+      this.pushLiveHudSnapshot();
+      this.xrBridge.updateSpatialTelemetry(this.activeCamGeo);
+    }
+  }
+
+  private pushLiveHudSnapshot(): void {
+    if (!this.hud) return;
+    const telemetry = this.character.getTelemetry();
+    const inFreeFlight = this.freeFlight.isActive();
+    const mapCoord = inFreeFlight ? this.activeCamGeo : telemetry.geodetic;
+    if (!this.lastLocationCtx) {
+      const aglMeters = inFreeFlight
+        ? Math.max(
+            0,
+            this.activeCamGeo.altMeters -
+              Math.max(0, this.pipeline.sampleElevation(mapCoord.latDeg, mapCoord.lonDeg)),
+          )
+        : telemetry.altitudeAglMeters;
+      this.lastLocationCtx = this.buildLiveLocationContext(
+        mapCoord.latDeg,
+        mapCoord.lonDeg,
+        aglMeters,
+      );
+    }
+
+    const diag = this.collectDiagnostics();
+    let activeTelemetry: PlayerTelemetry = telemetry;
+    if (inFreeFlight) {
+      const surfaceSample = this.pipeline.sampleTerrain(
+        this.activeCamGeo.latDeg,
+        this.activeCamGeo.lonDeg,
+        true,
+      );
+      activeTelemetry = {
+        geodetic: {...this.activeCamGeo},
+        terrainElevationMeters: surfaceSample.elevationMeters,
+        altitudeAglMeters: Math.max(
+          0,
+          this.activeCamGeo.altMeters - surfaceSample.elevationMeters,
+        ),
+        speedMetersPerSec: this.freeFlight.getEffectiveSpeed(),
+        locomotion: telemetry.locomotion,
+        perspective: telemetry.perspective,
+        biome: surfaceSample.biome,
+        headingDeg: this.freeFlight.getHeadingDeg(),
+        isSubmerged: this.activeCamGeo.altMeters < 0,
+        provenance: surfaceSample.provenance,
+      };
+    }
+    const devOpen = Boolean(this.hud.devDrawer.isOpen());
+    const nearestBuilding = devOpen
+      ? this.localEnv.inspectNearestBuilding(mapCoord.latDeg, mapCoord.lonDeg)
+      : null;
+    const surfaceSample = devOpen ? this.character.getLastSurfaceSample() : null;
+    const collisionStats = devOpen ? this.localEnv.getCollisionStats() : null;
+    this.hud.updateHud(
+      mapCoord,
+      activeTelemetry,
+      inFreeFlight,
+      this.atmosphere.getUtcHours(),
+      diag,
+      this.lastLocationCtx,
+      nearestBuilding,
+      surfaceSample,
+      collisionStats,
+    );
+  }
+
+  private buildLiveLocationContext(
+    latDeg: number,
+    lonDeg: number,
+    aglMeters: number,
+  ): LocationContext {
+    const base = resolveLocationContext(
+      latDeg,
+      lonDeg,
+      this.localEnv.getActiveSettlement(),
+      this.localEnv.getActiveStreets(),
+      this.localEnv.getActiveLandmarks(),
+      aglMeters,
+    );
+    const persistentMatch = this.localEnv.queryPersistentStreet(latDeg, lonDeg);
+    if (!persistentMatch) {
+      const hasDem = this.pipeline.getPersistentDemGridCount() > 0;
+      if (!hasDem) return base;
+      return {
+        ...base,
+        provenanceLabel: '10-99 Layer 2 Binary DEM + WGS84 Gazetteer',
+      };
+    }
+
+    const isHighwayClass =
+      persistentMatch.highway === 'motorway' ||
+      persistentMatch.highway === 'trunk' ||
+      persistentMatch.highway === 'primary';
+    return {
+      ...base,
+      activeStreet: persistentMatch.bridge
+        ? `${persistentMatch.name} (Bridge)`
+        : persistentMatch.name,
+      activeHighway: isHighwayClass ? persistentMatch.name : base.activeHighway,
+      provenanceLabel: '10-99 Layer 2 Persistent World (1:1 WGS84 · 0 Ext Calls)',
+    };
+  }
+
+  private collectDiagnostics(): StreamingDiagnostics {
+    const stats = this.terrain.getStats();
+    const perf = performance as Performance & {memory?: {usedJSHeapSize: number}};
+    return {
+      activeTiles: stats.activeTiles,
+      cachedTiles: stats.cachedTiles,
+      queuedBuilds: stats.queuedBuilds,
+      maxLodLevel: stats.maxLodLevel,
+      visibleTriangles: stats.visibleTriangles,
+      fps: this.smoothedFps,
+      memoryMb: perf.memory ? perf.memory.usedJSHeapSize / (1024 * 1024) : null,
+      originShifts: this.origin.getShiftCount(),
+      offlineModeOnly: true,
+      activeSettlementName: this.localEnv.getActiveSettlement()?.name ?? null,
+      americasAtlasCount: AMERICAS_ATLAS.length,
+    };
+  }
+
+  dispose(): void {
+    this.cleanupInputFns.forEach((fn) => fn());
+    this.cleanupInputFns = [];
+    this.hud?.dispose();
+    this.terrain.dispose();
+    this.atmosphere.dispose();
+    this.ocean.dispose();
+    this.localEnv.dispose();
+    this.character.dispose();
+    this.measurer.dispose();
+    this.audio.dispose();
+  }
+}

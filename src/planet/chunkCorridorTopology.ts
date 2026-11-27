@@ -1,0 +1,778 @@
+/**
+ * 10-99 System B — Unified Infrastructure Corridor & Hydrology Topology Resolver
+ *
+ * Purpose:
+ *   Resolves roads, shared intersections, circular roundabouts, divided
+ *   dual-carriageway central medians, canal/drain channels, and road-over-canal
+ *   culvert crossings into ONE authoritative topological description BEFORE
+ *   visual meshes or physical colliders are built.
+ * Responsibilities:
+ *   - Detect roundabouts first and establish clean outer exclusion envelopes
+ *     so approach sidewalks and lane markings never protrude into roundabouts.
+ *   - Detect divided dual carriageways (e.g., Freetown Rd, Central American
+ *     Blvd) so opposing inner lanes share a clean curbed central median instead
+ *     of colliding fragmented inner sidewalk slabs.
+ *   - Detect every non-bridge road crossing a mapped canal/drain, smoothly grade
+ *     the culvert crossing elevation, and record exact crossing break intervals
+ *     on the waterway so canal railings and wall caps break cleanly at roads.
+ * Dependencies:
+ *   - `../constants.ts`, `../geospatial/geospatialPipeline.ts`,
+ *     `../world/worldRegistryTypes.ts`, `./chunkRoundaboutBuilder.ts`.
+ * Invariants:
+ *   - Pure deterministic computation from Layer 2 chunk data + elevation grid.
+ *   - Both `chunkRoadBuilder` and `chunkUrbanPropsBuilder` consume this output.
+ * Limitations:
+ *   - Parallel dual-carriageway pairing operates within the current chunk bounds.
+ */
+
+import {WGS84_MEAN_RADIUS} from '../constants.ts';
+import {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
+import type {NarcoChunkData, NarcoRoad} from '../world/worldRegistryTypes.ts';
+import {detectRoundabout} from './chunkRoundaboutBuilder.ts';
+import {
+  classifyWaterway,
+  getEffectiveRoadWidth,
+  getRoadElevationLayerOffset,
+  pointToSegmentDist2D,
+  quantizeCoordKey,
+  resolveDualCarriagewayMedians,
+  segmentIntersect2D,
+  type CorridorVertex,
+  type CulvertCrossingSpec,
+  type JunctionNodeInfo,
+  type LateralEdgeMode,
+  type MedianStripSpec,
+  type ResolvedChunkCorridor,
+  type ResolvedRoadCorridor,
+  type ResolvedWaterwaySegment,
+  type RoundaboutEnvelope,
+} from './chunkCorridorTypes.ts';
+
+export {
+  getEffectiveRoadWidth,
+  getRoadElevationLayerOffset,
+  quantizeCoordKey,
+  type CorridorVertex,
+  type CulvertCrossingSpec,
+  type JunctionNodeInfo,
+  type LateralEdgeMode,
+  type MedianStripSpec,
+  type ResolvedChunkCorridor,
+  type ResolvedRoadCorridor,
+  type ResolvedWaterwaySegment,
+  type RoundaboutEnvelope,
+};
+
+export function resolveChunkCorridorTopology(
+  chunk: NarcoChunkData,
+  anchorLat: number,
+  anchorLon: number,
+  metersPerLat: number,
+  metersPerLon: number,
+  pipeline: GeospatialPipeline
+): ResolvedChunkCorridor {
+  const toLocalRaw = (lat: number, lon: number) => {
+    const east = (lon - anchorLon) * metersPerLon;
+    const south = -(lat - anchorLat) * metersPerLat;
+    const curveDrop = (east * east + south * south) / (2.0 * WGS84_MEAN_RADIUS);
+    const rawElev = pipeline.sampleElevation(lat, lon);
+    return {east, south, elev: rawElev - curveDrop, rawElev, curveDrop};
+  };
+
+  // 1. Resolve all non-coastline waterway segments first with smoothed continuous bank elevations
+  const waterwaySegments: ResolvedWaterwaySegment[] = [];
+  for (const ww of chunk.waterways) {
+    if (ww.kind === 'coastline' || ww.coords.length < 2) continue;
+    const {kind, halfW} = classifyWaterway(ww);
+    const waterAsl = kind === 'drain' ? -0.18 : 0.04;
+
+    // Sample local coordinates & raw bank elevations per vertex, then smooth along polyline
+    // so adjacent canal wall segments never stair-step vertically.
+    const wwVerts = ww.coords.map(([lat, lon]) => ({
+      lat,
+      lon,
+      loc: toLocalRaw(lat, lon),
+    }));
+    const rawBankAsl: number[] = new Array(wwVerts.length).fill(1.40);
+    for (let i = 0; i < wwVerts.length; i++) {
+      if (kind === 'river') {
+        rawBankAsl[i] = 1.40;
+        continue;
+      }
+      const prev = wwVerts[Math.max(0, i - 1)];
+      const next = wwVerts[Math.min(wwVerts.length - 1, i + 1)];
+      const dx = next.loc.east - prev.loc.east;
+      const dz = next.loc.south - prev.loc.south;
+      const l = Math.hypot(dx, dz) || 1;
+      const nx = -dz / l;
+      const nz = dx / l;
+      const v = wwVerts[i];
+      const probe = Math.max(
+        pipeline.sampleElevation(
+          v.lat - (nz * (halfW + 3.5)) / metersPerLat,
+          v.lon + (nx * (halfW + 3.5)) / metersPerLon
+        ),
+        pipeline.sampleElevation(
+          v.lat + (nz * (halfW + 3.5)) / metersPerLat,
+          v.lon - (nx * (halfW + 3.5)) / metersPerLon
+        )
+      );
+      rawBankAsl[i] = Math.max(1.36, Math.min(2.22, probe > 0.8 ? probe + 0.12 : 1.44));
+    }
+
+    // Two-pass 1D smoothing along the waterway polyline for continuous coping caps
+    let smoothedBank = rawBankAsl;
+    for (let pass = 0; pass < 2; pass++) {
+      const nextArr = [...smoothedBank];
+      for (let i = 1; i < smoothedBank.length - 1; i++) {
+        nextArr[i] = smoothedBank[i - 1] * 0.25 + smoothedBank[i] * 0.5 + smoothedBank[i + 1] * 0.25;
+      }
+      smoothedBank = nextArr;
+    }
+
+    for (let i = 0; i < wwVerts.length - 1; i++) {
+      const va = wwVerts[i];
+      const vb = wwVerts[i + 1];
+      const dx = vb.loc.east - va.loc.east;
+      const dz = vb.loc.south - va.loc.south;
+      const len = Math.hypot(dx, dz);
+      if (len < 0.7) continue;
+      const ux = dx / len;
+      const uz = dz / len;
+      const nx = -uz;
+      const nz = ux;
+      const mx = (va.loc.east + vb.loc.east) * 0.5;
+      const mz = (va.loc.south + vb.loc.south) * 0.5;
+      const curveDrop = (mx * mx + mz * mz) / (2.0 * WGS84_MEAN_RADIUS);
+      const bankTopAsl = (smoothedBank[i] + smoothedBank[i + 1]) * 0.5;
+
+      waterwaySegments.push({
+        waterwayId: ww.id,
+        kind,
+        a: {e: va.loc.east, s: va.loc.south, lat: va.lat, lon: va.lon, elev: va.loc.elev},
+        b: {e: vb.loc.east, s: vb.loc.south, lat: vb.lat, lon: vb.lon, elev: vb.loc.elev},
+        len,
+        ux,
+        uz,
+        nx,
+        nz,
+        halfW,
+        waterY: waterAsl - curveDrop,
+        bankTopY: bankTopAsl - curveDrop,
+        bankTopAsl,
+        curveDrop,
+        crossingBreaks: [],
+      });
+    }
+  }
+
+  // Spatial hash over waterwaySegments for O(1) crossing & proximity queries
+  const WATER_CELL = 32.0;
+  const waterwayGrid = new Map<string, ResolvedWaterwaySegment[]>();
+  for (let i = 0; i < waterwaySegments.length; i++) {
+    const w = waterwaySegments[i];
+    const pad = w.halfW + 8.0;
+    const gx0 = Math.floor((Math.min(w.a.e, w.b.e) - pad) / WATER_CELL);
+    const gx1 = Math.floor((Math.max(w.a.e, w.b.e) + pad) / WATER_CELL);
+    const gz0 = Math.floor((Math.min(w.a.s, w.b.s) - pad) / WATER_CELL);
+    const gz1 = Math.floor((Math.max(w.a.s, w.b.s) + pad) / WATER_CELL);
+    for (let gx = gx0; gx <= gx1; gx++) {
+      for (let gz = gz0; gz <= gz1; gz++) {
+        const k = `${gx}_${gz}`;
+        let arr = waterwayGrid.get(k);
+        if (!arr) {
+          arr = [];
+          waterwayGrid.set(k, arr);
+        }
+        arr.push(w);
+      }
+    }
+  }
+
+  const findNearestWaterway = (e: number, s: number): ResolvedWaterwaySegment | null => {
+    const bucket = waterwayGrid.get(`${Math.floor(e / WATER_CELL)}_${Math.floor(s / WATER_CELL)}`);
+    if (!bucket) return null;
+    for (let i = 0; i < bucket.length; i++) {
+      const w = bucket[i];
+      const {dist} = pointToSegmentDist2D(e, s, w.a.e, w.a.s, w.b.e, w.b.s);
+      if (dist <= w.halfW + 2.4) return w;
+    }
+    return null;
+  };
+
+  // 2. Build subdivided road polylines, grade culvert crossings, and register crossing breaks
+  const junctions = new Map<string, JunctionNodeInfo>();
+  const bridgeEndSpecs: Array<{
+    key: string;
+    lat: number;
+    lon: number;
+    e: number;
+    s: number;
+    rawElev: number;
+    y: number;
+    halfW: number;
+    layerY: number;
+  }> = [];
+  const rawRoads: Array<{
+    road: NarcoRoad;
+    pts: CorridorVertex[];
+    width: number;
+    halfW: number;
+    layerY: number;
+  }> = [];
+
+  for (const road of chunk.roads) {
+    if (road.coords.length < 2) continue;
+    const width = getEffectiveRoadWidth(road);
+    const halfW = width * 0.5;
+    const layerY = getRoadElevationLayerOffset(road.highway);
+
+    // Record bridge crossing breaks along waterways AND register abutment endpoints
+    if (road.bridge) {
+      for (let i = 0; i < road.coords.length - 1; i++) {
+        const a = toLocalRaw(road.coords[i][0], road.coords[i][1]);
+        const b = toLocalRaw(road.coords[i + 1][0], road.coords[i + 1][1]);
+        markWaterwayCrossings(waterwayGrid, WATER_CELL, a.east, a.south, b.east, b.south, halfW + 2.2);
+      }
+      for (const endIdx of [0, road.coords.length - 1]) {
+        const [lat, lon] = road.coords[endIdx];
+        const loc = toLocalRaw(lat, lon);
+        const key = quantizeCoordKey(lat, lon);
+        bridgeEndSpecs.push({
+          key,
+          lat,
+          lon,
+          e: loc.east,
+          s: loc.south,
+          rawElev: Math.max(1.36, loc.rawElev),
+          y: Math.max(1.36, loc.rawElev) - loc.curveDrop,
+          halfW,
+          layerY,
+        });
+      }
+      continue;
+    }
+
+    const basePts: CorridorVertex[] = [];
+    for (let i = 0; i < road.coords.length; i++) {
+      const [lat, lon] = road.coords[i];
+      const loc = toLocalRaw(lat, lon);
+      if (basePts.length > 0 && i < road.coords.length - 1) {
+        const prev = basePts[basePts.length - 1];
+        if (Math.hypot(loc.east - prev.e, loc.south - prev.s) < 0.45) continue;
+      }
+      const ww = findNearestWaterway(loc.east, loc.south);
+      const overCanal = Boolean(ww && loc.rawElev < 1.15);
+      const baseAsl = overCanal
+        ? Math.max(1.42, (ww?.bankTopAsl ?? 1.44) + 0.04)
+        : Math.max(0.32, loc.rawElev);
+      const key = quantizeCoordKey(lat, lon);
+      basePts.push({
+        e: loc.east,
+        s: loc.south,
+        y: baseAsl - loc.curveDrop,
+        rawElev: baseAsl,
+        curveDrop: loc.curveDrop,
+        lat,
+        lon,
+        key,
+        overCanal,
+      });
+    }
+    if (basePts.length < 2) continue;
+
+    // Subdivide segments > 10 m for clean terrain conformance & culvert grading
+    const pts: CorridorVertex[] = [basePts[0]];
+    for (let i = 0; i < basePts.length - 1; i++) {
+      const a = basePts[i];
+      const b = basePts[i + 1];
+      const segLen = Math.hypot(b.e - a.e, b.s - a.s);
+      const subSteps = segLen > 10.0 ? Math.min(8, Math.ceil(segLen / 9.0)) : 1;
+      for (let s = 1; s < subSteps; s++) {
+        const t = s / subSteps;
+        const lat = a.lat + (b.lat - a.lat) * t;
+        const lon = a.lon + (b.lon - a.lon) * t;
+        const loc = toLocalRaw(lat, lon);
+        const ww = findNearestWaterway(loc.east, loc.south);
+        const overCanal = Boolean(ww && loc.rawElev < 1.15);
+        const baseAsl = overCanal
+          ? Math.max(1.42, (ww?.bankTopAsl ?? 1.44) + 0.04)
+          : Math.max(0.32, loc.rawElev);
+        pts.push({
+          e: loc.east,
+          s: loc.south,
+          y: baseAsl - loc.curveDrop,
+          rawElev: baseAsl,
+          curveDrop: loc.curveDrop,
+          lat,
+          lon,
+          key: `__sub_${road.id}_${i}_${s}`,
+          overCanal,
+        });
+      }
+      pts.push(b);
+    }
+
+    for (const p of pts) {
+      if (p.key.startsWith('__sub_')) continue;
+      const rec = junctions.get(p.key);
+      if (rec) {
+        rec.count++;
+        if (halfW > rec.maxHalfW) rec.maxHalfW = halfW;
+        if (layerY > rec.maxLayer) rec.maxLayer = layerY;
+        if (p.y > rec.y) {
+          rec.y = p.y;
+          rec.rawElev = p.rawElev;
+        }
+      } else {
+        junctions.set(p.key, {
+          key: p.key,
+          count: 1,
+          maxHalfW: halfW,
+          y: p.y,
+          rawElev: p.rawElev,
+          lat: p.lat,
+          lon: p.lon,
+          e: p.e,
+          s: p.s,
+          maxLayer: layerY,
+          insideRoundabout: false,
+        });
+      }
+    }
+
+    rawRoads.push({road, pts, width, halfW, layerY});
+  }
+
+  // Bind bridge abutments to their exact connecting road elevation & mark junction trims
+  const bridgeAbutments = new Map<string, number>();
+  for (const ab of bridgeEndSpecs) {
+    const exact = junctions.get(ab.key);
+    if (exact) {
+      exact.count = Math.max(exact.count + 1, 2);
+      if (ab.halfW > exact.maxHalfW) exact.maxHalfW = ab.halfW;
+      bridgeAbutments.set(ab.key, exact.rawElev + exact.maxLayer);
+      continue;
+    }
+    // Search nearest road node within 8 m to inherit its exact surface ASL
+    let bestDist = 8.0;
+    let bestAsl = ab.rawElev + ab.layerY;
+    for (const node of junctions.values()) {
+      const d = Math.hypot(node.e - ab.e, node.s - ab.s);
+      if (d < bestDist) {
+        bestDist = d;
+        bestAsl = node.rawElev + node.maxLayer;
+      }
+    }
+    bridgeAbutments.set(ab.key, bestAsl);
+  }
+
+  // 3. Detect roundabouts FIRST and unify their ring elevation & exclusion zones
+  const roundabouts: RoundaboutEnvelope[] = [];
+  const roundaboutByRoad = new Map<string, RoundaboutEnvelope>();
+
+  for (const r of rawRoads) {
+    const detected = detectRoundabout(r.road, r.pts, r.halfW);
+    if (!detected) continue;
+    let sumAsl = 0;
+    for (const p of r.pts) sumAsl += p.rawElev;
+    const avgAsl = Math.max(1.38, sumAsl / r.pts.length);
+    const curveDrop = (detected.cx * detected.cx + detected.cz * detected.cz) / (2.0 * WGS84_MEAN_RADIUS);
+    const innerRadiusM = Math.max(3.2, detected.avgR - r.halfW - 0.35);
+    const outerRadiusM = detected.avgR + r.halfW;
+    const exclusionRadiusM = outerRadiusM + 1.5;
+
+    // Flatten roundabout ring vertices to one unified smooth ring plane (zero ripples or cracks)
+    for (const p of r.pts) {
+      p.rawElev = avgAsl;
+      p.y = avgAsl - p.curveDrop;
+    }
+
+    const env: RoundaboutEnvelope = {
+      roadId: r.road.id,
+      info: {...detected, elev: avgAsl - curveDrop},
+      halfW: r.halfW,
+      layerY: r.layerY,
+      innerRadiusM,
+      outerRadiusM,
+      exclusionRadiusM,
+      ringAslM: avgAsl + r.layerY,
+      ringLocalY: avgAsl - curveDrop + r.layerY,
+    };
+    roundabouts.push(env);
+    roundaboutByRoad.set(r.road.id, env);
+  }
+
+  // Mark junctions falling inside roundabout footprints and snap approach endpoints to ring height
+  for (const node of junctions.values()) {
+    for (const rb of roundabouts) {
+      const d = Math.hypot(node.e - rb.info.cx, node.s - rb.info.cz);
+      if (d < rb.exclusionRadiusM) {
+        node.insideRoundabout = d < rb.innerRadiusM + 0.5;
+        node.y = rb.ringLocalY - node.maxLayer;
+        node.rawElev = rb.ringAslM - node.maxLayer;
+      }
+    }
+  }
+
+  // 4. Resolve per-segment culvert crossings, roundabout exclusion zones, and dual-carriageway medians
+  const culverts: CulvertCrossingSpec[] = [];
+  const resolvedRoads: ResolvedRoadCorridor[] = [];
+
+  for (const r of rawRoads) {
+    const rbSelf = roundaboutByRoad.get(r.road.id) ?? null;
+    const isFootway =
+      r.road.highway === 'footway' || r.road.highway === 'path' || r.road.highway === 'steps';
+    const isMajor =
+      r.road.highway === 'motorway' ||
+      r.road.highway === 'trunk' ||
+      r.road.highway === 'primary' ||
+      r.road.highway === 'secondary';
+    const isResidential =
+      r.road.highway === 'tertiary' ||
+      r.road.highway === 'residential' ||
+      r.road.highway === 'unclassified';
+
+    const nSegs = r.pts.length - 1;
+    const leftEdgeMode: LateralEdgeMode[] = new Array(nSegs).fill(
+      (isMajor || isResidential) && !rbSelf ? 'sidewalk' : 'none'
+    );
+    const rightEdgeMode: LateralEdgeMode[] = new Array(nSegs).fill(
+      (isMajor || isResidential) && !rbSelf ? 'sidewalk' : 'none'
+    );
+    const leftSidewalkBreaks: Array<Array<[number, number]>> = Array.from({length: nSegs}, () => []);
+    const rightSidewalkBreaks: Array<Array<[number, number]>> = Array.from({length: nSegs}, () => []);
+    const segIsCulvert: boolean[] = new Array(nSegs).fill(false);
+    const segInRoundaboutZone: boolean[] = new Array(nSegs).fill(false);
+
+    for (let i = 0; i < nSegs; i++) {
+      const a = r.pts[i];
+      const b = r.pts[i + 1];
+      const mx = (a.e + b.e) * 0.5;
+      const mz = (a.s + b.s) * 0.5;
+
+      // Check roundabout approach exclusion & prevent approach road vertices cutting inside central island
+      if (!rbSelf) {
+        for (const rb of roundabouts) {
+          const da = Math.hypot(a.e - rb.info.cx, a.s - rb.info.cz);
+          const db = Math.hypot(b.e - rb.info.cx, b.s - rb.info.cz);
+          const dm = Math.hypot(mx - rb.info.cx, mz - rb.info.cz);
+          if (da < rb.exclusionRadiusM || db < rb.exclusionRadiusM || dm < rb.exclusionRadiusM) {
+            segInRoundaboutZone[i] = true;
+            leftEdgeMode[i] = 'none';
+            rightEdgeMode[i] = 'none';
+            // Clamp any vertex penetrating inside central island back out onto the carriageway ring
+            const minApproachR = rb.innerRadiusM + 0.65;
+            if (da < minApproachR && da > 0.05) {
+              const s = minApproachR / da;
+              a.e = rb.info.cx + (a.e - rb.info.cx) * s;
+              a.s = rb.info.cz + (a.s - rb.info.cz) * s;
+              a.lat = anchorLat - a.s / metersPerLat;
+              a.lon = anchorLon + a.e / metersPerLon;
+            }
+            if (db < minApproachR && db > 0.05) {
+              const s = minApproachR / db;
+              b.e = rb.info.cx + (b.e - rb.info.cx) * s;
+              b.s = rb.info.cz + (b.s - rb.info.cz) * s;
+              b.lat = anchorLat - b.s / metersPerLat;
+              b.lon = anchorLon + b.e / metersPerLon;
+            }
+            // Smoothly grade approach vertex into roundabout ring elevation
+            if (da < rb.outerRadiusM + 1.4) {
+              a.rawElev = rb.ringAslM - r.layerY;
+              a.y = a.rawElev - a.curveDrop;
+            }
+            if (db < rb.outerRadiusM + 1.4) {
+              b.rawElev = rb.ringAslM - r.layerY;
+              b.y = b.rawElev - b.curveDrop;
+            }
+          }
+        }
+      }
+
+      // Check genuine transverse road-over-canal culvert crossing & register railing breaks on waterway
+      const crossed = markWaterwayCrossings(waterwayGrid, WATER_CELL, a.e, a.s, b.e, b.s, r.halfW + 1.85);
+      if (crossed) {
+        segIsCulvert[i] = true;
+        // Suppress overhanging sidewalks on culvert spans so concrete headwalls sit cleanly at road edge
+        leftEdgeMode[i] = 'none';
+        rightEdgeMode[i] = 'none';
+        const deckAsl = Math.max(a.rawElev, b.rawElev, crossed.bankTopAsl + 0.04, 1.44) + r.layerY;
+        const avgDrop = (a.curveDrop + b.curveDrop) * 0.5;
+        culverts.push({
+          ax: a.e,
+          az: a.s,
+          bx: b.e,
+          bz: b.s,
+          lat1: a.lat,
+          lon1: a.lon,
+          lat2: b.lat,
+          lon2: b.lon,
+          halfW: r.halfW,
+          deckY: deckAsl - avgDrop,
+          deckAsl,
+          waterY: crossed.waterY,
+          roadName: r.road.name || 'Urban Road Culvert',
+        });
+      }
+    }
+
+    resolvedRoads.push({
+      road: r.road,
+      pts: r.pts,
+      width: r.width,
+      halfW: r.halfW,
+      layerY: r.layerY,
+      isFootway,
+      isMajor,
+      isResidential,
+      roundabout: rbSelf,
+      leftEdgeMode,
+      rightEdgeMode,
+      leftSidewalkBreaks,
+      rightSidewalkBreaks,
+      segIsCulvert,
+      segInRoundaboutZone,
+    });
+  }
+
+  // 5. Dual-carriageway central median detection (Freetown Rd / Central American Blvd)
+  const medians = resolveDualCarriagewayMedians(resolvedRoads, metersPerLat, metersPerLon);
+
+  // 6. Mid-segment road crossing & T-junction sidewalk break resolution
+  //    Ensures sidewalks and curbs NEVER obstruct intersecting streets!
+  resolveSidewalkCrossingBreaks(resolvedRoads, junctions);
+
+  return {
+    roads: resolvedRoads,
+    junctions,
+    roundabouts,
+    waterwaySegments,
+    medians,
+    culverts,
+    bridgeAbutments,
+    toLocalRaw,
+  };
+}
+
+/**
+ * Spatial-hashed O(N) pass that detects every mid-segment road intersection or
+ * T-junction where another roadway meets a road's sidewalk edge, inserting exact
+ * normalized [t0, t1] sidewalk breaks so curbs and sidewalks never block roads.
+ */
+function resolveSidewalkCrossingBreaks(
+  roads: ResolvedRoadCorridor[],
+  junctions: Map<string, JunctionNodeInfo>
+): void {
+  interface SegEntry {
+    rIdx: number;
+    sIdx: number;
+    ax: number;
+    az: number;
+    bx: number;
+    bz: number;
+    len: number;
+    halfW: number;
+    minX: number;
+    maxX: number;
+    minZ: number;
+    maxZ: number;
+  }
+
+  const CELL = 24.0;
+  const grid = new Map<string, SegEntry[]>();
+  const allSegs: SegEntry[] = [];
+
+  for (let rIdx = 0; rIdx < roads.length; rIdx++) {
+    const rc = roads[rIdx];
+    if (rc.isFootway) continue;
+    for (let sIdx = 0; sIdx < rc.pts.length - 1; sIdx++) {
+      const a = rc.pts[sIdx];
+      const b = rc.pts[sIdx + 1];
+      const len = Math.hypot(b.e - a.e, b.s - a.s);
+      if (len < 0.6) continue;
+      const pad = rc.halfW + 2.4;
+      const entry: SegEntry = {
+        rIdx,
+        sIdx,
+        ax: a.e,
+        az: a.s,
+        bx: b.e,
+        bz: b.s,
+        len,
+        halfW: rc.halfW,
+        minX: Math.min(a.e, b.e) - pad,
+        maxX: Math.max(a.e, b.e) + pad,
+        minZ: Math.min(a.s, b.s) - pad,
+        maxZ: Math.max(a.s, b.s) + pad,
+      };
+      allSegs.push(entry);
+      const gx0 = Math.floor(entry.minX / CELL);
+      const gx1 = Math.floor(entry.maxX / CELL);
+      const gz0 = Math.floor(entry.minZ / CELL);
+      const gz1 = Math.floor(entry.maxZ / CELL);
+      for (let gx = gx0; gx <= gx1; gx++) {
+        for (let gz = gz0; gz <= gz1; gz++) {
+          const k = `${gx}_${gz}`;
+          let arr = grid.get(k);
+          if (!arr) {
+            arr = [];
+            grid.set(k, arr);
+          }
+          arr.push(entry);
+        }
+      }
+    }
+  }
+
+  for (const sA of allSegs) {
+    const rA = roads[sA.rIdx];
+    const hasLeft = rA.leftEdgeMode[sA.sIdx] === 'sidewalk';
+    const hasRight = rA.rightEdgeMode[sA.sIdx] === 'sidewalk';
+    if (!hasLeft && !hasRight) continue;
+
+    const ux = (sA.bx - sA.ax) / sA.len;
+    const uz = (sA.bz - sA.az) / sA.len;
+    const nx = -uz;
+    const nz = ux;
+    const tested = new Set<SegEntry>();
+
+    const gx0 = Math.floor(sA.minX / CELL);
+    const gx1 = Math.floor(sA.maxX / CELL);
+    const gz0 = Math.floor(sA.minZ / CELL);
+    const gz1 = Math.floor(sA.maxZ / CELL);
+
+    for (let gx = gx0; gx <= gx1; gx++) {
+      for (let gz = gz0; gz <= gz1; gz++) {
+        const bucket = grid.get(`${gx}_${gz}`);
+        if (!bucket) continue;
+        for (const sB of bucket) {
+          if (sB.rIdx === sA.rIdx || tested.has(sB)) continue;
+          tested.add(sB);
+          if (sB.maxX < sA.minX || sB.minX > sA.maxX || sB.maxZ < sA.minZ || sB.minZ > sA.maxZ) {
+            continue;
+          }
+
+          // Skip nearly parallel non-crossing roads (dual carriageways handled separately)
+          const bux = (sB.bx - sB.ax) / sB.len;
+          const buz = (sB.bz - sB.az) / sB.len;
+          const dot = Math.abs(ux * bux + uz * buz);
+
+          // 1. Direct X-intersection between road centerlines
+          const hit = segmentIntersect2D(sA.ax, sA.az, sA.bx, sA.bz, sB.ax, sB.az, sB.bx, sB.bz);
+          if (hit && dot < 0.92) {
+            const clearance = (sB.halfW + 1.45) / sA.len;
+            const b0 = Math.max(0, hit.u - clearance);
+            const b1 = Math.min(1, hit.u + clearance);
+            if (hasLeft) rA.leftSidewalkBreaks[sA.sIdx].push([b0, b1]);
+            if (hasRight) rA.rightSidewalkBreaks[sA.sIdx].push([b0, b1]);
+            continue;
+          }
+
+          // 2. T-junction / driveway endpoint of sB landing near sA's curb edge
+          const checkEndpoint = (px: number, pz: number, ox: number, oz: number) => {
+            const {dist, t} = pointToSegmentDist2D(px, pz, sA.ax, sA.az, sA.bx, sA.bz);
+            if (dist > sA.halfW + sB.halfW + 2.1) return;
+            const projX = sA.ax + (sA.bx - sA.ax) * t;
+            const projZ = sA.az + (sA.bz - sA.az) * t;
+            // Side toward the incoming road's other endpoint
+            const sideVal = (ox - projX) * nx + (oz - projZ) * nz;
+            const clearance = (sB.halfW + 1.35) / sA.len;
+            const b0 = Math.max(0, t - clearance);
+            const b1 = Math.min(1, t + clearance);
+            if (dist < sA.halfW * 0.65) {
+              if (hasLeft && sideVal <= 0.4) rA.leftSidewalkBreaks[sA.sIdx].push([b0, b1]);
+              if (hasRight && sideVal >= -0.4) rA.rightSidewalkBreaks[sA.sIdx].push([b0, b1]);
+              // Ensure an asphalt junction pad exists at mid-segment T-intersections
+              if (t > 0.08 && t < 0.92) {
+                const aPt = rA.pts[sA.sIdx];
+                const bPt = rA.pts[sA.sIdx + 1];
+                const tLat = aPt.lat + (bPt.lat - aPt.lat) * t;
+                const tLon = aPt.lon + (bPt.lon - aPt.lon) * t;
+                const jKey = quantizeCoordKey(tLat, tLon);
+                if (!junctions.has(jKey)) {
+                  junctions.set(jKey, {
+                    key: jKey,
+                    count: 2,
+                    maxHalfW: Math.max(sA.halfW, sB.halfW),
+                    y: aPt.y + (bPt.y - aPt.y) * t,
+                    rawElev: aPt.rawElev + (bPt.rawElev - aPt.rawElev) * t,
+                    lat: tLat,
+                    lon: tLon,
+                    e: projX,
+                    s: projZ,
+                    maxLayer: Math.max(rA.layerY, roads[sB.rIdx].layerY),
+                    insideRoundabout: false,
+                  });
+                }
+              }
+            } else {
+              if (sideVal < 0 && hasLeft) rA.leftSidewalkBreaks[sA.sIdx].push([b0, b1]);
+              if (sideVal >= 0 && hasRight) rA.rightSidewalkBreaks[sA.sIdx].push([b0, b1]);
+            }
+          };
+
+          checkEndpoint(sB.ax, sB.az, sB.bx, sB.bz);
+          checkEndpoint(sB.bx, sB.bz, sB.ax, sB.az);
+        }
+      }
+    }
+  }
+}
+
+function markWaterwayCrossings(
+  waterwayGrid: Map<string, ResolvedWaterwaySegment[]>,
+  cellSize: number,
+  ax: number, az: number, bx: number, bz: number,
+  roadHalfClearanceM: number
+): ResolvedWaterwaySegment | null {
+  if (waterwayGrid.size === 0) return null;
+  const rLen = Math.hypot(bx - ax, bz - az);
+  if (rLen < 0.2) return null;
+  const rUx = (bx - ax) / rLen;
+  const rUz = (bz - az) / rLen;
+
+  const pad = roadHalfClearanceM + 2.0;
+  const gx0 = Math.floor((Math.min(ax, bx) - pad) / cellSize);
+  const gx1 = Math.floor((Math.max(ax, bx) + pad) / cellSize);
+  const gz0 = Math.floor((Math.min(az, bz) - pad) / cellSize);
+  const gz1 = Math.floor((Math.max(az, bz) + pad) / cellSize);
+
+  let matched: ResolvedWaterwaySegment | null = null;
+  const seen = new Set<ResolvedWaterwaySegment>();
+
+  for (let gx = gx0; gx <= gx1; gx++) {
+    for (let gz = gz0; gz <= gz1; gz++) {
+      const bucket = waterwayGrid.get(`${gx}_${gz}`);
+      if (!bucket) continue;
+      for (let i = 0; i < bucket.length; i++) {
+        const w = bucket[i];
+        if (seen.has(w)) continue;
+        seen.add(w);
+
+        const hit = segmentIntersect2D(ax, az, bx, bz, w.a.e, w.a.s, w.b.e, w.b.s);
+        if (hit) {
+          const halfT = (roadHalfClearanceM + 0.8) / Math.max(1.0, w.len);
+          w.crossingBreaks.push([Math.max(0, hit.v - halfT), Math.min(1, hit.v + halfT)]);
+          matched = w;
+          continue;
+        }
+
+        // Only count near-bank midpoint crossings if the road is genuinely TRANSVERSE to the canal
+        // (angle > 44 deg; parallel embankment streets must NOT strip canal railings or spawn culverts!)
+        const parallelDot = Math.abs(rUx * w.ux + rUz * w.uz);
+        if (parallelDot > 0.72) continue;
+
+        const midX = (ax + bx) * 0.5;
+        const midZ = (az + bz) * 0.5;
+        const {dist, t} = pointToSegmentDist2D(midX, midZ, w.a.e, w.a.s, w.b.e, w.b.s);
+        if (dist < w.halfW + 1.15) {
+          const halfT = (roadHalfClearanceM + 0.5) / Math.max(1.0, w.len);
+          w.crossingBreaks.push([Math.max(0, t - halfT), Math.min(1, t + halfT)]);
+          if (!matched) matched = w;
+        }
+      }
+    }
+  }
+  return matched;
+}

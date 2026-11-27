@@ -1,0 +1,511 @@
+/**
+ * NARCO System B — Architectural 3D Building Mesh Builder (1:1 Semantic PBR)
+ *
+ * Purpose:
+ *   Converts persistent Layer 2 building footprints into grounded, 1:1
+ *   human-scale Caribbean/Central American 3D architecture with street-facing
+ *   doors, concrete entry steps, covered canopies/porches, louvered shutters,
+ *   AC condensers, fascia signboards, corrugated zinc roofs, and semantic
+ *   building identity metadata for the Developer 1:1 Scale Inspector.
+ * Responsibilities:
+ *   - Project WGS84 building footprints into local ENU meters on curved WGS84.
+ *   - Select each building's street-facing primary facade edge using Layer 2
+ *     road vertices so entrances, steps, and awnings face real streets.
+ *   - Differentiate banks, schools, churches, civic halls, hotels, retail,
+ *     warehouses, and residential Caribbean houses via `chunkBuildingDetails`.
+ *   - Export `BuildingInspectRecord[]` with exact metric dimensions and
+ *     provenance for live in-engine 1:1 scale inspection.
+ * Dependencies:
+ *   - `three`, `../constants.ts`, `../geospatial/geospatialPipeline.ts`,
+ *     `../geospatial/noise.ts`, `../world/worldRegistryTypes.ts`,
+ *     `./chunkGeometryUtils.ts`, `./chunkBuildingDetails.ts`.
+ * Invariants:
+ *   - Zero external runtime calls; deterministic per building ID.
+ *   - Every building includes a physical 2.15–2.25 m door & entry steps.
+ * Limitations:
+ *   - Procedurally approximates facades from OSM footprints, levels, and tags.
+ */
+
+import * as THREE from 'three';
+
+import {WGS84_MEAN_RADIUS} from '../constants.ts';
+import {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
+import {hash2D} from '../geospatial/noise.ts';
+import type {NarcoChunkData} from '../world/worldRegistryTypes.ts';
+import {
+  emitChurchSteeple,
+  emitPrimaryEntrance,
+  emitWindowShuttersAndAc,
+  getArchitecturalSpec,
+  type BuildingInspectRecord,
+} from './chunkBuildingDetails.ts';
+import {
+  createPosNormUvBuf,
+  createPosNormUvColBuf,
+  pushColoredBox,
+  toBufferGeometry,
+  toColoredBufferGeometry,
+  type PosNormUvBuf,
+  type PosNormUvColBuf,
+} from './chunkGeometryUtils.ts';
+
+import type {BuildingCollider} from './worldCollisionSystem.ts';
+
+export type {BuildingInspectRecord};
+
+export interface ChunkBuildingGeometries {
+  walls: THREE.BufferGeometry | null;
+  roofs: THREE.BufferGeometry | null;
+  windows: THREE.BufferGeometry | null;
+  doorsTrim: THREE.BufferGeometry | null;
+  accentPainted: THREE.BufferGeometry | null;
+  concreteSteps: THREE.BufferGeometry | null;
+  inspectRecords: BuildingInspectRecord[];
+  colliders: BuildingCollider[];
+}
+
+function computeSignedArea(pts: Array<{e: number; s: number}>): number {
+  let area = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i];
+    const b = pts[(i + 1) % pts.length];
+    area += a.e * b.s - b.e * a.s;
+  }
+  return area * 0.5;
+}
+
+function pushColoredTri(
+  buf: PosNormUvColBuf,
+  ax: number, ay: number, az: number, au: number, av: number, acr: number, acg: number, acb: number,
+  bx: number, by: number, bz: number, bu: number, bv: number, bcr: number, bcg: number, bcb: number,
+  cx: number, cy: number, cz: number, cu: number, cv: number, ccr: number, ccg: number, ccb: number
+): void {
+  const ux = bx - ax;
+  const uy = by - ay;
+  const uz = bz - az;
+  const vx = cx - ax;
+  const vy = cy - ay;
+  const vz = cz - az;
+  let nx = uy * vz - uz * vy;
+  let ny = uz * vx - ux * vz;
+  let nz = ux * vy - uy * vx;
+  const len = Math.hypot(nx, ny, nz) || 1;
+  nx /= len;
+  ny /= len;
+  nz /= len;
+  buf.pos.push(ax, ay, az, bx, by, bz, cx, cy, cz);
+  buf.norm.push(nx, ny, nz, nx, ny, nz, nx, ny, nz);
+  buf.uv.push(au, av, bu, bv, cu, cv);
+  buf.col.push(acr, acg, acb, bcr, bcg, bcb, ccr, ccg, ccb);
+}
+
+function pushWallQuad(
+  buf: PosNormUvColBuf,
+  ax: number, az: number,
+  bx: number, bz: number,
+  y0: number, y1: number,
+  u0: number, u1: number,
+  v0: number, v1: number,
+  r: number, g: number, b: number,
+  bottomAo: number,
+  topAo: number
+): void {
+  const rb = r * bottomAo;
+  const gb = g * bottomAo;
+  const bb = b * bottomAo;
+  const rt = r * topAo;
+  const gt = g * topAo;
+  const bt = b * topAo;
+  pushColoredTri(
+    buf,
+    ax, y0, az, u0, v0, rb, gb, bb,
+    bx, y0, bz, u1, v0, rb, gb, bb,
+    bx, y1, bz, u1, v1, rt, gt, bt
+  );
+  pushColoredTri(
+    buf,
+    ax, y0, az, u0, v0, rb, gb, bb,
+    bx, y1, bz, u1, v1, rt, gt, bt,
+    ax, y1, az, u0, v1, rt, gt, bt
+  );
+}
+
+function pushWindowQuad(
+  buf: PosNormUvBuf,
+  ax: number, ay: number, az: number,
+  bx: number, by: number, bz: number,
+  cx: number, cy: number, cz: number,
+  dx: number, dy: number, dz: number
+): void {
+  const ux = bx - ax;
+  const uy = by - ay;
+  const uz = bz - az;
+  const vx = cx - ax;
+  const vy = cy - ay;
+  const vz = cz - az;
+  let nx = uy * vz - uz * vy;
+  let ny = uz * vx - ux * vz;
+  let nz = ux * vy - uy * vx;
+  const len = Math.hypot(nx, ny, nz) || 1;
+  nx /= len;
+  ny /= len;
+  nz /= len;
+  buf.pos.push(
+    ax, ay, az, bx, by, bz, cx, cy, cz,
+    ax, ay, az, cx, cy, cz, dx, dy, dz
+  );
+  for (let i = 0; i < 6; i++) buf.norm.push(nx, ny, nz);
+  buf.uv.push(0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1);
+}
+
+export function buildChunkBuildingsGeometry(
+  chunk: NarcoChunkData,
+  anchorLat: number,
+  anchorLon: number,
+  metersPerLat: number,
+  metersPerLon: number,
+  pipeline: GeospatialPipeline
+): ChunkBuildingGeometries {
+  const walls = createPosNormUvColBuf();
+  const roofs = createPosNormUvColBuf();
+  const windows = createPosNormUvBuf();
+  const doorsTrim = createPosNormUvColBuf();
+  const accentPainted = createPosNormUvColBuf();
+  const concreteSteps = createPosNormUvBuf();
+  const inspectRecords: BuildingInspectRecord[] = [];
+  const colliders: BuildingCollider[] = [];
+
+  // Spatial-hash local street midpoints (40 m cells) so primary-facade lookup is O(1)
+  const ROAD_CELL = 40.0;
+  const roadGrid = new Map<string, Array<{e: number; s: number}>>();
+  for (const road of chunk.roads) {
+    if (road.highway === 'footway' || road.highway === 'path') continue;
+    for (let i = 0; i < road.coords.length; i += 2) {
+      const [lat, lon] = road.coords[i];
+      const e = (lon - anchorLon) * metersPerLon;
+      const s = -(lat - anchorLat) * metersPerLat;
+      const key = `${Math.floor(e / ROAD_CELL)}_${Math.floor(s / ROAD_CELL)}`;
+      let arr = roadGrid.get(key);
+      if (!arr) {
+        arr = [];
+        roadGrid.set(key, arr);
+      }
+      arr.push({e, s});
+    }
+  }
+
+  for (let bIdx = 0; bIdx < chunk.buildings.length; bIdx++) {
+    const b = chunk.buildings[bIdx];
+    if (b.footprint.length < 3) continue;
+
+    let ring: Array<{e: number; s: number; lat: number; lon: number}> = [];
+    let minE = Infinity;
+    let maxE = -Infinity;
+    let minS = Infinity;
+    let maxS = -Infinity;
+    let minLat = Infinity;
+    let maxLat = -Infinity;
+    let minLon = Infinity;
+    let maxLon = -Infinity;
+    let sumE = 0;
+    let sumS = 0;
+
+    for (const [lat, lon] of b.footprint) {
+      const east = (lon - anchorLon) * metersPerLon;
+      const south = -(lat - anchorLat) * metersPerLat;
+      if (east < minE) minE = east;
+      if (east > maxE) maxE = east;
+      if (south < minS) minS = south;
+      if (south > maxS) maxS = south;
+      if (lat < minLat) minLat = lat;
+      if (lat > maxLat) maxLat = lat;
+      if (lon < minLon) minLon = lon;
+      if (lon > maxLon) maxLon = lon;
+      sumE += east;
+      sumS += south;
+      ring.push({e: east, s: south, lat, lon});
+    }
+
+    if (
+      ring.length > 3 &&
+      Math.hypot(ring[0].e - ring[ring.length - 1].e, ring[0].s - ring[ring.length - 1].s) < 0.2
+    ) {
+      ring.pop();
+    }
+    const cxPre = sumE / b.footprint.length;
+    const czPre = sumS / b.footprint.length;
+    const cCurveDrop = (cxPre * cxPre + czPre * czPre) / (2.0 * WGS84_MEAN_RADIUS);
+    const minElev = pipeline.sampleElevation(b.center[0], b.center[1]) - cCurveDrop;
+    if (ring.length < 3 || minElev < -0.5) continue;
+
+    const area = computeSignedArea(ring);
+    const absArea = Math.abs(area);
+    if (absArea < 6.0) continue;
+    if (area > 0) ring = ring.reverse();
+
+    const cx = sumE / b.footprint.length;
+    const cz = sumS / b.footprint.length;
+    const h1 = hash2D(bIdx * 17 + Math.round(cx), Math.round(cz), 29);
+    const h2 = hash2D(bIdx * 31 + Math.round(cz), Math.round(cx), 53);
+
+    const spec = getArchitecturalSpec(b, absArea, ring.length, h1, h2);
+    const [baseR, baseG, baseB] = spec.wallRgb;
+    const [rr, rg, rb] = spec.roofRgb;
+
+    const groundY = Math.max(0.26, minElev);
+    const foundationY = groundY - 0.6;
+    const plinthTopY = groundY + spec.plinthHeightM;
+    const wallTopY = plinthTopY + spec.heightM;
+    const roofPeakY = spec.isFlatParapet
+      ? wallTopY + 0.18
+      : wallTopY +
+        Math.min(
+          spec.semantic === 'church' ? 4.6 : 3.4,
+          Math.max(1.3, Math.sqrt(absArea) * (spec.semantic === 'church' ? 0.30 : 0.22))
+        );
+    const overhang = spec.isFlatParapet ? 0.10 : 0.52;
+
+    // Select street-facing primary entrance edge via O(1) spatial hash lookup
+    let primaryEdgeIdx = 0;
+    let bestEdgeScore = Infinity;
+    const bGx = Math.floor(cx / ROAD_CELL);
+    const bGz = Math.floor(cz / ROAD_CELL);
+    const nearbyRoads: Array<{e: number; s: number}> = [];
+    for (let dx = -1; dx <= 1; dx++) {
+      for (let dz = -1; dz <= 1; dz++) {
+        const cell = roadGrid.get(`${bGx + dx}_${bGz + dz}`);
+        if (cell) {
+          for (let r = 0; r < cell.length; r++) nearbyRoads.push(cell[r]);
+        }
+      }
+    }
+    for (let i = 0; i < ring.length; i++) {
+      const a = ring[i];
+      const bPt = ring[(i + 1) % ring.length];
+      const edgeLen = Math.hypot(bPt.e - a.e, bPt.s - a.s);
+      if (edgeLen < 2.6) continue;
+      const midE = (a.e + bPt.e) * 0.5;
+      const midS = (a.s + bPt.s) * 0.5;
+      let roadDistSq = 1_000_000;
+      for (let r = 0; r < nearbyRoads.length; r++) {
+        const dSq =
+          (nearbyRoads[r].e - midE) * (nearbyRoads[r].e - midE) +
+          (nearbyRoads[r].s - midS) * (nearbyRoads[r].s - midS);
+        if (dSq < roadDistSq) roadDistSq = dSq;
+      }
+      const score = Math.sqrt(roadDistSq) - Math.min(edgeLen, 14) * 0.35;
+      if (score < bestEdgeScore) {
+        bestEdgeScore = score;
+        primaryEdgeIdx = i;
+      }
+    }
+
+    // 1. Foundation Plinth + Walls + Primary Door/Steps/Awning + Windows + Shutters + Pilasters
+    let perimCursor = 0;
+    const eavePts: Array<{e: number; s: number}> = [];
+
+    for (let i = 0; i < ring.length; i++) {
+      const a = ring[i];
+      const bPt = ring[(i + 1) % ring.length];
+      const dx = bPt.e - a.e;
+      const dz = bPt.s - a.s;
+      const edgeLen = Math.hypot(dx, dz);
+      if (edgeLen < 0.25) continue;
+
+      const u0 = perimCursor / 4.2;
+      const u1 = (perimCursor + edgeLen) / 4.2;
+      perimCursor += edgeLen;
+
+      // Grounded concrete foundation skirt
+      pushWallQuad(
+        walls, a.e, a.s, bPt.e, bPt.s, foundationY, plinthTopY,
+        u0, u1, 0, 0.35, 0.49, 0.47, 0.44, 0.78, 0.92
+      );
+
+      // Main exterior stucco/masonry wall with vertical ambient occlusion
+      pushWallQuad(
+        walls, a.e, a.s, bPt.e, bPt.s, plinthTopY, wallTopY,
+        u0, u1, 0, spec.heightM / 4.2, baseR, baseG, baseB, 0.84, 0.96
+      );
+
+      // Parapet / cornice band
+      if (spec.isFlatParapet) {
+        pushWallQuad(
+          walls, a.e, a.s, bPt.e, bPt.s, wallTopY, wallTopY + 0.58,
+          u0, u1, 0, 0.22, baseR * 0.84, baseG * 0.84, baseB * 0.84, 0.95, 1.0
+        );
+      }
+
+      const outX = -dz / edgeLen;
+      const outZ = dx / edgeLen;
+      const dirX = dx / edgeLen;
+      const dirZ = dz / edgeLen;
+      eavePts.push({e: a.e + outX * overhang, s: a.s + outZ * overhang});
+
+      // Emit street-facing primary entrance door, concrete steps, awning & signboard
+      const isPrimaryEdge = i === primaryEdgeIdx && edgeLen >= 2.6;
+      if (isPrimaryEdge) {
+        emitPrimaryEntrance(
+          doorsTrim,
+          accentPainted,
+          concreteSteps,
+          windows,
+          a.e,
+          a.s,
+          dirX,
+          dirZ,
+          outX,
+          outZ,
+          edgeLen,
+          groundY,
+          plinthTopY,
+          spec
+        );
+      }
+
+      // Corner / facade pilasters on banks, civic halls, and cathedrals
+      if (spec.hasPilasters && edgeLen >= 4.0) {
+        pushColoredBox(
+          doorsTrim,
+          a.e + outX * 0.08,
+          plinthTopY + spec.heightM * 0.5,
+          a.s + outZ * 0.08,
+          outX,
+          outZ,
+          0.32,
+          spec.heightM,
+          0.22,
+          baseR * 1.06,
+          baseG * 1.06,
+          baseB * 1.06
+        );
+      }
+
+      // Multi-story framed glass windows + shutters + AC units (skipping primary door opening)
+      if (edgeLen >= 3.0) {
+        const winSpacing = spec.semantic === 'bank' || spec.semantic === 'retail' ? 3.1 : 3.5;
+        const winCount = Math.min(12, Math.floor((edgeLen - 1.1) / winSpacing));
+        const winW = spec.semantic === 'bank' || spec.semantic === 'retail' ? 1.52 : 1.16;
+        const winH = spec.semantic === 'church' ? 2.35 : spec.semantic === 'bank' ? 1.65 : 1.28;
+        const floorH = spec.heightM / spec.levels;
+        const offsetOut = 0.06;
+
+        for (let lv = 0; lv < spec.levels; lv++) {
+          const isGroundShop =
+            lv === 0 &&
+            (spec.semantic === 'retail' || spec.semantic === 'bank' || spec.semantic === 'hotel') &&
+            edgeLen >= 5.2;
+          const yMid = plinthTopY + lv * floorH + floorH * (isGroundShop ? 0.47 : 0.56);
+          const curW = isGroundShop ? Math.min(2.1, winW * 1.3) : winW;
+          const curH = isGroundShop
+            ? Math.min(2.15, floorH * 0.66)
+            : Math.min(winH, floorH * 0.58);
+
+          for (let w = 0; w < winCount; w++) {
+            const frac = (w + 0.5) / winCount;
+            const along = 0.55 + frac * (edgeLen - 1.1);
+            // Leave clear space around primary entrance door on ground floor
+            if (isPrimaryEdge && lv === 0 && Math.abs(along - edgeLen * 0.5) < spec.doorWidthM * 0.72 + 0.85) {
+              continue;
+            }
+            const wxCenter = a.e + dirX * along;
+            const wzCenter = a.s + dirZ * along;
+            const wx0 = wxCenter - dirX * (curW * 0.5) + outX * offsetOut;
+            const wz0 = wzCenter - dirZ * (curW * 0.5) + outZ * offsetOut;
+            const wx1 = wxCenter + dirX * (curW * 0.5) + outX * offsetOut;
+            const wz1 = wzCenter + dirZ * (curW * 0.5) + outZ * offsetOut;
+
+            pushWindowQuad(
+              windows,
+              wx0, yMid - curH * 0.5, wz0,
+              wx1, yMid - curH * 0.5, wz1,
+              wx1, yMid + curH * 0.5, wz1,
+              wx0, yMid + curH * 0.5, wz0
+            );
+
+            if (isPrimaryEdge && lv < 2) {
+              emitWindowShuttersAndAc(
+                doorsTrim,
+                accentPainted,
+                wxCenter,
+                wzCenter,
+                yMid,
+                curW,
+                curH,
+                dirX,
+                dirZ,
+                outX,
+                outZ,
+                spec,
+                lv === 1 && (w + i) % 3 === 0
+              );
+            }
+          }
+        }
+      }
+    }
+
+    // 2. Corrugated Zinc Pitched/Hipped Roof or Commercial Flat Roof + Church Steeple
+    const roofRing = eavePts.length >= 3 ? eavePts : ring;
+    const roofBaseY = spec.isFlatParapet ? wallTopY + 0.14 : wallTopY - 0.06;
+    for (let i = 0; i < roofRing.length; i++) {
+      const a = roofRing[i];
+      const bPt = roofRing[(i + 1) % roofRing.length];
+      pushColoredTri(
+        roofs,
+        a.e, roofBaseY, a.s, a.e * 0.32, a.s * 0.32, rr * 0.9, rg * 0.9, rb * 0.9,
+        bPt.e, roofBaseY, bPt.s, bPt.e * 0.32, bPt.s * 0.32, rr * 0.9, rg * 0.9, rb * 0.9,
+        cx, roofPeakY, cz, cx * 0.32, cz * 0.32, rr * 1.06, rg * 1.06, rb * 1.06
+      );
+    }
+    if (spec.semantic === 'church') {
+      emitChurchSteeple(doorsTrim, accentPainted, cx, roofPeakY, cz, spec.wallRgb);
+    }
+
+    const centerCurveDrop = (cx * cx + cz * cz) / (2.0 * WGS84_MEAN_RADIUS);
+    const bName = b.name || `${spec.semantic[0].toUpperCase()}${spec.semantic.slice(1)} Structure`;
+
+    colliders.push({
+      id: b.id,
+      name: bName,
+      ring: ring.map((pt) => [pt.lat, pt.lon] as [number, number]),
+      minLat,
+      maxLat,
+      minLon,
+      maxLon,
+      baseElevM: groundY + centerCurveDrop,
+      roofElevM: roofPeakY + centerCurveDrop,
+    });
+
+    inspectRecords.push({
+      id: b.id,
+      name: bName,
+      semanticKind: spec.semantic,
+      osmKind: b.kind || 'yes',
+      provenance: b.name
+        ? 'OSM Footprint & Name Verified · Procedural Facade'
+        : 'OSM Footprint Verified · Procedural Facade',
+      lat: b.center[0],
+      lon: b.center[1],
+      widthM: Math.max(2, maxE - minE),
+      depthM: Math.max(2, maxS - minS),
+      heightM: spec.plinthHeightM + spec.heightM,
+      levels: spec.levels,
+      floorHeightM: spec.floorHeightM,
+      doorHeightM: spec.doorHeightM,
+      baseElevM: groundY + centerCurveDrop,
+      roofElevM: roofPeakY + centerCurveDrop,
+    });
+  }
+
+  return {
+    walls: toColoredBufferGeometry(walls),
+    roofs: toColoredBufferGeometry(roofs),
+    windows: toBufferGeometry(windows),
+    doorsTrim: toColoredBufferGeometry(doorsTrim),
+    accentPainted: toColoredBufferGeometry(accentPainted),
+    concreteSteps: toBufferGeometry(concreteSteps),
+    inspectRecords,
+    colliders,
+  };
+}

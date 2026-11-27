@@ -1,0 +1,310 @@
+import * as THREE from 'three';
+
+import {
+  cubeFaceUvToUnitDir,
+  geodeticToEcef,
+  unitDirToLatLon,
+} from '../geodesy/wgs84.ts';
+import {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
+import {EcefVec3} from '../types.ts';
+
+export const TILE_GRID_SEGMENTS = 20;
+
+export interface TerrainTileKey {
+  face: number;
+  level: number;
+  x: number;
+  y: number;
+}
+
+export interface BuiltTerrainTile {
+  id: string;
+  key: TerrainTileKey;
+  centerEcef: EcefVec3;
+  centerNormal: EcefVec3;
+  boundingRadiusMeters: number;
+  geometry: THREE.BufferGeometry;
+  triangleCount: number;
+  lastUsedFrame: number;
+}
+
+const LOD_HEAT_COLORS: readonly [number, number, number][] = [
+  [0.2, 0.45, 0.95],
+  [0.15, 0.72, 0.95],
+  [0.15, 0.85, 0.65],
+  [0.32, 0.88, 0.32],
+  [0.75, 0.88, 0.2],
+  [0.96, 0.72, 0.16],
+  [0.98, 0.48, 0.18],
+  [0.95, 0.25, 0.28],
+  [0.86, 0.28, 0.75],
+  [0.64, 0.42, 0.98],
+  [0.94, 0.94, 0.98],
+];
+
+export function makeTileId(key: TerrainTileKey): string {
+  return `${key.face}:${key.level}:${key.x}:${key.y}`;
+}
+
+/**
+ * Generates a single WGS84 Cube-Sphere terrain tile geometry with:
+ * - Relative-To-Center (RTE) 64-bit ECEF origin for sub-millimetre 32-bit float precision
+ * - Per-vertex unit ECEF direction (`aUnitDir`) for seam-free orbital satellite texture sampling
+ * - Outward-wound downward perimeter skirts compatible with FrontSide culling (eliminating
+ *   double-sided backface bleed-through and coastal z-fighting)
+ * - Biome vertex colors + optional LOD heat tint
+ */
+export function buildTerrainTile(
+  key: TerrainTileKey,
+  pipeline: GeospatialPipeline,
+  lodHeatMode: boolean,
+): BuiltTerrainTile {
+  const N = TILE_GRID_SEGMENTS;
+  const vertsPerSide = N + 1;
+  const gridVertCount = vertsPerSide * vertsPerSide;
+  const skirtVertCount = vertsPerSide * 4;
+  const totalVerts = gridVertCount + skirtVertCount;
+
+  const span = 2.0 / (1 << key.level);
+  const uMin = -1.0 + key.x * span;
+  const vMin = -1.0 + key.y * span;
+
+  const highDetail = key.level >= 7;
+
+  // Tile center in 64-bit ECEF (Relative-To-Center anchor)
+  const centerDir = cubeFaceUvToUnitDir(
+    key.face,
+    uMin + span * 0.5,
+    vMin + span * 0.5,
+  );
+  const centerGeo = unitDirToLatLon(centerDir.x, centerDir.y, centerDir.z);
+  const centerSample = pipeline.sampleTerrain(
+    centerGeo.latDeg,
+    centerGeo.lonDeg,
+    highDetail,
+  );
+  const centerAlt =
+    !highDetail && centerSample.elevationMeters < 0
+      ? 0.0
+      : centerSample.elevationMeters;
+  const centerEcef = geodeticToEcef(
+    centerGeo.latDeg,
+    centerGeo.lonDeg,
+    centerAlt,
+  );
+
+  const positions = new Float32Array(totalVerts * 3);
+  const colors = new Float32Array(totalVerts * 3);
+  const normals = new Float32Array(totalVerts * 3);
+  const unitDirs = new Float32Array(totalVerts * 3);
+
+  const heatRgb = LOD_HEAT_COLORS[key.level % LOD_HEAT_COLORS.length];
+  let maxDistSq = 0;
+
+  // Skirt drop proportional to tile physical span so no cracks ever appear
+  const approxTileSpanMeters = 10_000_000 / (1 << key.level);
+  const skirtDepth = Math.max(8.0, Math.min(28_000.0, approxTileSpanMeters * 0.06));
+
+  const tempDir: EcefVec3 = {x: 0, y: 0, z: 0};
+  const tempEcef: EcefVec3 = {x: 0, y: 0, z: 0};
+
+  for (let row = 0; row <= N; row++) {
+    const v = vMin + (row / N) * span;
+    for (let col = 0; col <= N; col++) {
+      const u = uMin + (col / N) * span;
+      cubeFaceUvToUnitDir(key.face, u, v, tempDir);
+      const {latDeg, lonDeg} = unitDirToLatLon(
+        tempDir.x,
+        tempDir.y,
+        tempDir.z,
+      );
+      const sample = pipeline.sampleTerrain(latDeg, lonDeg, highDetail);
+
+      const isOrbitalOcean = !highDetail && sample.elevationMeters < 0;
+      const vertexAlt = isOrbitalOcean ? 0.0 : sample.elevationMeters;
+      geodeticToEcef(latDeg, lonDeg, vertexAlt, tempEcef);
+
+      const lx = tempEcef.x - centerEcef.x;
+      const ly = tempEcef.y - centerEcef.y;
+      const lz = tempEcef.z - centerEcef.z;
+
+      const idx = row * vertsPerSide + col;
+      const i3 = idx * 3;
+      positions[i3] = lx;
+      positions[i3 + 1] = ly;
+      positions[i3 + 2] = lz;
+
+      normals[i3] = tempDir.x;
+      normals[i3 + 1] = tempDir.y;
+      normals[i3 + 2] = tempDir.z;
+
+      unitDirs[i3] = tempDir.x;
+      unitDirs[i3 + 1] = tempDir.y;
+      unitDirs[i3 + 2] = tempDir.z;
+
+      let cr = sample.colorR;
+      let cg = sample.colorG;
+      let cb = sample.colorB;
+
+      if (isOrbitalOcean && sample.biome !== 'glacier_ice') {
+        const depth = -sample.elevationMeters;
+        if (sample.biome === 'coral_reef' || depth < 45) {
+          const t = Math.min(1, depth / 45);
+          cr = 0.07 - t * 0.03;
+          cg = 0.44 - t * 0.16;
+          cb = 0.56 - t * 0.08;
+        } else if (depth < 350) {
+          const t = (depth - 45) / 305;
+          cr = 0.04 - t * 0.02;
+          cg = 0.28 - t * 0.14;
+          cb = 0.48 - t * 0.14;
+        } else {
+          const t = Math.min(1, (depth - 350) / 5500);
+          cr = 0.02 - t * 0.012;
+          cg = 0.14 - t * 0.095;
+          cb = 0.34 - t * 0.2;
+        }
+      }
+
+      if (lodHeatMode) {
+        colors[i3] = cr * 0.45 + heatRgb[0] * 0.55;
+        colors[i3 + 1] = cg * 0.45 + heatRgb[1] * 0.55;
+        colors[i3 + 2] = cb * 0.45 + heatRgb[2] * 0.55;
+      } else {
+        colors[i3] = cr;
+        colors[i3 + 1] = cg;
+        colors[i3 + 2] = cb;
+      }
+
+      const dSq = lx * lx + ly * ly + lz * lz;
+      if (dSq > maxDistSq) maxDistSq = dSq;
+    }
+  }
+
+  // Build main grid indices first so vertex normals are computed strictly on the smooth terrain surface
+  const gridIndicesCount = N * N * 6;
+  const skirtIndicesCount = N * 4 * 6;
+  const gridIndices = new Uint32Array(gridIndicesCount);
+  let ptr = 0;
+
+  for (let row = 0; row < N; row++) {
+    for (let col = 0; col < N; col++) {
+      const a = row * vertsPerSide + col;
+      const b = a + 1;
+      const c = (row + 1) * vertsPerSide + col;
+      const d = c + 1;
+      gridIndices[ptr++] = a;
+      gridIndices[ptr++] = b;
+      gridIndices[ptr++] = d;
+      gridIndices[ptr++] = a;
+      gridIndices[ptr++] = d;
+      gridIndices[ptr++] = c;
+    }
+  }
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  geometry.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+  geometry.setAttribute('aUnitDir', new THREE.BufferAttribute(unitDirs, 3));
+  geometry.setIndex(new THREE.BufferAttribute(gridIndices, 1));
+  geometry.computeVertexNormals();
+
+  // Enforce outward-facing winding & smooth normals on every cube face BEFORE appending vertical skirts
+  const centerIdx = Math.floor(N * 0.5) * vertsPerSide + Math.floor(N * 0.5);
+  const computedNormals = geometry.getAttribute('normal') as THREE.BufferAttribute;
+  const dotOutward =
+    computedNormals.getX(centerIdx) * centerDir.x +
+    computedNormals.getY(centerIdx) * centerDir.y +
+    computedNormals.getZ(centerIdx) * centerDir.z;
+  const flipped = dotOutward < 0;
+  if (flipped) {
+    for (let i = 0; i < gridIndices.length; i += 3) {
+      const tmp = gridIndices[i + 1];
+      gridIndices[i + 1] = gridIndices[i + 2];
+      gridIndices[i + 2] = tmp;
+    }
+    geometry.setIndex(new THREE.BufferAttribute(gridIndices, 1));
+    geometry.computeVertexNormals();
+  }
+
+  // Copy grid indices into full buffer and append 4 outward-facing anti-crack skirts
+  const indices = new Uint32Array(gridIndicesCount + skirtIndicesCount);
+  indices.set(gridIndices, 0);
+  ptr = gridIndicesCount;
+
+  let skirtCursor = gridVertCount;
+  const addSkirtEdge = (
+    getEdgeIdx: (step: number) => number,
+    outwardFlip: boolean,
+  ): void => {
+    const startVert = skirtCursor;
+    for (let s = 0; s <= N; s++) {
+      const src = getEdgeIdx(s);
+      const src3 = src * 3;
+      const dst3 = skirtCursor * 3;
+      const nx = computedNormals.getX(src);
+      const ny = computedNormals.getY(src);
+      const nz = computedNormals.getZ(src);
+      positions[dst3] = positions[src3] - centerDir.x * skirtDepth;
+      positions[dst3 + 1] = positions[src3 + 1] - centerDir.y * skirtDepth;
+      positions[dst3 + 2] = positions[src3 + 2] - centerDir.z * skirtDepth;
+      computedNormals.setXYZ(skirtCursor, nx, ny, nz);
+      colors[dst3] = colors[src3];
+      colors[dst3 + 1] = colors[src3 + 1];
+      colors[dst3 + 2] = colors[src3 + 2];
+      unitDirs[dst3] = unitDirs[src3];
+      unitDirs[dst3 + 1] = unitDirs[src3 + 1];
+      unitDirs[dst3 + 2] = unitDirs[src3 + 2];
+      skirtCursor += 1;
+    }
+    const useFlip = flipped ? !outwardFlip : outwardFlip;
+    for (let s = 0; s < N; s++) {
+      const top0 = getEdgeIdx(s);
+      const top1 = getEdgeIdx(s + 1);
+      const bot0 = startVert + s;
+      const bot1 = startVert + s + 1;
+      if (useFlip) {
+        indices[ptr++] = top0;
+        indices[ptr++] = bot0;
+        indices[ptr++] = bot1;
+        indices[ptr++] = top0;
+        indices[ptr++] = bot1;
+        indices[ptr++] = top1;
+      } else {
+        indices[ptr++] = top0;
+        indices[ptr++] = bot1;
+        indices[ptr++] = bot0;
+        indices[ptr++] = top0;
+        indices[ptr++] = top1;
+        indices[ptr++] = bot1;
+      }
+    }
+  };
+
+  // Verified outward-facing winding for FrontSide rendering
+  addSkirtEdge((s) => s, true); // Bottom edge (row = 0)
+  addSkirtEdge((s) => N * vertsPerSide + s, false); // Top edge (row = N)
+  addSkirtEdge((s) => s * vertsPerSide, false); // Left edge (col = 0)
+  addSkirtEdge((s) => s * vertsPerSide + N, true); // Right edge (col = N)
+
+  (geometry.getAttribute('position') as THREE.BufferAttribute).needsUpdate = true;
+  (geometry.getAttribute('color') as THREE.BufferAttribute).needsUpdate = true;
+  (geometry.getAttribute('aUnitDir') as THREE.BufferAttribute).needsUpdate = true;
+  computedNormals.needsUpdate = true;
+  geometry.setIndex(new THREE.BufferAttribute(indices, 1));
+
+  const boundRadius = Math.sqrt(maxDistSq) + skirtDepth;
+  geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0, 0), boundRadius);
+
+  return {
+    id: makeTileId(key),
+    key,
+    centerEcef,
+    centerNormal: centerDir,
+    boundingRadiusMeters: boundRadius,
+    geometry,
+    triangleCount: indices.length / 3,
+    lastUsedFrame: 0,
+  };
+}
