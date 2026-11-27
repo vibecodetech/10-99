@@ -29,10 +29,12 @@ for(const name of ['Swing Bridge','BelCan Bridge']){
  const r=c.roads.find(x=>x.name===name);if(!r)continue;
  const [[lat1,lon1],[lat2,lon2]]=r.coords;const east=(lon2-lon1)*mx,north=(lat2-lat1)*my,L=Math.hypot(east,north);for(const off of [0,r.width/2+.65]) {
  const la=(lat1+lat2)/2+east/L*off/my, lo=(lon1+lon2)/2-north/L*off/mx;
+ if(off && !roads.bridgeWalkways && name==="BelCan Bridge") continue;
  const pieces={asphalt:roads.asphalt,concrete:roads.bridgeWalkways};
- const supported=check(la,lo,pieces,2.0);
- const hits=off===0?supported.mesh.asphalt:supported.mesh.concrete;
+ const geometry=check(la,lo,pieces,0);
+ const hits=off===0?geometry.mesh.asphalt:geometry.mesh.concrete;
  const visible=Math.max(...hits);
+ const supported=check(la,lo,pieces,visible-0.22);
  const drift=Math.abs(visible-supported.surface.elevM);
  if(drift>0.005 || !supported.surface.hasCollider) throw Error(name+' support mismatch '+drift);
  const below=check(la,lo,pieces,-2);

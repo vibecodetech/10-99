@@ -470,8 +470,7 @@ export class WorldCollisionSystem {
         // Allow walking UNDER the high span while supporting smooth ascent on ramps/stairs
         if (
           s.isElevated &&
-          elev - rawTerrainElevM > 2.2 &&
-          elev > currentAltM + 1.35
+          elev > currentAltM + 0.32
         ) {
           continue;
         }
