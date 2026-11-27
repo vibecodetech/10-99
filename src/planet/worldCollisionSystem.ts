@@ -302,21 +302,11 @@ export class WorldCollisionSystem {
   queryInfrastructureSupportElev(latDeg: number, lonDeg: number): number | null {
     const mPerLon = Math.max(12_000, 111_320.0 * Math.cos((latDeg * Math.PI) / 180));
     const cellKey = packCellKey(Math.floor(latDeg / CELL_LAT), Math.floor(lonDeg / CELL_LON));
-    const padDeg = 0.00045;
     let best: number | null = null;
 
     for (const id of this.activeChunkIds) {
       const entry = this.indexed.get(id);
       if (!entry) continue;
-      const b = entry.bundle;
-      if (
-        latDeg < b.minLat - padDeg ||
-        latDeg > b.maxLat + padDeg ||
-        lonDeg < b.minLon - padDeg ||
-        lonDeg > b.maxLon + padDeg
-      ) {
-        continue;
-      }
       const cell = entry.cells.get(cellKey);
       if (!cell) continue;
 
@@ -408,7 +398,6 @@ export class WorldCollisionSystem {
     rawTerrainElevM: number
   ): SurfaceCollisionSample {
     const mPerLon = Math.max(12_000, 111_320.0 * Math.cos((latDeg * Math.PI) / 180));
-    const padDeg = 0.00045;
     const cellKey = packCellKey(Math.floor(latDeg / CELL_LAT), Math.floor(lonDeg / CELL_LON));
 
     let bestColliderElev = -Infinity;
@@ -427,15 +416,6 @@ export class WorldCollisionSystem {
     for (const id of this.activeChunkIds) {
       const entry = this.indexed.get(id);
       if (!entry) continue;
-      const bundle = entry.bundle;
-      if (
-        latDeg < bundle.minLat - padDeg ||
-        latDeg > bundle.maxLat + padDeg ||
-        lonDeg < bundle.minLon - padDeg ||
-        lonDeg > bundle.maxLon + padDeg
-      ) {
-        continue;
-      }
       const cell = entry.cells.get(cellKey);
       if (!cell) continue;
 
@@ -537,7 +517,6 @@ export class WorldCollisionSystem {
     radiusM = 0.34
   ): HorizontalResolveResult {
     const mPerLon = Math.max(12_000, 111_320.0 * Math.cos((toLat * Math.PI) / 180));
-    const padDeg = 0.0003;
     let curLat = toLat;
     let curLon = toLon;
     let blocked = false;
@@ -555,15 +534,6 @@ export class WorldCollisionSystem {
       for (const id of this.activeChunkIds) {
         const entry = this.indexed.get(id);
         if (!entry) continue;
-        const bundle = entry.bundle;
-        if (
-          curLat < bundle.minLat - padDeg ||
-          curLat > bundle.maxLat + padDeg ||
-          curLon < bundle.minLon - padDeg ||
-          curLon > bundle.maxLon + padDeg
-        ) {
-          continue;
-        }
         const cell = entry.cells.get(cellKey);
         if (!cell) continue;
 
