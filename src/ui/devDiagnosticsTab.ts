@@ -108,7 +108,7 @@ export class DevDiagnosticsPanel {
         surfaceSample.roadWidthM !== null
           ? `${surfaceSample.roadWidthM.toFixed(1)} m`
           : '—';
-      this.surfElevEl.textContent = `Support ${surfaceSample.elevM.toFixed(2)} m · visual height unmeasured`;
+      this.surfElevEl.textContent = `Support ${surfaceSample.elevM.toFixed(2)} m · run Verify for mesh probe`;
       this.surfStatusEl.textContent = surfaceSample.hasCollider
         ? 'Collider present · parity unverified' : 'Terrain sample';
       this.surfStatusEl.style.color = '#e5a93c';

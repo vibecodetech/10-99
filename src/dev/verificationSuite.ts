@@ -25,6 +25,7 @@ import {
   SurfaceCollisionSample,
   VerificationResult,
 } from '../types.ts';
+import {verifySurfaceParity} from './surfaceParity.ts';
 import {narcoWorldRepo} from '../world/narcoWorldRepo.ts';
 import {runtimeNetworkGuard} from '../world/runtimeNetworkGuard.ts';
 
@@ -43,6 +44,7 @@ export function runPlanetVerificationSuite(
   earthTexDims?: {width: number; height: number},
   collision?: WorldCollisionSystem,
   surfaceSample?: SurfaceCollisionSample | null,
+  renderedElevM?: number | null,
 ): VerificationResult[] {
   const results: VerificationResult[] = [];
 
@@ -252,12 +254,13 @@ export function runPlanetVerificationSuite(
   // 11. Physical Infrastructure, Solid Building Colliders & Visual/Collider Parity
   if (collision) {
     const cStats = collision.getActiveStats();
+    results.push(verifySurfaceParity(renderedElevM ?? null, surfaceSample ?? null));
     results.push({
-      id: 'physical-collision-integrity',
-      title: 'Physical Infrastructure & Solid Collision Integrity',
+      id: 'physical-collision-coverage',
+      title: 'Regional Physical Collision Coverage',
       status: 'NOT_VERIFIED',
-      measured: `${cStats.stripCount} strips · ${cStats.buildingCount} solid bldgs · ${cStats.barrierCount} rails · Independent mesh probe required`,
-      expected: '>0 strips & solid bldgs · Δ <= 5 mm · Belize coastal lowland 1.0–3.5 m ASL',
+      measured: `${cStats.stripCount} strips · ${cStats.buildingCount} solid bldgs · ${cStats.barrierCount} rails`,
+      expected: 'Independent traversal and regional geometry verification required',
     });
   }
 

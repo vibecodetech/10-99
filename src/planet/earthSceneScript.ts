@@ -203,7 +203,8 @@ export class EarthSceneScript extends xb.Script {
             this.collectDiagnostics(),
             this.terrain.getEarthTextureDimensions(),
             this.localEnv.getCollisionSystem(),
-            this.character.getLastSurfaceSample(),
+            this.freeFlight.isActive() ? null : this.character.getLastSurfaceSample(),
+            this.freeFlight.isActive() ? null : this.localEnv.probeVisibleSupport(this.character.geodetic, this.origin),
           ),
         onFlushRamCache: () => {
           const flushed = narcoWorldRepo.flushLayer3RamCache();

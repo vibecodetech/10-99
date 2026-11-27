@@ -3,6 +3,7 @@ import * as T from 'three'
 import { GeospatialPipeline } from '../src/geospatial/geospatialPipeline.ts'
 import { narcoHydrology } from '../src/world/narcoHydrology.ts'
 import { narcoElevationGrid,parseNarcoElevationBinary } from '../src/world/narcoElevationGrid.ts'
+import { verifySurfaceParity } from '../src/dev/surfaceParity.ts'
 import { WorldCollisionSystem } from '../src/planet/worldCollisionSystem.ts'
 import { buildChunkRoadsGeometry } from '../src/planet/chunkRoadBuilder.ts'
 import { buildChunkBuildingsGeometry } from '../src/planet/chunkBuildingBuilder.ts'
@@ -13,6 +14,7 @@ for (const [id,key] of [['belize','setNationalGrid'],['belize_city','setCityInse
 narcoHydrology.ingestOverview(JSON.parse(fs.readFileSync(base+'overview_vectors.json','utf8')))
 const chunks={...JSON.parse(fs.readFileSync(base+'chunk_packs/pack_r8_c5.json','utf8')),...JSON.parse(fs.readFileSync(base+'chunk_packs/pack_r9_c5.json','utf8'))};
 const pipe=new GeospatialPipeline()
+const tested = new Set<string>();
 for (const q of ['bz_r89_c58','bz_r90_c57']) {
 const c=chunks[q];for (const ch of Object.values(chunks)) if(Math.abs(ch.row-c.row)<=1 && Math.abs(ch.col-c.col)<=1) narcoHydrology.ingestChunk(ch)
 const lat=(c.bounds.minLat+c.bounds.maxLat)/2,lon=(c.bounds.minLon+c.bounds.maxLon)/2,my=111132,mx=111320*Math.cos(lat*Math.PI/180);
@@ -39,9 +41,19 @@ for(const name of ['Swing Bridge','BelCan Bridge']){
  if(drift>0.005 || !supported.surface.hasCollider) throw Error(name+' support mismatch '+drift);
  const below=check(la,lo,pieces,-2);
  if(below.surface.surfaceKind==='bridge'||below.surface.surfaceKind==='sidewalk') throw Error(name+' overhead support');
- if(Math.abs(visible-(supported.surface.elevM-0.239))<=0.005) throw Error('negative control unexpectedly passed');
+ if (verifySurfaceParity(visible, supported.surface).status !== 'PASS') throw Error('production verifier rejected valid fixture');
+ const wrong = new WorldCollisionSystem();
+ wrong.registerChunk({...c.bounds,chunkId:c.id,strips:roads.strips.map(s=>({...s,startElevM:s.startElevM-0.239,endElevM:s.endElevM-0.239})),disks:roads.disks.map(d=>({...d,elevM:d.elevM-0.239})),buildings:[],barriers:[],culvertCount:0});
+ const wrongSupport = wrong.querySurface(la,lo,visible,geometry.terrain);
+ if (verifySurfaceParity(visible, wrongSupport).status !== 'FAIL') throw Error('registered displaced collider unexpectedly passed');
+ const missing = new WorldCollisionSystem().querySurface(la,lo,visible,geometry.terrain);
+ if (verifySurfaceParity(visible, missing).status !== 'FAIL') throw Error('missing collider unexpectedly passed');
+ if (verifySurfaceParity(null, supported.surface).status !== 'NOT_VERIFIED') throw Error('missing mesh probe falsely verified');
+ tested.add(name + ':' + (off === 0 ? 'road' : 'walkway'));
  console.log(name,off,'mesh delta (m)',drift);
 
  }
 }
 }
+
+if (!tested.has('Swing Bridge:road') || !tested.has('Swing Bridge:walkway') || !tested.has('BelCan Bridge:road')) throw Error('Required bridge coverage missing: '+[...tested].join(','));

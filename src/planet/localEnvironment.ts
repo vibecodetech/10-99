@@ -194,6 +194,10 @@ export class LocalEnvironment extends THREE.Group {
     return this.chunk3d.getWalkableBridges();
   }
 
+  probeVisibleSupport(coord: GeodeticCoord, origin: FloatingOrigin): number | null {
+    return this.chunk3d.probeVisibleSupport(coord, origin);
+  }
+
   getCollisionSystem() {
     return this.chunk3d.collision;
   }

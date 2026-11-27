@@ -35,6 +35,7 @@ import {geodeticToEcef, setEnuQuaternion} from '../geodesy/wgs84.ts';
 import {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
 import type {
   EcefVec3,
+  GeodeticCoord,
   InfrastructureDebugOptions,
   WalkableBridgeDeck,
 } from '../types.ts';
@@ -56,6 +57,7 @@ import {
 } from './chunkDebugOverlayBuilder.ts';
 import {buildChunkLandmarks} from './chunkLandmarkBuilder.ts';
 import {buildChunkRoadsGeometry} from './chunkRoadBuilder.ts';
+import {probeChunkSurface} from './chunkSurfaceProbe.ts';
 import {assignRoadOwners} from './chunkRoadOwnership.ts';
 import {
   buildChunkUrbanProps,
@@ -157,6 +159,12 @@ export class NarcoChunk3dManager extends THREE.Group {
       entry.debugOverlays.topologyGroup.visible = this.debugOptions.topologyOverlay;
       entry.debugOverlays.waterwayGroup.visible = this.debugOptions.waterwayOverlay;
     }
+  }
+
+  /** Sample actual visible infrastructure triangles, never the analytical collider. */
+  probeVisibleSupport(coord: GeodeticCoord, origin: FloatingOrigin): number | null {
+    if (!this.visible) return null;
+    return probeChunkSurface([...this.loaded.values()].filter(e => e.group.visible).map(e => e.group), coord, origin);
   }
 
   hasActiveGeometry(): boolean {
@@ -277,11 +285,13 @@ export class NarcoChunk3dManager extends THREE.Group {
       geo: THREE.BufferGeometry | null,
       mat: THREE.Material,
       castShadow: boolean,
-      receiveShadow = true
+      receiveShadow = true,
+      walkableProbe = false,
     ): void => {
       if (!geo) return;
       geometries.push(geo);
       const mesh = new THREE.Mesh(geo, mat);
+      mesh.userData.walkableProbe = walkableProbe;
       mesh.castShadow = castShadow;
       mesh.receiveShadow = receiveShadow;
       group.add(mesh);
@@ -311,12 +321,12 @@ export class NarcoChunk3dManager extends THREE.Group {
     const roads = buildChunkRoadsGeometry(
       chunk, anchorLat, anchorLon, metersPerLat, metersPerLon, this.pipeline, corridor, ownsRoad, ownsJunction
     );
-    addMesh(roads.asphalt, this.materials.asphaltMat, false, true);
-    addMesh(roads.curb, this.materials.curbMat, false, true);
-    addMesh(roads.redCurb, this.materials.redCurbMat, false, true);
+    addMesh(roads.asphalt, this.materials.asphaltMat, false, true, true);
+    addMesh(roads.curb, this.materials.curbMat, false, true, true);
+    addMesh(roads.redCurb, this.materials.redCurbMat, false, true, true);
     addMesh(roads.laneWhite, this.materials.laneWhiteMat, false, true);
     addMesh(roads.laneYellow, this.materials.laneYellowMat, false, true);
-    addMesh(roads.bridgeWalkways, this.materials.concreteStructMat, true, true);
+    addMesh(roads.bridgeWalkways, this.materials.concreteStructMat, true, true, true);
     addMesh(roads.concrete, this.materials.concreteStructMat, true, true);
     addMesh(roads.steel, this.materials.steelTrussMat, true, true);
     addMesh(roads.turf, this.materials.roundaboutTurfMat, false, true);
@@ -327,7 +337,7 @@ export class NarcoChunk3dManager extends THREE.Group {
       chunk, anchorLat, anchorLon, metersPerLat, metersPerLon, this.pipeline
     );
     addMesh(buildings.walls, this.materials.buildingWallMat, true, true);
-    addMesh(buildings.roofs, this.materials.buildingRoofMat, true, true);
+    addMesh(buildings.roofs, this.materials.buildingRoofMat, true, true, true);
     addMesh(buildings.windows, this.materials.buildingWindowMat, false, false);
     addMesh(buildings.doorsTrim, this.materials.doorTrimMat, false, true);
     addMesh(buildings.accentPainted, this.materials.accentPaintedMat, false, true);
