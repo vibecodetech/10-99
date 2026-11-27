@@ -305,7 +305,15 @@ export class EarthSceneScript extends xb.Script {
   private async prepareSpawn(lat: number, lon: number): Promise<boolean> {
     const request = ++this.spawnRequest;
     const chunkId = narcoWorldRepo.getChunkIdForLatLon(lat, lon);
-    if (chunkId) await narcoWorldRepo.ensureChunkLoaded(chunkId);
+    this.hud?.showToast('Loading destination...', 0);
+    if (chunkId) {
+      const chunk = await narcoWorldRepo.ensureChunkLoaded(chunkId);
+      if (request !== this.spawnRequest) return false;
+      if (!chunk) {
+        this.hud?.showToast('Destination could not load. Check your connection and retry.', 8000);
+        return false;
+      }
+    }
     if (request !== this.spawnRequest) return false;
     this.localEnv.invalidate();
     this.localEnv.update({latDeg: lat, lonDeg: lon, altMeters: 0}, this.origin, 0);

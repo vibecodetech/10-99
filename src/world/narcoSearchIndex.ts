@@ -110,7 +110,18 @@ export function searchInternalIndex(
   results.sort(
     (a, b) => a.score - b.score || a.entry.name.localeCompare(b.entry.name)
   );
-  return results.slice(0, limit).map((r) => r.entry);
+  const unique: NarcoSearchEntry[] = [];
+  for (const {entry} of results) {
+    const duplicate = unique.some((other) =>
+      other.name.toLowerCase() === entry.name.toLowerCase() &&
+      other.kind === entry.kind &&
+      Math.abs(other.lat - entry.lat) < 0.02 &&
+      Math.abs(other.lon - entry.lon) < 0.02
+    );
+    if (!duplicate) unique.push(entry);
+    if (unique.length >= limit) break;
+  }
+  return unique;
 }
 
 export function findNearestStreetInChunks(

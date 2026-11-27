@@ -375,13 +375,15 @@ export class HudController {
     this.crosshairEl.classList.toggle('visible', perspective === 'first-person');
   }
 
-  showToast(message: string): void {
+  showToast(message: string, durationMs = 2800): void {
     this.toastEl.textContent = message;
     this.toastEl.classList.add('visible');
     window.clearTimeout(this.toastTimer);
-    this.toastTimer = window.setTimeout(() => {
-      this.toastEl.classList.remove('visible');
-    }, 2800);
+    if (durationMs > 0) {
+      this.toastTimer = window.setTimeout(() => {
+        this.toastEl.classList.remove('visible');
+      }, durationMs);
+    }
   }
 
   toggleLocationInfo(): void {
