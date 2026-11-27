@@ -108,12 +108,9 @@ export class DevDiagnosticsPanel {
         surfaceSample.roadWidthM !== null
           ? `${surfaceSample.roadWidthM.toFixed(1)} m`
           : '—';
-      const deltaMm = Math.round(surfaceSample.deltaM * 1000);
-      this.surfElevEl.textContent =
-        `Vis ${surfaceSample.visibleElevM.toFixed(2)} m · Col ${surfaceSample.colliderElevM.toFixed(2)} m (Δ ${deltaMm} mm)`;
+      this.surfElevEl.textContent = `Support ${surfaceSample.colliderElevM.toFixed(2)} m · visual height unmeasured`;
       this.surfStatusEl.textContent = surfaceSample.hasCollider
-        ? 'PASS · 1:1 Mesh Collider'
-        : 'TERRAIN · DEM Surface';
+        ? 'Collider present · parity unverified' : 'Terrain sample';
       this.surfStatusEl.style.color = surfaceSample.hasCollider ? '#3ddc84' : '#e5a93c';
     } else {
       this.surfKindEl.textContent = '—';

@@ -252,18 +252,11 @@ export function runPlanetVerificationSuite(
   // 11. Physical Infrastructure, Solid Building Colliders & Visual/Collider Parity
   if (collision) {
     const cStats = collision.getActiveStats();
-    const driftMm = surfaceSample ? Math.round(surfaceSample.deltaM * 1000) : 0;
-    const belizeGroundOk = belizeM >= 1.0 && belizeM <= 3.5;
-    const physPass =
-      cStats.stripCount > 0 &&
-      cStats.buildingCount > 0 &&
-      driftMm <= 5 &&
-      belizeGroundOk;
     results.push({
       id: 'physical-collision-integrity',
       title: 'Physical Infrastructure & Solid Collision Integrity',
-      status: physPass ? 'PASS' : 'FAIL',
-      measured: `${cStats.stripCount} strips · ${cStats.buildingCount} solid bldgs · ${cStats.barrierCount} rails · Δ ${driftMm} mm · Spawn ${belizeM.toFixed(2)} m ASL`,
+      status: 'NOT_VERIFIED',
+      measured: `${cStats.stripCount} strips · ${cStats.buildingCount} solid bldgs · ${cStats.barrierCount} rails · Independent mesh probe required`,
       expected: '>0 strips & solid bldgs · Δ <= 5 mm · Belize coastal lowland 1.0–3.5 m ASL',
     });
   }

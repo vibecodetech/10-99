@@ -41,6 +41,7 @@ import type {
 
 export interface BridgeBuildContext {
   asphalt: PosNormUvBuf;
+  bridgeWalkways: PosNormUvBuf;
   concrete: PosNormUvBuf;
   steel: PosNormUvBuf;
   laneWhite: PosNormUvBuf;
@@ -365,7 +366,17 @@ function buildVehicularBridge(
       if (spansWater) {
         const wx = mx + side * nx * (halfW + 0.65);
         const wz = mz + side * nz * (halfW + 0.65);
-        pushBox(ctx.concrete, wx, my + 0.12, wz, dx, dz, 1.15, 0.24, segLen + 0.12);
+        const offset = side * (halfW + 0.65);
+        ctx.strips.push({
+          lat1: a.lat - nz * offset / ctx.metersPerLat,
+          lat2: b.lat - nz * offset / ctx.metersPerLat,
+          lon1: a.lon + nx * offset / ctx.metersPerLon,
+          lon2: b.lon + nx * offset / ctx.metersPerLon,
+          halfWidthM: 1.15 / 2,
+          startElevM: midAsl + 0.24, endElevM: midAsl + 0.24,
+          kind: 'sidewalk', roadName: name, roadWidthM: 1.15, isElevated: true,
+        });
+        pushBox(ctx.bridgeWalkways, wx, my + 0.12, wz, dx, dz, 1.15, 0.24, segLen + 0.12);
       }
       const px = mx + side * nx * railOff;
       const pz = mz + side * nz * railOff;
@@ -403,13 +414,13 @@ function buildVehicularBridge(
     });
     ctx.strips.push({
       lat1: a.lat, lon1: a.lon, lat2: b.lat, lon2: b.lon,
-      halfWidthM: deckHalf,
+      halfWidthM: halfW,
       startElevM: a.deckAsl,
       endElevM: b.deckAsl,
       kind: 'bridge',
       roadName: name,
       roadWidthM: deckHalf * 2,
-      isElevated: false,
+      isElevated: true,
     });
   }
 

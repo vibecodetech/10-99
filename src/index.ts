@@ -12,7 +12,7 @@ function detectSoftwareWebGL(): boolean {
   try {
     const canvas = document.createElement('canvas');
     const gl = canvas.getContext('webgl2');
-    if (!gl) return true;
+    if (!gl) throw new Error('WebGL 2 is unavailable. Enable graphics acceleration or use a WebGL 2 compatible browser.');
     const ext = gl.getExtension('WEBGL_debug_renderer_info');
     const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
     const rendererStr = String(gl.getParameter(param));
@@ -20,15 +20,16 @@ function detectSoftwareWebGL(): boolean {
     return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(
       rendererStr,
     );
-  } catch {
-    return false;
+  } catch (error) {
+    throw error;
   }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+async function start(): Promise<void> {
   // Enforce zero external geographical requests before any scene or UI mounts
   runtimeNetworkGuard.install();
-  void narcoWorldRepo.init();
+  await narcoWorldRepo.init();
+  if (!narcoWorldRepo.getBelizeRegion()) throw new Error('World data could not be loaded. Check your connection and retry.');
 
   const isSoftwareGl = detectSoftwareWebGL();
   const options = new xb.Options();
@@ -44,5 +45,22 @@ document.addEventListener('DOMContentLoaded', () => {
   );
 
   xb.add(new EarthSceneScript(isSoftwareGl));
-  void xb.init(options);
+  await xb.init(options);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  void start().catch((error: unknown) => {
+    const dialog = document.createElement('dialog');
+    const title = document.createElement('h1');
+    title.textContent = '10-99 could not start';
+    const detail = document.createElement('p');
+    detail.textContent = error instanceof Error ? error.message : 'Renderer initialization failed.';
+    const retry = document.createElement('button');
+    retry.textContent = 'Retry startup';
+    retry.onclick = () => location.reload();
+    dialog.append(title, detail, retry);
+    dialog.addEventListener('cancel', event => event.preventDefault());
+    document.body.append(dialog);
+    dialog.showModal();
+  });
 });

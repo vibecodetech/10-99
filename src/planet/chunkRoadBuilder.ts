@@ -71,6 +71,7 @@ export interface ChunkRoadGeometries {
   redCurb: THREE.BufferGeometry | null;
   laneWhite: THREE.BufferGeometry | null;
   laneYellow: THREE.BufferGeometry | null;
+  bridgeWalkways: THREE.BufferGeometry | null;
   concrete: THREE.BufferGeometry | null;
   steel: THREE.BufferGeometry | null;
   turf: THREE.BufferGeometry | null;
@@ -101,6 +102,7 @@ export function buildChunkRoadsGeometry(
   const redCurb = createPosNormUvBuf();
   const laneWhite = createPosNormUvBuf();
   const laneYellow = createPosNormUvBuf();
+  const bridgeWalkways = createPosNormUvBuf();
   const concrete = createPosNormUvBuf();
   const steel = createPosNormUvBuf();
   const turf = createPosNormUvBuf();
@@ -117,6 +119,7 @@ export function buildChunkRoadsGeometry(
     if (road.coords.length < 2 || !road.bridge) continue;
     buildContinuousBridge(road, {
       asphalt,
+      bridgeWalkways,
       concrete,
       steel,
       laneWhite,
@@ -506,6 +509,7 @@ export function buildChunkRoadsGeometry(
     redCurb: toBufferGeometry(redCurb),
     laneWhite: toBufferGeometry(laneWhite),
     laneYellow: toBufferGeometry(laneYellow),
+    bridgeWalkways: toBufferGeometry(bridgeWalkways),
     concrete: toBufferGeometry(concrete),
     steel: toBufferGeometry(steel),
     turf: toBufferGeometry(turf),
