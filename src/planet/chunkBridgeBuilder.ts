@@ -376,15 +376,18 @@ function buildVehicularBridge(
         });
         // Use the same endpoint height profile as collision, rather than a horizontal midpoint box.
         const lo = offset - 1.15 / 2, hi = offset + 1.15 / 2;
-        const l0 = {x:a.e + nx*hi,y:a.deckY + 0.24,z:a.s + nz*hi};
-        const r0 = {x:a.e + nx*lo,y:a.deckY + 0.24,z:a.s + nz*lo};
-        const l1 = {x:b.e + nx*hi,y:b.deckY + 0.24,z:b.s + nz*hi};
-        const r1 = {x:b.e + nx*lo,y:b.deckY + 0.24,z:b.s + nz*lo};
+        // Left is the smaller signed offset; this gives the top face +Y winding.
+        const l0 = {x:a.e + nx*lo,y:a.deckY + 0.24,z:a.s + nz*lo};
+        const r0 = {x:a.e + nx*hi,y:a.deckY + 0.24,z:a.s + nz*hi};
+        const l1 = {x:b.e + nx*lo,y:b.deckY + 0.24,z:b.s + nz*lo};
+        const r1 = {x:b.e + nx*hi,y:b.deckY + 0.24,z:b.s + nz*hi};
         const slab = ctx.bridgeWalkways;
         pushQuadUV(slab,l0.x,l0.y,l0.z,r0.x,r0.y,r0.z,r1.x,r1.y,r1.z,l1.x,l1.y,l1.z);
         pushQuadUV(slab,r0.x,r0.y-0.24,r0.z,l0.x,l0.y-0.24,l0.z,l1.x,l1.y-0.24,l1.z,r1.x,r1.y-0.24,r1.z);
         pushQuadUV(slab,l0.x,l0.y-0.24,l0.z,l0.x,l0.y,l0.z,l1.x,l1.y,l1.z,l1.x,l1.y-0.24,l1.z);
         pushQuadUV(slab,r1.x,r1.y-0.24,r1.z,r1.x,r1.y,r1.z,r0.x,r0.y,r0.z,r0.x,r0.y-0.24,r0.z);
+        if (i === 0) pushQuadUV(slab,r0.x,r0.y-0.24,r0.z,r0.x,r0.y,r0.z,l0.x,l0.y,l0.z,l0.x,l0.y-0.24,l0.z);
+        if (i === pts.length-2) pushQuadUV(slab,l1.x,l1.y-0.24,l1.z,l1.x,l1.y,l1.z,r1.x,r1.y,r1.z,r1.x,r1.y-0.24,r1.z);
       }
       const px = mx + side * nx * railOff;
       const pz = mz + side * nz * railOff;

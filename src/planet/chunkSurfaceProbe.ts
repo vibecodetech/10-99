@@ -23,7 +23,13 @@ export function probeChunkSurface(groups: readonly THREE.Group[], coord: Geodeti
       if (object instanceof THREE.Mesh && object.visible && object.userData.walkableProbe === true) candidates.push(object);
     }
   }
-  const hit = ray.intersectObjects(candidates, false)[0];
+  const up = direction.clone().negate();
+  const normalMatrix = new THREE.Matrix3();
+  const hit = ray.intersectObjects(candidates, false).find(h => {
+    if (!h.face) return false;
+    normalMatrix.getNormalMatrix(h.object.matrixWorld);
+    return h.face.normal.clone().applyMatrix3(normalMatrix).normalize().dot(up) > 0.5;
+  });
   if (!hit) return null;
   const ecef = origin.localToEcef(hit.point);
   return ecefToGeodetic(ecef.x, ecef.y, ecef.z).altMeters;

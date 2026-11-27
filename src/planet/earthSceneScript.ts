@@ -625,7 +625,8 @@ export class EarthSceneScript extends xb.Script {
       const prevOz = this.origin.originEcef.z;
 
       // Fixed physics steps consume the held input; camera updates once per frame.
-      const steps = this.characterClock.advance(rawDt);
+      const steps = this.appMode === 'playing' && !this.hud?.fullMap.isOpen() ? this.characterClock.advance(rawDt) : 0;
+      if (this.appMode !== 'playing' || this.hud?.fullMap.isOpen()) this.characterClock.resetPending();
       for (let step = 0; step < steps; step++) {
         this.character.update(this.characterClock.stepSeconds, this.origin, camera, false);
       }

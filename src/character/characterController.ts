@@ -236,6 +236,7 @@ export class CharacterController {
     this.grounded = spawnAlt <= surfaceElev + 0.15;
     this.locomotion = this.grounded ? 'idle' : 'fall';
     this.lastTerrainElev = surfaceElev;
+    this.lastSurfaceSample = this.queryEffectiveSurface(targetLat, targetLon, sample.elevationMeters, spawnAlt);
     this.lastBiome = sample.biome;
     this.lastProvenance = sample.provenance;
     this.camInitialized = false;
