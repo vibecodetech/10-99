@@ -75,7 +75,7 @@ async function run() {
   const args = process.argv.slice(2);
   const forceRedownload = args.includes('--force-download');
   const onlyChunkArg = args.find((a) => a.startsWith('--chunk='));
-  const targetChunkId = onlyChunkArg ? onlyChunkArg.split('=')[1] : null;
+  if (onlyChunkArg) throw new Error('Partial --chunk publishing is disabled: it would overwrite a full sector pack and manifest. Build into a separate staging repository first.');
 
   console.log('[NARCO System A] Starting complete Belize world construction pipeline...');
   const startedAt = Date.now();
@@ -120,7 +120,6 @@ async function run() {
 
   const sortedChunkIds = [...extracted.chunkMap.keys()].sort();
   for (const chunkId of sortedChunkIds) {
-    if (targetChunkId && chunkId !== targetChunkId) continue;
     const chunk = extracted.chunkMap.get(chunkId);
     const packId = `pack_r${Math.floor(chunk.row / 10)}_c${Math.floor(chunk.col / 10)}`;
     if (!sectorPacks.has(packId)) sectorPacks.set(packId, {});
@@ -156,10 +155,15 @@ async function run() {
   );
 
   // Stage 7: Validate & Emit Authoritative 17-Field Registry Manifest
-  const buildId = `narco-bz-${sources.osm.sha256.slice(0, 8)}-${demArtifacts.nationalGrid.sha256.slice(0, 8)}`;
-  const constructedChecksum = sha256Buffer(
-    Buffer.from(`${overviewRes.sha256}:${searchRes.sha256}:${demArtifacts.nationalGrid.sha256}`)
-  );
+  // Bind artifact identity to every output and construction script, not only downloaded inputs.
+  const scripts = fs.readdirSync(new URL('.', import.meta.url)).filter(n=>n.endsWith('.mjs')).sort();
+  const generatorChecksum = sha256Buffer(Buffer.from(JSON.stringify(scripts.map(n=>[n,sha256Buffer(fs.readFileSync(new URL(n,import.meta.url)))]))));
+  const constructedChecksum = sha256Buffer(Buffer.from(JSON.stringify({
+    generatorChecksum, chunks:chunkDirectory, overview:overviewRes.sha256, search:searchRes.sha256,
+    national:demArtifacts.nationalGrid.sha256, city:demArtifacts.cityInsetGrid.sha256,
+    albedo:demArtifacts.bakedRasters.albedo.sha256, relief:demArtifacts.bakedRasters.relief.sha256,
+  })));
+  const buildId = `10-99-bz-${constructedChecksum.slice(0,24)}`;
   const manifestPath = path.join(REPO_ROOT, 'manifest.json');
   const prevTs =
     chunksWritten === 0
@@ -169,7 +173,7 @@ async function run() {
 
   const manifest = {
     schemaVersion: '1.0.0',
-    brand: 'NARCO',
+    brand: '10-99',
     buildId,
     generatedAt: prevTs?.generatedAt ?? nowIso,
     attribution: {

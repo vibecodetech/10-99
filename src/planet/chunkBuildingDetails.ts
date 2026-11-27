@@ -197,8 +197,11 @@ export function getArchitecturalSpec(
           : semantic === 'residential'
             ? 3.35
             : 3.85;
-  const heightM = Math.max(minHeight, Math.min(42.0, rawHeight));
-  const levels = Math.max(1, Math.min(12, Math.round(heightM / floorHeightM)));
+  // Source dimensions and source floor-count estimates must not be capped by an archetype.
+  const sourceHeight = (b.heightEvidence?.source === 'osm_height' || b.heightEvidence?.source === 'osm_levels_estimate') && Number.isFinite(b.height) && b.height > 0;
+  const heightM = sourceHeight ? b.height : Math.max(minHeight, rawHeight);
+  const reportedLevels = b.heightEvidence?.source === 'osm_levels_estimate' ? Number(b.heightEvidence.value) : NaN;
+  const levels = Math.max(1, Math.round(Number.isFinite(reportedLevels) && reportedLevels > 0 ? reportedLevels : heightM / floorHeightM));
   const plinthHeightM =
     semantic === 'residential'
       ? 0.58 + h1 * 0.24

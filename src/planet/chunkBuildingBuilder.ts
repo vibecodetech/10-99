@@ -28,6 +28,7 @@
 
 import * as THREE from 'three';
 
+import {fitBuildingEnvelope} from './buildingEnvelope.ts';
 import {WGS84_MEAN_RADIUS} from '../constants.ts';
 import {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
 import {hash2D} from '../geospatial/noise.ts';
@@ -254,15 +255,20 @@ export function buildChunkBuildingsGeometry(
 
     const groundY = Math.max(0.26, minElev);
     const foundationY = groundY - 0.6;
+    const reportedHeight = b.heightEvidence?.source === 'osm_height' && Number.isFinite(b.height) && b.height > 0 ? b.height : null;
+    const desiredRoofRise = spec.isFlatParapet ? 0.58 : Math.min(
+      spec.semantic === 'church' ? 4.6 : 3.4,
+      Math.max(1.3, Math.sqrt(absArea) * (spec.semantic === 'church' ? 0.30 : 0.22)),
+    );
+    // OSM height is total above-ground height, not wall height plus a roof.
+    const envelope = fitBuildingEnvelope(reportedHeight, spec.heightM, spec.plinthHeightM, desiredRoofRise);
+    spec.plinthHeightM = envelope.plinthM;
+    spec.heightM = envelope.wallM;
+    if (reportedHeight !== null) spec.levels = Math.max(1, Math.round(spec.heightM / spec.floorHeightM));
+    spec.floorHeightM = spec.heightM / spec.levels;
     const plinthTopY = groundY + spec.plinthHeightM;
     const wallTopY = plinthTopY + spec.heightM;
-    const roofPeakY = spec.isFlatParapet
-      ? wallTopY + 0.18
-      : wallTopY +
-        Math.min(
-          spec.semantic === 'church' ? 4.6 : 3.4,
-          Math.max(1.3, Math.sqrt(absArea) * (spec.semantic === 'church' ? 0.30 : 0.22))
-        );
+    const roofPeakY = wallTopY + (spec.isFlatParapet ? Math.min(0.18, envelope.roofM) : envelope.roofM);
     const overhang = spec.isFlatParapet ? 0.10 : 0.52;
 
     // Select street-facing primary entrance edge via O(1) spatial hash lookup
@@ -331,7 +337,7 @@ export function buildChunkBuildingsGeometry(
       // Parapet / cornice band
       if (spec.isFlatParapet) {
         pushWallQuad(
-          walls, a.e, a.s, bPt.e, bPt.s, wallTopY, wallTopY + 0.58,
+          walls, a.e, a.s, bPt.e, bPt.s, wallTopY, wallTopY + envelope.roofM,
           u0, u1, 0, 0.22, baseR * 0.84, baseG * 0.84, baseB * 0.84, 0.95, 1.0
         );
       }
@@ -344,7 +350,7 @@ export function buildChunkBuildingsGeometry(
 
       // Emit street-facing primary entrance door, concrete steps, awning & signboard
       const isPrimaryEdge = i === primaryEdgeIdx && edgeLen >= 2.6;
-      if (isPrimaryEdge) {
+      if (isPrimaryEdge && spec.heightM >= spec.doorHeightM + 0.3) {
         emitPrimaryEntrance(
           doorsTrim,
           accentPainted,
@@ -382,7 +388,7 @@ export function buildChunkBuildingsGeometry(
       }
 
       // Multi-story framed glass windows + shutters + AC units (skipping primary door opening)
-      if (edgeLen >= 3.0) {
+      if (edgeLen >= 3.0 && spec.heightM >= 1.2) {
         const winSpacing = spec.semantic === 'bank' || spec.semantic === 'retail' ? 3.1 : 3.5;
         const winCount = Math.min(12, Math.floor((edgeLen - 1.1) / winSpacing));
         const winW = spec.semantic === 'bank' || spec.semantic === 'retail' ? 1.52 : 1.16;
@@ -447,7 +453,7 @@ export function buildChunkBuildingsGeometry(
 
     // 2. Corrugated Zinc Pitched/Hipped Roof or Commercial Flat Roof + Church Steeple
     const roofRing = eavePts.length >= 3 ? eavePts : ring;
-    const roofBaseY = spec.isFlatParapet ? wallTopY + 0.14 : wallTopY - 0.06;
+    const roofBaseY = spec.isFlatParapet ? wallTopY + Math.min(0.14, envelope.roofM) : wallTopY - Math.min(0.06, spec.heightM * 0.1);
     for (let i = 0; i < roofRing.length; i++) {
       const a = roofRing[i];
       const bPt = roofRing[(i + 1) % roofRing.length];
@@ -458,7 +464,8 @@ export function buildChunkBuildingsGeometry(
         cx, roofPeakY, cz, cx * 0.32, cz * 0.32, rr * 1.06, rg * 1.06, rb * 1.06
       );
     }
-    if (spec.semantic === 'church') {
+    // A synthetic steeple must not exceed an explicit total height.
+    if (spec.semantic === 'church' && reportedHeight === null) {
       emitChurchSteeple(doorsTrim, accentPainted, cx, roofPeakY, cz, spec.wallRgb);
     }
 
@@ -491,12 +498,12 @@ export function buildChunkBuildingsGeometry(
         : 'height provenance unavailable'} · procedural facade`,
       lat: b.center[0],
       lon: b.center[1],
-      widthM: Math.max(2, maxE - minE),
-      depthM: Math.max(2, maxS - minS),
-      heightM: spec.plinthHeightM + spec.heightM,
+      widthM: maxE - minE,
+      depthM: maxS - minS,
+      heightM: envelope.plinthM + envelope.wallM + envelope.roofM,
       levels: spec.levels,
       floorHeightM: spec.floorHeightM,
-      doorHeightM: spec.doorHeightM,
+      doorHeightM: spec.heightM >= spec.doorHeightM + 0.3 ? spec.doorHeightM : 0,
       baseElevM: groundY + centerCurveDrop,
       roofElevM: roofPeakY + centerCurveDrop,
     });

@@ -4,13 +4,13 @@ export function buildingHeight(tags) {
   const match = rawHeight.match(/^(\d+(?:\.\d+)?)\s*(m|metres?|meters?|ft|feet|')?$/i);
   if (match) {
     const value = Number(match[1]) * (/^(ft|feet|')$/i.test(match[2] ?? '') ? 0.3048 : 1);
-    if (value >= 2.4 && value <= 180) {
+    if (Number.isFinite(value) && value > 0 && value <= 2000) {
       return {height: Number(value.toFixed(2)), heightEvidence: {source: 'osm_height', value: rawHeight}};
     }
   }
   const rawLevels = String(tags['building:levels'] ?? '').trim();
   const levels = /^\d+(?:\.\d+)?$/.test(rawLevels) ? Number(rawLevels) : NaN;
-  if (levels >= 1 && levels <= 50) {
+  if (Number.isFinite(levels) && levels >= 1 && levels <= 300) {
     return {height: Number((levels * 3.4).toFixed(1)), heightEvidence: {source: 'osm_levels_estimate', value: rawLevels}};
   }
   const type = tags.building ?? 'yes';
