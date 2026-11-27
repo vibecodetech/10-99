@@ -6,6 +6,7 @@ import {CharacterController} from '../character/characterController.ts';
 import {DEFAULT_SPAWN_BELIZE} from '../constants.ts';
 import {FreeFlightController} from '../dev/freeFlightController.ts';
 import {GeodesicMeasurer} from '../dev/geodesicMeasure.ts';
+import {FixedStepClock} from '../character/fixedStepClock.ts';
 import {runPlanetVerificationSuite} from '../dev/verificationSuite.ts';
 import {FloatingOrigin} from '../geodesy/floatingOrigin.ts';
 import {
@@ -57,6 +58,7 @@ export class EarthSceneScript extends xb.Script {
   private hud: HudController | null = null;
   private appMode: AppMode = 'title';
   private elapsedSec = 0;
+  private readonly characterClock = new FixedStepClock();
   private smoothedFps = 60;
   private hudUpdateAccum = 0;
   private lastCamNear = 0.25;
@@ -322,7 +324,7 @@ export class EarthSceneScript extends xb.Script {
 
   private spawnCharacter(lat: number, lon: number): void {
     const terrain = this.pipeline.sampleElevation(lat, lon);
-    const surface = this.localEnv.getCollisionSystem().querySurface(lat, lon, Infinity, terrain);
+    const surface = this.localEnv.getCollisionSystem().querySpawnSurface(lat, lon, terrain);
     const onInfrastructure = surface.hasCollider && surface.surfaceKind !== 'building_roof';
     this.character.spawnAt(lat, lon, onInfrastructure ? surface.elevM : undefined);
   }
@@ -573,7 +575,7 @@ export class EarthSceneScript extends xb.Script {
 
   update(): void {
     const rawDt = xb.getDeltaTime();
-    const dt = Math.min(Math.max(rawDt, 0.0001), 0.25);
+    const dt = Number.isFinite(rawDt) ? Math.min(Math.max(rawDt, 0), 0.25) : 0;
     this.elapsedSec += dt;
     if (rawDt > 0) {
       this.smoothedFps = THREE.MathUtils.lerp(
@@ -587,8 +589,10 @@ export class EarthSceneScript extends xb.Script {
     const scene = xb.core.scene;
 
     if (this.appMode === 'title') {
+      this.characterClock.resetPending();
       this.updateTitleCamera(camera);
     } else if (this.freeFlight.isActive()) {
+      this.characterClock.resetPending();
       if (!this.hud?.fullMap.isOpen()) {
         this.freeFlight.update(dt, this.origin, camera, (lat, lon) =>
           this.pipeline.sampleElevation(lat, lon),
@@ -605,10 +609,12 @@ export class EarthSceneScript extends xb.Script {
       const prevOy = this.origin.originEcef.y;
       const prevOz = this.origin.originEcef.z;
 
-      const steps = Math.ceil(dt / 0.025);
+      // Fixed physics steps consume the held input; camera updates once per frame.
+      const steps = this.characterClock.advance(rawDt);
       for (let step = 0; step < steps; step++) {
-        this.character.update(dt / steps, this.origin, camera, controlCam && step === steps - 1);
+        this.character.update(this.characterClock.stepSeconds, this.origin, camera, false);
       }
+      if (controlCam) this.character.updateCamera(dt, this.origin, camera);
 
       if (this.origin.updateFromFocus(this.character.positionEcef)) {
         // Shift camera & rig immediately by the exact inverse origin delta -> ZERO 1-frame snap!
@@ -855,6 +861,8 @@ export class EarthSceneScript extends xb.Script {
       maxLodLevel: stats.maxLodLevel,
       visibleTriangles: stats.visibleTriangles,
       fps: this.smoothedFps,
+      simulationSeconds: this.characterClock.simulatedSeconds,
+      droppedSimulationSeconds: this.characterClock.droppedSeconds,
       memoryMb: perf.memory ? perf.memory.usedJSHeapSize / (1024 * 1024) : null,
       originShifts: this.origin.getShiftCount(),
       offlineModeOnly: true,

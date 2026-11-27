@@ -14,7 +14,7 @@
  *     spatial hash grid (~40 m cells) so frame collision queries never degrade
  *     in dense downtown Belize City chunks.
  *   - Resolve authoritative vertical grounding (`querySurface`) with exact 1:1
- *     rendered-vs-collider parity (`deltaM === 0` on all constructed surfaces).
+ *     analytical support; rendered-mesh parity requires independent measurement.
  *   - Resolve 2-pass iterative horizontal capsule pushout against railings,
  *     bridge parapets, seawalls, and closed 2D solid building polygons so the
  *     character can NEVER penetrate a solid wall or railing.
@@ -388,14 +388,19 @@ export class WorldCollisionSystem {
 
   /**
    * Queries the authoritative physical supporting surface at (latDeg, lonDeg)
-   * using O(1) spatial hash lookup. Rendered geometry and collider elevation
-   * agree identically (`deltaM === 0`) on all constructed infrastructure.
+   * using the spatial hash. This is not a rendered-mesh measurement.
    */
+  querySpawnSurface(latDeg: number, lonDeg: number, rawTerrainElevM: number): SurfaceCollisionSample {
+    // Spawn enumeration is deliberately distinct from directional grounding.
+    return this.querySurface(latDeg, lonDeg, 0, rawTerrainElevM, true);
+  }
+
   querySurface(
     latDeg: number,
     lonDeg: number,
     currentAltM: number,
-    rawTerrainElevM: number
+    rawTerrainElevM: number,
+    forSpawn = false
   ): SurfaceCollisionSample {
     const mPerLon = Math.max(12_000, 111_320.0 * Math.cos((latDeg * Math.PI) / 180));
     const cellKey = packCellKey(Math.floor(latDeg / CELL_LAT), Math.floor(lonDeg / CELL_LON));
@@ -426,6 +431,8 @@ export class WorldCollisionSystem {
         const dy = (latDeg - d.centerLat) * M_PER_LAT;
         const dist = Math.hypot(dx, dy);
         if (dist > d.outerRadiusM || dist < d.innerRadiusM) continue;
+        // Junctions obey the same upward reach as strips.
+        if (!forSpawn && d.elevM > currentAltM + 0.32) continue;
         if (!hasCollider || d.elevM > bestColliderElev) {
           bestColliderElev = d.elevM;
           bestKind = d.kind;
@@ -454,14 +461,8 @@ export class WorldCollisionSystem {
 
         const elev = s.startElevM + (s.endElevM - s.startElevM) * tc;
 
-        // Grade-separated elevated overpass clearance check:
-        // Allow walking UNDER the high span while supporting smooth ascent on ramps/stairs
-        if (
-          s.isElevated &&
-          elev > currentAltM + 0.32
-        ) {
-          continue;
-        }
+        // A surface beyond upward step reach cannot provide ground support.
+        if (!forSpawn && elev > currentAltM + 0.32) continue;
 
         if (!hasCollider || elev > bestColliderElev) {
           bestColliderElev = elev;
@@ -475,7 +476,7 @@ export class WorldCollisionSystem {
       // 3. Support standing on solid building roofs if descending from above
       for (let i = 0; i < cell.buildings.length; i++) {
         const b = cell.buildings[i];
-        if (currentAltM < b.roofElevM - 0.65) continue;
+        if (forSpawn || b.roofElevM > currentAltM + 0.32) continue;
         if (latDeg < b.minLat || latDeg > b.maxLat || lonDeg < b.minLon || lonDeg > b.maxLon) continue;
         if (!isPointInPolygonDeg(latDeg, lonDeg, b.ring)) continue;
         if (!hasCollider || b.roofElevM > bestColliderElev) {
@@ -493,9 +494,9 @@ export class WorldCollisionSystem {
     return {
       elevM: finalElev,
       surfaceKind: bestKind,
-      visibleElevM: finalElev,
-      colliderElevM: finalElev,
-      deltaM: 0,
+      visibleElevM: null,
+      colliderElevM: hasCollider ? finalElev : null,
+      deltaM: null,
       roadName: bestName,
       roadWidthM: bestWidth,
       hasCollider,

@@ -87,7 +87,7 @@ export class DevDiagnosticsPanel {
     surfaceSample?: SurfaceCollisionSample | null,
     collisionStats?: CollisionStats | null
   ): void {
-    this.diagFpsEl.textContent = `${Math.round(diag.fps)} fps`;
+    this.diagFpsEl.textContent = `${Math.round(diag.fps)} fps · ${(diag.droppedSimulationSeconds ?? 0).toFixed(2)} s overload time discarded`;
     this.diagMemEl.textContent =
       diag.memoryMb !== null ? `${diag.memoryMb.toFixed(1)} MB` : 'N/A';
     this.diagTilesEl.textContent = `${diag.activeTiles} active / ${diag.queuedBuilds} queued`;
@@ -98,7 +98,7 @@ export class DevDiagnosticsPanel {
     this.diagElevEl.textContent = `${terrainElevMeters.toFixed(2)} m ASL (Cam ${Math.round(coord.altMeters)} m)`;
     this.diagSettlementEl.textContent = diag.activeSettlementName
       ? `${diag.activeSettlementName} (${diag.americasAtlasCount} indexed)`
-      : `None in 7.5 km (${diag.americasAtlasCount} indexed)`;
+      : `Settlement unresolved (${diag.americasAtlasCount} indexed)`;
     this.diagProvEl.textContent = `${provenance} · Layer 2 Independent`;
 
     if (surfaceSample) {
@@ -108,10 +108,10 @@ export class DevDiagnosticsPanel {
         surfaceSample.roadWidthM !== null
           ? `${surfaceSample.roadWidthM.toFixed(1)} m`
           : '—';
-      this.surfElevEl.textContent = `Support ${surfaceSample.colliderElevM.toFixed(2)} m · visual height unmeasured`;
+      this.surfElevEl.textContent = `Support ${surfaceSample.elevM.toFixed(2)} m · visual height unmeasured`;
       this.surfStatusEl.textContent = surfaceSample.hasCollider
         ? 'Collider present · parity unverified' : 'Terrain sample';
-      this.surfStatusEl.style.color = surfaceSample.hasCollider ? '#3ddc84' : '#e5a93c';
+      this.surfStatusEl.style.color = '#e5a93c';
     } else {
       this.surfKindEl.textContent = '—';
       this.surfRoadEl.textContent = '—';

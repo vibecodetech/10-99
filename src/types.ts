@@ -95,11 +95,11 @@ export interface SurfaceCollisionSample {
   /** Physical surface category supporting the character. */
   surfaceKind: SurfaceKind;
   /** Rendered visible mesh elevation at this location (metres ASL). */
-  visibleElevM: number;
+  visibleElevM: number | null;
   /** Physical collider elevation at this location (metres ASL). */
-  colliderElevM: number;
+  colliderElevM: number | null;
   /** Signed vertical difference (colliderElevM - visibleElevM) in metres. */
-  deltaM: number;
+  deltaM: number | null;
   /** Active road or structure name if standing on constructed infrastructure. */
   roadName: string | null;
   /** Width of active road/bridge/sidewalk surface in metres, or null on raw terrain. */
@@ -268,6 +268,8 @@ export interface StreamingDiagnostics {
   maxLodLevel: number;
   visibleTriangles: number;
   fps: number;
+  simulationSeconds?: number;
+  droppedSimulationSeconds?: number;
   memoryMb: number | null;
   originShifts: number;
   offlineModeOnly: boolean;

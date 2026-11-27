@@ -83,9 +83,9 @@ export class CharacterController {
   private lastSurfaceSample: SurfaceCollisionSample = {
     elevM: 2.0,
     surfaceKind: 'terrain',
-    visibleElevM: 2.0,
-    colliderElevM: 2.0,
-    deltaM: 0,
+    visibleElevM: null,
+    colliderElevM: null,
+    deltaM: null,
     roadName: null,
     roadWidthM: null,
     hasCollider: false,
@@ -405,9 +405,9 @@ export class CharacterController {
     return {
       elevM: terrainElev,
       surfaceKind: 'terrain',
-      visibleElevM: terrainElev,
-      colliderElevM: terrainElev,
-      deltaM: 0,
+      visibleElevM: null,
+      colliderElevM: null,
+      deltaM: null,
       roadName: null,
       roadWidthM: null,
       hasCollider: false,
@@ -452,7 +452,8 @@ export class CharacterController {
     // 1. Input direction in local ENU frame (yaw = 0 faces North = -Z in ENU)
     let moveForward = 0;
     let moveRight = 0;
-    if (this.enabled && controlCamera) {
+    // Camera ownership must not suppress held movement input during physics substeps.
+    if (this.enabled) {
       if (this.keys.has('KeyW') || this.keys.has('ArrowUp')) moveForward += 1;
       if (this.keys.has('KeyS') || this.keys.has('ArrowDown')) moveForward -= 1;
       if (this.keys.has('KeyD') || this.keys.has('ArrowRight')) moveRight += 1;
@@ -567,6 +568,7 @@ export class CharacterController {
     }
 
     // 3. Integrate 64-bit ECEF position along local WGS84 ENU vectors
+    const previousAlt = this.geodetic.altMeters;
     const prevLat = this.geodetic.latDeg;
     const prevLon = this.geodetic.lonDeg;
     const basis = getEnuBasis(prevLat, prevLon);
@@ -621,7 +623,8 @@ export class CharacterController {
       this.geodetic.latDeg,
       this.geodetic.lonDeg,
       this.pipeline.sampleElevation(this.geodetic.latDeg, this.geodetic.lonDeg),
-      this.geodetic.altMeters,
+      // Preserve support crossed during a downward step.
+      Math.max(previousAlt, this.geodetic.altMeters),
     );
     const newElev = postSurface.elevM;
     this.lastSurfaceSample = postSurface;
@@ -680,8 +683,11 @@ export class CharacterController {
       this.onFootstepCallback?.(this.lastBiome);
     });
 
-    // 6. Update Playable Third-Person / First-Person Camera
-    if (controlCamera) {
+    if (controlCamera) this.updateCamera(dt, origin, camera);
+  }
+
+  /** Render-frame camera update, independent of the number of physics steps. */
+  updateCamera(dt: number, origin: FloatingOrigin, camera: THREE.PerspectiveCamera): void {
       this.camDistance = THREE.MathUtils.damp(
         this.camDistance,
         this.targetCamDistance,
@@ -755,7 +761,6 @@ export class CharacterController {
         camera.fov = THREE.MathUtils.damp(camera.fov, targetFov, 7, dt);
         camera.updateProjectionMatrix();
       }
-    }
   }
 
   getTelemetry(): PlayerTelemetry {
