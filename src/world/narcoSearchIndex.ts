@@ -88,7 +88,7 @@ export function searchInternalIndex(
       const dup = results.some(
         (r) =>
           r.entry.name.toLowerCase() === nameLower &&
-          Math.abs(r.entry.lat - s.latDeg) < 0.2
+          r.entry.category === 'settlement' && Math.abs(r.entry.lat - s.latDeg) < 0.01 && Math.abs(r.entry.lon - s.lonDeg) < 0.01
       );
       if (!dup) {
         results.push({
@@ -112,12 +112,8 @@ export function searchInternalIndex(
   );
   const unique: NarcoSearchEntry[] = [];
   for (const {entry} of results) {
-    const duplicate = unique.some((other) =>
-      other.name.toLowerCase() === entry.name.toLowerCase() &&
-      other.kind === entry.kind &&
-      Math.abs(other.lat - entry.lat) < 0.02 &&
-      Math.abs(other.lon - entry.lon) < 0.02
-    );
+    // Similar names and proximity do not establish identical source identity.
+    const duplicate = unique.some(other => other.id === entry.id);
     if (!duplicate) unique.push(entry);
     if (unique.length >= limit) break;
   }

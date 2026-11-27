@@ -8,7 +8,7 @@ const entries: NarcoSearchEntry[] = [
   {id: 'r3', name: 'Haulover Creek', kind: 'river', category: 'landform', lat: 18.1, lon: -88.19, region: 'Belize'},
 ];
 const hits = searchInternalIndex(entries, 'Haulover Creek', 10);
-if (hits.map(hit => hit.id).join(',') !== 'r1,s1,r3') {
+if (hits.map(hit => hit.id).join(',') !== 'r1,r2,s1,r3') {
   throw new Error(`Unexpected Atlas results: ${JSON.stringify(hits)}`);
 }
-console.log('Search groups nearby same-type segments while preserving distinct locations and types.');
+console.log('Search preserves distinct source identities.');

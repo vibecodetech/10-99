@@ -44,10 +44,12 @@ export async function loadCachedJson<T>(
   sha256: string
 ): Promise<T | null> {
   const cached = await idb.get<T>(store, key);
-  if (cached && cached.buildId === buildId && cached.payload) return cached.payload;
+  if (cached && cached.buildId === buildId && cached.sha256 === sha256 && cached.payload) return cached.payload;
   const res = await fetch(url);
-  if (!res.ok) return cached?.payload ?? null;
+  if (!res.ok) return null;
   const text = await res.text();
+  const actual = await sha256HexBrowser(new TextEncoder().encode(text).buffer);
+  if (actual && actual !== sha256) throw new Error('Artifact checksum mismatch: ' + url);
   const payload = JSON.parse(text) as T;
   await idb.put(store, {
     key,
@@ -68,12 +70,14 @@ export async function loadCachedBinary(
   sha256: string
 ): Promise<ArrayBuffer | null> {
   const cached = await idb.get<ArrayBuffer>('elevation_grids', key);
-  if (cached && cached.buildId === buildId && cached.payload instanceof ArrayBuffer) {
+  if (cached && cached.buildId === buildId && cached.sha256 === sha256 && cached.payload instanceof ArrayBuffer) {
     return cached.payload;
   }
   const res = await fetch(url);
-  if (!res.ok) return cached?.payload ?? null;
+  if (!res.ok) return null;
   const buf = await res.arrayBuffer();
+  const actual = await sha256HexBrowser(buf);
+  if (actual && actual !== sha256) throw new Error('Artifact checksum mismatch: ' + url);
   await idb.put('elevation_grids', {
     key,
     buildId,
@@ -94,12 +98,14 @@ export async function loadCachedRaster(
 ): Promise<HTMLImageElement | null> {
   let blob: Blob | null = null;
   const cached = await idb.get<Blob>('baked_rasters', key);
-  if (cached && cached.buildId === buildId && cached.payload instanceof Blob) {
+  if (cached && cached.buildId === buildId && cached.sha256 === sha256 && cached.payload instanceof Blob) {
     blob = cached.payload;
   } else {
     const res = await fetch(url);
     if (res.ok) {
       blob = await res.blob();
+      const actual = await sha256HexBrowser(await blob.arrayBuffer());
+      if (actual && actual !== sha256) throw new Error('Artifact checksum mismatch: ' + url);
       await idb.put('baked_rasters', {
         key,
         buildId,
@@ -215,7 +221,7 @@ export async function verifySampledChunksInIdb(
     if (rec?.payload && expected) {
       const bytes = new TextEncoder().encode(JSON.stringify(rec.payload));
       const actual = await sha256HexBrowser(bytes.buffer);
-      if (!actual || actual === expected) verifiedChunks++;
+      if (actual === expected) verifiedChunks++;
       else mismatchedChunks++;
     }
   }

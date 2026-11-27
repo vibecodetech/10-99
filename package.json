@@ -1,7 +1,7 @@
 {
-  "name": "xrblocks-example",
+  "name": "10-99",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0-alpha",
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
@@ -9,7 +9,9 @@
     "preview": "vite preview",
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit",
-    "narco:build-belize": "node scripts/narco/belizeWorldBuilder.mjs"
+    "narco:build-belize": "node scripts/narco/belizeWorldBuilder.mjs",
+    "test:unit": "node --experimental-strip-types tests/fixed-step-clock.ts && node --experimental-strip-types tests/building-envelope.ts && node --experimental-strip-types tests/waterway-dimensions.ts && node tests/building-height.mjs",
+    "validate": "npm run lint && npm run test:unit && npm run build"
   },
   "dependencies": {
     "@dimforge/rapier3d-simd-compat": "^0.19.3",
