@@ -160,6 +160,7 @@ export interface NarcoBuilding {
   name: string;
   kind: string;
   height: number;
+  heightEvidence?: {source: 'osm_height' | 'osm_levels_estimate' | 'type_estimate'; value: string};
   roofShape: string;
   center: [number, number];
   footprint: [number, number][];

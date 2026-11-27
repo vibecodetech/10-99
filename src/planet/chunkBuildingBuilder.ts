@@ -482,9 +482,13 @@ export function buildChunkBuildingsGeometry(
       name: bName,
       semanticKind: spec.semantic,
       osmKind: b.kind || 'yes',
-      provenance: b.name
-        ? 'OSM footprint and name · height provenance unavailable · procedural facade'
-        : 'OSM footprint · height provenance unavailable · procedural facade',
+      provenance: `OSM footprint · ${b.heightEvidence
+        ? b.heightEvidence.source === 'osm_height'
+          ? `OSM height tag: ${b.heightEvidence.value}`
+          : b.heightEvidence.source === 'osm_levels_estimate'
+            ? `Estimated from ${b.heightEvidence.value} OSM levels`
+            : `Estimated from OSM building type: ${b.heightEvidence.value}`
+        : 'height provenance unavailable'} · procedural facade`,
       lat: b.center[0],
       lon: b.center[1],
       widthM: Math.max(2, maxE - minE),

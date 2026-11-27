@@ -1,3 +1,4 @@
+import {buildingHeight} from './buildingHeight.mjs';
 /**
  * NARCO System A — Belize OpenStreetMap Feature Extractor & Chunker
  *
@@ -97,24 +98,6 @@ function simplifyPolyline(pts, minDistDeg) {
   }
   out.push(pts[pts.length - 1]);
   return out;
-}
-
-function parseWayHeight(tags) {
-  if (tags.height) {
-    const parsed = parseFloat(String(tags.height).replace(/[^0-9.]/g, ''));
-    if (Number.isFinite(parsed) && parsed >= 2.4 && parsed <= 180) return Number(parsed.toFixed(1));
-  }
-  if (tags['building:levels']) {
-    const levels = parseFloat(tags['building:levels']);
-    if (Number.isFinite(levels) && levels >= 1 && levels <= 50) return Number((levels * 3.4).toFixed(1));
-  }
-  const b = tags.building ?? 'yes';
-  if (b === 'cathedral' || b === 'church' || b === 'tower') return 14;
-  if (b === 'hotel' || b === 'hospital' || b === 'commercial' || b === 'office') return 11;
-  if (b === 'industrial' || b === 'warehouse' || b === 'hangar') return 8.5;
-  if (b === 'apartments' || b === 'school' || b === 'university') return 9;
-  if (b === 'hut' || b === 'shed' || b === 'garage' || b === 'kiosk') return 3.4;
-  return 5.4;
 }
 
 function roadWidthMeters(highway, tags) {
@@ -337,7 +320,7 @@ export function extractBelizeOsm(pbfPath) {
           id: `b_${id}`,
           name,
           kind: building,
-          height: parseWayHeight(tags),
+          ...buildingHeight(tags),
           roofShape: tags['roof:shape'] || '',
           center: [cLat, cLon],
           footprint: pts.length > 24 ? simplifyPolyline(pts, 0.00003) : pts,
