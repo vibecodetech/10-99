@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version-file: '.node-version'
       - name: Install locked dependency graph
         run: npm ci --no-audit --no-fund
       - name: Verify packaged world artifacts
@@ -29,6 +29,8 @@ jobs:
       - name: Production build
         if: success() || failure()
         run: npm run build
+      - name: Check hosting limits and write release identity
+        run: node scripts/preparePagesRelease.mjs
       - name: Preserve resolved lockfile for review
         if: always()
         uses: actions/upload-artifact@v4

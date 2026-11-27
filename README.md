@@ -14,3 +14,7 @@ This contains everything you need to run your app locally.
    `npm install`
 2. Run the app:
    `npm run dev`
+
+## Automatic live preview
+
+See [Cloudflare Pages deployment setup](docs/cloudflare-pages.md). Production branch: `engineering/smoke-remediation`.

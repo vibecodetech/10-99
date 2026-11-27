@@ -1,0 +1,9 @@
+# Mutable world URLs must be revalidated across releases.
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/release.json
+  Cache-Control: no-cache
+/narco-world/*
+  Cache-Control: no-cache

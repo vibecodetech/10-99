@@ -1,0 +1,24 @@
+# 10-99 — Automatic preview deployment
+
+Use the existing engineering/smoke-remediation branch. No new branch, external API token or manual ZIP upload is required for Cloudflare Pages Git integration.
+
+1. Sign in to https://dash.cloudflare.com/ and go to Workers & Pages.
+2. Create a **Pages** project using **Connect to Git** (not a Worker or Direct Upload).
+3. Authorize GitHub access to vibecodetech/10-99 only.
+4. Set project name to 10-99 (or an available alternative), production branch to engineering/smoke-remediation, framework preset None, build command npm run build:pages, output directory dist, and root directory to the repository root.
+5. Set production build environment variables NODE_VERSION=22.23.5 and SKIP_DEPENDENCY_INSTALL=1. The build command uses npm ci against the committed lockfile.
+6. Save and deploy. Disable builds for other branches if not needed.
+7. Open the assigned pages.dev URL and /release.json. Compare commit to the deployment log and the engineering branch. Test the actual game using a WebGL-capable browser.
+
+Every subsequent push to the production branch triggers Cloudflare to rebuild and run the existing validation suite before publishing. GitHub Actions independently runs the same regression gates and release compatibility check. Cloudflare Git integration builds its own copy; it does not consume the GitHub Actions artifact. Neither pipeline is a substitute for interactive acceptance testing.
+
+The release preflight rejects missing or changed production world files and assets exceeding the current free Pages limits (20,000 files and 25 MiB per asset). Mutable world URLs request cache revalidation. /release.json identifies the source commit and world manifest digest.
+
+If a deployment fails, inspect the Cloudflare build log. Keep the previously successful deployment live; roll back in the Cloudflare dashboard if necessary. Do not alter the main branch or bypass validation.
+
+References:
+- https://developers.cloudflare.com/pages/get-started/git-integration/
+- https://developers.cloudflare.com/pages/configuration/build-image/
+- https://developers.cloudflare.com/pages/platform/limits/
+
+Status: GitHub configuration prepared; Cloudflare authorization and first live deployment require the account owner.

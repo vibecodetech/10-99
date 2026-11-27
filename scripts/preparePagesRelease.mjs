@@ -1,0 +1,50 @@
+/**
+ * Purpose: validate a completed static release for Cloudflare Pages free hosting.
+ * Responsibilities: file limits, copied world-byte parity and release identification.
+ * Non-responsibilities: building the game, external network access, deployment.
+ * Architecture layer: release tooling. Depends on Node filesystem and crypto APIs.
+ * Invariants: no missing or changed world files; no symlink or oversized asset.
+ * Side effects: writes dist/release.json only after the release checks succeed.
+ * Failure modes: throws on an incomplete build, stale world bytes or exceeded limits.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
+
+const dist=path.resolve('dist');
+const sourceWorld=path.resolve('public/narco-world');
+const distWorld=path.join(dist,'narco-world');
+const maxFiles=20_000;
+const maxBytes=25*1024*1024;
+function inventory(root, dir=root) {
+  const files=[];
+  for(const e of fs.readdirSync(dir,{withFileTypes:true})) {
+    const full=path.join(dir,e.name);
+    if(e.isDirectory()) files.push(...inventory(root,full));
+    else if(e.isFile()) files.push({full,rel:path.relative(root,full).split(path.sep).join('/'),size:fs.statSync(full).size});
+    else throw Error('Unsupported release filesystem entry: '+full);
+  }
+  return files;
+}
+const hash=file=>createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+if(!fs.statSync(path.join(dist,'index.html')).isFile()) throw Error('Missing production index.html');
+const builtWorld=new Map(inventory(distWorld).map(f=>[f.rel,f]));
+const source=inventory(sourceWorld);
+for(const f of source) {
+  const built=builtWorld.get(f.rel);
+  if(!built||f.size!==built.size||hash(f.full)!==hash(built.full)) throw Error('Production world artifact differs: '+f.rel);
+  builtWorld.delete(f.rel);
+}
+if(builtWorld.size) throw Error('Unexpected stale world assets: '+[...builtWorld.keys()].slice(0,5).join(', '));
+const files=inventory(dist).filter(f=>f.rel!=='release.json');
+if(files.length+1>maxFiles) throw Error('Cloudflare Pages free file count exceeded');
+for(const f of files) if(f.size>maxBytes) throw Error('Cloudflare Pages file size exceeded: '+f.rel);
+const commit=process.env.CF_PAGES_COMMIT_SHA||process.env.GITHUB_SHA||execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+if(!/^[a-f0-9]{40}$/i.test(commit)) throw Error('Invalid build commit identity');
+const branch=process.env.CF_PAGES_BRANCH||process.env.GITHUB_REF_NAME||execFileSync('git',['rev-parse','--abbrev-ref','HEAD'],{encoding:'utf8'}).trim();
+const pkg=JSON.parse(fs.readFileSync('package.json','utf8'));
+const largest=files.reduce((a,b)=>a.size>b.size?a:b);
+const release={name:'10-99',version:pkg.version,commit,branch,worldFiles:source.length,worldManifestSha256:hash(path.join(distWorld,'manifest.json')),productionFiles:files.length+1,largestAssetBytes:largest.size};
+fs.writeFileSync(path.join(dist,'release.json'),JSON.stringify(release,null,2)+'\n');
+console.log('Pages release checks PASS: '+JSON.stringify(release));
