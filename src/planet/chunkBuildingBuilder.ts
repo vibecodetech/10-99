@@ -483,8 +483,8 @@ export function buildChunkBuildingsGeometry(
       semanticKind: spec.semantic,
       osmKind: b.kind || 'yes',
       provenance: b.name
-        ? 'OSM Footprint & Name Verified · Procedural Facade'
-        : 'OSM Footprint Verified · Procedural Facade',
+        ? 'OSM footprint and name · height provenance unavailable · procedural facade'
+        : 'OSM footprint · height provenance unavailable · procedural facade',
       lat: b.center[0],
       lon: b.center[1],
       widthM: Math.max(2, maxE - minE),

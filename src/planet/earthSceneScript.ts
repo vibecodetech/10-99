@@ -300,10 +300,30 @@ export class EarthSceneScript extends xb.Script {
     };
   }
 
-  private enterPlayableWorld(latDeg: number, lonDeg: number): void {
+  private spawnRequest = 0;
+
+  private async prepareSpawn(lat: number, lon: number): Promise<boolean> {
+    const request = ++this.spawnRequest;
+    const chunkId = narcoWorldRepo.getChunkIdForLatLon(lat, lon);
+    if (chunkId) await narcoWorldRepo.ensureChunkLoaded(chunkId);
+    if (request !== this.spawnRequest) return false;
+    this.localEnv.invalidate();
+    this.localEnv.update({latDeg: lat, lonDeg: lon, altMeters: 0}, this.origin, 0);
+    return true;
+  }
+
+  private spawnCharacter(lat: number, lon: number): void {
+    const terrain = this.pipeline.sampleElevation(lat, lon);
+    const surface = this.localEnv.getCollisionSystem().querySurface(lat, lon, Infinity, terrain);
+    const onInfrastructure = surface.hasCollider && surface.surfaceKind !== 'building_roof';
+    this.character.spawnAt(lat, lon, onInfrastructure ? surface.elevM : undefined);
+  }
+
+  private async enterPlayableWorld(latDeg: number, lonDeg: number): Promise<void> {
     this.audio.start();
+    if (!(await this.prepareSpawn(latDeg, lonDeg))) return;
     this.freeFlight.setActive(false);
-    this.character.spawnAt(latDeg, lonDeg);
+    this.spawnCharacter(latDeg, lonDeg);
     this.origin.setOrigin(this.character.positionEcef);
     this.setAppMode('playing');
     this.hud?.devDrawer.setOpen(false);
@@ -433,17 +453,18 @@ export class EarthSceneScript extends xb.Script {
     this.hud?.devDrawer.syncFreeFlightState(enabled, this.freeFlight.getBaseSpeed());
   }
 
-  private teleportDeveloper(
+  private async teleportDeveloper(
     latDeg: number,
     lonDeg: number,
     altMeters: number,
     moveCharacter: boolean,
-  ): void {
+  ): Promise<void> {
     const camera = xb.core.camera as THREE.PerspectiveCamera;
     this.pipeline.prefetchElevation(latDeg, lonDeg, true);
     if (moveCharacter) {
+      if (!(await this.prepareSpawn(latDeg, lonDeg))) return;
       this.freeFlight.setActive(false);
-      this.character.spawnAt(latDeg, lonDeg);
+      this.spawnCharacter(latDeg, lonDeg);
       this.origin.setOrigin(this.character.positionEcef);
       this.character.setEnabled(this.appMode === 'playing');
       this.character.update(0.016, this.origin, camera, true);
@@ -459,6 +480,7 @@ export class EarthSceneScript extends xb.Script {
       );
       this.terrain.prewarmAround(this.character.positionEcef, camera, this.origin);
     } else {
+      this.spawnRequest++;
       this.freeFlight.setActive(true);
       this.character.setEnabled(false);
       const ground = this.pipeline.sampleElevation(latDeg, lonDeg);
@@ -543,7 +565,7 @@ export class EarthSceneScript extends xb.Script {
 
   update(): void {
     const rawDt = xb.getDeltaTime();
-    const dt = Math.min(Math.max(rawDt, 0.0001), 0.05);
+    const dt = Math.min(Math.max(rawDt, 0.0001), 0.25);
     this.elapsedSec += dt;
     if (rawDt > 0) {
       this.smoothedFps = THREE.MathUtils.lerp(
@@ -575,7 +597,10 @@ export class EarthSceneScript extends xb.Script {
       const prevOy = this.origin.originEcef.y;
       const prevOz = this.origin.originEcef.z;
 
-      this.character.update(dt, this.origin, camera, controlCam);
+      const steps = Math.ceil(dt / 0.025);
+      for (let step = 0; step < steps; step++) {
+        this.character.update(dt / steps, this.origin, camera, controlCam && step === steps - 1);
+      }
 
       if (this.origin.updateFromFocus(this.character.positionEcef)) {
         // Shift camera & rig immediately by the exact inverse origin delta -> ZERO 1-frame snap!
