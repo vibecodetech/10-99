@@ -171,6 +171,7 @@ export interface NarcoWaterway {
   name: string;
   kind: string;
   width: number;
+  widthEvidence?: {source: 'osm_width' | 'type_estimate'; value: string};
   coords: [number, number][];
 }
 

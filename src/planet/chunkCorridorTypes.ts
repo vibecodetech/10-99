@@ -19,6 +19,7 @@
  *   - Dual-carriageway pairing operates within the supplied chunk road array.
  */
 
+import {resolveWaterwayDimensions} from '../world/waterwayDimensions.ts';
 import type {NarcoRoad, NarcoWaterway} from '../world/worldRegistryTypes.ts';
 import type {DetectedRoundabout} from './chunkRoundaboutBuilder.ts';
 
@@ -192,15 +193,7 @@ export function getEffectiveRoadWidth(road: NarcoRoad): number {
 }
 
 export function classifyWaterway(ww: NarcoWaterway): {kind: 'river' | 'canal' | 'drain'; halfW: number} {
-  const isRiver = ww.kind === 'river' || /haulover|belize river/i.test(ww.name || '');
-  const isCanal = ww.kind === 'canal' || /canal|creek/i.test(ww.name || '');
-  if (isRiver) {
-    return {kind: 'river', halfW: Math.max(18.0, Math.min(34.0, (ww.width || 38) * 0.5))};
-  }
-  if (isCanal) {
-    return {kind: 'canal', halfW: Math.max(4.5, Math.min(11.0, (ww.width || 11) * 0.5))};
-  }
-  return {kind: 'drain', halfW: Math.max(1.4, Math.min(2.8, (ww.width || 3.4) * 0.45))};
+  return resolveWaterwayDimensions(ww);
 }
 
 export function pointToSegmentDist2D(

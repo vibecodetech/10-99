@@ -25,6 +25,7 @@
  *     and future constructed regions.
  */
 
+import {resolveWaterwayDimensions} from './waterwayDimensions.ts';
 import type {NarcoChunkData, NarcoOverviewData, NarcoWaterway} from './worldRegistryTypes.ts';
 
 interface CoastSegment {
@@ -174,15 +175,8 @@ class NarcoHydrologyIndex {
       if (ww.kind === 'coastline') {
         if (this.addCoastPolyline(ww.id, ww.coords)) added++;
       } else {
-        const isRiver = ww.kind === 'river' || /haulover|belize river/i.test(ww.name || '');
-        const isCanal = ww.kind === 'canal' || /canal|creek/i.test(ww.name || '');
-        const kind: 'river' | 'canal' | 'drain' = isRiver ? 'river' : isCanal ? 'canal' : 'drain';
-        const halfW = isRiver
-          ? Math.max(16.0, Math.min(28.0, (ww.width || 24) * 0.8))
-          : isCanal
-            ? Math.max(5.0, Math.min(11.0, (ww.width || 12) * 0.5))
-            : Math.max(1.8, Math.min(3.4, (ww.width || 4) * 0.42));
-        const depth = isRiver ? -3.4 : isCanal ? -2.0 : -1.1;
+        const {kind, halfW} = resolveWaterwayDimensions(ww);
+        const depth = kind === 'river' ? -3.4 : kind === 'canal' ? -2.0 : -1.1;
         if (this.addWaterwayPolyline(ww.id, ww.coords, halfW, depth, kind)) added++;
       }
     }
@@ -322,7 +316,7 @@ class NarcoHydrologyIndex {
           const px = ax + t * dx;
           const py = ay + t * dy;
           const dSq = px * px + py * py;
-          if (dSq > maxSq) continue;
+          if (dSq > Math.max(maxSq, s.halfWidthM * s.halfWidthM)) continue;
           const distM = Math.sqrt(dSq);
           // Prioritize being inside a wider river/canal over a narrow adjacent drain
           const score = distM - s.halfWidthM;

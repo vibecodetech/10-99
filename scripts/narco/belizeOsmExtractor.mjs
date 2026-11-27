@@ -1,4 +1,5 @@
 import {buildingHeight} from './buildingHeight.mjs';
+import {waterwayWidth} from './waterwayWidth.mjs';
 /**
  * NARCO System A — Belize OpenStreetMap Feature Extractor & Chunker
  *
@@ -349,7 +350,7 @@ export function extractBelizeOsm(pbfPath) {
           id: `rw_${id}`,
           name,
           kind: waterway,
-          width: waterway === 'river' ? 24 : waterway === 'canal' ? 14 : 6,
+          ...waterwayWidth(tags),
           coords: pts,
         };
         const touched = new Set();
