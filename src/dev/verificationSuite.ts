@@ -220,11 +220,10 @@ export function runPlanetVerificationSuite(
 
   // 9. Runtime Network Independence (Zero External Geographical Calls)
   const netStats = runtimeNetworkGuard.getStats();
-  const netPass = netStats.installed && netStats.blockExternalGeoHosts && netStats.externalGeoAttempts === 0;
   results.push({
     id: 'runtime-independence',
     title: 'Runtime External Geographical Independence',
-    status: netStats.externalGeoAttempts > 0 ? 'FAIL' : netPass ? 'NOT_VERIFIED' : 'NOT_VERIFIED',
+    status: netStats.externalGeoAttempts > 0 ? 'FAIL' : 'NOT_VERIFIED',
     measured: `${netStats.externalGeoAttempts} external geo attempts · ${netStats.sameOriginNarcoLoads} 10-99 Layer 2 loads`,
     expected: '0 external requests; browser-level network trace required for PASS',
   });

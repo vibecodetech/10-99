@@ -10,8 +10,9 @@
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit",
     "narco:build-belize": "node scripts/narco/belizeWorldBuilder.mjs",
-    "test:unit": "node --experimental-strip-types tests/fixed-step-clock.ts && node --experimental-strip-types tests/building-envelope.ts && node --experimental-strip-types tests/waterway-dimensions.ts && node tests/building-height.mjs",
-    "validate": "npm run lint && npm run test:unit && npm run build"
+    "test:unit": "tsx tests/fixed-step-clock.ts && tsx tests/building-envelope.ts && tsx tests/waterway-dimensions.ts && node tests/building-height.mjs && tsx tests/artifact-integrity.ts && tsx tests/surface-parity.ts",
+    "validate": "npm run lint && npm run test:unit && npm run test:geometry && npm run build",
+    "test:geometry": "tsx tests/chunk-traversal.ts && tsx tests/road-ownership.ts && tsx tests/road-geometry-ownership.ts && tsx tests/north-front-traversal.ts && tsx tests/bridge-parity.ts && tsx tests/search-dedup.ts"
   },
   "dependencies": {
     "@dimforge/rapier3d-simd-compat": "^0.19.3",
@@ -37,6 +38,7 @@
     "@types/webxr": "^0.5.24",
     "troika-types": "^0.0.6",
     "typescript": "^7.0.2",
-    "vite": "^8.3.0"
+    "vite": "^8.3.0",
+    "tsx": "4.20.6"
   }
 }

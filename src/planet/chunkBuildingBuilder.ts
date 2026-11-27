@@ -481,7 +481,7 @@ export function buildChunkBuildingsGeometry(
       minLon,
       maxLon,
       baseElevM: groundY + centerCurveDrop,
-      roofElevM: roofPeakY + centerCurveDrop,
+      roofElevM: (spec.isFlatParapet ? wallTopY + envelope.roofM : roofPeakY) + centerCurveDrop,
     });
 
     inspectRecords.push({
@@ -505,7 +505,7 @@ export function buildChunkBuildingsGeometry(
       floorHeightM: spec.floorHeightM,
       doorHeightM: spec.heightM >= spec.doorHeightM + 0.3 ? spec.doorHeightM : 0,
       baseElevM: groundY + centerCurveDrop,
-      roofElevM: roofPeakY + centerCurveDrop,
+      roofElevM: (spec.isFlatParapet ? wallTopY + envelope.roofM : roofPeakY) + centerCurveDrop,
     });
   }
 

@@ -35,6 +35,7 @@ for(const name of ['Swing Bridge','BelCan Bridge']){
  const pieces={asphalt:roads.asphalt,concrete:roads.bridgeWalkways};
  const geometry=check(la,lo,pieces,0);
  const hits=off===0?geometry.mesh.asphalt:geometry.mesh.concrete;
+ if (!hits?.length) throw Error(name+' required rendered mesh missing');
  const visible=Math.max(...hits);
  const supported=check(la,lo,pieces,visible-0.22);
  const drift=Math.abs(visible-supported.surface.elevM);

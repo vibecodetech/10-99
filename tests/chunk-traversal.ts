@@ -30,6 +30,9 @@ const contact = system.resolveHorizontalMovement(17.5, -88.16901, 17.5, -88.1690
 assert.equal(contact.blocked, true, 'Railing outside owner bounds should block');
 assert.equal(contact.hitKind, 'bridge_railing');
 assert.equal(system.isPointInsideBuilding(17.5, -88.16896, 2, 0), true);
+// A lower query must not select an inaccessible ordinary road from above.
+assert.equal(system.querySurface(17.5, -88.17, -1, -2).hasCollider, false);
+assert.equal(system.querySpawnSurface(17.5, -88.17, -2).elevM, 2);
 system.setChunkActive('west', false);
 assert.equal(system.querySurface(17.5, -88.17, 2, 0).hasCollider, false);
 assert.equal(system.isPointInsideBuilding(17.5, -88.16896, 2, 0), false);

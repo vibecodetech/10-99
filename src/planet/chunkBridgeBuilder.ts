@@ -364,8 +364,6 @@ function buildVehicularBridge(
     const railOff = spansWater ? halfW + 1.15 : halfW + 0.18;
     for (const side of [-1, 1]) {
       if (spansWater) {
-        const wx = mx + side * nx * (halfW + 0.65);
-        const wz = mz + side * nz * (halfW + 0.65);
         const offset = side * (halfW + 0.65);
         ctx.strips.push({
           lat1: a.lat - nz * offset / ctx.metersPerLat,
@@ -373,10 +371,20 @@ function buildVehicularBridge(
           lon1: a.lon + nx * offset / ctx.metersPerLon,
           lon2: b.lon + nx * offset / ctx.metersPerLon,
           halfWidthM: 1.15 / 2,
-          startElevM: midAsl + 0.24, endElevM: midAsl + 0.24,
+          startElevM: a.deckAsl + 0.24, endElevM: b.deckAsl + 0.24,
           kind: 'sidewalk', roadName: name, roadWidthM: 1.15, isElevated: true,
         });
-        pushBox(ctx.bridgeWalkways, wx, my + 0.12, wz, dx, dz, 1.15, 0.24, segLen + 0.12);
+        // Use the same endpoint height profile as collision, rather than a horizontal midpoint box.
+        const lo = offset - 1.15 / 2, hi = offset + 1.15 / 2;
+        const l0 = {x:a.e + nx*hi,y:a.deckY + 0.24,z:a.s + nz*hi};
+        const r0 = {x:a.e + nx*lo,y:a.deckY + 0.24,z:a.s + nz*lo};
+        const l1 = {x:b.e + nx*hi,y:b.deckY + 0.24,z:b.s + nz*hi};
+        const r1 = {x:b.e + nx*lo,y:b.deckY + 0.24,z:b.s + nz*lo};
+        const slab = ctx.bridgeWalkways;
+        pushQuadUV(slab,l0.x,l0.y,l0.z,r0.x,r0.y,r0.z,r1.x,r1.y,r1.z,l1.x,l1.y,l1.z);
+        pushQuadUV(slab,r0.x,r0.y-0.24,r0.z,l0.x,l0.y-0.24,l0.z,l1.x,l1.y-0.24,l1.z,r1.x,r1.y-0.24,r1.z);
+        pushQuadUV(slab,l0.x,l0.y-0.24,l0.z,l0.x,l0.y,l0.z,l1.x,l1.y,l1.z,l1.x,l1.y-0.24,l1.z);
+        pushQuadUV(slab,r1.x,r1.y-0.24,r1.z,r1.x,r1.y,r1.z,r0.x,r0.y,r0.z,r0.x,r0.y-0.24,r0.z);
       }
       const px = mx + side * nx * railOff;
       const pz = mz + side * nz * railOff;
