@@ -148,7 +148,8 @@ export function buildChunkUrbanProps(
   metersPerLat: number,
   metersPerLon: number,
   pipeline: GeospatialPipeline,
-  corridor?: ResolvedChunkCorridor
+  corridor?: ResolvedChunkCorridor,
+  ownsWaterway: (id: string) => boolean = () => true,
 ): ChunkUrbanPropsResult {
   const waterBuf = createPosNormUvBuf();
   const bankBuf = createPosNormUvBuf();
@@ -176,7 +177,7 @@ export function buildChunkUrbanProps(
   // 1A. Real 3D Concrete Coastal Seawall & Seafront Promenade along urban coastlines
   let seawallLampAccum = 14;
   for (const ww of chunk.waterways) {
-    if (ww.kind !== 'coastline' || ww.coords.length < 2 || !isUrbanChunk) continue;
+    if (ww.kind !== 'coastline' || ww.coords.length < 2 || !isUrbanChunk || !ownsWaterway(ww.id)) continue;
     for (let i = 0; i < ww.coords.length - 1; i++) {
       const a = toLocal(ww.coords[i][0], ww.coords[i][1]);
       const b = toLocal(ww.coords[i + 1][0], ww.coords[i + 1][1]);
@@ -248,6 +249,8 @@ export function buildChunkUrbanProps(
   let arc = 0;
   const waterSegs = corridor?.waterwaySegments ?? [];
   for (const seg of waterSegs) {
+    // Full corridor stays available for occupancy; only the owner emits geometry.
+    if (!ownsWaterway(seg.waterwayId)) continue;
     const isRiver = seg.kind === 'river';
     const isCanalOrDrain = seg.kind === 'canal' || seg.kind === 'drain';
     const v0 = arc * 0.1;

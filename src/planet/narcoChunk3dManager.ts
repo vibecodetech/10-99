@@ -58,6 +58,7 @@ import {
 import {buildChunkLandmarks} from './chunkLandmarkBuilder.ts';
 import {buildChunkRoadsGeometry} from './chunkRoadBuilder.ts';
 import {probeChunkSurface} from './chunkSurfaceProbe.ts';
+import {assignWaterwayOwners, chunkAssetSignature} from './chunkResidencyPlan.ts';
 import {assignRoadOwners} from './chunkRoadOwnership.ts';
 import {
   buildChunkUrbanProps,
@@ -103,6 +104,7 @@ export class NarcoChunk3dManager extends THREE.Group {
   };
   private revision = 0;
   private ownershipSignature = '';
+  private readonly assetSignatures = new Map<string, string>();
 
   constructor(
     private readonly pipeline: GeospatialPipeline,
@@ -194,26 +196,15 @@ export class NarcoChunk3dManager extends THREE.Group {
     }
 
     const radiusCells = cameraAltMeters > 900 ? 2 : 1;
-    let chunks = narcoWorldRepo.getActiveChunksAround(latDeg, lonDeg, radiusCells);
-    if (this.isSoftwareGl && chunks.length > 1) {
-      chunks = [...chunks]
-        .sort((a, b) => {
-          const acLat = (a.bounds.minLat + a.bounds.maxLat) * 0.5;
-          const acLon = (a.bounds.minLon + a.bounds.maxLon) * 0.5;
-          const bcLat = (b.bounds.minLat + b.bounds.maxLat) * 0.5;
-          const bcLon = (b.bounds.minLon + b.bounds.maxLon) * 0.5;
-          const da = (acLat - latDeg) * (acLat - latDeg) + (acLon - lonDeg) * (acLon - lonDeg);
-          const db = (bcLat - latDeg) * (bcLat - latDeg) + (bcLon - lonDeg) * (bcLon - lonDeg);
-          return da - db;
-        })
-        .slice(0, 1);
-    }
+    // Physical residency is identical for hardware and software rendering.
+    // Software mode reduces optional decoration and shadows, not collision coverage.
+    const chunks = narcoWorldRepo.getActiveChunksAround(latDeg, lonDeg, radiusCells);
 
     // Reconcile only chunks already available in the RAM cache. Feature ownership
     // is deterministic within this active set and transfers synchronously when
     // chunks load or leave, so every visible road has one owner.
     const activeIds = new Set(chunks.map((c) => c.id));
-    const signature = [...activeIds].sort().join('|');
+    const signature = [...activeIds].sort().join('|') + ':' + this.pipeline.getElevationRevision();
     if (signature !== this.ownershipSignature) {
       const corridors = new Map<string, ResolvedChunkCorridor>();
       const roadOwners = assignRoadOwners(chunks);
@@ -236,16 +227,29 @@ export class NarcoChunk3dManager extends THREE.Group {
           }
         }
       }
-      // Topology is resolved using all local records, including shared roads.
-      // Only emission is filtered, preserving intersection and drainage context.
-      for (const entry of this.loaded.values()) this.disposeEntry(entry);
-      this.loaded.clear();
+      // Retain unchanged mesh/collider bundles. Rebuild only owners or inputs that
+      // actually change; all topology is resolved before touching active assets.
+      const waterOwners = assignWaterwayOwners(ordered, corridors);
+      const next = new Map<string, string>();
       for (const chunk of ordered) {
+        const corridor = corridors.get(chunk.id)!;
+        next.set(chunk.id, chunkAssetSignature(chunk, corridor, roadOwners, junctionOwners, waterOwners, this.pipeline));
+      }
+      for (const [id, entry] of this.loaded) {
+        if (next.get(id) === this.assetSignatures.get(id) && next.has(id)) continue;
+        this.disposeEntry(entry);
+        this.loaded.delete(id);
+        this.assetSignatures.delete(id);
+      }
+      for (const chunk of ordered) {
+        if (this.loaded.has(chunk.id)) continue;
         this.buildChunkGpu(
           chunk, corridors.get(chunk.id),
           (id) => roadOwners.get(id) === chunk.id,
           (key) => junctionOwners.get(key) === chunk.id,
+          (id) => waterOwners.get(id) === chunk.id,
         );
+        this.assetSignatures.set(chunk.id, next.get(chunk.id)!);
       }
       this.ownershipSignature = signature;
       this.revision++;
@@ -263,6 +267,7 @@ export class NarcoChunk3dManager extends THREE.Group {
     preResolved?: ResolvedChunkCorridor,
     ownsRoad: (id: string) => boolean = () => true,
     ownsJunction: (key: string) => boolean = () => true,
+    ownsWaterway: (id: string) => boolean = () => true,
   ): void {
     const anchorLat = (chunk.bounds.minLat + chunk.bounds.maxLat) * 0.5;
     const anchorLon = (chunk.bounds.minLon + chunk.bounds.maxLon) * 0.5;
@@ -292,7 +297,7 @@ export class NarcoChunk3dManager extends THREE.Group {
       geometries.push(geo);
       const mesh = new THREE.Mesh(geo, mat);
       mesh.userData.walkableProbe = walkableProbe;
-      mesh.castShadow = castShadow;
+      mesh.castShadow = castShadow && !this.isSoftwareGl;
       mesh.receiveShadow = receiveShadow;
       group.add(mesh);
     };
@@ -307,7 +312,7 @@ export class NarcoChunk3dManager extends THREE.Group {
       const inst = new THREE.InstancedMesh(geo, mat, matrices.length);
       for (let i = 0; i < matrices.length; i++) inst.setMatrixAt(i, matrices[i]);
       inst.instanceMatrix.needsUpdate = true;
-      inst.castShadow = castShadow;
+      inst.castShadow = castShadow && !this.isSoftwareGl;
       inst.receiveShadow = true;
       group.add(inst);
     };
@@ -345,7 +350,7 @@ export class NarcoChunk3dManager extends THREE.Group {
 
     // 4. Build coordinated canals, anchored railings (+ barriers), lamps & greenery
     const props = buildChunkUrbanProps(
-      chunk, roads.roundabouts, anchorLat, anchorLon, metersPerLat, metersPerLon, this.pipeline, {...corridor, roads: corridor.roads.filter((road) => ownsRoad(road.road.id))}
+      chunk, roads.roundabouts, anchorLat, anchorLon, metersPerLat, metersPerLon, this.pipeline, {...corridor, roads: corridor.roads.filter((road) => ownsRoad(road.road.id))}, ownsWaterway
     );
     addMesh(props.waterSurface, this.materials.canalWaterMat, false, true);
     addMesh(props.embankmentConcrete, this.materials.concreteStructMat, false, true);
@@ -367,7 +372,7 @@ export class NarcoChunk3dManager extends THREE.Group {
     addInstanced(this.foliage.palmCrown, this.foliage.palmCrownMat, props.palmMatrices, true);
     addInstanced(this.foliage.treeTrunk, this.foliage.treeTrunkMat, props.treeMatrices, true);
     addInstanced(this.foliage.treeCrown, this.foliage.treeCrownMat, props.treeMatrices, true);
-    addInstanced(this.foliage.shrub, this.foliage.shrubMat, props.shrubMatrices, false);
+    if (!this.isSoftwareGl) addInstanced(this.foliage.shrub, this.foliage.shrubMat, props.shrubMatrices, false);
 
     // 6. Register 1:1 synchronized physical collision bundle in WorldCollisionSystem
     const collisionBundle: ChunkCollisionBundle = {
@@ -493,6 +498,7 @@ export class NarcoChunk3dManager extends THREE.Group {
     }
     this.loaded.clear();
     this.ownershipSignature = '';
+    this.assetSignatures.clear();
     this.collision.clear();
     this.revision++;
   }

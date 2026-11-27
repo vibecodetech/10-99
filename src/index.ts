@@ -28,10 +28,11 @@ function detectSoftwareWebGL(): boolean {
 async function start(): Promise<void> {
   // Enforce zero external geographical requests before any scene or UI mounts
   runtimeNetworkGuard.install();
+  // Fail unsupported renderers before initializing large geographical datasets.
+  const isSoftwareGl = detectSoftwareWebGL();
   await narcoWorldRepo.init();
   if (!narcoWorldRepo.getBelizeRegion()) throw new Error('World data could not be loaded. Check your connection and retry.');
 
-  const isSoftwareGl = detectSoftwareWebGL();
   const options = new xb.Options();
   options.enableVR();
   options.antialias = !isSoftwareGl;

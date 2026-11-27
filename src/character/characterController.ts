@@ -160,11 +160,8 @@ export class CharacterController {
     let targetLat = latDeg;
     let targetLon = lonDeg;
     let sample = this.pipeline.sampleTerrain(targetLat, targetLon, true);
-    let surfaceElev = this.getEffectiveGroundHeight(
-      targetLat,
-      targetLon,
-      sample.elevationMeters,
-    );
+    // An authorized spawn surface is independent of the previous player's altitude.
+    let surfaceElev = explicitAltMeters ?? this.collisionSystem?.querySpawnSurface(targetLat, targetLon, sample.elevationMeters).elevM ?? sample.elevationMeters;
 
     // If teleporting to character mode near a coastline or canal and the exact
     // coordinate lands in water without a bridge deck, step onto nearest dry land (<= 48 m).
@@ -178,11 +175,7 @@ export class CharacterController {
           const candLat = latDeg + (Math.sin(ang) * r) / mLat;
           const candLon = lonDeg + (Math.cos(ang) * r) / mLon;
           const candSample = this.pipeline.sampleTerrain(candLat, candLon, true);
-          const candElev = this.getEffectiveGroundHeight(
-            candLat,
-            candLon,
-            candSample.elevationMeters,
-          );
+          const candElev = this.collisionSystem?.querySpawnSurface(candLat, candLon, candSample.elevationMeters).elevM ?? candSample.elevationMeters;
           if (candElev >= 0.25) {
             targetLat = candLat;
             targetLon = candLon;
@@ -210,12 +203,7 @@ export class CharacterController {
           const candLat = targetLat + (Math.sin(ang) * r) / mLat;
           const candLon = targetLon + (Math.cos(ang) * r) / mLon;
           const candSample = this.pipeline.sampleTerrain(candLat, candLon, true);
-          const candHit = this.queryEffectiveSurface(
-            candLat,
-            candLon,
-            candSample.elevationMeters,
-            candSample.elevationMeters + 0.5,
-          );
+          const candHit = this.collisionSystem.querySpawnSurface(candLat, candLon, candSample.elevationMeters);
           if (
             candHit.elevM >= 0.25 &&
             !this.collisionSystem.isPointInsideBuilding(candLat, candLon, candHit.elevM, 0.55)

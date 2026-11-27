@@ -1,0 +1,52 @@
+/**
+ * Purpose: deterministic emission ownership and exact change detection for resident chunks.
+ * Responsibilities: waterway ownership and geometry-input signatures.
+ * Non-responsibilities: GPU allocation, physical queries or external acquisition.
+ * Dependencies: resolved corridor data, immutable regional records, elevation sampler.
+ * Invariants: unchanged inputs retain their mesh and collider bundle.
+ * Limitation: local corridor candidates are scored, not globally reconciled.
+ */
+import type {NarcoChunkData} from '../world/worldRegistryTypes.ts';
+import type {ResolvedChunkCorridor} from './chunkCorridorTypes.ts';
+import type {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
+
+export function assignWaterwayOwners(chunks: readonly NarcoChunkData[], corridors: ReadonlyMap<string, ResolvedChunkCorridor>): Map<string, string> {
+  const owners = new Map<string, string>();
+  const scores = new Map<string, number>();
+  for (const chunk of [...chunks].sort((a,b)=>a.id.localeCompare(b.id))) {
+    const crossings = new Map<string, number>();
+    for (const s of corridors.get(chunk.id)?.waterwaySegments ?? []) {
+      crossings.set(s.waterwayId, (crossings.get(s.waterwayId) ?? 0) + s.crossingBreaks.length);
+    }
+    for (const w of chunk.waterways) {
+      const urban = chunk.roads.length >= 6 || chunk.buildings.length >= 12;
+      const score = w.kind === 'coastline' ? Number(urban) : crossings.get(w.id) ?? 0;
+      if (score > (scores.get(w.id) ?? -Infinity)) {
+        scores.set(w.id, score);
+        owners.set(w.id, chunk.id);
+      }
+    }
+  }
+  return owners;
+}
+
+export function chunkAssetSignature(
+  chunk: NarcoChunkData, corridor: ResolvedChunkCorridor,
+  roadOwners: ReadonlyMap<string,string>, junctionOwners: ReadonlyMap<string,string>,
+  waterOwners: ReadonlyMap<string,string>, pipeline: Pick<GeospatialPipeline,'sampleElevation'>,
+): string {
+  // Builders sample elevations outside corridor topology for buildings, POIs and foliage.
+  const otherElevations = [
+    ...chunk.buildings.map(b=>pipeline.sampleElevation(b.center[0],b.center[1])),
+    ...chunk.pois.map(p=>pipeline.sampleElevation(p.lat,p.lon)),
+    ...chunk.naturalAreas.flatMap(a=>a.coords.map(p=>pipeline.sampleElevation(p[0],p[1]))),
+  ];
+  return JSON.stringify([
+    chunk,
+    chunk.roads.filter(r=>roadOwners.get(r.id)===chunk.id).map(r=>r.id),
+    [...corridor.junctions.keys()].filter(k=>junctionOwners.get(k)===chunk.id),
+    chunk.waterways.filter(w=>waterOwners.get(w.id)===chunk.id).map(w=>w.id),
+    corridor.roads,[...corridor.junctions],corridor.roundabouts,corridor.waterwaySegments,
+    corridor.medians,corridor.culverts,[...corridor.bridgeAbutments],otherElevations,
+  ]);
+}

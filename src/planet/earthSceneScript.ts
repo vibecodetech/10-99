@@ -11,6 +11,7 @@ import {runPlanetVerificationSuite} from '../dev/verificationSuite.ts';
 import {FloatingOrigin} from '../geodesy/floatingOrigin.ts';
 import {
   ecefToGeodetic,
+  geodesicDistanceMeters,
   geodeticToEcef,
   getGeodeticNormal,
   setEnuQuaternion,
@@ -307,15 +308,22 @@ export class EarthSceneScript extends xb.Script {
 
   private async prepareSpawn(lat: number, lon: number): Promise<boolean> {
     const request = ++this.spawnRequest;
-    const chunkId = narcoWorldRepo.getChunkIdForLatLon(lat, lon);
+    const ids = narcoWorldRepo.getNeighborhoodChunkIds(lat, lon, 1);
     this.hud?.showToast('Loading destination...', 0);
-    if (chunkId) {
-      const chunk = await narcoWorldRepo.ensureChunkLoaded(chunkId);
-      if (request !== this.spawnRequest) return false;
-      if (!chunk) {
-        this.hud?.showToast('Destination could not load. Check your connection and retry.', 8000);
-        return false;
-      }
+    if (ids.length > 0) {
+      // Cross-chunk features require the neighboring records, not only the center.
+      let timeout = 0;
+      try {
+        const ready = await Promise.race([
+          Promise.all(ids.map(id => narcoWorldRepo.ensureChunkLoaded(id))).then(chunks => chunks.every(Boolean)),
+          new Promise<boolean>(resolve => { timeout = window.setTimeout(() => resolve(false), 15000); }),
+        ]);
+        if (request !== this.spawnRequest) return false;
+        if (!ready) {
+          this.hud?.showToast('Destination infrastructure could not load. Retry when assets are available.', 8000);
+          return false;
+        }
+      } finally { window.clearTimeout(timeout); }
     }
     if (request !== this.spawnRequest) return false;
     this.localEnv.invalidate();
@@ -323,18 +331,21 @@ export class EarthSceneScript extends xb.Script {
     return true;
   }
 
-  private spawnCharacter(lat: number, lon: number): void {
+  private spawnCharacter(lat: number, lon: number): number {
     const terrain = this.pipeline.sampleElevation(lat, lon);
-    const surface = this.localEnv.getCollisionSystem().querySpawnSurface(lat, lon, terrain);
-    const onInfrastructure = surface.hasCollider && surface.surfaceKind !== 'building_roof';
-    this.character.spawnAt(lat, lon, onInfrastructure ? surface.elevM : undefined);
+    const collision = this.localEnv.getCollisionSystem();
+    const surface = collision.querySpawnSurface(lat, lon, terrain);
+    const clear = !collision.isPointInsideBuilding(lat, lon, surface.elevM, 0.55);
+    this.characterClock.resetPending();
+    this.character.spawnAt(lat, lon, surface.hasCollider && clear ? surface.elevM : undefined);
+    return geodesicDistanceMeters({latDeg: lat, lonDeg: lon}, this.character.geodetic);
   }
 
   private async enterPlayableWorld(latDeg: number, lonDeg: number): Promise<void> {
     this.audio.start();
     if (!(await this.prepareSpawn(latDeg, lonDeg))) return;
     this.freeFlight.setActive(false);
-    this.spawnCharacter(latDeg, lonDeg);
+    const deviation = this.spawnCharacter(latDeg, lonDeg);
     this.origin.setOrigin(this.character.positionEcef);
     this.setAppMode('playing');
     this.hud?.devDrawer.setOpen(false);
@@ -370,13 +381,14 @@ export class EarthSceneScript extends xb.Script {
     );
     const placeLabel = this.lastLocationCtx.activeStreet
       ? `${this.lastLocationCtx.activeStreet}, ${this.lastLocationCtx.settlement?.name ?? 'Earth'}`
-      : `${latDeg.toFixed(4)}°, ${lonDeg.toFixed(4)}°`;
+      : `${this.character.geodetic.latDeg.toFixed(6)}°, ${this.character.geodetic.lonDeg.toFixed(6)}°`;
     this.hud?.showToast(
-      `Spawned on ${placeLabel} — Drag or double-click canvas to look.`,
+      deviation > 0.5 ? `Exact target unavailable; safe fallback ${deviation.toFixed(1)} m away at ${placeLabel}.` : `Spawned on ${placeLabel} — Drag or double-click canvas to look.`,
     );
   }
 
   private returnToTitle(): void {
+    this.spawnRequest++;
     if (document.pointerLockElement) document.exitPointerLock();
     this.freeFlight.setActive(false);
     this.hud?.devDrawer.setOpen(false);
@@ -391,18 +403,17 @@ export class EarthSceneScript extends xb.Script {
     if (!playing && document.pointerLockElement) document.exitPointerLock();
   }
 
-  private resetToBelizeSpawn(): void {
+  private async resetToBelizeSpawn(): Promise<void> {
+    const {latDeg, lonDeg} = DEFAULT_SPAWN_BELIZE;
+    if (!(await this.prepareSpawn(latDeg, lonDeg))) return;
     this.freeFlight.setActive(false);
-    this.character.spawnAt(
-      DEFAULT_SPAWN_BELIZE.latDeg,
-      DEFAULT_SPAWN_BELIZE.lonDeg,
-    );
+    const deviation = this.spawnCharacter(latDeg, lonDeg);
     this.origin.setOrigin(this.character.positionEcef);
     this.localEnv.invalidate();
     this.hud?.invalidateMinimap();
     this.character.setEnabled(this.appMode === 'playing');
     this.hud?.devDrawer.syncFreeFlightState(false, this.freeFlight.getBaseSpeed());
-    this.hud?.showToast('Returned to Belize City Waterfront (Regent St).');
+    this.hud?.showToast(deviation > 0.5 ? `Belize spawn fallback ${deviation.toFixed(1)} m from requested point.` : 'Returned to Belize City Waterfront (Regent St).');
   }
 
   private toggleFullMap(): void {
@@ -472,10 +483,11 @@ export class EarthSceneScript extends xb.Script {
   ): Promise<void> {
     const camera = xb.core.camera as THREE.PerspectiveCamera;
     this.pipeline.prefetchElevation(latDeg, lonDeg, true);
+    let deviation = 0;
     if (moveCharacter) {
       if (!(await this.prepareSpawn(latDeg, lonDeg))) return;
       this.freeFlight.setActive(false);
-      this.spawnCharacter(latDeg, lonDeg);
+      deviation = this.spawnCharacter(latDeg, lonDeg);
       this.origin.setOrigin(this.character.positionEcef);
       this.character.setEnabled(this.appMode === 'playing');
       this.character.update(0.016, this.origin, camera, true);
@@ -519,7 +531,8 @@ export class EarthSceneScript extends xb.Script {
       this.freeFlight.getBaseSpeed(),
     );
     this.hud?.setDevActiveIndicator(true);
-    this.hud?.showToast(`Teleported to ${latDeg.toFixed(4)}°, ${lonDeg.toFixed(4)}°`);
+    const actual = moveCharacter ? this.character.geodetic : this.freeFlight.geodetic;
+    this.hud?.showToast(`${deviation > 0.5 ? 'Safe fallback ' + deviation.toFixed(1) + ' m away: ' : 'Teleported to '}${actual.latDeg.toFixed(6)}°, ${actual.lonDeg.toFixed(6)}°`);
   }
 
   private getCurrentPointOnSurface(): GeodeticCoord {
