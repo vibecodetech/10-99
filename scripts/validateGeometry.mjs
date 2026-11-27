@@ -1,0 +1,14 @@
+/**
+ * Purpose: execute every geometry regression and preserve all failure evidence.
+ * Responsibility: test orchestration, never alter test results or production assets.
+ */
+import {spawnSync} from 'node:child_process';
+const tests=['chunk-traversal','road-ownership','road-geometry-ownership','north-front-traversal','bridge-parity','search-dedup'];
+let failed=0;
+for(const test of tests){
+  console.log('=== '+test+' ===');
+  const result=spawnSync(process.execPath,['--import','tsx','tests/'+test+'.ts'],{stdio:'inherit'});
+  if(result.status!==0){failed++;console.error('FAIL '+test, result.error??result.status);}
+}
+console.log('Geometry regressions: '+(tests.length-failed)+'/'+tests.length+' passed');
+process.exitCode=failed?1:0;
