@@ -266,14 +266,21 @@ export function buildChunkRoadsGeometry(
       const rA = rightPts[i];
       const lB = leftPts[i + 1];
       const rB = rightPts[i + 1];
+      // Float32 meshes must cover the exact geographical endpoint, not terminate
+      // on an ambiguous raster/triangle edge. Stay within collider end slack.
+      const ux = (b.e - a.e) / segLen, uz = (b.s - a.s) / segLen;
+      const shift = (v: {x:number;y:number;z:number}, m:number) => ({x:v.x+ux*m,y:v.y,z:v.z+uz*m});
+      const first = !isClosedLoop && i === 0 ? -0.12 : 0;
+      const last = !isClosedLoop && i === nPts-2 ? 0.12 : 0;
+      const ta=shift(lA,first), tb=shift(rA,first), tc=shift(rB,last), td=shift(lB,last);
       const v0 = arcDist[i] / 8.0;
       const v1 = arcDist[i + 1] / 8.0;
 
       // Top asphalt/pavement ribbon (+Y upward normal) + downward shoulder skirts
       const skirtDrop = rc.segIsCulvert[i] ? 0.45 : 0.30;
-      pushQuadUV(targetRoadBuf, lA.x, lA.y, lA.z, rA.x, rA.y, rA.z, rB.x, rB.y, rB.z, lB.x, lB.y, lB.z, 0, v0, 1, v1);
-      pushQuadUV(targetRoadBuf, lA.x, lA.y - skirtDrop, lA.z, lA.x, lA.y, lA.z, lB.x, lB.y, lB.z, lB.x, lB.y - skirtDrop, lB.z, 0, v0, 0.15, v1);
-      pushQuadUV(targetRoadBuf, rB.x, rB.y - skirtDrop, rB.z, rB.x, rB.y, rB.z, rA.x, rA.y, rA.z, rA.x, rA.y - skirtDrop, rA.z, 0, v0, 0.15, v1);
+      pushQuadUV(targetRoadBuf, ta.x, ta.y, ta.z, tb.x, tb.y, tb.z, tc.x, tc.y, tc.z, td.x, td.y, td.z, 0, v0, 1, v1);
+      pushQuadUV(targetRoadBuf, ta.x, ta.y - skirtDrop, ta.z, ta.x, ta.y, ta.z, td.x, td.y, td.z, td.x, td.y - skirtDrop, td.z, 0, v0, 0.15, v1);
+      pushQuadUV(targetRoadBuf, tc.x, tc.y - skirtDrop, tc.z, tc.x, tc.y, tc.z, tb.x, tb.y, tb.z, tb.x, tb.y - skirtDrop, tb.z, 0, v0, 0.15, v1);
 
       // 1:1 synchronized physical road/culvert/roundabout strip collider!
       strips.push({

@@ -16,26 +16,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Install dependency graph
-        run: |
-          if [ -f package-lock.json ]; then
-            npm ci --no-audit --no-fund
-          else
-            npm install --no-audit --no-fund
-          fi
-      - name: Emit public registry lockfile for commit reconciliation
-        if: github.event_name == 'push'
-        run: |
-          node --input-type=module <<'JS'
-          import fs from 'node:fs';
-          const bytes=fs.readFileSync('package-lock.json');
-          const lock=JSON.parse(bytes);
-          for(const info of Object.values(lock.packages)) if(info.resolved) {
-            const u=new URL(info.resolved);
-            if(u.hostname!=='registry.npmjs.org'||u.username||u.password) throw Error('Non-public registry URL; do not emit lock');
-          }
-          for(const line of bytes.toString('base64').match(/.{1,1024}/g)) console.log('LOCKFILE_B64:'+line);
-          JS
+      - name: Install locked dependency graph
+        run: npm ci --no-audit --no-fund
+      - name: Verify packaged world artifacts
+        run: node scripts/validateWorldArtifacts.mjs
       - name: Type check
         run: npm run lint
       - name: Unit regression
