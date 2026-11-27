@@ -61,6 +61,7 @@ export interface RoundaboutEnvelope {
 }
 
 export interface MedianStripSpec {
+  roadId: string;
   ax: number;
   az: number;
   bx: number;
@@ -78,6 +79,7 @@ export interface MedianStripSpec {
 }
 
 export interface CulvertCrossingSpec {
+  roadId: string;
   ax: number;
   az: number;
   bx: number;
@@ -287,6 +289,7 @@ export function resolveDualCarriagewayMedians(
           if (ai < bi && gapW >= 0.45 && gapW <= 6.2) {
             const medOffset = rA.halfW + gapW * 0.5;
             medians.push({
+              roadId: rA.road.id,
               ax: a0.e + side * anx * medOffset,
               az: a0.s + side * anz * medOffset,
               bx: a1.e + side * anx * medOffset,

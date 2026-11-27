@@ -91,7 +91,9 @@ export function buildChunkRoadsGeometry(
   metersPerLat: number,
   metersPerLon: number,
   pipeline: GeospatialPipeline,
-  preResolved?: ResolvedChunkCorridor
+  preResolved?: ResolvedChunkCorridor,
+  ownsRoad: (id: string) => boolean = () => true,
+  ownsJunction: (key: string) => boolean = () => true
 ): ChunkRoadGeometries {
   const corridor =
     preResolved ??
@@ -116,7 +118,7 @@ export function buildChunkRoadsGeometry(
 
   // Pass 1: Continuous bridges & pedestrian overpasses (with matching colliders)
   for (const road of chunk.roads) {
-    if (road.coords.length < 2 || !road.bridge) continue;
+    if (road.coords.length < 2 || !road.bridge || !ownsRoad(road.id)) continue;
     buildContinuousBridge(road, {
       asphalt,
       bridgeWalkways,
@@ -135,7 +137,7 @@ export function buildChunkRoadsGeometry(
 
   // Pass 2: Circular asphalt junction pads at shared intersection nodes + disk colliders
   for (const node of corridor.junctions.values()) {
-    if (node.count < 2 || node.maxHalfW < 2.0 || node.insideRoundabout) continue;
+    if (node.count < 2 || node.maxHalfW < 2.0 || node.insideRoundabout || !ownsJunction(node.key)) continue;
     const padR = node.maxHalfW * 1.1;
     const padY = node.y + node.maxLayer - 0.004;
     const padAsl = node.rawElev + node.maxLayer;
@@ -153,6 +155,7 @@ export function buildChunkRoadsGeometry(
 
   // Pass 3: Mitered road ribbons, continuous outer sidewalks, markings & roundabouts
   for (const rc of corridor.roads) {
+    if (!ownsRoad(rc.road.id)) continue;
     const {road, pts, width, halfW, layerY, isFootway, isMajor, isResidential, roundabout} = rc;
     const isRoundabout = Boolean(roundabout);
     const nPts = pts.length;
@@ -436,6 +439,7 @@ export function buildChunkRoadsGeometry(
 
   // Pass 4: Coordinated dual-carriageway central medians (Freetown Rd / Central American Blvd)
   for (const med of corridor.medians) {
+    if (!ownsRoad(med.roadId)) continue;
     const dx = med.bx - med.ax;
     const dz = med.bz - med.az;
     const len = Math.hypot(dx, dz);
@@ -465,6 +469,7 @@ export function buildChunkRoadsGeometry(
 
   // Pass 5: Concrete culvert support decks & flanking headwalls for roads crossing canals
   for (const cv of corridor.culverts) {
+    if (!ownsRoad(cv.roadId)) continue;
     const dx = cv.bx - cv.ax;
     const dz = cv.bz - cv.az;
     const len = Math.hypot(dx, dz);

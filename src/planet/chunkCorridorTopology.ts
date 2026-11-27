@@ -500,6 +500,7 @@ export function resolveChunkCorridorTopology(
         const deckAsl = Math.max(a.rawElev, b.rawElev, crossed.bankTopAsl + 0.04, 1.44) + r.layerY;
         const avgDrop = (a.curveDrop + b.curveDrop) * 0.5;
         culverts.push({
+          roadId: r.road.id,
           ax: a.e,
           az: a.s,
           bx: b.e,

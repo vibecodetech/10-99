@@ -56,6 +56,7 @@ import {
 } from './chunkDebugOverlayBuilder.ts';
 import {buildChunkLandmarks} from './chunkLandmarkBuilder.ts';
 import {buildChunkRoadsGeometry} from './chunkRoadBuilder.ts';
+import {assignRoadOwners} from './chunkRoadOwnership.ts';
 import {
   buildChunkUrbanProps,
   createSharedUrbanFoliageGeos,
@@ -66,8 +67,6 @@ import {
   type ChunkCollisionBundle,
 } from './worldCollisionSystem.ts';
 import {createWorldMaterialSet, type WorldMaterialSet} from './worldMaterialLibrary.ts';
-
-const MAX_GPU_CHUNKS = 16;
 
 interface LoadedChunkGpu {
   id: string;
@@ -84,7 +83,6 @@ interface LoadedChunkGpu {
   collisionBundle: ChunkCollisionBundle;
   debugOverlays: ChunkDebugOverlays | null;
   geometries: THREE.BufferGeometry[];
-  lastUsedMs: number;
 }
 
 export class NarcoChunk3dManager extends THREE.Group {
@@ -102,7 +100,7 @@ export class NarcoChunk3dManager extends THREE.Group {
     waterwayOverlay: false,
   };
   private revision = 0;
-  private lastBuildMs = 0;
+  private ownershipSignature = '';
 
   constructor(
     private readonly pipeline: GeospatialPipeline,
@@ -202,63 +200,62 @@ export class NarcoChunk3dManager extends THREE.Group {
         })
         .slice(0, 1);
     }
+
+    // Reconcile only chunks already available in the RAM cache. Feature ownership
+    // is deterministic within this active set and transfers synchronously when
+    // chunks load or leave, so every visible road has one owner.
     const activeIds = new Set(chunks.map((c) => c.id));
-    const now = performance.now();
-
-    const missing: NarcoChunkData[] = [];
-    for (const chunk of chunks) {
-      const existing = this.loaded.get(chunk.id);
-      if (existing) {
-        existing.lastUsedMs = now;
-        existing.group.visible = true;
-        this.collision.setChunkActive(chunk.id, true);
-      } else {
-        missing.push(chunk);
-      }
-    }
-
-    if (missing.length > 0) {
-      // Prioritize closest/player chunk first and budget GPU builds per frame to avoid spawn/teleport stalls
-      missing.sort((a, b) => {
-        const acLat = (a.bounds.minLat + a.bounds.maxLat) * 0.5;
-        const acLon = (a.bounds.minLon + a.bounds.maxLon) * 0.5;
-        const bcLat = (b.bounds.minLat + b.bounds.maxLat) * 0.5;
-        const bcLon = (b.bounds.minLon + b.bounds.maxLon) * 0.5;
-        const da = (acLat - latDeg) * (acLat - latDeg) + (acLon - lonDeg) * (acLon - lonDeg);
-        const db = (bcLat - latDeg) * (bcLat - latDeg) + (bcLon - lonDeg) * (bcLon - lonDeg);
-        return da - db;
-      });
-      const playerChunkMissing =
-        latDeg >= missing[0].bounds.minLat &&
-        latDeg <= missing[0].bounds.maxLat &&
-        lonDeg >= missing[0].bounds.minLon &&
-        lonDeg <= missing[0].bounds.maxLon;
-      const canBuild =
-        !this.isSoftwareGl || playerChunkMissing || now - this.lastBuildMs >= 300;
-      if (canBuild) {
-        const maxBuilds = this.isSoftwareGl ? 1 : 2;
-        const count = Math.min(maxBuilds, missing.length);
-        for (let i = 0; i < count; i++) {
-          this.buildChunkGpu(missing[i], now);
-          this.revision++;
+    const signature = [...activeIds].sort().join('|');
+    if (signature !== this.ownershipSignature) {
+      const corridors = new Map<string, ResolvedChunkCorridor>();
+      const roadOwners = assignRoadOwners(chunks);
+      const junctionOwners = new Map<string, string>();
+      const junctionScores = new Map<string, number>();
+      const ordered = [...chunks].sort((a, b) => a.id.localeCompare(b.id));
+      for (const chunk of ordered) {
+        const lat = (chunk.bounds.minLat + chunk.bounds.maxLat) * 0.5;
+        const lon = (chunk.bounds.minLon + chunk.bounds.maxLon) * 0.5;
+        const mLon = Math.max(10_000, 111_320.0 * Math.cos((lat * Math.PI) / 180));
+        const corridor = resolveChunkCorridorTopology(chunk, lat, lon, 111_132.0, mLon, this.pipeline);
+        corridors.set(chunk.id, corridor);
+        for (const node of corridor.junctions.values()) {
+          if (node.count < 2 || node.maxHalfW < 2 || node.insideRoundabout) continue;
+          // Prefer the chunk with the most complete intersection topology.
+          const score = node.count * 100 + node.maxHalfW;
+          if (score > (junctionScores.get(node.key) ?? -Infinity)) {
+            junctionScores.set(node.key, score);
+            junctionOwners.set(node.key, chunk.id);
+          }
         }
-        this.lastBuildMs = performance.now();
       }
+      // Topology is resolved using all local records, including shared roads.
+      // Only emission is filtered, preserving intersection and drainage context.
+      for (const entry of this.loaded.values()) this.disposeEntry(entry);
+      this.loaded.clear();
+      for (const chunk of ordered) {
+        this.buildChunkGpu(
+          chunk, corridors.get(chunk.id),
+          (id) => roadOwners.get(id) === chunk.id,
+          (key) => junctionOwners.get(key) === chunk.id,
+        );
+      }
+      this.ownershipSignature = signature;
+      this.revision++;
     }
-
     for (const [id, entry] of this.loaded) {
       const isActive = activeIds.has(id);
       entry.group.visible = isActive;
       this.collision.setChunkActive(id, isActive);
-      if (isActive) {
-        origin.ecefToLocal(entry.anchorEcef, entry.group.position);
-      }
+      if (isActive) origin.ecefToLocal(entry.anchorEcef, entry.group.position);
     }
-
-    this.evictIfNeeded(activeIds);
   }
 
-  private buildChunkGpu(chunk: NarcoChunkData, now: number): void {
+  private buildChunkGpu(
+    chunk: NarcoChunkData,
+    preResolved?: ResolvedChunkCorridor,
+    ownsRoad: (id: string) => boolean = () => true,
+    ownsJunction: (key: string) => boolean = () => true,
+  ): void {
     const anchorLat = (chunk.bounds.minLat + chunk.bounds.maxLat) * 0.5;
     const anchorLon = (chunk.bounds.minLon + chunk.bounds.maxLon) * 0.5;
     const anchorEcef: EcefVec3 = {x: 0, y: 0, z: 0};
@@ -306,13 +303,13 @@ export class NarcoChunk3dManager extends THREE.Group {
     };
 
     // 1. Resolve unified corridor & hydrology topology ONCE per chunk
-    const corridor = resolveChunkCorridorTopology(
+    const corridor = preResolved ?? resolveChunkCorridorTopology(
       chunk, anchorLat, anchorLon, metersPerLat, metersPerLon, this.pipeline
     );
 
     // 2. Build synchronized road/sidewalk/median/culvert/bridge meshes & colliders
     const roads = buildChunkRoadsGeometry(
-      chunk, anchorLat, anchorLon, metersPerLat, metersPerLon, this.pipeline, corridor
+      chunk, anchorLat, anchorLon, metersPerLat, metersPerLon, this.pipeline, corridor, ownsRoad, ownsJunction
     );
     addMesh(roads.asphalt, this.materials.asphaltMat, false, true);
     addMesh(roads.curb, this.materials.curbMat, false, true);
@@ -338,7 +335,7 @@ export class NarcoChunk3dManager extends THREE.Group {
 
     // 4. Build coordinated canals, anchored railings (+ barriers), lamps & greenery
     const props = buildChunkUrbanProps(
-      chunk, roads.roundabouts, anchorLat, anchorLon, metersPerLat, metersPerLon, this.pipeline, corridor
+      chunk, roads.roundabouts, anchorLat, anchorLon, metersPerLat, metersPerLon, this.pipeline, {...corridor, roads: corridor.roads.filter((road) => ownsRoad(road.road.id))}
     );
     addMesh(props.waterSurface, this.materials.canalWaterMat, false, true);
     addMesh(props.embankmentConcrete, this.materials.concreteStructMat, false, true);
@@ -392,25 +389,11 @@ export class NarcoChunk3dManager extends THREE.Group {
       collisionBundle,
       debugOverlays: null,
       geometries,
-      lastUsedMs: now,
     };
     this.applyDebugOverlaysToEntry(entry);
 
     this.add(group);
     this.loaded.set(chunk.id, entry);
-  }
-
-  private evictIfNeeded(activeIds: Set<string>): void {
-    if (this.loaded.size <= MAX_GPU_CHUNKS) return;
-    const inactive = [...this.loaded.values()]
-      .filter((e) => !activeIds.has(e.id))
-      .sort((a, b) => a.lastUsedMs - b.lastUsedMs);
-
-    while (this.loaded.size > MAX_GPU_CHUNKS && inactive.length > 0) {
-      const victim = inactive.shift()!;
-      this.disposeEntry(victim);
-      this.loaded.delete(victim.id);
-    }
   }
 
   private disposeEntry(entry: LoadedChunkGpu): void {
@@ -499,6 +482,7 @@ export class NarcoChunk3dManager extends THREE.Group {
       this.disposeEntry(entry);
     }
     this.loaded.clear();
+    this.ownershipSignature = '';
     this.collision.clear();
     this.revision++;
   }
