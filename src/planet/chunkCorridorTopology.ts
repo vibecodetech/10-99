@@ -34,7 +34,7 @@
 
 import {footwayVehicleCut,sidewalkVehicleCut} from './roadCrossingIntervals.ts';
 import {isIntegratedSwingWalkway} from './swingBridgeAssembly.ts';
-import {bankRoadBreaks} from './channelRoadClearance.ts';
+import {corridorBankRoadBreaks} from './channelRoadClearance.ts';
 import {clipRoadToChannel} from './channelCrossingSpan.ts';
 import {hasObservedYellowCanalRail,reconstructWaterway} from '../world/reconstructionCorrections.ts';
 import {resolveChannelConflicts} from './channelCorridorConflicts.ts';
@@ -258,7 +258,7 @@ export function resolveChunkCorridorTopology(
       for (let i = 0; i < road.coords.length - 1; i++) {
         const a = toLocalRaw(road.coords[i][0], road.coords[i][1]);
         const b = toLocalRaw(road.coords[i + 1][0], road.coords[i + 1][1]);
-        markWaterwayCrossings(waterwayGrid, WATER_CELL, a.east, a.south, b.east, b.south, halfW + 2.2);
+        markWaterwayCrossings(waterwayGrid, WATER_CELL, a.east, a.south, b.east, b.south, halfW + 2.2, halfW);
       }
       for (const endIdx of [0, road.coords.length - 1]) {
         const [lat, lon] = road.coords[endIdx];
@@ -520,7 +520,7 @@ export function resolveChunkCorridorTopology(
       }
 
       // Check genuine transverse road-over-canal culvert crossing & register railing breaks on waterway
-      const crossed = markWaterwayCrossings(waterwayGrid, WATER_CELL, a.e, a.s, b.e, b.s, r.halfW + (isFootway?0.15:1.85));
+      const crossed = markWaterwayCrossings(waterwayGrid, WATER_CELL, a.e, a.s, b.e, b.s, r.halfW + (isFootway?0.15:1.85), r.halfW);
       if (crossed) {
         segIsCulvert[i] = true;
         // A small roadside drain crossing is covered by the road and sidewalk; do not install parapets or cut the walkway.
@@ -763,7 +763,8 @@ function markWaterwayCrossings(
   waterwayGrid: Map<string, ResolvedWaterwaySegment[]>,
   cellSize: number,
   ax: number, az: number, bx: number, bz: number,
-  roadHalfClearanceM: number
+  roadHalfClearanceM: number,
+  pavementHalfWidthM: number
 ): ResolvedWaterwaySegment | null {
   if (waterwayGrid.size === 0) return null;
   const rLen = Math.hypot(bx - ax, bz - az);
@@ -792,7 +793,7 @@ function markWaterwayCrossings(
 
         // The road may meet a bank without crossing the canal centreline.
         // Clear actual coping footprints even at an approach ending beside water.
-        w.crossingBreaks.push(...bankRoadBreaks(ax,az,bx,bz,roadHalfClearanceM,w));
+        w.crossingBreaks.push(...corridorBankRoadBreaks(ax,az,bx,bz,roadHalfClearanceM,pavementHalfWidthM,w));
         const parallelDot = Math.abs(rUx * w.ux + rUz * w.uz);
         if (parallelDot > 0.90) continue;
         if(!clipRoadToChannel(ax,az,bx,bz,w))continue;

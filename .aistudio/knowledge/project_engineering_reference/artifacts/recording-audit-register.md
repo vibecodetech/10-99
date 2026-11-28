@@ -354,3 +354,14 @@ Screen Recording 2026-11-28 093615.mp4, 224.500 s, 1918×962, SHA-256 e0e5e9abeb
 | MS04-04 | 02:40–03:08 | Developer free-flight shows upper exterior volumes, owner reports no real upper rooms/stairs/elevators. Free flight does not test ordinary collision. |
 | MS04-05 | 03:12–03:44 | Residential/commercial roof and entrance realism unresolved; owner reports floating/missing roofs globally. |
 Root causes confirmed in code: prior two-storey path required explicit OSM level count and exactly two levels; legacy records largely excluded. Non-flat concave roof fallback emits peak flat face without perimeter closure. v0.1.25 implements conditional connected stack and roof side closure; all findings OPEN pending CI and owner smoke. Hotel compound still excluded; no surveyed interiors or elevators.
+
+## MS05 owner smoke — 2026-11-28 10:10:49 Belize
+Screen Recording 2026-11-28 101049.mp4, 486.2333 s, 1916×906, SHA-256 d597bec107ca6699399c7d96e6cdc18bec8d51aa8bd45d78b7225e44f1c9b789. 61 sampled frames at 8 s intervals; exact deployed SHA not independently established. Original remains owner upload.
+| ID | Time approx | Finding |
+|---|---|---|
+| MS05-01 | 00:24–01:04, 05:20–05:52 | Pallotti boundary/fence extremely low; owner reports falling into it. Exact source wall alignment not yet established. |
+| MS05-02 | 05:52–06:32 | Missing canal-edge rails; existing bridge yellow rail visible ~01:44. |
+| MS05-03 | 06:08–06:32, 07:44–08:06 | Incomplete crossings; owner reports raised vehicle-speed-table crossing, exact station/grade unknown. |
+| MS05-04 | 06:32–07:12 and downtown route | Roundabout and Queen Street width realism rejected by owner; no independent width survey. |
+| MS05-05 | 02:16–02:24, 03:28–04:40, 07:28–07:44 | Empty ground interiors, upper volume only; no complete circulation, furniture or room plan. |
+All OPEN. v0.1.29 targeted parallel canal clearance and concave stair fit, not complete site reconstruction. See world-reconstruction.md for independent evidence and remaining tasks.

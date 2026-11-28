@@ -8,7 +8,9 @@
  * common chunk datum. Deterministic, no IO. One flight per call; caller supplies
  * explicit or provisional storey provenance and optional adjacent-flight reservation.
  * Consumer buildingMultiStoreyPlan.ts assembles complete multi-storey plans;
- * strict convex footprint, dry grade and no known overlap required by caller.
+ * simple polygon clearance, dry grade and no known overlap required by caller.
+ * v0.1.29 buildingStairFootprint.ts allows bounded concave candidates with full
+ * rectangle/edge clearance. Tests building-concave-stairs.ts.
  * Invariants: unchanged envelope, >=2.40 m clear height, >=1.45 m clear stair
  * width, <=.18 m riser, .32 m tread, 1.25 m landings, reserved entry swing.
  * No assertion of actual staircase location, fire code, surveyed dimensions
@@ -17,6 +19,7 @@
  * Status experimental, inferred layout, CI/owner acceptance pending.
  */
 import {validateBuildingStoreyPlan,type ValidatedStorey} from './buildingStoreyPlan.mjs';
+import {stairFootprint} from './buildingStairFootprint.ts';
 import type {InteriorPoint,InteriorShell} from './buildingInteriorShell.ts';
 import type {DoorDefinition} from './buildingDoorGeometry.ts';
 const WIDTH=1.45,TREAD=.32,LANDING=1.25,SLAB=.18,MARGIN=.40;
@@ -36,8 +39,8 @@ export function stairPoint(p:TwoStoreyPlan,along:number,lateral:number):Interior
  return {e:p.start.e+p.ux*along-p.uz*lateral,s:p.start.s+p.uz*along+p.ux*lateral};
 }
 
-/** Reject concave/self-crossing outlines instead of fitting a staircase
- * through a notch or silently changing the exterior footprint. */
+/** Fast convex predicate; nonconvex or ambiguous rings use the separately
+ * validated simple-polygon planner rather than this half-plane shortcut. */
 function convexSign(ring:readonly InteriorPoint[]):number{
  if(ring.length<4||ring.length>16)return 0;
  let sign=0;
@@ -59,7 +62,8 @@ export function planTwoStoreys(input:Input):TwoStoreyPlan|null{
  const {ring,shell,door,wallTopY,sourceLevels,source,clear}=input;
  if(sourceLevels!==2||!source.trim())return null;
  const sign=convexSign(ring);
- if(!sign)return null;
+ const polygon=sign?null:stairFootprint(ring);
+ if(!sign&&!polygon)return null;
  const upperY=shell.ceilingY,lowerCeiling=upperY-SLAB;
  if(lowerCeiling-shell.floorY<Math.max(2.40,shell.doorHeight+.25)||
     wallTopY-upperY<2.40)return null;
@@ -76,16 +80,19 @@ export function planTwoStoreys(input:Input):TwoStoreyPlan|null{
   return cross(a,b,p)*sign>=MARGIN*Math.hypot(b.e-a.e,b.s-a.s);
  });
  const doorCenter={e:door.hinge.e+door.ux*door.width/2,s:door.hinge.s+door.uz*door.width/2};
- for(let i=0;i<ring.length;i++){
+ // Preserve the existing convex candidate order; concave outlines add
+ // triangulation-centroid anchors, with bounded full-footprint fit checks.
+ for(const anchor of polygon?.anchors??[center])for(let i=0;i<ring.length;i++){
   const a=ring[i],b=ring[(i+1)%ring.length],len=Math.hypot(b.e-a.e,b.s-a.s);
   for(const direction of [1,-1])for(const offset of [0,2,-2,4,-4]){
    const ux=(b.e-a.e)/len*direction,uz=(b.s-a.s)/len*direction;
-   const start={e:center.e-ux*run/2-uz*offset,s:center.s-uz*run/2+ux*offset};
+   const start={e:anchor.e-ux*run/2-uz*offset,s:anchor.s-uz*run/2+ux*offset};
    const plan:TwoStoreyPlan={ground,upper,storeys,start,ux,uz,count,rise,width:WIDTH,tread:TREAD,run,slabThickness:SLAB};
    const half=WIDTH/2+.10;
    const corners=[stairPoint(plan,-LANDING,-half),stairPoint(plan,-LANDING,half),
     stairPoint(plan,run+LANDING,-half),stairPoint(plan,run+LANDING,half)];
-   if(!corners.every(inside)||input.reserve&&!input.reserve(plan))continue;
+   const fits=polygon?polygon.fits([corners[0],corners[1],corners[3],corners[2]],MARGIN):corners.every(inside);
+   if(!fits||input.reserve&&!input.reserve(plan))continue;
    // Reserve the complete door sweep plus a walking approach. Distance to
    // the candidate rectangle is conservative, not a point-only clearance.
    const de=doorCenter.e-start.e,ds=doorCenter.s-start.s;

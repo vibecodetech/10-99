@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as T from 'three';
 import {createPosNormUvBuf,createPosNormUvColBuf,toBufferGeometry} from '../src/planet/chunkGeometryUtils.ts';
+import {corridorBankRoadBreaks} from '../src/planet/channelRoadClearance.ts';
 import {emitChannelGeometry} from '../src/planet/chunkChannelGeometry.ts';
 import {clipRoadToChannel} from '../src/planet/channelCrossingSpan.ts';
 import {emitCulvertStructures} from '../src/planet/chunkCulvertStructures.ts';
@@ -18,6 +19,14 @@ const geo=(x:number,z:number)=>({lat:lat-z/my,lon:lon+x/mx,e:x,s:z,elev:0});
 const w:ResolvedWaterwaySegment={waterwayId:'rw_553113466',kind:'canal',a:geo(0,0),b:geo(0,10),len:10,ux:0,uz:1,nx:-1,nz:0,halfW:1,waterY:0,bankTopY:1,bankTopAsl:1,curveDrop:0,crossingBreaks:[[.4,.6]]};
 const ctx=()=>({waterBuf:createPosNormUvBuf(),bankBuf:createPosNormUvBuf(),coverBuf:createPosNormUvBuf(),railBuf:createPosNormUvBuf(),promenadeStrips:[] as SurfaceStripCollider[],barriers:[] as BarrierSegmentCollider[],metersPerLat:my,metersPerLon:mx,ownsWaterway:()=>true});
 const c=ctx();emitChannelGeometry([w],c);assert.equal(c.barriers.length,4);assert.ok(c.railBuf.pos.length>0);
+// Parallel carriageway has sufficient actual pavement clearance; its generic
+// sidewalk reserve must not cut the canal guard. Transverse crossing still cuts.
+const aligned={...w,crossingBreaks:[]};
+assert.deepEqual(corridorBankRoadBreaks(5.3,0,5.3,10,5.35,3.5,aligned),[]);
+assert.ok(corridorBankRoadBreaks(5.3,0,5.3,10,5.35,3.5,{...aligned,waterwayId:'unverified'}).length);
+assert.ok(corridorBankRoadBreaks(-5,5,5,5,2,1.5,aligned).length);
+assert.ok(corridorBankRoadBreaks(4,0,4,10,5.35,3.5,aligned).length,'real pavement overlap must clear');
+const retained=ctx();emitChannelGeometry([aligned],retained);assert.equal(retained.barriers.length,2);
 for(const bar of c.barriers){const z1=(lat-bar.lat1)*my,z2=(lat-bar.lat2)*my;assert.ok(Math.max(z1,z2)<=4.000001||Math.min(z1,z2)>=5.999999);}
 const other=ctx();emitChannelGeometry([{...w,waterwayId:'unverified'}],other);assert.equal(other.railBuf.pos.length,0);assert.equal(other.barriers.length,0);
 const drain=ctx();emitChannelGeometry([{...w,kind:'drain',halfW:.45,drainCover:{startY:1,endY:1.2,startAsl:1,endAsl:1.2}}],drain);assert.equal(drain.railBuf.pos.length,0);assert.equal(drain.waterBuf.pos.length,0);assert.equal(drain.promenadeStrips.length,1);

@@ -95,3 +95,6 @@ Baseline a83777af CI 46161740837 FAIL: TS2304 dirX/dirZ, unit/geometry skipped, 
 
 ### v0.1.28-alpha — architectural references
 Baseline 361b390 engineering PASS 46162218247, knowledge PASS 46162218226; browser 46162218238 in progress. Owner references reviewed and indexed; bounded ridge roof implementation, source tag priority and wall infill. Local full validation NOT RUN; new CI/deployment/owner pending. Architecture interior, ground grade, complex roof, roads, L2 persistent assembly and realism acceptance remain OPEN.
+
+### v0.1.29-alpha — MS05
+Baseline 2e806b1 engineering PASS 46162706141, knowledge PASS 46162706108; browser 46162706133 active. Video reviewed, corridor research recorded. Parallel canal clearance and concave stair fit repaired in source; local tests NOT RUN, new CI/deployment/owner pending. School fence, raised pedestrian table, actual Queen/roundabout road width, hotel/complete interiors remain OPEN.

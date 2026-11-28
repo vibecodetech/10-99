@@ -6,6 +6,12 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.29-alpha] — 2026-11-28
+### MS05 — canal clearance and wider stair footprint eligibility
+- On the two already evidence-identified median canals, parallel road clearance uses actual pavement width, not generic sidewalk allowance. True transverse crossings and actual pavement conflicts still clear coping/rails; retain positive open spans. Synthetic positive/negative regression added. Actual Pallotti rail continuity remains unverified.
+- Add bounded simple concave footprint stair planning; verify entire reserved rectangle against actual polygon and boundary distances, reject self-crossing/unsafe geometry, preserve existing convex behavior and physical slab emitter. No footprint enlargement or compound hotel override. Synthetic concave, reentrant and mesh/support regression added.
+- Record MS05 video and independent corridor evidence. Pallotti fence alignment/height, raised crossing placement/profile, Queen Street and Flag roundabout surveyed widths, complete hotel and interiors remain open. Local validation NOT RUN; CI/deployment/owner acceptance pending.
+
 ## [0.1.28-alpha] — 2026-11-28
 ### Reference-led architectural construction
 - Added explicit gable/hip ridge planning for near-rectangular footprints; source roof form takes precedence over generic flat-category defaults. Untagged residential roofs may use a clearly inferred gable. Actual footprint, existing wall datum and total roof envelope retained. Gable end infill is wall material and excluded from upward support; incompatible outlines retain explicit fallback. No surveyed roof pitch, rafters, soffit or compound valleys claimed.

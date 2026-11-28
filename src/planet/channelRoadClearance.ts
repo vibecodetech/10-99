@@ -7,11 +7,14 @@
  * Depends on: chunkCorridorTypes.ts (type). Consumers: chunkCorridorTopology.ts,
  * tests/channel-road-continuity.ts. Units: local east/south metres, normalized intervals.
  * Contract: both wall footprints included; only actual overlap produces a break.
+ * v0.1.29: corridorBankRoadBreaks preserves rail clearance on observed median canals;
+ * depends on reconstructionCorrections.ts. Tests physical-corridor-surfaces.ts.
  * Limits: common union on both banks may remove a slightly longer coping section;
  * grade separation and surveyed structural spans need independent validation.
  * Knowledge: recording-audit-register.md, CHANGELOG.md. Status: CI pending.
  */
 import type {ResolvedWaterwaySegment} from './chunkCorridorTypes.ts';
+import {hasObservedYellowCanalRail} from '../world/reconstructionCorrections.ts';
 export function bankWallWidth(w:ResolvedWaterwaySegment):number{
   return w.kind==='river'?.85:w.kind==='drain'?.18:Math.min(.48,w.halfW*.45);
 }
@@ -36,4 +39,16 @@ export function bankRoadBreaks(ax:number,az:number,bx:number,bz:number,halfClear
     if((hi-lo)*w.len>.01)intervals.push([lo,hi]);
   }
   return intervals;
+}
+
+/** The evidence-backed median canal is bordered by parallel carriageways.
+ * Their generic sidewalk allowance must not erase a physical canal guard.
+ * Use the actual pavement width for parallel approaches only; preserve the
+ * existing full crossing allowance for transverse roads and other channels. */
+export function corridorBankRoadBreaks(ax:number,az:number,bx:number,bz:number,halfClearance:number,pavementHalfWidth:number,w:ResolvedWaterwaySegment):Array<[number,number]>{
+ const len=Math.hypot(bx-ax,bz-az);
+ if(len<.05)return [];
+ const parallel=Math.abs(((bx-ax)*w.ux+(bz-az)*w.uz)/len)>.90;
+ const width=parallel&&w.kind==='canal'&&hasObservedYellowCanalRail(w.waterwayId)?pavementHalfWidth:halfClearance;
+ return bankRoadBreaks(ax,az,bx,bz,width,w);
 }

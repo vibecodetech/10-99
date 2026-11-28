@@ -8,7 +8,7 @@
  * adjacent reserved flight/landing rectangles must be disjoint. Preserve envelope,
  * grade-adjusted first floor and supplied represented levels (2–12). No partial
  * stack or unconnected upper floors. Reject unsupported/unsafe plans explicitly.
- * Non-responsibilities: surveyed architecture, elevators, rooms, concave/cross-chunk
+ * Non-responsibilities: surveyed architecture, elevators, rooms, cross-chunk
  * building reconciliation, building code certification or actual source level inference.
  * Tests building-multi-storeys.ts, building-two-storeys.ts; Issue #1; CHANGELOG v0.1.25-alpha.
  * Status: experimental inferred layouts; CI, actual world activation and owner acceptance pending.

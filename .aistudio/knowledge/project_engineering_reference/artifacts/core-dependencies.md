@@ -103,3 +103,7 @@ Graded sill contact: worldCollisionSystem.ts uses finiteBarrierContact.ts; tests
 
 ### v0.1.28
 - buildingRidgeRoofPlan.ts pure local metre triangle plan -> buildingRoofGeometry.ts -> chunkBuildingBuilder.ts (roof top buffer, wall-material gable end buffer), roof support triangles -> existing worldCollisionSystem.ts. chunkBuildingDetails.ts prioritizes explicit supported shape tags. tests/building-ridge-roofs.ts exercises both winding orientations, rays and support; scripts/validateGeometry.mjs registers.
+
+### v0.1.29
+- channelRoadClearance.ts corridorBankRoadBreaks -> reconstructionCorrections.ts observed canal IDs, existing bankRoadBreaks; chunkCorridorTopology.ts supplies pavement width and full crossing allowance; chunkChannelGeometry.ts -> roadCrossingIntervals.ts for positive open intervals. tests/physical-corridor-surfaces.ts.
+- buildingStairFootprint.ts -> three triangulation + InteriorPoint type; buildingStairPlan.ts uses bounded concave candidate anchors and perimeter clearance, existing multi-storey planner and slab emitter unchanged. tests/building-concave-stairs.ts registered in validateGeometry.mjs.

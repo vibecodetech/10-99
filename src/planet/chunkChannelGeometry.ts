@@ -10,11 +10,14 @@
  * Rails use the same endpoints as their meshes;
  * bed ASL shared with hydrology; continuous lower wall remains submerged.
  * Tests: tests/physical-corridor-surfaces.ts, tests/channel-road-continuity.ts.
+ * v0.1.29: roadCrossingIntervals.ts retains every positive opening interval;
+ * physical-corridor-surfaces.ts includes parallel-road clearance regression.
  * Limitations: channel dimensions and bank heights are provisional estimates.
  */
 import {hasObservedYellowCanalRail} from '../world/reconstructionCorrections.ts';
 import {channelBedAsl} from '../world/channelTerrainProfile.ts';
 import {bankWallWidth} from './channelRoadClearance.ts';
+import {pedestrianOpenSpans} from './roadCrossingIntervals.ts';
 import {createRoadSurfaceProjector} from './roadSurfaceTriangles.ts';
 import type {ResolvedWaterwaySegment} from './chunkCorridorTypes.ts';
 import {pushBox,pushQuadUV,type PosNormUvBuf} from './chunkGeometryUtils.ts';
@@ -28,28 +31,7 @@ interface Context {
  * Given crossing break intervals inside [0, 1], returns the remaining open
  * unobstructed sub-intervals where canal coping & safety railings belong.
  */
-function subtractBreakIntervals(breaks: ReadonlyArray<[number, number]>): Array<[number, number]> {
-  if (breaks.length === 0) return [[0, 1]];
-  const sorted = [...breaks].sort((a, b) => a[0] - b[0]);
-  const merged: Array<[number, number]> = [];
-  for (const [s, e] of sorted) {
-    if (merged.length === 0 || s > merged[merged.length - 1][1]) {
-      merged.push([s, e]);
-    } else {
-      merged[merged.length - 1][1] = Math.max(merged[merged.length - 1][1], e);
-    }
-  }
-  const open: Array<[number, number]> = [];
-  let cursor = 0;
-  for (const [s, e] of merged) {
-    if (s > cursor + 0.02) open.push([cursor, s]);
-    cursor = Math.max(cursor, e);
-  }
-  if (1 - cursor > 0.02) open.push([cursor, 1]);
-  return open;
-}
-
-
+// Shared interval union retains short physical coping and rail spans.
 export function emitChannelGeometry(waterSegs:readonly ResolvedWaterwaySegment[],ctx:Context):void {
  const {waterBuf,bankBuf,coverBuf,railBuf,promenadeStrips,barriers,metersPerLat,metersPerLon,ownsWaterway}=ctx;
   let arc = 0;
@@ -105,7 +87,7 @@ export function emitChannelGeometry(waterSegs:readonly ResolvedWaterwaySegment[]
     // ONLY appear on open unobstructed spans (cleanly broken across every road/bridge crossing!).
     const wallBot = channelBedAsl(seg.kind)-seg.curveDrop-.05;
     const wallW = bankWallWidth(seg);
-    const subSpans = subtractBreakIntervals(seg.crossingBreaks);
+    const subSpans = pedestrianOpenSpans(seg.crossingBreaks);
     const fullWallH = Math.max(0.85, seg.bankTopY - wallBot);
     const mxFull = (seg.a.e + seg.b.e) * 0.5;
     const mzFull = (seg.a.s + seg.b.s) * 0.5;
