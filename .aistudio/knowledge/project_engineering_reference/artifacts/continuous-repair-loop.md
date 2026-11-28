@@ -86,3 +86,6 @@ Baseline b9ca70aa6f8980861eb45afb3b0e68ae65197621 engineering and knowledge CI P
 
 ### v0.1.25-alpha — owner MS04
 Baseline c2bbecb engineering/knowledge CI PASS (46159831787, 46159831830); browser in progress at inspection. Multi-storey stack and concave roof closure implementation, tests/knowledge/release updated. Full local validation BLOCKED by network/dependencies; remote CI pending. Actual legacy activation, hotel compound, interior grade, roof profile, room layout and elevators remain OPEN.
+
+### v0.1.26-alpha — architectural integrity iteration
+Baseline 6ec5b066 engineering CI PASS 46161225018 and knowledge PASS 46161225039; browser in progress. Owner requires real connected architecture throughout every building. Implemented bounded physical room divider, ground slab thickness, wall-ring roof connection and suppression of nonfunctional generic facade openings/steps in streamed chunk path. Local validation NOT RUN, CI/deployment/owner pending. Unresolved envelopes, real hotel plans, all-building coverage, grade, furniture, elevators, actual roof profiles and other fallback rendering paths remain OPEN.

@@ -52,10 +52,10 @@ for(const [lat,lon] of [[17.5,-88.2],[-33,151]]){
  assert.equal(rec.levels,2);assert.ok(Math.abs(rec.heightM-source.height)<1e-8);
  const slab=mesh.interiorStrips.find(v=>v.solidThicknessM===.18);assert.ok(slab?.triangles);
  const stairs=mesh.interiorStrips.filter(v=>v.excludeFromSpawn&&!v.solidThicknessM);assert.ok(stairs.length>=14);
- assert.equal(mesh.entryDoors.length,1);
+ assert.equal(mesh.entryDoors.filter(d=>!d.id.includes(':room:')).length,1);
  const registry=new WorldCollisionSystem();
  registry.registerChunk({...bounds,chunkId:'fixture',strips:mesh.interiorStrips,disks:[],
-  barriers:[...mesh.interiorBarriers,doorBarrier(mesh.entryDoors[0],true)],buildings:mesh.colliders,culvertCount:0});
+  barriers:[...mesh.interiorBarriers,...mesh.entryDoors.map(d=>doorBarrier(d,true))],buildings:mesh.colliders,culvertCount:0});
  assert.ok(mesh.interiorFloors&&mesh.walls&&mesh.interiorGlass);
  const projection=new ChunkGeodeticProjection(lat,lon,my,mx),material=new T.MeshBasicMaterial({side:T.DoubleSide});
  projection.geometry(mesh.interiorFloors);projection.geometry(mesh.walls);

@@ -15,7 +15,9 @@
  * plan; its slab and opening replace the ceiling. No invented real room layout.
  * Ground apertures accept buildingGroundWindows.ts plan; leaf and pane collision owned by respective assemblies.
  * Tests: tests/building-openings.ts; CHANGELOG.md v0.1.17-alpha.
- * Limits: pilot single hall only, entrance inferred from street-facing edge; terrain and
+ * v0.1.26: physical 0.15 m ground slab; underside meets foundation skirt top.
+ * buildingRoomPartitions.ts reuses wall emitter with actual doorway/leaf. Tests
+ * building-room-partitions.ts. Limits: inferred shell/entrance; terrain and
  * doorway approach require owner validation. No runtime access controls.
  * Tests: tests/hotel-crossings.ts; knowledge world-reconstruction.md; CHANGELOG.md.
  * Status: experimental, not accepted.
@@ -29,7 +31,7 @@ import {WGS84_MEAN_RADIUS} from '../constants.ts';
 import type {GroundWindow} from './buildingGroundWindows.ts';
 export type InteriorPoint={e:number;s:number};
 export type InteriorShell={entryEdge:number;doorWidth:number;doorHeight:number;floorY:number;ceilingY:number;lat:number;lon:number;my:number;mx:number;name:string};
-const THICKNESS=.18;
+const THICKNESS=.18,GROUND_SLAB=.15;
 /** Gate the pilot on an adequate edge and real headroom; never remove solid collision
  * from an unusable shell. The doorway is a provisional engineering placement. */
 export function createInteriorShell(ring:readonly InteriorPoint[],entryEdge:number,floorY:number,ceilingY:number,lat:number,lon:number,my:number,mx:number,name:string,doorWidth=2,doorHeight=2.35):InteriorShell|null{
@@ -83,10 +85,20 @@ export function emitInteriorFloorAndCeiling(floor:PosNormUvColBuf,ceiling:PosNor
    const a=ring[i];let b=ring[j],c=ring[k];
    if((b.e-a.e)*(c.s-a.s)-(b.s-a.s)*(c.e-a.e)>0)[b,c]=[c,b];
    emit(floor,a,b,c,s.floorY,[.68,.64,.58]);
+   // Real ground slab underside aligns with the foundation skirt top and
+   // the base of exterior wall panels. The floor remains at foundation top.
+   emit(floor,a,c,b,s.floorY-GROUND_SLAB,[.49,.47,.44]);
    // A multi-storey slab owns the lower ceiling; never cover its stair void.
    if(emitCeiling)emit(ceiling,a,c,b,s.ceilingY,[.85,.83,.78]);
    triangles.push([geo(s,a.e,s.floorY,a.s),geo(s,b.e,s.floorY,b.s),geo(s,c.e,s.floorY,c.s)]);
  }
+ // Close the slab perimeter, including the entrance threshold. Its top is
+ // unchanged and the visible underside matches the physical slab thickness.
+ for(let i=0;i<ring.length;i++){
+  const a=ring[i],b=ring[(i+1)%ring.length],dx=b.e-a.e,dz=b.s-a.s,len=Math.hypot(dx,dz);
+  if(len<.01)continue;
+  pushColoredBox(floor,(a.e+b.e)/2,s.floorY-GROUND_SLAB/2,(a.s+b.s)/2,-dz/len,dx/len,len,GROUND_SLAB,.02,.49,.47,.44);
+ }
  const p=triangles[0][0],q=triangles[0][1];
- strips.push({lat1:p[0],lon1:p[1],lat2:q[0],lon2:q[1],halfWidthM:0,startElevM:p[2],endElevM:q[2],kind:'building_floor',roadName:s.name+' ground floor (provisional)',roadWidthM:0,triangles});
+ strips.push({lat1:p[0],lon1:p[1],lat2:q[0],lon2:q[1],halfWidthM:0,startElevM:p[2],endElevM:q[2],kind:'building_floor',roadName:s.name+' ground floor (provisional)',roadWidthM:0,triangles,solidThicknessM:GROUND_SLAB});
 }

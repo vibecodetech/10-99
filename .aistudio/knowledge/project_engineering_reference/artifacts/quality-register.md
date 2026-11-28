@@ -62,3 +62,6 @@ New narrow planning, slab/stair emission and slab-contact modules; no new god ma
 
 ## v0.1.23 scoped modularity
 Four narrow siblings isolate containment, exact source policy, raised mass emission and dry foundation emission. Existing oversized chunkBuildingBuilder.ts remains hard-gate refactor debt; no full compliance claim. New tests and generated map validation pending.
+
+### v0.1.26 architecture audit
+Removed obsolete decorative fallback blocks from chunkBuildingBuilder.ts rather than expanding the existing orchestrator; physical room planning/emission in sibling buildingRoomPartitions.ts. Existing oversized builder and settlementBuilder.ts still need responsibility-based decomposition; no claim of complete source-wide governance. Generated map workflow must be verified for exact revision. Legacy facade helper consumers and non-chunk settlement rendering need follow-up audit.

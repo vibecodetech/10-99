@@ -6,8 +6,9 @@
  * tests/building-openings.ts. Public createEntryDoor, doorPose, doorBarrier, emitDoorGeometry, doorMesh,
  * doorInteractionDistance, doorSweepClear. Local east/up/south metres, WGS84 ASL.
  * Deterministic, no IO. A single pose determines visible leaf and finite collider.
- * Inferred ground entry only; no surveyed leaf style, lock or animation. Door remains
- * initially open for compatibility; actual doors inside future rooms use same contract.
+ * Inferred exterior and interior partition doors; no surveyed style, lock or animation.
+ * Door remains initially open for compatibility. buildingRoomPartitions.ts supplies
+ * distinct per-floor IDs and actual wall openings; tests building-room-partitions.ts.
  * Fail invalid geometry explicitly. Knowledge gameplay.md/world-reconstruction.md;
  * CHANGELOG.md v0.1.18-alpha; batched consumer buildingDoorBatch.ts. Status experimental.
  */

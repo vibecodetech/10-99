@@ -1,5 +1,5 @@
 /**
- * File: src/planet/buildingDoorRuntime.ts — physical entry door state and residency.
+ * File: src/planet/buildingDoorRuntime.ts — physical exterior/interior door state and residency.
  * Purpose: bind actual pose mesh and finite barrier to the same door state.
  * Responsibilities: chunk instance lifecycle, nearest eligible door, player sweep
  * guard, atomic collision replacement followed by visual pose switch.
@@ -11,7 +11,7 @@
  * Consumer narcoChunk3dManager.ts; tests/building-openings.ts.
  * Public register, barriers, interact, unregister, clear. Metres/WGS84 ASL.
  * Deterministic pose transition; no network. Only visible resident chunks eligible.
- * Doors initially open to preserve established access. Changed state survives GPU
+ * Exterior and per-floor partition leaves initially open to preserve established access. Changed state survives GPU
  * eviction within the same session, not app restart. No claim of surveyed style.
  * Batched rendering keeps one geometry per nonempty resident chunk; physical state unchanged.
  * Knowledge gameplay.md, world-reconstruction.md; CHANGELOG.md v0.1.18-alpha.

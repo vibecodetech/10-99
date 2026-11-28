@@ -6,6 +6,13 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.26-alpha] — 2026-11-28
+### Issue #1 — physical architectural integrity
+- Suppress generic fake doors, steps, facade windows and unsupported upper-mass windows in the streamed chunk builder. Unresolved envelopes remain explicitly incomplete; the Albert legacy shutter depiction is temporarily omitted, not reconstructed or erased from evidence. Physical openings/steps remain for eligible shells.
+- Provisional wall-to-wall room dividers with real hinged doors on eligible four-sided convex occupied levels; reserve exterior apertures, entrance swing, stair flights and landings. No claimed actual room uses, furnishing, or hotel floor plan. Existing open halls/compound/overlay cases retain explicit unresolved layout.
+- Ground floor becomes a 0.15 m slab with underside and perimeter at the foundation top; exact floor support retained. Provisional pitched eaves share wall contour rather than unverified offsets. Real measured overhang/soffit design remains open.
+- Added independent room wall/door/ground slab rays, collider and no-fake-proxy regression; expanded two-storey door registration test. Local validation not executed; CI, deployment and owner acceptance pending.
+
 ## [0.1.25-alpha] — 2026-11-28
 ### Issue #1 — connected provisional storey stacks and roof closure
 - Owner MS04: ground-only interiors, terrain penetration, absent upper circulation and roof gaps. Permit complete 2–12 storey provisional stacks from represented envelope levels (explicit reported count or transparently inferred), only when dry grade, existing doorway, convex footprint, no known overlap and every physical straight stair/landing fit. Adjacent flights reserve separate regions; physical slabs, stair holes, guards, upper fixed glazing, final ceiling and collision support. No surveyed rooms/elevators or hotel compound activation. Unsupported stacks retain explicit ground-only diagnostics.

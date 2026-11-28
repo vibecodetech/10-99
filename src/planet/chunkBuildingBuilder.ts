@@ -3,14 +3,13 @@
  *
  * Purpose:
  *   Converts persistent Layer 2 building footprints into grounded, 1:1
- *   human-scale Caribbean/Central American 3D architecture with street-facing
- *   doors, concrete entry steps, covered canopies/porches, louvered shutters,
- *   AC condensers, fascia signboards, corrugated zinc roofs, and semantic
+ *   provisional human-scale architecture with physical doors, checked entry
+ *   steps, fixed glazing, connected roofs, room dividers and semantic
  *   building identity metadata for the Developer 1:1 Scale Inspector.
  * Responsibilities:
  *   - Project WGS84 building footprints into local ENU meters on curved WGS84.
  *   - Select each building's street-facing primary facade edge using Layer 2
- *     road vertices so entrances, steps, and awnings face real streets.
+ *     road vertices so physical entrances and steps face real streets.
  *   - Differentiate banks, schools, churches, civic halls, hotels, retail,
  *     warehouses, and residential Caribbean houses via `chunkBuildingDetails`.
  *   - Export `BuildingInspectRecord[]` with exact metric dimensions and
@@ -34,7 +33,7 @@
  * Knowledge: .aistudio/knowledge/belize_city_reference_reconstruction/artifacts/research.md; CHANGELOG.md (0.1.13-alpha).
  * Dependencies: src/world/princessHotelEvidence.ts, buildingInteriorShell.ts; tests/hotel-crossings.ts.
  * Global ground shell eligibility via buildingEntryPolicy.ts; unsafe approaches remain unresolved solid proxies.
- * Tests: tests/reality-first.ts; CHANGELOG.md (0.1.14-alpha). No upper-floor traversal, surveyed layout or elevator.
+ * Tests: tests/reality-first.ts; CHANGELOG.md (0.1.14-alpha). No surveyed layout or elevator.
  * buildingInteriorGrade.ts reconciles modest sampled dry-terrain penetration only when
  * threshold/headroom remain valid. Larger conflicts are exposed in inspector provenance.
  * Tests: tests/coastal-building-ground.ts; CHANGELOG.md v0.1.16-alpha.
@@ -62,7 +61,11 @@
  * adjacent stair reservations and real glazing; compound hotel/overlays excluded.
  * Roof fallback side closure by buildingRoofGeometry.ts. Tests building-multi-storeys.ts,
  * building-two-storeys.ts, building-roof-parity.ts. Status: provisional, owner acceptance pending.
- *   - Door heights are estimated; constrained entrances omit obstructive exterior stairs/columns.
+ * v0.1.26: buildingRoomPartitions.ts plans real dividers/doors; suppress generic
+ * decorative-only doors/windows/steps (including legacy shutter proxy); exact
+ * roof eaves share wall ring; physical ground slab per buildingInteriorShell.ts.
+ * Tests building-room-partitions.ts; source-specific facade detail reconstruction remains open.
+ * Door heights inferred; constrained entries retain unresolved envelopes.
  *   - Tests: urban-engine-continuity.ts; parcel/architecture accuracy remains unverified.
  * Limitations:
  *   - Procedurally approximates facades from OSM footprints, levels, and tags.
@@ -77,6 +80,7 @@ import {createInteriorShell,emitInteriorWallEdge,emitInteriorFloorAndCeiling} fr
 import {hasStoreyFootprintConflict} from './buildingStairPlan.ts';
 import {planBuildingMultiStoreys} from './buildingMultiStoreyPlan.ts';
 import {emitTwoStoreys} from './buildingTwoStoreys.ts';
+import {planRoomPartition,emitRoomPartition} from './buildingRoomPartitions.ts';
 import {resolveGroundInterior} from './buildingEntryPolicy.ts';
 import {resolveInteriorGrade} from './buildingInteriorGrade.ts';
 import {emitDryFoundationSkirt} from './buildingFoundationSkirt.ts';
@@ -90,9 +94,9 @@ import {albertSourceConflictNote} from '../world/albertStreetEvidence.ts';
 import {resolveAlbertFrontage} from '../world/albertFrontageOverlay.ts';
 import {resolveBuildingIdentities} from '../world/buildingIdentity.ts';
 import {createBuildingNameSign,type BuildingNameSign} from './buildingNameSigns.ts';
-import {emitWindowJoinery,emitFacadeFloorBand} from './buildingFacadeDetail.ts';
-import {applyAlbertStorefrontSpec,findAlbertFrontageEdge,hasAlbertRollerShutter,isAlbertRetail,emitAlbertRollerShutter,emitAlbertFlushEntrance} from './albertStorefront.ts';
-import {pushWallQuad,pushWindowQuad} from './chunkBuildingSurfaces.ts';
+import {emitFacadeFloorBand} from './buildingFacadeDetail.ts';
+import {applyAlbertStorefrontSpec,findAlbertFrontageEdge,isAlbertRetail} from './albertStorefront.ts';
+import {pushWallQuad} from './chunkBuildingSurfaces.ts';
 import {emitBuildingRoof} from './buildingRoofGeometry.ts';
 import {geodesicDistanceMeters} from '../geodesy/wgs84.ts';
 import {WGS84_MEAN_RADIUS} from '../constants.ts';
@@ -100,8 +104,6 @@ import {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
 import {hash2D} from '../geospatial/noise.ts';
 import type {NarcoChunkData} from '../world/worldRegistryTypes.ts';
 import {
-  emitPrimaryEntrance,
-  emitWindowShuttersAndAc,
   getArchitecturalSpec,
   type BuildingInspectRecord,
 } from './chunkBuildingDetails.ts';
@@ -178,7 +180,6 @@ export function buildChunkBuildingsGeometry(
   })():null;
   const activeCompound=compoundDatum===null?null:compound;
   const raisedParts=new Map(activeCompound?.parts.map(p=>[p.id,p])??[]);
-  const facadeClearance=buildFacadeClearance(chunk.roads,anchorLat,anchorLon,metersPerLat,metersPerLon);
   const entryClearance=buildFacadeClearance(chunk.roads,anchorLat,anchorLon,metersPerLat,metersPerLon,true);
   const buildingClearance=buildPropBuildingClearance(chunk.buildings,anchorLat,anchorLon,metersPerLat,metersPerLon);
 
@@ -208,7 +209,7 @@ export function buildChunkBuildingsGeometry(
     // Preserve every original source record. Suppress only duplicate
     // ground-level construction for exact reviewed contained upper masses.
     if(activeCompound&&compoundDatum!==null&&raisedParts.has(source.id)){
-      const part=emitRaisedBuildingMass(walls,roofs,windows,{building:source,lat:anchorLat,lon:anchorLon,my:metersPerLat,mx:metersPerLon,
+      const part=emitRaisedBuildingMass(walls,roofs,{building:source,lat:anchorLat,lon:anchorLon,my:metersPerLat,mx:metersPerLon,
         datumY:compoundDatum,baseY:compoundDatum+activeCompound.podiumHeightM,note:activeCompound.note,name:source.id==='b_553113444'?'Princess hotel upper wing (inferred)':'Princess hotel higher mass (inferred)'});
       colliders.push(part.collider);inspectRecords.push(part.inspect);continue;
     }
@@ -301,8 +302,9 @@ export function buildChunkBuildingsGeometry(
     const plinthTopY = groundY + spec.plinthHeightM;
     const wallTopY = plinthTopY + spec.heightM;
     const roofPeakY = wallTopY + envelope.roofM;
-    // Constrained frontage cannot regain a speculative overhanging roof.
-    const overhang = corrected||hotel?0:spec.isFlatParapet ? 0.10 : 0.52;
+    // Inferred eaves share the exact wall contour. Unsurveyed, independently
+    // offset corners caused seams/unsupported overhangs; measured eaves need
+    // a separate connected soffit construction, not arbitrary displacement.
 
     // Select street-facing primary entrance edge via O(1) spatial hash lookup
     let primaryEdgeIdx = 0;
@@ -379,6 +381,7 @@ export function buildChunkBuildingsGeometry(
         clear:p=>buildingClearance(p.e,p.s,.10,b.id)}):null;
     const interior=storeyStack?.ground??candidate;
     let approachNote='',foundationNote='';
+    let partitionedLevels=0;
     if(interior){
       emitInteriorFloorAndCeiling(interiorFloors,walls,interiorStrips,ring,interior,!storeyStack);
       if(storeyStack)for(const [index,flight] of storeyStack.flights.entries())
@@ -388,11 +391,23 @@ export function buildChunkBuildingsGeometry(
       const door=createEntryDoor(b.id,ring,interior);entryDoors.push(door);
       const approach=approachFor(door);
       if(approach){emitEntryApproach(interiorFloors,interiorStrips,interiorBarriers,door,approach);approachNote=' · physical provisional entry steps '+approach.count;}
+      // Partition ordinary occupiable spaces only; known complex layouts and
+      // naturally open halls need dedicated designs. Each floor reserves its
+      // incoming/outgoing stair flights and actual exterior apertures.
+      if(!hotel&&!corrected&&!['church','industrial'].includes(spec.semantic)&&
+         (grade?.note.startsWith('sampled floor grade clear')||grade?.note.startsWith('sampled floor raised'))){
+        const shells=[interior,...(storeyStack?.upper??[])];
+        for(const [level,shell] of shells.entries()){
+          const flights=storeyStack?.flights.filter((_,i)=>i===level||i===level-1)??[];
+          const plan=planRoomPartition({id:b.id,level,ring,shell,exteriorDoor:door,flights,
+            wideWindows:['bank','retail','hotel'].includes(spec.semantic)});
+          if(plan){entryDoors.push(emitRoomPartition(walls,interiorBarriers,plan));partitionedLevels++;}
+        }
+      }
     }
 
     // 1. Foundation Plinth + Walls + Primary Door/Steps/Awning + Windows + Shutters + Pilasters
     let perimCursor = 0;
-    const eavePts: Array<{e: number; s: number}> = [];
 
     for (let i = 0; i < ring.length; i++) {
       const a = ring[i];
@@ -412,7 +427,7 @@ export function buildChunkBuildingsGeometry(
         // Real windows are planned only where an actual room shell exists. Do
         // not punch holes into the unfinished solid upper volume or a shutter.
         const wide=['bank','retail','hotel'].includes(spec.semantic);
-        const openings=corrected&&hasAlbertRollerShutter(b.id)&&i===primaryEdgeIdx?[]:planGroundWindows(edgeLen,interior,i,wide,hotel?64:12);
+        const openings=planGroundWindows(edgeLen,interior,i,wide,hotel?64:12);
         emitInteriorWallEdge(walls,interiorBarriers,interior,a,bPt,i,spec.wallRgb,openings);
         for(const opening of openings)emitWindowAssembly(interiorGlass,doorsTrim,interiorBarriers,interior,a,dx/edgeLen,dz/edgeLen,opening);
         if(storeyStack){
@@ -448,9 +463,6 @@ export function buildChunkBuildingsGeometry(
 
       const outX = -dz / edgeLen;
       const outZ = dx / edgeLen;
-      const dirX = dx / edgeLen;
-      const dirZ = dz / edgeLen;
-      eavePts.push({e: a.e + outX * overhang, s: a.s + outZ * overhang});
 
       // Emit street-facing primary entrance door, concrete steps, awning & signboard
       const isPrimaryEdge = i === primaryEdgeIdx && edgeLen >= 2.6;
@@ -460,32 +472,10 @@ export function buildChunkBuildingsGeometry(
         const sign=createBuildingNameSign(b.id,identity.name,(a.e+bPt.e)/2,(a.s+bPt.s)/2,dirX,dirZ,edgeLen,plinthTopY,spec.heightM,spec.doorHeightM);
         if(sign){nameSigns.push(sign);spec.hasSignboard=false;}
       }
-      // Storey bands and window joinery add shallow geometric detail only to
-      // street-facing facades, bounding the extra vertex budget.
-      if(isPrimaryEdge&&spec.levels>1&&spec.semantic!=='residential'){
-        for(let level=1;level<Math.min(spec.levels,12);level++)emitFacadeFloorBand(doorsTrim,(a.e+bPt.e)/2,(a.s+bPt.s)/2,plinthTopY+level*spec.floorHeightM,edgeLen,outX,outZ,spec.wallRgb);
-      }
-      if (!interior && isPrimaryEdge && spec.heightM >= spec.doorHeightM + 0.3) {
-        // Reconciled ground envelopes use shallow frontage details rather than
-        // rebuilding speculative steps or columns in the protected public space.
-        if(corrected)emitAlbertFlushEntrance(doorsTrim,accentPainted,(a.e+bPt.e)/2,(a.s+bPt.s)/2,plinthTopY,edgeLen,spec,outX,outZ,hasAlbertRollerShutter(b.id));
-        else emitPrimaryEntrance(
-          doorsTrim,
-          accentPainted,
-          concreteSteps,
-          windows,
-          a.e,
-          a.s,
-          dirX,
-          dirZ,
-          outX,
-          outZ,
-          edgeLen,
-          groundY,
-          plinthTopY,
-          spec,
-          facadeClearance((a.e+bPt.e)/2,(a.s+bPt.s)/2,dirX,dirZ,Math.min(edgeLen*.42,(spec.doorWidthM+1.65)/2))
-        );
+      // Represent only constructed storey boundaries. A solid unresolved
+      // proxy deliberately has no fake door, stairs, glazing or storey bands.
+      if(isPrimaryEdge&&storeyStack&&spec.semantic!=='residential'){
+        for(const upper of storeyStack.upper)emitFacadeFloorBand(doorsTrim,(a.e+bPt.e)/2,(a.s+bPt.s)/2,upper.floorY,edgeLen,outX,outZ,spec.wallRgb);
       }
 
       // Corner / facade pilasters on banks, civic halls, and cathedrals
@@ -506,85 +496,12 @@ export function buildChunkBuildingsGeometry(
         );
       }
 
-      // Multi-story framed glass windows + shutters + AC units (skipping primary door opening)
-      if (edgeLen >= 3.0 && spec.heightM >= 1.2) {
-        const winSpacing = spec.semantic === 'bank' || spec.semantic === 'retail' ? 3.1 : 3.5;
-        // Long hotel wings require more facade bays than a small house.
-        const winCount = Math.min(hotel?64:12, Math.floor((edgeLen - 1.1) / winSpacing));
-        const winW = spec.semantic === 'bank' || spec.semantic === 'retail' ? 1.52 : 1.16;
-        const winH = spec.semantic === 'church' ? 2.35 : spec.semantic === 'bank' ? 1.65 : 1.28;
-        const floorH = spec.heightM / spec.levels;
-        const offsetOut = 0.06;
-
-        for (let lv = 0; lv < spec.levels; lv++) {
-          // Ground shell already has physical apertures, glass and frames.
-          // Preserve legacy shutter decoration only on the explicitly identified storefront.
-          if(storeyStack)continue;
-          if(interior&&lv===0&&!(corrected&&hasAlbertRollerShutter(b.id)&&isPrimaryEdge))continue;
-          const isGroundShop =
-            lv === 0 &&
-            (spec.semantic === 'retail' || spec.semantic === 'bank' || spec.semantic === 'hotel') &&
-            edgeLen >= 5.2;
-          const yMid = plinthTopY + lv * floorH + floorH * (isGroundShop ? 0.47 : 0.56);
-          const curW = isGroundShop ? Math.min(2.1, winW * 1.3) : winW;
-          const curH = isGroundShop
-            ? Math.min(2.15, floorH * 0.66)
-            : Math.min(winH, floorH * 0.58);
-
-          for (let w = 0; w < winCount; w++) {
-            const frac = (w + 0.5) / winCount;
-            const along = 0.55 + frac * (edgeLen - 1.1);
-            // Leave clear space around primary entrance door on ground floor
-            if (isPrimaryEdge && lv === 0 && Math.abs(along - edgeLen * 0.5) < spec.doorWidthM * 0.72 + 0.85) {
-              continue;
-            }
-            const wxCenter = a.e + dirX * along;
-            const wzCenter = a.s + dirZ * along;
-            const wx0 = wxCenter - dirX * (curW * 0.5) + outX * offsetOut;
-            const wz0 = wzCenter - dirZ * (curW * 0.5) + outZ * offsetOut;
-            const wx1 = wxCenter + dirX * (curW * 0.5) + outX * offsetOut;
-            const wz1 = wzCenter + dirZ * (curW * 0.5) + outZ * offsetOut;
-
-            // Photographed commercial frontages use slim shutter panels at
-            // ground level; other windows retain the existing material.
-            if(corrected&&isPrimaryEdge&&isGroundShop&&hasAlbertRollerShutter(b.id))
-              emitAlbertRollerShutter(doorsTrim,wxCenter,wzCenter,yMid,curW,curH,outX,outZ);
-            else pushWindowQuad(
-              windows,
-              wx0, yMid - curH * 0.5, wz0,
-              wx1, yMid - curH * 0.5, wz1,
-              wx1, yMid + curH * 0.5, wz1,
-              wx0, yMid + curH * 0.5, wz0
-            );
-
-            if(isPrimaryEdge&&lv<3&&!(corrected&&isGroundShop&&hasAlbertRollerShutter(b.id)))
-              emitWindowJoinery(doorsTrim,wxCenter,wzCenter,yMid,curW,curH,outX,outZ,spec.semantic!=='residential');
-            if (!corrected && isPrimaryEdge && lv < 2) {
-              emitWindowShuttersAndAc(
-                doorsTrim,
-                accentPainted,
-                wxCenter,
-                wzCenter,
-                yMid,
-                curW,
-                curH,
-                dirX,
-                dirZ,
-                outX,
-                outZ,
-                spec,
-                lv === 1 && (w + i) % 3 === 0
-              );
-            }
-          }
-        }
-      }
     }
 
     // Every roof support triangle comes from the actual emitted roof geometry.
     // Do not fan across a concave footprint or give it a fictional level roof
     // collider at the apex. Unknown profiles remain provisional.
-    const roof=emitBuildingRoof(roofs,{ring,eaves:eavePts,center:{e:cx,s:cz},
+    const roof=emitBuildingRoof(roofs,{ring,eaves:ring,center:{e:cx,s:cz},
       flat:spec.isFlatParapet,baseY:wallTopY-Math.min(.06,spec.heightM*.1),peakY:roofPeakY,
       lat:anchorLat,lon:anchorLon,my:metersPerLat,mx:metersPerLon,rgb:[rr,rg,rb]});
 
@@ -618,7 +535,7 @@ export function buildChunkBuildingsGeometry(
           : b.heightEvidence.source === 'osm_levels_estimate'
             ? `Estimated from ${b.heightEvidence.value} OSM levels`
             : `Estimated from OSM building type: ${b.heightEvidence.value}`
-        : 'height provenance unavailable'} · WGS84 source-derived extents (not surveyed) · ${roof.note} · procedural facade${identity?' · name from '+identity.source+' '+identity.sourceId:''}${albertSourceConflictNote(b.id)}${resolved.note}${podium?' · '+podium.note+' · six levels reported for hotel overall, not podium':hotel?.note??''}${' · '+entry.note}${approachNote}${foundationNote}${storeyStack?' · '+(storeyStack.upper.length+1)+' connected provisional storeys; '+(reportedLevels===null?'inferred count':'OSM reported count')+'; stairs/glazing, layout not surveyed':interior?' · physical ground entry/door and fixed glazing; upper facade proxy':' · decorative facade only; entry/window reconstruction unresolved'}${grade?' · '+grade.note:''}${spec.floorHeightM<2.65?' · incompatible headroom; needs reconstruction':''}`,
+        : 'height provenance unavailable'} · WGS84 source-derived extents (not surveyed) · ${roof.note} · procedural facade${identity?' · name from '+identity.source+' '+identity.sourceId:''}${albertSourceConflictNote(b.id)}${resolved.note}${podium?' · '+podium.note+' · six levels reported for hotel overall, not podium':hotel?.note??''}${' · '+entry.note}${approachNote}${foundationNote}${' · '+partitionedLevels+' levels with provisional physical room divider; detailed layout unverified'}${storeyStack?' · '+(storeyStack.upper.length+1)+' connected provisional storeys; '+(reportedLevels===null?'inferred count':'OSM reported count')+'; stairs/glazing, layout not surveyed':interior?' · physical ground entry/door and fixed glazing; unconstructed upper volumes have no simulated openings':' · unresolved solid envelope; no simulated doors/windows/steps'}${grade?' · '+grade.note:''}${spec.floorHeightM<2.65?' · incompatible headroom; needs reconstruction':''}`,
       lat: b.center[0],
       lon: b.center[1],
       // Measure source-coordinate extents on the WGS84 ellipsoid, not the
@@ -629,7 +546,7 @@ export function buildChunkBuildingsGeometry(
       levels: spec.levels,
       constructedLevels:storeyStack?storeyStack.upper.length+1:interior?1:0,
       floorHeightM: spec.floorHeightM,
-      doorHeightM: interior?interior.doorHeight:spec.heightM >= spec.doorHeightM + 0.3 ? spec.doorHeightM : 0,
+      doorHeightM: interior?interior.doorHeight:0,
       baseElevM: groundY + centerCurveDrop,
       roofElevM: roofPeakY + centerCurveDrop,
     });
