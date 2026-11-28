@@ -6,12 +6,13 @@ Baseline 8c76442. Owner requested spawn, entry, driving with realistic weight an
 Generic 6x4 vocational dump truck. Manufacturer reference https://d2s3n99uw51hng.cloudfront.net/static/mack_granite_voc_spec.pdf ; example 66,000 lb GVWR and 212 inch wheelbase https://www.soarr.com/for-sale/trucks/specs/16250669/2024-Mack-Granite-GR64BX ; design vehicle context https://www.txdot.gov/manuals/des/rdw/chapter-4--basic-design-criteria/4-3-traffic-characteristics.html . Configured 8.8 x 2.55 x 3.45 m, 5.4 m effective wheelbase, 14,000 kg tare and 15,000 kg payload (29,000 kg total), 320 kW power and 2,300 Nm torque. These are representative engineering selections, not measured individual truck data or Belize legal weight limits. Tire friction, gearing, braking, drag and rolling coefficients are provisional calibration inputs.
 
 ## Controls and lifecycle
-T spawn near player on suitable active registered road; if no fit, explicit failure. G enter near cab; G exit only stopped at safe side. W forward, S brake-to-reverse, A/D steer, Space service brake, V camera, L toggle stationary engineering payload. Single session truck; no save/network state or cargo animation. Free flight and teleport blocked while occupied. Title return clears test truck. HUD shows speed, mass, gear, RPM, blockage and actual vehicle coordinates.
+T spawn or replace near player on suitable active registered road; previous parked truck and collider are cleared before searching. Occupied T requires stationary safe exit; if no fit, explicit failure and no truck remains. G enter near cab; G exit only stopped at safe side. W forward, S brake-to-reverse, A/D steer, Space service brake, V camera, L toggle stationary engineering payload. Single session truck; no save/network state or cargo animation. Free flight and teleport blocked while occupied. Title return clears test truck. HUD shows speed, mass, gear, RPM, blockage and actual vehicle coordinates.
 
 ```mermaid
 stateDiagram-v2
  [*] --> Absent
  Absent --> Parked: T / valid road fit
+ Parked --> Absent: T / clear old truck before search
  Parked --> Occupied: G near cab
  Occupied --> Parked: G stopped and safe exit
  Occupied --> Occupied: fixed-step drive or blocked contact
@@ -44,3 +45,28 @@ Not a full rigid-body simulator: no sprung/unsprung mass integration, independen
 - 00:00–00:19 North Front Street bridge w_1092725323, 17.4963,-88.1873, 2.1 m ASL, 14,000 kg, 0 km/h, generic blocked warning. Exact source endpoints join w_30751890 and w_1092725322. All three stored at 4 m; approach runtime width 6.4 m, bridge used 4 m. Source geometry length ~6.6 m. No surveyed width available. Now short bridge uses same effective width and actual deck triangles, reports carriageway not total deck width. Regression uses actual source coordinates and controlled flat approaches, not proof of runtime road continuity.
 - T now clears old vehicle and collider, then searches near current player; if no safe site exists truck stays despawned, explicit failure. Occupied T requires stationary safe exit first. Spawn requires safe door and 1 m continuous movement in either direction. Wheel checks use prior pitch/roll contact height, emit specific failure reason. Full runtime bridge traversal unverified.
 - 00:23–00:50 atlas; 00:50–01:36 Flag Roundabout/Freetown Road: angular junctions, uneven/asymmetric lanes, medians and kerb discontinuities, grass wedges, sparse generic buildings and landscaping. 01:36–01:58 Freetown Road ~17.5044,-88.1955: isolated water polygon, player falls from 2.4 m to -0.8 m ASL, classified Inland Canal/Creek; below road visible, no proof of valid mapped open drain. Requires DEM/hydrology versus render footprint investigation, not a blanket invisible floor. 02:03–02:16 T refusal observed; now implemented replacement. Earlier full audit remains active. No external surveying or architectural reconstruction performed in this pass.
+
+
+## 2026-11-27 21:00 Belize — Freetown P0 source investigation
+Baseline [2aa76fb](https://github.com/vibecodetech/10-99/commit/2aa76fb283079b61b3e4c4adab99d1f88f01abce). No new gameplay fix or acceptance in this documentation-only pass. The recording's approximate point is 17.5044,-88.1955; elevation 2.4 to -0.8 m. Retain earlier 118-item register and subsequent 104-item review without adding their counts (overlapping scopes).
+
+### Verified code contracts and discrepancies
+- [Hydrology index](../../../../src/world/narcoHydrology.ts) ingests simplified overview polylines and chunk polylines into the same grid, deduplicating by ID. Overview IDs are generally distinct from detailed IDs; the nearest query scores distance minus half-width, with projection clamped to endpoints. This permits rounded end caps and competition from differently generalized geometry.
+- [Terrain sampling](../../../../src/geospatial/geospatialPipeline.ts) carves using that query plus a bank slope. The inland-water classification can also be true for negative urban elevation without a confirmed channel footprint. A HUD label is therefore not proof of a mapped drain at the point.
+- [Waterway dimensions](../../../../src/world/waterwayDimensions.ts) uses explicit width evidence when usable; default half-widths are 19 m river, 7 m canal, 0.45 m drain. These are estimates, not survey measurements.
+- [Local mask](../../../../src/planet/localCanalMask.ts) rasterizes finite ribbons from visible channel segments; [channel geometry](../../../../src/planet/chunkChannelGeometry.ts) renders finite channel spans and selected covered-drain surfaces. The query radius/caps, source selection, and mask/mesh do not establish identical footprints.
+- [Physical support](../../../../src/planet/worldCollisionSystem.ts) rejects infrastructure above current altitude + 0.32 m during normal traversal, then falls back to the terrain sample if no eligible collider exists. Do not relax this globally: it prevents snapping onto higher structures and roofs.
+- These are source-confirmed potential mechanisms, not proof of the cause at the exact recording location. The overview artifact returned empty content via the repository connector; no exact feature ID, footprint, or surveyed drain profile was confirmed. No global elevation clamp or fictional cover authorized.
+
+### Real-world reference leads (research only)
+- Belize City Council, guard rails, sidewalks and medians near Flag Monument: https://www.belizecitycouncil.org/news.php?news_id=95
+- Council drainage works on Freetown Road, Atlantic Bank to Mapp Street: https://belizecitycouncil.org/news.php?news_id=539 and site walkthrough https://belizecitycouncil.org/news.php?news_id=541 . These establish documented drainage works, not that the reported point is open or covered.
+- Will Moreno aerial of the highway entrance, overpass and Flag Roundabout: https://ambergriscaye.com/photogallery/250716.html ; use for spatial/architectural reference, not uncalibrated metric dimensions. Record dates, usage rights and evidence provenance before derivative asset use.
+
+### Reproduction and acceptance gate
+1. Retrieve exact L2 chunk and overview geometry around reported point; resolve IDs, classification, original versus corrected polylines, source width/evidence and source ownership.
+2. Sample independent visible mesh and physical support across the affected sidewalk, road, banks, channel interior and both finite endpoints, including overview-to-detail hydration and chunk boundaries. Record actual player coordinates/elevation, raw DEM, carved elevation, chosen hydrology feature, collider kind/elevation and mesh hit.
+3. Reproduce owner approach at walking speed, retain positive open-channel and genuine covered-drain controls; distinguish real depression from phantom void. Correct the proven source mismatch without arbitrary global widening, invisible ground or disabling vertical reach.
+4. Require rendered/collision parity and uninterrupted legitimate pedestrian/vehicle routes, negative tests for real open water and elevated bridge underside, world integrity, type checks, geometry regression and browser/owner acceptance. Exact-revision test not run in this pass.
+
+Validation: branch identity verified at investigation start; combined status and PR-filtered workflow lookup returned no checks/runs, which is not evidence of successful push workflows. Public release endpoint inaccessible to this session; deployment NOT VERIFIED. Local full build and runtime tests NOT RUN.
