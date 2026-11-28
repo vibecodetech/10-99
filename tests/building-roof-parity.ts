@@ -44,7 +44,14 @@ for(const [lat,lon] of [[17.5,-88.2],[51.5,-.1],[-33,151]]){
     assert.equal(collision.isCameraObstructed(la,lo,6.5,.1),false);
    }
   }
-  if(ring===concave){assert.ok(roof.note.includes('bounded flat proxy'));const [la,lo]=geo(5,5);assert.equal(collision.querySurface(la,lo,10,0).surfaceKind,'terrain');}
+  if(ring===concave){
+   assert.ok(roof.note.includes('bounded flat proxy'));const [la,lo]=geo(5,5);assert.equal(collision.querySurface(la,lo,10,0).surfaceKind,'terrain');
+   // The former floating flat fallback left this lateral ray unobstructed.
+   const a=project(-1,5.5,5),b=project(1,5.5,5);
+   assert.ok(new T.Raycaster(a,b.clone().sub(a).normalize(),0,a.distanceTo(b)).intersectObject(mesh).length>0,'roof-to-wall gap');
+   // Closure faces must not enter the upward support triangle list.
+   assert.ok(roof.triangles.every(t=>t.every(v=>v[2]>=7)));
+  }
   g.dispose();material.dispose();
  }
 }

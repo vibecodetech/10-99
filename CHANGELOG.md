@@ -6,6 +6,12 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.25-alpha] — 2026-11-28
+### Issue #1 — connected provisional storey stacks and roof closure
+- Owner MS04: ground-only interiors, terrain penetration, absent upper circulation and roof gaps. Permit complete 2–12 storey provisional stacks from represented envelope levels (explicit reported count or transparently inferred), only when dry grade, existing doorway, convex footprint, no known overlap and every physical straight stair/landing fit. Adjacent flights reserve separate regions; physical slabs, stair holes, guards, upper fixed glazing, final ceiling and collision support. No surveyed rooms/elevators or hotel compound activation. Unsupported stacks retain explicit ground-only diagnostics.
+- Close vertical gap below concave non-flat fallback roof at unchanged peak; side faces excluded from support list. Preserve concave voids and true pitched convex roof policy.
+- New multi-storey regression; existing two-storey and roof ray regressions updated for new policy. Local CI not run; remote CI/deployment/owner acceptance pending.
+
 ## [0.1.24-alpha] — 2026-11-28
 ### Issue #1 — ground shell grade and ceiling collision
 - Existing dry floor correction can accept a bounded adjustment up to 0.80 m only through the caller's validated physical entry approach; unchanged ceiling, headroom, source geometry, water and road clearance policies. Failed candidates retain explicit unresolved grade. No new steps beyond the existing approach envelope.

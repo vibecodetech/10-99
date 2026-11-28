@@ -114,8 +114,10 @@ for(const [lat,lon] of [[17.5,-88.2],[-33,151]]){
  assert.ok(registry.querySpawnSurface(la,lo,1.5).elevM<asl-2);
  // Upper floor occupied volume no longer collides as a solid box.
  assert.equal(registry.isPointInsideBuilding(la,lo,asl,.01),false);
- const unknown=buildChunkBuildingsGeometry({...chunk,buildings:[{...source,heightEvidence:undefined}]},lat,lon,my,mx,pipe);
- assert.ok((unknown.inspectRecords[0].constructedLevels??0)<2);
+ // Missing source tags now admit a clearly inferred count if geometry fits.
+ // Keep the prior no-phantom-floor negative control on an actual one-level envelope.
+ const unknown=buildChunkBuildingsGeometry({...chunk,buildings:[{...source,height:4.2,heightEvidence:{source:'osm_levels_estimate',value:'1'}}]},lat,lon,my,mx,pipe);
+ assert.equal(unknown.inspectRecords[0].constructedLevels,1);
  assert.equal(unknown.interiorStrips.some(v=>v.excludeFromSpawn),false);
  // The ordinary ground shell must stop a rising head at its real ceiling,
  // without granting a phantom upper floor or blocking open sky outside.

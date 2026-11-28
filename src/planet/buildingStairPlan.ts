@@ -3,9 +3,11 @@
  * L3 derived architecture; owns immutable candidate layout, not meshes, state,
  * source tags, terrain or permanent assets. Depends on buildingStoreyPlan.mjs
  * and its .d.mts, buildingInteriorShell.ts types, buildingDoorGeometry.ts types.
- * Consumers chunkBuildingBuilder.ts, buildingTwoStoreys.ts, tests/building-two-storeys.ts.
+ * Consumers buildingMultiStoreyPlan.ts, chunkBuildingBuilder.ts (overlap), buildingTwoStoreys.ts, tests/building-two-storeys.ts.
  * Public planTwoStoreys, stairPoint, hasStoreyFootprintConflict, TwoStoreyPlan. Local east/up/south metres,
- * common chunk datum. Deterministic, no IO. Explicit two-level evidence only;
+ * common chunk datum. Deterministic, no IO. One flight per call; caller supplies
+ * explicit or provisional storey provenance and optional adjacent-flight reservation.
+ * Consumer buildingMultiStoreyPlan.ts assembles complete multi-storey plans;
  * strict convex footprint, dry grade and no known overlap required by caller.
  * Invariants: unchanged envelope, >=2.40 m clear height, >=1.45 m clear stair
  * width, <=.18 m riser, .32 m tread, 1.25 m landings, reserved entry swing.
@@ -24,7 +26,8 @@ export type TwoStoreyPlan={
  width:number;tread:number;run:number;slabThickness:number;
 };
 type Input={ring:readonly InteriorPoint[];shell:InteriorShell;door:DoorDefinition;
- wallTopY:number;sourceLevels:number;source:string;clear:(p:InteriorPoint)=>boolean};
+ wallTopY:number;sourceLevels:number;source:string;clear:(p:InteriorPoint)=>boolean;
+ reserve?:(plan:TwoStoreyPlan)=>boolean};
 const cross=(a:InteriorPoint,b:InteriorPoint,c:InteriorPoint)=>
  (b.e-a.e)*(c.s-a.s)-(b.s-a.s)*(c.e-a.e);
 
@@ -82,7 +85,7 @@ export function planTwoStoreys(input:Input):TwoStoreyPlan|null{
    const half=WIDTH/2+.10;
    const corners=[stairPoint(plan,-LANDING,-half),stairPoint(plan,-LANDING,half),
     stairPoint(plan,run+LANDING,-half),stairPoint(plan,run+LANDING,half)];
-   if(!corners.every(inside))continue;
+   if(!corners.every(inside)||input.reserve&&!input.reserve(plan))continue;
    // Reserve the complete door sweep plus a walking approach. Distance to
    // the candidate rectangle is conservative, not a point-only clearance.
    const de=doorCenter.e-start.e,ds=doorCenter.s-start.s;

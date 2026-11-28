@@ -5,7 +5,8 @@
  * chunkBuildingSurfaces.ts, chunkGeometryUtils.ts, roadSurfaceTriangles.ts,
  * worldCollisionSystem.ts types and constants.ts.
  * Consumers chunkBuildingBuilder.ts, tests/building-two-storeys.ts.
- * Public emitTwoStoreys. Local east/up/south metres, WGS84 ASL triangles.
+ * Public emitTwoStoreys (one adjacent-storey flight; optional final ceiling).
+ * Local east/up/south metres, WGS84 ASL triangles.
  * Deterministic; no IO. Actual upper slab has a hole around the full flight,
  * top and underside faces and solid edge thickness; every tread has exact
  * support, solid side walls/guards and open lower/upper landings.
@@ -53,7 +54,7 @@ function barrier(buf:PosNormUvColBuf,barriers:BarrierSegmentCollider[],s:Interio
 /** Emit one continuous solid slab except the stair opening. Both the underside
  * and top use the same triangulation; stair walls own opening side protection. */
 export function emitTwoStoreys(floor:PosNormUvColBuf,walls:PosNormUvColBuf,strips:SurfaceStripCollider[],barriers:BarrierSegmentCollider[],
- ring:readonly InteriorPoint[],p:TwoStoreyPlan):void{
+ ring:readonly InteriorPoint[],p:TwoStoreyPlan,emitTopCeiling=true):void{
  const top=p.upper.floorY,bottom=top-p.slabThickness,half=p.width/2;
  // Leave a narrow structural margin outside the flight; side walls cover it.
  const hole=[stairPoint(p,0,-half),stairPoint(p,p.run,-half),
@@ -95,6 +96,9 @@ export function emitTwoStoreys(floor:PosNormUvColBuf,walls:PosNormUvColBuf,strip
  }
  // A real downward-facing ceiling separates the upper occupied room from
  // the still-solid roof volume; no extra walkable plane is emitted here.
+ // In a stack, the next physical slab supplies this ceiling and its stair
+ // opening. Only the final occupied storey owns an uninterrupted ceiling.
+ if(!emitTopCeiling)return;
  const ceilingIndices=ShapeUtils.triangulateShape(ring.map(v=>new Vector2(v.e,v.s)),[]);
  for(const [i,j,k] of ceilingIndices){
   const a=ring[i];let b=ring[j],c=ring[k];

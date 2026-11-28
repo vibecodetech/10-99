@@ -83,3 +83,6 @@ Oldest issue #1. New owner recording 091647 v0.1.22 shows actual entry, duplicat
 
 ### v0.1.24-alpha — bounded Issue #1 iteration
 Baseline b9ca70aa6f8980861eb45afb3b0e68ae65197621 engineering and knowledge CI PASS (46159553089, 46159553104). Isolated hotel max terrain penetration .742708 m. Implemented conditional grade correction via existing physical approach and single-shell ceiling collision. Tests added; local full validation NOT RUN; CI and deployment pending. Actual compound grade and all MS03 visual/room/elevator acceptance remain OPEN. Preserve source and owner smoke requirements.
+
+### v0.1.25-alpha — owner MS04
+Baseline c2bbecb engineering/knowledge CI PASS (46159831787, 46159831830); browser in progress at inspection. Multi-storey stack and concave roof closure implementation, tests/knowledge/release updated. Full local validation BLOCKED by network/dependencies; remote CI pending. Actual legacy activation, hotel compound, interior grade, roof profile, room layout and elevators remain OPEN.

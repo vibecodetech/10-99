@@ -8,11 +8,13 @@
  * Deterministic, no IO. A convex fan is admissible only when its center and
  * eaves pass orientation checks. Concave/ambiguous roofs use a bounded flat
  * proxy at the existing envelope peak; no invented survey or ridge.
- * Invalid triangulation fails explicitly. No roof overhang for flat proxies.
+ * Non-flat fallback closes the vertical roof/wall gap with perimeter faces;
+ * support triangles exclude those vertical faces. Invalid triangulation fails explicitly.
+ * No roof overhang for flat proxies.
  * Tests tests/building-roof-parity.ts; knowledge world-reconstruction.md.
  * CHANGELOG.md v0.1.19-alpha. Status experimental; survey and live acceptance open.
  */
-import {emitConstrainedFlatRoof,pushColoredTri} from './chunkBuildingSurfaces.ts';
+import {emitConstrainedFlatRoof,pushColoredTri,pushWallQuad} from './chunkBuildingSurfaces.ts';
 import type {PosNormUvColBuf} from './chunkGeometryUtils.ts';
 import type {DeckTriangle,DeckVertex} from './pedestrianDeckSupport.ts';
 import {WGS84_MEAN_RADIUS} from '../constants.ts';
@@ -65,5 +67,16 @@ export function emitBuildingRoof(buf:PosNormUvColBuf,input:Input){
  const triangles:DeckTriangle[]=[];
  for(let i=start;i<buf.pos.length;i+=9)triangles.push([vertex(i),vertex(i+3),vertex(i+6)]);
  if(!triangles.length)throw Error('Building roof emitted no physical triangles');
+ // Concave pitched fallback formerly left a visible air gap from wall top
+ // to the flat peak. Close the existing envelope without adding support faces
+ // or extending outside the footprint. Flat parapets already own these walls.
+ if(!fan&&!flat&&peakY>baseY){
+  const area=ring.reduce((n,p,i)=>{const q=ring[(i+1)%ring.length];return n+p.e*q.s-q.e*p.s;},0);
+  const perimeter=area<0?ring:[...ring].reverse();
+  for(let i=0;i<perimeter.length;i++){
+   const a=perimeter[i],b=perimeter[(i+1)%perimeter.length],len=Math.hypot(b.e-a.e,b.s-a.s);
+   if(len>.001)pushWallQuad(buf,a.e,a.s,b.e,b.s,baseY,peakY,0,len/4.2,0,(peakY-baseY)/4.2,...rgb,.9,1);
+  }
+ }
  return {triangles,note:fan?'provisional convex pitched roof':flat?'provisional footprint-constrained flat roof':'unverified concave roof profile; bounded flat proxy'};
 }

@@ -88,3 +88,7 @@ Graded sill contact: worldCollisionSystem.ts uses finiteBarrierContact.ts; tests
 
 ### v0.1.24 Issue #1
 - buildingInteriorGrade.ts additionally imports createInteriorShell from existing buildingInteriorShell.ts; chunkBuildingBuilder.ts passes its existing planEntryApproach clearance callback. Tests reality-first.ts cover bounded acceptance and rejection. Existing worldCollisionSystem.ts interior cap registry now receives every constructed shell; tests building-two-storeys.ts compare single-shell cap with mesh ray. No new runtime module edge or persistent data ownership.
+
+### v0.1.25 Issue #1
+- buildingMultiStoreyPlan.ts -> buildingStairPlan.ts + interior shell/door types; chunkBuildingBuilder.ts consumes complete stack, emits one existing slab/stair assembly per flight via buildingTwoStoreys.ts, final ceiling only. Adjacent-flight reservation callback in buildingStairPlan.ts. No new L2 state. tests/building-multi-storeys.ts covers reported/inferred plans; validateGeometry.mjs registers it.
+- buildingRoofGeometry.ts uses existing chunkBuildingSurfaces.ts pushWallQuad for non-flat fallback closure; actual support triangles captured before side faces. tests/building-roof-parity.ts lateral mesh negative/positive regression.
