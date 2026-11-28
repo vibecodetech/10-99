@@ -18,14 +18,15 @@
  *   - `../types.ts`, `../world/worldRegistryTypes.ts`, `./chunkGeometryUtils.ts`,
  *     `./worldCollisionSystem.ts`.
  * Invariants:
- *   - Zero hardcoded locations; driven strictly by OSM highway/bridge metadata.
+ *   - Source metadata plus versioned local evidence determine bridge profiles.
  *   - Collider ASL elevations match rendered deck top surfaces within < 1 cm.
  * Limitations:
  *   - Spiral switchback staircases are approximated as continuous ramp/stair
  *     approaches aligned with the OSM footway centerline.
  */
 
-import {pedestrianDeckWidth} from '../world/reconstructionCorrections.ts';
+import {buildPedestrianOverpass} from './chunkPedestrianBridge.ts';
+import {buildPolylinePoints,computeBridgeEdges,sampleSpanPoint,sampleSpanTangent,type SpanPoint} from './chunkBridgeProfile.ts';
 import type {WalkableBridgeDeck} from '../types.ts';
 import type {NarcoRoad} from '../world/worldRegistryTypes.ts';
 import {
@@ -77,217 +78,17 @@ export function isPedestrianOverpass(road: NarcoRoad): boolean {
   return !['motorway','trunk','primary','secondary','tertiary','residential','unclassified','service'].includes(hw) && (lower.includes('footbridge') || lower.includes('pedestrian'));
 }
 
-interface SpanPoint {
-  e: number;
-  s: number;
-  groundY: number;
-  rawGroundAsl: number;
-  curveDrop: number;
-  deckY: number;
-  deckAsl: number;
-  arcM: number;
-  lat: number;
-  lon: number;
-}
-
-function buildPolylinePoints(
-  road: NarcoRoad,
-  toLocal: BridgeBuildContext['toLocal']
-): {pts: SpanPoint[]; totalLen: number; maxGroundAsl: number; minGroundAsl: number} {
-  const pts: SpanPoint[] = [];
-  let totalLen = 0;
-  let maxGroundAsl = -999;
-  let minGroundAsl = 999;
-
-  for (let i = 0; i < road.coords.length; i++) {
-    const [lat, lon] = road.coords[i];
-    const loc = toLocal(lat, lon);
-    if (i > 0) {
-      const prev = pts[pts.length - 1];
-      const seg = Math.hypot(loc.east - prev.e, loc.south - prev.s);
-      if (seg < 0.35) continue;
-      totalLen += seg;
-    }
-    if (loc.rawElev > maxGroundAsl) maxGroundAsl = loc.rawElev;
-    if (loc.rawElev < minGroundAsl) minGroundAsl = loc.rawElev;
-    pts.push({
-      e: loc.east,
-      s: loc.south,
-      groundY: loc.elev,
-      rawGroundAsl: loc.rawElev,
-      curveDrop: loc.curveDrop,
-      deckY: loc.elev,
-      deckAsl: loc.rawElev,
-      arcM: totalLen,
-      lat,
-      lon,
-    });
-  }
-  return {pts, totalLen, maxGroundAsl, minGroundAsl};
-}
-
-function smoothstep01(t: number): number {
-  const c = Math.max(0, Math.min(1, t));
-  return c * c * (3 - 2 * c);
-}
-
 export function buildContinuousBridge(
   road: NarcoRoad,
   ctx: BridgeBuildContext
 ): void {
-  const {pts, totalLen, maxGroundAsl, minGroundAsl} = buildPolylinePoints(road, ctx.toLocal);
+  const {pts, totalLen, maxGroundAsl, minGroundAsl} = buildPolylinePoints(road,ctx.toLocal,isPedestrianOverpass(road)?2:Infinity);
   if (pts.length < 2 || totalLen < 0.35) return;
 
   if (isPedestrianOverpass(road)) {
     buildPedestrianOverpass(road, pts, totalLen, maxGroundAsl, ctx);
   } else {
     buildVehicularBridge(road, pts, totalLen, maxGroundAsl, minGroundAsl, ctx);
-  }
-}
-
-function computeBridgeEdges(
-  pts: SpanPoint[],
-  halfW: number
-): {
-  leftEdge: Array<{x: number; y: number; z: number}>;
-  rightEdge: Array<{x: number; y: number; z: number}>;
-} {
-  const leftEdge: Array<{x: number; y: number; z: number}> = [];
-  const rightEdge: Array<{x: number; y: number; z: number}> = [];
-  for (let i = 0; i < pts.length; i++) {
-    const p = pts[i];
-    let tx = 0;
-    let tz = 0;
-    if (i > 0) {
-      const dx = p.e - pts[i - 1].e;
-      const dz = p.s - pts[i - 1].s;
-      const l = Math.hypot(dx, dz) || 1;
-      tx += dx / l;
-      tz += dz / l;
-    }
-    if (i < pts.length - 1) {
-      const dx = pts[i + 1].e - p.e;
-      const dz = pts[i + 1].s - p.s;
-      const l = Math.hypot(dx, dz) || 1;
-      tx += dx / l;
-      tz += dz / l;
-    }
-    const tl = Math.hypot(tx, tz) || 1;
-    const nx = -(tz / tl);
-    const nz = tx / tl;
-    leftEdge.push({x: p.e - nx * halfW, y: p.deckY, z: p.s - nz * halfW});
-    rightEdge.push({x: p.e + nx * halfW, y: p.deckY, z: p.s + nz * halfW});
-  }
-  return {leftEdge, rightEdge};
-}
-
-function buildPedestrianOverpass(
-  road: NarcoRoad,
-  pts: SpanPoint[],
-  totalLen: number,
-  maxGroundAsl: number,
-  ctx: BridgeBuildContext
-): void {
-  const deckW = pedestrianDeckWidth(road);
-  const halfW = deckW * 0.5;
-  const clearanceAsl = Math.max(1.4, maxGroundAsl) + 5.35;
-  const rampLen = Math.min(18.0, totalLen * 0.28);
-
-  for (const p of pts) {
-    const distFromEnd = Math.min(p.arcM, totalLen - p.arcM);
-    const t = rampLen > 0.5 ? smoothstep01(distFromEnd / rampLen) : 1.0;
-    const baseGroundAsl = Math.max(1.38, p.rawGroundAsl) + 0.16;
-    p.deckAsl = baseGroundAsl + (clearanceAsl - baseGroundAsl) * t;
-    p.deckY = p.deckAsl - p.curveDrop;
-  }
-
-  let nextPostArc = 0;
-  const {leftEdge, rightEdge} = computeBridgeEdges(pts, halfW);
-  const name = road.name || 'Pedestrian Overpass';
-
-  for (let i = 0; i < pts.length - 1; i++) {
-    const a = pts[i];
-    const b = pts[i + 1];
-    const segLen = Math.hypot(b.e - a.e, b.s - a.s);
-    if (segLen < 0.2) continue;
-
-    const lA = leftEdge[i];
-    const rA = rightEdge[i];
-    const lB = leftEdge[i + 1];
-    const rB = rightEdge[i + 1];
-    const slabH = 0.28;
-    const v0 = a.arcM * 0.25;
-    const v1 = b.arcM * 0.25;
-
-    pushQuadUV(ctx.concrete, lA.x, lA.y, lA.z, rA.x, rA.y, rA.z, rB.x, rB.y, rB.z, lB.x, lB.y, lB.z, 0, v0, 1, v1);
-    pushQuadUV(ctx.concrete, lB.x, lB.y - slabH, lB.z, rB.x, rB.y - slabH, rB.z, rA.x, rA.y - slabH, rA.z, lA.x, lA.y - slabH, lA.z, 0, v0, 1, v1);
-    pushQuadUV(ctx.steel, lA.x, lA.y - slabH, lA.z, lA.x, lA.y, lA.z, lB.x, lB.y, lB.z, lB.x, lB.y - slabH, lB.z, 0, v0, 0.2, v1);
-    pushQuadUV(ctx.steel, rB.x, rB.y - slabH, rB.z, rB.x, rB.y, rB.z, rA.x, rA.y, rA.z, rA.x, rA.y - slabH, rA.z, 0, v0, 0.2, v1);
-
-    const dx = (b.e - a.e) / segLen;
-    const dz = (b.s - a.s) / segLen;
-    const nx = -dz;
-    const nz = dx;
-    for (const rh of [0.58, 1.12]) {
-      for (const side of [-1, 1]) {
-        const rxA = (side < 0 ? lA.x : rA.x) - side * nx * 0.06;
-        const rzA = (side < 0 ? lA.z : rA.z) - side * nz * 0.06;
-        const rxB = (side < 0 ? lB.x : rB.x) - side * nx * 0.06;
-        const rzB = (side < 0 ? lB.z : rB.z) - side * nz * 0.06;
-        pushBox(ctx.steel, (rxA + rxB) * 0.5, (a.deckY + b.deckY) * 0.5 + rh, (rzA + rzB) * 0.5, dx, dz, 0.055, 0.055, segLen + 0.04);
-      }
-    }
-
-    while (nextPostArc <= b.arcM) {
-      const f = segLen > 0.01 ? Math.max(0, Math.min(1, (nextPostArc - a.arcM) / segLen)) : 0;
-      const py = a.deckY + (b.deckY - a.deckY) * f;
-      for (const side of [-1, 1]) {
-        const px = (side < 0 ? lA.x + (lB.x - lA.x) * f : rA.x + (rB.x - rA.x) * f) - side * nx * 0.06;
-        const pz = (side < 0 ? lA.z + (lB.z - lA.z) * f : rA.z + (rB.z - rA.z) * f) - side * nz * 0.06;
-        pushBox(ctx.steel, px, py + 0.56, pz, dx, dz, 0.05, 1.12, 0.05);
-      }
-      nextPostArc += 2.4;
-    }
-
-    // Physical walkable overpass deck + side railing barriers
-    ctx.walkableBridges.push({
-      lat1: a.lat, lon1: a.lon, lat2: b.lat, lon2: b.lon,
-      halfWidthM: halfW, startElevM: a.deckAsl, midElevM: (a.deckAsl + b.deckAsl) * 0.5, endElevM: b.deckAsl, rampFraction: 0,
-    });
-    ctx.strips.push({
-      lat1: a.lat, lon1: a.lon, lat2: b.lat, lon2: b.lon,
-      halfWidthM: halfW,
-      startElevM: a.deckAsl,
-      endElevM: b.deckAsl,
-      kind: 'overpass',
-      roadName: name,
-      roadWidthM: deckW,
-      isElevated: true,
-    });
-    for (const side of [-1, 1]) {
-      const offM = side * (halfW - 0.04);
-      ctx.barriers.push({
-        lat1: a.lat - (nz * offM) / ctx.metersPerLat,
-        lon1: a.lon + (nx * offM) / ctx.metersPerLon,
-        lat2: b.lat - (nz * offM) / ctx.metersPerLat,
-        lon2: b.lon + (nx * offM) / ctx.metersPerLon,
-        baseElevM: Math.min(a.deckAsl, b.deckAsl),
-        topElevM: Math.max(a.deckAsl, b.deckAsl) + 1.15,
-        thicknessM: 0.14,
-        kind: 'bridge_railing',
-      });
-    }
-  }
-
-  // Grounded approach landing pads + support piers
-  for (const endIdx of [0, pts.length - 1]) {
-    const p = pts[endIdx];
-    const dir = sampleSpanTangent(pts, p.arcM);
-    pushBox(ctx.concrete, p.e, p.deckY - 0.14, p.s, dir.dx, dir.dz, deckW + 0.3, 0.36, 1.6);
-  }
-  for (const frac of totalLen > 45 ? [0.22, 0.78] : [0.25, 0.75]) {
-    const p = sampleSpanPoint(pts, totalLen * frac);
-    pushCylinderPillar(ctx.concrete, p.e, p.groundY - 0.8, p.s, 0.28, Math.max(1.2, p.deckY - 0.25 - (p.groundY - 0.8)), 10);
   }
 }
 
@@ -498,30 +299,3 @@ function buildVehicularBridge(
   }
 }
 
-function sampleSpanPoint(pts: SpanPoint[], arcM: number): SpanPoint {
-  for (let i = 0; i < pts.length - 1; i++) {
-    const a = pts[i], b = pts[i + 1];
-    if (arcM >= a.arcM && arcM <= b.arcM) {
-      const t = (arcM - a.arcM) / Math.max(0.001, b.arcM - a.arcM);
-      return {
-        e: a.e + (b.e - a.e) * t, s: a.s + (b.s - a.s) * t,
-        groundY: a.groundY + (b.groundY - a.groundY) * t,
-        rawGroundAsl: a.rawGroundAsl + (b.rawGroundAsl - a.rawGroundAsl) * t,
-        curveDrop: a.curveDrop + (b.curveDrop - a.curveDrop) * t,
-        deckY: a.deckY + (b.deckY - a.deckY) * t, deckAsl: a.deckAsl + (b.deckAsl - a.deckAsl) * t,
-        arcM, lat: a.lat + (b.lat - a.lat) * t, lon: a.lon + (b.lon - a.lon) * t,
-      };
-    }
-  }
-  return pts[pts.length - 1];
-}
-
-function sampleSpanTangent(pts: SpanPoint[], arcM: number): {dx: number; dz: number} {
-  for (let i = 0; i < pts.length - 1; i++) {
-    if (arcM >= pts[i].arcM && arcM <= pts[i + 1].arcM) {
-      const dx = pts[i + 1].e - pts[i].e, dz = pts[i + 1].s - pts[i].s, l = Math.hypot(dx, dz) || 1;
-      return {dx: dx / l, dz: dz / l};
-    }
-  }
-  return {dx: 1, dz: 0};
-}

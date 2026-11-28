@@ -32,6 +32,7 @@ import * as THREE from 'three';
 import {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
 import type {WalkableBridgeDeck} from '../types.ts';
 import type {NarcoChunkData} from '../world/worldRegistryTypes.ts';
+import {emitCulvertStructures} from './chunkCulvertStructures.ts';
 import {buildContinuousBridge} from './chunkBridgeBuilder.ts';
 import {
   resolveChunkCorridorTopology,
@@ -72,6 +73,7 @@ export interface ChunkRoadGeometries {
   laneWhite: THREE.BufferGeometry | null;
   laneYellow: THREE.BufferGeometry | null;
   bridgeWalkways: THREE.BufferGeometry | null;
+  yellowGuardrail: THREE.BufferGeometry | null;
   concrete: THREE.BufferGeometry | null;
   steel: THREE.BufferGeometry | null;
   turf: THREE.BufferGeometry | null;
@@ -105,6 +107,7 @@ export function buildChunkRoadsGeometry(
   const laneWhite = createPosNormUvBuf();
   const laneYellow = createPosNormUvBuf();
   const bridgeWalkways = createPosNormUvBuf();
+  const yellowGuardrail = createPosNormUvBuf();
   const concrete = createPosNormUvBuf();
   const steel = createPosNormUvBuf();
   const turf = createPosNormUvBuf();
@@ -474,46 +477,8 @@ export function buildChunkRoadsGeometry(
     });
   }
 
-  // Pass 5: Concrete culvert support decks & flanking headwalls for roads crossing canals
-  for (const cv of corridor.culverts) {
-    if (!ownsRoad(cv.roadId)) continue;
-    const dx = cv.bx - cv.ax;
-    const dz = cv.bz - cv.az;
-    const len = Math.hypot(dx, dz);
-    if (len < 1.0) continue;
-    const ux = dx / len;
-    const uz = dz / len;
-    const nx = -uz;
-    const nz = ux;
-    const mx = (cv.ax + cv.bx) * 0.5;
-    const mz = (cv.az + cv.bz) * 0.5;
-    // Concrete culvert deck soffit directly under asphalt + concrete parapet headwalls
-    pushBox(concrete, mx, cv.deckY - 0.24, mz, ux, uz, cv.halfW * 2 + 0.9, 0.36, len + 0.25);
-    for (const side of [-1, 1]) {
-      const offM = side * (cv.halfW + 0.42);
-      pushBox(
-        concrete,
-        mx + nx * offM,
-        cv.deckY + 0.16,
-        mz + nz * offM,
-        ux,
-        uz,
-        0.34,
-        0.48,
-        len + 0.2
-      );
-      barriers.push({
-        lat1: cv.lat1 - (nz * offM) / metersPerLat,
-        lon1: cv.lon1 + (nx * offM) / metersPerLon,
-        lat2: cv.lat2 - (nz * offM) / metersPerLat,
-        lon2: cv.lon2 + (nx * offM) / metersPerLon,
-        baseElevM: cv.deckAsl - 0.1,
-        topElevM: cv.deckAsl + 0.48,
-        thicknessM: 0.36,
-        kind: 'bridge_railing',
-      });
-    }
-  }
+  // Clipped structure support and positively identified pedestrian crossing rails.
+  emitCulvertStructures(corridor.culverts,{concrete,yellowGuardrail,barriers,metersPerLat,metersPerLon,ownsRoad});
 
   return {
     asphalt: toBufferGeometry(asphalt),
@@ -522,6 +487,7 @@ export function buildChunkRoadsGeometry(
     laneWhite: toBufferGeometry(laneWhite),
     laneYellow: toBufferGeometry(laneYellow),
     bridgeWalkways: toBufferGeometry(bridgeWalkways),
+    yellowGuardrail: toBufferGeometry(yellowGuardrail),
     concrete: toBufferGeometry(concrete),
     steel: toBufferGeometry(steel),
     turf: toBufferGeometry(turf),

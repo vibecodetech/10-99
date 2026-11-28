@@ -76,7 +76,10 @@ export function searchInternalIndex(
   const results: Array<{score: number; entry: NarcoSearchEntry}> = [];
   for (const entry of belizeIndex) {
     const nameLower = entry.name.toLowerCase();
-    if (nameLower === q) results.push({score: 0, entry});
+    // The city renamed Pallotti Overpass in 2021; preserve the historical name as a search alias, not a duplicate asset.
+    const alias=entry.id==='w_295708238'?'pallotti overpass':null;
+    if(alias&&(alias===q||alias.startsWith(q))) results.push({score:alias===q?0:1,entry});
+    else if (nameLower === q) results.push({score: 0, entry});
     else if (nameLower.startsWith(q)) results.push({score: 1, entry});
     else if (nameLower.includes(q)) results.push({score: 2, entry});
   }

@@ -85,6 +85,7 @@ export class DevDrawerView {
   constructor(private readonly actions: DevDrawerActions) {
     this.element = document.createElement('aside');
     this.element.className = 'dev-drawer hidden';
+    this.element.inert=true;
     this.element.setAttribute('aria-label', 'Developer Exploration Tools');
     this.worldBuildTab = new WorldBuildTab({
       onFlushRamCache: () => this.actions.onFlushRamCache(),
@@ -106,6 +107,7 @@ export class DevDrawerView {
   setOpen(open: boolean): void {
     this.open = open;
     this.element.classList.toggle('hidden', !open);
+    this.element.inert=!open;
     if (open) {
       this.actions.onRequestLiveRefresh?.();
       if (this.activeTab === 'worldbuild') {

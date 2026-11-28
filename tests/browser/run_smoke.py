@@ -43,8 +43,8 @@ def release():
 def require_move(ui,sprint):
     data=ui.move(sprint)
     E.report["sprint" if sprint else "walk"]=data
-    if data["max_hud_displacement_m"]<8:
-        raise NotVerified("Movement below rounded HUD resolution; see recorded samples")
+    if data['max_hud_displacement_m']<0.5:
+        raise AssertionError('Player displacement below 0.5 m after keyboard input; see samples')
     if sprint and not any("sprint" in s["raw"].lower() for s in data["samples"]):
         raise NotVerified("Displacement observed but sprint state not sampled")
     return data
@@ -118,12 +118,12 @@ def main():
                 entered=ready and E.case("04_cold_swing_bridge_spawn",lambda:ui.enter(17.495376,-88.186983))
                 if entered:
                     E.case("05_swing_bridge_collision",lambda:bridge_verify(ui))
-                    E.case("06_walk",lambda:require_move(ui,False))
+                    E.case("06_forward_movement",lambda:require_move(ui,False))
                     E.case("07_sprint",lambda:require_move(ui,True))
                     E.case("08_jump",lambda:jump(ui))
                     E.case("09_camera_toggle",ui.camera)
-                    for i,query,pattern in [(10,"Cleopatra","Cleopatra White"),(11,"Haulover Creek","Haulover Creek"),(12,"Pallotti","Pallotti")]:
-                        E.case(f"{i:02d}_atlas_search_{query.lower().replace(' ','_')}",lambda q=query,p=pattern:search(ui,q,p),required=query!="Pallotti")
+                    for i,query,pattern in [(10,"Cleopatra","Cleopatra White"),(11,"Haulover Creek","Haulover Creek"),(12,"Pallotti","Manuel Esquivel")]:
+                        E.case(f"{i:02d}_atlas_search_{query.lower().replace(' ','_')}",lambda q=query,p=pattern:search(ui,q,p),required=True)
                     for i,query,pattern in [(13,"BelCan Bridge","BelCan Bridge"),(14,"Manuel Esquivel","Manuel Esquivel"),(15,"Belcan Flag Roundabout","Belcan Flag Roundabout"),(16,"Princess Margaret Drive","Princess Margaret Drive"),(17,"Baron Bliss Lighthouse","Baron Bliss Lighthouse"),(18,"Belmopan","Belmopan")]:
                         E.case(f"{i:02d}_visit_{query.lower().replace(' ','_')}",lambda q=query,p=pattern:inspect_spawn(ui,q,p))
                     if page.locator(".full-map-overlay").is_visible():

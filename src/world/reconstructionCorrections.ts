@@ -50,3 +50,8 @@ export function pedestrianDeckWidth(road: NarcoRoad): number {
   if (road.id==='w_295708238') return Math.max(4.2,road.width||0);
   return Number.isFinite(road.width)&&road.width>0 ? road.width : 2.5;
 }
+
+/** Yellow finish is observed on the reconciled canal; other canals need separate evidence. */
+export function hasObservedYellowCanalRail(id:string):boolean {
+  return Object.prototype.hasOwnProperty.call(corrections,id);
+}

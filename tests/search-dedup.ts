@@ -12,3 +12,6 @@ if (hits.map(hit => hit.id).join(',') !== 'r1,r2,s1,r3') {
   throw new Error(`Unexpected Atlas results: ${JSON.stringify(hits)}`);
 }
 console.log('Search preserves distinct source identities.');
+
+const renamed: NarcoSearchEntry={id:'w_295708238',name:'Manuel Esquivel Overpass',kind:'bridge',category:'road',lat:17.504,lon:-88.196,region:'Belize'};
+if(searchInternalIndex([renamed],'Pallotti Overpass',10)[0]?.id!==renamed.id)throw Error('Historical bridge alias missing');

@@ -4,6 +4,7 @@ Responsibility: UI interaction only. No internal scene access, bundle rewriting,
 artificial player movement, or fabricated physical measurements.
 """
 import math
+import json
 import re
 import time
 from playwright.sync_api import expect
@@ -23,7 +24,11 @@ class GameUI:
         return {"http": response.status, "title": self.page.title()}
 
     def hud(self):
-        raw = self.page.locator(".hud-coords").inner_text(timeout=15000)
+        node=self.page.locator('.hud-coords')
+        raw=node.inner_text(timeout=15000)
+        telemetry=node.get_attribute('data-telemetry',timeout=15000)
+        if telemetry:
+            return {**json.loads(telemetry),'raw':raw,'region':self.page.locator('.hud-region').inner_text(timeout=15000),'precision':'engine telemetry'}
         match = re.search(r"([\d.]+)°\s*([NS]).*?([\d.]+)°\s*([EW]).*?(-?[\d.]+)\s*(km|m) ASL", raw, re.S)
         if not match:
             raise NotVerified("Cannot parse player HUD: " + raw)
@@ -53,20 +58,20 @@ class GameUI:
         self.page.locator("#spawn-lat").fill(str(lat))
         self.page.locator("#spawn-lon").fill(str(lon))
         self.button("Enter World").click(timeout=30000)
-        expect(self.page.locator(".hud-shell")).to_be_visible(timeout=90000)
-        expect(self.page.locator(".title-overlay")).to_be_hidden(timeout=90000)
-        return self.near({"lat":lat,"lon":lon},tolerance=12)
+        expect(self.page.locator('.hud-shell')).to_have_attribute('data-app-mode','playing',timeout=90000)
+        expect(self.page.locator('.title-overlay')).to_have_class(re.compile(r'\bhidden\b'),timeout=15000)
+        return self.near({'lat':lat,'lon':lon},tolerance=1.0)
 
     def open_dev(self, tab):
         drawer = self.page.locator(".dev-drawer")
-        if not drawer.is_visible():
+        if 'hidden' in (drawer.get_attribute('class') or '').split():
             self.page.keyboard.press("F2")
-        expect(drawer).to_be_visible(timeout=20000)
+        expect(drawer).not_to_have_class(re.compile(r'\bhidden\b'),timeout=20000)
         self.button(tab).click(timeout=20000)
         return drawer
 
     def close_dev(self):
-        if self.page.locator(".dev-drawer").is_visible():
+        if 'hidden' not in (self.page.locator('.dev-drawer').get_attribute('class') or '').split():
             self.page.locator(".dev-drawer").get_by_role("button",name="Close",exact=True).click(timeout=20000)
 
     def diagnostics(self):
@@ -89,7 +94,8 @@ class GameUI:
 
     def move(self, sprint=False):
         self.close_dev()
-        self.page.locator("body").click(position={"x":5,"y":5},force=True,timeout=15000)
+        # Move focus out of any former input before keyboard interaction.
+        self.page.locator('body').click(position={'x':5,'y':5},force=True,timeout=15000)
         before = self.hud()
         samples = []
         key = "Shift"
@@ -101,7 +107,7 @@ class GameUI:
             while time.monotonic()<deadline:
                 self.page.wait_for_timeout(1000)
                 samples.append(self.hud())
-                if self.distance(before,samples[-1]) >= 15:
+                if self.distance(before,samples[-1]) >= 3:
                     break
         finally:
             self.page.keyboard.up("w")
@@ -181,7 +187,7 @@ class GameUI:
         drawer.get_by_text("Spawn playable character at destination",exact=True).locator("..").locator("input").set_checked(player)
         self.button("Teleport to Coordinate").click(timeout=20000)
         self.close_dev()
-        actual=self.near({"lat":lat,"lon":lon})
+        actual=self.near({'lat':lat,'lon':lon},tolerance=1.0)
         if not player:
             assert "free-flight" in actual["raw"].lower(), "Developer flight mode not observed: "+str(actual)
         return actual

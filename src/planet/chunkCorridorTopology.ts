@@ -25,7 +25,8 @@
  *   - Parallel dual-carriageway pairing operates within the current chunk bounds.
  */
 
-import {reconstructWaterway} from '../world/reconstructionCorrections.ts';
+import {clipRoadToChannel} from './channelCrossingSpan.ts';
+import {hasObservedYellowCanalRail,reconstructWaterway} from '../world/reconstructionCorrections.ts';
 import {resolveChannelConflicts} from './channelCorridorConflicts.ts';
 import {WGS84_MEAN_RADIUS} from '../constants.ts';
 import {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
@@ -506,24 +507,19 @@ export function resolveChunkCorridorTopology(
         segIsCulvert[i] = true;
         // A small roadside drain crossing is covered by the road and sidewalk; do not install parapets or cut the walkway.
         if (crossed.kind === 'drain') continue;
-        // Suppress overhanging sidewalks on open canal culvert spans only.
-        leftEdgeMode[i] = 'none';
-        rightEdgeMode[i] = 'none';
-        const deckAsl = Math.max(a.rawElev, b.rawElev, crossed.bankTopAsl + 0.04, 1.44) + r.layerY;
-        const avgDrop = (a.curveDrop + b.curveDrop) * 0.5;
+        // Bound support to the wet footprint, not an entire approach segment.
+        const span=clipRoadToChannel(a.e,a.s,b.e,b.s,crossed);
+        if(!span)continue;
+        const [t0,t1]=span;
+        const lerp=(x:number,y:number,t:number)=>x+(y-x)*t;
+        const deckStartAsl=lerp(a.rawElev,b.rawElev,t0)+r.layerY;
+        const deckEndAsl=lerp(a.rawElev,b.rawElev,t1)+r.layerY;
         culverts.push({
           roadId: r.road.id,
-          ax: a.e,
-          az: a.s,
-          bx: b.e,
-          bz: b.s,
-          lat1: a.lat,
-          lon1: a.lon,
-          lat2: b.lat,
-          lon2: b.lon,
-          halfW: r.halfW,
-          deckY: deckAsl - avgDrop,
-          deckAsl,
+          ax:lerp(a.e,b.e,t0),az:lerp(a.s,b.s,t0),bx:lerp(a.e,b.e,t1),bz:lerp(a.s,b.s,t1),
+          lat1:lerp(a.lat,b.lat,t0),lon1:lerp(a.lon,b.lon,t0),lat2:lerp(a.lat,b.lat,t1),lon2:lerp(a.lon,b.lon,t1),
+          halfW:r.halfW,deckStartY:lerp(a.y,b.y,t0)+r.layerY,deckEndY:lerp(a.y,b.y,t1)+r.layerY,
+          deckStartAsl,deckEndAsl,pedestrian:isFootway,yellowRail:isFootway&&hasObservedYellowCanalRail(crossed.waterwayId),
           waterY: crossed.waterY,
           roadName: r.road.name || 'Urban Road Culvert',
         });
@@ -766,9 +762,10 @@ function markWaterwayCrossings(
 
         const parallelDot = Math.abs(rUx * w.ux + rUz * w.uz);
         if (parallelDot > 0.90) continue;
+        if(!clipRoadToChannel(ax,az,bx,bz,w))continue;
         const hit = segmentIntersect2D(ax, az, bx, bz, w.a.e, w.a.s, w.b.e, w.b.s);
         if (hit) {
-          const halfT = (roadHalfClearanceM + 0.8) / Math.max(1.0, w.len);
+          const halfT=(roadHalfClearanceM+0.15)/Math.max(0.1,w.len*Math.sqrt(1-parallelDot*parallelDot));
           w.crossingBreaks.push([Math.max(0, hit.v - halfT), Math.min(1, hit.v + halfT)]);
           matched = w;
           continue;
@@ -782,7 +779,7 @@ function markWaterwayCrossings(
         const midZ = (az + bz) * 0.5;
         const {dist, t} = pointToSegmentDist2D(midX, midZ, w.a.e, w.a.s, w.b.e, w.b.s);
         if (dist < w.halfW + 1.15) {
-          const halfT = (roadHalfClearanceM + 0.5) / Math.max(1.0, w.len);
+          const halfT=(roadHalfClearanceM+0.15)/Math.max(0.1,w.len*Math.sqrt(1-parallelDot*parallelDot));
           w.crossingBreaks.push([Math.max(0, t - halfT), Math.min(1, t + halfT)]);
           if (!matched) matched = w;
         }

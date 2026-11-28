@@ -147,9 +147,9 @@ export function buildChunkDebugOverlays(
   const barLines: number[] = [];
   for (const bar of bundle.barriers) {
     const [ax, ay, az] = toLocalAt(bar.lat1, bar.lon1, bar.topElevM);
-    const [bx, by, bz] = toLocalAt(bar.lat2, bar.lon2, bar.topElevM);
+    const [bx, by, bz] = toLocalAt(bar.lat2, bar.lon2, bar.endTopElevM??bar.topElevM);
     const [, by0] = toLocalAt(bar.lat1, bar.lon1, bar.baseElevM);
-    const [, by1] = toLocalAt(bar.lat2, bar.lon2, bar.baseElevM);
+    const [, by1] = toLocalAt(bar.lat2, bar.lon2, bar.endBaseElevM??bar.baseElevM);
     barLines.push(ax, ay, az, bx, by, bz);
     barLines.push(ax, by0, az, ax, ay, az);
     barLines.push(bx, by1, bz, bx, by, bz);

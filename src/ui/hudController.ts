@@ -183,6 +183,7 @@ export class HudController {
     // 2. Playing HUD Shell (Low-Occlusion Perimeter)
     this.hudShell = document.createElement('div');
     this.hudShell.className = 'hud-shell hidden';
+    this.hudShell.inert=true;
 
     const topLeft = document.createElement('div');
     topLeft.className = 'hud-top-left';
@@ -294,6 +295,7 @@ export class HudController {
     // 3. Pause & Controls Reference Modal
     this.pauseModal = document.createElement('div');
     this.pauseModal.className = 'pause-modal hidden';
+    this.pauseModal.inert=true;
     const pauseCard = document.createElement('div');
     pauseCard.className = 'pause-card';
     pauseCard.innerHTML = `
@@ -355,6 +357,9 @@ export class HudController {
     this.titleOverlay.classList.toggle('hidden', mode !== 'title');
     this.hudShell.classList.toggle('hidden', mode === 'title');
     this.pauseModal.classList.toggle('hidden', mode !== 'paused');
+    // Opacity alone does not remove invisible buttons from keyboard focus.
+    this.titleOverlay.inert=mode!=='title';this.hudShell.inert=mode==='title';this.pauseModal.inert=mode!=='paused';
+    this.hudShell.dataset.appMode=mode;
   }
 
   toggleDockCollapse(): void {
@@ -446,6 +451,8 @@ export class HudController {
       this.regionEl.textContent = `${isFreeFlight ? 'Developer Camera' : 'Character'} · ${regimeLabel}`;
     }
 
+    // Read-only exact telemetry for developer acceptance; compact display remains unchanged.
+    this.coordsEl.dataset.telemetry=JSON.stringify({lat:activeCoord.latDeg,lon:activeCoord.lonDeg,alt_m:activeCoord.altMeters,mode:isFreeFlight?'flight':'player',speed_mps:telemetry.speedMetersPerSec,locomotion:telemetry.locomotion});
     this.coordsEl.innerHTML = `
       <span>${Math.abs(activeCoord.latDeg).toFixed(4)}° ${latDir}</span>
       <span class="hud-sep">·</span>

@@ -91,8 +91,12 @@ export interface CulvertCrossingSpec {
   lat2: number;
   lon2: number;
   halfW: number;
-  deckY: number;
-  deckAsl: number;
+  deckStartY:number;
+  deckEndY:number;
+  deckStartAsl:number;
+  deckEndAsl:number;
+  pedestrian:boolean;
+  yellowRail:boolean;
   waterY: number;
   roadName: string;
 }

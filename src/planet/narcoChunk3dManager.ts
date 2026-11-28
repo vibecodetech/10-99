@@ -332,6 +332,7 @@ export class NarcoChunk3dManager extends THREE.Group {
     addMesh(roads.laneWhite, this.materials.laneWhiteMat, false, true);
     addMesh(roads.laneYellow, this.materials.laneYellowMat, false, true);
     addMesh(roads.bridgeWalkways, this.materials.concreteStructMat, true, true, true);
+    addMesh(roads.yellowGuardrail, this.materials.guardrailYellowMat, true, true);
     addMesh(roads.concrete, this.materials.concreteStructMat, true, true);
     addMesh(roads.steel, this.materials.steelTrussMat, true, true);
     addMesh(roads.turf, this.materials.roundaboutTurfMat, false, true);
@@ -354,6 +355,7 @@ export class NarcoChunk3dManager extends THREE.Group {
     );
     addMesh(props.waterSurface, this.materials.canalWaterMat, false, true);
     addMesh(props.embankmentConcrete, this.materials.concreteStructMat, false, true);
+    addMesh(props.drainCovers, this.materials.concreteStructMat, false, true, true);
     addMesh(props.steelFurniture, this.materials.steelTrussMat, true, true);
     addMesh(props.yellowGuardrail, this.materials.guardrailYellowMat, true, true);
     addMesh(props.lampHeadGeo, this.foliage.lampHeadMat, false, false);

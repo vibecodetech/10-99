@@ -69,6 +69,9 @@ export interface BarrierSegmentCollider {
   lon2: number;
   baseElevM: number;
   topElevM: number;
+  /** End heights for grade-following barriers; flat legacy barriers omit these. */
+  endBaseElevM?:number;
+  endTopElevM?:number;
   thicknessM: number;
   kind: 'canal_railing' | 'bridge_railing' | 'seawall';
 }
@@ -541,7 +544,7 @@ export class WorldCollisionSystem {
         // A. Linear barriers (canal railings, bridge parapets, coastal seawalls)
         for (let i = 0; i < cell.barriers.length; i++) {
           const bar = cell.barriers[i];
-          if (charHeadY < bar.baseElevM || charFootY > bar.topElevM) continue;
+          if(charHeadY<Math.min(bar.baseElevM,bar.endBaseElevM??bar.baseElevM)||charFootY>Math.max(bar.topElevM,bar.endTopElevM??bar.topElevM))continue;
 
           const ax = (bar.lon1 - curLon) * mPerLon;
           const ay = (bar.lat1 - curLat) * M_PER_LAT;
@@ -554,6 +557,10 @@ export class WorldCollisionSystem {
 
           const minClear = radiusM + bar.thicknessM * 0.5;
           const t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / lenSq));
+          // Use local rail height, not the bounding elevation of the entire incline.
+          const base=bar.baseElevM+((bar.endBaseElevM??bar.baseElevM)-bar.baseElevM)*t;
+          const top=bar.topElevM+((bar.endTopElevM??bar.topElevM)-bar.topElevM)*t;
+          if(charHeadY<base||charFootY>top)continue;
           const closestX = ax + t * dx;
           const closestY = ay + t * dy;
           const dist = Math.hypot(closestX, closestY);

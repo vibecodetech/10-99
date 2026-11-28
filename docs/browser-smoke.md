@@ -13,3 +13,6 @@ python -m playwright install --with-deps chromium
 python tests/browser/run_smoke.py
 ```
 Set SMOKE_EXPECTED_COMMIT to enforce a specific deployed commit locally.
+
+## 2026-11-27 follow-up
+The title/HUD/developer panels are opacity-animated. Tests now check the actual playing state and drawer classes, not bounding-box visibility. Exact read-only HUD telemetry provides metre-scale spawn/motion observations without game control injection. The local build path produced title, WebGL and disabled-WebGL recovery evidence; public endpoint 403 remains unresolved. The current changes require fresh browser execution.

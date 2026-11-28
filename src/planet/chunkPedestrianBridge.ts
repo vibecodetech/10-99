@@ -1,0 +1,123 @@
+/**
+ * Purpose: pedestrian overpass deck, sloped rails and physical support.
+ * Responsibility: pedestrian bridges only; vehicular bridge generation is separate.
+ * Dependencies: bridge profile, geometry primitives and reconstruction evidence.
+ * Invariants: deck top is independently probeable; rails follow grade.
+ * Limitation: width, height and ramp profile remain provisional.
+ */
+import {pedestrianDeckWidth} from '../world/reconstructionCorrections.ts';
+import type {NarcoRoad} from '../world/worldRegistryTypes.ts';
+import type {BridgeBuildContext} from './chunkBridgeBuilder.ts';
+import {computeBridgeEdges,sampleSpanPoint,type SpanPoint} from './chunkBridgeProfile.ts';
+import {pushBox,pushCylinderPillar,pushQuadUV} from './chunkGeometryUtils.ts';
+import {emitSlopedBeam} from './chunkSlopedBeam.ts';
+function smoothstep01(t: number): number {
+  const c = Math.max(0, Math.min(1, t));
+  return c * c * (3 - 2 * c);
+}
+
+export function buildPedestrianOverpass(
+  road: NarcoRoad,
+  pts: SpanPoint[],
+  totalLen: number,
+  maxGroundAsl: number,
+  ctx: BridgeBuildContext
+): void {
+  const deckW = pedestrianDeckWidth(road);
+  const halfW = deckW * 0.5;
+  const clearanceAsl = Math.max(1.4, maxGroundAsl) + 5.35;
+  const rampLen = Math.min(18.0, totalLen * 0.28);
+
+  for (const p of pts) {
+    const distFromEnd = Math.min(p.arcM, totalLen - p.arcM);
+    const t = rampLen > 0.5 ? smoothstep01(distFromEnd / rampLen) : 1.0;
+    const baseGroundAsl = Math.max(1.38, p.rawGroundAsl) + 0.16;
+    p.deckAsl = baseGroundAsl + (clearanceAsl - baseGroundAsl) * t;
+    p.deckY = p.deckAsl - p.curveDrop;
+  }
+
+  let nextPostArc = 0;
+  const {leftEdge, rightEdge} = computeBridgeEdges(pts, halfW);
+  const name = road.name || 'Pedestrian Overpass';
+
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i];
+    const b = pts[i + 1];
+    const segLen = Math.hypot(b.e - a.e, b.s - a.s);
+    if (segLen < 0.2) continue;
+
+    const lA = leftEdge[i];
+    const rA = rightEdge[i];
+    const lB = leftEdge[i + 1];
+    const rB = rightEdge[i + 1];
+    const slabH = 0.28;
+    const v0 = a.arcM * 0.25;
+    const v1 = b.arcM * 0.25;
+
+    // Expose the actual top deck to independent raycasting, not the piers or railing.
+    pushQuadUV(ctx.bridgeWalkways, lA.x, lA.y, lA.z, rA.x, rA.y, rA.z, rB.x, rB.y, rB.z, lB.x, lB.y, lB.z, 0, v0, 1, v1);
+    pushQuadUV(ctx.concrete, lB.x, lB.y - slabH, lB.z, rB.x, rB.y - slabH, rB.z, rA.x, rA.y - slabH, rA.z, lA.x, lA.y - slabH, lA.z, 0, v0, 1, v1);
+    pushQuadUV(ctx.steel, lA.x, lA.y - slabH, lA.z, lA.x, lA.y, lA.z, lB.x, lB.y, lB.z, lB.x, lB.y - slabH, lB.z, 0, v0, 0.2, v1);
+    pushQuadUV(ctx.steel, rB.x, rB.y - slabH, rB.z, rB.x, rB.y, rB.z, rA.x, rA.y, rA.z, rA.x, rA.y - slabH, rA.z, 0, v0, 0.2, v1);
+
+    const dx = (b.e - a.e) / segLen;
+    const dz = (b.s - a.s) / segLen;
+    const nx = -dz;
+    const nz = dx;
+    for (const rh of [0.58, 1.12]) {
+      for (const side of [-1, 1]) {
+        const rxA = (side < 0 ? lA.x : rA.x) - side * nx * 0.06;
+        const rzA = (side < 0 ? lA.z : rA.z) - side * nz * 0.06;
+        const rxB = (side < 0 ? lB.x : rB.x) - side * nx * 0.06;
+        const rzB = (side < 0 ? lB.z : rB.z) - side * nz * 0.06;
+        emitSlopedBeam(ctx.steel,{x:rxA,y:a.deckY+rh,z:rzA},{x:rxB,y:b.deckY+rh,z:rzB},0.055,0.055);
+      }
+    }
+
+    while (nextPostArc <= b.arcM) {
+      const f = segLen > 0.01 ? Math.max(0, Math.min(1, (nextPostArc - a.arcM) / segLen)) : 0;
+      const py = a.deckY + (b.deckY - a.deckY) * f;
+      for (const side of [-1, 1]) {
+        const px = (side < 0 ? lA.x + (lB.x - lA.x) * f : rA.x + (rB.x - rA.x) * f) - side * nx * 0.06;
+        const pz = (side < 0 ? lA.z + (lB.z - lA.z) * f : rA.z + (rB.z - rA.z) * f) - side * nz * 0.06;
+        pushBox(ctx.steel, px, py + 0.56, pz, dx, dz, 0.05, 1.12, 0.05);
+      }
+      nextPostArc += 2.4;
+    }
+
+    // Physical walkable overpass deck + side railing barriers
+    ctx.walkableBridges.push({
+      lat1: a.lat, lon1: a.lon, lat2: b.lat, lon2: b.lon,
+      halfWidthM: halfW, startElevM: a.deckAsl, midElevM: (a.deckAsl + b.deckAsl) * 0.5, endElevM: b.deckAsl, rampFraction: 0,
+    });
+    ctx.strips.push({
+      lat1: a.lat, lon1: a.lon, lat2: b.lat, lon2: b.lon,
+      halfWidthM: halfW,
+      startElevM: a.deckAsl,
+      endElevM: b.deckAsl,
+      kind: 'overpass',
+      roadName: name,
+      roadWidthM: deckW,
+      isElevated: true,
+    });
+    for (const side of [-1, 1]) {
+      const ea=side<0?lA:rA,eb=side<0?lB:rB;
+      const ax=ea.x-side*nx*0.06,az=ea.z-side*nz*0.06,bx=eb.x-side*nx*0.06,bz=eb.z-side*nz*0.06;
+      ctx.barriers.push({
+        lat1:a.lat-(az-a.s)/ctx.metersPerLat,lon1:a.lon+(ax-a.e)/ctx.metersPerLon,
+        lat2:b.lat-(bz-b.s)/ctx.metersPerLat,lon2:b.lon+(bx-b.e)/ctx.metersPerLon,
+        baseElevM:a.deckAsl,topElevM:a.deckAsl+1.15,
+        endBaseElevM:b.deckAsl,endTopElevM:b.deckAsl+1.15,
+        thicknessM: 0.14,
+        kind: 'bridge_railing',
+      });
+    }
+  }
+
+  // No unregistered raised landing pad. Piers remain decorative supports.
+  for (const frac of totalLen > 45 ? [0.22, 0.78] : [0.25, 0.75]) {
+    const p = sampleSpanPoint(pts, totalLen * frac);
+    pushCylinderPillar(ctx.concrete, p.e, p.groundY - 0.8, p.s, 0.28, Math.max(1.2, p.deckY - 0.25 - (p.groundY - 0.8)), 10);
+  }
+}
+
