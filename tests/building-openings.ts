@@ -8,7 +8,9 @@
  * Units WGS84 degrees, local metres and ASL. Deterministic; failed assertions block CI.
  * Invariants: closed leaf blocks, open leaf clears doorway, pane occupies real hole,
  * wall still blocks adjacent ray, occupied swing rejects, state survives residency.
- * Knowledge gameplay.md/world-reconstruction.md, CHANGELOG.md v0.1.17-alpha.
+ * Batch regression: one mesh/geometry for multiple doors, fixed vertex ranges,
+ * untouched neighboring vertices and identical restored pose. buildingDoorBatch.ts.
+ * Knowledge gameplay.md/world-reconstruction.md, CHANGELOG.md v0.1.18-alpha.
  * Status: new tests, execution pending.
  */
 import assert from 'node:assert/strict';
@@ -17,6 +19,7 @@ import {createInteriorShell,emitInteriorWallEdge} from '../src/planet/buildingIn
 import {planGroundWindows,emitWindowAssembly} from '../src/planet/buildingGroundWindows.ts';
 import {createEntryDoor,doorBarrier,doorSweepClear} from '../src/planet/buildingDoorGeometry.ts';
 import {BuildingDoorRuntime} from '../src/planet/buildingDoorRuntime.ts';
+import {BuildingDoorBatch} from '../src/planet/buildingDoorBatch.ts';
 import {planEntryApproach,emitEntryApproach} from '../src/planet/buildingEntryApproach.ts';
 import type {SurfaceStripCollider} from '../src/planet/worldCollisionSystem.ts';
 import {createPosNormUvBuf,createPosNormUvColBuf,toBufferGeometry,toColoredBufferGeometry} from '../src/planet/chunkGeometryUtils.ts';
@@ -83,6 +86,25 @@ for(const [lat,lon] of [[17.5,-88.2],[-33,151]]){
  const openLeaf=group.children[0] as T.Mesh;openLeaf.updateMatrixWorld(true);
  assert.equal(ray(2.5,7).intersectObject(openLeaf).length,0,'open leaf still blocks center');
  group.visible=false;assert.equal(runtime.interact(outside,replace),'No physical door within reach.');
+ // A distinct second door occupies a separate fixed vertex range. A toggle
+ // must not change its vertices or allocate one mesh per door.
+ const second={...d,id:d.id+':second',hinge:{e:d.hinge.e+30,s:d.hinge.s}};
+ const batch=new BuildingDoorBatch([{definition:d,open:true},{definition:second,open:true}],projection);
+ assert.ok(batch.geometry);assert.equal(batch.ranges.length,2);
+ const pos=batch.geometry.getAttribute('position'),before=Array.from(pos.array);
+ const cut=batch.ranges[1].start*3;
+ batch.stage(0,d,false)();
+ assert.notDeepEqual(Array.from(pos.array).slice(0,cut),before.slice(0,cut));
+ assert.deepEqual(Array.from(pos.array).slice(cut),before.slice(cut));
+ batch.stage(0,d,true)();assert.deepEqual(Array.from(pos.array),before);
+ batch.geometry.dispose();
+ const multi=new BuildingDoorRuntime(),multiGroup=new T.Group(),multiOwned:T.BufferGeometry[]=[];
+ multi.register('multi',multiGroup,[d,second],staticBarriers,projection,material,multiOwned);
+ assert.equal(multiGroup.children.length,1);assert.equal(multiOwned.length,1);
+ assert.equal(multi.barriers('multi').length,staticBarriers.length+2);
+ const noDoors=new T.Group();multi.register('empty',noDoors,[],[],projection,material,multiOwned);
+ assert.equal(noDoors.children.length,0);assert.equal(multiOwned.length,1);
+ multi.clear();for(const g of multiOwned)g.dispose();
  runtime.clear();for(const g of [...owned,wallGeo,paneGeo,frameGeo])g.dispose();material.dispose();
 }
 console.log('Physical door, glass, wall and session-state regressions PASS');

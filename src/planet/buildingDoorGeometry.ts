@@ -3,17 +3,17 @@
  * L3 construction; owns immutable door definitions, not interaction or persistence.
  * Depends on buildingInteriorShell.ts types, chunkGeometryUtils.ts, ../constants.ts,
  * worldCollisionSystem.ts types; consumers chunkBuildingBuilder.ts, buildingDoorRuntime.ts,
- * tests/building-openings.ts. Public createEntryDoor, doorPose, doorBarrier, doorMesh,
+ * tests/building-openings.ts. Public createEntryDoor, doorPose, doorBarrier, emitDoorGeometry, doorMesh,
  * doorInteractionDistance, doorSweepClear. Local east/up/south metres, WGS84 ASL.
  * Deterministic, no IO. A single pose determines visible leaf and finite collider.
  * Inferred ground entry only; no surveyed leaf style, lock or animation. Door remains
  * initially open for compatibility; actual doors inside future rooms use same contract.
  * Fail invalid geometry explicitly. Knowledge gameplay.md/world-reconstruction.md;
- * CHANGELOG.md v0.1.17-alpha. Status experimental, CI/owner acceptance pending.
+ * CHANGELOG.md v0.1.18-alpha; batched consumer buildingDoorBatch.ts. Status experimental.
  */
 import {WGS84_MEAN_RADIUS} from '../constants.ts';
 import type {InteriorPoint,InteriorShell} from './buildingInteriorShell.ts';
-import {createPosNormUvColBuf,pushColoredBox,toColoredBufferGeometry} from './chunkGeometryUtils.ts';
+import {createPosNormUvColBuf,pushColoredBox,toColoredBufferGeometry,type PosNormUvColBuf} from './chunkGeometryUtils.ts';
 import type {BarrierSegmentCollider} from './worldCollisionSystem.ts';
 import type {GeodeticCoord} from '../types.ts';
 
@@ -46,13 +46,18 @@ export function doorBarrier(d:DoorDefinition,open:boolean):BarrierSegmentCollide
  return {lat1:p.lat,lon1:p.lon,lat2:q.lat,lon2:q.lon,baseElevM:p.alt,endBaseElevM:q.alt,
   topElevM:p.alt+d.height,endTopElevM:q.alt+d.height,thicknessM:DOOR_THICKNESS_M,kind:'building_wall'};
 }
-export function doorMesh(d:DoorDefinition,open:boolean){
- const {a,b,ux,uz}=doorPose(d,open),buf=createPosNormUvColBuf();
+/** Emit a leaf into an existing batch; no per-door mesh allocation required. */
+export function emitDoorGeometry(buf:PosNormUvColBuf,d:DoorDefinition,open:boolean):void{
+ const {a,b,ux,uz}=doorPose(d,open);
  const e=(a.e+b.e)/2,z=(a.s+b.s)/2;
  // A physical leaf with small contrasting handle on both faces.
  pushColoredBox(buf,e,d.floorY+d.height/2,z,-uz,ux,d.width,d.height,DOOR_THICKNESS_M,.48,.31,.18);
  const h=d.width-.15;
  for(const side of [-1,1])pushColoredBox(buf,a.e+ux*h-uz*side*.065,d.floorY+1.02,a.s+uz*h+ux*side*.065,-uz,ux,.14,.045,.05,.76,.73,.65);
+}
+/** A single pose buffer for the changed door only, not all resident doors. */
+export function doorMesh(d:DoorDefinition,open:boolean){
+ const buf=createPosNormUvColBuf();emitDoorGeometry(buf,d,open);
  const mesh=toColoredBufferGeometry(buf);
  if(!mesh)throw Error('Door geometry missing '+d.id);
  return mesh;

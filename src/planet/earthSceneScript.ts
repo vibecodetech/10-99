@@ -36,6 +36,7 @@ import {narcoWorldRepo} from '../world/narcoWorldRepo.ts';
 import {runtimeNetworkGuard} from '../world/runtimeNetworkGuard.ts';
 import {AtmosphereSystem} from './atmosphereSystem.ts';
 import {LocalEnvironment} from './localEnvironment.ts';
+import {SpawnPreparation} from './spawnPreparation.ts';
 import {inBelizeCityTerrainRegion} from '../geospatial/urbanTerrainPolicy.ts';
 import {OceanSystem} from './oceanSystem.ts';
 import {TerrainQuadtree} from './terrainQuadtree.ts';
@@ -45,7 +46,8 @@ import {XrSessionBridge} from './xrSessionBridge.ts';
  * v0.1.17-alpha: E routes physical door interaction to localEnvironment.ts only during
  * ordinary player control; no door state ownership in this orchestrator. Tests building-openings.ts.
  * File: src/planet/earthSceneScript.ts; scene lifecycle and mode orchestration.
- * Owns scene coordination, not vehicle physics. Depends on vehicle/dumpTruckController.ts,
+ * Owns scene coordination, not vehicle physics. SpawnPreparation owns request/lease/deadline;
+ * LocalEnvironment prepares only physical neighborhood before final patch build. v0.1.18-alpha. Depends on vehicle/dumpTruckController.ts,
  * vehicle/dumpTruckWorld.ts, existing character and world systems. Vehicle mode is exclusive
  * with player integration and developer flight. Tests: dump-truck.ts and browser smoke.
  * Knowledge: artifacts/dump-truck.md. Oversized existing orchestrator; further decomposition open.
@@ -352,31 +354,16 @@ export class EarthSceneScript extends xb.Script {
     };
   }
 
-  private spawnRequest = 0;
+  private readonly spawnPreparation=new SpawnPreparation();
 
-  private async prepareSpawn(lat: number, lon: number): Promise<boolean> {
-    const request = ++this.spawnRequest;
-    const ids = narcoWorldRepo.getNeighborhoodChunkIds(lat, lon, 1);
-    this.hud?.showToast('Loading destination...', 0);
-    if (ids.length > 0) {
-      // Cross-chunk features require the neighboring records, not only the center.
-      let timeout = 0;
-      try {
-        const ready = await Promise.race([
-          Promise.all(ids.map(id => narcoWorldRepo.ensureChunkLoaded(id))).then(chunks => chunks.every(Boolean)),
-          new Promise<boolean>(resolve => { timeout = window.setTimeout(() => resolve(false), 15000); }),
-        ]);
-        if (request !== this.spawnRequest) return false;
-        if (!ready) {
-          this.hud?.showToast('Destination infrastructure could not load. Retry when assets are available.', 8000);
-          return false;
-        }
-      } finally { window.clearTimeout(timeout); }
-    }
-    if (request !== this.spawnRequest) return false;
-    this.localEnv.invalidate();
-    this.localEnv.update({latDeg: lat, lonDeg: lon, altMeters: 0}, this.origin, 0);
-    return true;
+  private prepareSpawn(lat:number,lon:number):Promise<boolean>{
+    return this.spawnPreparation.prepare({
+      ids:narcoWorldRepo.getNeighborhoodChunkIds(lat,lon,1),
+      reserve:ids=>narcoWorldRepo.reserveSpawnChunks(ids),
+      load:async id=>Boolean(await narcoWorldRepo.ensureChunkLoaded(id)),
+      construct:()=>this.localEnv.prepareSpawnInfrastructure(lat,lon,this.origin),
+      notify:(message,duration)=>this.hud?.showToast(message,duration),
+    });
   }
 
   private spawnCharacter(lat: number, lon: number): number {
@@ -390,6 +377,7 @@ export class EarthSceneScript extends xb.Script {
   }
 
   private async enterPlayableWorld(latDeg: number, lonDeg: number): Promise<void> {
+    if(this.truck.isDriving()){this.hud?.showToast('Exit dump truck before teleporting.');return;}
     this.audio.start();
     if (!(await this.prepareSpawn(latDeg, lonDeg))) return;
     this.freeFlight.setActive(false);
@@ -401,7 +389,6 @@ export class EarthSceneScript extends xb.Script {
     this.hud?.devDrawer.syncFreeFlightState(false, this.freeFlight.getBaseSpeed());
     this.hud?.setPerspectiveLabel(this.character.getPerspective());
 
-    if(this.truck.isDriving()){this.hud?.showToast('Exit dump truck before teleporting.');return;}
     const camera = xb.core.camera as THREE.PerspectiveCamera;
     this.pipeline.prefetchElevation(latDeg, lonDeg, true);
     this.localEnv.invalidate();
@@ -438,7 +425,7 @@ export class EarthSceneScript extends xb.Script {
 
   private returnToTitle(): void {
     this.truck.clear();this.character.rig.visible=this.character.getPerspective()==='third-person';
-    this.spawnRequest++;
+    this.spawnPreparation.cancel();
     if (document.pointerLockElement) document.exitPointerLock();
     this.freeFlight.setActive(false);
     this.hud?.devDrawer.setOpen(false);
@@ -508,6 +495,7 @@ export class EarthSceneScript extends xb.Script {
   }
 
   private setFreeFlightMode(enabled: boolean): void {
+    this.spawnPreparation.cancel();
     if(this.truck.isDriving()){this.hud?.showToast('Exit dump truck before free-flight.');this.hud?.devDrawer.syncFreeFlightState(false,this.freeFlight.getBaseSpeed());return;}
     if (enabled) {
       const p = this.character.geodetic;
@@ -533,6 +521,7 @@ export class EarthSceneScript extends xb.Script {
     altMeters: number,
     moveCharacter: boolean,
   ): Promise<void> {
+    if(this.truck.isDriving()){this.hud?.showToast('Exit dump truck before teleporting.');return;}
     const camera = xb.core.camera as THREE.PerspectiveCamera;
     this.pipeline.prefetchElevation(latDeg, lonDeg, true);
     let deviation = 0;
@@ -555,7 +544,7 @@ export class EarthSceneScript extends xb.Script {
       );
       this.terrain.prewarmAround(this.character.positionEcef, camera, this.origin);
     } else {
-      this.spawnRequest++;
+      this.spawnPreparation.cancel();
       this.freeFlight.setActive(true);
       this.character.setEnabled(false);
       const ground = this.pipeline.sampleElevation(latDeg, lonDeg);
@@ -960,6 +949,7 @@ export class EarthSceneScript extends xb.Script {
   }
 
   dispose(): void {
+    this.spawnPreparation.cancel();
     this.cleanupInputFns.forEach((fn) => fn());
     this.cleanupInputFns = [];
     this.hud?.dispose();

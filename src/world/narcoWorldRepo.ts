@@ -12,6 +12,7 @@
  *     bounded Layer 3 RAM cache while tracking explicit `RuntimeMemoryState`.
  *   - Guarantee that flushing Layer 3 RAM never deletes Layer 2 data.
  *   - Delegate request generations, demand, retry and LRU to chunkRamCache.ts and sectorPackCache.ts.
+ * Destination reservation is a bounded RAM lease, not active geometry; spawnPreparation.ts consumer via earthSceneScript.ts.
  *   - Inspection is read-only; preload does not modify active demand.
  * Layer: L2 artifact coordination; L3 transient cache composition. Units: WGS84 degrees, bytes, ms.
  * Consumers: src/planet/narcoChunk3dManager.ts, earthSceneScript.ts and Atlas/HUD.
@@ -223,6 +224,9 @@ class NarcoWorldRepo {
 
   /** No detailed GPU world is active; retain only inactive warm records. */
   releaseActiveDemand():void{this.ramChunks.setDemand([]);}
+
+  /** Protect destination records during async preparation, independently of current render demand. */
+  reserveSpawnChunks(ids:readonly string[]):()=>void{return this.ramChunks.reserve(ids);}
 
   /** Preload a verified record without changing the player's active demand. */
   ensureChunkLoaded(chunkId:string):Promise<NarcoChunkData|null>{

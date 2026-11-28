@@ -5,6 +5,7 @@ Depends on evidence.py, game_ui.py, smoke_suites.py, world_route_smoke.py,
 planetary_flight.py and dump_truck_smoke.py. Consumers: browser-smoke.yml.
 Units WGS84 degrees, metres ASL, seconds; owns run evidence, no production mutation.
 Tests: test_smoke_triage.py; docs/browser-smoke.md; status: validation pending.
+Separate required input latency and actual player spawn gates; failure stays visible.
 Only the exact intended release is tested; unavailable deployment or rendering
 capability is NOT VERIFIED and fails required coverage. Browser evidence is
 collected via ordinary UI and actual network events, never patched game code.
@@ -152,7 +153,11 @@ def main():
                 ready=E.case("02_software_webgl",renderer) and E.case("03_title_screen",ui.launch)
                 if ready:
                     E.case("03a_title_release_version",lambda:visible_version(page,"title"))
-                entered=ready and E.case("04_cold_swing_bridge_spawn",lambda:ui.enter(17.495376,-88.186983))
+                # Preserve input failure even if the actual player later reaches
+                # the target. Keep collecting genuine gameplay evidence if safe.
+                if ready:
+                    E.case("04b_startup_input_latency",lambda:ui.begin_enter(17.495376,-88.186983),capture=False)
+                entered=ready and E.case("04_cold_swing_bridge_spawn",lambda:ui.observe_enter(17.495376,-88.186983))
                 if entered:
                     E.case("04a_hud_release_version",lambda:visible_version(page,"hud"))
                 if entered and SUITE in ("core","all"):

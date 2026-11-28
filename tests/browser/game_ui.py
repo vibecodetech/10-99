@@ -4,7 +4,8 @@ File: tests/browser/game_ui.py. Engineering layer; owns ordinary browser UI acti
 Depends on Playwright, evidence.py and read-only UI telemetry/Atlas coordinates.
 Consumers run_smoke.py, world_route_smoke.py, planetary_flight.py, dump_truck_smoke.py.
 Units: WGS84 degrees, metres ASL, milliseconds. Missing data or failed actions fail.
-Knowledge docs/browser-smoke.md; status: validation pending.
+Knowledge docs/browser-smoke.md; v0.1.18-alpha separates input latency from observed physical spawn.
+Both remain required, no synthetic retry or relaxed timeout. Status: validation pending.
 Responsibility: UI interaction only. No internal scene access, bundle rewriting,
 artificial player movement, or fabricated physical measurements.
 """
@@ -62,13 +63,24 @@ class GameUI:
             self.page.wait_for_timeout(700)
         raise AssertionError(f"Spawn target not reached within {tolerance} m HUD tolerance: {last}")
 
-    def enter(self, lat, lon):
+    def begin_enter(self, lat, lon):
+        """Dispatch exactly one genuine pointer action; keep the hard 30 s gate."""
         self.page.locator("#spawn-lat").fill(str(lat))
         self.page.locator("#spawn-lon").fill(str(lon))
+        started=time.monotonic()
         self.button("Enter World").click(timeout=30000)
+        elapsed=time.monotonic()-started
+        assert elapsed<=30.0, f"Enter World input took {elapsed:.3f} seconds"
+        return {"input_elapsed_seconds":elapsed,"limit_seconds":30}
+
+    def observe_enter(self, lat, lon):
+        """Separately require actual player mode, exact telemetry and destination.
+        A timed-out input may still have executed. Never retry or hide its failure."""
         expect(self.page.locator('.hud-shell')).to_have_attribute('data-app-mode','playing',timeout=90000)
         expect(self.page.locator('.title-overlay')).to_have_class(re.compile(r'\bhidden\b'),timeout=15000)
-        return self.near({'lat':lat,'lon':lon},tolerance=1.0)
+        actual=self.near({'lat':lat,'lon':lon},tolerance=1.0)
+        assert actual.get("precision")=="engine telemetry" and actual.get("mode")=="player", str(actual)
+        return actual
 
     def open_dev(self, tab):
         drawer = self.page.locator(".dev-drawer")

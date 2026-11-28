@@ -1,7 +1,7 @@
 """File: tests/browser/smoke_suites.py — required coverage by independent suite.
 Engineering layer; owns stable scenario identities; no browser, network or persistence.
 Consumers: run_smoke.py, smoke_triage.py, test_smoke_triage.py, smoke issue publisher.
-Invariants: all old required cases retained across core/flight; world adds actual route tests.
+Invariants: all old required cases retained; input latency and physical spawn independently mandatory.
 Units: scenario IDs. Deterministic; unknown suite rejected. Knowledge docs/browser-smoke.md.
 Status: implemented; exact-SHA execution pending.
 """
@@ -10,6 +10,7 @@ COMMON = [
     "02_software_webgl",
     "03_title_screen",
     "03a_title_release_version",
+    "04b_startup_input_latency",
     "04_cold_swing_bridge_spawn",
     "04a_hud_release_version",
     "24_browser_network_and_errors",

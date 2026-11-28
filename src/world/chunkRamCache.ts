@@ -8,7 +8,9 @@
  * Depends on worldRegistryTypes.ts. Consumer: narcoWorldRepo.ts.
  * Public: ChunkRamCache; ChunkLoadResult; ChunkLoadFailure.
  * Units: monotonic milliseconds, chunk counts. Deterministic for injected clock.
- * Invariants: at most capacity records; never evict demanded ready chunks;
+ * Invariants: at most capacity records; never evict demanded or reserved ready chunks;
+ * Reservations protect pending destination preparation without activating GPU or changing demand.
+ * Consumer spawnPreparation.ts via narcoWorldRepo.ts; CHANGELOG.md v0.1.18-alpha.
  * old generation cannot publish, remove newer requests or set failure status.
  * Failure: capacity or cooldown returns null; loader failure recorded and reported.
  * Limits: outstanding external IO can finish after flush, but cannot publish.
@@ -24,6 +26,7 @@ export class ChunkRamCache {
  private readonly requests=new Map<string,Promise<NarcoChunkData|null>>();
  private readonly failures=new Map<string,ChunkLoadFailure>();
  private demand=new Set<string>();
+ private readonly reservations=new Map<symbol,Set<string>>();
  private generation=0;
  constructor(private readonly capacity=36,private readonly retryMs=3000,
   private readonly now:()=>number=()=>performance.now()){
@@ -36,16 +39,29 @@ export class ChunkRamCache {
  // Inspection must not refresh LRU or change the active neighborhood.
  peek(id:string):NarcoChunkData|null{return this.records.get(id)?.data??null;}
  setDemand(ids:readonly string[]):void{
-   if(new Set(ids).size>this.capacity)throw Error('Chunk demand exceeds residency capacity');
+   if(this.protectedIds(ids).size>this.capacity)throw Error('Chunk demand plus reservation exceeds residency capacity');
    this.demand=new Set(ids);
    for(const rec of this.records.values()){
      if(rec.data){rec.memoryState=this.demand.has(rec.id)?'ACTIVE':'INACTIVE';if(this.demand.has(rec.id))rec.lastUsedMs=this.now();}
    }
  }
+ /** Reserve destination data without making it visible or changing active demand.
+  * Leases are independent of render focus and are released explicitly. */
+ reserve(ids:readonly string[]):()=>void{
+   if(this.protectedIds([...this.demand,...ids]).size>this.capacity)throw Error('Chunk reservation exceeds residency capacity');
+   const token=Symbol('destination reservation');this.reservations.set(token,new Set(ids));
+   return ()=>{this.reservations.delete(token);};
+ }
+ private protectedIds(ids:Iterable<string>=this.demand):Set<string>{
+   const result=new Set(ids);
+   for(const reserved of this.reservations.values())for(const id of reserved)result.add(id);
+   return result;
+ }
  private makeRoom():boolean{
    if(this.records.size<this.capacity)return true;
    // Prefer old, undemanded completed records; do not evict pending IO.
-   const victim=[...this.records.values()].filter(r=>r.data&&!this.demand.has(r.id))
+   const protectedIds=this.protectedIds();
+   const victim=[...this.records.values()].filter(r=>r.data&&!protectedIds.has(r.id))
      .sort((a,b)=>a.lastUsedMs-b.lastUsedMs||a.id.localeCompare(b.id))[0];
    if(!victim)return false;
    victim.memoryState='UNLOADING';this.records.delete(victim.id);return true;
@@ -92,7 +108,7 @@ export class ChunkRamCache {
  }
  flush():number{
    const count=this.records.size;
-   this.generation++;this.records.clear();this.requests.clear();this.failures.clear();this.demand.clear();
+   this.generation++;this.records.clear();this.requests.clear();this.failures.clear();this.demand.clear();this.reservations.clear();
    return count;
  }
 }

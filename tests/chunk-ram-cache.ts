@@ -82,6 +82,18 @@ await Promise.all(['x','y','z'].map(load));
 assert.equal(await load('overflow'),null);assert.equal(cache.size,3);
 assert.throws(()=>cache.setDemand(['a','b','c','d']),/capacity/);
 
+// Destination reservation survives render-demand changes; does not mark records active.
+cache.flush();cache.setDemand(['old']);
+await load('old');const release=cache.reserve(['destination']);
+time++;await load('destination');assert.equal(state('destination'),'INACTIVE');
+await load('warm');await load('new');assert.ok(cache.peek('destination'));assert.equal(cache.peek('warm'),null);
+cache.setDemand(['new']);assert.ok(cache.peek('destination'));
+assert.throws(()=>cache.reserve(['a','b','c']),/capacity/);
+release();await load('later');assert.equal(cache.peek('old'),null);
+const oldRelease=cache.reserve(['destination']);cache.flush();
+const newRelease=cache.reserve(['fresh']);oldRelease();
+await load('fresh');assert.equal(state('fresh'),'INACTIVE');newRelease();
+
 // Parsed packs are true LRU, exact capacity, and independently flush-safe.
 const packs=new SectorPackCache(2);
 let reads=0;

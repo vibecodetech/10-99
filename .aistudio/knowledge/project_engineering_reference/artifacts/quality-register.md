@@ -51,3 +51,7 @@ xychart-beta
 
 ## Decomposition procedure
 Inventory actual responsibilities, contracts and consumers. Define baseline tests and measurements. Extract cohesive modules using stable interfaces; retain exact behavior, no threshold relaxation. Run regression suite and verify dependency graph, header/consumer updates, comments, runtime and release. Record before/after physical/governed LOC, changed symbols, ownership and cycles, tests and risk. Avoid new god helpers; record exceptions with rationale and review milestone. No refactors implemented by this documentation expansion.
+
+
+## v0.1.18-alpha bounded decomposition follow-up
+New narrow modules buildingDoorBatch.ts and spawnPreparation.ts separate render buffer ownership from door state, and async request/lease/deadline from scene orchestration. Existing oversized earthSceneScript.ts remains a documented refactor candidate (not closed); touched integration removes inline spawn preparation block, no new subsystem embedded. No full LOC compliance or owner acceptance asserted. Map CI validates updated lexical inventory; tests and runtime evidence pending.

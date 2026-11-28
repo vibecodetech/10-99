@@ -28,3 +28,7 @@ Each push creates local/deployed × core/flight/world jobs, no fail-fast. Same S
 
 ## Continuous handoff
 The final repair-handoff job always runs after suite and repair-queue jobs unless the workflow is cancelled. It emits handoff.json and posts a run/attempt-keyed comment to one durable engineering coordination issue. Missing artifacts stay blocked; successful smoke never accepts incomplete world scope. The repair automation polls handoff and original CI/recording evidence. GitHub issue events are not a configured direct ChatGPT invocation; event connector discovery unavailable, direct wake not verified. See canonical continuous-repair-loop.md and reality-acceptance.json. No secret or unauthenticated webhook configured.
+
+
+## Separate startup action and physical destination gates (v0.1.18-alpha)
+Run 46119580237: all six 30 s Enter World click cases FAIL, even though local world artifact 15253610442 screenshot shows actual player at Swing Bridge v0.1.17-alpha. Distinguish input responsiveness from physical arrival: 04b_startup_input_latency is independently required and retains the 30 s pointer click limit; 04_cold_swing_bridge_spawn separately requires actual playing mode, hidden title, exact engine telemetry player mode and within 1 m target. No duplicate click or synthetic player movement. If action fails but destination genuinely arrives, continue core/flight/world cases to gather evidence; the suite still fails the input gate. Missing/late spawn stays FAIL; required coverage never relaxed. New exact-SHA tests pending.

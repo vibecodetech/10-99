@@ -7,44 +7,45 @@
  * full swept static-scene collision, persistent save/network state.
  * Layer L3; owns session-only changed door states and resident instances. Chunk
  * manager owns mesh geometry disposal and collision index; no L2 mutation.
- * Depends on three, buildingDoorGeometry.ts, chunkGeodeticProjection.ts, types.ts.
+ * Depends on three, buildingDoorGeometry.ts, buildingDoorBatch.ts, chunkGeodeticProjection.ts, types.ts.
  * Consumer narcoChunk3dManager.ts; tests/building-openings.ts.
  * Public register, barriers, interact, unregister, clear. Metres/WGS84 ASL.
  * Deterministic pose transition; no network. Only visible resident chunks eligible.
  * Doors initially open to preserve established access. Changed state survives GPU
  * eviction within the same session, not app restart. No claim of surveyed style.
- * Knowledge gameplay.md, world-reconstruction.md; CHANGELOG.md v0.1.17-alpha.
+ * Batched rendering keeps one geometry per nonempty resident chunk; physical state unchanged.
+ * Knowledge gameplay.md, world-reconstruction.md; CHANGELOG.md v0.1.18-alpha.
  * Status experimental; CI/browser and owner acceptance pending.
  */
 import * as THREE from 'three';
 import type {GeodeticCoord} from '../types.ts';
-import {doorBarrier,doorMesh,doorInteractionDistance,doorSweepClear,type DoorDefinition} from './buildingDoorGeometry.ts';
+import {doorBarrier,doorInteractionDistance,doorSweepClear,type DoorDefinition} from './buildingDoorGeometry.ts';
 import type {BarrierSegmentCollider} from './worldCollisionSystem.ts';
 import type {ChunkGeodeticProjection} from './chunkGeodeticProjection.ts';
 
-type Instance={definition:DoorDefinition;open:boolean;mesh:THREE.Mesh;closedGeometry:THREE.BufferGeometry;openGeometry:THREE.BufferGeometry};
-type Resident={group:THREE.Group;doors:Instance[];base:readonly BarrierSegmentCollider[]};
+import {BuildingDoorBatch} from './buildingDoorBatch.ts';
+
+type Instance={definition:DoorDefinition;open:boolean;index:number};
+type Resident={group:THREE.Group;doors:Instance[];base:readonly BarrierSegmentCollider[];batch:BuildingDoorBatch};
 
 export class BuildingDoorRuntime{
  private readonly resident=new Map<string,Resident>();
  private readonly changed=new Map<string,boolean>();
 
- /** Geometry is projected exactly once per pose and disposed by the chunk owner. */
+ /** One current-pose batch is projected and disposed by the chunk owner. */
  register(id:string,group:THREE.Group,definitions:readonly DoorDefinition[],
   base:readonly BarrierSegmentCollider[],projection:ChunkGeodeticProjection,
   material:THREE.Material,geometries:THREE.BufferGeometry[]):void{
   if(this.resident.has(id))throw Error('Duplicate door chunk '+id);
-  const doors=definitions.map(definition=>{
-   const open=this.changed.get(definition.id)??true;
-   const closedGeometry=doorMesh(definition,false),openGeometry=doorMesh(definition,true);
-   projection.geometry(closedGeometry);projection.geometry(openGeometry);
-   geometries.push(closedGeometry,openGeometry);
-   const mesh=new THREE.Mesh(open?openGeometry:closedGeometry,material);
-   mesh.name='physical-door:'+definition.id;mesh.receiveShadow=true;
+  const doors=definitions.map((definition,index)=>({definition,index,open:this.changed.get(definition.id)??true}));
+  const batch=new BuildingDoorBatch(doors,projection);
+  if(batch.geometry){
+   geometries.push(batch.geometry);
+   const mesh=new THREE.Mesh(batch.geometry,material);
+   mesh.name='physical-doors:'+id;mesh.receiveShadow=true;
    group.add(mesh);
-   return {definition,open,mesh,closedGeometry,openGeometry};
-  });
-  this.resident.set(id,{group,doors,base});
+  }
+  this.resident.set(id,{group,doors,base,batch});
  }
  barriers(id:string):BarrierSegmentCollider[]{
   const chunk=this.resident.get(id);
@@ -72,8 +73,9 @@ export class BuildingDoorRuntime{
   const next=!door.open;
   // The caller rebuilds one active chunk index. All other barriers stay identical.
   const barriers=[...chunk.base,...chunk.doors.map(d=>doorBarrier(d.definition,d===door?next:d.open))];
+  const applyPose=chunk.batch.stage(door.index,door.definition,next);
   replace(id,barriers);
-  door.open=next;door.mesh.geometry=next?door.openGeometry:door.closedGeometry;
+  applyPose();door.open=next;
   if(next)this.changed.delete(door.definition.id);else this.changed.set(door.definition.id,false);
   return next?'Door opened.':'Door closed.';
  }

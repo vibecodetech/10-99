@@ -25,7 +25,8 @@
  * State: owns local render patch, foliage, settlement and chunk manager lifecycles.
  * Units: WGS84 degrees, local metres; no persistent source mutations.
  * Tests: geodetic-bridge-traversal, physical-corridor-surfaces, browser smoke.
- * Door input forwards to narcoChunk3dManager.ts; no local door state. Tests building-openings.ts;
+ * Door input forwards to narcoChunk3dManager.ts; no local door state.
+ * prepareSpawnInfrastructure avoids pre-spawn duplicate micro-terrain construction; v0.1.18-alpha. Tests building-openings.ts;
  * CHANGELOG.md v0.1.17-alpha.
  * Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/planetary-continuity.md.
  * Status: implementation changed; rendered canal alignment needs independent smoke.
@@ -225,6 +226,13 @@ export class LocalEnvironment extends THREE.Group {
 
   /** Route ordinary player door input to the resident physical geometry owner. */
   interactDoor(player:GeodeticCoord):string{return this.chunk3d.interactDoor(player);}
+
+  /** Only build the collision/mesh neighborhood before choosing spawn support.
+   * The ordinary post-spawn update builds micro-terrain once at the final focus. */
+  prepareSpawnInfrastructure(lat:number,lon:number,origin:FloatingOrigin):void{
+    this.pipeline.prefetchElevation(lat,lon,true);
+    this.chunk3d.syncAround(lat,lon,origin,0);
+  }
 
   getCollisionSystem() {
     return this.chunk3d.collision;
