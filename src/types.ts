@@ -249,6 +249,8 @@ export type CameraPerspective = 'third-person' | 'first-person';
 export type AppMode = 'title' | 'playing' | 'paused';
 
 export interface PlayerTelemetry {
+  /** Set only while the local player occupies the engineering dump truck. */
+  vehicleMode?:'dump_truck';
   geodetic: GeodeticCoord;
   terrainElevationMeters: number;
   altitudeAglMeters: number;

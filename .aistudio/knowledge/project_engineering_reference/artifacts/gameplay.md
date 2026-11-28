@@ -76,3 +76,6 @@ Use same physical geometry inputs and independently compare mesh/support, not ju
 
 ### G07 — Unapproved future mechanics
 Vehicles, NPCs, economy, combat, missions, multiplayer, inventory, durable player state: implementation/design not verified. Define mechanic contracts and owner decisions before adding functionality. This encyclopedia deliberately does not invent detailed game rules merely to fill gaps.
+
+## G08 — Local dump truck (partial implementation)
+See [dump truck specification](dump-truck.md) for source links, controls, actual model constraints and acceptance. The earlier baseline vehicle-unimplemented status is historical; full simulator physics and owner acceptance remain open.

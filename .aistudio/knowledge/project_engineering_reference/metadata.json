@@ -34,7 +34,8 @@
     "artifacts/source_maps/src_world.md",
     "artifacts/source_maps/tests.md",
     "artifacts/planetary-continuity.md",
-    "artifacts/recording-audit-register.md"
+    "artifacts/recording-audit-register.md",
+    "artifacts/dump-truck.md"
   ],
   "scope": "unrestricted engineering constitution, detailed technical reference and full scoped source snapshot",
   "limitations": "Lexical snapshot; corrected AST CI pending; semantic mapping and source compliance incomplete."

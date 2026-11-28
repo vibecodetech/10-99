@@ -1,0 +1,94 @@
+/**
+ * File: src/vehicle/dumpTruckWorld.ts
+ * Purpose: Resolve real geographic truck poses and finite world clearances.
+ * Responsibilities: WGS84 offsets, six-wheel ground samples, body obstruction, safe spawn/exit candidates.
+ * Non-responsibilities: Rigid-body dynamics and render mesh validation.
+ * Layer/state ownership: local gameplay/engineering; no authoritative backend.
+ * Depends on: dumpTruckSpec.ts, geodesy/wgs84.ts, types.ts, planet/worldCollisionSystem.ts, geospatial/geospatialPipeline.ts
+ * Depended on by: dumpTruckController.ts, tests/dump-truck.ts
+ * Public surface/contracts: offsetTruck, TruckPose, TruckWorld
+ * Units: degrees, ECEF metres, radians
+ * Determinism/lifecycle: deterministic for fixed inputs; caller owns state and disposal.
+ * Failure modes/limitations: Analytical registered support only; conservative rejection of unsupported terrain, no fall/crash response. No exact swept OBB.
+ * Tests: tests/dump-truck.ts
+ * Knowledge/decision/changelog: .aistudio/knowledge/project_engineering_reference/artifacts/dump-truck.md.
+ * Status: implemented source; exact-build validation pending.
+ */
+import {DUMP_TRUCK as S} from './dumpTruckSpec.ts';
+import {geodeticToEcef,ecefToGeodetic,getEnuBasis} from '../geodesy/wgs84.ts';
+import type {GeodeticCoord,SurfaceCollisionSample} from '../types.ts';
+import type {WorldCollisionSystem} from '../planet/worldCollisionSystem.ts';
+import type {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
+export interface TruckPose{geo:GeodeticCoord;heading:number;pitch:number;roll:number}
+export function offsetTruck(geo:GeodeticCoord,heading:number,right:number,forward:number):GeodeticCoord{
+ // Convert actual local metre displacement through ECEF, preserving Earth scale.
+ const e=right*Math.cos(heading)+forward*Math.sin(heading),n=-right*Math.sin(heading)+forward*Math.cos(heading);
+ const p=geodeticToEcef(geo.latDeg,geo.lonDeg,geo.altMeters),b=getEnuBasis(geo.latDeg,geo.lonDeg);
+ return ecefToGeodetic(p.x+b.east.x*e+b.north.x*n,p.y+b.east.y*e+b.north.y*n,p.z+b.east.z*e+b.north.z*n);
+}
+const drivable=new Set(['road','junction','roundabout','culvert','bridge']);
+export class TruckWorld{
+ constructor(private readonly collision:WorldCollisionSystem,private readonly pipeline:GeospatialPipeline){}
+ surface(p:GeodeticCoord,alt:number):SurfaceCollisionSample{
+  return this.collision.querySurface(p.latDeg,p.lonDeg,alt,this.pipeline.sampleElevation(p.latDeg,p.lonDeg));
+ }
+ fit(geo:GeodeticCoord,heading:number,roadOnly=false):TruckPose|null{
+  // Sample every axle-side ground contact. Reject deep water, roofs, pedestrian
+  // decks, medians and excessive step changes instead of teleporting the chassis.
+  const heights:number[]=[];
+  for(const z of [S.frontAxleZ,S.rearBogieZ-S.tandemSpacingM/2,S.rearBogieZ+S.tandemSpacingM/2]){
+   for(const x of [-S.trackM/2,S.trackM/2]){
+    const p=offsetTruck(geo,heading,x,-z),h=this.surface(p,geo.altMeters);
+    if(roadOnly?!drivable.has(h.surfaceKind):(!drivable.has(h.surfaceKind)&&h.surfaceKind!=='terrain'&&h.surfaceKind!=='sidewalk'))return null;
+    if(h.elevM<.05||Math.abs(h.elevM-geo.altMeters)>.65)return null;
+    heights.push(h.elevM);
+   }
+  }
+  const front=(heights[0]+heights[1])/2,rear=(heights[2]+heights[3]+heights[4]+heights[5])/4;
+  const pitch=Math.atan2(front-rear,S.wheelbaseM);
+  const roll=Math.atan2((heights[1]+heights[3]+heights[5]-heights[0]-heights[2]-heights[4])/3,S.trackM);
+  if(Math.abs(pitch)>.28||Math.abs(roll)>.23)return null;
+  const alt=heights.reduce((a,b)=>a+b,0)/6;
+  // Conservative spheres cover the chassis width and length at three heights.
+  // Actual full 3D mesh contacts and deformable tires are not represented.
+  for(const x of [-.66,.66])for(const f of [-3.78,-2.5,-1.25,0,1.25,2.5,3.78]){
+   const p=offsetTruck(geo,heading,x,f);
+   for(const y of [.65,1.9,2.8])if(this.collision.isCameraObstructed(p.latDeg,p.lonDeg,alt+y+Math.tan(pitch)*f,.67))return null;
+  }
+  return {geo:{latDeg:geo.latDeg,lonDeg:geo.lonDeg,altMeters:alt},heading,pitch,roll};
+ }
+ spawnNear(player:GeodeticCoord):TruckPose|null{
+  // Search existing active road strips only, oriented along the actual road.
+  // Never fabricate a road or spawn within the player's occupied space.
+  const candidates:{geo:GeodeticCoord;heading:number;distance:number}[]=[];
+  const mLon=111320*Math.cos(player.latDeg*Math.PI/180);
+  for(const b of this.collision.getActiveBundles())for(const s of b.strips){
+   if(!drivable.has(s.kind)||s.halfWidthM<1.55)continue;
+   const dE=(s.lon2-s.lon1)*mLon,dN=(s.lat2-s.lat1)*111132;
+   const len=Math.hypot(dE,dN);if(len<.25)continue;
+   const heading=Math.atan2(dE,dN);
+   for(const t of [.25,.5,.75]){
+    const center={latDeg:s.lat1+(s.lat2-s.lat1)*t,lonDeg:s.lon1+(s.lon2-s.lon1)*t,altMeters:s.startElevM+(s.endElevM-s.startElevM)*t};
+    const distance=Math.hypot((center.lonDeg-player.lonDeg)*mLon,(center.latDeg-player.latDeg)*111132);
+    if(distance<5||distance>38||Math.abs(center.altMeters-player.altMeters)>1.5)continue;
+    for(const side of [Math.max(0,s.halfWidthM/2),0]){
+     const geo=offsetTruck(center,heading,side,0);
+     const dist=Math.hypot((geo.lonDeg-player.lonDeg)*mLon,(geo.latDeg-player.latDeg)*111132);
+     if(dist>5.5)candidates.push({geo,heading,distance:dist});
+    }
+   }
+  }
+  candidates.sort((a,b)=>a.distance-b.distance);
+  for(const c of candidates.slice(0,150)){const fit=this.fit(c.geo,c.heading,true);if(fit)return fit;}
+  return null;
+ }
+ exit(p:TruckPose):GeodeticCoord|null{
+  // Both doors are possible; never exit into a wall, water or a raised deck.
+  for(const right of [-2,2,-2.8,2.8]){
+   const g=offsetTruck(p.geo,p.heading,right,2.3),s=this.surface(g,p.geo.altMeters);
+   if(s.elevM<.05||Math.abs(s.elevM-p.geo.altMeters)>.5||this.collision.isCameraObstructed(g.latDeg,g.lonDeg,s.elevM+.8,.45)||this.collision.isCameraObstructed(g.latDeg,g.lonDeg,s.elevM+1.45,.35))continue;
+   return {...g,altMeters:s.elevM};
+  }
+  return null;
+ }
+}

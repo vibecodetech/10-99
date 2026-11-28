@@ -7,6 +7,7 @@
 | Topic | Document |
 |---|---|
 | Unrestricted master instructions and engineering constitution | [governance.md](artifacts/governance.md) |
+| Dump truck physics and road engineering | [dump-truck.md](artifacts/dump-truck.md) |
 | Full 118-item recording audit register | [recording-audit-register.md](artifacts/recording-audit-register.md) |
 | Planetary continuity, flight audit and acceptance | [planetary-continuity.md](artifacts/planetary-continuity.md) |
 | Current architecture, system ownership and runtime sequences | [architecture.md](artifacts/architecture.md) |

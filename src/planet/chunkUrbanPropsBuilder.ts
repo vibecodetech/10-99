@@ -23,6 +23,8 @@
  *   - All horizontal water/promenade quads emit verified +Y upward normals.
  * Limitations:
  *   - Utility wires between poles are omitted to avoid sub-pixel aliasing.
+ *   - Procedural road/park props use corridorPropClearance.ts; surveyed placement
+ *     and cross-chunk occupancy remain unverified. Tests: dump-truck.ts.
  */
 
 import * as THREE from 'three';
@@ -37,6 +39,7 @@ import {
   createPalmTrunkGeometry,
 } from './biomeGeometryFactory.ts';
 import {emitChannelGeometry} from './chunkChannelGeometry.ts';
+import {corridorPropClear} from './corridorPropClearance.ts';
 import type {ResolvedChunkCorridor} from './chunkCorridorTopology.ts';
 import {
   createPosNormUvBuf,
@@ -263,6 +266,8 @@ export function buildChunkUrbanProps(
       const ang = (i / lampCount) * Math.PI * 2 + 0.25;
       const lx = rb.centerEast + Math.cos(ang) * lampR;
       const lz = rb.centerSouth + Math.sin(ang) * lampR;
+      // Radial lamp positions can coincide with connected approach roads.
+      if(!corridorPropClear(corridor,lx,lz,.45))continue;
       emitStreetlight(steelBuf, lampBuf, lx, rb.elev - 0.18, lz, -Math.cos(ang), -Math.sin(ang), 8.2);
     }
   }
@@ -304,15 +309,17 @@ export function buildChunkUrbanProps(
         const py = a.y + (b.y - a.y) * t + rc.layerY + 0.14;
         const side: -1 | 1 =
           leftOk && rightOk ? (lampTotal % 2 === 0 ? 1 : -1) : rightOk ? 1 : -1;
-        emitStreetlight(steelBuf, lampBuf, px + side * nx * (rc.halfW + 1.45), py, pz + side * nz * (rc.halfW + 1.45), -side * nx, -side * nz, 8.6);
-        lampTotal++;
+        const lx=px+side*nx*(rc.halfW+1.45),lz=pz+side*nz*(rc.halfW+1.45);
+        if(corridorPropClear(corridor,lx,lz,.45)&&!isInsideAnyWaterway(lx,lz,waterSegs)){
+          emitStreetlight(steelBuf,lampBuf,lx,py,lz,-side*nx,-side*nz,8.6);lampTotal++;
+        }
 
         const treeSide: -1 | 1 =
           leftOk && rightOk ? (side === 1 ? -1 : 1) : side;
         if (palmMatrices.length < 130 && hash2D(lampTotal * 7, i * 13, 41) < 0.65) {
           const tx = px + treeSide * nx * (rc.halfW + 3.4);
           const tz = pz + treeSide * nz * (rc.halfW + 3.4);
-          if (!isInsideAnyWaterway(tx, tz, waterSegs)) {
+          if (corridorPropClear(corridor,tx,tz,2)&&!isInsideAnyWaterway(tx, tz, waterSegs)) {
             dummy.position.set(tx, py - 0.08, tz);
             dummy.rotation.set(0, hash2D(lampTotal, 3, 17) * Math.PI * 2, 0);
             dummy.scale.setScalar(0.84 + hash2D(lampTotal, 9, 23) * 0.42);
@@ -347,7 +354,7 @@ export function buildChunkUrbanProps(
       const h1 = hash2D(nIdx * 13 + k, 7, 61), h2 = hash2D(nIdx * 13 + k, 19, 71);
       const offR = 2.0 + h1 * 8.5, ang = h2 * Math.PI * 2;
       const tx = cx + Math.cos(ang) * offR, tz = cz + Math.sin(ang) * offR;
-      if (isInsideAnyWaterway(tx, tz, waterSegs)) continue;
+      if (!corridorPropClear(corridor,tx,tz,2)||isInsideAnyWaterway(tx, tz, waterSegs)) continue;
       dummy.position.set(tx, cElev, tz);
       dummy.rotation.set(0, ang, 0);
       dummy.scale.setScalar(0.85 + h1 * 0.48);

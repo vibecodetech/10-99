@@ -3,6 +3,8 @@ import * as xb from 'xrblocks';
 
 import {AmbientAudioEngine} from '../audio/ambientAudio.ts';
 import {CharacterController} from '../character/characterController.ts';
+import {DumpTruckController} from '../vehicle/dumpTruckController.ts';
+import {TruckWorld} from '../vehicle/dumpTruckWorld.ts';
 import {DEFAULT_SPAWN_BELIZE} from '../constants.ts';
 import {FreeFlightController} from '../dev/freeFlightController.ts';
 import {GeodesicMeasurer} from '../dev/geodesicMeasure.ts';
@@ -39,7 +41,12 @@ import {TerrainQuadtree} from './terrainQuadtree.ts';
 import {XrSessionBridge} from './xrSessionBridge.ts';
 
 /**
- * Main XR Blocks Script orchestrating NARCO — Phase 1: Full-Scale Planet Earth.
+ * File: src/planet/earthSceneScript.ts; scene lifecycle and mode orchestration.
+ * Owns scene coordination, not vehicle physics. Depends on vehicle/dumpTruckController.ts,
+ * vehicle/dumpTruckWorld.ts, existing character and world systems. Vehicle mode is exclusive
+ * with player integration and developer flight. Tests: dump-truck.ts and browser smoke.
+ * Knowledge: artifacts/dump-truck.md. Oversized existing orchestrator; further decomposition open.
+ * Main XR Blocks Script orchestrating 10-99 — Full-Scale Planet Earth.
  * Connects runtime-independent WGS84 Geodesy, Floating Origin, Cube-Sphere
  * Quadtree Streaming, NARCO Layer 2 Persistent Belize Chunks & Binary DEM,
  * Rayleigh/Mie Atmosphere, 3D Ocean, 1.8 m Playable Character, and Dev Tools.
@@ -52,6 +59,7 @@ export class EarthSceneScript extends xb.Script {
   private readonly ocean = new OceanSystem();
   private readonly localEnv: LocalEnvironment;
   private readonly character: CharacterController;
+  private readonly truck:DumpTruckController;
   private readonly freeFlight = new FreeFlightController();
   private readonly measurer = new GeodesicMeasurer();
   private readonly audio = new AmbientAudioEngine();
@@ -86,6 +94,7 @@ export class EarthSceneScript extends xb.Script {
     this.atmosphere = new AtmosphereSystem(!isSoftwareGl);
     this.localEnv = new LocalEnvironment(this.pipeline, isSoftwareGl);
     this.character = new CharacterController(this.pipeline);
+    this.truck=new DumpTruckController(new TruckWorld(this.localEnv.getCollisionSystem(),this.pipeline));
   }
 
   init(): void {
@@ -109,6 +118,7 @@ export class EarthSceneScript extends xb.Script {
       this.ocean,
       this.localEnv,
       this.character.rig,
+      this.truck.mesh,
       this.measurer,
     );
 
@@ -135,6 +145,7 @@ export class EarthSceneScript extends xb.Script {
       this.hud?.devDrawer.syncFreeFlightState(this.freeFlight.isActive(), speed);
     });
     this.cleanupInputFns.push(this.character.bindInputEvents(canvas));
+    this.cleanupInputFns.push(this.truck.bind());
     this.cleanupInputFns.push(this.freeFlight.bindInputEvents(canvas));
     this.cleanupInputFns.push(this.bindGlobalShortcuts(canvas));
 
@@ -169,7 +180,7 @@ export class EarthSceneScript extends xb.Script {
         onReturnToTitle: () => this.returnToTitle(),
         onEnterXr: () =>
           void this.xrBridge.requestXrSession((msg) => this.hud?.showToast(msg)),
-        onTogglePerspective: () => this.character.togglePerspective(),
+        onTogglePerspective: () => this.truck.isDriving()?this.truck.toggleCamera():this.character.togglePerspective(),
         onSetUtcHours: (h) => this.atmosphere.setUtcHours(h),
         onToggleMute: () => {
           const next = !this.audio.isMuted();
@@ -255,6 +266,24 @@ export class EarthSceneScript extends xb.Script {
           this.hud?.triggerStartFromInputs();
         }
         return;
+      }
+      // Vehicle ownership and interaction are exclusive with player/free-flight input.
+      if(!e.repeat&&!isTyping(e.target)&&this.appMode==='playing'&&!this.freeFlight.isActive()&&!this.hud?.fullMap.isOpen()&&!this.hud?.devDrawer.isOpen()){
+        if(e.code==='KeyT'){e.preventDefault();this.hud?.showToast(this.truck.spawn(this.character.geodetic));return;}
+        if(e.code==='KeyG'){
+          e.preventDefault();
+          if(this.truck.isDriving()){
+            const exit=this.truck.exit();
+            if(!exit){this.hud?.showToast('Stop the truck and find a clear exit beside the cab.');return;}
+            this.character.spawnAt(exit.latDeg,exit.lonDeg,exit.altMeters);this.character.setEnabled(true);this.character.rig.visible=this.character.getPerspective()==='third-person';
+            this.hud?.showToast('Exited dump truck.');
+          }else if(this.truck.enter(this.character.geodetic)){
+            this.character.setEnabled(false);this.character.rig.visible=false;this.hud?.showToast('Driving dump truck. Space brake; G exit when stopped.');
+          }else this.hud?.showToast('Approach the spawned truck cab to enter.');
+          return;
+        }
+        if(this.truck.isDriving()&&e.code==='KeyL'){e.preventDefault();this.hud?.showToast(this.truck.toggleLoad());return;}
+        if(this.truck.isDriving()&&e.code==='KeyV'){e.preventDefault();this.truck.toggleCamera();return;}
       }
       if (e.code === 'KeyM' && !isTyping(e.target) && this.appMode === 'playing') {
         e.preventDefault();
@@ -356,6 +385,7 @@ export class EarthSceneScript extends xb.Script {
     this.hud?.devDrawer.syncFreeFlightState(false, this.freeFlight.getBaseSpeed());
     this.hud?.setPerspectiveLabel(this.character.getPerspective());
 
+    if(this.truck.isDriving()){this.hud?.showToast('Exit dump truck before teleporting.');return;}
     const camera = xb.core.camera as THREE.PerspectiveCamera;
     this.pipeline.prefetchElevation(latDeg, lonDeg, true);
     this.localEnv.invalidate();
@@ -391,6 +421,7 @@ export class EarthSceneScript extends xb.Script {
   }
 
   private returnToTitle(): void {
+    this.truck.clear();this.character.rig.visible=this.character.getPerspective()==='third-person';
     this.spawnRequest++;
     if (document.pointerLockElement) document.exitPointerLock();
     this.freeFlight.setActive(false);
@@ -402,11 +433,12 @@ export class EarthSceneScript extends xb.Script {
     this.appMode = mode;
     this.hud?.setMode(mode);
     const playing = mode === 'playing';
-    this.character.setEnabled(playing && !this.freeFlight.isActive());
+    this.character.setEnabled(playing && !this.freeFlight.isActive()&&!this.truck.isDriving());
     if (!playing && document.pointerLockElement) document.exitPointerLock();
   }
 
   private async resetToBelizeSpawn(): Promise<void> {
+    if(this.truck.isDriving()){this.hud?.showToast('Exit dump truck before resetting position.');return;}
     const {latDeg, lonDeg} = DEFAULT_SPAWN_BELIZE;
     if (!(await this.prepareSpawn(latDeg, lonDeg))) return;
     this.freeFlight.setActive(false);
@@ -427,10 +459,10 @@ export class EarthSceneScript extends xb.Script {
     }
     if (document.pointerLockElement) document.exitPointerLock();
     const inFreeFlight = this.freeFlight.isActive();
-    const coord = inFreeFlight ? this.activeCamGeo : this.character.geodetic;
+    const coord = inFreeFlight ? this.activeCamGeo : this.truck.telemetry(this.character.getTelemetry()).geodetic;
     const heading = inFreeFlight
       ? this.freeFlight.getHeadingDeg()
-      : this.character.getTelemetry().headingDeg;
+      : this.truck.telemetry(this.character.getTelemetry()).headingDeg;
     this.character.setEnabled(false);
     this.hud.fullMap.openMap(coord, heading);
     this.hud.setFullMapIndicator(true);
@@ -440,7 +472,7 @@ export class EarthSceneScript extends xb.Script {
     if (!this.hud) return;
     this.hud.fullMap.closeMap();
     this.hud.setFullMapIndicator(false);
-    this.character.setEnabled(this.appMode === 'playing' && !this.freeFlight.isActive());
+    this.character.setEnabled(this.appMode === 'playing' && !this.freeFlight.isActive()&&!this.truck.isDriving());
   }
 
   private toggleDevDrawer(): void {
@@ -460,6 +492,7 @@ export class EarthSceneScript extends xb.Script {
   }
 
   private setFreeFlightMode(enabled: boolean): void {
+    if(this.truck.isDriving()){this.hud?.showToast('Exit dump truck before free-flight.');this.hud?.devDrawer.syncFreeFlightState(false,this.freeFlight.getBaseSpeed());return;}
     if (enabled) {
       const p = this.character.geodetic;
       this.freeFlight.teleportTo(p.latDeg, p.lonDeg, p.altMeters + 45, -24);
@@ -622,6 +655,13 @@ export class EarthSceneScript extends xb.Script {
       Object.assign(this.activeCamEcef, this.freeFlight.positionEcef);
       Object.assign(this.activeCamGeo, this.freeFlight.geodetic);
       this.origin.ecefToLocal(this.character.positionEcef, this.character.rig.position);
+    } else if(this.truck.isDriving()){
+      // Vehicle owns fixed-step movement and camera while occupied; parked player
+      // does not run a second physics integration or recenter the world.
+      this.characterClock.resetPending();
+      this.truck.update(rawDt,this.appMode==='playing'&&!this.hud?.fullMap.isOpen()&&!this.hud?.devDrawer.isOpen(),this.origin,camera);
+      this.origin.localToEcef(camera.position,this.activeCamEcef);
+      ecefToGeodetic(this.activeCamEcef.x,this.activeCamEcef.y,this.activeCamEcef.z,this.activeCamGeo);
     } else {
       const controlCam = !this.xrBridge.isSessionActive();
       const prevOx = this.origin.originEcef.x;
@@ -681,9 +721,11 @@ export class EarthSceneScript extends xb.Script {
     // cutout is 100% synchronized in the same frame (zero surface overlap or seam lag)
     const envFocusGeo = this.freeFlight.isActive()
       ? this.activeCamGeo
-      : this.character.geodetic;
+      : this.truck.telemetry(this.character.getTelemetry()).geodetic;
     this.localEnv.update(envFocusGeo, this.origin, this.activeCamGeo.altMeters);
 
+    this.truck.sync(this.origin,this.appMode!=='title'&&this.activeCamGeo.altMeters<4500);
+    this.truck.showHud(this.appMode==='playing'&&!this.freeFlight.isActive()&&!this.hud?.fullMap.isOpen()&&!this.hud?.devDrawer.isOpen());
     const cutout = this.localEnv.getCutoutState();
     this.terrain.syncRenderState(
       this.atmosphere.sunDirection,
@@ -706,7 +748,7 @@ export class EarthSceneScript extends xb.Script {
     );
     this.measurer.update(this.origin, this.activeCamEcef);
 
-    const telemetry = this.character.getTelemetry();
+    const telemetry = this.truck.telemetry(this.character.getTelemetry());
     const activeSpeed = this.freeFlight.isActive()
       ? this.freeFlight.getActualSpeed() * 0.25
       : telemetry.speedMetersPerSec;
@@ -726,7 +768,7 @@ export class EarthSceneScript extends xb.Script {
       this.lastDemRevision = demRev;
       this.lastChunkRevision = chunkRev;
       this.hud?.invalidateMinimap();
-      if (this.appMode === 'playing' && !inFreeFlight) {
+      if (this.appMode === 'playing' && !inFreeFlight&&!this.truck.isDriving()) {
         this.character.regroundIfSettling();
       }
     }
@@ -773,7 +815,7 @@ export class EarthSceneScript extends xb.Script {
 
   private pushLiveHudSnapshot(): void {
     if (!this.hud) return;
-    const telemetry = this.character.getTelemetry();
+    const telemetry = this.truck.telemetry(this.character.getTelemetry());
     const inFreeFlight = this.freeFlight.isActive();
     const mapCoord = inFreeFlight ? this.activeCamGeo : telemetry.geodetic;
     if (!this.lastLocationCtx) {
@@ -820,7 +862,7 @@ export class EarthSceneScript extends xb.Script {
       ? this.localEnv.inspectNearestBuilding(mapCoord.latDeg, mapCoord.lonDeg)
       : null;
     // The detached camera is not standing on the parked player's support.
-    const surfaceSample = devOpen&&!inFreeFlight ? this.character.getLastSurfaceSample() : null;
+    const surfaceSample = devOpen&&!inFreeFlight&&!this.truck.isDriving() ? this.character.getLastSurfaceSample() : null;
     const collisionStats = devOpen ? this.localEnv.getCollisionStats() : null;
     this.hud.updateHud(
       mapCoord,
@@ -906,6 +948,7 @@ export class EarthSceneScript extends xb.Script {
     this.atmosphere.dispose();
     this.ocean.dispose();
     this.localEnv.dispose();
+    this.truck.dispose();
     this.character.dispose();
     this.measurer.dispose();
     this.audio.dispose();
