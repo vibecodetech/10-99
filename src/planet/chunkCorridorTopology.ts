@@ -32,6 +32,8 @@
  *   - Parallel dual-carriageway pairing operates within the current chunk bounds.
   * v0.1.32: parallel road conflicts preserve per-bank intervals; width re-export
  * resolves via roadDimensionPolicy.ts. Tests road-dimension-policy.ts.
+  * v0.1.33: structural ElevationSampler supports exact revision memo and dependency tracing;
+ * tests/construction-elevation-dependencies.ts. No change to terrain coordinates or units.
  */
 
 import {footwayVehicleCut,sidewalkVehicleCut} from './roadCrossingIntervals.ts';
@@ -42,7 +44,7 @@ import {resolveWaterwayRail} from '../world/waterwayRailPolicy.ts';
 import {hasObservedYellowCanalRail,reconstructWaterway} from '../world/reconstructionCorrections.ts';
 import {resolveChannelConflicts} from './channelCorridorConflicts.ts';
 import {WGS84_MEAN_RADIUS} from '../constants.ts';
-import {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
+import type {ElevationSampler} from './constructionElevationMemo.ts';
 import type {NarcoChunkData, NarcoRoad} from '../world/worldRegistryTypes.ts';
 import {detectRoundabout} from './chunkRoundaboutBuilder.ts';
 import {
@@ -85,7 +87,7 @@ export function resolveChunkCorridorTopology(
   anchorLon: number,
   metersPerLat: number,
   metersPerLon: number,
-  pipeline: GeospatialPipeline
+  pipeline: ElevationSampler
 ): ResolvedChunkCorridor {
   const toLocalRaw = (lat: number, lon: number) => {
     const east = (lon - anchorLon) * metersPerLon;

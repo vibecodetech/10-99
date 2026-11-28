@@ -7,11 +7,13 @@
  * v0.1.31 includes GAME_VERSION in derived mesh signature; no L2 mutation.
  * v0.1.32 ownership score includes per-bank conflict evidence.
  * Limitation: local corridor candidates are scored, not globally reconciled.
+  * v0.1.33 shared exact elevation memo; signature supplemented by actual builder trace.
+ * Tests construction-elevation-dependencies.ts.
  */
 import {GAME_VERSION} from '../releaseVersion.ts';
 import type {NarcoChunkData} from '../world/worldRegistryTypes.ts';
 import type {ResolvedChunkCorridor} from './chunkCorridorTypes.ts';
-import type {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
+import type {ElevationSampler} from './constructionElevationMemo.ts';
 
 export function assignWaterwayOwners(chunks: readonly NarcoChunkData[], corridors: ReadonlyMap<string, ResolvedChunkCorridor>): Map<string, string> {
   const owners = new Map<string, string>();
@@ -36,9 +38,10 @@ export function assignWaterwayOwners(chunks: readonly NarcoChunkData[], corridor
 export function chunkAssetSignature(
   chunk: NarcoChunkData, corridor: ResolvedChunkCorridor,
   roadOwners: ReadonlyMap<string,string>, junctionOwners: ReadonlyMap<string,string>,
-  waterOwners: ReadonlyMap<string,string>, pipeline: Pick<GeospatialPipeline,'sampleElevation'>,
+  waterOwners: ReadonlyMap<string,string>, pipeline: ElevationSampler,
 ): string {
-  // Builders sample elevations outside corridor topology for buildings, POIs and foliage.
+  // Baseline signature samples. The manager separately records and validates
+  // actual construction dependencies via constructionElevationTrace.ts.
   const otherElevations = [
     ...chunk.buildings.map(b=>pipeline.sampleElevation(b.center[0],b.center[1])),
     ...chunk.pois.map(p=>pipeline.sampleElevation(p.lat,p.lon)),

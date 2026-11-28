@@ -118,3 +118,7 @@ Graded sill contact: worldCollisionSystem.ts uses finiteBarrierContact.ts; tests
 ### v0.1.32
 - roadDimensionPolicy.ts -> reconstructionCorrections.ts, swingBridgeAssembly.ts and worldRegistryTypes.ts; chunkCorridorTypes.ts re-exports width, chunkBridgeBuilder.ts imports width/dispatch, chunkPedestrianBridge.ts uses shared deck base. tests/road-dimension-policy.ts registered.
 - channelRoadClearance.ts optional bank filter -> chunkCorridorTopology.ts per-bank parallel intervals -> chunkChannelGeometry.ts union per side; chunkResidencyPlan.ts includes bank counts. waterwayRailPolicy.ts explicit evidence annotation fixes type failure.
+
+### v0.1.33
+- constructionElevationMemo.ts -> structural revision/elevation source; manager owns instance, passes to chunkCorridorTopology.ts, chunkResidencyPlan.ts and constructionElevationTrace.ts. Structural ElevationSampler consumed by chunkRoadBuilder.ts, chunkBuildingBuilder.ts, chunkUrbanPropsBuilder.ts, chunkLandmarkBuilder.ts. Manager wraps corridor.toLocalRaw for actual bridge/roundabout projection dependency records; original corridor retained for diagnostics. Trace snapshot owned by LoadedChunkGpu, validated on elevation revision, discarded with resident entry. Flush clears memo/source references, not L2.
+- tests/construction-elevation-dependencies.ts -> actual building builder, signature, topology, memo and trace; validateGeometry.mjs registers it.

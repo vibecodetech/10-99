@@ -23,12 +23,14 @@
  *   - All geometry vertices are finite ENU local meters with verified winding.
  * Limitations:
  *   - Additional regional monument archetypes can be added cleanly by POI kind.
+  * v0.1.33: structural ElevationSampler supports exact revision memo and dependency tracing;
+ * tests/construction-elevation-dependencies.ts. No change to terrain coordinates or units.
  */
 
 import * as THREE from 'three';
 
 import {WGS84_MEAN_RADIUS} from '../constants.ts';
-import {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
+import type {ElevationSampler} from './constructionElevationMemo.ts';
 import type {NarcoChunkData} from '../world/worldRegistryTypes.ts';
 import {
   createPosNormUvBuf,
@@ -58,7 +60,7 @@ export function buildChunkLandmarks(
   anchorLon: number,
   metersPerLat: number,
   metersPerLon: number,
-  pipeline: GeospatialPipeline
+  pipeline: ElevationSampler
 ): ChunkLandmarkGeometries {
   const painted = createPosNormUvColBuf();
   const concrete = createPosNormUvBuf();

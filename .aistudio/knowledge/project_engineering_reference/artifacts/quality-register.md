@@ -95,3 +95,6 @@ Confirmed ID-only bank protection and duplicated rail emitters, now normalized e
 
 ### v0.1.32 audit
 Confirmed type regression, road/bridge width duplication and common parallel bank cuts. Repairs implemented with dedicated road dimension policy and focused tests. Generic bridge class estimate can change physical dimensions and requires existing and new parity regressions plus owner acceptance. Legacy settlement fallback, compound building plans, raised crossings, partial rail evidence, civil survey, L2 migration, large module decomposition and performance remain open. No universal modularity or visual certification.
+
+### v0.1.33 construction dependency audit
+Manager previously checked active IDs plus elevation revision, with asset signature sampling centres/POIs/natural-area vertices but not all actual builder samples. Exact revision-aware cache and recorded builder/projection dependencies address this gap; replacement source references trigger reconciliation. New sibling modules avoid further mixing sampling ownership with GPU orchestration. Existing oversized manager, corridor topology and settlement builder remain decomposition candidates. Source assumed immutable after verification; in-place mutations unsupported. No performance speedup or full semantic map claim pending CI/runtime evidence.

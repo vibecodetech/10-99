@@ -6,6 +6,12 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.33-alpha] — 2026-11-28
+### Construction sampling and residency validity
+- Share exact terrain elevation samples across detailed topology, signatures and builders through bounded revision-aware memoization. No coordinate quantization, interpolation, physical coverage reduction or permanent data changes.
+- Record actual builder/projection elevation dependencies per resident geometry bundle, including off-centre samples. Revalidate when DEM/hydrology revision changes; overflow conservatively invalidates. Reconcile replacement source records even if active IDs are unchanged. Preserve existing atomic ownership handover policy.
+- Add synthetic cache/revision/overflow tests and real building-constructor dependency fixture demonstrating a change invisible to the previous centre signature. Baseline v0.1.32 engineering PASS 43/43 geometry suites; new CI/live and performance measurements pending.
+
 ## [0.1.32-alpha] — 2026-11-28
 ### Shared transportation dimensions and bank clearance
 - Fix TS2339 on legacy waterway rail evidence optional dimensions; retain prior behavior. Baseline engineering CI failed type checking, skipped unit/geometry tests.

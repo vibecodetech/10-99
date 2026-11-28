@@ -77,6 +77,8 @@
  *   - Tests: urban-engine-continuity.ts; parcel/architecture accuracy remains unverified.
  * Limitations:
  *   - Procedurally approximates facades from OSM footprints, levels, and tags.
+  * v0.1.33: structural ElevationSampler supports exact revision memo and dependency tracing;
+ * tests/construction-elevation-dependencies.ts. No change to terrain coordinates or units.
  */
 
 import * as THREE from 'three';
@@ -108,7 +110,7 @@ import {pushWallQuad} from './chunkBuildingSurfaces.ts';
 import {emitBuildingRoof} from './buildingRoofGeometry.ts';
 import {geodesicDistanceMeters} from '../geodesy/wgs84.ts';
 import {WGS84_MEAN_RADIUS} from '../constants.ts';
-import {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
+import type {ElevationSampler} from './constructionElevationMemo.ts';
 import {hash2D} from '../geospatial/noise.ts';
 import type {NarcoChunkData} from '../world/worldRegistryTypes.ts';
 import {
@@ -160,7 +162,7 @@ export function buildChunkBuildingsGeometry(
   anchorLon: number,
   metersPerLat: number,
   metersPerLon: number,
-  pipeline: GeospatialPipeline
+  pipeline: ElevationSampler
 ): ChunkBuildingGeometries {
   const walls = createPosNormUvColBuf();
   const roofs = createPosNormUvColBuf();

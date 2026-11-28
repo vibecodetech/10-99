@@ -107,3 +107,6 @@ Baseline e3f5047 engineering PASS 46166256074, knowledge PASS 46166256090, brows
 
 ### v0.1.32-alpha — engineering audit and transport repair
 Baseline d8f13cc engineering FAIL 46166639512 (TS2339 legacy evidence optional fields, unit/geometry skipped; world integrity PASS 5382 records, production build PASS), knowledge PASS 46166639481; browser 46166639484 active. Typed fallback fixed; unified road/bridge width and parallel bank-specific cuts. Local validation NOT RUN; new CI/deployment/owner pending. No issue closure.
+
+### v0.1.33-alpha — construction sampling and validity
+Baseline bd3bbde engineering PASS 46166968690 (43/43 geometry suites; 5382 records), knowledge PASS 46166968801; browser 46166968706 active. Audit found repeated elevation samples, centre-only signature gaps and unchanged-ID source replacement bypass. Exact memo, actual dependency traces and replacement reconciliation implemented; local full validation NOT RUN; new CI, deployment and benchmark pending. No issue closure.

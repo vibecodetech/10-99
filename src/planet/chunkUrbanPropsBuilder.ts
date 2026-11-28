@@ -28,12 +28,14 @@
  * File: src/planet/chunkUrbanPropsBuilder.ts; L3 transient geometry/instance buffers.
  * Consumer: narcoChunk3dManager.ts. Public: buildChunkUrbanProps, createSharedUrbanFoliageGeos.
  * Units: local metres, ASL and WGS84 degrees. No external IO; CHANGELOG.md (0.1.11-alpha).
+  * v0.1.33: structural ElevationSampler supports exact revision memo and dependency tracing;
+ * tests/construction-elevation-dependencies.ts. No change to terrain coordinates or units.
  */
 
 import * as THREE from 'three';
 
 import {WGS84_MEAN_RADIUS} from '../constants.ts';
-import {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
+import type {ElevationSampler} from './constructionElevationMemo.ts';
 import {hash2D} from '../geospatial/noise.ts';
 import type {NarcoChunkData} from '../world/worldRegistryTypes.ts';
 import {
@@ -131,7 +133,7 @@ export function buildChunkUrbanProps(
   anchorLon: number,
   metersPerLat: number,
   metersPerLon: number,
-  pipeline: GeospatialPipeline,
+  pipeline: ElevationSampler,
   corridor?: ResolvedChunkCorridor,
   ownsWaterway: (id: string) => boolean = () => true,
   clearanceCorridor: ResolvedChunkCorridor|undefined = corridor,

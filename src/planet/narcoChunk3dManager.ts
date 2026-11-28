@@ -35,6 +35,10 @@
  * Tests: tests/chunk-ram-cache.ts; knowledge persistence.md.
  * Limitations:
  *   - Active 3D street/building streaming operates below 4,500 m camera ASL.
+  * v0.1.33: constructionElevationMemo.ts shares exact samples; constructionElevationTrace.ts
+ * captures builder/projection dependencies and revalidates on DEM/hydrology revision.
+ * Source object replacement also triggers reconciliation; no change to L2 storage.
+ * Tests construction-elevation-dependencies.ts. Runtime timing not yet measured.
  */
 
 import * as THREE from 'three';
@@ -72,6 +76,8 @@ import {buildChunkRoadsGeometry} from './chunkRoadBuilder.ts';
 import {ChunkGeodeticProjection} from './chunkGeodeticProjection.ts';
 import {probeChunkSurface} from './chunkSurfaceProbe.ts';
 import {assignWaterwayOwners, chunkAssetSignature} from './chunkResidencyPlan.ts';
+import {RevisionElevationMemo} from './constructionElevationMemo.ts';
+import {createConstructionElevationTrace,elevationTraceChanged,type ElevationTrace} from './constructionElevationTrace.ts';
 import {assignRoadOwners} from './chunkRoadOwnership.ts';
 import {
   buildChunkUrbanProps,
@@ -88,6 +94,8 @@ import {BuildingDoorRuntime} from './buildingDoorRuntime.ts';
 interface LoadedChunkGpu {
   id: string;
   data: NarcoChunkData;
+  elevationTrace:ElevationTrace;
+  elevationRevision:number;
   group: THREE.Group;
   anchorLat: number;
   anchorLon: number;
@@ -122,6 +130,8 @@ export class NarcoChunk3dManager extends THREE.Group {
   private revision = 0;
   private ownershipSignature = '';
   private readonly assetSignatures = new Map<string, string>();
+  private sourceInputs=new Map<string,NarcoChunkData>();
+  private readonly constructionElevation:RevisionElevationMemo;
 
   constructor(
     private readonly pipeline: GeospatialPipeline,
@@ -129,6 +139,7 @@ export class NarcoChunk3dManager extends THREE.Group {
   ) {
     super();
     this.name = 'NarcoPersistentChunks3D';
+    this.constructionElevation=new RevisionElevationMemo(pipeline);
     this.materials = createWorldMaterialSet();
     this.debugMats = createInfraDebugMaterials();
     this.foliage = createSharedUrbanFoliageGeos();
@@ -239,8 +250,11 @@ export class NarcoChunk3dManager extends THREE.Group {
     // is deterministic within this active set and transfers synchronously when
     // chunks load or leave, so every visible road has one owner.
     const activeIds = new Set(chunks.map((c) => c.id));
-    const signature = [...activeIds].sort().join('|') + ':' + this.pipeline.getElevationRevision();
-    if (signature !== this.ownershipSignature) {
+    const elevationRevision=this.pipeline.getElevationRevision();
+    const signature = [...activeIds].sort().join('|') + ':' + elevationRevision;
+    // Verified source records are immutable; replacement identity must trigger
+    // reconciliation even if IDs and elevation revision do not change.
+    if (signature !== this.ownershipSignature||chunks.some(c=>this.sourceInputs.get(c.id)!==c)) {
       const corridors = new Map<string, ResolvedChunkCorridor>();
       const roadOwners = assignRoadOwners(chunks);
       const junctionOwners = new Map<string, string>();
@@ -250,7 +264,7 @@ export class NarcoChunk3dManager extends THREE.Group {
         const lat = (chunk.bounds.minLat + chunk.bounds.maxLat) * 0.5;
         const lon = (chunk.bounds.minLon + chunk.bounds.maxLon) * 0.5;
         const mLon = Math.max(10_000, 111_320.0 * Math.cos((lat * Math.PI) / 180));
-        const corridor = resolveChunkCorridorTopology(chunk, lat, lon, 111_132.0, mLon, this.pipeline);
+        const corridor = resolveChunkCorridorTopology(chunk, lat, lon, 111_132.0, mLon, this.constructionElevation);
         corridors.set(chunk.id, corridor);
         for (const node of corridor.junctions.values()) {
           if (node.count < 2 || node.maxHalfW < 2 || node.insideRoundabout) continue;
@@ -268,10 +282,17 @@ export class NarcoChunk3dManager extends THREE.Group {
       const next = new Map<string, string>();
       for (const chunk of ordered) {
         const corridor = corridors.get(chunk.id)!;
-        next.set(chunk.id, chunkAssetSignature(chunk, corridor, roadOwners, junctionOwners, waterOwners, this.pipeline));
+        next.set(chunk.id, chunkAssetSignature(chunk, corridor, roadOwners, junctionOwners, waterOwners, this.constructionElevation));
       }
       for (const [id, entry] of this.loaded) {
-        if (next.get(id) === this.assetSignatures.get(id) && next.has(id)) continue;
+        // The signature covers the resolved topology and source/ownership.
+        // Actual off-centre builder dependencies cover foundations, entrances,
+        // foliage and bridge samples omitted by centre-only signatures.
+        if(next.has(id)&&next.get(id)===this.assetSignatures.get(id)&&
+           (entry.elevationRevision===elevationRevision||!elevationTraceChanged(entry.elevationTrace,this.constructionElevation))){
+          entry.elevationRevision=elevationRevision;
+          continue;
+        }
         this.disposeEntry(entry);
         this.loaded.delete(id);
         this.assetSignatures.delete(id);
@@ -286,6 +307,7 @@ export class NarcoChunk3dManager extends THREE.Group {
         );
         this.assetSignatures.set(chunk.id, next.get(chunk.id)!);
       }
+      this.sourceInputs=new Map(chunks.map(c=>[c.id,c]));
       this.ownershipSignature = signature;
       this.revision++;
     }else if(visibilityChanged){
@@ -360,14 +382,19 @@ export class NarcoChunk3dManager extends THREE.Group {
       group.add(inst);
     };
 
-    // 1. Resolve unified corridor & hydrology topology ONCE per chunk
+    // 1. Resolve topology once; trace actual builder samples including the
+    // bridge/roundabout projection closure, not just the building centres.
+    const trace=createConstructionElevationTrace(this.constructionElevation);
     const corridor = preResolved ?? resolveChunkCorridorTopology(
-      chunk, anchorLat, anchorLon, metersPerLat, metersPerLon, this.pipeline
+      chunk, anchorLat, anchorLon, metersPerLat, metersPerLon, this.constructionElevation
     );
+    const tracedCorridor:ResolvedChunkCorridor={...corridor,toLocalRaw:(lat,lon)=>{
+      const p=corridor.toLocalRaw(lat,lon);trace.record(lat,lon,p.rawElev);return p;
+    }};
 
     // 2. Build synchronized road/sidewalk/median/culvert/bridge meshes & colliders
     const roads = buildChunkRoadsGeometry(
-      chunk, anchorLat, anchorLon, metersPerLat, metersPerLon, this.pipeline, corridor, ownsRoad, ownsJunction
+      chunk, anchorLat, anchorLon, metersPerLat, metersPerLon, trace, tracedCorridor, ownsRoad, ownsJunction
     );
     addMesh(roads.asphalt, this.materials.asphaltMat, false, true, true);
     addMesh(roads.curb, this.materials.curbMat, false, true, true);
@@ -385,7 +412,7 @@ export class NarcoChunk3dManager extends THREE.Group {
 
     // 3. Build 1:1 architectural buildings
     const buildings = buildChunkBuildingsGeometry(
-      chunk, anchorLat, anchorLon, metersPerLat, metersPerLon, this.pipeline
+      chunk, anchorLat, anchorLon, metersPerLat, metersPerLon, trace
     );
     addMesh(buildings.walls, this.materials.buildingWallMat, true, true);
     addMesh(buildings.roofs, this.materials.buildingRoofMat, true, true, true);
@@ -402,7 +429,7 @@ export class NarcoChunk3dManager extends THREE.Group {
 
     // 4. Build coordinated canals, anchored railings (+ barriers), lamps & greenery
     const props = buildChunkUrbanProps(
-      chunk, roads.roundabouts, anchorLat, anchorLon, metersPerLat, metersPerLon, this.pipeline, {...corridor, roads: corridor.roads.filter((road) => ownsRoad(road.road.id))}, ownsWaterway,corridor
+      chunk, roads.roundabouts, anchorLat, anchorLon, metersPerLat, metersPerLon, trace, {...tracedCorridor, roads: corridor.roads.filter((road) => ownsRoad(road.road.id))}, ownsWaterway,tracedCorridor
     );
     addMesh(props.waterSurface, this.materials.canalWaterMat, false, true);
     addMesh(props.embankmentConcrete, this.materials.concreteStructMat, false, true);
@@ -413,7 +440,7 @@ export class NarcoChunk3dManager extends THREE.Group {
 
     // 5. Build civic & coastal landmarks
     const landmarks = buildChunkLandmarks(
-      chunk, anchorLat, anchorLon, metersPerLat, metersPerLon, this.pipeline
+      chunk, anchorLat, anchorLon, metersPerLat, metersPerLon, trace
     );
     addMesh(landmarks.painted, this.materials.accentPaintedMat, true, true);
     addMesh(landmarks.concrete, this.materials.concreteStructMat, true, true);
@@ -448,6 +475,8 @@ export class NarcoChunk3dManager extends THREE.Group {
     const entry: LoadedChunkGpu = {
       id: chunk.id,
       data: chunk,
+      elevationTrace:trace.finish(),
+      elevationRevision:this.pipeline.getElevationRevision(),
       group,
       anchorLat,
       anchorLon,
@@ -581,6 +610,8 @@ export class NarcoChunk3dManager extends THREE.Group {
     this.loaded.clear();
     this.ownershipSignature = '';
     this.assetSignatures.clear();
+    this.sourceInputs.clear();
+    this.constructionElevation.clear();
     this.collision.clear();
     this.revision++;
   }

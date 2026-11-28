@@ -40,12 +40,14 @@
  *   - All horizontal quads emit verified +Y upward normals (FrontSide CCW).
  * Limitations:
  *   - Multi-level stacked motorway interchanges use standard grade decks.
+  * v0.1.33: structural ElevationSampler supports exact revision memo and dependency tracing;
+ * tests/construction-elevation-dependencies.ts. No change to terrain coordinates or units.
  */
 
 import * as THREE from 'three';
 import {WGS84_MEAN_RADIUS} from '../constants.ts';
 
-import {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
+import type {ElevationSampler} from './constructionElevationMemo.ts';
 import type {WalkableBridgeDeck} from '../types.ts';
 import type {NarcoChunkData} from '../world/worldRegistryTypes.ts';
 import {emitCulvertStructures} from './chunkCulvertStructures.ts';
@@ -117,7 +119,7 @@ export function buildChunkRoadsGeometry(
   anchorLon: number,
   metersPerLat: number,
   metersPerLon: number,
-  pipeline: GeospatialPipeline,
+  pipeline: ElevationSampler,
   preResolved?: ResolvedChunkCorridor,
   ownsRoad: (id: string) => boolean = () => true,
   ownsJunction: (key: string) => boolean = () => true
