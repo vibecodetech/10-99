@@ -192,3 +192,22 @@ Source anchors: worldMaterialLibrary.ts, atmosphereSystem.ts, oceanSystem.ts. Se
 
 
 Count correction: the ten original categories contain 118 entries, not 122. All enumerated IDs are retained; no scope was removed.
+
+
+## Owner recording follow-up — 2026-11-27 21:42 America/Belize
+
+**Status: owner gameplay acceptance FAIL; deployed revision NOT VERIFIED.** The earlier 21:07 recording re-upload is byte-identical (SHA-256 7ca84d31f116db52629a024a6d4928e396b49867618e54d09bbfe55badc3eeca, 114.7 s). The new 58.3333 s recording has no visible release SHA. Source baseline e7d1be41d42298686846447def88ff05da12d470: engineering run 46102054954 PASS, knowledge run 46102054876 PASS; browser run 46102054897 local 22 PASS/6 FAIL/1 NOT VERIFIED, live release identity access denied. Do not attribute the owner recording to the repaired SHA or reopen owner testing solely from engineering PASS.
+
+| Owner time | Observed result / acceptance obligation |
+|---|---|
+| 0–6 s, North Front Street near rounded 17.4963 N, -88.1874 | HUD 0.1 to -2.0 m ASL, swim; camera below visible infrastructure. Reproduce bank/sidewalk/approach support, distinguish legitimate water entry from collision loss using exact coordinates and contact triangles. |
+| 8–16 s, same crossing | HUD 1.1, 0.9, then -1.2 m ASL swim under North Front Street (Bridge) at 12 s; at 16 s near 0 m ASL walk. Visible overlapping deck/terrain and disjoint concrete/rail elements. Actual player altitude/state failure, not camera-only. |
+| 19–35 s | Player jumps to 2.1 m and sprints at 2.2–2.4 m ASL; irregular pavement, sidewalk joins, terrain wedges. |
+| 37–45 s, Queen Street/Swing Bridge/Albert Street | 3.3 m ASL at 39 s, 6.8 m at 42 s on raised pedestrian structure; returns to 2.2 m on Albert Street. Incorrect generic elevated footways remain. |
+| 45–58 s, Albert/Carl Lindberg Rogers Street | Building/sidewalk alignment, irregular pavement boundaries and generic architecture remain visually unacceptable. |
+
+**Confirmed source cause of the Swing Bridge arches:** persisted chunk bz_r89_c58 contains vehicular bridge w_29371236 (secondary, named Swing Bridge, raw width 7 m) and parallel footways w_1075806123, w_1249368644 (both bridge=true, unnamed, raw width 2.2 m). Approximate local projection of mapped footway centres places them about 3.5–3.8 m from carriageway centre. chunkRoadBuilder.ts bridge pass dispatches all three separately; chunkBridgeBuilder.ts routes the footways into chunkPedestrianBridge.ts, which imposes generic 5.35 m clearance, independently of vehicular deck and existing integral sidewalks. The preceding open-top vehicular fix does not correct this route. Preserve source ways, reconstruct a single historic bridge assembly with integral side walkways and no duplicate independent elevated surfaces; validate mesh/collision, mapped positions and attachment transitions. Do not globally disable pedestrian overpasses.
+
+**Research:** JICA Preparatory Survey for the Project for the Replacement of the Swing Bridge in Belize, final report, Fig. 2-2-2 (printed p. 2-5), https://openjicareport.jica.go.jp/pdf/12394235.pdf, extracted cross-section describes existing 5.60 m carriageway, 1.54 m sidewalks, approx 9.5 m overall width (section on alignment); screenshot retrieval failed, verify dimension placement before adopting full section. Historic photos https://belizing.com/3/Belize-City-Swing-Bridge/ and https://lovefm.com/historic-belize-city-swing-bridge-set-for-replacement-with-japans-assistance/ show low integral walkway rails, not elevated independent arches. November 4 2026 report https://lovefm.com/temporary-swing-bridge-crossing-80-complete-traffic-delays-expected/ describes temporary crossing still under construction; do not substitute future replacement geometry for historical baseline without an explicit epoch decision.
+
+**Open work:** full actual North Front bridge approach and both sidewalk routes, independent mesh/collision probes and six-wheel contacts; actual player walk/run crossing both directions without false swimming, test true water entry as negative control; integrate the three Swing Bridge source ways, add real-chunk regression (not isolated vehicular bridge), check width/approach datum and actual player crossings; public exact-release identity and live smoke. No new source repair claimed by this audit.
