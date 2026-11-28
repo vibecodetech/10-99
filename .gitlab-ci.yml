@@ -1,0 +1,70 @@
+# 10-99 — One-time GitLab source migration
+# Purpose: restore verified v0.1.33-alpha source files.
+# No GitHub access or external repository imports.
+
+stages:
+  - migration
+
+import_game_source:
+  stage: migration
+  image: python:3.12-bookworm
+
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      exists:
+        - 10-99-engineering-smoke-remediation.zip
+      when: manual
+    - when: never
+
+  script:
+    - |
+      set -eu
+
+      ARCHIVE="10-99-engineering-smoke-remediation.zip"
+
+      # Verify the exact original source archive.
+      echo "a1c4776968c805e162ba1d9d830157a5f267256eb3f09eea1ee90656b0bb91d5  $ARCHIVE" | sha256sum -c -
+      python -m zipfile -t "$ARCHIVE"
+
+      # Refuse to overwrite an existing source installation.
+      test ! -e package.json
+      test ! -e src
+      test ! -e public
+
+      # Extract into a temporary directory.
+      TEMP_DIR="$(mktemp -d)"
+      trap 'rm -rf "$TEMP_DIR"' EXIT
+      python -m zipfile -e "$ARCHIVE" "$TEMP_DIR"
+
+      SOURCE="$TEMP_DIR/10-99-engineering-smoke-remediation"
+
+      # Verify the expected engine structure.
+      test -f "$SOURCE/package.json"
+      test -f "$SOURCE/package-lock.json"
+      test -d "$SOURCE/src"
+      test -d "$SOURCE/public"
+      test -d "$SOURCE/tests"
+      test -d "$SOURCE/.aistudio"
+      test "$(find "$SOURCE" -type f | wc -l)" -eq 418
+
+      python -c 'import json,sys; assert json.load(open(sys.argv[1]))["version"] == "0.1.33-alpha"' "$SOURCE/package.json"
+
+      # Preserve all source directories, including hidden files.
+      cp -a "$SOURCE"/. .
+
+      # Remove the redundant ZIP from the current tree.
+      # The original archive remains in Git history.
+      git rm -- "$ARCHIVE"
+
+      # Commit the complete extracted source.
+      git config user.name "${GITLAB_USER_NAME:-10-99 Migration}"
+      git config user.email "${GITLAB_USER_EMAIL:-migration@localhost}"
+
+      git add -f -- .
+      git commit -m "Restore 10-99 v0.1.33-alpha complete source"
+
+      # Push using GitLab's temporary CI/CD job token.
+      # No force push, permanent token or GitHub connection.
+      git push "$CI_REPOSITORY_URL" "HEAD:refs/heads/$CI_DEFAULT_BRANCH"
+
+      echo "10-99 source migration completed successfully."
