@@ -2,6 +2,14 @@
 
 The latest heading is the exact version displayed in the game title and HUD and in release.json. Each gameplay-affecting update increments the version. Commit SHA distinguishes exact builds, including documentation-only commits. No entry implies owner acceptance.
 
+## [0.1.7-alpha] — 2026-11-27
+### Implemented; validation pending
+- Fix stale urban terrain tiles when coarse grid vertices or edge vertices use mapped city hydrology although the tile centre is outside the city. Record actual urban vertex membership at build time at every LOD; prioritize visible stale samples within existing build budget; keep previous geometry until replacement exists.
+- Extend urban-engine-continuity regression with cold/rehydrated actual cube-sphere keys at L6 and L9 plus nonurban control; independently inspect emitted grid direction attributes. No thresholds weakened.
+- Previous v0.1.6-alpha CI: 22/22 geometry suites, 625 urban probes, 750 foot probes and 150 truck steps PASS; public release identity denied. Aerial GPU/owner acceptance still open.
+### Open
+- Coarse mesh interpolation, exact land/water boundaries, local ocean mask, distant urban detail, actual browser and owner acceptance. No persisted geography changes.
+
 ## [0.1.6-alpha] — 2026-11-27
 ### Implemented; validation pending
 - Owner v0.1.5-alpha 48.1 s free-flight recording: Albert/Albert West/South/Queen street frontage conflicts, sidewalk gaps, inconsistent paint, underwater jagged terrain and extensive apparent urban flooding at 246–391 m ASL. Stationary HUD does not establish a performance stall by itself.

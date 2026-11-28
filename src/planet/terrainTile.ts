@@ -3,15 +3,18 @@
  * Purpose: emit local-origin terrain and distant water render attributes.
  * Responsibilities: sampling, vertices, normals, colors, skirts and bounds.
  * Non-responsibilities: selection, persistence, player collision.
- * Depends on: geodesy/wgs84.ts, geospatial/geospatialPipeline.ts, types.ts, three.
- * Consumers: terrainQuadtree.ts; tests/terrain-coverage.ts.
+ * Depends on: geodesy/wgs84.ts, geospatial/geospatialPipeline.ts, geospatial/urbanTerrainPolicy.ts, types.ts, three.
+ * Consumers: terrainQuadtree.ts; tests/urban-engine-continuity.ts.
  * Public: TerrainTileKey, BuiltTerrainTile, TILE_GRID_SEGMENTS, makeTileId, buildTerrainTile.
  * State/lifecycle: caller owns emitted buffers; deterministic for fixed sampler.
  * Units: geodetic degrees, ECEF metres, tile-grid indices.
  * Contracts: sea lift only for negative elevation, skirts inherit edge lift,
- * source elevations unchanged; no external IO.
+ * source elevations unchanged; record whether any grid vertex uses urban policy;
+ * no external IO.
  * Limitations: coarse triangulation and sampler accuracy limit shore detail.
- * Tests/knowledge: tests/terrain-coverage.ts; artifacts/planetary-continuity.md.
+ * Tests: tests/urban-engine-continuity.ts (actual grid footprint and revision).
+ * Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/planetary-continuity.md;
+ * CHANGELOG.md (0.1.7-alpha).
  * Status: implemented; runtime acceptance pending.
  */
 import * as THREE from 'three';
@@ -22,6 +25,7 @@ import {
   unitDirToLatLon,
 } from '../geodesy/wgs84.ts';
 import {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
+import {inBelizeCityTerrainRegion} from '../geospatial/urbanTerrainPolicy.ts';
 import {EcefVec3} from '../types.ts';
 
 export const TILE_GRID_SEGMENTS = 20;
@@ -43,6 +47,8 @@ export interface BuiltTerrainTile {
   triangleCount: number;
   lastUsedFrame: number;
   elevationRevision:number;
+  // Sampling membership, not the tile centre or an assumed LOD threshold.
+  samplesUrbanTerrain:boolean;
 }
 
 const LOD_HEAT_COLORS: readonly [number, number, number][] = [
@@ -118,6 +124,7 @@ export function buildTerrainTile(
 
   const heatRgb = LOD_HEAT_COLORS[key.level % LOD_HEAT_COLORS.length];
   let maxDistSq = 0;
+  let samplesUrbanTerrain = false;
 
   // Skirt drop proportional to tile physical span so no cracks ever appear
   const approxTileSpanMeters = 10_000_000 / (1 << key.level);
@@ -136,6 +143,9 @@ export function buildTerrainTile(
         tempDir.y,
         tempDir.z,
       );
+      // Every level uses city hydrology at these vertices; retain the exact
+      // sampling membership so boundary/coarse tiles can refresh after hydration.
+      if (inBelizeCityTerrainRegion(latDeg, lonDeg)) samplesUrbanTerrain = true;
       const sample = pipeline.sampleTerrain(latDeg, lonDeg, highDetail);
 
       const isOrbitalOcean = !highDetail && sample.elevationMeters < 0;
@@ -332,5 +342,6 @@ export function buildTerrainTile(
     triangleCount: indices.length / 3,
     lastUsedFrame: 0,
     elevationRevision:pipeline.getElevationRevision(),
+    samplesUrbanTerrain,
   };
 }

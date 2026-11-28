@@ -5,16 +5,20 @@
  * Non-responsibilities: physical player coordinates, source acquisition.
  * Layer/state: L3; owns tile cache, frontier and render material.
  * Depends on: terrainTile.ts, terrainCoverage.ts, terrainMaterial.ts, earthTextureBaker.ts,
- * geodesy/wgs84.ts, geodesy/floatingOrigin.ts, geospatial/geospatialPipeline.ts, three.
+ * ../geodesy/wgs84.ts, ../geodesy/floatingOrigin.ts, ../geospatial/geospatialPipeline.ts,
+ * ../geospatial/urbanTerrainPolicy.ts, ../constants.ts, ../types.ts, three.
  * Consumers: earthSceneScript.ts; tests/terrain-coverage.ts exercises selection helper.
  * Public surface: TerrainQuadtree, updateStreaming, syncRenderState, getStats,
  * prewarmAround, clearTileCache, setWireframe, setLodHeatMode, dispose.
  * Units: ECEF metres, geodetic altitude metres, milliseconds, tile levels.
  * Invariants: ready roots pinned, full sibling readiness before refinement;
- * no permanent data deletion, no external runtime requests.
+ * visible stale urban samples refresh before optional finer tiles; previous
+ * mesh retained until replacement is ready; no permanent data deletion or runtime external requests.
  * Lifecycle: bounded synchronous tile work; individual tile may exceed budget.
  * Failures/limits: coarse fallback not survey quality; worker/GPU timing unverified.
- * Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/planetary-continuity.md.
+ * Tests: tests/terrain-coverage.ts; tests/urban-engine-continuity.ts (refresh policy).
+ * Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/planetary-continuity.md;
+ * CHANGELOG.md (0.1.7-alpha).
  * Status: implemented, full flight acceptance not verified.
  */
 import * as THREE from 'three';
@@ -261,13 +265,17 @@ export class TerrainQuadtree extends THREE.Group {
     const stale:TerrainTileKey[]=[];
     for(const id of desiredIds){
       const tile=this.tileCache.get(id);if(!tile)continue;
-      const g=ecefToGeodetic(tile.centerEcef.x,tile.centerEcef.y,tile.centerEcef.z);
-      if(needsUrbanTileRefresh(tile.elevationRevision,revision,tile.key.level,g.latDeg,g.lonDeg))stale.push(tile.key);
+      // A tile may sample mapped city hydrology even when its centre is outside
+      // the correction envelope or its level is below the detailed threshold.
+      if(needsUrbanTileRefresh(tile.elevationRevision,revision,tile.samplesUrbanTerrain))stale.push(tile.key);
     }
     // Limit main-thread work by elapsed time as well as tile count. Root
     // coverage remains visible while delayed detail builds complete.
+    // Refresh displayed stale data before optional finer geometry. Include these
+    // keys in the reported queue so prewarming does not stop on an empty detail queue.
+    this.buildQueue.unshift(...stale);
     const buildStart=performance.now();
-    this.lastBuildCount=buildWithinBudget([...this.buildQueue,...stale],maxBuildsThisFrame,maxBuildsThisFrame===24?18:5,()=>performance.now(),key=>{
+    this.lastBuildCount=buildWithinBudget(this.buildQueue,maxBuildsThisFrame,maxBuildsThisFrame===24?18:5,()=>performance.now(),key=>{
       const id = makeTileId(key);
       const previous=this.tileCache.get(id);
       if(!previous||previous.elevationRevision!==revision){
