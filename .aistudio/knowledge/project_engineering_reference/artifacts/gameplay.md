@@ -79,3 +79,7 @@ Vehicles, NPCs, economy, combat, missions, multiplayer, inventory, durable playe
 
 ## G08 — Local dump truck (partial implementation)
 See [dump truck specification](dump-truck.md) for source links, controls, actual model constraints and acceptance. The earlier baseline vehicle-unimplemented status is historical; full simulator physics and owner acceptance remain open.
+
+
+## Physical door interaction (v0.1.17-alpha, experimental)
+**Control:** E while ordinary player playing, no Atlas/developer drawer/free-flight/vehicle. Select nearest visible resident physical door within 3 m horizontally and 0.65 m floor altitude; reject while player occupies conservative swing sector. Toggle discrete open/closed leaf; finite barrier and visible geometry share endpoints; collision index rebuilt for that chunk, overlay regenerated. Initial open preserves existing travel; changed state kept in session across GPU eviction, not saved across restart. HUD toast acknowledges actual transition or explicit no door/swing blocked. See buildingDoorGeometry.ts, buildingDoorRuntime.ts, narcoChunk3dManager.ts, localEnvironment.ts, earthSceneScript.ts, hudController.ts; tests/building-openings.ts, tests/browser/world_route_smoke.py case 28. Fixed real ground glazing blocks player/camera and transmits visible light approximately; operable sash/locking, line-of-sight, animation/sweep against static props and other actors, persistent L2 doors, upper rooms/stairs/elevators, lighting and surveyed geometry remain planned. No global completion claim. CI/owner acceptance pending.

@@ -269,3 +269,24 @@ v0.1.11-alpha visible. 0–20 s: concrete pedestrian strips continue across vehi
 
 ## Owner recording — 2026-11-28 00:42 Belize (139.03 s)
 [Issue #1](https://github.com/vibecodetech/10-99/issues/1) preserves eight timestamped defect groups, original upload hash and acceptance tests. Recorded v0.1.14-alpha, exact SHA unverified. MS1128-01 waterfront water/base conflicts; MS1128-02 channel accuracy unverified, swimming observed; MS1128-03 generic exterior; MS1128-04 empty walkable hall; MS1128-05 terrain penetration; MS1128-06 overlapping structures; MS1128-07 missing real upper floors/stairs/elevator (free-flight not a player collision probe); MS1128-08 generic site/promenade. v0.1.16-alpha implements exact-source replacement for proven wrong coast chord and shared bounded floor grade adjustment; detailed source measurements and limits in world-reconstruction.md, new tests coastal-building-ground.ts and reality-first.ts. All eight acceptance items remain open until exact-SHA tests and visual/physical retest; no claim of complete repair. Latest inspected prior HEAD be7a5e8 engineering/knowledge PASS, both local/deployed world suites PASS (10 each); deployed flight FAIL close-drawer click timeout; other cases in progress. Prior 5c51837 local core 28 PASS/1 FAIL Belmopan spawn remained at prior location; prior local/deployed flight PASS, local/deployed world PASS. Preserve previous active run; new commit triggers independent retest.
+
+## Owner manual smoke — 2026-11-28 00:56 Belize (188.5333 s)
+Source `Screen Recording 2026-11-28 005637.mp4`, 1906×912 at 30 FPS, SHA-256 `65fa74fcfff7fc8a8090eaa9c2ed10398a34cbe567c24f81d34ad3a4c06f1fc3`. Owner upload only; not copied to repository. Sampled frames at ~4 s spacing, selected full-resolution frame 00:04. HUD v0.1.16-alpha, Princess Margaret Drive, Belize City; exact deployed SHA in video unverified. All timestamps approximate and visual evidence distinct from measured physics.
+| ID | Time | Finding and acceptance |
+|---|---|---|
+| MS02-01 | 00:00–01:16 | Empty oversized hall; reconstruct actual rooms/corridors and building-specific spaces. OPEN BUILD-03/06. |
+| MS02-02 | 00:04–00:20 | Decorative door/window-like panels; no functional open/close demonstrated. Shared physical leaf and interaction required globally. |
+| MS02-03 | 00:20–00:48 | Opaque facade windows, no genuine aperture. Require physical opening, frame, actual pane and collision; operable sash where real. |
+| MS02-04 | 00:20–00:52 | Exterior-style facades, awnings and windows inside outer shell. Verify building-part ownership, no arbitrary deletion. |
+| MS02-05 | 00:40–00:48 | Narrow passage between overlapping-looking structures; measure real clearance and relation. |
+| MS02-06 | 00:48–01:04 | Green terrain at floor edges and beside walls. Actual DEM test max penetration .742707941 m; floor/site ownership remains open. |
+| MS02-07 | 00:00–01:16 | No demonstrated room systems, stairs, elevators, furnishings/services. |
+| MS02-08 | 01:20–01:28 | Permanently open bare hotel entrance; real door, safe threshold and access required. |
+| MS02-09 | 01:28–01:40 | Generic access roads, landscaping and site geometry. |
+| MS02-10 | 01:40–01:48 | Nearby generic house entrance is decorative; no actual operation demonstrated. All real buildings must be reconstructed. |
+| MS02-11 | 01:48–02:36 | Irregular waterfront sidewalk joints/transitions; verify road/footway topology and support parity. |
+| MS02-12 | 01:52–02:36 | Waterfront edge protection and site details need source verification; not every waterfront has railings, do not invent. |
+| MS02-13 | 02:40–03:00 | Repetitive facade and provisional uniform tower/annex mass. |
+| MS02-14 | throughout | Generic surfaces, missing real interior lighting, furniture and material variation. |
+| MS02-15 | throughout | Upper storeys inaccessible/unfinished, no demonstrated vertical routes. |
+Owner explicitly requires every actual door to open/close and real windows rather than facade decals. Scope global. v0.1.16 exact SHA 8be12998 engineering 29/29 geometry PASS; COAST_BUILDING min signed land 7.787 m all 22 vertices across cold/overview/detail, 900 actual DEM floor probes, zero wet, max terrain above floor .742707941 m. Local and deployed world runs 140897185102/140897184898 each 9 PASS 1 FAIL: reached inferred hotel entry interior horizontally at 1.40 m ASL, active surface TERRAIN not building_floor. Local artifact 15251894272 report/trace/screenshot retrieved; original test not weakened. Actual route crossing PASS; both flight suites PASS; deployed core 27 PASS/2 FAIL (Manuel Esquivel/Belmopan spawn unchanged). Severe software frame delays remain. v0.1.17 implements shared physical ground windows, doors and clearance-checked threshold steps; pending exact-SHA testing, not acceptance. Track in owner issue #1 and reality-acceptance.json. All MS02 acceptance remains OPEN.

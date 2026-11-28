@@ -9,10 +9,11 @@
  * Public: CLI; units: suite counts. Fail any nonzero or failed spawn; no silent skips.
  * Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/validation.md; CHANGELOG.md.
  * Also runs coastal-building-ground.ts (actual source/DEM coastal ownership).
+ * Also runs building-openings.ts (physical door, glazing, collision and state).
  * Status: implemented, new suite CI pending.
  */
 import {spawnSync} from 'node:child_process';
-const tests=['chunk-traversal','road-ownership','road-geometry-ownership','north-front-traversal','bridge-parity','search-dedup','corridor-reconstruction','physical-corridor-surfaces','geodetic-bridge-traversal','terrain-coverage','camera-clearance','dump-truck','north-front-truck','road-surface-parity','waterway-precedence','swing-bridge-assembly','channel-road-continuity','north-front-real-crossing','north-front-landing','median-drain-parity','urban-engine-continuity','downtown-scale','albert-street-evidence','albert-frontage-repair','urban-detail-repair','hotel-crossings','reality-first','coastal-building-ground'];
+const tests=['chunk-traversal','road-ownership','road-geometry-ownership','north-front-traversal','bridge-parity','search-dedup','corridor-reconstruction','physical-corridor-surfaces','geodetic-bridge-traversal','terrain-coverage','camera-clearance','dump-truck','north-front-truck','road-surface-parity','waterway-precedence','swing-bridge-assembly','channel-road-continuity','north-front-real-crossing','north-front-landing','median-drain-parity','urban-engine-continuity','downtown-scale','albert-street-evidence','albert-frontage-repair','urban-detail-repair','hotel-crossings','reality-first','coastal-building-ground','building-openings'];
 let failed=0;
 for(const test of tests){
   console.log('=== '+test+' ===');

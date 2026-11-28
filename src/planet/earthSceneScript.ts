@@ -42,6 +42,8 @@ import {TerrainQuadtree} from './terrainQuadtree.ts';
 import {XrSessionBridge} from './xrSessionBridge.ts';
 
 /**
+ * v0.1.17-alpha: E routes physical door interaction to localEnvironment.ts only during
+ * ordinary player control; no door state ownership in this orchestrator. Tests building-openings.ts.
  * File: src/planet/earthSceneScript.ts; scene lifecycle and mode orchestration.
  * Owns scene coordination, not vehicle physics. Depends on vehicle/dumpTruckController.ts,
  * vehicle/dumpTruckWorld.ts, existing character and world systems. Vehicle mode is exclusive
@@ -270,6 +272,10 @@ export class EarthSceneScript extends xb.Script {
       }
       // Vehicle ownership and interaction are exclusive with player/free-flight input.
       if(!e.repeat&&!isTyping(e.target)&&this.appMode==='playing'&&!this.freeFlight.isActive()&&!this.hud?.fullMap.isOpen()&&!this.hud?.devDrawer.isOpen()){
+        // Physical door input is ordinary player-only, never vehicle or developer flight.
+        if(e.code==='KeyE'&&!this.truck.isDriving()){
+          e.preventDefault();this.hud?.showToast(this.localEnv.interactDoor(this.character.geodetic));return;
+        }
         if(e.code==='KeyT'){
           e.preventDefault();
           // While occupied, require a stationary safe exit before replacing.

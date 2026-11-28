@@ -1,4 +1,6 @@
 /**
+ * v0.1.17-alpha: building_entry distinguishes actual threshold-step support from floor/sidewalk.
+ * Consumer buildingEntryApproach.ts; tests/building-openings.ts.
  * File: src/types.ts — 10-99 core domain types and data contracts
  *
  * Purpose:
@@ -89,6 +91,7 @@ export type SurfaceKind =
   | 'culvert'
   | 'bridge'
   | 'overpass'
+  | 'building_entry'
   | 'building_floor'
   | 'building_roof'
   | 'canal_bed'

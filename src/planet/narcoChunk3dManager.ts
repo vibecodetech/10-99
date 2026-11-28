@@ -29,6 +29,8 @@
  * Cached polygon clearance also protects generic biome foliage in visible resident chunks.
  * Units: WGS84 degrees, ECEF and chunk local metres. Tests: urban-detail-repair.ts.
  * CHANGELOG.md (0.1.13-alpha); interior floor and wall registration from building constructor; source nameplates provisional.
+ * buildingDoorRuntime.ts owns door pose/session state; manager owns GPU resources and exact collision refresh.
+ * Physical glazing uses interiorGlassMat; tests/building-openings.ts, CHANGELOG.md v0.1.17-alpha.
  * Revision tracks actual visible geometry/ownership transitions, not repository events.
  * Tests: tests/chunk-ram-cache.ts; knowledge persistence.md.
  * Limitations:
@@ -81,6 +83,7 @@ import {
   type ChunkCollisionBundle,
 } from './worldCollisionSystem.ts';
 import {createWorldMaterialSet, type WorldMaterialSet} from './worldMaterialLibrary.ts';
+import {BuildingDoorRuntime} from './buildingDoorRuntime.ts';
 
 interface LoadedChunkGpu {
   id: string;
@@ -105,6 +108,7 @@ interface LoadedChunkGpu {
 export class NarcoChunk3dManager extends THREE.Group {
   readonly collision = new WorldCollisionSystem();
   private readonly loaded = new Map<string, LoadedChunkGpu>();
+  private readonly doorRuntime=new BuildingDoorRuntime();
   private readonly tempQuat = new THREE.Quaternion();
   private readonly materials: WorldMaterialSet;
   private readonly debugMats: InfraDebugMaterials;
@@ -391,6 +395,7 @@ export class NarcoChunk3dManager extends THREE.Group {
     addMesh(buildings.concreteSteps, this.materials.concreteStructMat, false, true);
     // Interior floors participate in the same visible-support query as roads.
     addMesh(buildings.interiorFloors,this.materials.concreteStructMat,false,true,true);
+    addMesh(buildings.interiorGlass,this.materials.interiorGlassMat,false,true);
     // Batched physical wall signs use the same geodetic projection as walls.
     const signBatches=buildBuildingSignBatches(buildings.nameSigns);
     for(const batch of signBatches)addMesh(batch.geometry,batch.material,false,false);
@@ -423,6 +428,9 @@ export class NarcoChunk3dManager extends THREE.Group {
     if (!this.isSoftwareGl) addInstanced(this.foliage.shrub, this.foliage.shrubMat, props.shrubMatrices, false);
 
     // 6. Register 1:1 synchronized physical collision bundle in WorldCollisionSystem
+    // Register physical leaf poses alongside the static wall/window assembly.
+    this.doorRuntime.register(chunk.id,group,buildings.entryDoors,
+      [...roads.barriers,...props.barriers,...buildings.interiorBarriers],projection,this.materials.doorTrimMat,geometries);
     const collisionBundle: ChunkCollisionBundle = {
       chunkId: chunk.id,
       minLat: chunk.bounds.minLat,
@@ -431,7 +439,7 @@ export class NarcoChunk3dManager extends THREE.Group {
       maxLon: chunk.bounds.maxLon,
       strips: [...roads.strips, ...props.promenadeStrips,...buildings.interiorStrips],
       disks: roads.disks,
-      barriers: [...roads.barriers, ...props.barriers,...buildings.interiorBarriers],
+      barriers: this.doorRuntime.barriers(chunk.id),
       buildings: [...buildings.colliders, ...roads.monumentColliders],
       culvertCount: corridor.culverts.length,
     };
@@ -471,7 +479,25 @@ export class NarcoChunk3dManager extends THREE.Group {
     if (entry.debugOverlays) {
       for (const g of entry.debugOverlays.geometries) g.dispose();
     }
+    this.doorRuntime.unregister(entry.id);
     this.collision.unregisterChunk(entry.id);
+  }
+
+  /** Ordinary player interaction; update exact leaf barrier and rebuild stale debug geometry. */
+  interactDoor(player:GeodeticCoord):string{
+    if(!this.visible)return 'No physical door within reach.';
+    return this.doorRuntime.interact(player,(id,barriers)=>{
+      const entry=this.loaded.get(id);
+      if(!entry?.group.visible)throw Error('Door chunk no longer active');
+      entry.collisionBundle.barriers=barriers;
+      this.collision.registerChunk(entry.collisionBundle);
+      if(entry.debugOverlays){
+        entry.group.remove(entry.debugOverlays.collisionGroup,entry.debugOverlays.topologyGroup,entry.debugOverlays.waterwayGroup);
+        for(const g of entry.debugOverlays.geometries)g.dispose();
+        entry.debugOverlays=null;
+      }
+      this.applyDebugOverlaysToEntry(entry);
+    });
   }
 
   getWalkableBridges(): WalkableBridgeDeck[] {
@@ -561,6 +587,7 @@ export class NarcoChunk3dManager extends THREE.Group {
 
   dispose(): void {
     this.flushGpuCache();
+    this.doorRuntime.clear();
     this.materials.dispose();
     this.debugMats.dispose();
     this.foliage.dispose();

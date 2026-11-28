@@ -80,7 +80,8 @@ class GameUI:
 
     def close_dev(self):
         if 'hidden' not in (self.page.locator('.dev-drawer').get_attribute('class') or '').split():
-            self.page.locator(".dev-drawer").get_by_role("button",name="Close",exact=True).click(timeout=20000)
+            self.page.locator(".dev-drawer").get_by_role("button",name="Close",exact=True).click(timeout=ACTION_TIMEOUT)
+            expect(self.page.locator(".dev-drawer")).to_have_class(re.compile(r"\bhidden\b"),timeout=ACTION_TIMEOUT)
 
     def diagnostics(self):
         drawer = self.open_dev("Diag")

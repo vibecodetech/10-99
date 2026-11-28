@@ -15,6 +15,9 @@
  * Invariants:
  *   - Zero external image or CDN texture fetches (100% deterministic canvas).
  *   - All created textures and materials are cleanly released in `dispose()`.
+ * File src/planet/worldMaterialLibrary.ts; owns shared render materials; consumer narcoChunk3dManager.ts.
+ * Physical ground glazing separate from opaque facade proxies. Tests building-openings.ts;
+ * knowledge world-reconstruction.md, CHANGELOG.md v0.1.17-alpha; visual acceptance pending.
  * Limitations:
  *   - Procedural micro-detail; future phases can swap in baked photogrammetry
  *     atlases without altering chunk geometry builders.
@@ -31,6 +34,7 @@ export interface WorldMaterialSet {
   buildingWallMat: THREE.MeshStandardMaterial;
   buildingRoofMat: THREE.MeshStandardMaterial;
   buildingWindowMat: THREE.MeshStandardMaterial;
+  interiorGlassMat:THREE.MeshStandardMaterial;
   concreteStructMat: THREE.MeshStandardMaterial;
   steelTrussMat: THREE.MeshStandardMaterial;
   pedestrianRailMat: THREE.MeshStandardMaterial;
@@ -398,6 +402,9 @@ export function createWorldMaterialSet(): WorldMaterialSet {
     vertexColors: true, map: roof.map, bumpMap: roof.bump, bumpScale: 0.06, roughness: 0.56, metalness: 0.28,
   });
   const buildingWindowMat = new THREE.MeshStandardMaterial({map: winTex, roughness: 0.16, metalness: 0.42});
+  // Actual fixed panes use transparent, double-sided glazing in wall openings;
+  // opaque proxy facade texture remains separate for unconstructed storeys.
+  const interiorGlassMat=new THREE.MeshStandardMaterial({color:0xb3d9e4,roughness:.14,metalness:0,transparent:true,opacity:.24,depthWrite:false,side:THREE.DoubleSide});
   const concreteStructMat = new THREE.MeshStandardMaterial({
     map: concrete.map, bumpMap: concrete.bump, bumpScale: 0.035, color: 0xc2beb4, roughness: 0.84, metalness: 0.04,
   });
@@ -422,12 +429,12 @@ export function createWorldMaterialSet(): WorldMaterialSet {
   });
   const materials: THREE.Material[] = [
     asphaltMat, curbMat, redCurbMat, laneWhiteMat, laneYellowMat, buildingWallMat, buildingRoofMat,
-    buildingWindowMat, concreteStructMat, steelTrussMat, pedestrianRailMat, pedestrianFenceMat, guardrailYellowMat, roundaboutTurfMat,
+    buildingWindowMat, interiorGlassMat, concreteStructMat, steelTrussMat, pedestrianRailMat, pedestrianFenceMat, guardrailYellowMat, roundaboutTurfMat,
     canalWaterMat, flagClothMat, doorTrimMat, accentPaintedMat,
   ];
   return {
     asphaltMat, curbMat, redCurbMat, laneWhiteMat, laneYellowMat, buildingWallMat, buildingRoofMat,
-    buildingWindowMat, concreteStructMat, steelTrussMat, pedestrianRailMat, pedestrianFenceMat, guardrailYellowMat, roundaboutTurfMat,
+    buildingWindowMat, interiorGlassMat, concreteStructMat, steelTrussMat, pedestrianRailMat, pedestrianFenceMat, guardrailYellowMat, roundaboutTurfMat,
     canalWaterMat, flagClothMat, doorTrimMat, accentPaintedMat,
     dispose: () => {
       for (const t of textures) t.dispose();

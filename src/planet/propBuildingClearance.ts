@@ -8,6 +8,9 @@
  * Contract: reject inside or within requested radius of original roof/footprint;
  * conservative for corrected Albert walls; no source mutation, no IO, deterministic.
  * Non-responsibilities: cross-chunk survey, foliage collision, tree acquisition.
+ * Optional exact ignoreId supports an entrance projecting away from its own ring;
+ * caller independently excludes the owning concave footprint. Other rings still block.
+ * Consumer chunkBuildingBuilder.ts; tests/building-openings.ts; CHANGELOG.md v0.1.17-alpha.
  * Limits: source footprints may not include all eaves; caller reserves margin.
  * Tests: tests/urban-detail-repair.ts; knowledge recording-audit-register.md;
  * CHANGELOG.md. Status: implemented, CI pending.
@@ -15,7 +18,7 @@
 import type {NarcoBuilding} from '../world/worldRegistryTypes.ts';
 import {pointToSegmentDist2D} from './chunkCorridorTypes.ts';
 type P={x:number;z:number};
-type Ring={points:P[];minX:number;maxX:number;minZ:number;maxZ:number};
+type Ring={id:string;points:P[];minX:number;maxX:number;minZ:number;maxZ:number};
 const CELL=32;
 export function pointInLocalRing(x:number,z:number,p:readonly P[]):boolean{
  let inside=false;
@@ -32,20 +35,20 @@ export function buildPropBuildingClearance(buildings:readonly NarcoBuilding[],la
    if(b.footprint.length<3)continue;
    const points=b.footprint.map(([a,o])=>({x:(o-lon)*mx,z:-(a-lat)*my}));
    const xs=points.map(p=>p.x),zs=points.map(p=>p.z);
-   const ring={points,minX:Math.min(...xs),maxX:Math.max(...xs),minZ:Math.min(...zs),maxZ:Math.max(...zs)};
+   const ring={id:b.id,points,minX:Math.min(...xs),maxX:Math.max(...xs),minZ:Math.min(...zs),maxZ:Math.max(...zs)};
    // Index original mapped envelope, conservative even after provisional wall clipping.
    for(let i=Math.floor(ring.minX/CELL);i<=Math.floor(ring.maxX/CELL);i++)
    for(let j=Math.floor(ring.minZ/CELL);j<=Math.floor(ring.maxZ/CELL);j++){
      const key=i+'_'+j,bucket=grid.get(key)??[];bucket.push(ring);grid.set(key,bucket);
    }
  }
- return (x:number,z:number,radius:number):boolean=>{
+ return (x:number,z:number,radius:number,ignoreId?:string):boolean=>{
    if(!Number.isFinite(x)||!Number.isFinite(z)||!Number.isFinite(radius)||radius<0)throw Error('Invalid prop clearance input');
    const tested=new Set<Ring>();
    for(let i=Math.floor((x-radius)/CELL);i<=Math.floor((x+radius)/CELL);i++)
    for(let j=Math.floor((z-radius)/CELL);j<=Math.floor((z+radius)/CELL);j++){
      for(const r of grid.get(i+'_'+j)??[]){
-       if(tested.has(r))continue;tested.add(r);
+       if(r.id===ignoreId||tested.has(r))continue;tested.add(r);
        if(x+radius<r.minX||x-radius>r.maxX||z+radius<r.minZ||z-radius>r.maxZ)continue;
        if(pointInLocalRing(x,z,r.points))return false;
        for(let k=0;k<r.points.length;k++){

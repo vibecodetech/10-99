@@ -107,7 +107,7 @@ function meshes(values:unknown[]){
    const mesh=new T.Mesh(g,material);mesh.updateMatrixWorld(true);return mesh;
  });
 }
-const solids=meshes([buildings.walls,buildings.roofs,buildings.windows,buildings.doorsTrim,buildings.accentPainted,buildings.concreteSteps]);
+const solids=meshes([buildings.walls,buildings.roofs,buildings.windows,buildings.interiorGlass,buildings.doorsTrim,buildings.accentPainted,buildings.concreteSteps]);
 const surfaces=meshes([roads.asphalt,roads.curb,roads.redCurb]);
 function projectedPoint(la:number,lo:number,alt:number){
  const x=(lo-lon)*mx,z=-(la-lat)*my,p={x:0,y:0,z:0};

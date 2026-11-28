@@ -10,6 +10,7 @@
  * Responsibilities: positive/negative crossing/door/wall/floor/upper volume checks,
  * raw source guard, independently raycast generated mesh. No source writes or network.
  * Non-responsibilities: surveyed hotel layout, actual road paint, real terrain or browser acceptance.
+ * Door identity from buildingDoorGeometry.ts; ground glazing now owns real apertures.
  * Failure: assertion fails CI. Knowledge world-reconstruction.md; CHANGELOG.md.
  * Status: validation pending.
  */
@@ -22,6 +23,7 @@ import {emitRoadSidewalkSpans} from '../src/planet/roadSidewalkSpans.ts';
 import {createPosNormUvBuf} from '../src/planet/chunkGeometryUtils.ts';
 import {createRoadSurfaceProjector} from '../src/planet/roadSurfaceTriangles.ts';
 import {buildChunkBuildingsGeometry} from '../src/planet/chunkBuildingBuilder.ts';
+import {doorBarrier} from '../src/planet/buildingDoorGeometry.ts';
 import {WorldCollisionSystem,type SurfaceStripCollider} from '../src/planet/worldCollisionSystem.ts';
 import {ChunkGeodeticProjection} from '../src/planet/chunkGeodeticProjection.ts';
 import {GeospatialPipeline} from '../src/geospatial/geospatialPipeline.ts';
@@ -68,9 +70,13 @@ assert.ok(rec.depthM>200&&rec.depthM<205);assert.ok(rec.provenance.includes('ann
 assert.ok(mesh.interiorFloors&&mesh.walls&&mesh.roofs);assert.equal(mesh.interiorStrips.length,1);
 const upper=mesh.colliders[0];assert.ok(upper.baseElevM>rec.baseElevM+2.65);
 assert.ok(mesh.interiorBarriers.length>20);
-const entry=mesh.interiorBarriers.find(b=>b.baseElevM>rec.baseElevM+2&&b.baseElevM<upper.baseElevM);assert.ok(entry,'missing physical lintel/door gap');
+// Identify the real entry lintel by exact door endpoints, not the first high
+// barrier (window lintels now share this collision registry).
+assert.equal(mesh.entryDoors.length,1);assert.ok(mesh.interiorGlass);
+const door=mesh.entryDoors[0],closed=doorBarrier(door,false);
+const entry=mesh.interiorBarriers.find(b=>Math.abs(b.lat1-closed.lat1)<1e-9&&Math.abs(b.lon1-closed.lon1)<1e-9&&Math.abs(b.lat2-closed.lat2)<1e-9&&Math.abs(b.lon2-closed.lon2)<1e-9&&b.baseElevM>=closed.topElevM-1e-6);assert.ok(entry,'missing physical lintel/door gap');
 const registry=new WorldCollisionSystem();
-registry.registerChunk({...source.bounds,chunkId:'hotel',strips:mesh.interiorStrips,disks:[],barriers:mesh.interiorBarriers,buildings:mesh.colliders,culvertCount:0});
+registry.registerChunk({...source.bounds,chunkId:'hotel',strips:mesh.interiorStrips,disks:[],barriers:[...mesh.interiorBarriers,doorBarrier(door,true)],buildings:mesh.colliders,culvertCount:0});
 // Doorway midpoint and both sides at the same floor elevation. Derive the
 // inward normal from the clockwise local ring and barrier orientation.
 const midLat=(entry.lat1+entry.lat2)/2,midLon=(entry.lon1+entry.lon2)/2;
@@ -84,7 +90,7 @@ assert.equal(registry.isPointInsideBuilding(inside.lat,inside.lon,floor.elevM,.3
 assert.equal(registry.isCameraObstructed(inside.lat,inside.lon,floor.elevM+1.5),false);
 assert.equal(registry.isPointInsideBuilding(inside.lat,inside.lon,upper.baseElevM+.2,.34),true,'unfinished upper floors must remain solid');
 // Negative control on a non-door perimeter wall.
-const wall=mesh.interiorBarriers.find(b=>b.baseElevM<rec.baseElevM+.5&&Math.hypot((b.lat2-b.lat1)*my,(b.lon2-b.lon1)*mx)>5);assert.ok(wall);
+const wall=mesh.interiorBarriers.find(b=>b.baseElevM<rec.baseElevM+.5&&b.topElevM>rec.baseElevM+2&&Math.hypot((b.lat2-b.lat1)*my,(b.lon2-b.lon1)*mx)>.5);assert.ok(wall);
 const wl=(wall.lat1+wall.lat2)/2,wo=(wall.lon1+wall.lon2)/2;
 assert.equal(registry.isCameraObstructed(wl,wo,floor.elevM+1),true);
 assert.equal(registry.resolveHorizontalMovement(wl,wo,wl,wo,floor.elevM,.34).hitKind,'building_wall');

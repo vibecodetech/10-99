@@ -25,6 +25,8 @@
  * State: owns local render patch, foliage, settlement and chunk manager lifecycles.
  * Units: WGS84 degrees, local metres; no persistent source mutations.
  * Tests: geodetic-bridge-traversal, physical-corridor-surfaces, browser smoke.
+ * Door input forwards to narcoChunk3dManager.ts; no local door state. Tests building-openings.ts;
+ * CHANGELOG.md v0.1.17-alpha.
  * Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/planetary-continuity.md.
  * Status: implementation changed; rendered canal alignment needs independent smoke.
  */
@@ -220,6 +222,9 @@ export class LocalEnvironment extends THREE.Group {
   probeVisibleSupport(coord: GeodeticCoord, origin: FloatingOrigin): number | null {
     return this.chunk3d.probeVisibleSupport(coord, origin);
   }
+
+  /** Route ordinary player door input to the resident physical geometry owner. */
+  interactDoor(player:GeodeticCoord):string{return this.chunk3d.interactDoor(player);}
 
   getCollisionSystem() {
     return this.chunk3d.collision;

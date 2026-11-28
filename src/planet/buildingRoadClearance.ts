@@ -9,6 +9,8 @@
  * Public: buildFacadeClearance. Lifecycle: transient index per building batch.
  * Units: local east/south metres. Deterministic; finite spatial grid.
  * Contract: explicit widths respected by shared road resolver; no invented parcels.
+ * Optional protectPaths includes all mapped pedestrian corridors for new step placement.
+ * Tests building-openings.ts; CHANGELOG.md v0.1.17-alpha.
  * Limits: centerline capsule estimate, not exact road miter/sidewalk/building intersection;
  * street-facing wall conflicts remain separate. Tests: tests/urban-engine-continuity.ts,
  * tests/albert-street-evidence.ts. CHANGELOG.md (0.1.9-alpha).
@@ -19,12 +21,12 @@ import {isAlbertMappedSidewalk} from '../world/albertStreetEvidence.ts';
 import {getEffectiveRoadWidth,pointToSegmentDist2D} from './chunkCorridorTypes.ts';
 type Segment={ax:number;az:number;bx:number;bz:number;half:number};
 const CELL=32,MAX_PROJECTION=2;
-export function buildFacadeClearance(roads:readonly NarcoRoad[],lat:number,lon:number,my:number,mx:number){
+export function buildFacadeClearance(roads:readonly NarcoRoad[],lat:number,lon:number,my:number,mx:number,protectPaths=false){
   const cells=new Map<string,Segment[]>();
   // Protect the two positively identified mapped Albert sidewalks as well as
   // carriageways. Other paths and grade-separated bridges retain prior behavior.
   for(const r of roads){
-    if(r.bridge||(['footway','path','steps','cycleway','pedestrian'].includes(r.highway)&&!isAlbertMappedSidewalk(r)))continue;
+    if(r.bridge||(!protectPaths&&['footway','path','steps','cycleway','pedestrian'].includes(r.highway)&&!isAlbertMappedSidewalk(r)))continue;
     for(let i=1;i<r.coords.length;i++){
       const a=r.coords[i-1],b=r.coords[i];
       const s={ax:(a[1]-lon)*mx,az:-(a[0]-lat)*my,bx:(b[1]-lon)*mx,bz:-(b[0]-lat)*my,half:getEffectiveRoadWidth(r)/2};

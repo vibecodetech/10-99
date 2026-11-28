@@ -2,6 +2,14 @@
 
 The latest heading is the exact version displayed in the game title and HUD and in release.json. Each gameplay-affecting update increments the version. Commit SHA distinguishes exact builds, including documentation-only commits. No entry implies owner acceptance.
 
+## [0.1.17-alpha] — 2026-11-28
+### Physical building openings and threshold interaction — validation pending
+- Owner manual smoke MS02-01–15 (v0.1.16-alpha, 188.53 s): empty hall, decorative doors/windows, overlapping facades, terrain penetration, incomplete upper floors, waterfront/site and material deficiencies. Canonical register and issue #1 updated.
+- Shared physical inferred ground entry leaf with E-key open/close, actual finite collision for both hinged poses, conservative player swing guard, session state across GPU eviction, visible feedback. Initially open for compatibility; no animation, locks, static-scene sweep, multi-actor or restart persistence yet.
+- Eligible ground shells use actual wall openings, transparent fixed panes, physical frames and collision, not painted masonry. Legacy solid/upper proxies and identified shutters remain unresolved; actual sash and room layouts require evidence.
+- Clearance-checked dry threshold steps (max 0.18 m riser, 0.36 m tread) with exact support triangles; allow otherwise inaccessible ground shell only when inferred steps fit. No terrain fill, road/path or other building encroachment. Larger grades and source-part conflicts remain open.
+- Positive/negative door, glass, wall, step, residency tests and real E-key close/blocked approach/reopen/enter/exit browser scenario; preserve older crossing and doorway gates. Developer Close now uses bounded action timeout and confirms hidden state; underlying Atlas/performance defects open. Prior v0.1.16 actual DEM max floor penetration 0.743 m and both world doorway support FAIL; no claim of closure until retest.
+
 ## [0.1.16-alpha] — 2026-11-28
 ### Coastal reconstruction and interior terrain reconciliation — validation pending
 - Owner manual smoke [issue #1](https://github.com/vibecodetech/10-99/issues/1): the approximate cold-start shoreline classified 11 of 22 distinct hotel footprint vertices as sea; exact packaged c_1114744560 classified all 22 as land. Replace only that proven bad chord with its 68-point persistent detailed counterpart; source-matched overview and detailed ownership avoids competing coastlines. No raw world asset mutation or shoreline fill. Other legacy coast intervals remain provisional.

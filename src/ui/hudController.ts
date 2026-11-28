@@ -1,4 +1,6 @@
 /**
+ * v0.1.17-alpha: controls reference includes E physical door interaction, routed by earthSceneScript.ts.
+ * HUD owns feedback only; tests/browser/world_route_smoke.py.
  * File: src/ui/hudController.ts — title, HUD and pause presentation.
  * Responsibilities: create shell, controls and live telemetry display; delegate atlas/minimap/dev.
  * Non-responsibilities: physics, world persistence or release deployment.
@@ -331,6 +333,7 @@ export class HudController {
         <span class="key-label">Scroll Wheel</span><span>Camera Distance / Flight Speed</span>
         <span class="key-label">M</span><span>Open / Close Full-Screen World Map</span>
         <span class="key-label">F2</span><span>Toggle Developer Exploration Mode</span>
+        <span class="key-label">E</span><span>Open / Close Nearby Physical Door (step clear of swing)</span>
         <span class="key-label">I</span><span>Toggle Location & Street Details</span>
         <span class="key-label">H</span><span>Hide or Show Bottom Control Dock</span>
       </div>

@@ -4,7 +4,9 @@
   "owner_observation": {
     "date": "2026-11-28",
     "source": "Owner message, not independent browser evidence",
-    "summary": "Only Princess Hotel appears accessible; huge empty interior, fake upper floors, no stairs or elevator. All buildings must match reality."
+    "summary": "Only Princess Hotel appears accessible; huge empty interior, fake upper floors, no stairs or elevator. All buildings must match reality.",
+    "latest_recording": "2026-11-28 00:56 v0.1.16-alpha; 188.5333 s; MS02-01–15 in recording-audit-register.md",
+    "door_window_directive": "Every actual door opens/closes; genuine windows and structural openings rather than painted facade proxies worldwide."
   },
   "requirements": [
     {
@@ -12,7 +14,7 @@
       "scope": "All buildings worldwide",
       "requirement": "Evidence-based footprint, envelope, entrance threshold, accessible interior and actual player entry/exit; unsafe or unresolved entries remain open, never accepted as solid proxies.",
       "status": "OPEN",
-      "evidence": "Owner reports only Princess Hotel accessible; no planet-wide accessibility audit. MS1128-05/06: actual source and bounded floor grade checks added; foundation and overlapping-part roles unresolved."
+      "evidence": "Owner reports only Princess Hotel accessible; no planet-wide accessibility audit. MS1128-05/06: actual source and bounded floor grade checks added; foundation and overlapping-part roles unresolved. v0.1.16 both local/deployed doorway floor support FAIL at 1.40 m ASL; v0.1.17 physical leaf/threshold steps experimental, retest pending."
     },
     {
       "id": "BUILD-02",
@@ -24,9 +26,9 @@
     {
       "id": "BUILD-03",
       "scope": "All building interiors worldwide",
-      "requirement": "Source-supported rooms, corridors, entrances, functional doors, circulation and negative wall collision tests; visually plausible provisional layout never counts as verified reality.",
+      "requirement": "Source-supported rooms, corridors, entrances, functional doors, circulation and negative wall collision tests; visually plausible provisional layout never counts as verified reality. Every real door must physically open and close with synchronized collision; actual glazing/frames and operable windows where real. No opaque painted wall pretending to be a functional window.",
       "status": "OPEN",
-      "evidence": "Owner reports huge empty hall in hotel; no verified room plan."
+      "evidence": "Owner reports huge empty hall in hotel; no verified room plan. MS02-02/03/08/10: ground physical entry leaf/fixed glazing implemented for eligible shells, other doors/windows/rooms remain open."
     },
     {
       "id": "BUILD-04",
@@ -47,7 +49,7 @@
       "scope": "All buildings and public spaces worldwide",
       "requirement": "Reference-backed materials, furnishing, signage, lighting, utilities and room purpose; individual visual comparison with source photos/video/plans where legally available; unknowns recorded.",
       "status": "OPEN",
-      "evidence": "Owner rejects empty generic hotel interior; actual layout and annex heights unverified."
+      "evidence": "Owner rejects empty generic hotel interior; actual layout and annex heights unverified. MS02-01–15; actual hotel part layout and material/lighting/furnishing details not accepted."
     },
     {
       "id": "WORLD-01",

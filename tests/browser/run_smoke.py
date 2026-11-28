@@ -20,7 +20,7 @@ from game_ui import GameUI
 from planetary_flight import continuous_flight
 from dump_truck_smoke import truck_smoke
 from smoke_suites import required_cases
-from world_route_smoke import crossing_smoke, hotel_smoke
+from world_route_smoke import crossing_smoke, hotel_smoke, hotel_door_cycle
 
 URL=os.environ.get("SMOKE_URL","https://10-99.10-99.workers.dev").rstrip("/")
 EXPECTED=os.environ.get("SMOKE_EXPECTED_COMMIT","")
@@ -183,6 +183,7 @@ def main():
                 if entered and SUITE in ("world","all"):
                     E.case("26_albert_sidewalk_crossing",lambda:crossing_smoke(ui,E))
                     E.case("27_hotel_doorway_enter_exit",lambda:hotel_smoke(ui,E))
+                    E.case("28_hotel_physical_door_cycle",lambda:hotel_door_cycle(ui,E))
                 if entered and SUITE in ("flight","all"):
                     E.case("23_free_flight",lambda:ui.teleport(17.4956,-88.1864,120,False))
                     E.case("23b_continuous_surface_space_surface",lambda:continuous_flight(ui,E))

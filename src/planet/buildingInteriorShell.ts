@@ -12,6 +12,8 @@
  * Units: local east/up/south metres, WGS84 degrees, ASL. Deterministic; no IO.
  * Invariants: walls and barriers share finite endpoints; no volume collider in accessible
  * floor; upper volume remains solid. No invented real room layout.
+ * Ground apertures accept buildingGroundWindows.ts plan; leaf and pane collision owned by respective assemblies.
+ * Tests: tests/building-openings.ts; CHANGELOG.md v0.1.17-alpha.
  * Limits: pilot single hall only, entrance inferred from street-facing edge; terrain and
  * doorway approach require owner validation. No runtime access controls.
  * Tests: tests/hotel-crossings.ts; knowledge world-reconstruction.md; CHANGELOG.md.
@@ -23,6 +25,7 @@ import {pushColoredTri} from './chunkBuildingSurfaces.ts';
 import type {BarrierSegmentCollider,SurfaceStripCollider} from './worldCollisionSystem.ts';
 import type {DeckTriangle,DeckVertex} from './pedestrianDeckSupport.ts';
 import {WGS84_MEAN_RADIUS} from '../constants.ts';
+import type {GroundWindow} from './buildingGroundWindows.ts';
 export type InteriorPoint={e:number;s:number};
 export type InteriorShell={entryEdge:number;doorWidth:number;doorHeight:number;floorY:number;ceilingY:number;lat:number;lon:number;my:number;mx:number;name:string};
 const THICKNESS=.18;
@@ -40,7 +43,7 @@ function geo(s:InteriorShell,e:number,y:number,z:number):DeckVertex{
 /** Ground wall boxes are centered on the perimeter. Door jambs terminate at
  * the same endpoints as the finite collision barriers. Lintel is physical but
  * above walking height; upper mass remains separately solid. */
-export function emitInteriorWallEdge(buf:PosNormUvColBuf,barriers:BarrierSegmentCollider[],s:InteriorShell,a:InteriorPoint,b:InteriorPoint,index:number,rgb:readonly[number,number,number]):void{
+export function emitInteriorWallEdge(buf:PosNormUvColBuf,barriers:BarrierSegmentCollider[],s:InteriorShell,a:InteriorPoint,b:InteriorPoint,index:number,rgb:readonly[number,number,number],windows:readonly GroundWindow[]=[]):void{
  const dx=b.e-a.e,dz=b.s-a.s,len=Math.hypot(dx,dz);if(len<.05)return;
  const ux=dx/len,uz=dz/len,nx=-uz,nz=ux;
  const emit=(start:number,end:number,low:number,high:number)=>{
@@ -51,10 +54,20 @@ export function emitInteriorWallEdge(buf:PosNormUvColBuf,barriers:BarrierSegment
    barriers.push({lat1:p[0],lon1:p[1],lat2:q[0],lon2:q[1],baseElevM:p[2],endBaseElevM:q[2],
     topElevM:p[2]+high-low,endTopElevM:q[2]+high-low,thicknessM:THICKNESS,kind:'building_wall'});
  };
- if(index!==s.entryEdge){emit(0,len,s.floorY-.15,s.ceilingY);return;}
- const start=(len-s.doorWidth)/2,end=start+s.doorWidth;
- emit(0,start,s.floorY-.15,s.ceilingY);emit(end,len,s.floorY-.15,s.ceilingY);
- emit(start,end,s.floorY+s.doorHeight,s.ceilingY);
+ // Decompose wall into non-overlapping jambs, sills and lintels. The window
+ // assembly owns the physical glass; the door runtime owns the movable leaf.
+ const apertures=[...windows];
+ if(index===s.entryEdge){const start=(len-s.doorWidth)/2;apertures.push({start,end:start+s.doorWidth,low:s.floorY,high:s.floorY+s.doorHeight});}
+ apertures.sort((a,b)=>a.start-b.start);
+ let cursor=0;
+ for(const opening of apertures){
+  if(opening.start<cursor-1e-7||opening.end>len+1e-7||opening.high>s.ceilingY+1e-7)throw Error('Invalid overlapping facade aperture');
+  emit(cursor,opening.start,s.floorY-.15,s.ceilingY);
+  emit(opening.start,opening.end,s.floorY-.15,opening.low);
+  emit(opening.start,opening.end,opening.high,s.ceilingY);
+  cursor=opening.end;
+ }
+ emit(cursor,len,s.floorY-.15,s.ceilingY);
 }
 /** Same triangulation feeds visible floor and physical support. Ceiling faces down,
  * preserving a real enclosed space without a phantom full-footprint ground collider. */

@@ -45,7 +45,8 @@ SUITES = {
     ],
     "world": [
         "26_albert_sidewalk_crossing",
-        "27_hotel_doorway_enter_exit"
+        "27_hotel_doorway_enter_exit",
+        "28_hotel_physical_door_cycle"
     ]
 }
 

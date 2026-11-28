@@ -5,6 +5,7 @@ Owns measured route samples; no direct game state writes, no teleport between wa
 Units WGS84 degrees, metres, heading degrees, seconds. Real input is nondeterministic.
 Missing route, exact heading or live surface is NOT VERIFIED; blocked traversal fails.
 Non-responsibilities: surveyed hotel layout, visual paint fidelity, stairs/elevators not built.
+Door-cycle case observes real E interaction, blocked approach and reopened traversal.
 Knowledge docs/browser-smoke.md, continuous-repair-loop.md; status validation pending.
 """
 import json
@@ -102,4 +103,42 @@ def hotel_smoke(ui,evidence):
     assert after.get("Active Surface","").lower()!="building_floor","Exit remains inside floor"
     result["checks"].append(after)
     assert all(abs(b["alt_m"]-a["alt_m"])<=.45 for a,b in zip(samples,samples[1:])), "Abrupt elevation or fall through doorway"
+    return result
+
+
+def hotel_door_cycle(ui,evidence):
+    """Real E-key close, attempted blocked walking, reopen and actual entry/exit."""
+    route=fixture(evidence,"hotel-route")
+    samples=[]
+    start=start_route(ui,route["outside"])
+    ui.close_dev()
+    ui.page.locator("body").click(position={"x":5,"y":5},timeout=60000)
+    ui.page.keyboard.press("e")
+    from playwright.sync_api import expect
+    expect(ui.page.locator(".hud-toast")).to_have_text("Door closed.",timeout=60000)
+    evidence.screenshot("hotel_door_closed")
+    # A failed walk alone does not prove collision. Require measured progress
+    # toward the door and that no sample crossed the closed doorway plane.
+    try:
+        walk_to(ui,evidence,route["inside"],samples,timeout=35)
+    except AssertionError as exc:
+        if not str(exc).startswith("Player did not reach waypoint:"):
+            raise
+    else:
+        raise AssertionError("Player traversed a closed door")
+    east,north=vector(route["outside"],route["inside"])
+    length=math.hypot(east,north)
+    progress=[(vector(route["outside"],p)[0]*east+vector(route["outside"],p)[1]*north)/length for p in samples]
+    assert progress and max(progress)>.45,"Closed-door test never moved toward the door"
+    assert max(progress)<length/2+.12,"Player crossed closed-door plane"
+    # Step away from sweep before toggling again, using ordinary movement.
+    walk_to(ui,evidence,route["outside"],samples)
+    ui.page.keyboard.press("e")
+    expect(ui.page.locator(".hud-toast")).to_have_text("Door opened.",timeout=60000)
+    evidence.screenshot("hotel_door_open")
+    walk_to(ui,evidence,route["inside"],samples)
+    inside=observe(ui,"building_floor")
+    walk_to(ui,evidence,route["outside"],samples)
+    result={"start":start,"closed_max_progress_m":max(progress),"closed_plane_m":length/2,"inside":inside,"samples":samples}
+    evidence.report["hotel_door_cycle"]=result
     return result

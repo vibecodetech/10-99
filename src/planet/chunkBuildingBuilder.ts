@@ -38,6 +38,11 @@
  * buildingInteriorGrade.ts reconciles modest sampled dry-terrain penetration only when
  * threshold/headroom remain valid. Larger conflicts are exposed in inspector provenance.
  * Tests: tests/coastal-building-ground.ts; CHANGELOG.md v0.1.16-alpha.
+ * buildingDoorGeometry.ts and buildingGroundWindows.ts own physical inferred ground openings;
+ * entryDoors and interiorGlass are consumed by narcoChunk3dManager.ts.
+ * buildingEntryApproach.ts emits checked dry threshold treads and exact support;
+ * buildingRoadClearance/propBuildingClearance protect mapped corridors and other rings.
+ * Tests: tests/building-openings.ts; CHANGELOG.md v0.1.17-alpha.
  * New consumers/dependencies: buildingNameSigns.ts, buildingFacadeDetail.ts, src/world/buildingIdentity.ts.
  * Named wall sign records are consumed by narcoChunk3dManager.ts; tests/urban-detail-repair.ts.
  * Status: implemented procedural approximation; owner visual acceptance pending.
@@ -53,6 +58,10 @@ import {resolvePrincessHotelEvidence} from '../world/princessHotelEvidence.ts';
 import {createInteriorShell,emitInteriorWallEdge,emitInteriorFloorAndCeiling} from './buildingInteriorShell.ts';
 import {resolveGroundInterior} from './buildingEntryPolicy.ts';
 import {resolveInteriorGrade} from './buildingInteriorGrade.ts';
+import {createEntryDoor,type DoorDefinition} from './buildingDoorGeometry.ts';
+import {planGroundWindows,emitWindowAssembly} from './buildingGroundWindows.ts';
+import {planEntryApproach,emitEntryApproach} from './buildingEntryApproach.ts';
+import {buildPropBuildingClearance,pointInLocalRing} from './propBuildingClearance.ts';
 import {fitBuildingEnvelope} from './buildingEnvelope.ts';
 import {buildFacadeClearance} from './buildingRoadClearance.ts';
 import {albertSourceConflictNote} from '../world/albertStreetEvidence.ts';
@@ -92,6 +101,8 @@ export interface ChunkBuildingGeometries {
   accentPainted: THREE.BufferGeometry | null;
   concreteSteps: THREE.BufferGeometry | null;
   interiorFloors: THREE.BufferGeometry|null;
+  interiorGlass:THREE.BufferGeometry|null;
+  entryDoors:DoorDefinition[];
   interiorBarriers:BarrierSegmentCollider[];
   interiorStrips:SurfaceStripCollider[];
   inspectRecords: BuildingInspectRecord[];
@@ -124,6 +135,7 @@ export function buildChunkBuildingsGeometry(
   const accentPainted = createPosNormUvColBuf();
   const concreteSteps = createPosNormUvBuf();
   const interiorFloors=createPosNormUvColBuf();
+  const interiorGlass=createPosNormUvBuf(),entryDoors:DoorDefinition[]=[];
   const interiorBarriers:BarrierSegmentCollider[]=[];
   const interiorStrips:SurfaceStripCollider[]=[];
   const inspectRecords: BuildingInspectRecord[] = [];
@@ -131,6 +143,8 @@ export function buildChunkBuildingsGeometry(
   const identities=resolveBuildingIdentities(chunk.buildings,chunk.pois);
   const colliders: BuildingCollider[] = [];
   const facadeClearance=buildFacadeClearance(chunk.roads,anchorLat,anchorLon,metersPerLat,metersPerLon);
+  const entryClearance=buildFacadeClearance(chunk.roads,anchorLat,anchorLon,metersPerLat,metersPerLon,true);
+  const buildingClearance=buildPropBuildingClearance(chunk.buildings,anchorLat,anchorLon,metersPerLat,metersPerLon);
 
   // Spatial-hash local street midpoints (40 m cells) so primary-facade lookup is O(1)
   const ROAD_CELL = 40.0;
@@ -285,13 +299,32 @@ export function buildChunkBuildingsGeometry(
 
     // Apply generic entrance eligibility worldwide. Preserve the existing hotel
     // fixture while its actual entrance and annex geometry remain unresolved.
-    const entry=hotel?{shell:createInteriorShell(ring,primaryEdgeIdx,plinthTopY,plinthTopY+spec.floorHeightM,anchorLat,anchorLon,metersPerLat,metersPerLon,b.name),note:'hotel pilot; approach unverified'}:
-      resolveGroundInterior({ring,edge:primaryEdgeIdx,floorY:plinthTopY,ceilingY:plinthTopY+spec.floorHeightM,lat:anchorLat,lon:anchorLon,my:metersPerLat,mx:metersPerLon,name:b.name,doorWidth:spec.doorWidthM,doorHeight:spec.doorHeightM,sampleElevation:(la,lo)=>pipeline.sampleElevation(la,lo)});
+    const sampleElevation=(la:number,lo:number)=>pipeline.sampleElevation(la,lo);
+    const opening=createInteriorShell(ring,primaryEdgeIdx,plinthTopY,plinthTopY+spec.floorHeightM,anchorLat,anchorLon,metersPerLat,metersPerLon,b.name,hotel?2:spec.doorWidthM,hotel?2.35:spec.doorHeightM);
+    const entry=hotel?{shell:opening,note:'hotel pilot; approach unverified'}:
+      resolveGroundInterior({ring,edge:primaryEdgeIdx,floorY:plinthTopY,ceilingY:plinthTopY+spec.floorHeightM,lat:anchorLat,lon:anchorLon,my:metersPerLat,mx:metersPerLon,name:b.name,doorWidth:spec.doorWidthM,doorHeight:spec.doorHeightM,sampleElevation});
+    // Admit an otherwise unreachable opening only with a complete dry physical
+    // threshold plan, never through an overlapping building or mapped corridor.
+    const approachFor=(door:DoorDefinition)=>{
+      const cx=door.hinge.e+door.ux*door.width/2,cz=door.hinge.s+door.uz*door.width/2;
+      const own=ring.map(p=>({x:p.e,z:p.s}));
+      return planEntryApproach(door,entryClearance(cx,cz,door.ux,door.uz,door.width/2),sampleElevation,
+        (e,z)=>!pointInLocalRing(e,z,own)&&buildingClearance(e,z,.025,b.id));
+    };
+    if(!entry.shell&&opening&&approachFor(createEntryDoor(b.id,ring,opening))){
+      entry.shell=opening;entry.note='provisional physical threshold steps; surveyed access/layout unresolved';
+    }
     // Check actual terrain inside eligible shells, not only the entrance/center.
     // Never bury or fill real water or compromise the current access to hide a conflict.
     const grade=entry.shell?resolveInteriorGrade(ring,entry.shell,(la,lo)=>pipeline.sampleElevation(la,lo)):null;
     const interior=grade?.shell??entry.shell;
-    if(interior)emitInteriorFloorAndCeiling(interiorFloors,walls,interiorStrips,ring,interior);
+    let approachNote='';
+    if(interior){
+      emitInteriorFloorAndCeiling(interiorFloors,walls,interiorStrips,ring,interior);
+      const door=createEntryDoor(b.id,ring,interior);entryDoors.push(door);
+      const approach=approachFor(door);
+      if(approach){emitEntryApproach(interiorFloors,interiorStrips,interiorBarriers,door,approach);approachNote=' · physical provisional entry steps '+approach.count;}
+    }
 
     // 1. Foundation Plinth + Walls + Primary Door/Steps/Awning + Windows + Shutters + Pilasters
     let perimCursor = 0;
@@ -312,7 +345,12 @@ export function buildChunkBuildingsGeometry(
       // Pilot ground shell uses finite walls and a genuine opening. Preserve
       // the original solid upper envelope instead of making all floors permeable.
       if(interior){
-        emitInteriorWallEdge(walls,interiorBarriers,interior,a,bPt,i,spec.wallRgb);
+        // Real windows are planned only where an actual room shell exists. Do
+        // not punch holes into the unfinished solid upper volume or a shutter.
+        const wide=['bank','retail','hotel'].includes(spec.semantic);
+        const openings=corrected&&hasAlbertRollerShutter(b.id)&&i===primaryEdgeIdx?[]:planGroundWindows(edgeLen,interior,i,wide,hotel?64:12);
+        emitInteriorWallEdge(walls,interiorBarriers,interior,a,bPt,i,spec.wallRgb,openings);
+        for(const opening of openings)emitWindowAssembly(interiorGlass,doorsTrim,interiorBarriers,interior,a,dx/edgeLen,dz/edgeLen,opening);
         pushWallQuad(walls,a.e,a.s,bPt.e,bPt.s,interior.ceilingY,wallTopY,u0,u1,0,spec.heightM/4.2,baseR,baseG,baseB,.84,.96);
       }else{
       // Grounded concrete foundation skirt
@@ -408,6 +446,9 @@ export function buildChunkBuildingsGeometry(
         const offsetOut = 0.06;
 
         for (let lv = 0; lv < spec.levels; lv++) {
+          // Ground shell already has physical apertures, glass and frames.
+          // Preserve legacy shutter decoration only on the explicitly identified storefront.
+          if(interior&&lv===0&&!(corrected&&hasAlbertRollerShutter(b.id)&&isPrimaryEdge))continue;
           const isGroundShop =
             lv === 0 &&
             (spec.semantic === 'retail' || spec.semantic === 'bank' || spec.semantic === 'hotel') &&
@@ -512,7 +553,7 @@ export function buildChunkBuildingsGeometry(
           : b.heightEvidence.source === 'osm_levels_estimate'
             ? `Estimated from ${b.heightEvidence.value} OSM levels`
             : `Estimated from OSM building type: ${b.heightEvidence.value}`
-        : 'height provenance unavailable'} · procedural facade${identity?' · name from '+identity.source+' '+identity.sourceId:''}${albertSourceConflictNote(b.id)}${resolved.note}${hotel?.note??''}${' · '+entry.note}${grade?' · '+grade.note:''}${spec.floorHeightM<2.65?' · incompatible headroom; needs reconstruction':''}`,
+        : 'height provenance unavailable'} · procedural facade${identity?' · name from '+identity.source+' '+identity.sourceId:''}${albertSourceConflictNote(b.id)}${resolved.note}${hotel?.note??''}${' · '+entry.note}${approachNote}${interior?' · physical ground entry/door and fixed glazing; upper facade proxy':' · decorative facade only; entry/window reconstruction unresolved'}${grade?' · '+grade.note:''}${spec.floorHeightM<2.65?' · incompatible headroom; needs reconstruction':''}`,
       lat: b.center[0],
       lon: b.center[1],
       widthM: maxE - minE,
@@ -533,7 +574,7 @@ export function buildChunkBuildingsGeometry(
     doorsTrim: toColoredBufferGeometry(doorsTrim),
     accentPainted: toColoredBufferGeometry(accentPainted),
     concreteSteps: toBufferGeometry(concreteSteps),
-    interiorFloors:toColoredBufferGeometry(interiorFloors),interiorBarriers,interiorStrips,
+    interiorFloors:toColoredBufferGeometry(interiorFloors),interiorGlass:toBufferGeometry(interiorGlass),entryDoors,interiorBarriers,interiorStrips,
     inspectRecords,
     nameSigns,
     colliders,
