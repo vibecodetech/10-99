@@ -2,6 +2,9 @@
 
 The latest heading is the exact version displayed in the game title and HUD and in release.json. Each gameplay-affecting update increments the version. Commit SHA distinguishes exact builds, including documentation-only commits. No entry implies owner acceptance.
 
+## Unreleased — engineering-only route failure evidence
+- Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
+
 ## [0.1.21-alpha] — 2026-11-28
 ### Decouple verified chunk residency from optional IndexedDB mirror
 - v0.1.20 exact SHA 4161fd4a, run 46125938663 attempt 1: engineering/knowledge PASS, deployed identity verified; core local 25/4/1, deployed 28/2/0; flight 11/0/0 each; world 10/2/0 each; queue 10 issues. Local core trace artifact 15256296206: deadline pending bz_r82_c42, bz_r78_c28/c29, bz_r90_c60. Pack HTTP 200 in 17–34 ms; exact stalled internal stage not established. Hotel threshold/cycle still fail in both worlds. Optional IndexedDB write was awaited before verified RAM publication; v0.1.21 defers serialization and mirror write behind a task boundary, checks generation before starting, logs mirror failure without rejecting RAM. This removes a proven critical-path dependency, not proof of deadline root cause. No source or acceptance changes; exact-SHA smoke pending.

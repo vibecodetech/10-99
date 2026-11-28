@@ -6,11 +6,14 @@ Units WGS84 degrees, metres, heading degrees, seconds. Real input is nondetermin
 Missing route, exact heading or live surface is NOT VERIFIED; blocked traversal fails.
 Non-responsibilities: surveyed hotel layout, visual paint fidelity, stairs/elevators not built.
 Door-cycle case observes real E interaction, blocked approach and reopened traversal.
+Unexpected timeouts checkpoint screenshot and live diagnostics via route_failure_evidence.py;
+expected closed-door blocking is excluded. Original traversal assertions remain authoritative.
 Knowledge docs/browser-smoke.md, continuous-repair-loop.md; status validation pending.
 """
 import json
 import math
 import time
+from route_failure_evidence import capture_route_failure
 from evidence import NotVerified
 
 KEYS = (("w",),("w","d"),("d",),("s","d"),("s",),("s","a"),("a",),("w","a"))
@@ -34,7 +37,7 @@ def observe(ui, expected):
     assert actual==expected, f"Expected support {expected}, got {actual}: {data}"
     return data
 
-def walk_to(ui, evidence, target, samples, timeout=120):
+def walk_to(ui, evidence, target, samples, timeout=120, capture_failure=True):
     """Steer using ordinary crouch + WASD; no coordinates injected into the player."""
     deadline=time.monotonic()+timeout
     ui.close_dev()
@@ -61,7 +64,9 @@ def walk_to(ui, evidence, target, samples, timeout=120):
         finally:
             for key in reversed(held):
                 ui.page.keyboard.up(key)
-    raise AssertionError("Player did not reach waypoint: "+str(target)+"; last="+str(samples[-1]))
+    if capture_failure:
+        capture_route_failure(ui,evidence,target,samples)
+    raise AssertionError("Player did not reach waypoint: "+str(target)+"; last="+str(samples[-1] if samples else None))
 
 def start_route(ui, point):
     """One setup teleport, followed by strict observed position and player mode."""
@@ -120,7 +125,7 @@ def hotel_door_cycle(ui,evidence):
     # A failed walk alone does not prove collision. Require measured progress
     # toward the door and that no sample crossed the closed doorway plane.
     try:
-        walk_to(ui,evidence,route["inside"],samples,timeout=35)
+        walk_to(ui,evidence,route["inside"],samples,timeout=35,capture_failure=False)
     except AssertionError as exc:
         if not str(exc).startswith("Player did not reach waypoint:"):
             raise
