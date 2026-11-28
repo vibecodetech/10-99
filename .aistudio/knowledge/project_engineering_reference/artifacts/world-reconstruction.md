@@ -1,0 +1,55 @@
+# World geography, data provenance and reconstruction specification
+
+[Knowledge hub](../README.md) · [Source inventory](source-inventory.md) · [Governance](governance.md)
+
+Source baseline: [14d2871](https://github.com/vibecodetech/10-99/commit/14d287150e1a1f831e7986be0b46c70c928c9fed). Requirements are normative; implementation and verification are separate.
+
+## Layer ownership and maturity
+| Layer | Owns | Must not own | Source anchors |
+|---|---|---|---|
+| L1 | Original GIS, OSM, elevation sources, photos, measurements, licenses, evidence | Runtime mutable world state | [scripts/narco/sourceArchive.mjs](../../../../scripts/narco/sourceArchive.mjs), [scripts/narco/osmPbfDecoder.mjs](../../../../scripts/narco/osmPbfDecoder.mjs) |
+| L2 | Constructed immutable regional packages, manifest, source references, rasters, elevation, feature identity, physical reconstruction inputs | Frame-local GPU state | [scripts/narco/belizeWorldBuilder.mjs](../../../../scripts/narco/belizeWorldBuilder.mjs), [src/world/worldRegistryTypes.ts](../../../../src/world/worldRegistryTypes.ts) |
+| L3 | Loaded chunk records, GPU geometry, active collision, temporary caches and diagnostics | Permanent source or constructed artifact deletion | [src/world/narcoWorldRepo.ts](../../../../src/world/narcoWorldRepo.ts), [src/planet/narcoChunk3dManager.ts](../../../../src/planet/narcoChunk3dManager.ts) |
+
+```mermaid
+flowchart LR
+  S[Source archive] --> E[OSM extraction and elevation processing]
+  E --> C[Construct chunks and metadata]
+  C --> V[Integrity and geometry validation]
+  V --> R[Publish same-origin manifest and assets]
+  R --> I[IndexedDB hydration]
+  I --> M[RAM and active neighborhood]
+  M --> G[Render and collision]
+  G --> P[Player and developer inspection]
+  M -. evict inactive only .-> M
+```
+
+Construction states in worldRegistryTypes: NOT_IMPORTED, ACQUIRING, ACQUIRED, PROCESSING, RECONSTRUCTING, VALIDATING, READY, FAILED, UPDATE_AVAILABLE. This conceptual workflow does not assert every transition is implemented by a state machine. Maturity flags: planetary foundation; elevation/terrain; bathymetry/oceans; coastlines/hydrology/landcover; roads/settlements/infrastructure; buildings/environment; photorealistic refinement; live gameplay simulation readiness. Measure each independently rather than infer from presence of a package.
+
+## Source and accuracy rules
+- Record feature ID, lat/lon, datum, source date/version, acquisition date, license, checksum, coverage/resolution, original attributes, transformations, measurement uncertainty and reconstruction revision. Store original source unchanged, derived corrections separately. Keep source tags versus estimates distinguishable. No scraping or republishing protected imagery contrary to terms; archive permitted evidence or link to it.
+- Evidence grades (documentation convention): surveyed/engineering measurement; authoritative source tag; derived from georeferenced measurement; photographic estimate; procedural default; unknown. Record method and uncertainty rather than imply rank proves accuracy.
+- Geographic axes: WGS84 lat/lon in degrees, source tuples [lat,lon]; elevations in metres with datum explicitly stated. Source altitude versus WGS84 ellipsoid and approximate ASL must not be silently conflated.
+- OSM identifiers stable across chunk duplicates. Preserve entire connected ways and assign a single active emitter where supported. Geometry may extend beyond a cell; do not trim in a way that breaks physical traversal.
+
+## Feature reconstruction procedure
+| Type | Research and dimensions | Physical acceptance |
+|---|---|---|
+| Roads/intersections/roundabouts | Centerline, width, lanes, junction continuity, grade, materials, traffic furniture | Continuous surface and sidewalk joins, legal openings, no overlapping false support |
+| Bridges/overpasses | Deck, abutments, pillars, ramps, slope, clearance, rails and landings | Rendered triangles vs selected support, rail pushout, under-deck negative, accessible transitions |
+| Buildings | Footprint, roof shape, total envelope, orientation, facade, plinth, entrance, windows, materials | Grounding, solid walls, accessible thresholds where intended; no invisible volume or arbitrary rooftop support |
+| Canals/drainage | Bank and water footprint, depth evidence, culvert and cover extents, sidewalk, barriers | No land mask intrusion or false support; verify crossings and rail exclusions |
+| Landmarks | Source-specific silhouette, position, base, orientation, materials, dimensions | No generic substitute accepted as final; separate actual solid geometry and visual-only parts |
+| Vegetation/props/utilities | Observed distribution and height; avoid random obstructive objects | Grounded, no road/sidewalk intersections; appropriate collision and LOD |
+
+Reference-quality acceptance requires side-by-side views from reproducible camera coordinates, feature dimension checks, mesh/collision probes, environmental fit, provenance and owner approval. Never use visual grading without evidence.
+
+## Current Belize corridor reference anchors
+- Existing [Belize City research](../../belize_city_reference_reconstruction/artifacts/research.md) is the canonical source record for the Flag Roundabout, Manuel Esquivel/Pallotti Overpass and Cleopatra White Polyclinic. Preserve exact measurements/estimates already recorded and reconcile new evidence there.
+- National Flags Monument n_4946074275, 17.504275,-88.196351, roundabout w_25976873; [src/planet/nationalFlagsMonument.ts](../../../../src/planet/nationalFlagsMonument.ts). Sculpture and pole arrangement provisional; only masonry collision integrated. Do not claim surveyed dimensions or exact flags.
+- Manuel Esquivel Overpass w_295708238: [src/planet/pallottiBridgeProfile.ts](../../../../src/planet/pallottiBridgeProfile.ts), [src/planet/chunkPedestrianBridge.ts](../../../../src/planet/chunkPedestrianBridge.ts), [tests/physical-corridor-surfaces.ts](../../../../tests/physical-corridor-surfaces.ts). Widths and grade estimates require field evidence and visual acceptance.
+- Road ownership: [existing record](../../road-ownership.md); code [src/planet/chunkRoadOwnership.ts](../../../../src/planet/chunkRoadOwnership.ts), [src/planet/chunkResidencyPlan.ts](../../../../src/planet/chunkResidencyPlan.ts). New ownership signatures can retain unchanged inputs; historical docs are not proof of current runtime performance.
+- Relevant source maps: [planet](source_maps/src_planet.md), [world](source_maps/src_world.md), [geospatial](source_maps/src_geospatial.md), [construction scripts](source_maps/scripts.md).
+
+## Regional expansion gates
+Start with Belize reference corridor and reproducible positive/negative probes. Expand to adjacent neighborhoods, remaining Belize and the Americas/Caribbean only with verified data coverage, performance and provenance. This is a proposed sequencing policy, not a dated delivery promise or percentage complete. Global baseline remains distinct from individually reconstructed places.

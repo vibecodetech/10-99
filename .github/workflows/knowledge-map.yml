@@ -7,7 +7,9 @@
 # package-lock.json, .node-version; consumed by project engineering knowledge.
 # Invariants: read-only repository token; artifact is scoped to the run SHA.
 # Failure modes: dependency installation, parser or filesystem errors fail job.
-# Status: configured; first run outcome must be inspected independently.
+# Status: parser compatibility repair; fresh run outcome must be inspected independently.
+# Knowledge: .aistudio/knowledge/project_engineering_reference/README.md.
+# No runtime state, coordinates or gameplay code; generated artifact only.
 name: 10-99 knowledge map
 on:
   push:
@@ -28,8 +30,13 @@ jobs:
           node-version-file: '.node-version'
       - name: Install locked parser dependency graph
         run: npm ci --no-audit --no-fund
+      # Install the compatible AST parser separately; do not change the game's lockfile/compiler.
+      - name: Install isolated pinned knowledge parser
+        run: npm install --prefix "$RUNNER_TEMP/knowledge-parser" --no-save --ignore-scripts --no-audit --no-fund typescript@5.9.3
       - name: Generate navigable source dependency map
-        run: node scripts/generateKnowledgeMap.mjs
+        run: |
+          export KNOWLEDGE_TYPESCRIPT_MODULE="$RUNNER_TEMP/knowledge-parser/node_modules/typescript/lib/typescript.js"
+          node scripts/generateKnowledgeMap.mjs
       - name: Publish exact-revision map
         uses: actions/upload-artifact@v4
         with:

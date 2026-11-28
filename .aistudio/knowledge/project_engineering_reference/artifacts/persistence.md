@@ -1,0 +1,95 @@
+# World persistence, data contracts and residency
+
+[Knowledge hub](../README.md) · [Source inventory](source-inventory.md) · [Governance](governance.md)
+
+Source baseline: [14d2871](https://github.com/vibecodetech/10-99/commit/14d287150e1a1f831e7986be0b46c70c928c9fed). Requirements are normative; implementation and verification are separate.
+
+## Existing data models (TypeScript, not SQL)
+[src/world/worldRegistryTypes.ts](../../../../src/world/worldRegistryTypes.ts) defines the current manifest, regional registry, artifacts, chunk directory, feature types, runtime records, request telemetry. The diagram is a logical containment model, not foreign keys or an implemented relational database.
+
+```mermaid
+erDiagram
+  WORLD_MANIFEST ||--o{ REGION_REGISTRY : regions
+  REGION_REGISTRY ||--o{ CHUNK_DIRECTORY_ENTRY : chunks
+  REGION_REGISTRY ||--o{ ARTIFACT_META : artifacts
+  CHUNK_DIRECTORY_ENTRY ||--o| CHUNK_DATA : identifies
+  CHUNK_DATA ||--o{ ROAD : contains
+  CHUNK_DATA ||--o{ BUILDING : contains
+  CHUNK_DATA ||--o{ WATERWAY : contains
+  CHUNK_DATA ||--o{ NATURAL_AREA : contains
+  CHUNK_DATA ||--o{ POI : contains
+  CHUNK_DATA ||--o| RUNTIME_RECORD : resident_copy
+  WORLD_MANIFEST {
+    string schemaVersion
+    string buildId
+    string generatedAt
+  }
+  REGION_REGISTRY {
+    string datasetId
+    string sourceChecksumSha256
+    string constructedChecksumSha256
+    string constructionStatus
+    string validationStatus
+  }
+  CHUNK_DIRECTORY_ENTRY {
+    number row
+    number col
+    string pack
+    string sha256
+    number bytes
+  }
+  CHUNK_DATA {
+    string id
+    number row
+    number col
+  }
+  ROAD {
+    string id
+    string highway
+    number width
+    boolean bridge
+  }
+  BUILDING {
+    string id
+    number height
+    string roofShape
+  }
+  WATERWAY {
+    string id
+    string kind
+    number width
+  }
+  POI {
+    string id
+    number lat
+    number lon
+  }
+  RUNTIME_RECORD {
+    string id
+    string memoryState
+    number lastUsedMs
+  }
+```
+
+Same feature ID can occur in multiple chunks; logical feature identity is not owned exclusively by a chunk. Chunk directory includes pack, checksum, bytes and feature counts; artifact metadata includes file, sha256, dimensions/bounds when supplied. Buildings retain heightEvidence and waterways widthEvidence (optional source/value); unknown provenance not silently replaced. Search/overview are separately persisted derived indexes. Consult exact interface for remaining fields and optionality.
+
+## Existing storage boundaries
+- Browser IndexedDB name narco_world_repo_v1, schema version 1, keyPath key for object stores; [src/world/narcoIndexedDb.ts](../../../../src/world/narcoIndexedDb.ts). This is local persistent cache, not authoritative multiplayer player storage. Cache availability and corruption/failure must be reported.
+- [src/world/narcoRepoStorage.ts](../../../../src/world/narcoRepoStorage.ts): cached JSON, binary, rasters, hydration and sampled integrity. [src/world/artifactIntegrity.ts](../../../../src/world/artifactIntegrity.ts): hash integrity; inspect actual checks and supported environment before relying on them.
+- [src/world/narcoWorldRepo.ts](../../../../src/world/narcoWorldRepo.ts): singleton manifest/region/search/raster/pack/chunk state, in-flight promises, subscribers, chunk addressing, hydration, RAM cache. MAX_LAYER3_RAM_CHUNKS=36 is configured target, inactive LRU eviction; active-only pressure can prevent strict enforcement. Do not interpret as hard GPU memory cap.
+- [src/planet/narcoChunk3dManager.ts](../../../../src/planet/narcoChunk3dManager.ts): GPU residency and associated physical registration, not permanent store ownership.
+- [src/world/runtimeNetworkGuard.ts](../../../../src/world/runtimeNetworkGuard.ts): runtime external geographical request monitoring/blocking; test actual network traffic rather than assuming all transports intercepted.
+
+```mermaid
+stateDiagram-v2
+  [*] --> UNLOADED
+  UNLOADED --> LOADING: request chunk
+  LOADING --> ACTIVE: data available
+  LOADING --> UNLOADED: failure or unavailable
+  ACTIVE --> INACTIVE: leaves active set
+  INACTIVE --> ACTIVE: reuse
+  INACTIVE --> UNLOADING: eviction candidate
+  UNLOADING --> UNLOADED: release L3
+```
+
+Conceptual lifecycle derived from RuntimeMemoryState; exact failure branches/async interleavings require source review. Never evict L2 permanent data with L3. Validate repeated request dedup, failed load, corrupted hash, invalid schema, stale cache, rehydration, active ownership handoff and resource disposal. Schema migration requires explicit versions, compatibility plan, source preservation, recovery/rollback and tests; no destructive migration without owner decision.

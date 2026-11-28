@@ -1,0 +1,76 @@
+# Engineering operations, releases and hourly reporting
+
+[Knowledge hub](../README.md) · [Source inventory](source-inventory.md) · [Governance](governance.md)
+
+Source baseline: [14d2871](https://github.com/vibecodetech/10-99/commit/14d287150e1a1f831e7986be0b46c70c928c9fed). Requirements are normative; implementation and verification are separate.
+
+## Release lifecycle
+```mermaid
+sequenceDiagram
+  participant E as Engineer
+  participant G as GitHub branch
+  participant V as Engineering validation
+  participant H as Hosting release
+  participant B as Browser smoke
+  E->>G: Traceable commit
+  G->>V: Run checks
+  V-->>G: Actual outcome and artifacts
+  G->>H: Configured hosting process
+  H-->>B: release.json identity
+  B->>H: Test actual UI for expected SHA
+  B-->>G: Logs, screenshots, video, trace
+```
+This describes the intended operational flow; no deployment order or hosting gate not evidenced is asserted. Existing browser workflow runs loopback build separately from deployed URL; new push cancels superseded smoke. See [docs/cloudflare-pages.md](../../../../docs/cloudflare-pages.md), [docs/browser-smoke.md](../../../../docs/browser-smoke.md), [.github/workflows/browser-smoke.yml](../../../../.github/workflows/browser-smoke.yml). Public release identity: https://10-99.10-99.workers.dev/release.json; require actual response before asserting deployed SHA. A source commit may trigger deployment even if documentation-only. Rollback by reviewed revert/known-good revision, preserve evidence; never force rewrite or delete raw assets.
+
+## One hourly timer (America/Belize)
+Check whether a report automation already exists and is enabled; use the existing schedule, avoid duplicate creation. Automation reports actual repository/CI/deployment changes; no continuous work is implied. The schedule's existence and access are separate evidence. If no list/status access, explicitly mark timer status unverified; do not invent activation or create a possible duplicate. No timer operation performed by this documentation pass.
+
+### Report record
+```yaml
+report_id: "10-99-YYYYMMDD-HH"
+timezone: America/Belize
+interval_start: null
+interval_end: null
+branch: engineering/smoke-remediation
+previous_observed_sha: null
+current_sha: null
+deployed_sha: null
+deployment_evidence: []
+completed_work: []
+changed_files: []
+affected_mechanics: []
+validation:
+  typecheck: NOT_RUN
+  unit: NOT_RUN
+  geometry: NOT_RUN
+  world: NOT_RUN
+  build: NOT_RUN
+  local_smoke: NOT_VERIFIED
+  deployed_smoke: NOT_VERIFIED
+  owner_acceptance: NOT_VERIFIED
+ci_runs: []
+defects: []
+blockers: []
+research_and_knowledge: []
+decisions: []
+next_priorities: []
+scope_progress:
+  numerator: null
+  denominator: null
+  unit: null
+```
+
+Use human-readable timestamps with offset and exact intervals. Record unchanged if nothing occurred. No fabricated activity, ETA, percentage or evidence. Store sanitized reports in the appropriate Knowledge Item artifacts, with stable report ID and links to source/CI, or link the verified reporting surface. Report access failures as BLOCKED. Maintain an append-only chronology of observations; correct with a linked superseding record, not a rewritten past.
+
+## Performance and capacity
+Source configured values: FixedStepClock step 1/60 s, max 15 catch-up steps; repository RAM cap target 36 chunk records, inactive LRU. Floating origin default threshold 256 m. See [geodesy](geodesy-physics.md), [persistence](persistence.md). These are configured limits, not benchmarks. Hardware FPS, p95/p99 frame timing, simulation dropped time, CPU/GPU memory, triangle counts, chunk queue, load/unload latency, network bytes and long-session leaks require measured samples. Define hardware/browser/renderer, scenario, location, build SHA, sample length, warm/cold cache, resolution, quality settings and metric units. Do not set invented numerical SLOs without owner review. Collect baseline, compare exact revisions, chart actual data with units, sample count and uncertainty. Track regression before/after with same scenario. Separate software renderer from hardware GPU.
+
+| Metric | Current status |
+|---|---|
+| Actual FPS/frame time distribution | NOT VERIFIED in this documentation pass |
+| GPU and CPU utilization | NOT VERIFIED |
+| Memory residency and leak trends | NOT VERIFIED |
+| Streaming cold/warm latency | NOT VERIFIED |
+| Mesh/collider parity distribution | Existing test evidence; fresh independent measurement required for affected change |
+
+Use [src/types.ts](../../../../src/types.ts) StreamingDiagnostics, [src/ui/devDiagnosticsTab.ts](../../../../src/ui/devDiagnosticsTab.ts), [src/character/fixedStepClock.ts](../../../../src/character/fixedStepClock.ts) for instrumented values. No fabricated performance chart; [source inventory](source-inventory.md) contains measured physical line counts, not performance data.

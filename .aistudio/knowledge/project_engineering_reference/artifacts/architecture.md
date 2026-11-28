@@ -53,3 +53,44 @@ flowchart TD
 ```
 
 No server, protocol, database, gameplay economy, NPC or multiplayer implementation is claimed. Design decisions and schemas must be approved and recorded before treating them as architecture truth.
+
+
+## Detailed ownership and subsystem navigation
+
+| Subsystem | Owns / boundary | Evidence and map |
+|---|---|---|
+| Bootstrap | Renderer capability, startup and failure handling | [src/index.ts](../../../../src/index.ts); [root source](source_maps/src.md) |
+| Scene orchestration | Mode transitions, spawn, frame ordering and subsystem coordination; review decomposition | [src/planet/earthSceneScript.ts](../../../../src/planet/earthSceneScript.ts); [planet map](source_maps/src_planet.md) |
+| Geodesy | WGS84 conversion, tangent basis and origin transforms | [geodesy map](source_maps/src_geodesy.md), [physics](geodesy-physics.md) |
+| Geospatial | Elevation, biome, embedded/global atlas and sampling | [geospatial map](source_maps/src_geospatial.md) |
+| World storage | Manifest, data integrity, IDB, chunk addressing, RAM cache, search/hydrology | [world map](source_maps/src_world.md), [persistence](persistence.md) |
+| Construction | Source archive, OSM decode/extract, elevation/rasters, world pack | [scripts map](source_maps/scripts.md), [reconstruction](world-reconstruction.md) |
+| Chunk geometry | Resolved corridors, meshes, material lifecycle and physical registration | [planet map](source_maps/src_planet.md) |
+| Collision | Analytical support/barrier/building queries and registration | [src/planet/worldCollisionSystem.ts](../../../../src/planet/worldCollisionSystem.ts) |
+| Character | Input, movement, physics state, camera and rig | [character map](source_maps/src_character.md), [gameplay](gameplay.md) |
+| Developer tools | Independent flight, measurement, diagnostics and verification | [dev map](source_maps/src_dev.md) |
+| UI/audio | Presentation, HUD/map interaction and audio | [UI map](source_maps/src_ui.md), [audio map](source_maps/src_audio.md) |
+| Server | No verified authoritative implementation | [proposed backend](backend.md) |
+
+```mermaid
+sequenceDiagram
+  participant S as EarthSceneScript
+  participant R as NarcoWorldRepo
+  participant M as Chunk3dManager
+  participant W as WorldCollisionSystem
+  participant C as CharacterController
+  S->>R: Hydrate destination neighborhood
+  R-->>S: Available chunk data
+  S->>M: Update active world environment
+  M->>M: Resolve ownership and construct geometry
+  M->>W: Register physical bundle
+  S->>W: Query spawn support
+  S->>C: Spawn at supported coordinate or fallback
+  loop Playing, map closed
+    S->>C: Fixed-duration update
+    C->>W: Query support and horizontal resolution
+    W-->>C: Surface and movement result
+    S->>S: Update rendering and telemetry
+  end
+```
+System-level responsibility flow; exact calls and intermediate LocalEnvironment layer require source-level inspection. Do not confuse this with a compiler-generated call graph. [Source inventory](source-inventory.md) contains actual lexical direct/reverse candidates.

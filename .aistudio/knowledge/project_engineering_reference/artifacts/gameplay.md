@@ -28,3 +28,51 @@ stateDiagram-v2
 ```
 
 This is a conceptual acceptance model, not an exact enum or transition extraction. For each mechanic record ID, objective, inputs, events, state transitions, invariants, measurement units, state owner, interfaces, dependencies, failure modes, tests, evidence, performance budget and decision links. Verify against source.
+
+
+## Source-backed mechanic details (baseline 14d2871)
+
+[Physics and coordinate contracts](geodesy-physics.md) · [Validation](validation.md) · [Character source map](source_maps/src_character.md) · [Developer source map](source_maps/src_dev.md).
+
+### G01 — Player startup, mode and spawn
+Source [src/index.ts](../../../../src/index.ts), [src/planet/earthSceneScript.ts](../../../../src/planet/earthSceneScript.ts), [src/character/characterController.ts](../../../../src/character/characterController.ts). AppMode union is title/playing/paused. Startup installs runtime network guard, detects WebGL2, initializes world repository, starts scene; failure presents retry dialog. Scene handles loading required destination chunks before support selection and records safe fallback/actual coordinate. Player and free-flight have distinct input enablement. Default spawn preset 17.4956,-88.1864, altitude 2 m is an intended coordinate, not proof of actual spawn. Require cold/warm spawn, unavailable chunk, invalid WebGL, dry fallback, visible/hidden input gating and actual coordinate evidence.
+
+```mermaid
+stateDiagram-v2
+  [*] --> title
+  title --> playing: start and spawn
+  playing --> paused: pause
+  paused --> playing: resume
+  playing --> title: return
+  paused --> title: return
+```
+Conceptual transitions based on observed source, not full UI route enumeration.
+
+### G02 — Locomotion and inputs
+CharacterController owns position ECEF/geodetic, local velocities, input key set, yaw/pitch, grounded, jump buffer/coyote timers, locomotion and perspective. Source types LocomotionState idle/walk/run/sprint/crouch/jump/fall/swim; CameraPerspective third-person/first-person. Configured speeds, slopes and timing in [physics](geodesy-physics.md). Walk/run selection follows current controller algorithm; do not invent a run hotkey. WASD or arrows move, Shift sprint, Ctrl or C crouch, Space jump/swim up, V perspective, mouse look and wheel zoom. Verify controls and conflicts with UI modes; require actual motion, jump and support, pause and no input leakage. Water interaction is partial, not full fluid physics.
+
+```mermaid
+flowchart TD
+  A[Enabled input and current state] --> B[Desired movement in local tangent frame]
+  B --> C[Acceleration, gravity or buoyancy]
+  C --> D[Horizontal collision correction]
+  D --> E[Select supporting elevation]
+  E --> F[Update ECEF/geodetic and grounded]
+  F --> G[Select locomotion and animate rig]
+  G --> H[Camera and telemetry]
+```
+
+### G03 — Frame timing and camera
+Scene advances FixedStepClock only in playing mode and when full map not open; reset pending time on pause/map. Fixed step 1/60s, max 15 steps per frame with discarded time recorded. HumanRig consumes locomotion and speed for animation. First/third person and zoom affect presentation, not true-world scale. Verify no input or simulation leakage in paused/title/map mode, bounded catch-up, frame-rate variation, camera clearance and state continuity. Test [tests/fixed-step-clock.ts](../../../../tests/fixed-step-clock.ts).
+
+### G04 — Atlas, minimap and geographic search
+[src/ui/fullMapView.ts](../../../../src/ui/fullMapView.ts), [src/ui/minimapView.ts](../../../../src/ui/minimapView.ts), [src/world/narcoSearchIndex.ts](../../../../src/world/narcoSearchIndex.ts), [src/geospatial/americasAtlas.ts](../../../../src/geospatial/americasAtlas.ts). Use persisted search/overview assets and embedded baseline; retain source identity and distinguish mapped versus approximate records. Scene source handles M map, H and I HUD toggles (exact effects require UI verification). Validate search dedup, named landmarks, geodesic position, marker/actual player mismatch and map gating. Tests [tests/search-dedup.ts](../../../../tests/search-dedup.ts).
+
+### G05 — Developer free flight and measurement
+[src/dev/freeFlightController.ts](../../../../src/dev/freeFlightController.ts) owns independent camera coordinates, speed and active state; configured speed clamp 1 to 2,500,000 m/s is developer-only. [src/dev/geodesicMeasure.ts](../../../../src/dev/geodesicMeasure.ts) measures surface and chord distance between two geodetic points. Source scene routes teleport, spawn character, orbit and diagnostics callbacks. Separate camera teleport from moving the player. Verify actual coordinate, origin shift, mode switching, heading, distance fixtures, visible surfaces, overlays, active cache and network evidence. No developer mode acceptance inferred from source.
+
+### G06 — Physical world traversal
+Use same physical geometry inputs and independently compare mesh/support, not just shared values. Test ramps, edges, canal crossings, sidewalks, roundabout approaches, transitions, building boundaries, seam ownership and negative above/below-deck cases. Source [src/planet/chunkRoadBuilder.ts](../../../../src/planet/chunkRoadBuilder.ts), [src/planet/worldCollisionSystem.ts](../../../../src/planet/worldCollisionSystem.ts), [src/planet/chunkBridgeBuilder.ts](../../../../src/planet/chunkBridgeBuilder.ts). [World reconstruction](world-reconstruction.md) and [validation](validation.md) define gates.
+
+### G07 — Unapproved future mechanics
+Vehicles, NPCs, economy, combat, missions, multiplayer, inventory, durable player state: implementation/design not verified. Define mechanic contracts and owner decisions before adding functionality. This encyclopedia deliberately does not invent detailed game rules merely to fill gaps.
