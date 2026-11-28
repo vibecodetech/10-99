@@ -2,6 +2,16 @@
 
 The latest heading is the exact version displayed in the game title and HUD and in release.json. Each gameplay-affecting update increments the version. Commit SHA distinguishes exact builds, including documentation-only commits. No entry implies owner acceptance.
 
+## [0.1.5-alpha] — 2026-11-27
+### Implemented; validation pending
+- Owner recording v0.1.4-alpha (265.63 s): downtown road, canal, building and terrain visual defects remain; actual Princess Margaret Drive running at -0.8 m ASL near rounded 17.5051,-88.1964. Free-flight footage is not physical character collision evidence.
+- Grade-following solid median and turf inset with independent exact top support triangles, replacing midpoint boxes and approximate strip collision.
+- Covered roadside drains now register exact finite top triangles, not rounded phantom support beyond slab ends. No source drain widened, moved or indiscriminately covered.
+- New positive and negative median/drain mesh parity regression and actual-source identity check.
+- Local reference research recorded in canonical reconstruction knowledge.
+### Open
+- Precise Princess Margaret route, actual drain coverage and bank joins, city-wide intersections/building conflicts and visual reconstruction, public identity and owner acceptance. This repair does not establish the cause of the recorded negative elevation.
+
 ## [0.1.4-alpha] — 2026-11-27
 ### Implemented; verification pending
 - v0.1.3-alpha real DEM crossing gate failed 105 of 750 sequential foot probes; 150 truck steps completed. One loss of support can cascade into later unreachable surfaces. Do not treat all 105 as independent mesh holes.

@@ -5,7 +5,9 @@
  * Dependencies: corridor types, reconstruction evidence and mesh primitives.
  * File: src/planet/chunkChannelGeometry.ts; consumer: chunkUrbanPropsBuilder.ts.
  * Depends additionally on channelRoadClearance.ts and ../world/channelTerrainProfile.ts.
- * Invariant: physical covers and rails use the same endpoints as their meshes;
+ * Invariant: physical covers use exact rendered triangles, not rounded strip caps;
+ * depends on roadSurfaceTriangles.ts for inverse chunk projection.
+ * Rails use the same endpoints as their meshes;
  * bed ASL shared with hydrology; continuous lower wall remains submerged.
  * Tests: tests/physical-corridor-surfaces.ts, tests/channel-road-continuity.ts.
  * Limitations: channel dimensions and bank heights are provisional estimates.
@@ -13,6 +15,7 @@
 import {hasObservedYellowCanalRail} from '../world/reconstructionCorrections.ts';
 import {channelBedAsl} from '../world/channelTerrainProfile.ts';
 import {bankWallWidth} from './channelRoadClearance.ts';
+import {createRoadSurfaceProjector} from './roadSurfaceTriangles.ts';
 import type {ResolvedWaterwaySegment} from './chunkCorridorTypes.ts';
 import {pushBox,pushQuadUV,type PosNormUvBuf} from './chunkGeometryUtils.ts';
 import type {BarrierSegmentCollider,SurfaceStripCollider} from './worldCollisionSystem.ts';
@@ -58,13 +61,16 @@ export function emitChannelGeometry(waterSegs:readonly ResolvedWaterwaySegment[]
     // Do not render water, raised bank walls or rails across a walkable cover.
     if (seg.kind === 'drain' && seg.drainCover) {
       const cover=seg.drainCover, h=seg.halfW+0.24;
-      pushQuadUV(coverBuf,seg.a.e-seg.nx*h,cover.startY,seg.a.s-seg.nz*h,
-        seg.a.e+seg.nx*h,cover.startY,seg.a.s+seg.nz*h,
-        seg.b.e+seg.nx*h,cover.endY,seg.b.s+seg.nz*h,
-        seg.b.e-seg.nx*h,cover.endY,seg.b.s-seg.nz*h);
+      // Exact finite cover footprint: preserve real open drainage beyond slab ends.
+      const a={x:seg.a.e-seg.nx*h,y:cover.startY,z:seg.a.s-seg.nz*h};
+      const b={x:seg.a.e+seg.nx*h,y:cover.startY,z:seg.a.s+seg.nz*h};
+      const c={x:seg.b.e+seg.nx*h,y:cover.endY,z:seg.b.s+seg.nz*h};
+      const d={x:seg.b.e-seg.nx*h,y:cover.endY,z:seg.b.s-seg.nz*h};
+      pushQuadUV(coverBuf,a.x,a.y,a.z,b.x,b.y,b.z,c.x,c.y,c.z,d.x,d.y,d.z);
+      const project=createRoadSurfaceProjector(seg.a.lat+seg.a.s/metersPerLat,seg.a.lon-seg.a.e/metersPerLon,metersPerLat,metersPerLon);
       promenadeStrips.push({lat1:seg.a.lat,lon1:seg.a.lon,lat2:seg.b.lat,lon2:seg.b.lon,
         halfWidthM:h,startElevM:cover.startAsl,endElevM:cover.endAsl,
-        kind:'sidewalk',roadName:'Covered roadside drainage',roadWidthM:h*2});
+        kind:'sidewalk',roadName:'Covered roadside drainage',roadWidthM:h*2,triangles:project(a,b,c,d)});
       continue;
     }
     const v0 = arc * 0.1;

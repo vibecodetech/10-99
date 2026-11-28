@@ -21,7 +21,7 @@
  *     `../world/worldRegistryTypes.ts`, `./chunkCorridorTopology.ts`,
  *     `./chunkBridgeBuilder.ts`, `./chunkGeometryUtils.ts`,
  *     `./chunkRoundaboutBuilder.ts`, `./worldCollisionSystem.ts`, `./roadSurfaceTriangles.ts`.
- *   - Road/sidewalk support uses emitted top quads; median/disk parity remains separate.
+ *   - Road/sidewalk support uses emitted top quads; median top parity delegated to chunkMedianGeometry.ts; disk parity remains separate.
  * Tests: tests/road-surface-parity.ts, tests/north-front-real-crossing.ts.
  * Sidewalk spans delegated to roadSidewalkSpans.ts; exact North Front endpoint miters from northFrontLanding.ts.
  * Retains short positive road and sidewalk spans; no invented junction filling.
@@ -43,6 +43,7 @@ import {buildContinuousBridge} from './chunkBridgeBuilder.ts';
 import {createRoadSurfaceProjector} from './roadSurfaceTriangles.ts';
 import {northFrontLandingSections,isNorthFrontLandingSegment,NORTH_FRONT_BEFORE,NORTH_FRONT_AFTER} from './northFrontLanding.ts';
 import {emitRoadSidewalkSpans} from './roadSidewalkSpans.ts';
+import {emitMedianGeometry} from './chunkMedianGeometry.ts';
 import {
   resolveChunkCorridorTopology,
   type ResolvedChunkCorridor,
@@ -428,34 +429,9 @@ export function buildChunkRoadsGeometry(
     }
   }
 
-  // Pass 4: Coordinated dual-carriageway central medians (Freetown Rd / Central American Blvd)
-  for (const med of corridor.medians) {
-    if (!ownsRoad(med.roadId)) continue;
-    const dx = med.bx - med.ax;
-    const dz = med.bz - med.az;
-    const len = Math.hypot(dx, dz);
-    if (len < 1.0) continue;
-    const ux = dx / len;
-    const uz = dz / len;
-    const mx = (med.ax + med.bx) * 0.5;
-    const mz = (med.az + med.bz) * 0.5;
-    const my = (med.yStart + med.yEnd) * 0.5;
-    pushBox(curb, mx, my - 0.02, mz, ux, uz, med.widthM, 0.24, len + 0.14);
-    if (med.widthM >= 1.65) {
-      pushBox(turf, mx, my + 0.11, mz, ux, uz, med.widthM - 0.42, 0.08, len + 0.04);
-    }
-    strips.push({
-      lat1: med.lat1,
-      lon1: med.lon1,
-      lat2: med.lat2,
-      lon2: med.lon2,
-      halfWidthM: med.widthM * 0.52,
-      startElevM: med.aslStart,
-      endElevM: med.aslEnd,
-      kind: 'median',
-      roadName: med.roadName,
-      roadWidthM: med.widthM,
-    });
+  // Pass 4: coordinated medians share grade-following visible top and physical support.
+  for(const med of corridor.medians){
+    if(ownsRoad(med.roadId))emitMedianGeometry(med,curb,turf,strips,supportTriangles);
   }
 
   // Clipped structure support and positively identified pedestrian crossing rails.
