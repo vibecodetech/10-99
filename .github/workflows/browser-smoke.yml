@@ -1,0 +1,150 @@
+# 10-99 independent exact-SHA browser suites and issue queue.
+# Engineering only: no automatic code mutation. Depends on tests/browser modules,
+# locked Node/Python dependencies and geometry route fixture exports.
+# Preserve original logs, videos, screenshots, trace and explicit missing coverage.
+name: 10-99 deployed browser smoke
+on:
+  push:
+    branches: ['engineering/smoke-remediation']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: browser-smoke-v2-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  smoke:
+    name: smoke (${{ matrix.target }}, ${{ matrix.suite }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [local, deployed]
+        suite: [core, flight, world]
+    env:
+      SMOKE_URL: ${{ matrix.target == 'local' && 'http://127.0.0.1:4173' || 'https://10-99.10-99.workers.dev' }}
+      SMOKE_EXPECTED_COMMIT: ${{ github.sha }}
+      SMOKE_OUTPUT: smoke-evidence
+      SMOKE_SUITE: ${{ matrix.suite }}
+      SMOKE_TARGET: ${{ matrix.target }}
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Initialize evidence
+        run: |
+          mkdir -p smoke-evidence
+          python -m compileall -q tests/browser
+          cat /etc/os-release > smoke-evidence/runner.txt
+          python --version >> smoke-evidence/runner.txt
+      - uses: actions/setup-node@v4
+        if: matrix.target == 'local' || matrix.suite == 'world'
+        with:
+          node-version-file: '.node-version'
+      - name: Install locked game dependencies
+        if: matrix.target == 'local' || matrix.suite == 'world'
+        run: npm ci --no-audit --no-fund
+      - name: Build and identify exact local release
+        if: matrix.target == 'local'
+        run: |
+          npm run build
+          node scripts/preparePagesRelease.mjs
+      - name: Derive physical route fixtures from validated production geometry
+        if: matrix.suite == 'world'
+        run: |
+          SMOKE_CROSSING_ROUTE=smoke-evidence/crossing-route.json node --import tsx tests/albert-frontage-repair.ts
+          SMOKE_HOTEL_ROUTE=smoke-evidence/hotel-route.json node --import tsx tests/hotel-crossings.ts
+      - name: Install Chromium
+        run: |
+          python -m pip install -r tests/browser/requirements.txt
+          python -m playwright install --with-deps chromium
+      - name: Run actual player and developer suite
+        run: |
+          if [ "$SMOKE_TARGET" = local ]; then
+            python -m http.server 4173 --bind 127.0.0.1 --directory dist > smoke-evidence/server.log 2>&1 &
+            server=$!
+            trap 'kill "$server" || true' EXIT
+          fi
+          python tests/browser/run_smoke.py
+      - name: Generate recording review index
+        if: always()
+        run: python tests/browser/video_evidence.py smoke-evidence
+      - name: Generate exact-suite repair triage
+        if: always()
+        run: |
+          python tests/browser/test_smoke_triage.py
+          python tests/browser/test_smoke_issue_queue.py
+          python tests/browser/smoke_triage.py --output smoke-evidence --expected "$SMOKE_EXPECTED_COMMIT" --suite "$SMOKE_SUITE"
+      - name: Publish evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 10-99-smoke-${{ matrix.target }}-${{ matrix.suite }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: smoke-evidence/
+          retention-days: 30
+          if-no-files-found: error
+  repair-queue:
+    needs: smoke
+    if: always() && !cancelled()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    concurrency:
+      group: 10-99-smoke-repair-issues
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: 10-99-smoke-*-${{ github.run_id }}-${{ github.run_attempt }}
+          path: smoke-artifacts
+      - name: File or update evidence-backed failed scenario issues
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 tests/browser/publish_smoke_issues.py smoke-artifacts
+
+  repair-handoff:
+    # Runs after the suite matrix and issue publisher, including ordinary failures.
+    # Separate artifact and issue steps preserve handoff if issue permissions fail.
+    needs: [smoke, repair-queue]
+    if: always() && !cancelled()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    concurrency:
+      group: 10-99-continuous-repair-handoff
+      cancel-in-progress: false
+    env:
+      SMOKE_RESULT: ${{ needs.smoke.result }}
+      QUEUE_RESULT: ${{ needs.repair-queue.result }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download available evidence
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: 10-99-smoke-*-${{ github.run_id }}-${{ github.run_attempt }}
+          path: smoke-artifacts
+      - name: Validate and construct exact-run handoff
+        run: |
+          python3 tests/browser/test_repair_handoff.py
+          python3 tests/browser/repair_handoff.py --input smoke-artifacts --output repair-handoff
+      - name: Preserve handoff
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 10-99-repair-handoff-${{ github.run_id }}-${{ github.run_attempt }}
+          path: repair-handoff/
+          retention-days: 30
+          if-no-files-found: error
+      - name: Publish durable engineering update
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 tests/browser/repair_handoff.py --input smoke-artifacts --output repair-handoff --notify

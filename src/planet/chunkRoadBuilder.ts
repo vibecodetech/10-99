@@ -1,0 +1,491 @@
+/**
+ * 10-99 System B — Connected Mitered Road Network, Sidewalk, Median & Collider Builder
+ *
+ * Purpose:
+ *   Consumes the authoritative `ResolvedChunkCorridor` topology to construct
+ *   1:1 synchronized visual 3D road infrastructure AND physical colliders:
+ *   gap-free mitered asphalt ribbons, circular junction pads, clean roundabout
+ *   rings & approach transitions, continuous mitered outer sidewalks, shared
+ *   dual-carriageway central medians, concrete canal culverts, post-junction
+ *   lane markings/crosswalks, and continuous bridges/overpasses.
+ * Responsibilities:
+ *   - Emit every road, culvert, junction, roundabout, sidewalk, median, bridge,
+ *     and overpass collider from the EXACT same resolved coordinates as the
+ *     rendered meshes where supported; legacy strip/disk approximations still
+ *     require independent mesh/collider parity validation.
+ *   - Keep approach sidewalks & lane markings cleanly OUTSIDE roundabouts and
+ *     junction interiors, and replace colliding dual-carriageway inner slabs
+ *     with coordinated curbed central medians.
+ * Dependencies:
+ *   - `three`, `../geospatial/geospatialPipeline.ts`, `../types.ts`,
+ *     `../world/worldRegistryTypes.ts`, `./chunkCorridorTopology.ts`,
+ *     `./chunkBridgeBuilder.ts`, `./chunkGeometryUtils.ts`,
+ *     `./chunkRoundaboutBuilder.ts`, `./worldCollisionSystem.ts`, `./roadSurfaceTriangles.ts`.
+ *   - Road/sidewalk support uses emitted top quads; median top parity delegated to chunkMedianGeometry.ts; disk parity remains separate.
+ * Tests: tests/road-surface-parity.ts, tests/north-front-real-crossing.ts, tests/downtown-scale.ts.
+ * Edge paint uses roadMarkingPolicy.ts; width uses shared corridor resolver.
+ * File: src/planet/chunkRoadBuilder.ts; layer L3, owns emitted geometry and support records.
+ * Consumer: src/planet/narcoChunk3dManager.ts. Public: buildChunkRoadsGeometry, ChunkRoadGeometries, RoundaboutIslandSpec.
+ * Non-responsibilities: surveyed street widths, source relocation, runtime asset persistence.
+ * Units: construction east/up/south metres, WGS84 degrees, ASL metres; deterministic, no IO.
+ * Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/world-reconstruction.md; CHANGELOG.md (0.1.13-alpha).
+ * Status: implemented, owner acceptance and complete junction fidelity pending.
+ * Global standalone path cuts: roadFootwaySpans.ts; tests/reality-first.ts; CHANGELOG.md (0.1.14-alpha).
+ * Sidewalk spans delegated to roadSidewalkSpans.ts; exact North Front endpoint miters from northFrontLanding.ts.
+ * Albert legacy way uses continuous lowered crossing aprons and provisional red curb lip only;
+ * concrete walking surface remains unpainted; source identity gate src/world/albertStreetEvidence.ts. Tests: tests/albert-frontage-repair.ts.
+ * Retains short positive road and sidewalk spans; no invented junction filling.
+ * Invariants:
+ *   - Zero external runtime requests; 100% driven by Layer 2 OSM geometry.
+ *   - All horizontal quads emit verified +Y upward normals (FrontSide CCW).
+ * Limitations:
+ *   - Multi-level stacked motorway interchanges use standard grade decks.
+  * v0.1.33: structural ElevationSampler supports exact revision memo and dependency tracing;
+ * tests/construction-elevation-dependencies.ts. No change to terrain coordinates or units.
+ */
+
+import * as THREE from 'three';
+import {WGS84_MEAN_RADIUS} from '../constants.ts';
+
+import type {ElevationSampler} from './constructionElevationMemo.ts';
+import type {WalkableBridgeDeck} from '../types.ts';
+import type {NarcoChunkData} from '../world/worldRegistryTypes.ts';
+import {emitCulvertStructures} from './chunkCulvertStructures.ts';
+import {buildContinuousBridge} from './chunkBridgeBuilder.ts';
+import {createRoadSurfaceProjector} from './roadSurfaceTriangles.ts';
+import {northFrontLandingSections,isNorthFrontLandingSegment,NORTH_FRONT_BEFORE,NORTH_FRONT_AFTER} from './northFrontLanding.ts';
+import {emitOpenFootway} from './roadFootwaySpans.ts';
+import {emitRoadSidewalkSpans} from './roadSidewalkSpans.ts';
+import {isAlbertContinuousApron} from '../world/albertStreetEvidence.ts';
+import {emitMedianGeometry} from './chunkMedianGeometry.ts';
+import {shouldDrawOpposingCenterline,shouldDrawProvisionalEdgeLines} from './roadMarkingPolicy.ts';
+import {
+  resolveChunkCorridorTopology,
+  type ResolvedChunkCorridor,
+} from './chunkCorridorTopology.ts';
+import {
+  createPosNormUvBuf,
+  createPosNormUvColBuf,
+  pushBox,
+  pushDisk,
+  pushQuadUV,
+  toBufferGeometry,
+  toColoredBufferGeometry,
+} from './chunkGeometryUtils.ts';
+import {
+  emitCrosswalk,
+  emitDashedLine,
+  emitEdgeLine,
+} from './chunkRoadMarkings.ts';
+import {
+  buildRoundaboutIsland,
+  type RoundaboutIslandSpec,
+} from './chunkRoundaboutBuilder.ts';
+import type {
+  BarrierSegmentCollider,
+  BuildingCollider,
+  SurfaceDiskCollider,
+  SurfaceStripCollider,
+} from './worldCollisionSystem.ts';
+
+export type {RoundaboutIslandSpec};
+
+export interface ChunkRoadGeometries {
+  asphalt: THREE.BufferGeometry | null;
+  curb: THREE.BufferGeometry | null;
+  redCurb: THREE.BufferGeometry | null;
+  laneWhite: THREE.BufferGeometry | null;
+  laneYellow: THREE.BufferGeometry | null;
+  bridgeWalkways: THREE.BufferGeometry | null;
+  yellowGuardrail: THREE.BufferGeometry | null;
+  concrete: THREE.BufferGeometry | null;
+  steel: THREE.BufferGeometry | null;
+  pedestrianRail: THREE.BufferGeometry | null;
+  pedestrianFence: THREE.BufferGeometry | null;
+  turf: THREE.BufferGeometry | null;
+  flagCloth: THREE.BufferGeometry | null;
+  walkableBridges: WalkableBridgeDeck[];
+  roundabouts: RoundaboutIslandSpec[];
+  corridor: ResolvedChunkCorridor;
+  strips: SurfaceStripCollider[];
+  disks: SurfaceDiskCollider[];
+  barriers: BarrierSegmentCollider[];
+  monumentColliders: BuildingCollider[];
+}
+
+export function buildChunkRoadsGeometry(
+  chunk: NarcoChunkData,
+  anchorLat: number,
+  anchorLon: number,
+  metersPerLat: number,
+  metersPerLon: number,
+  pipeline: ElevationSampler,
+  preResolved?: ResolvedChunkCorridor,
+  ownsRoad: (id: string) => boolean = () => true,
+  ownsJunction: (key: string) => boolean = () => true
+): ChunkRoadGeometries {
+  const corridor =
+    preResolved ??
+    resolveChunkCorridorTopology(chunk, anchorLat, anchorLon, metersPerLat, metersPerLon, pipeline);
+
+  const landingSections=northFrontLandingSections(chunk.roads,metersPerLat,metersPerLon);
+  const supportTriangles = createRoadSurfaceProjector(anchorLat,anchorLon,metersPerLat,metersPerLon);
+  const asphalt = createPosNormUvBuf();
+  const curb = createPosNormUvBuf();
+  const redCurb = createPosNormUvBuf();
+  const laneWhite = createPosNormUvBuf();
+  const laneYellow = createPosNormUvBuf();
+  const bridgeWalkways = createPosNormUvBuf();
+  const yellowGuardrail = createPosNormUvBuf();
+  const concrete = createPosNormUvBuf();
+  const steel = createPosNormUvBuf();
+  const pedestrianRail = createPosNormUvBuf();
+  const pedestrianFence = createPosNormUvBuf();
+  const turf = createPosNormUvBuf();
+  const flagCloth = createPosNormUvColBuf();
+
+  const walkableBridges: WalkableBridgeDeck[] = [];
+  const roundabouts: RoundaboutIslandSpec[] = [];
+  const strips: SurfaceStripCollider[] = [];
+  const disks: SurfaceDiskCollider[] = [];
+  const barriers: BarrierSegmentCollider[] = [];
+  const monumentColliders: BuildingCollider[] = [];
+
+  // Pass 1: Continuous bridges & pedestrian overpasses (with matching colliders)
+  for (const road of chunk.roads) {
+    if (road.coords.length < 2 || !road.bridge || !ownsRoad(road.id)) continue;
+    buildContinuousBridge(road, {
+      asphalt,
+      bridgeWalkways,
+      concrete,
+      steel,
+      yellowGuardrail,
+      pedestrianRail,
+      pedestrianFence,
+      laneWhite,
+      walkableBridges,
+      strips,
+      barriers,
+      metersPerLat,
+      metersPerLon,
+      bridgeAbutments: corridor.bridgeAbutments,
+      landingSections,
+      toLocal: corridor.toLocalRaw,
+    });
+  }
+
+  // Pass 2: Circular asphalt junction pads at shared intersection nodes + disk colliders
+  for (const node of corridor.junctions.values()) {
+    if (node.count < 2 || node.maxHalfW < 2.0 || node.insideRoundabout || !ownsJunction(node.key)) continue;
+    const padR = node.maxHalfW * 1.1;
+    const padY = node.y + node.maxLayer - 0.004;
+    const padAsl = node.rawElev + node.maxLayer;
+    pushDisk(asphalt, node.e, padY, node.s, padR, 16, 0.16, 0);
+    disks.push({
+      centerLat: node.lat,
+      centerLon: node.lon,
+      outerRadiusM: padR,
+      innerRadiusM: 0,
+      elevM: padAsl,
+      kind: 'junction',
+      name: 'Road Intersection',
+    });
+  }
+
+  // Pass 3: Mitered road ribbons, continuous outer sidewalks, markings & roundabouts
+  for (const rc of corridor.roads) {
+    if (!ownsRoad(rc.road.id)) continue;
+    const {road, pts, width, halfW, layerY, isFootway, isMajor, isResidential, roundabout} = rc;
+    const isRoundabout = Boolean(roundabout);
+    const nPts = pts.length;
+    if (nPts < 2) continue;
+
+    const isClosedLoop =
+      nPts >= 4 && Math.hypot(pts[0].e - pts[nPts - 1].e, pts[0].s - pts[nPts - 1].s) < 2.2;
+
+    const leftPts: Array<{x: number; y: number; z: number}> = [];
+    const rightPts: Array<{x: number; y: number; z: number}> = [];
+    const leftOuterSw: Array<{x: number; y: number; z: number; lat: number; lon: number; asl: number}> = [];
+    const rightOuterSw: Array<{x: number; y: number; z: number; lat: number; lon: number; asl: number}> = [];
+    const arcDist: number[] = [0];
+
+    const albertApron=isAlbertContinuousApron(road);
+    const swW = isMajor ? 1.55 : 1.15;
+    const swStepH = 0.16;
+
+    for (let i = 1; i < nPts; i++) {
+      arcDist.push(arcDist[i - 1] + Math.hypot(pts[i].e - pts[i - 1].e, pts[i].s - pts[i - 1].s));
+    }
+
+    for (let i = 0; i < nPts; i++) {
+      const p = pts[i];
+      const prevIdx = i > 0 ? i - 1 : isClosedLoop ? nPts - 2 : -1;
+      const nextIdx = i < nPts - 1 ? i + 1 : isClosedLoop ? 1 : -1;
+
+      let n1x = 0;
+      let n1z = 0;
+      let hasPrev = false;
+      if (prevIdx >= 0) {
+        const dx = p.e - pts[prevIdx].e;
+        const dz = p.s - pts[prevIdx].s;
+        const l = Math.hypot(dx, dz);
+        if (l > 0.05) {
+          n1x = -dz / l;
+          n1z = dx / l;
+          hasPrev = true;
+        }
+      }
+
+      let n2x = 0;
+      let n2z = 0;
+      let hasNext = false;
+      if (nextIdx >= 0) {
+        const dx = pts[nextIdx].e - p.e;
+        const dz = pts[nextIdx].s - p.s;
+        const l = Math.hypot(dx, dz);
+        if (l > 0.05) {
+          n2x = -dz / l;
+          n2z = dx / l;
+          hasNext = true;
+        }
+      }
+
+      let mx = hasNext ? n2x : n1x;
+      let mz = hasNext ? n2z : n1z;
+      let miterFactor = 1.0;
+      if (hasPrev && hasNext) {
+        mx = n1x + n2x;
+        mz = n1z + n2z;
+        const ml = Math.hypot(mx, mz);
+        if (ml < 0.15) {
+          mx = n2x;
+          mz = n2z;
+        } else {
+          mx /= ml;
+          mz /= ml;
+          const dot = Math.max(0.48, mx * n2x + mz * n2z);
+          miterFactor = Math.min(1.75, 1.0 / dot);
+        }
+      }
+
+      // At the two mapped bridge seams both builders use the same miter.
+      const landing=(road.id===NORTH_FRONT_BEFORE&&i===nPts-1||road.id===NORTH_FRONT_AFTER&&i===0)?landingSections.get(p.key):undefined;
+      if(landing){mx=landing.nx;mz=landing.nz;miterFactor=landing.scale;}
+      const ry = p.y + layerY;
+      const asl = p.rawElev + layerY;
+      const roadScale = halfW * miterFactor;
+      const swScale = (halfW + swW) * miterFactor;
+
+      leftPts.push({x: p.e - mx * roadScale, y: ry, z: p.s - mz * roadScale});
+      rightPts.push({x: p.e + mx * roadScale, y: ry, z: p.s + mz * roadScale});
+      leftOuterSw.push({
+        x: p.e - mx * swScale,
+        y: ry + swStepH,
+        z: p.s - mz * swScale,
+        lat: p.lat + (mz * (halfW + swW * 0.5)) / metersPerLat,
+        lon: p.lon - (mx * (halfW + swW * 0.5)) / metersPerLon,
+        asl: asl + swStepH,
+      });
+      rightOuterSw.push({
+        x: p.e + mx * swScale,
+        y: ry + swStepH,
+        z: p.s + mz * swScale,
+        lat: p.lat - (mz * (halfW + swW * 0.5)) / metersPerLat,
+        lon: p.lon + (mx * (halfW + swW * 0.5)) / metersPerLon,
+        asl: asl + swStepH,
+      });
+    }
+
+    const targetRoadBuf = isFootway ? curb : asphalt;
+    const roadName = road.name || (isFootway ? 'Pedestrian Path' : 'Urban Street');
+
+    for (let i = 0; i < nPts - 1; i++) {
+      const a = pts[i];
+      const b = pts[i + 1];
+      const segLen = Math.hypot(b.e - a.e, b.s - a.s);
+      // Preserve short mapped connectors instead of leaving a missing strip.
+      if (segLen < 0.05) continue;
+
+      const lA = leftPts[i];
+      const rA = rightPts[i];
+      const lB = leftPts[i + 1];
+      const rB = rightPts[i + 1];
+      // Float32 meshes must cover the exact geographical endpoint, not terminate
+      // on an ambiguous raster/triangle edge. Stay within collider end slack.
+      const ux = (b.e - a.e) / segLen, uz = (b.s - a.s) / segLen;
+      const shift = (v: {x:number;y:number;z:number}, m:number) => ({x:v.x+ux*m,y:v.y,z:v.z+uz*m});
+      const first = !isClosedLoop && i === 0 ? -0.12 : 0;
+      const last = !isClosedLoop && i === nPts-2 ? 0.12 : 0;
+      const ta=shift(lA,first), tb=shift(rA,first), tc=shift(rB,last), td=shift(lB,last);
+      const v0 = arcDist[i] / 8.0;
+      const v1 = arcDist[i + 1] / 8.0;
+
+      // Top asphalt/pavement ribbon (+Y upward normal) + downward shoulder skirts
+      const skirtDrop = rc.segIsCulvert[i] ? 0.45 : 0.30;
+      // A pedestrian line across asphalt is not a second physical sidewalk.
+      const footCuts=rc.footwayVehicleCuts?.[i];
+      if(isFootway&&footCuts?.length){
+        emitOpenFootway({buf:curb,strips,support:supportTriangles,quad:[lA,rA,rB,lB],cuts:footCuts,v0,v1,drop:skirtDrop,
+          strip:{lat1:a.lat,lon1:a.lon,lat2:b.lat,lon2:b.lon,halfWidthM:halfW+.12,startElevM:a.rawElev+layerY,endElevM:b.rawElev+layerY,kind:'sidewalk',roadName,roadWidthM:width}});
+        continue;
+      }
+      pushQuadUV(targetRoadBuf, ta.x, ta.y, ta.z, tb.x, tb.y, tb.z, tc.x, tc.y, tc.z, td.x, td.y, td.z, 0, v0, 1, v1);
+      pushQuadUV(targetRoadBuf, ta.x, ta.y - skirtDrop, ta.z, ta.x, ta.y, ta.z, td.x, td.y, td.z, td.x, td.y - skirtDrop, td.z, 0, v0, 0.15, v1);
+      pushQuadUV(targetRoadBuf, tc.x, tc.y - skirtDrop, tc.z, tc.x, tc.y, tc.z, tb.x, tb.y, tb.z, tb.x, tb.y - skirtDrop, tb.z, 0, v0, 0.15, v1);
+
+      // Use the actual mitered top, including endpoint extensions, for support.
+      strips.push({
+        lat1: a.lat,
+        lon1: a.lon,
+        lat2: b.lat,
+        lon2: b.lon,
+        halfWidthM: halfW + 0.12,
+        startElevM: a.rawElev + layerY,
+        endElevM: b.rawElev + layerY,
+        kind: isRoundabout ? 'roundabout' : rc.segIsCulvert[i] ? 'culvert' : isFootway ? 'sidewalk' : 'road',
+        roadName,
+        roadWidthM: width,
+        triangles: supportTriangles(ta,tb,tc,td),
+      });
+
+      if (isFootway) continue;
+
+      const startJunc = corridor.junctions.get(a.key);
+      const endJunc = corridor.junctions.get(b.key);
+      const startIsJunction = (startJunc?.count ?? 1) >= 2;
+      const endIsJunction = (endJunc?.count ?? 1) >= 2;
+
+      const dx = (b.e - a.e) / segLen;
+      const dz = (b.s - a.s) / segLen;
+      const nx = -dz;
+      const nz = dx;
+
+      const trimStart = startIsJunction
+        ? Math.min(segLen * 0.42, (startJunc?.maxHalfW ?? halfW) * 0.95)
+        : 0;
+      const trimEnd = endIsJunction
+        ? Math.min(segLen * 0.42, (endJunc?.maxHalfW ?? halfW) * 0.95)
+        : 0;
+      const usableLen = segLen - trimStart - trimEnd;
+
+      // The same emitter owns ordinary interrupted sidewalks and continuous
+      // lowered landing aprons, including the exact visible support triangles.
+      if((isMajor||isResidential)&&!isRoundabout&&!rc.segInRoundaboutZone[i]){
+        emitRoadSidewalkSpans({rc,i,segLen,trimStart,trimEnd,step:swStepH,width:swW,v0,v1,
+          left:[lA,lB,leftOuterSw[i],leftOuterSw[i+1]],right:[rA,rB,rightOuterSw[i],rightOuterSw[i+1]],
+          // Fill sidewalk breaks with lowered, grade-following crossing aprons.
+          // Paint is a narrow road-facing curb overlay, not a second pavement.
+          // Collider triangles originate from the concrete top quads.
+          landing:albertApron||isNorthFrontLandingSegment(road.id,i,nPts-1,landingSections),
+          curb,edgePaint:albertApron?redCurb:undefined,crossingAsphalt:albertApron?asphalt:undefined,crossingPaint:albertApron?laneWhite:undefined,strips,supportTriangles});
+      }
+
+      // Clean post-junction lane markings & zebra crosswalks (NEVER inside roundabout approaches!)
+      if (usableLen > 2.2 && !rc.segInRoundaboutZone[i]) {
+        const markStart = trimStart + (startIsJunction ? 0.5 : 0);
+        const markEnd = segLen - trimEnd - (endIsJunction ? 0.5 : 0);
+        if (markEnd > markStart + 1.2) {
+          const yMark = (a.y + b.y) * 0.5 + layerY + 0.018;
+          if (isRoundabout) {
+            emitDashedLine(laneWhite, a, b, segLen, markStart, markEnd, nx, nz, yMark, 0.13, 3.2, 2.8);
+          } else if (isMajor) {
+            const isDualCarriageway =
+              rc.leftEdgeMode[i] === 'median' || rc.rightEdgeMode[i] === 'median';
+            if (isDualCarriageway) {
+              emitDashedLine(laneWhite, a, b, segLen, markStart, markEnd, nx, nz, yMark, 0.11, 3.8, 3.4);
+            } else if(shouldDrawOpposingCenterline(road)) {
+              emitDashedLine(laneYellow, a, b, segLen, markStart, markEnd, nx, nz, yMark, 0.12, 4.5, 3.2);
+            }
+            // Do not invent continuous white gutters on the photographed downtown corridor.
+            if(shouldDrawProvisionalEdgeLines(road)){
+              emitEdgeLine(laneWhite, a, b, segLen, markStart, markEnd, nx, nz, halfW - 0.36, yMark, 0.11);
+              emitEdgeLine(laneWhite, a, b, segLen, markStart, markEnd, nx, nz, -(halfW - 0.36), yMark, 0.11);
+            }
+            if (startIsJunction && usableLen > 6.8) {
+              emitCrosswalk(laneWhite, a, b, segLen, trimStart + 1.6, nx, nz, halfW - 0.6, yMark + 0.004);
+            }
+            if (endIsJunction && usableLen > 6.8) {
+              emitCrosswalk(laneWhite, a, b, segLen, segLen - trimEnd - 1.6, nx, nz, halfW - 0.6, yMark + 0.004);
+            }
+          } else if (width >= 5.8 && usableLen > 5.5 && shouldDrawOpposingCenterline(road)) {
+            emitDashedLine(laneWhite, a, b, segLen, markStart, markEnd, nx, nz, yMark, 0.1, 3.0, 4.0);
+          }
+        }
+      }
+    }
+
+    if (roundabout) {
+      const island = buildRoundaboutIsland(
+        road,
+        roundabout.info,
+        halfW,
+        layerY,
+        chunk.pois,
+        corridor.toLocalRaw,
+        {curb, redCurb, turf, concrete, steel, flagCloth}
+      );
+      roundabouts.push(island);
+      // Reuse solid-footprint collision, using the exact masonry cap extents.
+      for(const [i,solid] of (island.monumentSolids??[]).entries()){
+        const minLat=anchorLat-(solid.z+solid.halfZ)/metersPerLat;
+        const maxLat=anchorLat-(solid.z-solid.halfZ)/metersPerLat;
+        const minLon=anchorLon+(solid.x-solid.halfX)/metersPerLon;
+        const maxLon=anchorLon+(solid.x+solid.halfX)/metersPerLon;
+        const drop=(solid.x*solid.x+solid.z*solid.z)/(2*WGS84_MEAN_RADIUS);
+        monumentColliders.push({id:road.id+'-monument-'+i,name:'National Flags Monument masonry',
+          ring:[[minLat,minLon],[minLat,maxLon],[maxLat,maxLon],[maxLat,minLon]],
+          minLat,maxLat,minLon,maxLon,baseElevM:solid.bottomY+drop,roofElevM:solid.topY+drop});
+      }
+      // Full circulating roundabout carriageway + walkable central island disk colliders
+      disks.push({
+        centerLat: roundabout.info.lat,
+        centerLon: roundabout.info.lon,
+        outerRadiusM: roundabout.outerRadiusM + 0.65,
+        innerRadiusM: Math.max(0, roundabout.innerRadiusM - 0.25),
+        elevM: roundabout.ringAslM,
+        kind: 'roundabout',
+        name: island.name,
+      });
+      disks.push({
+        centerLat: roundabout.info.lat,
+        centerLon: roundabout.info.lon,
+        outerRadiusM: roundabout.innerRadiusM,
+        innerRadiusM: 0,
+        elevM: roundabout.ringAslM + 0.26,
+        kind: 'sidewalk',
+        name: `${island.name} Island`,
+      });
+    }
+  }
+
+  // Pass 4: coordinated medians share grade-following visible top and physical support.
+  for(const med of corridor.medians){
+    if(ownsRoad(med.roadId))emitMedianGeometry(med,curb,turf,strips,supportTriangles);
+  }
+
+  // Clipped structure support and positively identified pedestrian crossing rails.
+  emitCulvertStructures(corridor.culverts,{concrete,yellowGuardrail,barriers,metersPerLat,metersPerLon,ownsRoad});
+
+  return {
+    asphalt: toBufferGeometry(asphalt),
+    curb: toBufferGeometry(curb),
+    redCurb: toBufferGeometry(redCurb),
+    laneWhite: toBufferGeometry(laneWhite),
+    laneYellow: toBufferGeometry(laneYellow),
+    bridgeWalkways: toBufferGeometry(bridgeWalkways),
+    yellowGuardrail: toBufferGeometry(yellowGuardrail),
+    concrete: toBufferGeometry(concrete),
+    steel: toBufferGeometry(steel),
+    pedestrianRail: toBufferGeometry(pedestrianRail),
+    pedestrianFence: toBufferGeometry(pedestrianFence),
+    turf: toBufferGeometry(turf),
+    flagCloth: toColoredBufferGeometry(flagCloth),
+    walkableBridges,
+    roundabouts,
+    corridor,
+    strips,
+    disks,
+    barriers,
+    monumentColliders,
+  };
+}

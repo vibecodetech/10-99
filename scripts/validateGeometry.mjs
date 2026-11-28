@@ -1,0 +1,33 @@
+/**
+ * Purpose: execute every geometry regression and preserve all failure evidence.
+ * File: scripts/validateGeometry.mjs; engineering regression orchestration.
+ * Responsibility: execute all registered tests, never alter test results or production assets.
+ * Non-responsibilities: geometry, collision, survey and visual acceptance.
+ * Depends on: node:child_process, tsx, tests listed below (including downtown-scale.ts, albert-street-evidence.ts albert-frontage-repair.ts urban-detail-repair.ts and hotel-crossings.ts).
+ * Consumers: package.json test:geometry, .github/workflows/engineering-validation.yml.
+ * State: process exit status; deterministic test order; child process execution only.
+ * Public: CLI; units: suite counts. Fail any nonzero or failed spawn; no silent skips.
+ * Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/validation.md; CHANGELOG.md.
+ * Also runs coastal-building-ground.ts (actual source/DEM coastal ownership).
+ * Also runs building-openings.ts (physical door, glazing, collision and state).
+ * Also runs building-roof-parity.ts (actual roof mesh versus physical support).
+ * Also runs building-two-storeys.ts (physical upper slab, stair and collision regression).
+ * Also runs compound-building-massing.ts, building-foundation-skirt.ts, building-multi-storeys.ts,
+ * building-room-partitions.ts and building-footprint-index.ts.
+ * v0.1.32 also runs waterway-rail-policy.ts and road-dimension-policy.ts.
+ * v0.1.33 runs construction-elevation-dependencies.ts; exact sampling and invalidation.
+ * Status: implemented, new suite CI pending.
+ */
+import {spawnSync} from 'node:child_process';
+const tests=['chunk-traversal','road-ownership','road-geometry-ownership','north-front-traversal','bridge-parity','search-dedup','corridor-reconstruction','physical-corridor-surfaces','geodetic-bridge-traversal','terrain-coverage','camera-clearance','dump-truck','north-front-truck','road-surface-parity','waterway-precedence','swing-bridge-assembly','channel-road-continuity','north-front-real-crossing','north-front-landing','median-drain-parity','urban-engine-continuity','downtown-scale','albert-street-evidence','albert-frontage-repair','urban-detail-repair','hotel-crossings','reality-first','coastal-building-ground','building-openings','building-roof-parity','horizontal-contact-evidence','building-two-storeys','compound-building-massing','building-foundation-skirt','building-multi-storeys','building-room-partitions','building-footprint-index','building-ridge-roofs','building-concave-stairs','building-construction-policy','waterway-rail-policy','road-dimension-policy','construction-elevation-dependencies'];
+let failed=0;
+for(const test of tests){
+  console.log('=== '+test+' ===');
+  const result=spawnSync(process.execPath,['--import','tsx','tests/'+test+'.ts'],{stdio:'inherit'});
+  if(result.status!==0){failed++;console.error('FAIL '+test, result.error??result.status);}
+}
+// Construction provenance uses a native JS fixture alongside geometry tests.
+const semantics=spawnSync(process.execPath,['tests/road-semantics.mjs'],{stdio:'inherit'});
+if(semantics.status!==0){failed++;console.error('FAIL road-semantics',semantics.error??semantics.status);}
+console.log('Geometry regressions: '+(tests.length+1-failed)+'/'+(tests.length+1)+' passed');
+process.exitCode=failed?1:0;

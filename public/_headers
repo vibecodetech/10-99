@@ -1,0 +1,11 @@
+# File: public/_headers — static hosting cache policy (Cloudflare Workers/Pages).
+# Mutable entry HTML and release metadata must not be stored by compliant caches.
+# Content-hashed JS/CSS and verified L2 data retain existing policy; no CDN purge.
+/
+  Cache-Control: no-store, no-cache, must-revalidate
+/index.html
+  Cache-Control: no-store, no-cache, must-revalidate
+/release.json
+  Cache-Control: no-store, no-cache, must-revalidate
+/narco-world/*
+  Cache-Control: no-cache

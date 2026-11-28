@@ -1,0 +1,46 @@
+name: 10-99 engineering validation
+on:
+  push:
+    branches: ['engineering/smoke-remediation']
+  pull_request:
+    branches: ['engineering/smoke-remediation']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-and-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+      - name: Install locked dependency graph
+        run: npm ci --no-audit --no-fund
+      - name: Verify packaged world artifacts
+        run: node scripts/validateWorldArtifacts.mjs
+      - name: Type check
+        run: npm run lint
+      - name: Unit regression
+        run: npm run test:unit
+      - name: Geometry regression
+        run: npm run test:geometry
+      - name: Production build
+        if: success() || failure()
+        run: npm run build
+      - name: Check hosting limits and write release identity
+        run: node scripts/preparePagesRelease.mjs
+      - name: Preserve resolved lockfile for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resolved-package-lock
+          path: package-lock.json
+          if-no-files-found: ignore
+      - name: Preserve tested production build
+        uses: actions/upload-artifact@v4
+        with:
+          name: 10-99-production
+          path: dist/
+          if-no-files-found: error

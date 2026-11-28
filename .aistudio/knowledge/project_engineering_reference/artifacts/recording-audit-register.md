@@ -1,0 +1,370 @@
+# Full recording audit register — 118 tracked requirements
+
+[Hub](../README.md) · [Planetary continuity and exact evidence](planetary-continuity.md). Scope derived from the owner recording audit, 2026-11-27. Items mix observed defects, hypotheses and quality targets. No owner acceptance or complete closure asserted. Source references are subsystem candidates, not proof of complete causal relationships.
+
+## A — Planetary rendering
+
+Source anchors: terrainQuadtree.ts, terrainMaterial.ts, localEnvironment.ts, oceanSystem.ts. See [source inventory](source-inventory.md) and generated current-revision map.
+
+| ID | Requirement | Current evidence/disposition |
+|---|---|---|
+| A01 | Land disappears during ascent | Parent retention + patch handoff; runtime open |
+| A02 | Ocean/background visible beneath inland infrastructure | Ocean handoff revised; visual open |
+| A03 | Land returns after disappearance | Atomic frontier; runtime open |
+| A04 | Abrupt local/planet terrain handoff | Matched shrinking cutout; visual open |
+| A05 | Infrastructure without supporting land | Coverage and water fixes; visual open |
+| A06 | LOD coverage gaps | Terrain selection fixtures PASS; rendered coverage open |
+| A07 | Irregular coast shapes | Remove synthetic shoreline noise; geography open |
+| A08 | Infrastructure altitude visibility thresholds | OPEN — investigation, evidence or implementation required |
+| A09 | Depth precision and overlapping flicker | OPEN — investigation, evidence or implementation required |
+| A10 | Detail to distant imagery continuity | Terrain water/material handoff; visual open |
+| A11 | Atmosphere to space continuity | OPEN — investigation, evidence or implementation required |
+| A12 | Full surface-space-surface journey | Continuous browser case authored; NOT VERIFIED |
+
+## B — Performance
+
+Source anchors: terrainCoverage.ts, terrainQuadtree.ts, narcoChunk3dManager.ts. See [source inventory](source-inventory.md) and generated current-revision map.
+
+| ID | Requirement | Current evidence/disposition |
+|---|---|---|
+| B01 | Extended aerial stalls | CPU budget + revision fix; profiling open |
+| B02 | HUD altitude plateau | Frame time diagnostics; root cause unmeasured |
+| B03 | Downward flicker | Hysteresis and continuity; visual open |
+| B04 | Synchronous mesh building | Elapsed synchronous budget; workers open |
+| B05 | 900 m chunk rebuild burst | Stable 3x3 radius; distant LOD open |
+| B06 | Queue reconstructed each frame | OPEN — investigation, evidence or implementation required |
+| B07 | Allocation/disposal churn | OPEN — investigation, evidence or implementation required |
+| B08 | GPU upload stalls | OPEN — investigation, evidence or implementation required |
+| B09 | Distant building detail | OPEN — investigation, evidence or implementation required |
+| B10 | Vegetation/fence/marking aliasing | OPEN — investigation, evidence or implementation required |
+| B11 | Floating-origin inconsistencies | Flight orientation and exact projections; runtime open |
+| B12 | Predictive streaming | OPEN — investigation, evidence or implementation required |
+
+## C — Flight
+
+Source anchors: freeFlightController.ts, earthSceneScript.ts, terrainQuadtree.ts. See [source inventory](source-inventory.md) and generated current-revision map.
+
+| ID | Requirement | Current evidence/disposition |
+|---|---|---|
+| C01 | Continuous physical flight | Continuous input case authored; NOT VERIFIED |
+| C02 | Smooth acceleration/deceleration | OPEN — investigation, evidence or implementation required |
+| C03 | Frame-stall discontinuities | Actual speed/distance and frame metrics; stalls open |
+| C04 | Geodetic altitude | Geodetic altitude implemented; typecheck PASS at 77bac5d |
+| C05 | Local-normal orientation | Same-frame orientation implemented |
+| C06 | Origin shifts | Floating origin unchanged; continuous case records shifts |
+| C07 | Geographic tracking | Continuous case checks coordinates; NOT VERIFIED |
+| C08 | Predictive descent loading | OPEN — investigation, evidence or implementation required |
+| C09 | Earth curvature/horizon | OPEN — investigation, evidence or implementation required |
+| C10 | Atmospheric density/scattering | OPEN — investigation, evidence or implementation required |
+| C11 | Stars/sun/limb | OPEN — investigation, evidence or implementation required |
+| C12 | Developer vs spacecraft physics | HUD no longer labels altitude as orbit |
+
+## D — Overpass
+
+Source anchors: chunkPedestrianBridge.ts, pallottiBridgeProfile.ts, worldCollisionSystem.ts. See [source inventory](source-inventory.md) and generated current-revision map.
+
+| ID | Requirement | Current evidence/disposition |
+|---|---|---|
+| D01 | All switchbacks traversal | 3062 centreline fixture steps PASS; actual player open |
+| D02 | Jump/landing every deck | OPEN — investigation, evidence or implementation required |
+| D03 | Full-width deck parity | 376 actual-frame fixture triangles PASS; owner open |
+| D04 | Railing joints | Shared rail endpoints implemented; visual open |
+| D05 | Protective fence extent | Provisional tall fence extended earlier; reference extent open |
+| D06 | Deck thickness/underside | OPEN — investigation, evidence or implementation required |
+| D07 | Support columns | OPEN — investigation, evidence or implementation required |
+| D08 | Ramp/sidewalk transitions | OPEN — investigation, evidence or implementation required |
+| D09 | Landing dimensions | Level switchback profile, 44° fixture acceptance PASS; dimensions open |
+| D10 | Lighting | OPEN — investigation, evidence or implementation required |
+| D11 | Underpass clearance | OPEN — investigation, evidence or implementation required |
+| D12 | Concrete/steel materials | OPEN — investigation, evidence or implementation required |
+| D13 | Fence collision during jump | Finite contacts implemented; actual jump coverage open |
+| D14 | Actual grade/width survey | Fixture grade PASS, survey open |
+
+## E — Pallotti
+
+Source anchors: chunkBuildingBuilder.ts, source research. See [source inventory](source-inventory.md) and generated current-revision map.
+
+| ID | Requirement | Current evidence/disposition |
+|---|---|---|
+| E01 | Full height fence | OPEN — investigation, evidence or implementation required |
+| E02 | Fence alignment/elevation | OPEN — investigation, evidence or implementation required |
+| E03 | Posts/foundations/materials | OPEN — investigation, evidence or implementation required |
+| E04 | Footprints/wings | OPEN — investigation, evidence or implementation required |
+| E05 | Heights/floors | OPEN — investigation, evidence or implementation required |
+| E06 | Roofs | OPEN — investigation, evidence or implementation required |
+| E07 | Windows/doors/columns | OPEN — investigation, evidence or implementation required |
+| E08 | Grounds | OPEN — investigation, evidence or implementation required |
+| E09 | Signage | OPEN — investigation, evidence or implementation required |
+| E10 | Landscaping | OPEN — investigation, evidence or implementation required |
+| E11 | Grounding | OPEN — investigation, evidence or implementation required |
+| E12 | School approach | OPEN — investigation, evidence or implementation required |
+
+## F — Drainage
+
+Source anchors: chunkChannelGeometry.ts, localEnvironment.ts, localCanalMask.ts. See [source inventory](source-inventory.md) and generated current-revision map.
+
+| ID | Requirement | Current evidence/disposition |
+|---|---|---|
+| F01 | Disconnected sections | OPEN — investigation, evidence or implementation required |
+| F02 | Isolated water polygons | OPEN — investigation, evidence or implementation required |
+| F03 | Land intrusion | Projected local patch/canal mask; runtime open |
+| F04 | Wall heights/alignment | OPEN — investigation, evidence or implementation required |
+| F05 | Open/covered transitions | OPEN — investigation, evidence or implementation required |
+| F06 | Crossings | OPEN — investigation, evidence or implementation required |
+| F07 | Rail continuity/openings | OPEN — investigation, evidence or implementation required |
+| F08 | False support | Existing geometry fixtures PASS; full traversal open |
+| F09 | Sidewalk edges | OPEN — investigation, evidence or implementation required |
+| F10 | Water color/depth | OPEN — investigation, evidence or implementation required |
+| F11 | Outlets/culverts | OPEN — investigation, evidence or implementation required |
+| F12 | Adjacent ground elevation | Exact patch and infra support alignment; runtime open |
+
+## G — Roads
+
+Source anchors: chunkRoadBuilder.ts, chunkCorridorTopology.ts. See [source inventory](source-inventory.md) and generated current-revision map.
+
+| ID | Requirement | Current evidence/disposition |
+|---|---|---|
+| G01 | Roundabout connections | OPEN — investigation, evidence or implementation required |
+| G02 | Asphalt overlaps | OPEN — investigation, evidence or implementation required |
+| G03 | Lane widths | OPEN — investigation, evidence or implementation required |
+| G04 | Lane markings | OPEN — investigation, evidence or implementation required |
+| G05 | Crosswalk placement | OPEN — investigation, evidence or implementation required |
+| G06 | Sidewalk intersections | OPEN — investigation, evidence or implementation required |
+| G07 | Curb height/shape | OPEN — investigation, evidence or implementation required |
+| G08 | Driveways | OPEN — investigation, evidence or implementation required |
+| G09 | Grass wedges | OPEN — investigation, evidence or implementation required |
+| G10 | Connecting road shapes | OPEN — investigation, evidence or implementation required |
+| G11 | Traffic islands | OPEN — investigation, evidence or implementation required |
+| G12 | Elevation transitions | OPEN — investigation, evidence or implementation required |
+| G13 | Asphalt filtering | OPEN — investigation, evidence or implementation required |
+| G14 | Signs/furniture | OPEN — investigation, evidence or implementation required |
+
+## H — Monument
+
+Source anchors: nationalFlagsMonument.ts, chunkRoundaboutBuilder.ts. See [source inventory](source-inventory.md) and generated current-revision map.
+
+| ID | Requirement | Current evidence/disposition |
+|---|---|---|
+| H01 | Sculpture geometry | OPEN — investigation, evidence or implementation required |
+| H02 | Pedestal proportions | OPEN — investigation, evidence or implementation required |
+| H03 | Stone/metal materials | OPEN — investigation, evidence or implementation required |
+| H04 | Flagpole count/height | OPEN — investigation, evidence or implementation required |
+| H05 | Flag design/cloth | OPEN — investigation, evidence or implementation required |
+| H06 | Landscaping/pathways | OPEN — investigation, evidence or implementation required |
+| H07 | Curbs/paint | OPEN — investigation, evidence or implementation required |
+| H08 | Monument collisions | OPEN — investigation, evidence or implementation required |
+| H09 | Species/placement | OPEN — investigation, evidence or implementation required |
+| H10 | Shadows | OPEN — investigation, evidence or implementation required |
+| H11 | Street furniture | OPEN — investigation, evidence or implementation required |
+| H12 | Reference dimensions | OPEN — investigation, evidence or implementation required |
+
+## I — Character
+
+Source anchors: characterController.ts, humanRig.ts, cameraArm.ts, cameraObstruction.ts. See [source inventory](source-inventory.md) and generated current-revision map.
+
+| ID | Requirement | Current evidence/disposition |
+|---|---|---|
+| I01 | Human appearance | OPEN — investigation, evidence or implementation required |
+| I02 | Walk/run animation | OPEN — investigation, evidence or implementation required |
+| I03 | Acceleration/stopping animation | OPEN — investigation, evidence or implementation required |
+| I04 | Foot placement | OPEN — investigation, evidence or implementation required |
+| I05 | Foot IK | OPEN — investigation, evidence or implementation required |
+| I06 | Jump/landing animation | OPEN — investigation, evidence or implementation required |
+| I07 | Camera penetration | Camera obstruction implementation pending validation |
+| I08 | Third-person collision avoidance | Sampled finite camera sweep, regression pending |
+| I09 | Character mesh penetration | OPEN — investigation, evidence or implementation required |
+| I10 | Surface interaction | OPEN — investigation, evidence or implementation required |
+| I11 | Locomotion transitions | OPEN — investigation, evidence or implementation required |
+| I12 | Camera stability | Same-frame flight orientation and camera checks; smoke open |
+
+## J — Visual fidelity
+
+Source anchors: worldMaterialLibrary.ts, atmosphereSystem.ts, oceanSystem.ts. See [source inventory](source-inventory.md) and generated current-revision map.
+
+| ID | Requirement | Current evidence/disposition |
+|---|---|---|
+| J01 | Lighting/shadows | OPEN — investigation, evidence or implementation required |
+| J02 | Materials | OPEN — investigation, evidence or implementation required |
+| J03 | Vegetation | Foliage allocation/projection repaired; actual species open |
+| J04 | Architecture | OPEN — investigation, evidence or implementation required |
+| J05 | Water | Water handoff revised; visual open |
+| J06 | Atmosphere | OPEN — investigation, evidence or implementation required |
+
+
+Count correction: the ten original categories contain 118 entries, not 122. All enumerated IDs are retained; no scope was removed.
+
+
+## Owner recording follow-up — 2026-11-27 21:42 America/Belize
+
+**Status: owner gameplay acceptance FAIL; deployed revision NOT VERIFIED.** The earlier 21:07 recording re-upload is byte-identical (SHA-256 7ca84d31f116db52629a024a6d4928e396b49867618e54d09bbfe55badc3eeca, 114.7 s). The new 58.3333 s recording has no visible release SHA. Source baseline e7d1be41d42298686846447def88ff05da12d470: engineering run 46102054954 PASS, knowledge run 46102054876 PASS; browser run 46102054897 local 22 PASS/6 FAIL/1 NOT VERIFIED, live release identity access denied. Do not attribute the owner recording to the repaired SHA or reopen owner testing solely from engineering PASS.
+
+| Owner time | Observed result / acceptance obligation |
+|---|---|
+| 0–6 s, North Front Street near rounded 17.4963 N, -88.1874 | HUD 0.1 to -2.0 m ASL, swim; camera below visible infrastructure. Reproduce bank/sidewalk/approach support, distinguish legitimate water entry from collision loss using exact coordinates and contact triangles. |
+| 8–16 s, same crossing | HUD 1.1, 0.9, then -1.2 m ASL swim under North Front Street (Bridge) at 12 s; at 16 s near 0 m ASL walk. Visible overlapping deck/terrain and disjoint concrete/rail elements. Actual player altitude/state failure, not camera-only. |
+| 19–35 s | Player jumps to 2.1 m and sprints at 2.2–2.4 m ASL; irregular pavement, sidewalk joins, terrain wedges. |
+| 37–45 s, Queen Street/Swing Bridge/Albert Street | 3.3 m ASL at 39 s, 6.8 m at 42 s on raised pedestrian structure; returns to 2.2 m on Albert Street. Incorrect generic elevated footways remain. |
+| 45–58 s, Albert/Carl Lindberg Rogers Street | Building/sidewalk alignment, irregular pavement boundaries and generic architecture remain visually unacceptable. |
+
+**Confirmed source cause of the Swing Bridge arches:** persisted chunk bz_r89_c58 contains vehicular bridge w_29371236 (secondary, named Swing Bridge, raw width 7 m) and parallel footways w_1075806123, w_1249368644 (both bridge=true, unnamed, raw width 2.2 m). Approximate local projection of mapped footway centres places them about 3.5–3.8 m from carriageway centre. chunkRoadBuilder.ts bridge pass dispatches all three separately; chunkBridgeBuilder.ts routes the footways into chunkPedestrianBridge.ts, which imposes generic 5.35 m clearance, independently of vehicular deck and existing integral sidewalks. The preceding open-top vehicular fix does not correct this route. Preserve source ways, reconstruct a single historic bridge assembly with integral side walkways and no duplicate independent elevated surfaces; validate mesh/collision, mapped positions and attachment transitions. Do not globally disable pedestrian overpasses.
+
+**Research:** JICA Preparatory Survey for the Project for the Replacement of the Swing Bridge in Belize, final report, Fig. 2-2-2 (printed p. 2-5), https://openjicareport.jica.go.jp/pdf/12394235.pdf, extracted cross-section describes existing 5.60 m carriageway, 1.54 m sidewalks, approx 9.5 m overall width (section on alignment); screenshot retrieval failed, verify dimension placement before adopting full section. Historic photos https://belizing.com/3/Belize-City-Swing-Bridge/ and https://lovefm.com/historic-belize-city-swing-bridge-set-for-replacement-with-japans-assistance/ show low integral walkway rails, not elevated independent arches. November 4 2026 report https://lovefm.com/temporary-swing-bridge-crossing-80-complete-traffic-delays-expected/ describes temporary crossing still under construction; do not substitute future replacement geometry for historical baseline without an explicit epoch decision.
+
+**Open work:** full actual North Front bridge approach and both sidewalk routes, independent mesh/collision probes and six-wheel contacts; actual player walk/run crossing both directions without false swimming, test true water entry as negative control; integrate the three Swing Bridge source ways, add real-chunk regression (not isolated vehicular bridge), check width/approach datum and actual player crossings; public exact-release identity and live smoke. No new source repair claimed by this audit.
+
+### Repair implementation — v0.1.1-alpha
+
+Implemented exact-ID integrated Swing Bridge footway dispatch (swingBridgeAssembly.ts, chunkBridgeBuilder.ts, chunkCorridorTopology.ts) with provisional historical cross-section and matching sidewalk top triangles; new tests/swing-bridge-assembly.ts exercises three actual source features on controlled DEM. North Front short canal bridge now emits sidewalks irrespective of endpoint terrain; 0.16 m matched step and no fake bridge-only junction trim. Nearest waterway selected by distance. Actual approaches, canal extent, full route and all other open owner findings remain unverified. See root CHANGELOG.md; no source data overwritten. Full CI pending.
+
+## Owner recording — 2026-11-27 21:52 America/Belize (75.67 s)
+
+Visible HUD version v0.1.1-alpha throughout; exact deployment SHA NOT VERIFIED. Swing Bridge integrated yellow walkway visibly improved. Owner acceptance FAIL: sampled HUD around 2 s Queen Street 17.4956,-88.1870 -1.3 m swim; 10 s Swing Bridge 1.9 m run; 14–18 s Queen/North Front -0.2 m walk/run beneath infrastructure; 26–34 s water-colored depressions beside pavement; 50–54 s North Front crossing 17.4963,-88.1873/4 1.9–2.0 m sprint/fall; 58–62 s -1.1 m swim; 70–74 s 1.1–1.2 m run/idle at 17.4964,-88.1873 with visible transverse concrete. HUD coordinates rounded, not exact mesh probes.
+
+v0.1.2-alpha targeted implementation: channelRoadClearance.ts finite wall/road overlap added to markWaterwayCrossings; chunkChannelGeometry.ts submerges lower wall and shares bed datum; channelTerrainProfile.ts constrains retained channel carving to wet footprint; narcoHydrology.ts suppresses lower Haulover seed after exact rw_947451685 hydration; chunkRoadBuilder.ts keeps short positive ribbons; chunkRoadMarkings.ts grade-following lines. Actual packaged North Front source fixture tests/channel-road-continuity.ts probes bank surfaces; full real DEM crossing and player acceptance not established. Source data unchanged. Validation pending.
+
+## v0.1.3-alpha — closure gate / source repair
+
+Actual packaged road ownership evidence: w_30751890 is present in bz_r89_c57, bz_r89_c58 and bz_r90_c57; only bz_r89_c58 contains w_1092725323, w_1092725322 and rw_1092724525. Prior lexical ownership selected bz_r89_c57; different local topology at shared abutment is a confirmed source defect. New chunkRoadOwnership.ts prefers exact connected bridge context and retains deterministic fallback. Node quantization now matches source six-decimal precision; parallel and artificial interior endpoints cannot create T-junction cuts. Generic bridge parapets follow grade in mesh and barrier heights. New tests/north-front-real-crossing.ts uses real packaged DEM/hydrology, resident owner emission, 15 cm support and independent mesh probes across road and two sidewalk transects, and 25 cm truck fit. This is a hard regression gate, not actual UI locomotion or owner visual acceptance. Prior v0.1.2-alpha engineering PASS, local browser 29 PASS/2 FAIL, public release NOT VERIFIED. Full closure requires: exact route positive/negative probes, owner or independently reviewed visual evidence for each recorded road/terrain location, actual player/truck movement and exact live release. No defect marked resolved solely from source edits.
+
+## v0.1.4-alpha — North Front sidewalk seam remediation
+
+v0.1.3-alpha engineering run 46107333954 FAIL: geometry 18/19; real crossing 750 sequential foot probes, 105 failed checks, 150 truck steps completed. Example at d=6.573 m, side=-3.65, previous 2.04375 m ASL, canal bed -2 m. Failures can cascade after a single support loss; not 105 independently confirmed holes. Owner screenshot subsequently showed public v0.1.2-alpha; public exact SHA denied. New northFrontLanding.ts derives shared endpoint miters from exact source ways w_30751890, w_1092725323, w_1092725322; road and bridge top surfaces use them. roadSidewalkSpans.ts replaces deleted landing approach sidewalk intervals with lowered paved aprons, using existing cut intervals and provisional 0.6 m ramp transition. Existing ordinary sidewalks unchanged. chunkRoadMarkings.ts supports independent endpoint curb step. Original real crossing gate retained and augmented with independent spawn/mesh diagnostic and failure-group counts. tests/north-front-landing.ts exercises join and interval contracts. CI pending; no complete closure claimed. Oversized topology module remains mandatory refactor candidate; no source geography relocated.
+
+## Owner recording — 2026-11-27 22:49 Belize (265.633 s), v0.1.4-alpha
+
+66 sampled views plus enlarged HUD. 0–24 s North Front Street pavement gaps, exposed bridge foundations and canal-wall geometry; 24–44 s Hydes Lane/New Road buildings over apparent water, banks; 44–64 s New Road/Queen Street generic facades/setbacks; 64–80 s North Front/Swing waterfront; 80–118 s Carl Lindberg Rogers/Water Lane building-road conflicts, jutting sidewalks, markings; 118–188 s Albert Street repeated junction gaps, grass wedges, generic commercial frontage; 188–208 s atlas transition; 208–214 s Belcan Flag Roundabout; 214–232 s Princess Margaret Drive exposed drainage, HUD at approx 228 s 17.5051,-88.1964 -0.8 m ASL run; 236 s 1.9 m fall; 244–265 s run/sprint near median, inconsistent water/land boundaries. First ~188 s largely free-flight; penetration in free flight is NOT proof of character collision failure. Rounded HUD coordinates are not exact probes.
+
+Actual source pack r9_c5, bz_r90_c57: nearest detailed drain rw_1297755939 approx 1.84 m from rounded point (unmeasured default 0.9 m width, legacy raw width 6); footway w_1075585378 approx 3.23 m; road w_376125506 approx 8.82 m, corrected central canal rw_553113466 farther away. Rounding uncertainty exceeds these distances; cannot assert exact drain entry or whether real drain covered. Do not blanket cover open channels. Existing median boxes were level at midpoint while collider interpolated different endpoint datum and rounded caps; drain cover strip likewise not exact finite slab. v0.1.5-alpha replaces both with exact emitted top triangles and grade-following median geometry. New tests/median-drain-parity.ts synthetic positive/negative probes and actual source identity check, not full route. All remaining recorded defects open. v0.1.4-alpha North Front real DEM 750 probes and 150 truck steps zero failures, 20/20 geometry PASS, owner new footage confirms visible version; exact live SHA not independently verified.
+
+## Owner recording — 2026-11-27 22:59 Belize (48.1 s), v0.1.5-alpha
+
+24 two-second views and HUD crops. 0–22 s Albert Street, Albert West, South Street: roadway overlaps with facades/steps, inconsistent sidewalks/grass setbacks, generic facades, markings. 24–26 s median/curve and white edges; 28 s Swing Bridge underwater jagged terrain at -1.4 m ASL; 30–32 s Queen Street; 34 s New Road 49.7 m ASL, 36 s 246.9 m, 38–44 s 321.7 m near 17.4999,-88.1895, apparent extensive urban flooding and sharp distant boundary; 46 s Douglas Jones Street 390.8 m. All sampled HUD Free-Flight; no actual player fall-through established. Stationary samples may be intentional; profiler evidence required. ENG-01–12 register in conversation: obstruction, widths, sidewalk gaps, generic facades, paint, junctions, underwater mesh, Queen frontage, aerial flood, LOD boundaries, possible stall, street details. All owner acceptance open.
+
+v0.1.6-alpha: urbanTerrainPolicy.ts, geospatialPipeline.ts, terrainTile.ts, terrainQuadtree.ts, terrainMaterial.ts, oceanSystem.ts, earthSceneScript.ts share urban hydrology, bounded stale tile replacement, local water handoff. buildingRoadClearance.ts and building emitters constrain projected stairs/columns, roadMarkingPolicy.ts suppresses provisional opposing lines on narrow exact ways/explicit single lane. Source dimensions and coordinates unchanged. Tests urban-engine-continuity.ts actual DEM 625 samples plus negative/positive policy fixtures; GPU flood cause not independently reproduced. Building envelope/collider conflicts, corner pavement and individual facades remain open. Prior v0.1.5-alpha engineering and Cloudflare check PASS, public identity failed, local smoke running at baseline inspection.
+
+## v0.1.7-alpha — ENG-09/ENG-10 terrain cache continuation
+
+v0.1.6-alpha engineering 46110320405 and knowledge 46110320406 PASS; 22/22 geometry suites, 625 LOD sampler probes, 750 foot/150 truck steps. Public endpoint denied identity verification. Actual tile membership replaces centre/LOD-only refresh policy; stale visible terrain takes priority over optional refinement, still under bounded synchronous budget. Extended actual grid fixture verifies refresh eligibility for coarse and boundary geometry, not GPU pixels. CI pending. ENG-09/10 remain open until aerial acceptance; ENG-01–08/11/12 unchanged. See [planetary continuity](planetary-continuity.md) and CHANGELOG.md.
+
+## Owner recording — 2026-11-27 23:12 Belize (49.57 s), v0.1.7-alpha
+
+Third-person Albert/Bishop Street, 17 sampled views, HUD version visible. Cramped street space, apparent footprint intrusion, repetitive oversized-looking windows and generic buildings, abrupt sidewalks. No exact player GPS or physical camera/FOV measurements from footage. Source pack r8_c5 actual audit detects ~100/568 sampled Albert centreline positions inside eight mapped building polygons; not a global Earth scale diagnosis. Independent WGS84 lengths Albert 555.001 m, Bishop 214.885 m. Bishop w_30669495 no sampled centreline conflicts and ~4.24 m minimum side clearance; provisional 5.5 m carriageway overlay (raw 4 m) constrained by existing sidewalk and margin, guards source endpoints and absence of explicit tags. Albert legacy synthetic edge lines suppressed, no coordinate or wall relocations. New scale test with actual mesh/rig and negative controls; owner acceptance open. ENG-01/02/03/04/05/06 and broader source registration unresolved. v0.1.7-alpha engineering 46110651093 and map 46110651133 PASS; owner recording demonstrates visible version, not exact deployed SHA. See canonical research and world-reconstruction for evidence. No claim of full repair.
+
+## Owner recording — 2026-11-27 23:23 Belize (36.17 s), v0.1.8-alpha
+
+Albert Street southbound vicinity King Street, HUD 17.4936,-88.1874 to 17.4921,-88.1877 rounded, 2.7 m ASL; third-person run/sprint. 0–4 s relatively open, 6–30 s walls and corners intrude, 30–36 s constrained corridor. ENG-01/02/03/04/06 owner acceptance FAIL. New paired source footways isolate predominantly west side conflict: ~57/169 road samples, 0/171 east and 113/168 west samples inside mapped polygons. Trial clip rejected, significant area loss for several buildings. No source geometry changed. v0.1.8 engineering run 46111572805 PASS 23/23 geometry; Bishop mesh width 5.4778899 m, rig height 1.7961400 m, negative compression 2.73894495 m. Knowledge 46111572810 PASS. v0.1.9-alpha targeted facade protection plus inspector provenance and actual pack regression; no claim of wall repair. See canonical research. New validation pending.
+
+## v0.1.10-alpha — physical repair attempt for 23:23 owner recording
+
+ENG-01/02/03/04/06: 32 provisional ground envelope overlays (same original footprint, derived geometry for mesh/collision), no raw record changes; 3,713 preliminary coordinate probes clear. Four significant area reductions explicitly documented and awaiting independent source. Shallow storefronts, constrained flat roofs, red lowered sidewalk crossings implemented; exact real wall and curb shape, remaining citywide architecture and utility details not accepted. New tests/albert-frontage-repair.ts includes actual pack, source guard, full centreline, independent mesh/collision probes in flat fixture; CI pending. v0.1.9 engineering run 46112230222 and knowledge 46112230170 PASS, browser status not verified. See canonical research and CHANGELOG. Owner acceptance remains FAIL until actual deployed smoke.
+
+## Owner recording — 2026-11-27 23:42 Belize, v0.1.10-alpha (87.53 s)
+
+Sampled 22 views at 4 s intervals and full 10 s HUD frame; predominantly free-flight. 0–28 s Albert and adjacent Carl Lindberg Rogers Street vicinity: entire sidewalk red (confirmed material routing error), angular/disconnected pavement transitions and anonymous facades. 28–40 s vegetation penetrates a roof (trunk/crown), 40–48 s generic repetitive low-rise facades, 48–64 s uniform roofs/vegetation and empty grounds; 64–87 s angular junction/pavement and uniform markings. Albert corridor visually clearer, no full walking/vehicle proof. Root causes: chunkRoadBuilder passed redCurb as full sidewalk buffer; prop clearance only road/water, generic biome occupancy building centroid radius 11 m; shutter RGB/UV arguments reversed; existing named building records not rendered as text and extractor excludes many facility tags. v0.1.11-alpha repairs: narrow road-facing 0.12 m curb lip/riser, no standalone footway paint, concrete support unchanged, roundabout outer lip material only; polygon-aware urban and biome prop clearance with sampled tree base; bounded improved foliage, wall joinery and source-backed sign atlas, named facility importer extension. New urban-detail-repair regression. Existing map unchanged. Prior v0.1.10 engineering run 46112939651 PASS 25/25; 257 mesh/collision probes, max 0.000524 m. New CI pending. Unverified exact curb paint intervals, broader corner geometry, individual buildings, utilities, actual tree placement, performance, owner acceptance.
+
+## Owner recording — 2026-11-27 23:58 Belize (140.43 s)
+
+v0.1.11-alpha visible. 0–20 s: concrete pedestrian strips continue across vehicle intersections; narrow road-facing curb paint is visible. 20–100 s: named facades, generic building forms and solid inaccessible entrances, irregular grass verges. 100–140 s: developer/free-flight views and angular intersections, building/road conflicts and visible raised pavement. Owner explicitly identifies inaccurate building scale and requires all buildings to have realistic walkable interiors, citing Princess Hotel and elevator. Root cause confirmed for hotel source: 7 m generic height vs six reported floors. v0.1.13-alpha: finite direct vehicle crossing cuts, Albert asphalt flush spans/paint, provisional 20.2 m hotel mass with six facade levels and experimental ground-floor shell; upper levels remain solid. Wider intersection, source survey, full interiors, elevators and owner acceptance open. New regression CI pending.
+
+
+## Owner recording — 2026-11-28 00:42 Belize (139.03 s)
+[Issue #1](https://github.com/vibecodetech/10-99/issues/1) preserves eight timestamped defect groups, original upload hash and acceptance tests. Recorded v0.1.14-alpha, exact SHA unverified. MS1128-01 waterfront water/base conflicts; MS1128-02 channel accuracy unverified, swimming observed; MS1128-03 generic exterior; MS1128-04 empty walkable hall; MS1128-05 terrain penetration; MS1128-06 overlapping structures; MS1128-07 missing real upper floors/stairs/elevator (free-flight not a player collision probe); MS1128-08 generic site/promenade. v0.1.16-alpha implements exact-source replacement for proven wrong coast chord and shared bounded floor grade adjustment; detailed source measurements and limits in world-reconstruction.md, new tests coastal-building-ground.ts and reality-first.ts. All eight acceptance items remain open until exact-SHA tests and visual/physical retest; no claim of complete repair. Latest inspected prior HEAD be7a5e8 engineering/knowledge PASS, both local/deployed world suites PASS (10 each); deployed flight FAIL close-drawer click timeout; other cases in progress. Prior 5c51837 local core 28 PASS/1 FAIL Belmopan spawn remained at prior location; prior local/deployed flight PASS, local/deployed world PASS. Preserve previous active run; new commit triggers independent retest.
+
+## Owner manual smoke — 2026-11-28 00:56 Belize (188.5333 s)
+Source `Screen Recording 2026-11-28 005637.mp4`, 1906×912 at 30 FPS, SHA-256 `65fa74fcfff7fc8a8090eaa9c2ed10398a34cbe567c24f81d34ad3a4c06f1fc3`. Owner upload only; not copied to repository. Sampled frames at ~4 s spacing, selected full-resolution frame 00:04. HUD v0.1.16-alpha, Princess Margaret Drive, Belize City; exact deployed SHA in video unverified. All timestamps approximate and visual evidence distinct from measured physics.
+| ID | Time | Finding and acceptance |
+|---|---|---|
+| MS02-01 | 00:00–01:16 | Empty oversized hall; reconstruct actual rooms/corridors and building-specific spaces. OPEN BUILD-03/06. |
+| MS02-02 | 00:04–00:20 | Decorative door/window-like panels; no functional open/close demonstrated. Shared physical leaf and interaction required globally. |
+| MS02-03 | 00:20–00:48 | Opaque facade windows, no genuine aperture. Require physical opening, frame, actual pane and collision; operable sash where real. |
+| MS02-04 | 00:20–00:52 | Exterior-style facades, awnings and windows inside outer shell. Verify building-part ownership, no arbitrary deletion. |
+| MS02-05 | 00:40–00:48 | Narrow passage between overlapping-looking structures; measure real clearance and relation. |
+| MS02-06 | 00:48–01:04 | Green terrain at floor edges and beside walls. Actual DEM test max penetration .742707941 m; floor/site ownership remains open. |
+| MS02-07 | 00:00–01:16 | No demonstrated room systems, stairs, elevators, furnishings/services. |
+| MS02-08 | 01:20–01:28 | Permanently open bare hotel entrance; real door, safe threshold and access required. |
+| MS02-09 | 01:28–01:40 | Generic access roads, landscaping and site geometry. |
+| MS02-10 | 01:40–01:48 | Nearby generic house entrance is decorative; no actual operation demonstrated. All real buildings must be reconstructed. |
+| MS02-11 | 01:48–02:36 | Irregular waterfront sidewalk joints/transitions; verify road/footway topology and support parity. |
+| MS02-12 | 01:52–02:36 | Waterfront edge protection and site details need source verification; not every waterfront has railings, do not invent. |
+| MS02-13 | 02:40–03:00 | Repetitive facade and provisional uniform tower/annex mass. |
+| MS02-14 | throughout | Generic surfaces, missing real interior lighting, furniture and material variation. |
+| MS02-15 | throughout | Upper storeys inaccessible/unfinished, no demonstrated vertical routes. |
+Owner explicitly requires every actual door to open/close and real windows rather than facade decals. Scope global. v0.1.16 exact SHA 8be12998 engineering 29/29 geometry PASS; COAST_BUILDING min signed land 7.787 m all 22 vertices across cold/overview/detail, 900 actual DEM floor probes, zero wet, max terrain above floor .742707941 m. Local and deployed world runs 140897185102/140897184898 each 9 PASS 1 FAIL: reached inferred hotel entry interior horizontally at 1.40 m ASL, active surface TERRAIN not building_floor. Local artifact 15251894272 report/trace/screenshot retrieved; original test not weakened. Actual route crossing PASS; both flight suites PASS; deployed core 27 PASS/2 FAIL (Manuel Esquivel/Belmopan spawn unchanged). Severe software frame delays remain. v0.1.17 implements shared physical ground windows, doors and clearance-checked threshold steps; pending exact-SHA testing, not acceptance. Track in owner issue #1 and reality-acceptance.json. All MS02 acceptance remains OPEN.
+
+
+## v0.1.17 runtime regression / release lag — owner 2026-11-28
+Owner screenshot shows v0.1.16-alpha title. Deployed run 46119580237 initially served old 8be12998 and then verified exact 91c06b57 v0.1.17 title; release lag confirmed, owner browser cache not established. Six local/deployed startup cases FAIL due 30 s click timeout. Retrieved actual local artifact 15253610442 report/trace/screenshot: 04_cold_swing_bridge_spawn elapsed 46.72 s, screenshot after failure shows actual Swing Bridge player and v0.1.17 HUD; zero observed network/page errors. New v0.1.18 batch and spawn reservation/preparation changes target avoidable cost and race, not proven closure. 04b startup latency required separately; subsequent genuine gameplay allowed only after actual spawn. MS02-01–15 and MS1128-01–08 remain open, previous 30/30 geometry PASS not enough. Keep issue #1 open and inspect new exact-SHA browser and deployment evidence.
+
+
+## Owner recording — 2026-11-28 01:17 Belize (v0.1.17-alpha)
+Prior chat analysis of Screen Recording 2026-11-28 011701.mp4 (reported 3m43s, exact deployed SHA unverified): 00:00–00:18 waterfront/foundation/footway seams; 00:18–00:30 median/sidewalk transitions; 00:30–00:55 provisional building shape/height/roof and land; 00:55–01:20 empty interiors, overlaps, fake upper levels; 01:20–01:55 repetitive facade/entry; 01:55–02:40 unfinished residential geometry; 02:40–03:00 hotel massing/overlap; 03:00–03:30 angular shore/terrain; 03:30–03:43 abrupt road/median/pedestrian connections. Approximate visual observations, developer free-flight is not proof of ordinary player collision. Original upload not copied to repository, no hash claimed here. Global requirement: independently establish actual land/building dimensions and functional construction, not map-based acceptance. v0.1.19 implements shared roof support and source extents correction, not surveyed building/land reconstruction. All prior MS02/MS1128 and new findings OPEN.
+
+## v0.1.18 exact-SHA automated results
+7a4e9cafc2d893940efbf54e30f4c7188fae5ad2; run 46120234356 local core 25 PASS/4 FAIL/1 NOT VERIFIED, deployed core 26/3/1; flight 11/0/0 each, world 10/2/0 each; repair queue and handoff PASS. Engineering/knowledge PASS. Deployed exact identity confirmed. Startup latency 5/6 PASS, local core 38.06 s click case FAIL, actual spawn later PASS. Manuel Esquivel, Belmopan, offshore spawn fail in both cores; local core artifact 15253913319 report and trace read, three explicit 'Destination infrastructure could not load. Retry when assets are available.' messages in trace. No per-ID load status or exact admission/timeout root determined. Hotel doorway and door cycle both fail to reach inside target, remaining around 17.504788,-88.188373 at 1.675 m ASL; closed/open cycle not accepted. Maximum frames 35–48 s in software renderer; not real hardware performance. Preserve all failures; next bounded repair should expose per-ID destination admission/load/deadline status and reproduce real DEM full-neighborhood doorway contact. No unchanged-code retries or weakened smoke.
+
+
+## v0.1.19 exact-SHA follow-up
+f8b126e0, run 46122312010 attempt 1: engineering/knowledge PASS, exact deployed identity PASS, smoke queue 10 failures. Hotel entry/cycle fail locally and deployed near longitude -88.188373, target -88.1883555; cause unproven. Manuel Esquivel/Belmopan both cores; local lighthouse and flight drawer timeout. Local offshore PASS. Handoff artifact 15254667377 downloaded; gameplay media not independently inspected in this iteration. Owner MS02/MS1128/011701 remain OPEN. v0.1.20 fail-fast gate is not building or destination acceptance.
+
+
+## v0.1.21 deferred verified chunk mirror
+v0.1.20 exact SHA 4161fd4a, run 46125938663 attempt 1: engineering/knowledge PASS, deployed identity verified; core local 25/4/1, deployed 28/2/0; flight 11/0/0 each; world 10/2/0 each; queue 10 issues. Local core trace artifact 15256296206: deadline pending bz_r82_c42, bz_r78_c28/c29, bz_r90_c60. Pack HTTP 200 in 17–34 ms; exact stalled internal stage not established. Hotel threshold/cycle still fail in both worlds. Optional IndexedDB write was awaited before verified RAM publication; v0.1.21 defers serialization and mirror write behind a task boundary, checks generation before starting, logs mirror failure without rejecting RAM. This removes a proven critical-path dependency, not proof of deadline root cause. No source or acceptance changes; exact-SHA smoke pending.
+
+
+
+## 2026-11-28 exact-SHA v0.1.21 route failure checkpoint
+Run 46131198525 attempt 1, SHA 817b1fcd6f8163283929518616a805a89303bf61: engineering/knowledge PASS; deployed identity verified; local core 27/3/0, deployed core 29/1/0, flight 11/0/0 each, world 10/2/0 each, queue eight. Manuel Esquivel and Belmopan cases no longer fail in this run; no global acceptance. Core HUD locator timeouts at Belcan, Princess Margaret Drive and lighthouse; game main-thread/software-renderer versus harness cause unresolved. Hotel entry and door cycle fail both targets near longitude -88.188373 at 1.675 m ASL. Local world artifact 15258695175 report, route fixture, screenshot 27 and video index inspected: player visible at provisional threshold beside facade; outside terrain 1.40 m, last sample 1.675 m; fixture explicitly flat-ground/live-terrain unverified. Nearest Building inspector is not collider identity. Video index NOT VERIFIED (ffprobe unavailable in CI); no video acceptance. New route_failure_evidence.py captures unexpected timeout screenshot, last telemetry, actual live diagnostics and capture errors without replacing original failure; expected closed-door negative control excluded. No geometry/source/acceptance changes. Next identify actual blocking collider and threshold elevation using full-neighborhood DEM/contact probes. All MS02/MS1128/011701 requirements remain OPEN.
+
+
+## Exact revision 7a63b231 — hotel contact evidence continuation
+Run 46135227326 attempt 1: engineering/knowledge PASS; local core 28/2, deployed core 29/1, local flight 10/1, deployed flight 11/0, both world 10/2; exact deployed identity verified. Local world artifact 15259083276 report route_failures: both failures stand on BUILDING_ENTRY, named Ramada by Wyndham Princess provisional entry steps, support 1.6747 m ASL. No structural terrain frontier failure; nearest-building inspector shows unrelated retail 42.6–42.7 m away and cannot identify a blocker. Software frame maximum 35.75 s local, 47.91 s deployed. Belcan HUD timeouts and local flight click timeout remain performance/harness/game unresolved; hotel shared construction/contact candidate, exact collider unproven. New bounded historical contact evidence records actual resolving chunk, kind, building ID/name or generic barrier, position, foot and collider vertical interval, exposed in developer diagnostics and existing route failure checkpoint. It is historical and may be stale; barriers lack source IDs. No geometry, acceptance or release version change. Next inspect exact-SHA route checkpoint and implement shared repair with full-neighborhood DEM regression. All owner MS1128/MS02/011701 and reality requirements OPEN.
+
+
+## 2026-11-28 — graded masonry sill contact repair (unreleased)
+Exact b11255f6 run 46139925247: engineering/knowledge PASS; core 30/0 both, local flight 10/1, deployed flight 11/0, world 10/2 both; deployed identity verified. Local world artifact 15261643065 checkpoints report building_wall barrier chunk bz_r90_c58, foot 1.672 m, base 1.662 m, top 1.812 m. This matches the 150 mm below-floor sill emitted by buildingInteriorShell.ts; historical contact does not prove exclusive obstruction. Capsule clearance 0.14 m falls about 3 mm short on a ~0.143 m final tread. Bound near-tangent tolerance to 5 mm for building_wall barriers <=151 mm; lower sill and closed leaf remain blocking. tests/building-openings.ts adds positive/negative controls. No source/terrain changes. New CI, full-neighborhood DEM traversal and owner acceptance pending; all MS1128/MS02/011701 and global requirements OPEN. Local flight click timeout unresolved.
+\n\n### 2026-11-28 — storey planning prerequisite\nOwner 2026-11-28 07:45: only ground floors physically real; upper storeys fake. BUILD-02–06 remain OPEN. Explicit elevation validation is a prerequisite only, not physical reconstruction or acceptance.\n
+
+## Owner 07:45 and 08:48 observations / v0.1.22-alpha
+Owner reports only ground floors are physical; source confirms existing upper proxies. Owner 08:48 GitHub-check recording shows 10/11 checks; exact 7e750c4 automated suite 105 PASS/1 FAIL. Artifact 15267108729 local core trace and screenshot show Princess Margaret Drive arrival but telemetry read timeout; Issue #26 comment 7240970307. Owner FIFO priority Issue #1 first. New actual inferred two-storey slab, stairwell, treads, guards, upper glass and overhead collision integrated behind explicit evidence/clearance gate; not a real building acceptance. Legacy city pack dc05aef4: 12,804 records, no explicit storey count provenance in schema. Hotel six-storey overlap excluded; all original MS1128/MS02/011701 and BUILD-02–06 OPEN. New CI and owner evidence pending.
+
+## Owner smoke MS03 — 2026-11-28 09:16:47 Belize
+Source Screen Recording 2026-11-28 091647.mp4, 127.600 s, 1918×908, 30 FPS, SHA-256 52feb00a163dcbb1905508a7dde41e1e151d23f04839732c36ee4dd5384303bb. Owner upload, 32 frames sampled every 4 s, HUD v0.1.22-alpha; exact deployed SHA unverified. Original video not copied to repository.
+| ID | Approximate time | Observed defect / acceptance |
+|---|---|---|
+| MS03-01 | 00:00–00:08 | Ordinary player enters hotel; generic entrance, site grade and facade. |
+| MS03-02 | 00:08–00:24 | Huge empty hall with exterior-style walls, opaque windows and awning inside. Reconcile compound mass then real rooms. |
+| MS03-03 | 00:24–00:32 | No physical upper circulation demonstrated; hotel excluded from two-storey pilot. |
+| MS03-04 | 00:32–00:48 | Approximate waterfront paths/landscape/foundations. |
+| MS03-05 | 00:48–01:04 | Nearby decorative doors, irregular steps and site connections. |
+| MS03-06 | 01:04–01:20 | Uniform mass, repetitive opaque upper windows, generic roof. |
+| MS03-07 | 01:20–01:40 | Empty residential/commercial halls, missing room partitions and services. |
+| MS03-08 | 01:40–01:52 | Generic waterfront structures, vegetation and site. |
+| MS03-09 | 01:52–02:07 | Irregular junction markings, sidewalks, medians and lane continuity. |
+Most inspection after ~00:28 is developer free-flight, not ordinary-player collision proof. All findings OPEN. f5467234 engineering/knowledge PASS; browser run 46158201975 active at inspection, deployed world/local flight PASS, deployed flight FAIL, other jobs incomplete; preserve prior CI.
+Actual archived pack dc05aef4fd097f9b568785d7488a57383639216a, bz_r90_c58: parent b_295732805 7 m, contained b_553113444 20.4 m (37 unique vertices), b_553113445 23.8 m (6). All child vertices inside, zero boundary crossings; approximate minimum clearance 1.528/13.712 m. OSM original way tags unavailable. Legacy height estimates, not surveyed or verified building:part tags. Official property https://www.wyndhamhotels.com/ramada/belize-city-belize/ramada-belize-city-princess confirms casino/cinema/pool/restaurants; photo catalog https://www.businesstravelnews.com/Hotels/Belize-City-Belize/Ramada-Belize-City-Princess-Hotel/Images-p50442191 and https://www.booking.com/hotel/bz/princess-and-casino.html provide references, not precise dimensions. Tour https://www.youtube.com/watch?v=UJ7r24UoNIY located but not played.
+v0.1.23 provisional complete exact group podium + supported upper masses; no duplicate ground facade/door/collision from two adopted records. Other nearby overlaps retained. Upper masses remain solid proxies; six reported hotel levels distinct from inferred two-level podium. Shared dry foundation skirt closes eligible below-wall gaps with finite collision, leaves door opening, no terrain fill. Actual floor penetration, rooms, stairs/elevators, exact site and road geometry remain open. New validation pending.
+
+## Owner smoke MS04 — 2026-11-28 09:36:15 Belize
+Screen Recording 2026-11-28 093615.mp4, 224.500 s, 1918×962, SHA-256 e0e5e9abeb2dc1dd201e68e743db9a99ff3fd8189213aefdb8f51e219af67000. Sampled 29 frames every 8 s; HUD v0.1.24-alpha, deployed SHA not independently established. Video remains owner upload, not repository asset.
+| ID | Approximate time | Finding |
+|---|---|---|
+| MS04-01 | 00:00–00:48 | Ground hall empty, no rooms or vertical circulation demonstrated. |
+| MS04-02 | 00:48–01:28 | Visible terrain intrudes into interior floor. |
+| MS04-03 | 01:28–02:32 | Generic entrance and exterior site details. |
+| MS04-04 | 02:40–03:08 | Developer free-flight shows upper exterior volumes, owner reports no real upper rooms/stairs/elevators. Free flight does not test ordinary collision. |
+| MS04-05 | 03:12–03:44 | Residential/commercial roof and entrance realism unresolved; owner reports floating/missing roofs globally. |
+Root causes confirmed in code: prior two-storey path required explicit OSM level count and exactly two levels; legacy records largely excluded. Non-flat concave roof fallback emits peak flat face without perimeter closure. v0.1.25 implements conditional connected stack and roof side closure; all findings OPEN pending CI and owner smoke. Hotel compound still excluded; no surveyed interiors or elevators.
+
+## MS05 owner smoke — 2026-11-28 10:10:49 Belize
+Screen Recording 2026-11-28 101049.mp4, 486.2333 s, 1916×906, SHA-256 d597bec107ca6699399c7d96e6cdc18bec8d51aa8bd45d78b7225e44f1c9b789. 61 sampled frames at 8 s intervals; exact deployed SHA not independently established. Original remains owner upload.
+| ID | Time approx | Finding |
+|---|---|---|
+| MS05-01 | 00:24–01:04, 05:20–05:52 | Pallotti boundary/fence extremely low; owner reports falling into it. Exact source wall alignment not yet established. |
+| MS05-02 | 05:52–06:32 | Missing canal-edge rails; existing bridge yellow rail visible ~01:44. |
+| MS05-03 | 06:08–06:32, 07:44–08:06 | Incomplete crossings; owner reports raised vehicle-speed-table crossing, exact station/grade unknown. |
+| MS05-04 | 06:32–07:12 and downtown route | Roundabout and Queen Street width realism rejected by owner; no independent width survey. |
+| MS05-05 | 02:16–02:24, 03:28–04:40, 07:28–07:44 | Empty ground interiors, upper volume only; no complete circulation, furniture or room plan. |
+All OPEN. v0.1.29 targeted parallel canal clearance and concave stair fit, not complete site reconstruction. See world-reconstruction.md for independent evidence and remaining tasks.
+
+## MS06 — 2026-11-28 10:34:22 Belize
+Screen Recording 2026-11-28 103422.mp4, 346.666633 s, 1916×954, sampled every 5 s (69 frames). HUD v0.1.29-alpha; exact SHA of owner browser not independently established. 00:00–01:20 mixed blank shells and functional openings; 01:35–02:25 large empty hotel hall and terrain intrusion; 03:10–03:55 other multi-storey building with stairs and empty floor spaces; 04:00–05:47 free-flight shows mixed architectural completeness. Owner requires shared domain construction for all world entities. Source root causes and bounded v0.1.30 repair in unified-construction.md; all acceptance open.

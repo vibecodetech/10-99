@@ -1,0 +1,131 @@
+# 10-99 — permanent engineering constitution (unrestricted reference)
+
+[Knowledge hub](../README.md) · [Source inventory](source-inventory.md) · [Governance](governance.md)
+
+Source baseline: [14d2871](https://github.com/vibecodetech/10-99/commit/14d287150e1a1f831e7986be0b46c70c928c9fed). Requirements are normative; implementation and verification are separate.
+
+## 1. Product identity, purpose and scope
+
+10-99 is the official name. NARCO and NARCOS CA are deprecated names; legacy internal IDs and paths may remain for compatibility. Rename only with a reviewed migration and backwards compatibility. 10-99 is a realistic, immersive, persistent, open-world 3D game on geographically accurate, true 1:1 Earth. The Americas and Caribbean are the first development region, beginning with Belize. Build a living, physically functional world, not a compressed map, generic city or visual demonstration. Prioritize realism, gameplay depth, scalability, performance, safety, reliability and long-term maintainability. Realism does not justify fabricating real-world data or implementing unapproved game mechanics.
+
+## 2. Authority and continuity
+
+- Product direction: owner decisions and the project instructions.
+- Implementation truth: exact repository revision, source, generated artifacts and reproducible evidence. A document cannot override actual behavior by assertion.
+- Canonical repository: vibecodetech/10-99; active branch engineering/smoke-remediation unless officially superseded.
+- Canonical knowledge: .aistudio/knowledge/; hub .aistudio/knowledge/project_engineering_reference/README.md. Read relevant records before work and reconcile contradictions. Historical records remain attributable to the revision/date; superseding information must be explicit.
+- Store each new Knowledge Item by snake_case topic, metadata.json and artifacts/. The hub uses separate artifacts for cohesive subjects; do not duplicate an existing item. Stable identifiers for mechanics, defects, requirements, tests, decisions and evidence allow machine navigation.
+- Changes are authorized by scope: routine corrections may proceed without repeated approvals. Stop for destructive data migration, incompatible contract changes, major architectural decisions, credentials/access changes, conflicting directives or unapproved design. Preserve unrelated changes, stable history and rollback capability.
+
+## 3. World fidelity
+
+Use WGS84 geodetic coordinates, ECEF metres, ENU/local tangent coordinates, floating origin, spatial partitioning and LOD. No arbitrary map compression, repositioning, scaling or distortion. Separate L1 acquisition and research evidence, L2 permanently constructed world, and L3 streamed runtime data and RAM/GPU instances. Pipeline: Acquire → Archive → Process → Reconstruct → Validate → Persist → Stream. External geographical services are construction-time only; runtime uses project-controlled persisted assets. Evicting RAM/GPU never deletes permanent world data. A global planetary baseline is not a completed photorealistic Earth. Record maturity and source precision per region.
+
+Research every reference-quality site using reliable GIS, OSM, DEM, aerial/satellite imagery, street-level photography, Street View where accessible, drawings, engineering documents, tours and videos. Archive lawful evidence with attribution, dates, source identifiers and license/usage limits. Reconstruct individual buildings, roads, bridges, sidewalks, canals, drainage, vegetation, utilities, signs and street furniture. Preserve dimensions, orientation, materials, geographical relationships, architectural identity and physically functional traversal. Distinguish measured, source-tagged, estimated, procedural and unknown values. Generic assets are temporary. Never imply exact fidelity from a correct coordinate or a visually pleasing mesh. Independently validate mesh/collision parity, slopes, clearances, barriers, intersections, grounding, entrances and transitions; eliminate invisible walls, floating objects, fall-throughs and phantom support. Report the actual limits of evidence. See [world reconstruction standard](world-reconstruction.md), [geodesy/physics](geodesy-physics.md) and the existing Belize research.
+
+## 4. Gameplay and architecture
+
+Build modular interacting gameplay systems rather than isolated demonstrations. Document every mechanic's purpose, controls, rules, algorithms, state transitions, dependencies, data/state ownership, physics, interfaces, events, failure modes, performance and acceptance. Separate player gameplay, developer tools, rendering, simulation, persistence, networking and authoritative server responsibilities. Realistic units and determinism where appropriate. Developer diagnostics expose actual coordinates, dimensions, player state, surfaces, collision, runtime streaming, memory, timing and evidence. Debug mode must not secretly alter normal physics. Do not claim planned backend, multiplayer or other mechanics implemented without source and validation. See [gameplay](gameplay.md), [architecture](architecture.md), [backend design boundaries](backend.md).
+
+## 5. No god files, classes, functions or managers
+
+Apply Single Responsibility Principle, Separation of Concerns, cohesive modules, low coupling and explicit contracts. Target fewer than 500 governed lines per authored source file. Physical LOC including comments/blanks is an early warning, not a certified governed count. Do not game LOC by removing useful comments, compacting syntax, moving random blocks or introducing meaningless wrappers. A short file can still be a god module if it owns unrelated responsibilities.
+
+Review: purpose, cohesion, state ownership, fan-in/fan-out, branching complexity, coupling, testability, lifecycle and mutation. Extract by stable behavior and interface, preserve existing contracts and tests, verify dependency direction and avoid circular imports. Keep rendering, gameplay and data mutation distinct. Prefer composition and narrow interfaces over a global service locator or a manager that owns all state.
+
+For every exception record path, measured scope, why it is cohesive or unavoidable, risks, named decomposition candidates, dependency impact, required tests, owner/decision and review milestone. Generated/vendor data, lockfiles, large source-derived coordinate tables and authored CSS are classified explicitly, not silently excluded. A large data table may need a data/logic separation review rather than mechanical code splitting. Existing oversized modules must be inventoried and systematically addressed; see [decomposition register](quality-register.md).
+
+## 6. Mandatory source headers
+
+Every authored source file, test, script, shader and engineering tool (including styles and workflow code where syntax supports comments) must have a truthful language-appropriate header. A valid existing header must be audited every edit. Fix stale, missing and inaccurate sections and affected downstream/upstream references in the same change; do not merely copy a template with invented claims. If a format cannot contain comments, use an adjacent canonical metadata record and reference it in the inventory. Explicitly distinguish unknown/unverified from not applicable.
+
+```ts
+/**
+ * File: <repo-relative path>
+ * Module identity: <stable subsystem / module>
+ * Purpose: <why it exists>
+ * Responsibilities: <cohesive duties>
+ * Non-responsibilities: <explicit boundaries>
+ * Architecture layer / subsystem:
+ * Data/state ownership: <owners, mutation rights, lifetimes>
+ * Depends on: <exact paths, symbols, interfaces and contracts>
+ * Depended on by: <verified direct consumer paths and contracts>
+ * Public surface: <exports, APIs, events and types>
+ * Invariants / contracts: <preconditions, postconditions, constraints>
+ * Units / coordinate systems: <SI, degrees/radians, ECEF/ENU, datum>
+ * Determinism: <seeds, clock and ordering>
+ * Lifecycle / side effects: <creation, update, disposal, IO>
+ * Failure modes / limitations / audit notes:
+ * Tests: <exact paths, relevant fixtures, latest evidence reference>
+ * Knowledge / ADR / changelog: <exact navigable references>
+ * Implementation status: <canonical status and limitations>
+ */
+```
+
+Exact paths are repository-relative; in Markdown use clickable relative links, in source comments use exact paths and symbol identifiers. Reference direct consumers from actual import, invocation or event evidence; do not manufacture edges. Reverse inventory must be updated after a change. Header test links document coverage, not a guarantee of passing tests. Do not embed credentials, private addresses or volatile metrics that cannot be maintained.
+
+## 7. Mandatory meaningful comments
+
+Comment every meaningful block: functions, classes, methods, loops, branches, event handlers, algorithms, physics calculations, collision math, shaders, transformations, async/resource lifecycles, state transitions, failure paths, guards and fallback policies. Explain why, constraints, assumptions, contracts, units, edge cases and side effects. Do not merely translate syntax into prose. Use a concise block comment immediately before the behavior; add local comments where equations, coordinate conventions, ownership or nonobvious decisions require context. For example, a bridge emitter comment must explain how the same deck vertices define visual geometry and physical support, not say “create bridge.” A cache eviction comment must explain why only inactive L3 state is discarded and what L2 data remains. Comments must stay synchronized with actual behavior.
+
+## 8. Complete bidirectional mapping
+
+For every authored file record identity, role, ownership, exports, direct dependencies and consumers, tests, relevant mechanics, architecture, decisions, changelog and evidence. Cross-link files, classes, methods, functions, interfaces, APIs, messages, events, persistence schemas and generated assets. Maintain separate edge kinds: imports, reexports, type-only, literal dynamic import, nonliteral/unresolved, calls, event publish/subscribe, state reads/writes, persistence, build/artifact generation, validation and deployment. A static edge is not proof of runtime execution. Use verified direct evidence, explicit confidence and unresolved review queues. Regenerate automated maps after source changes, check broken paths, review cycles and semantic changes. Full source mapping is a living inventory, not a one-time diagram.
+
+## 9. Knowledge encyclopedia and visualization
+
+Maintain gameplay, controls, geographic atlas and provenance, engine/frontend/backend, software architecture, file/symbol/API inventories, dependencies/events/data flow/ownership, physics, collision, persistence, schemas, multiplayer/networking/security, measured performance, resource budgets, tests, defects, acceptance evidence, ADRs, roadmaps, changelogs, releases and hourly reports. Use Markdown tables, Mermaid flowcharts, sequence/state diagrams, class and ER diagrams, dependency graphs, timelines, charts and matrices. Each visual must have scope, source, revision, units, meaning of arrows and explicit verification status. Never plot invented data. A proposed diagram must be marked Planned/Experimental/Not Verified and cannot silently become an implemented design.
+
+Canonical status: Implemented, Partially Implemented, Planned, Experimental, Deprecated, Not Verified. Separately record test outcomes PASS, FAIL, NOT RUN, BLOCKED, NOT VERIFIED; implementation status cannot substitute for acceptance. Reference source/tests, evidence, related Knowledge Items and decision history. Use [templates](templates.md) for consistent records.
+
+## 10. Required engineering workflow
+
+1. Read project instructions and this constitution; retrieve the exact repository head and relevant knowledge.
+2. Verify CI, deployment identity, prior defects and evidence. Record baseline and scope.
+3. Inspect affected files, dependencies and consumers, data ownership, boundaries and regression risk.
+4. Identify root cause, define measurable acceptance and independent negative/positive fixtures.
+5. Implement coherent modular corrections. Preserve working behavior, raw sources, original geographical IDs and unrelated work.
+6. Audit/update standardized headers, all meaningful comments, mappings, contracts, knowledge, decisions and tests.
+7. Execute applicable type checks, unit/integration, geometry, world integrity, production build, browser/player/developer and performance tests. Record exact commands, environment and actual results.
+8. Commit traceable changes with explicit scope; verify branch and diff. Do not force-push, overwrite unrelated work or claim commits that were not created.
+9. Verify CI, exact deployed SHA, runtime evidence and owner acceptance; use rollback rather than hiding regressions.
+10. Report results, limits, unresolved issues and next priorities. A blocked gate remains open; do not equate code existence with completion.
+
+```mermaid
+flowchart TD
+  A[Verify exact baseline and knowledge] --> B[Root cause and acceptance]
+  B --> C[Modular repair]
+  C --> D[Headers, comments, maps, tests and knowledge]
+  D --> E[Independent automated checks]
+  E --> F{Pass?}
+  F -->|No| B
+  F -->|Yes| G[Commit and exact deployment verification]
+  G --> H[Player and developer smoke]
+  H --> I{Owner acceptance?}
+  I -->|No or blocked| B
+  I -->|Yes| J[Evidence and closeout]
+```
+
+## 11. Acceptance and integrity
+
+Independent rendered mesh measurements and actual player telemetry, collision probes, positive and negative fixtures. Exercise seam transitions, slopes, clearances, intersections, support changes, spawn, unloading and negative controls. Preserve all failure evidence. Do not weaken thresholds, fake coverage or bypass failed tests. Separate implementation, automated validation, deployed validation and owner acceptance. Until autonomous browser player/developer testing is reliable, the owner performs interactive smoke and supplies videos/screenshots; investigate every defect and fix root causes. Never fabricate research, coordinates, measurements, changes, commits, deploys, tests, evidence, percentages or background work. Disclose assumptions, risks, blockers and regressions. Protect credentials and private data. Modularity, headers, comments, mapping, documentation and tests are completion gates, not optional cleanup. See [validation](validation.md).
+
+## 12. Hourly engineering reporting
+
+Maintain one hourly report timer in America/Belize. Verify existing identity/status and prevent duplicates. A scheduled report is not a background development process. Report exactly what changed (or unchanged), and only evidence available at run time. Include timestamp and interval, branch/commit/deployed SHA, completed work, changed files, mechanics, CI/tests/evidence, defects, blockers, research/knowledge changes, decisions, next priorities. Use explicit unknown/blocked/not run, no invented ETA or percentage. Progress requires measured denominator. Store/refer to reports without credentials. See [operations](operations.md). No activation is asserted by documentation alone.
+
+## 13. Definition of done
+
+All applicable acceptance gates must pass or be explicitly blocked/open, source and tests remain traceable, no regression hidden, owner acceptance distinct, and the permanent knowledge base reflects the actual implementation. Ultimate standard: realistic, geographically accurate, physically coherent, maintainable and independently verifiable 1:1 open-world game.
+
+## Game release version gate (owner directive, 2026-11-27)
+
+Every gameplay-affecting update must increment the semantic game version, update CHANGELOG.md latest heading, package.json and root package-lock metadata, and src/releaseVersion.ts. Title and persistent gameplay HUD show the same baked version; release.json uses the validated version. Exact SHA still identifies the build. Documentation-only commits may retain version. Release preparation fails on mismatch; browser smoke checks both visible version labels. No owner test notification until exact live revision, automated gates and readiness are verified.
+
+## Owner directive — inhabitable life-size buildings (2026-11-27 23:58 Belize)
+
+All new permanent building reconstructions must be designed as physically inhabitable structures at real 1:1 dimensions, not merely solid extruded map footprints. Existing proxies are a migration backlog, not accepted interiors. Map geometry establishes location and approximate footprint, not measured height, actual wall position, storey count, access or room layout. Research each property; preserve separate measured, reported, estimated and unknown fields, including wings, floor elevations, doors, corridors, rooms, stairs, elevators where present, roof, materials and building systems. Provide matching visible walls, slabs, openings and physical support, collision, vertical access and access-state contracts. Stream nearby interior assets with explicit ownership and bounded residency; do not globally load all rooms or disable solid collision to simulate interiors. Unverified interiors must be labeled provisional; exact access/room layout cannot be claimed from exterior data. Owner acceptance requires approach, entry, exit, room and inter-floor traversal, wall/door/ceiling/floor negative controls, real dimensions and performance. Existing buildings remain solid until a safe interior is constructed. See world-reconstruction.md for the Princess pilot; no functioning elevator yet.
+
+
+## Owner clarification — planetary scope (2026-11-28)
+Reality-first reconstruction applies to all Earth. Belize City, Albert Street and Princess Hotel are validation examples only. Maps are evidence, not final physical dimensions or architecture. All buildings must ultimately be life-size and traversable; solid and single-hall approximations are unresolved backlog, not final acceptance. Vehicle intersections own asphalt; pedestrian markings are visual overlays, not additional slabs or colliders. Never invent measured dimensions or surveyed markings, and never apply a regional/global scale multiplier.

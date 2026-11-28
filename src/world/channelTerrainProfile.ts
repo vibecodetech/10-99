@@ -1,0 +1,28 @@
+/**
+ * File: src/world/channelTerrainProfile.ts — shared waterway bed and terrain profile.
+ * Purpose: reconcile terrain carving with constructed retaining-wall footprints.
+ * Responsibilities: deterministic bed datum and bank interpolation; no mesh, IO or state.
+ * Non-responsibilities: measured bank discovery, source width adjustment, coastlines.
+ * Depends on: none. Consumers: narcoHydrology.ts, ../geospatial/geospatialPipeline.ts,
+ * ../planet/chunkChannelGeometry.ts and tests/channel-road-continuity.ts.
+ * Units: metres ASL and horizontal metres; all source widths/positions unchanged.
+ * Contract: retained banks reach original terrain elevation at mapped channel edge;
+ * natural rivers retain their wider transition; never artificially raise raw land.
+ * Failure/limits: provisional depth; cannot fix erroneous source DEM or surveyed banks.
+ * Knowledge: recording-audit-register.md, CHANGELOG.md. Status: CI pending.
+ */
+type ChannelKind='river'|'canal'|'drain';
+export function channelBedAsl(kind:ChannelKind):number{
+  return kind==='river'?-3.4:kind==='canal'?-2:-.75;
+}
+export function carveChannelTerrain(raw:number,distance:number,halfWidth:number,bed:number,retained:boolean):{elev:number;inside:boolean}{
+  // A retained vertical bank must not carve a second trough outside its visible wall.
+  const outer=halfWidth+(retained?0:5.5);
+  if(distance>=outer)return {elev:raw,inside:false};
+  const inner=Math.max(.01,halfWidth-Math.min(1.4,halfWidth*.25));
+  const t=Math.max(0,Math.min(1,(distance-inner)/Math.max(.001,outer-inner)));
+  const smooth=t*t*(3-2*t);
+  const carved=bed+smooth*(Math.max(1.25,raw)-bed);
+  const elev=Math.min(raw,carved);
+  return {elev,inside:distance<halfWidth||elev<.05};
+}

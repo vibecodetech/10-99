@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "scope": "Global requirements; not a finite denominator for overall world completion",
+  "owner_observation": {
+    "date": "2026-11-28",
+    "source": "Owner message, not independent browser evidence",
+    "summary": "Only Princess Hotel appears accessible; huge empty interior, fake upper floors, no stairs or elevator. All buildings must match reality.",
+    "latest_recording": "2026-11-28 00:56 v0.1.16-alpha; 188.5333 s; MS02-01–15 in recording-audit-register.md",
+    "door_window_directive": "Every actual door opens/closes; genuine windows and structural openings rather than painted facade proxies worldwide."
+  },
+  "requirements": [
+    {
+      "id": "BUILD-01",
+      "scope": "All buildings worldwide",
+      "requirement": "Evidence-based footprint, envelope, entrance threshold, accessible interior and actual player entry/exit; unsafe or unresolved entries remain open, never accepted as solid proxies.",
+      "status": "OPEN",
+      "evidence": "Owner reports only Princess Hotel accessible; no planet-wide accessibility audit. MS1128-05/06: actual source and bounded floor grade checks added; foundation and overlapping-part roles unresolved. v0.1.16 both local/deployed doorway floor support FAIL at 1.40 m ASL; v0.1.17 physical leaf/threshold steps experimental, retest pending. v0.1.18 both actual doorway and door cycle fail; roof support now triangle-backed, acceptance pending. MS03 v0.1.23 compound massing and dry exterior skirt implemented; actual full neighborhood and floor penetration unresolved."
+    },
+    {
+      "id": "BUILD-02",
+      "scope": "All multi-storey buildings worldwide",
+      "requirement": "Every represented occupiable storey has a real floor slab, physical walls, ceilings, openings and a reachable route; stair/landing mesh and collision parity, ascent and descent via ordinary player controls.",
+      "status": "OPEN",
+      "evidence": "Current buildingInteriorShell.ts constructs one ground hall; upper volume solid. Manual smoke issue #1 confirms absence of physical upper levels; all vertical architecture remains open. v0.1.22 experimental physical two-storey slab/stairs integrated for eligible explicit two-level source evidence only; legacy city pack lacks explicit level provenance; hotel remains ground-only. Synthetic positive/negative tests and live player/actual source acceptance pending. Owner 07:45 confirms upper storeys fake. MS03 confirms actual hotel upper floors not built; compound upper proxies remain solid."
+    },
+    {
+      "id": "BUILD-03",
+      "scope": "All building interiors worldwide",
+      "requirement": "Source-supported rooms, corridors, entrances, functional doors, circulation and negative wall collision tests; visually plausible provisional layout never counts as verified reality. Every real door must physically open and close with synchronized collision; actual glazing/frames and operable windows where real. No opaque painted wall pretending to be a functional window.",
+      "status": "OPEN",
+      "evidence": "Owner reports huge empty hall in hotel; no verified room plan. MS02-02/03/08/10: ground physical entry leaf/fixed glazing implemented for eligible shells, other doors/windows/rooms remain open. Eligible upper walls and fixed glazing now reuse physical aperture assembly; actual layout and functional room doors remain OPEN. MS03 empty rooms/internal exterior facades; two duplicate ground masses targeted, actual room plans open."
+    },
+    {
+      "id": "BUILD-04",
+      "scope": "Buildings with real elevators",
+      "requirement": "Source-supported location/count, shaft, cabin, landing doors, interlocks, floor selection, power/failure behavior, real player boarding/travel/exit and no phantom support.",
+      "status": "OPEN",
+      "evidence": "Hotel elevator absent; prior research reports elevator, layout unknown."
+    },
+    {
+      "id": "BUILD-05",
+      "scope": "Planetary persistent world",
+      "requirement": "Individually versioned L2 constructed floors, rooms, circulation and provenance; runtime streaming/eviction cannot delete permanent assets; memory and LOD measured.",
+      "status": "OPEN",
+      "evidence": "No complete persistent interior architecture."
+    },
+    {
+      "id": "BUILD-06",
+      "scope": "All buildings and public spaces worldwide",
+      "requirement": "Reference-backed materials, furnishing, signage, lighting, utilities and room purpose; individual visual comparison with source photos/video/plans where legally available; unknowns recorded.",
+      "status": "OPEN",
+      "evidence": "Owner rejects empty generic hotel interior; actual layout and annex heights unverified. MS02-01–15; actual hotel part layout and material/lighting/furnishing details not accepted."
+    },
+    {
+      "id": "WORLD-01",
+      "scope": "All road/pedestrian infrastructure worldwide",
+      "requirement": "Physical road/sidewalk ownership, grade separation, real painted crossings, drainage, barriers, mesh/support parity and player traversal; no concrete ribbons over asphalt.",
+      "status": "OPEN",
+      "evidence": "Prior owner recordings; global policy partial, live cases pending. MS03 waterfront paths/junction markings/sidewalk transitions require location-specific verification."
+    },
+    {
+      "id": "WORLD-02",
+      "scope": "True 1:1 Earth",
+      "requirement": "Independent dimensional/geospatial evidence, no arbitrary scaling, correct position, orientation, terrain, architecture and material comparison; unknowns remain explicit. Source map geometry is provisional input: independently establish actual land/terrain and building dimensions, orientation, shape and position against higher-quality evidence; preserve WGS84, no global scale factor.",
+      "status": "OPEN",
+      "evidence": "Source-derived approximations remain; no world-scale acceptance. MS1128-01: prior seed classified 11/22 hotel footprint vertices as sea; detailed source 0/22; exact-source correction pending CI and owner review. v0.1.19 inspector geodesic source extents and exact roof support implemented; actual survey and terrain/site reconciliation still OPEN."
+    },
+    {
+      "id": "PERF-01",
+      "scope": "Runtime",
+      "requirement": "Measured hardware/software performance, streaming integrity, actual UI and physics, cold/warm test evidence; no silent dropped-time acceptance.",
+      "status": "OPEN",
+      "evidence": "Previous CI software renderer max frame 22582.3 ms. v0.1.18 five of six startup gates pass, max software frame ~35–48s; source-load failures repeated."
+    },
+    {
+      "id": "ACCEPT-01",
+      "scope": "Each scoped reconstruction",
+      "requirement": "Exact-SHA validation, local/deployed player and developer smoke, positive/negative physics fixtures, actual recording review, reference match and owner approval where required.",
+      "status": "OPEN",
+      "evidence": "No end-to-end acceptance; open recording register remains authoritative."
+    }
+  ]
+}

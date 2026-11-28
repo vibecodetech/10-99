@@ -1,0 +1,433 @@
+import {buildingHeight} from './buildingHeight.mjs';
+import {waterwayWidth} from './waterwayWidth.mjs';
+import {roadSemantics} from './roadSemantics.mjs';
+import {namedFacilityKind} from './namedFacilityKind.mjs';
+/**
+ * NARCO System A — Belize OpenStreetMap Feature Extractor & Chunker
+ *
+ * Purpose:
+ *   Reads Layer 1 `belize-latest.osm.pbf` in two streaming passes and converts
+ *   every mapped Belize settlement, peak, road, bridge, building footprint,
+ *   waterway, coastline, reef, and natural/landuse area into deterministic
+ *   0.02 deg x 0.02 deg NARCO chunk buckets, overview vectors, and search index.
+ * Responsibilities:
+ *   - Classify OSM nodes and ways into NARCO-native geographical structures.
+ *   - Round coordinates to 6 decimal places (~0.1 m) for deterministic hashes.
+ *   - Insert polylines into every touched chunk to eliminate chunk-boundary gaps.
+ * Dependencies:
+ *   - ./osmPbfDecoder.mjs, ./sourceArchive.mjs, ./roadSemantics.mjs.
+ *   - Road widths retain provenance, lane count and direction when supplied.
+ *     Existing persisted packages require a reviewed reconstruction run.
+ * File: scripts/narco/belizeOsmExtractor.mjs; L1 -> L2 data extraction.
+ * Depends also on namedFacilityKind.mjs; consumer belizeWorldBuilder.mjs.
+ * New named facility node/way metadata is preserved; no guessed identities.
+ * Tests: urban-detail-repair.ts; CHANGELOG.md (0.1.11-alpha).
+ * Invariants:
+ *   - Build/import-time Node.js tool only; zero runtime browser dependency.
+ *   - Output ordering is deterministic across identical source inputs.
+ * Limitations:
+ *   - Processes nodes and ways within `BELIZE_BOUNDS`.
+ */
+
+import {decodeOsmPbfFile} from './osmPbfDecoder.mjs';
+import {BELIZE_BOUNDS} from './sourceArchive.mjs';
+
+export const CHUNK_DEG = 0.02;
+
+const VALID_HIGHWAYS = new Set([
+  'motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'unclassified',
+  'residential', 'living_street', 'service', 'pedestrian', 'footway', 'track',
+  'path', 'trunk_link', 'primary_link', 'secondary_link', 'tertiary_link',
+]);
+const OVERVIEW_HIGHWAYS = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary']);
+const VALID_PLACES = new Set([
+  'city', 'town', 'village', 'hamlet', 'suburb', 'neighbourhood', 'quarter',
+  'island', 'islet', 'archipelago', 'locality',
+]);
+const VALID_WATERWAYS = new Set(['river', 'stream', 'canal', 'creek', 'drain', 'waterfall']);
+const VALID_NATURAL = new Set([
+  'wood', 'forest', 'wetland', 'scrub', 'grassland', 'beach', 'sand',
+  'mangrove', 'water', 'reef', 'shoal', 'bay', 'lagoon', 'glacier', 'valley',
+]);
+const VALID_LANDUSE = new Set([
+  'forest', 'farmland', 'orchard', 'meadow', 'residential', 'commercial',
+  'industrial', 'retail', 'recreation_ground', 'cemetery', 'grass', 'harbour',
+]);
+
+function round6(n) {
+  return Math.round(n * 1e6) / 1e6;
+}
+
+function inBelize(lat, lon) {
+  return (
+    lat >= BELIZE_BOUNDS.minLat &&
+    lat <= BELIZE_BOUNDS.maxLat &&
+    lon >= BELIZE_BOUNDS.minLon &&
+    lon <= BELIZE_BOUNDS.maxLon
+  );
+}
+
+function ensureChunk(chunkMap, lat, lon) {
+  const row = Math.floor((lat - BELIZE_BOUNDS.minLat) / CHUNK_DEG);
+  const col = Math.floor((lon - BELIZE_BOUNDS.minLon) / CHUNK_DEG);
+  const id = `bz_r${row}_c${col}`;
+  let bucket = chunkMap.get(id);
+  if (!bucket) {
+    bucket = {
+      id,
+      row,
+      col,
+      bounds: {
+        minLat: round6(BELIZE_BOUNDS.minLat + row * CHUNK_DEG),
+        maxLat: round6(BELIZE_BOUNDS.minLat + (row + 1) * CHUNK_DEG),
+        minLon: round6(BELIZE_BOUNDS.minLon + col * CHUNK_DEG),
+        maxLon: round6(BELIZE_BOUNDS.minLon + (col + 1) * CHUNK_DEG),
+      },
+      roads: [],
+      buildings: [],
+      waterways: [],
+      naturalAreas: [],
+      pois: [],
+    };
+    chunkMap.set(id, bucket);
+  }
+  return bucket;
+}
+
+function simplifyPolyline(pts, minDistDeg) {
+  if (pts.length <= 2) return pts;
+  const out = [pts[0]];
+  let last = pts[0];
+  for (let i = 1; i < pts.length - 1; i++) {
+    const p = pts[i];
+    if (Math.hypot(p[0] - last[0], p[1] - last[1]) >= minDistDeg) {
+      out.push(p);
+      last = p;
+    }
+  }
+  out.push(pts[pts.length - 1]);
+  return out;
+}
+
+function roadWidthMeters(highway, tags) {
+  const lanes = tags.lanes ? parseInt(tags.lanes, 10) : NaN;
+  if (Number.isFinite(lanes) && lanes >= 1 && lanes <= 8) return Math.max(4, lanes * 3.5);
+  switch (highway) {
+    case 'motorway':
+    case 'trunk':
+      return 11.5;
+    case 'primary':
+      return 9.5;
+    case 'secondary':
+      return 8.0;
+    case 'tertiary':
+      return 7.0;
+    case 'residential':
+    case 'unclassified':
+    case 'living_street':
+      return 6.0;
+    case 'service':
+      return 4.2;
+    case 'track':
+      return 3.5;
+    default:
+      return 2.2;
+  }
+}
+
+export function extractBelizeOsm(pbfPath) {
+  const nodeCoords = new Map();
+  const searchEntries = [];
+  const overviewPeaks = [];
+  const chunkMap = new Map();
+  const stats = {
+    nodesParsed: 0,
+    waysParsed: 0,
+    roads: 0,
+    bridges: 0,
+    buildings: 0,
+    waterways: 0,
+    naturalAreas: 0,
+    coastlines: 0,
+    pois: 0,
+    places: 0,
+    peaks: 0,
+  };
+
+  decodeOsmPbfFile(pbfPath, {
+    onNode(id, lat, lon, tags) {
+      stats.nodesParsed++;
+      if (!inBelize(lat, lon)) return;
+      nodeCoords.set(id, [round6(lat), round6(lon)]);
+      if (!tags) return;
+
+      const name = tags.name || tags['name:en'] || '';
+      const {place, natural, aeroway, amenity, tourism, historic} = tags;
+
+      if (place && VALID_PLACES.has(place) && name) {
+        stats.places++;
+        const pop = tags.population ? parseInt(tags.population.replace(/[^0-9]/g, ''), 10) : 0;
+        searchEntries.push({
+          id: `n_${id}`,
+          name,
+          kind: place,
+          category: 'settlement',
+          lat: round6(lat),
+          lon: round6(lon),
+          population: Number.isFinite(pop) ? pop : 0,
+          region: tags['is_in:district'] || tags['addr:district'] || 'Belize',
+        });
+        ensureChunk(chunkMap, lat, lon).pois.push({
+          id: `n_${id}`,
+          name,
+          kind: place,
+          lat: round6(lat),
+          lon: round6(lon),
+        });
+      } else if (
+        (natural === 'peak' || natural === 'volcano' || natural === 'cave_entrance' || natural === 'waterfall') &&
+        name
+      ) {
+        stats.peaks++;
+        const ele = tags.ele ? parseFloat(tags.ele) : null;
+        const entry = {
+          id: `n_${id}`,
+          name,
+          kind: natural,
+          category: 'landform',
+          lat: round6(lat),
+          lon: round6(lon),
+          eleMeters: Number.isFinite(ele) ? ele : undefined,
+          region: 'Belize',
+        };
+        searchEntries.push(entry);
+        overviewPeaks.push(entry);
+        ensureChunk(chunkMap, lat, lon).pois.push({
+          id: `n_${id}`,
+          name,
+          kind: natural,
+          lat: round6(lat),
+          lon: round6(lon),
+          eleMeters: entry.eleMeters,
+        });
+      } else if (
+        name &&
+        (namedFacilityKind(tags) || aeroway === 'aerodrome' ||
+          aeroway === 'helipad' ||
+          amenity === 'ferry_terminal' ||
+          amenity === 'hospital' ||
+          amenity === 'university' ||
+          amenity === 'marketplace' ||
+          tourism === 'attraction' ||
+          tourism === 'viewpoint' ||
+          historic === 'archaeological_site' ||
+          historic === 'monument' ||
+          tags.man_made === 'lighthouse')
+      ) {
+        stats.pois++;
+        const kind = namedFacilityKind(tags) || aeroway || amenity || tourism || historic || tags.man_made || 'landmark';
+        searchEntries.push({
+          id: `n_${id}`,
+          name,
+          kind,
+          category: aeroway ? 'transport' : 'landmark',
+          lat: round6(lat),
+          lon: round6(lon),
+          region: 'Belize',
+        });
+        ensureChunk(chunkMap, lat, lon).pois.push({
+          id: `n_${id}`,
+          name,
+          kind,
+          lat: round6(lat),
+          lon: round6(lon),
+        });
+      }
+    },
+  });
+
+  const overviewHighways = [];
+  const overviewWaterways = [];
+  const overviewCoastlines = [];
+  const overviewReefs = [];
+  const namedRoadsSeen = new Set();
+
+  decodeOsmPbfFile(pbfPath, {
+    onWay(id, refs, tags) {
+      stats.waysParsed++;
+      const pts = [];
+      for (const ref of refs) {
+        const c = nodeCoords.get(ref);
+        if (c) pts.push(c);
+      }
+      if (pts.length < 2) return;
+
+      const {highway, building, waterway, natural, landuse, aeroway} = tags;
+      const name = tags.name || tags['name:en'] || '';
+
+      if ((highway && VALID_HIGHWAYS.has(highway)) || aeroway === 'runway' || aeroway === 'taxiway') {
+        const cls = highway || aeroway;
+        const isBridge = Boolean(tags.bridge && tags.bridge !== 'no');
+        const roadRecord = {
+          id: `w_${id}`,
+          name,
+          ref: tags.ref || '',
+          highway: cls,
+          // Preserve raw lane/direction evidence before runtime geometry generation.
+          ...roadSemantics(tags,aeroway === 'runway' ? 30 : roadWidthMeters(cls, {})),
+          bridge: isBridge,
+          surface: tags.surface || '',
+          coords: pts,
+        };
+        stats.roads++;
+        if (isBridge) stats.bridges++;
+
+        const touched = new Set();
+        for (const p of pts) {
+          const chunk = ensureChunk(chunkMap, p[0], p[1]);
+          if (!touched.has(chunk.id)) {
+            touched.add(chunk.id);
+            chunk.roads.push(roadRecord);
+          }
+        }
+        if (OVERVIEW_HIGHWAYS.has(cls) || aeroway === 'runway') {
+          overviewHighways.push({
+            name,
+            ref: tags.ref || '',
+            highway: cls,
+            coords: simplifyPolyline(pts, 0.0018),
+          });
+        }
+        if (name && (OVERVIEW_HIGHWAYS.has(cls) || cls === 'residential' || isBridge)) {
+          const key = `${name.toLowerCase()}_${Math.round(pts[0][0] * 10)}_${Math.round(pts[0][1] * 10)}`;
+          if (!namedRoadsSeen.has(key) && namedRoadsSeen.size < 2800) {
+            namedRoadsSeen.add(key);
+            const mid = pts[Math.floor(pts.length / 2)];
+            searchEntries.push({
+              id: `w_${id}`,
+              name,
+              kind: isBridge ? 'bridge' : cls,
+              category: 'road',
+              lat: mid[0],
+              lon: mid[1],
+              region: 'Belize',
+            });
+          }
+        }
+        return;
+      }
+
+      if (building && building !== 'no' && pts.length >= 3) {
+        let sumLat = 0;
+        let sumLon = 0;
+        for (const p of pts) {
+          sumLat += p[0];
+          sumLon += p[1];
+        }
+        const cLat = round6(sumLat / pts.length);
+        const cLon = round6(sumLon / pts.length);
+        ensureChunk(chunkMap, cLat, cLon).buildings.push({
+          id: `b_${id}`,
+          name,
+          kind: building,
+          ...(namedFacilityKind(tags)?{facilityKind:namedFacilityKind(tags)}:{}),
+          ...buildingHeight(tags),
+          roofShape: tags['roof:shape'] || '',
+          center: [cLat, cLon],
+          footprint: pts.length > 24 ? simplifyPolyline(pts, 0.00003) : pts,
+        });
+        stats.buildings++;
+        // Named building ways participate in the internal Atlas immediately.
+        if(name)searchEntries.push({id:`b_${id}`,name,kind:namedFacilityKind(tags)||building,category:'landmark',lat:cLat,lon:cLon,region:'Belize'});
+        return;
+      }
+
+      if (natural === 'coastline') {
+        stats.coastlines++;
+        overviewCoastlines.push(simplifyPolyline(pts, 0.0007));
+        const touched = new Set();
+        for (const p of pts) {
+          const chunk = ensureChunk(chunkMap, p[0], p[1]);
+          if (!touched.has(chunk.id)) {
+            touched.add(chunk.id);
+            chunk.waterways.push({id: `c_${id}`, name: name || 'Coastline', kind: 'coastline', width: 3, coords: pts});
+          }
+        }
+        return;
+      }
+
+      if (waterway && VALID_WATERWAYS.has(waterway)) {
+        stats.waterways++;
+        const wRec = {
+          id: `rw_${id}`,
+          name,
+          kind: waterway,
+          ...waterwayWidth(tags),
+          coords: pts,
+        };
+        const touched = new Set();
+        for (const p of pts) {
+          const chunk = ensureChunk(chunkMap, p[0], p[1]);
+          if (!touched.has(chunk.id)) {
+            touched.add(chunk.id);
+            chunk.waterways.push(wRec);
+          }
+        }
+        if (waterway === 'river' || waterway === 'canal') {
+          overviewWaterways.push({name, kind: waterway, coords: simplifyPolyline(pts, 0.0022)});
+        }
+        return;
+      }
+
+      const areaKind =
+        (natural && VALID_NATURAL.has(natural) && natural) ||
+        (landuse && VALID_LANDUSE.has(landuse) && landuse) ||
+        '';
+      if (areaKind && pts.length >= 3) {
+        stats.naturalAreas++;
+        const simplified = simplifyPolyline(pts, 0.00035);
+        if (areaKind === 'reef' || areaKind === 'shoal') {
+          overviewReefs.push(simplifyPolyline(pts, 0.0015));
+        }
+        const mid = simplified[Math.floor(simplified.length / 2)];
+        ensureChunk(chunkMap, mid[0], mid[1]).naturalAreas.push({
+          id: `na_${id}`,
+          name,
+          kind: areaKind,
+          coords: simplified,
+        });
+      }
+    },
+  });
+
+  const rankKind = (e) => {
+    if (e.kind === 'city') return 0;
+    if (e.kind === 'town') return 1;
+    if (e.kind === 'peak' || e.kind === 'island') return 2;
+    if (e.kind === 'village') return 3;
+    if (e.category === 'transport' || e.category === 'landmark') return 4;
+    if (e.kind === 'hamlet' || e.kind === 'suburb') return 5;
+    if (e.kind === 'bridge') return 6;
+    return 7;
+  };
+  searchEntries.sort((a, b) => rankKind(a) - rankKind(b) || a.name.localeCompare(b.name));
+
+  return {
+    stats,
+    chunkMap,
+    searchEntries,
+    overview: {
+      bounds: BELIZE_BOUNDS,
+      highways: overviewHighways,
+      waterways: overviewWaterways,
+      coastlines: overviewCoastlines,
+      reefs: overviewReefs,
+      peaks: overviewPeaks,
+      settlements: searchEntries.filter(
+        (e) =>
+          e.category === 'settlement' &&
+          (e.kind === 'city' || e.kind === 'town' || e.kind === 'village' || e.kind === 'island')
+      ),
+    },
+  };
+}

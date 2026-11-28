@@ -1,0 +1,70 @@
+# Test, defect and acceptance specification
+
+[Knowledge hub](../README.md) · [Source inventory](source-inventory.md) · [Governance](governance.md)
+
+Source baseline: [14d2871](https://github.com/vibecodetech/10-99/commit/14d287150e1a1f831e7986be0b46c70c928c9fed). Requirements are normative; implementation and verification are separate.
+
+## Evidence and command matrix
+| Gate | Command or source | Meaning |
+|---|---|---|
+| Dependencies | npm ci --no-audit --no-fund | Locked dependency graph installed |
+| Static | npm run lint | Type check; not gameplay proof |
+| Unit | npm run test:unit | Fixed step, building envelope/height, waterway dimension, artifact integrity, surface parity |
+| World | npm run test:world | Packaged artifacts; not surveyed accuracy |
+| Geometry | npm run test:geometry | Eight configured regression scripts at baseline |
+| Production | npm run build | Production bundle compiled |
+| Hosting | node scripts/preparePagesRelease.mjs | Release identity and hosting limits |
+| Browser | python tests/browser/run_smoke.py | Exact expected commit, actual UI evidence; local and deployed separate |
+| Performance | explicit hardware/software run | FPS, frame times, CPU/GPU, memory and streaming, with environment |
+| Owner | interactive player and developer recording | Visual and physical acceptance |
+
+Sources: [package.json](../../../../package.json), [scripts/validateGeometry.mjs](../../../../scripts/validateGeometry.mjs), [.github/workflows/validate.yml](../../../../.github/workflows/validate.yml), [.github/workflows/browser-smoke.yml](../../../../.github/workflows/browser-smoke.yml), [docs/browser-smoke.md](../../../../docs/browser-smoke.md). Commands are requirements, not claims of execution.
+
+## Geometry regressions at baseline
+| Test | Target |
+|---|---|
+| [tests/chunk-traversal.ts](../../../../tests/chunk-traversal.ts) | Chunk traversal and support |
+| [tests/road-ownership.ts](../../../../tests/road-ownership.ts) | Deterministic road ownership |
+| [tests/road-geometry-ownership.ts](../../../../tests/road-geometry-ownership.ts) | Geometry emission ownership |
+| [tests/north-front-traversal.ts](../../../../tests/north-front-traversal.ts) | North Front Street boundary |
+| [tests/bridge-parity.ts](../../../../tests/bridge-parity.ts) | Independent bridge/support parity and negative control |
+| [tests/search-dedup.ts](../../../../tests/search-dedup.ts) | Search identity deduplication |
+| [tests/corridor-reconstruction.ts](../../../../tests/corridor-reconstruction.ts) | Corridor construction |
+| [tests/physical-corridor-surfaces.ts](../../../../tests/physical-corridor-surfaces.ts) | Physical channel/cover/overpass and monument fixtures |
+
+Check actual assertions and coverage before assigning a defect closure. Add independent mesh raycasting, negative fixture that intentionally moves support, player location and collider identity checks where applicable. No acceptance based solely on self-reported HUD or rounded coordinates. Require exact build, hardware/browser, camera/location, actual measurements, thresholds, raw output and evidence references. For reconstruction acceptance separately record source provenance, visual correspondence and physical behavior.
+
+```mermaid
+stateDiagram-v2
+  [*] --> Reported
+  Reported --> Reproduced
+  Reproduced --> RootCause
+  RootCause --> Implemented
+  Implemented --> AutomatedValidation
+  AutomatedValidation --> RootCause: fails
+  AutomatedValidation --> DeployedValidation: passes
+  DeployedValidation --> RootCause: runtime failure
+  DeployedValidation --> OwnerAcceptance: verified
+  OwnerAcceptance --> RootCause: rejected
+  OwnerAcceptance --> Closed: accepted
+```
+
+Blockers can occur at any stage; retain prior evidence and mark current gate BLOCKED/NOT VERIFIED. Do not close based on CI alone.
+
+## Baseline evidence snapshot
+- Engineering validation [46091185238](https://github.com/vibecodetech/10-99/actions/runs/46091185238) completed success for 14d287150e1a1f831e7986be0b46c70c928c9fed. Previous monument commit engineering [46090459544](https://github.com/vibecodetech/10-99/actions/runs/46090459544) also success.
+- Knowledge map [46091185252](https://github.com/vibecodetech/10-99/actions/runs/46091185252) failed on TypeScript 7's missing ScriptTarget.Latest API (job 140812198379). Tooling correction is separate from runtime; fresh CI required.
+- Browser smoke [46091185205](https://github.com/vibecodetech/10-99/actions/runs/46091185205) in progress at initial query; deployed SHA and owner acceptance not verified. Historical public endpoint 403 and superseded smoke runs are not passes.
+- Previous defect history: [remediation plan](../../remediation-plan.md), [historical status](../../remediation-status.md), [audit](../../audit_remediation/artifacts/status.md), [reference research](../../belize_city_reference_reconstruction/artifacts/research.md). Preserve evidence and reconcile older descriptions rather than silently rewrite history.
+
+## Smoke matrix
+Player: startup/recovery, cold spawn, actual movement, camera, bridge approaches/rails, canal cover, seam/ownership, search, local street accuracy, swimming where appropriate, negative collision probes. Developer: free flight, precise teleport, measure dimensions, mesh/collider overlay, world/data registry, network stats, frame timing, origin shifts, cache flush and restoration. Record local software WebGL separately from deployed and hardware WebGL. Test unavailable => NOT VERIFIED or BLOCKED, not PASS. Review [operations](operations.md) for hourly evidence.
+
+## Subsequent smoke remediation (baseline 2873180)
+Local browser job 140815322653: 21 PASS, 4 FAIL, 1 NOT VERIFIED; public job 140815322390 denied release access. See [run](https://github.com/vibecodetech/10-99/actions/runs/46092160397). New geometry regression tests/geodetic-bridge-traversal.ts checks actual WGS84 projected deck, finite barrier contacts and bidirectional centreline movement; browser case 23a exercises actual player on Pallotti. All new results pending exact revision CI. See [Belize research](../../belize_city_reference_reconstruction/artifacts/research.md).
+## v0.1.12-alpha engine audit gate
+
+Prior exact revision 44423c37a6b1d9fee62ec1bba36e787a7beacc96: engineering run [46114061392](https://github.com/vibecodetech/10-99/actions/runs/46114061392) PASS 26/26 geometry and production release, urban detail log 208 identities/5 fixture signs/175 trees/4.0596% paint ratio; knowledge run 46114061389 PASS. Public browser smoke job 140883781720: NOT VERIFIED, public endpoint denied access, no bypass. Prior v0.1.10 local smoke 28 PASS / 3 FAIL map spawn click timeout. New tests/chunk-ram-cache.ts registered in test:unit: dedup, current demand, inspection side effect guard, capacity/LRU, retry, stale success/failure, pack flush/invalidation, hidden GPU query, synthetic IndexedDB blocked/abort/versionchange. New exact revision CI pending. No measured FPS improvement, no actual browser IndexedDB or user acceptance yet.
+
+
+Continuous repair requires exact-SHA local/deployed evidence, [triage](../../../../tests/browser/smoke_triage.py), and [loop acceptance gates](continuous-repair-loop.md). An unresolved failed predecessor must be diagnosed rather than hidden by a new build. A test fixture change must preserve negative and positive physical assertions.

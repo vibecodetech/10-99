@@ -1,0 +1,57 @@
+/**
+ * File: src/planet/roadDimensionPolicy.ts — canonical detailed road/deck width.
+ * L2-derived engineering policy; owns immutable width result and provenance.
+ * Depends on ../world/worldRegistryTypes.ts, ../world/reconstructionCorrections.ts,
+ * swingBridgeAssembly.ts. Consumers chunkCorridorTypes.ts (compatibility export),
+ * chunkBridgeBuilder.ts, chunkPedestrianBridge.ts, tests/road-dimension-policy.ts.
+ * Public resolveRoadDimensions, getEffectiveRoadWidth, isPedestrianOverpass.
+ * Units metres; deterministic, no IO, no source mutation. Named bridge sections
+ * remain evidence constraints; generic road and vehicle bridge use same rule.
+ * Explicit source width/lane estimates are not enlarged by class minima.
+ * Invalid explicit source width fails; missing legacy width uses a provisional
+ * fallback. No surveyed road width, grade, lane geometry or L2 persistence claim.
+ * Knowledge unified-construction.md; CHANGELOG v0.1.32-alpha. CI pending.
+ */
+import type {NarcoRoad} from '../world/worldRegistryTypes.ts';
+import {correctedCarriagewayWidth,pedestrianDeckWidth} from '../world/reconstructionCorrections.ts';
+import {SWING_BRIDGE_ID,SWING_SECTION} from './swingBridgeAssembly.ts';
+export type RoadDimensionResult=Readonly<{widthM:number;basis:'local-reconstruction'|'osm_width'|'osm_lanes_estimate'|'legacy-estimate'|'class-default';pedestrianDeck:boolean}>;
+const FOOTWAYS=['footway','pedestrian','steps','cycleway','path'];
+const VEHICLE=['motorway','trunk','primary','secondary','tertiary','residential','unclassified','service'];
+/** Shared bridge dispatch, never infer a footbridge from the name of a
+ * vehicular road. Preserve the existing named pedestrian fallback. */
+export function isPedestrianOverpass(road:NarcoRoad):boolean{
+ const name=(road.name||'').toLowerCase();
+ return FOOTWAYS.includes(road.highway)||(!VEHICLE.includes(road.highway)&&(name.includes('footbridge')||name.includes('pedestrian')));
+}
+/** Resolve one width for topology, actual surface mesh and collision. Local
+ * evidence overlays remain guarded inputs rather than hidden renderer rules. */
+export function resolveRoadDimensions(road:NarcoRoad):RoadDimensionResult{
+ const pedestrianDeck=road.bridge&&isPedestrianOverpass(road);
+ const result=(widthM:number,basis:RoadDimensionResult['basis']):RoadDimensionResult=>{
+  if(!Number.isFinite(widthM)||widthM<=0)throw Error('Invalid resolved road width: '+road.id);
+  return {widthM,basis,pedestrianDeck};
+ };
+ // Existing historic section is specific reviewed reconstruction evidence.
+ if(road.bridge&&road.id===SWING_BRIDGE_ID)return result(SWING_SECTION.carriagewayM,'local-reconstruction');
+ const source=road.widthEvidence?.source;
+ if(source==='osm_width'||source==='osm_lanes_estimate')return result(road.width,source);
+ const reconciled=correctedCarriagewayWidth(road);
+ if(reconciled!==null)return result(reconciled,'local-reconstruction');
+ const known=Number.isFinite(road.width)&&road.width>0;
+ if(pedestrianDeck){
+  const width=pedestrianDeckWidth(road);
+  return result(width,road.id==='w_295708238'?'local-reconstruction':known?'legacy-estimate':'class-default');
+ }
+ const base=known?road.width:6;
+ let width:number;
+ switch(road.highway){
+  case 'primary':case 'trunk':case 'motorway':width=Math.max(8.4,base);break;
+  case 'secondary':width=Math.max(7.4,base);break;
+  case 'tertiary':width=Math.max(6.4,base);break;
+  case 'footway':case 'path':case 'steps':width=Math.min(2.6,Math.max(1.8,base));break;
+  default:width=Math.max(4,base);
+ }
+ return result(width,known?'legacy-estimate':'class-default');
+}
+export function getEffectiveRoadWidth(road:NarcoRoad):number{return resolveRoadDimensions(road).widthM;}

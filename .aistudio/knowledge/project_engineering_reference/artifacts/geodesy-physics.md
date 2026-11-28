@@ -1,0 +1,67 @@
+# Geodesy, coordinate frames, movement and physical validation
+
+[Knowledge hub](../README.md) · [Source inventory](source-inventory.md) · [Governance](governance.md)
+
+Source baseline: [14d2871](https://github.com/vibecodetech/10-99/commit/14d287150e1a1f831e7986be0b46c70c928c9fed). Requirements are normative; implementation and verification are separate.
+
+## Coordinate contract
+Source [src/constants.ts](../../../../src/constants.ts), [src/types.ts](../../../../src/types.ts), [src/geodesy/wgs84.ts](../../../../src/geodesy/wgs84.ts), [src/geodesy/floatingOrigin.ts](../../../../src/geodesy/floatingOrigin.ts). WGS84 semi-major axis 6,378,137 m; inverse flattening 298.257223563; semi-minor axis derived. Earth mean radius 6,371,008.8 m; gravity constant 9.80665 m/s². GeodeticCoord latDeg/lonDeg/altMeters, EcefVec3 x/y/z metres. ENU east/north/up basis. Local chunk geometry often uses east/up/south as renderer axes; verify per builder and never confuse north with south. Keep authoritative high precision coordinates separate from local renderer floats.
+
+```mermaid
+flowchart LR
+  A[WGS84 lat lon altitude] --> B[ECEF metres]
+  B --> C[ENU tangent basis]
+  B --> D[Floating-origin offset]
+  C --> E[Physical local motion]
+  D --> F[Render-local coordinates]
+  E --> B
+  F --> G[Independent mesh raycast]
+  G --> H[Compare physical support]
+```
+
+Geodetic to ECEF formula (reference): N=a/sqrt(1-e² sin²φ); X=(N+h)cosφ cosλ; Y=(N+h)cosφ sinλ; Z=(N(1-e²)+h)sinφ. Angles radians inside trig. ECEF inverse/ENU basis and geodesic distance are exported by wgs84.ts; reference equation is not proof of implementation accuracy. Altitude comments conflate ellipsoid and approximate mean sea level: datum reconciliation is an explicit unresolved risk, not an accepted geoid conversion. FloatingOrigin default recenter threshold 256 m; transform focus and all dependent instances coherently. Never alter logical position on origin shift.
+
+## Character parameters (configured values, not measured results)
+| Parameter | Value |
+|---|---:|
+| Height / standing eye / crouched eye | 1.8 / 1.64 / 1.05 m |
+| Walk / run / sprint | 1.45 / 3.7 / 6.8 m/s |
+| Crouch | 0.88 m/s |
+| Swim / swim sprint | 1.95 / 2.85 m/s |
+| Initial jump speed | 5.05 m/s |
+| Maximum configured walkable slope | 44° |
+| Coyote time / jump buffer | 0.12 / 0.12 s |
+| Fixed simulation step | 1/60 s |
+| Max steps per rendered frame | 15 (0.25 s catch-up) |
+
+Source [src/constants.ts](../../../../src/constants.ts), [src/character/fixedStepClock.ts](../../../../src/character/fixedStepClock.ts), [src/character/characterController.ts](../../../../src/character/characterController.ts). Config values do not prove exact observed velocity, jump height or slope behavior. FixedStepClock tracks simulated/dropped seconds and rejects nonfinite/nonpositive elapsed time. Pause/reset belongs to scene orchestration.
+
+```mermaid
+xychart-beta
+  title "Configured character speeds (not measured)"
+  x-axis ["Crouch","Walk","Swim","Swim sprint","Run","Sprint"]
+  y-axis "m/s" 0 --> 7
+  bar [0.88,1.45,1.95,2.85,3.7,6.8]
+```
+
+## Physical collision
+[src/planet/worldCollisionSystem.ts](../../../../src/planet/worldCollisionSystem.ts) defines SurfaceStripCollider, SurfaceDiskCollider, BarrierSegmentCollider, BuildingCollider and ChunkCollisionBundle. Register/unregister active bundle with GPU lifecycle; querySurface selects supporting elevation, querySpawnSurface resolves spawn support; resolveHorizontalMovement handles vertical barriers/building footprints with player altitude bounds. This is analytical collision, not a claim of universal rigid body simulation, mesh-exact walls or all ceilings.
+
+```mermaid
+sequenceDiagram
+  participant C as CharacterController
+  participant W as WorldCollisionSystem
+  participant R as Rendered mesh probe
+  C->>W: Query supporting surface at player position
+  W-->>C: SurfaceCollisionSample
+  C->>W: Resolve horizontal movement
+  W-->>C: Corrected position / hit kind
+  R->>R: Independently intersect actual triangles
+  R-->>W: Compare elevation and support identity (diagnostic)
+```
+
+The last arrow is an evidence comparison, not an asserted production call. Validate rendered and physical support independently; a collider reporting its own elevation twice is not independent. Require floor identity, vertical tolerance, negative below-deck/adjacent-canal probes, rail barrier grade and opening tests, slope and step tests, world seams, building footprints and off-edge cases. Establish per-test tolerances from the physical contract, not post hoc values. Existing test files: [tests/bridge-parity.ts](../../../../tests/bridge-parity.ts), [tests/physical-corridor-surfaces.ts](../../../../tests/physical-corridor-surfaces.ts), [tests/surface-parity.ts](../../../../tests/surface-parity.ts), [tests/chunk-traversal.ts](../../../../tests/chunk-traversal.ts). Further physics limits: complete 3D collision, ceilings, pole/sculpture collision and water-volume physics remain open or unverified.
+
+## Local scale regression (v0.1.8-alpha)
+
+[tests/downtown-scale.ts](../../../../tests/downtown-scale.ts) separates exact source road geodesic length, projected source polyline length, actual emitted road mesh width, standing visual rig bound and source polygon clearance. Independent GeographicLib reference from packaged coordinates: Albert w_30669714 555.000936537 m, Bishop w_30669495 214.885019917 m. The local tangent construction constants are approximations; projection reverses the legacy mapping to WGS84. Camera uses 62 degree vertical FOV (68 sprint) and a contracting chase arm; neither is a geographical rescale. No camera change made. New regression is not full runtime travel-distance measurement or owner acceptance. See [world reconstruction](world-reconstruction.md). No global scale adjustment.

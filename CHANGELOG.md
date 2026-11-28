@@ -1,0 +1,277 @@
+# 10-99 game changelog
+
+The latest heading is the exact version displayed in the game title and HUD and in release.json. Each gameplay-affecting update increments the version. Commit SHA distinguishes exact builds, including documentation-only commits. No entry implies owner acceptance.
+
+## Unreleased — engineering-only route failure evidence
+- Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
+- Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
+
+## [0.1.33-alpha] — 2026-11-28
+### Construction sampling and residency validity
+- Share exact terrain elevation samples across detailed topology, signatures and builders through bounded revision-aware memoization. No coordinate quantization, interpolation, physical coverage reduction or permanent data changes.
+- Record actual builder/projection elevation dependencies per resident geometry bundle, including off-centre samples. Revalidate when DEM/hydrology revision changes; overflow conservatively invalidates. Reconcile replacement source records even if active IDs are unchanged. Preserve existing atomic ownership handover policy.
+- Add synthetic cache/revision/overflow tests and real building-constructor dependency fixture demonstrating a change invisible to the previous centre signature. Baseline v0.1.32 engineering PASS 43/43 geometry suites; new CI/live and performance measurements pending.
+
+## [0.1.32-alpha] — 2026-11-28
+### Shared transportation dimensions and bank clearance
+- Fix TS2339 on legacy waterway rail evidence optional dimensions; retain prior behavior. Baseline engineering CI failed type checking, skipped unit/geometry tests.
+- Extract shared roadDimensionPolicy.ts: detailed road topology, generic vehicle bridges and pedestrian deck base use one resolver; preserve source-tagged widths, named Swing section and Pallotti variable profile. Generic vehicle bridge widths now follow existing ordinary road class estimates. Invalid tagged width fails explicitly; no survey or global scale claim.
+- Parallel road clearance retains independent bank intervals; genuine transverse cuts remain common. Update waterway ownership score. Add regression for width parity, explicit evidence and opposite-bank protection. Local validation NOT RUN, remote CI and owner acceptance pending.
+
+## [0.1.31-alpha] — 2026-11-28
+### Shared world construction: waterway protection
+- Optional construction-time whole-way metal railing evidence supports arbitrary waterway IDs, side, yellow/steel material, height and post spacing. Legacy two observed canal IDs remain evidence inputs only. Normalized profile is used for bank clearance and geometry; shared physical rail emitter also serves existing admitted pedestrian culverts. No bank observation implies crossing protection or vehicle crash certification. Unknown presence remains unresolved, not fabricated.
+- Derived chunk geometry signatures include release version. No persisted L2 assembly migration yet. Audit documents remaining road/bridge/settlement and other domain integration. Synthetic positive/negative tests added; local validation NOT RUN, CI/deployment/owner pending.
+
+## [0.1.30-alpha] — 2026-11-28
+### MS06 — unified building construction policy
+- Extract shared occupied-storey and partition planning from chunkBuildingBuilder.ts. Ordinary corrected frontage no longer has a blanket exclusion; same grade, overlap and stair constraints apply. Existing Princess compound/isolated pilot remains explicitly unresolved, not an accepted finished structure. Raised proxy reports the same typed construction outcome. No source mutations or fake upper floors.
+- Reserve minimum 2.65 m occupied wall height for inferred low-rise envelopes where total height permits, allocating plinth/roof within existing total. Explicit unresolved causes now included in inspection provenance. Add policy regression with class parity, positive and negative gates and height preservation.
+- Record MS06 and unified domain architecture requirement (buildings, roads, other systems). Baseline engineering PASS; local browser startup/teleport timeouts remain unresolved. New validation pending.
+
+## [0.1.29-alpha] — 2026-11-28
+### MS05 — canal clearance and wider stair footprint eligibility
+- On the two already evidence-identified median canals, parallel road clearance uses actual pavement width, not generic sidewalk allowance. True transverse crossings and actual pavement conflicts still clear coping/rails; retain positive open spans. Synthetic positive/negative regression added. Actual Pallotti rail continuity remains unverified.
+- Add bounded simple concave footprint stair planning; verify entire reserved rectangle against actual polygon and boundary distances, reject self-crossing/unsafe geometry, preserve existing convex behavior and physical slab emitter. No footprint enlargement or compound hotel override. Synthetic concave, reentrant and mesh/support regression added.
+- Record MS05 video and independent corridor evidence. Pallotti fence alignment/height, raised crossing placement/profile, Queen Street and Flag roundabout surveyed widths, complete hotel and interiors remain open. Local validation NOT RUN; CI/deployment/owner acceptance pending.
+
+## [0.1.28-alpha] — 2026-11-28
+### Reference-led architectural construction
+- Added explicit gable/hip ridge planning for near-rectangular footprints; source roof form takes precedence over generic flat-category defaults. Untagged residential roofs may use a clearly inferred gable. Actual footprint, existing wall datum and total roof envelope retained. Gable end infill is wall material and excluded from upward support; incompatible outlines retain explicit fallback. No surveyed roof pitch, rafters, soffit or compound valleys claimed.
+- Added independent projected roof ray and collision support regressions, both windings, extended ridge, hip ends, gable closure and unsupported outline negatives. Owner's 14 architectural reference files indexed as design evidence, not building surveys. CI/deployment/owner acceptance pending.
+
+## [0.1.27-alpha] — 2026-11-28
+### Engineering re-audit and targeted repairs
+- Repair missing nameplate wall-tangent variables introduced in v0.1.26; normalized existing edge tangent used directly. Baseline CI 46161740837 failed TS2304 and skipped unit/geometry suites.
+- Preproject and spatially index source building overlap candidates once per chunk; same inclusive exact footprint conflict predicate, bounded oversized-record fallback; regression against exhaustive oracle. No measured speedup claimed.
+- Preserve positive ordinary sidewalk crossing cuts and junction trim intervals via shared interval subtraction. Apply persistent ownership before procedural settlement update to avoid redundant fallback construction/disposal on handover.
+- Source-backed re-audit and engineering priorities recorded. Local full validation NOT RUN; remote validation and owner acceptance pending.
+
+## [0.1.26-alpha] — 2026-11-28
+### Issue #1 — physical architectural integrity
+- Suppress generic fake doors, steps, facade windows and unsupported upper-mass windows in the streamed chunk builder. Unresolved envelopes remain explicitly incomplete; the Albert legacy shutter depiction is temporarily omitted, not reconstructed or erased from evidence. Physical openings/steps remain for eligible shells.
+- Provisional wall-to-wall room dividers with real hinged doors on eligible four-sided convex occupied levels; reserve exterior apertures, entrance swing, stair flights and landings. No claimed actual room uses, furnishing, or hotel floor plan. Existing open halls/compound/overlay cases retain explicit unresolved layout.
+- Ground floor becomes a 0.15 m slab with underside and perimeter at the foundation top; exact floor support retained. Provisional pitched eaves share wall contour rather than unverified offsets. Real measured overhang/soffit design remains open.
+- Added independent room wall/door/ground slab rays, collider and no-fake-proxy regression; expanded two-storey door registration test. Local validation not executed; CI, deployment and owner acceptance pending.
+
+## [0.1.25-alpha] — 2026-11-28
+### Issue #1 — connected provisional storey stacks and roof closure
+- Owner MS04: ground-only interiors, terrain penetration, absent upper circulation and roof gaps. Permit complete 2–12 storey provisional stacks from represented envelope levels (explicit reported count or transparently inferred), only when dry grade, existing doorway, convex footprint, no known overlap and every physical straight stair/landing fit. Adjacent flights reserve separate regions; physical slabs, stair holes, guards, upper fixed glazing, final ceiling and collision support. No surveyed rooms/elevators or hotel compound activation. Unsupported stacks retain explicit ground-only diagnostics.
+- Close vertical gap below concave non-flat fallback roof at unchanged peak; side faces excluded from support list. Preserve concave voids and true pitched convex roof policy.
+- New multi-storey regression; existing two-storey and roof ray regressions updated for new policy. Local CI not run; remote CI/deployment/owner acceptance pending.
+
+## [0.1.24-alpha] — 2026-11-28
+### Issue #1 — ground shell grade and ceiling collision
+- Existing dry floor correction can accept a bounded adjustment up to 0.80 m only through the caller's validated physical entry approach; unchanged ceiling, headroom, source geometry, water and road clearance policies. Failed candidates retain explicit unresolved grade. No new steps beyond the existing approach envelope.
+- Register upward ceiling collision for single constructed ground shells using existing interior cap index. No additional upper floor or fabricated hotel floorplan.
+- Regression additions: raised-grade callback positive and unsafe/headroom/wet negatives; production single-shell ceiling registry and independent mesh ray. Previous v0.1.23 CI PASS; this revision validation pending. Actual compound hotel terrain and owner acceptance OPEN.
+
+## [0.1.23-alpha] — 2026-11-28
+### Issue #1 — compound massing and dry foundation gaps
+- Owner MS03 recording: nine defect groups. Exact archived parent and two strictly contained taller records previously extruded independently from ground; provisional 7 m lower podium and supported 20.4/23.8 m peak estimates now composed only on complete exact match. No ground facade, doors, slab or collision from adopted upper masses. No source deletion or relocation; ownership/height not surveyed, OSM tags unavailable, other overlaps unchanged.
+- Shared dry perimeter gap skirt under physical shells; matching finite collision, preserve entrance, no terrain changes. Wet/invalid/buried/oversize cases unresolved. Floor penetration remains open.
+- Actual archive/flat-terrain compound mesh-ray/collision and source-preservation regression; foundation positive/negative tests at two latitudes. Existing tests retained. CI/live/owner acceptance pending.
+- Rooms, upper floors, stairs, elevators, actual windows/doors, precise land/site/road dimensions and performance remain OPEN. Prior engineering/knowledge PASS; active prior browser tests preserved.
+
+## [0.1.22-alpha] — 2026-11-28
+### Issue #1 — physical two-storey architecture, experimental
+- Implement actual upper floor slab (0.18 m thick), full stairwell opening, straight stair treads (max 0.18 m riser, 0.32 m tread, 1.45 m clear width), protective walls/upper guard and 1.25 m clear landings. Same emitted triangles provide physical support. Upper wall apertures and fixed glazing reuse ground assembly. Rising-head and camera queries include physical slab/cap; upper support excluded from automatic spawn and terrain drape. Inspector distinguishes constructed versus represented floor count.
+- Production activation is deliberately restricted to explicit two-level source evidence, adequate clear height, eligible dry ground entry, convex footprint, no same-chunk polygon conflict and complete stair corridor fit. All layouts/elevations are inferred, not surveyed. The inspected legacy Belize City pack `dc05aef4` has 12,804 building entries and no `osm_levels_estimate` provenance; live activation count not established. Princess Hotel (six reported levels and overlapping source records) remains ground-only; no arbitrary source edits or hotel-specific generic floor count. No room plan, elevator, permanent L2 interior or full 3D capsule sweep yet.
+- Add production-builder synthetic fixtures in Belize and southern hemisphere, actual projected mesh ray/underside and support checks, successive ascent/descent and side-guard contacts, spawn exclusion, no source mutation and unsafe evidence negatives. CI/live and owner acceptance pending.
+- Baseline `7e750c4` exact deployed identity and engineering/knowledge PASS; browser 105/106 cases PASS, one local Princess Margaret Drive HUD read timeout (Issue #26); owner recording and artifact 15267108729 inspected. Issue FIFO starts #1; no original failure relaxed. Actual hotel floor conflict ~0.743 m, part ownership, upper rooms and source geometry remain OPEN.
+
+## [0.1.21-alpha] — 2026-11-28
+### Decouple verified chunk residency from optional IndexedDB mirror
+- v0.1.20 exact SHA 4161fd4a, run 46125938663 attempt 1: engineering/knowledge PASS, deployed identity verified; core local 25/4/1, deployed 28/2/0; flight 11/0/0 each; world 10/2/0 each; queue 10 issues. Local core trace artifact 15256296206: deadline pending bz_r82_c42, bz_r78_c28/c29, bz_r90_c60. Pack HTTP 200 in 17–34 ms; exact stalled internal stage not established. Hotel threshold/cycle still fail in both worlds. Optional IndexedDB write was awaited before verified RAM publication; v0.1.21 defers serialization and mirror write behind a task boundary, checks generation before starting, logs mirror failure without rejecting RAM. This removes a proven critical-path dependency, not proof of deadline root cause. No source or acceptance changes; exact-SHA smoke pending.
+- Added deferred mirror lifecycle regression; full CI pending.
+
+## [0.1.20-alpha] — 2026-11-28
+### Fail-fast destination preparation
+- Required chunk failure now terminates destination preparation without waiting for unrelated pending requests; preserve shared IO, cancellation, lease release, strict ready-only construction and the existing deadline. Structured console diagnostics distinguish deadline from failed chunk and list unresolved IDs. Regression covers a failed chunk alongside a hung request and prohibits late construction.
+- Exact v0.1.19 engineering/knowledge PASS, deployed identity confirmed, smoke run 46122312010 FAIL: hotel doorway/door cycle both targets, Manuel Esquivel/Belmopan both cores, local lighthouse and flight drawer timeout. No claim that fail-fast resolves the underlying unavailable chunk, rendering stalls, or hotel collision. New validation pending.
+
+## [0.1.19-alpha] — 2026-11-28
+### Footprint-constrained roof geometry and physical scale inspection — validation pending
+- Owner global mandate: map records are construction inputs, not acceptance evidence; independently reconcile real land, terrain, building proportions and dimensions worldwide. No global scaling factor or arbitrary relocation. Preserve source and distinguish measured, inferred and unknown.
+- Shared roof builder admits only convex, interior-center pitched fans; concave or ambiguous pitched envelopes use an explicitly provisional, footprint-constrained flat proxy at the existing envelope peak. Flat profiles constrained to the footprint. No claim of surveyed roof geometry.
+- Production roofs publish physical triangles from the exact emitted vertices. Surface and camera/volume queries use local roof height rather than a phantom constant apex plane. Conservative wall margins and legacy scalar fixtures remain; actual roof underside/CCD not implemented.
+- Inspector width/depth are WGS84 geodesic bounding extents of source coordinates, not surveyed dimensions. No source footprint, DEM or total envelope changed. Three-latitude independent ray/support positive and concavity/slope/no-spawn negative regression.
+- v0.1.18 exact deployed SHA verified; engineering/knowledge PASS. Local/deployed flight PASS (11 each), startup gate passes 5/6; core 25/4/1 and 26/3/1; world 10/2/0 each. Local core artifact 15253913319 trace contains three explicit destination-load failure messages; no precise failing chunk ID or timeout/admission cause established. Hotel doorway and E cycle remain blocked before interior arrival. Owner video v0.1.17 (011701) and all earlier defects remain open. New CI pending.
+
+## [0.1.18-alpha] — 2026-11-28
+### Startup responsiveness and destination preparation — validation pending
+- Exact v0.1.17-alpha 91c06b57 deployment initially returned v0.1.16-alpha until Cloudflare published new assets; all three deployed suites subsequently verified release.json and visible title v0.1.17-alpha. All six local/deployed suites failed the 30 s Enter World click. Local artifact 15253610442 contains a screenshot of the actual spawned player on Swing Bridge despite click timeout; trace confirms action timeout, zero page/world HTTP errors. This is a responsiveness failure, not definitive failure to reach the destination. Actual renderer bottleneck remains to be profiled.
+- Replace per-door resident meshes/two cached poses with one current-pose projected batch per nonempty chunk, stable vertex ranges, staged single-door update, same finite collision and session state. Multi-door positive/negative regression verifies independent ranges, unchanged neighbors, exact restored pose and one mesh/buffer. No removal of doors, glass, collision, or ordinary gameplay.
+- SpawnPreparation owns cancel/generation/deadline and bounded destination RAM reservation separate from active render demand. Yield event-loop turns before IO and synchronous construction; prepare only infrastructure before selecting physical support, build local terrain once after final spawn. No arbitrary teleport or weakened exact-coordinate test; stale/cancelled and capacity/timeout fixtures added. Remaining synchronous chunk work requires real performance validation.
+- Separate required 30 s startup input responsiveness gate from actual player mode and 1 m position check. A genuine timed-out click remains FAIL even if actual player reaches destination; no repeated click, forced input or skipped required cases. Continue other scenarios when actual spawn succeeds. Revalidate mutable root/index/release with no-store headers; CDN publication still independently verified, no purge or access change.
+- Previous 30/30 geometry PASS did not establish runtime acceptance; physical window/door and threshold tests now retested in browser. Actual hotel floor terrain conflict .743 m, building-part ownership, upper floors, rooms, stairs, elevators, all other owner defects and intermittent destination failures remain OPEN. New exact-SHA CI and deployment pending.
+
+## [0.1.17-alpha] — 2026-11-28
+### Physical building openings and threshold interaction — validation pending
+- Owner manual smoke MS02-01–15 (v0.1.16-alpha, 188.53 s): empty hall, decorative doors/windows, overlapping facades, terrain penetration, incomplete upper floors, waterfront/site and material deficiencies. Canonical register and issue #1 updated.
+- Shared physical inferred ground entry leaf with E-key open/close, actual finite collision for both hinged poses, conservative player swing guard, session state across GPU eviction, visible feedback. Initially open for compatibility; no animation, locks, static-scene sweep, multi-actor or restart persistence yet.
+- Eligible ground shells use actual wall openings, transparent fixed panes, physical frames and collision, not painted masonry. Legacy solid/upper proxies and identified shutters remain unresolved; actual sash and room layouts require evidence.
+- Clearance-checked dry threshold steps (max 0.18 m riser, 0.36 m tread) with exact support triangles; allow otherwise inaccessible ground shell only when inferred steps fit. No terrain fill, road/path or other building encroachment. Larger grades and source-part conflicts remain open.
+- Positive/negative door, glass, wall, step, residency tests and real E-key close/blocked approach/reopen/enter/exit browser scenario; preserve older crossing and doorway gates. Developer Close now uses bounded action timeout and confirms hidden state; underlying Atlas/performance defects open. Prior v0.1.16 actual DEM max floor penetration 0.743 m and both world doorway support FAIL; no claim of closure until retest.
+
+## [0.1.16-alpha] — 2026-11-28
+### Coastal reconstruction and interior terrain reconciliation — validation pending
+- Owner manual smoke [issue #1](https://github.com/vibecodetech/10-99/issues/1): the approximate cold-start shoreline classified 11 of 22 distinct hotel footprint vertices as sea; exact packaged c_1114744560 classified all 22 as land. Replace only that proven bad chord with its 68-point persistent detailed counterpart; source-matched overview and detailed ownership avoids competing coastlines. No raw world asset mutation or shoreline fill. Other legacy coast intervals remain provisional.
+- Shared interior grade reconciliation samples the real triangulated polygon, corrects only a modest dry floor penetration (at most 0.25 m, with unchanged ceiling and safe entrance/headroom), and exposes wet/invalid/unsafe terrain conflicts in inspector provenance. No guarantee of dense terrain parity or surveyed floor height. Existing unresolved shells remain provisional.
+- Actual-pack cold/overview/detail coastline and DEM regression with original-chord negative control and measured remaining floor penetration; shared grade positive and unsafe/wet/invalid negative fixtures. Overlapping b_553113444 (20.4 m) and b_553113445 (23.8 m) preserved until their source building-part roles and heights are independently reconciled. Foundation, room systems, stairs, elevators and exact visual fidelity remain open. New CI/runtime/owner acceptance pending.
+
+## [0.1.15-alpha] — 2026-11-28
+### Engineering workflow follow-up (no gameplay version change)
+- GitHub final handoff job: six-slot exact-SHA evidence, recording index, open reality requirements, durable issue comment keyed by run/attempt; tests cover missing/stale evidence and green smoke not implying world completion.
+- Owner rejects empty hotel shell and inaccessible fake floors; global acceptance register keeps rooms, floor slabs, stairs, elevators, furnishing, persistence and source-backed visual fidelity open. Direct GitHub-to-ChatGPT event wake not configured.
+### Smoke automation and observable UI identity (validation pending)
+- Separate exact-SHA core, flight and reconstruction suites for local and deployed builds; required coverage manifest and evidence-backed issue queue. Previous in-progress run kept independent.
+- Correct Cloudflare 1010 preflight client identification using documented descriptive User-Agent; no authentication bypass. Atlas exact search/inspector coordinate identity and heading telemetry; retain real pointer clicks with bounded software-renderer timeout.
+- Export actual geometry fixture routes and exercise sidewalk-road-sidewalk and hotel entry/exit with ordinary player keyboard controls; actual terrain approach not verified. Stairs and elevators remain planned.
+- Video contact sheet/index and per-case timeline. Prior v0.1.13-alpha artifact 15251572455 inspected: 26 PASS, 5 FAIL; v0.1.14-alpha public artifact 15251791619 records 1010. No full autonomous acceptance claimed.
+
+## [0.1.14-alpha] — 2026-11-28
+### Engineering follow-up (no gameplay version change)
+- Repair stale Albert regression fixture: reconstruct original solid obstruction from ground envelope and include actual interior floor/wall collision in corrected registry. Assertions retained; fresh CI pending.
+- Continuous smoke loop: durable case checkpoints, exact-SHA triage JSON/log, missing/interrupt blockers, 30-day artifacts, triage tests and canonical prioritized backlog. No automatic source mutation by CI.
+### Implemented; validation pending
+- Owner clarifies global scope: Belize City, Albert Street and Princess Hotel are examples, never reconstruction policy boundaries.
+- Shared topology checks finite transverse overlaps even across densified segments. Standalone non-bridge footway/path mesh and support are cut at vehicle rectangles; existing road owns crossings. No new speculative crossing paint; T-junction heuristics remain.
+- Generic ground-floor shell eligibility checks opening and terrain at any coordinates; raised/unsafe approaches retain unresolved solid proxies. Existing hotel pilot retained. Feasible reported floor count reserves wall height without inflating total; inferred storeys bounded by headroom.
+- New tests/reality-first.ts. Raw source unchanged. CI, real terrain traversal, grade separation, cross-chunk ownership, performance, stairs, elevators, room plans, persisted interior assets and owner acceptance remain open.
+
+## [0.1.13-alpha] — 2026-11-28
+### Implemented; validation pending
+- Owner recording 23:58 Belize, 140.43 s, v0.1.11-alpha: concrete ribbons across vehicle crossings, generic shallow building massing and solid inaccessible facades, later free-flight evidence of angular intersections and building/road conflicts. Owner directs all future buildings to be life-size, physically enterable, with evidence-based interiors; no global scaling or source relocation.
+- Finite angle-aware direct vehicle intersection sidewalk cuts; opposite sidewalks may meet a diagonal road at different chainages. Albert fully lowered continuity spans use asphalt, with provisional zebra paint on detected vehicle cuts only. Concrete ramps/curb remain outside the zero-height span, same support triangles; North Front bridge landing unchanged. Standalone mapped footway and T-junction reconciliation remains incomplete.
+- Princess hotel source b_295732805 in legacy bz_r90_c58: 7 m unverified source height; six reported floors and 160 accommodations, elevators confirmed in public property directories. Exact source ring/name/height guard; provisional 20.2 m main mass envelope, six facade levels, flat constrained roof and more long-wing window bays. Whole legacy footprint may include lower annexes; accurate wing heights, facade and entrance still need survey. No source data edits.
+- Provisional hotel ground-floor shell pilot: physical open 2 m x 2.35 m doorway, finite wall panels and matching barriers, floor and ceiling triangles, same projected floor support; upper volume remains solid. No room layout, stairs, functioning elevator, access controls or full hotel interior. No global removal of solid collision. Interior floor/ceiling and shell geometry are explicitly inferred.
+- New actual-pack/fixture regression tests/hotel-crossings.ts covers angled finite cuts, road-level paint, original hotel source guard, six floor envelope, floor ray/collision parity, doorway passage, wall collision and upper solid negative control. CI pending.
+### Open
+- Actual hotel measurements, multi-wing reconstruction, detailed room/furniture/material layout, usable stairs/elevator, all-building interior pipeline and on-demand streaming, actual terrain/entrance clearance, broader intersections, owner smoke. No claim of verified interior or complete city repair.
+
+## [0.1.12-alpha] — 2026-11-27
+### Implemented; validation pending
+- Engine audit: split L3 transient chunk and parsed sector-pack caches from repository. Current demand determines ACTIVE; read-only HUD/Atlas street inspection does not initiate loads or change demand. Explicit preloads stay inactive until demanded. 36 chunk-record cap, 12 parsed-pack LRU cap; 3 s per-chunk retry cooldown, bounded failure metadata, 12 s per-fetch timeout. Failed startup can be retried. Corrupt parsed pack invalidated before retry. No raw asset changes.
+- Flush invalidates both async generations, prevents stale publication/hydrology/notification and request-map deletion, clears both transient caches and leaves IndexedDB untouched. Outstanding external requests may finish; already-started durable writes may complete. Parsed-pack count now available in storage diagnostics.
+- GPU revision follows visible emitted infrastructure/ownership, not unrelated repo notifications. Hidden parent returns no bridge, canal, building or occupancy query result; deactivates child groups/colliders and releases active RAM demand, warm GPU bundles retained. Reentry increments revision.
+- IndexedDB blocked upgrade resolves to verified network fallback, late connection closes; versionchange closes connection; aborted transactions settle. No migration or store deletion.
+- New unit fixture for concurrent dedup, stale success/failure, read-only demand, cap, cooldown, LRU, corrupt pack invalidation, hidden query guard and synthetic IndexedDB event delivery.
+- Prior v0.1.11-alpha engineering run 46114061392 PASS, 26/26 geometry, 208 source identities, 5 named signs, 175 tree placements, 4.0596% paint-to-concrete area. Public smoke denied access; no bypass. New validation pending.
+### Open
+- Full browser timing and spawn stability, actual IndexedDB browser behavior, GPU rebuild scheduling/performance, wider engine audit, owner runtime acceptance. No claim of measured FPS improvement or all bugs resolved.
+
+## [0.1.11-alpha] — 2026-11-27
+### Implemented; validation pending
+- Owner recording 23:42 Belize, 87.5333 s, v0.1.10-alpha, predominantly free-flight. Albert carriageway visually clearer; whole-red sidewalks, discontinuous/angled corners, tree penetrating roof, repetitive architecture and bright blue shutters, unnamed facades, vacant-looking property grounds, generic vegetation and markings. Visual evidence not walking/vehicle acceptance.
+- Restore ordinary concrete pavement and exact existing support triangles; paint only road-facing 0.12 m lip/vertical face, skip fully lowered crossings, never paint standalone mapped second footways. Split roundabout ring material without changing island envelope. Existing Albert provisional red color is not a verified paint survey; no yellow added without evidence.
+- Spatial-hash original building polygons and reserve conservative vegetation crown radius 5.4 m, lamp envelope 2.5 m, shrub 1.8 m. Apply to procedural urban props and cached visible-chunk general biome occupancy; sample actual tree base elevation and reject out-of-natural-area placement. Full local corridor used for clearance, ownership filter still controls emission. Urban crown detail increased, palm trunk/frond segmentation improved. Global terrain LOD unchanged. Cross-chunk urban prop placement not comprehensively validated.
+- Resolve names from exact existing building names or uniquely contained unambiguous named facility POIs. Preserve explicit source name, original geometry and metadata. Physical neutral wall nameplates batched into bounded per-chunk atlases; dispose textures/materials on eviction. Downtown chunk has 208 named source footprints of 1718, not 208 verified current businesses. Sign eligibility requires adequate wall; no invented names. Expand construction-time extraction of named bank, police, fire station, hospital, school, retail/shop/office and other facility tags and search entries. Legacy source pack unchanged; reimport not run.
+- Shallow physical window framing, mullions, sills and floor bands on primary facades; fix reversed shutter RGB/UV arguments that caused saturated blue. No surveyed architectural replicas or fabricated signage logos.
+- New actual-pack urban-detail regression plus positive/negative fixtures. Prior v0.1.10-alpha engineering PASS (25/25 geometry, 32 corrected source polygons, 1013 coordinate cross-sections, 257 projected mesh/collision probes, max delta 0.000524 m, negative control PASS). New CI pending.
+### Open
+- Exact road paint/color intervals, remaining intersection/sidewalk alignment and duplicated parallel surface treatment, authentic named facility/parcel acquisition and independent dimensions, street furniture/wires/drainage, measured vegetation, LOD/performance and deployed owner acceptance.
+
+## [0.1.10-alpha] — 2026-11-27
+### Implemented; validation pending
+- Owner authorized physical repair of persistent Albert Street encroachment. Added 32 exact-ID, exact-raw-ring-guarded provisional ground envelopes for legacy pack r8_c5. Retain source and derived polygons, area fraction and segment indexes. Clip against 5.50 m street centerline halfplanes and 1.35 m mapped sidewalk centerline halfplanes, including 0.25 m reserve. No source coordinate changes, translated buildings or global scale. Independent survey remains open; four derived rings retain less than 50% of mapped area (Blue Bird 34.21%, b_375422001 37.58%, News 7 45.33%, b_525445213 18.25%). Provisional reconstruction, not a survey or exact replica.
+- Preliminary local plane test: 3,713 sampled positions across recorded street and sidewalk envelopes, zero inside corrected polygons; not mesh/collision proof. Actual builder now uses same resolved ring for walls/collision/inspector. Stale source ring bypasses overlay with explicit provenance warning. Preserve source height, no speculative eaves, stairs, columns or AC on corrected frontages. Named commercial classification, shallow storefront entrances, low plinth, photo-inspired metal shutters and color; flat roofs use polygon triangulation, explicit nonflat roof remains approximate.
+- Albert w_30669714 uses continuous lowered crossing aprons and provisional red pavement material; existing mapped paths retained. Mesh and support share emitted top triangles. No changes to road centerline or width. Extract facade surface helpers into sibling module.
+- Added production-geometry regression with actual packaged source, 32 guards, cross-section checks, full road centerline, independent projected mesh/support queries, horizontal collision and raw negative control. Prior raw conflict detection preserved. Flat-ground test is not real DEM or browser acceptance.
+### Open
+- Independently measured curb/ground wall geometry, large area corrections, actual architecture/roof shapes, utility furniture, remaining citywide geometry, real terrain and owner runtime acceptance. ArcGIS public directory identifies BelizeCityBuildingFootprints and BZBank_DowntownParcels; geometry query inaccessible here. No source imagery copied into game assets. New CI pending.
+
+## [0.1.9-alpha] — 2026-11-27
+### Implemented; validation pending
+- Owner v0.1.8-alpha recording (36.17 s) confirms persistent Albert Street wall encroachment from Bishop toward Prince, including King Street. HUD endpoints 17.4936,-88.1874 and 17.4921,-88.1877; ~169 m separation, rounded coordinates, not exact path.
+- Source audit discovers two mapped concrete sidewalk ways w_1249358023 (east) and w_1249370876 (west), flanking the road. Approximate 1 m samples in recording latitude window: road 57/169 inside source buildings, east path 0/171, west path 113/168. Not a survey or independent external dataset. Trial clip to western outer footway edge would remove over half of some building areas; rejected. Original footprint, collision and road geometry unchanged.
+- Targeted facade-clearance policy now protects both positively identified mapped sidewalks from newly generated entrance stairs/canopies/columns as well as carriageway. This does not clear existing overlapping walls. Known source conflict IDs visibly annotated in building inspector provenance. New actual-pack regression tests both paths, exact-ID policy and inspector wiring.
+- v0.1.8-alpha engineering and map PASS, 23/23 geometry; actual projected Bishop width 5.47789 m, standing rig 1.79614 m, compressed negative control 2.73894 m. Public SHA remains unverified.
+### Open
+- Obtain independent georeferenced building and curb evidence. Albert wall positions, complete sidewalk clearance, actual footprint reconciliation and individual facade reconstruction remain OPEN; no global rescale or unsupported demolition. New CI and visual acceptance pending.
+
+## [0.1.8-alpha] — 2026-11-27
+### Implemented; validation pending
+- Owner 49.57 s third-person recording (v0.1.7-alpha) shows cramped Albert/Bishop corridors, walls intruding into streets and generic facade scale. Actual persisted pack r8_c5 audit: Albert w_30669714 length 555.001 m (independent WGS84 calculation), ~100/568 one-metre plane samples inside eight mapped building footprints; Bishop w_30669495 length 214.885 m, no sampled centreline intersections, min side clearance ~4.24 m. These are source-coordinate estimates, not surveyed curbs.
+- Exact legacy Bishop Street w_30669495 provisional carriageway envelope 5.5 m instead of 4 m: constrained by sampled mapped building clearance, reserving the existing 1.15 m sidewalk and 0.25 m margin per side. Preserve original source coordinates, width and newer explicit width/lane evidence. No global scaling.
+- Suppress invented longitudinal white edge paint on the two exact legacy Albert Street commercial ways; crosswalks and traffic rules unchanged.
+- New corridorScaleAudit.ts and downtown-scale.ts test independent reference lengths, projected source geometry, actual emitted Bishop road width and standing character bounds with negative compression and footprint controls. Raw Albert conflicts remain OPEN, not accepted by diagnostic pass.
+### Open
+- Georeferenced ground-level wall and curb positions, independent road-source reconciliation for Albert and citywide corridors, exact sidewalks and setbacks, source roof/ground distinction, actual browser and owner acceptance. Bishop width is provisional pending independent curb evidence; no arbitrary building/road coordinate relocation.
+
+## [0.1.7-alpha] — 2026-11-27
+### Implemented; validation pending
+- Fix stale urban terrain tiles when coarse grid vertices or edge vertices use mapped city hydrology although the tile centre is outside the city. Record actual urban vertex membership at build time at every LOD; prioritize visible stale samples within existing build budget; keep previous geometry until replacement exists.
+- Extend urban-engine-continuity regression with cold/rehydrated actual cube-sphere keys at L6 and L9 plus nonurban control; independently inspect emitted grid direction attributes. No thresholds weakened.
+- Previous v0.1.6-alpha CI: 22/22 geometry suites, 625 urban probes, 750 foot probes and 150 truck steps PASS; public release identity denied. Aerial GPU/owner acceptance still open.
+### Open
+- Coarse mesh interpolation, exact land/water boundaries, local ocean mask, distant urban detail, actual browser and owner acceptance. No persisted geography changes.
+
+## [0.1.6-alpha] — 2026-11-27
+### Implemented; validation pending
+- Owner v0.1.5-alpha 48.1 s free-flight recording: Albert/Albert West/South/Queen street frontage conflicts, sidewalk gaps, inconsistent paint, underwater jagged terrain and extensive apparent urban flooding at 246–391 m ASL. Stationary HUD does not establish a performance stall by itself.
+- Use the same mapped urban hydrology and elevation correction at coarse/fine LOD. Keep actual DEM and waterways intact.
+- Clip the previously unmasked ocean disc to the detailed local urban patch; distant tiles own sea representation. Refresh stale visible detailed urban tiles under existing build budget, replacing only after new geometry exists.
+- Conservative carriageway-clearance-aware entrance steps/canopy columns; preserve building footprints. Suppress provisional opposing centreline on explicit one-way/single-lane roads and exact narrow legacy downtown ways.
+- New actual DEM coarse/fine equality and facade/marking policy regressions. Local street photography and aerial sources retained in research.
+### Open
+- Actual aerial GPU visual acceptance, coarse triangle/interpolation accuracy, residual lowland/water boundary issues, exterior wall/footprint intersections, real sidewalk/paint/building survey, actual player tests, atlas responsiveness and public identity. No claim that all defects are fixed.
+
+## [0.1.5-alpha] — 2026-11-27
+### Implemented; validation pending
+- Owner recording v0.1.4-alpha (265.63 s): downtown road, canal, building and terrain visual defects remain; actual Princess Margaret Drive running at -0.8 m ASL near rounded 17.5051,-88.1964. Free-flight footage is not physical character collision evidence.
+- Grade-following solid median and turf inset with independent exact top support triangles, replacing midpoint boxes and approximate strip collision.
+- Covered roadside drains now register exact finite top triangles, not rounded phantom support beyond slab ends. No source drain widened, moved or indiscriminately covered.
+- New positive and negative median/drain mesh parity regression and actual-source identity check.
+- Local reference research recorded in canonical reconstruction knowledge.
+### Open
+- Precise Princess Margaret route, actual drain coverage and bank joins, city-wide intersections/building conflicts and visual reconstruction, public identity and owner acceptance. This repair does not establish the cause of the recorded negative elevation.
+
+## [0.1.4-alpha] — 2026-11-27
+### Implemented; verification pending
+- v0.1.3-alpha real DEM crossing gate failed 105 of 750 sequential foot probes; 150 truck steps completed. One loss of support can cascade into later unreachable surfaces. Do not treat all 105 as independent mesh holes.
+- Shared exact endpoint miter for North Front road and bridge carriageway and sidewalk cross-sections, derived from the three immutable source ways.
+- Replace trimmed sidewalk spans at the two known bridge approach segments with continuous paved lowered crossing aprons and short curb transitions. Ordinary sidewalk exclusions elsewhere unchanged. Provisional construction geometry, not surveyed driveway accessibility.
+- Extract common sidewalk interval/emission module; retain mesh-derived collider triangles and original 750-probe/150-step acceptance gate. Add failure-group and independent spawn/mesh diagnostics and unit fixture for landing contracts.
+### Open
+- Exact new revision geometry and browser tests, all broader recorded terrain defects, deployment and owner acceptance remain open.
+
+## [0.1.3-alpha] — 2026-11-27
+### Implemented; verification pending
+- Prefer resident road owner with exact connected bridge endpoints. Actual North Front approach w_30751890 previously owned by bz_r89_c57, which contains neither bridge nor canal, while bz_r89_c58 contains all three connected road ways.
+- Preserve source six-decimal node identity rather than merging ~4 m buckets; prevent parallel roads and numerical subdivision endpoints from creating false sidewalk breaks.
+- Grade-following bridge parapets and matching endpoint-height barrier records.
+- New hard regression using actual persisted DEM, hydrated hydrology, real owner topology, independent mesh rays, contiguous foot-support and six-wheel truck fit across short North Front crossing.
+### Open
+- The new gate may expose further defects; no complete route, terrain visual or deployed acceptance claimed. All remaining recording issues stay open.
+
+## [0.1.2-alpha] — 2026-11-27
+### Implemented; validation pending
+- Owner recording at 21:52 visibly confirms v0.1.1-alpha and improved Swing Bridge, but repeated actual swimming/fall-through, terrain depressions, and concrete crossing North Front Street.
+- Clip actual retaining-bank footprints against finite road and bridge approaches; keep continuous lower walls submerged; share canal/drain bed ASL with terrain.
+- Retained urban channel terrain reaches original ground at the visible waterway boundary, without carving an additional trough beyond it. Natural river bank slopes preserved outside Belize City; source coordinates and widths untouched.
+- Lower Haulover Creek seed geometry is suppressed only when its exact detailed source way hydrates.
+- Preserve short positive road/sidewalk ribbons; markings follow longitudinal grade.
+- New actual-source bank clearance regression, independent mesh rays and terrain profile checks.
+### Open
+- Full actual-player and six-wheel North Front traversal, precise banks and approach grades, dry land DEM and all terrain discontinuities, full browser smoke and deployment. These are targeted repairs, not complete terrain acceptance.
+
+## [0.1.1-alpha] — 2026-11-27
+
+### Implemented; validation pending
+- Visible baked version on title and in-game HUD; release gate rejects mismatch with package, lock and changelog; browser smoke checks title/HUD against release manifest.
+- Historic Swing Bridge: integrate exact two mapped side footways into one vehicular bridge assembly, rather than separate 5.35 m-clearance overpasses. Adopt provisional JICA 5.60 m carriageway and 1.54 m walkways; preserve source ways and coordinates. Rail offsets and approach joins remain unverified.
+- North Front Street: short mapped bridge emits sidewalks even when endpoint DEM is dry; matched 0.16 m sidewalk step and top triangles. Avoid fake bridge-only junction trim; select nearest qualifying waterway rather than first.
+- New actual-source Swing Bridge regression. Existing geometry and browser suites retained.
+
+### Open
+- Full North Front actual-player and truck routes, exact canal/road/junction/sidewalk fit, all building and camera issues, browser interaction stalls, public release identity and live smoke. Owner acceptance FAIL from prior recording; no release readiness claim.
+
+## [0.1.0-alpha] — previous unnumbered repair baseline
+
+- Historical baseline through e7d1be4: truck contact-plane, road and sidewalk triangle support, waterway precedence, camera clearance and initial Swing Bridge side structure. Local smoke 22 PASS, 6 FAIL, 1 NOT VERIFIED; live identity denied. Not owner accepted.
+
+
+## 2026-11-28 — graded masonry sill contact repair (unreleased)
+Exact b11255f6 run 46139925247: engineering/knowledge PASS; core 30/0 both, local flight 10/1, deployed flight 11/0, world 10/2 both; deployed identity verified. Local world artifact 15261643065 checkpoints report building_wall barrier chunk bz_r90_c58, foot 1.672 m, base 1.662 m, top 1.812 m. This matches the 150 mm below-floor sill emitted by buildingInteriorShell.ts; historical contact does not prove exclusive obstruction. Capsule clearance 0.14 m falls about 3 mm short on a ~0.143 m final tread. Bound near-tangent tolerance to 5 mm for building_wall barriers <=151 mm; lower sill and closed leaf remain blocking. tests/building-openings.ts adds positive/negative controls. No source/terrain changes. New CI, full-neighborhood DEM traversal and owner acceptance pending; all MS1128/MS02/011701 and global requirements OPEN. Local flight click timeout unresolved.
+\n\n### 2026-11-28 — storey planning prerequisite\nEngineering-only BUILD-02 prerequisite: validate explicit sourced floor/ceiling elevations against exterior bounds; reject overlaps and missing provenance. No gameplay/version change.\n

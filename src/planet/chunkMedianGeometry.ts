@@ -1,0 +1,34 @@
+/**
+ * File: src/planet/chunkMedianGeometry.ts — physical grade-following median.
+ * Responsibilities: emit concrete curb and optional grass inset and register their
+ * exact upper triangles. Non-responsibilities: median detection, waterway classification,
+ * source changes, terrain sampling. Layer: L3 mesh/collider generation.
+ * Depends on: chunkSlopedBeam.ts, chunkCorridorTypes.ts, roadSurfaceTriangles.ts,
+ * chunkGeometryUtils.ts, worldCollisionSystem.ts. Consumer: chunkRoadBuilder.ts.
+ * Units: local metres, WGS84 degrees, ASL metres. Deterministic append only.
+ * Contract: grass support is higher only inside visible inset; no rounded phantom caps.
+ * Failure: degenerate segments emit nothing. Limits: independent segment joins are
+ * not globally mitered; median width/placement remains estimated.
+ * Tests: tests/median-drain-parity.ts. Knowledge: recording-audit-register.md.
+ * Status: implemented, CI and visual acceptance pending.
+ */
+import {emitSlopedBeam} from './chunkSlopedBeam.ts';
+import type {MedianStripSpec} from './chunkCorridorTypes.ts';
+import type {PosNormUvBuf} from './chunkGeometryUtils.ts';
+import type {createRoadSurfaceProjector} from './roadSurfaceTriangles.ts';
+import type {SurfaceStripCollider} from './worldCollisionSystem.ts';
+export function emitMedianGeometry(m:MedianStripSpec,curb:PosNormUvBuf,turf:PosNormUvBuf,strips:SurfaceStripCollider[],project:ReturnType<typeof createRoadSurfaceProjector>):void{
+  const len=Math.hypot(m.bx-m.ax,m.bz-m.az);
+  if(len<1)return;
+  // Preserve original section dimensions, but follow the two actual endpoint grades.
+  const emit=(buf:PosNormUvBuf,width:number,centerOffset:number,height:number)=>{
+    const top=emitSlopedBeam(buf,{x:m.ax,y:m.yStart+centerOffset,z:m.az},{x:m.bx,y:m.yEnd+centerOffset,z:m.bz},width,height);
+    if(!top)return;
+    const offset=centerOffset+height/2;
+    strips.push({lat1:m.lat1,lon1:m.lon1,lat2:m.lat2,lon2:m.lon2,
+      halfWidthM:width/2,startElevM:m.aslStart+offset,endElevM:m.aslEnd+offset,
+      kind:'median',roadName:m.roadName,roadWidthM:width,triangles:project(...top)});
+  };
+  emit(curb,m.widthM,-.02,.24);
+  if(m.widthM>=1.65)emit(turf,m.widthM-.42,.11,.08);
+}
