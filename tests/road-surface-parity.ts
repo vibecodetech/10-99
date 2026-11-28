@@ -31,7 +31,7 @@ function verify(top:RoadSurfaceQuad,geometry:THREE.BufferGeometry,x:number,z:num
   const [la,lo]=at(x,z),surface=sys.querySurface(la,lo,2,-2,true);
   const drape=sys.queryInfrastructureSupportElev(la,lo);
   if(inside){
-    assert.ok(hit);assert.equal(surface.kind,'road');
+    assert.ok(hit);assert.equal(surface.surfaceKind,'road');
     assert.ok(Math.abs(surface.elevM-hit.point.y)<0.002);
     assert.ok(drape!==null&&Math.abs(drape-surface.elevM)<1e-9);
   }else{
