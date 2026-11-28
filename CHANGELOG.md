@@ -2,6 +2,15 @@
 
 The latest heading is the exact version displayed in the game title and HUD and in release.json. Each gameplay-affecting update increments the version. Commit SHA distinguishes exact builds, including documentation-only commits. No entry implies owner acceptance.
 
+## [0.1.9-alpha] — 2026-11-27
+### Implemented; validation pending
+- Owner v0.1.8-alpha recording (36.17 s) confirms persistent Albert Street wall encroachment from Bishop toward Prince, including King Street. HUD endpoints 17.4936,-88.1874 and 17.4921,-88.1877; ~169 m separation, rounded coordinates, not exact path.
+- Source audit discovers two mapped concrete sidewalk ways w_1249358023 (east) and w_1249370876 (west), flanking the road. Approximate 1 m samples in recording latitude window: road 57/169 inside source buildings, east path 0/171, west path 113/168. Not a survey or independent external dataset. Trial clip to western outer footway edge would remove over half of some building areas; rejected. Original footprint, collision and road geometry unchanged.
+- Targeted facade-clearance policy now protects both positively identified mapped sidewalks from newly generated entrance stairs/canopies/columns as well as carriageway. This does not clear existing overlapping walls. Known source conflict IDs visibly annotated in building inspector provenance. New actual-pack regression tests both paths, exact-ID policy and inspector wiring.
+- v0.1.8-alpha engineering and map PASS, 23/23 geometry; actual projected Bishop width 5.47789 m, standing rig 1.79614 m, compressed negative control 2.73894 m. Public SHA remains unverified.
+### Open
+- Obtain independent georeferenced building and curb evidence. Albert wall positions, complete sidewalk clearance, actual footprint reconciliation and individual facade reconstruction remain OPEN; no global rescale or unsupported demolition. New CI and visual acceptance pending.
+
 ## [0.1.8-alpha] — 2026-11-27
 ### Implemented; validation pending
 - Owner 49.57 s third-person recording (v0.1.7-alpha) shows cramped Albert/Bishop corridors, walls intruding into streets and generic facade scale. Actual persisted pack r8_c5 audit: Albert w_30669714 length 555.001 m (independent WGS84 calculation), ~100/568 one-metre plane samples inside eight mapped building footprints; Bishop w_30669495 length 214.885 m, no sampled centreline intersections, min side clearance ~4.24 m. These are source-coordinate estimates, not surveyed curbs.

@@ -21,7 +21,15 @@
  *     `./chunkGeometryUtils.ts`, `./chunkBuildingDetails.ts`.
  * Invariants:
  *   - Zero external runtime calls; deterministic per building ID.
- *   - Entrance projections limited by estimated road clearance via buildingRoadClearance.ts.
+ *   - Entrance projections limited by estimated road and identified sidewalk clearance via buildingRoadClearance.ts.
+ *   - Exact known Albert source conflicts exposed in inspector provenance, not silently relocated.
+ * File: src/planet/chunkBuildingBuilder.ts. Layer L3; owns emitted buffers and collider/inspection records.
+ * Consumer: src/planet/narcoChunk3dManager.ts. Public: buildChunkBuildingsGeometry, ChunkBuildingGeometries, BuildingInspectRecord.
+ * Non-responsibilities: source acquisition, surveyed wall location, permanent data mutation.
+ * Units: WGS84 degrees, east/up/south metres, ASL approximation; deterministic batch, no external IO.
+ * Additional dependencies: src/world/albertStreetEvidence.ts, buildingRoadClearance.ts, buildingEnvelope.ts, worldCollisionSystem.ts.
+ * Knowledge: .aistudio/knowledge/belize_city_reference_reconstruction/artifacts/research.md; CHANGELOG.md (0.1.9-alpha).
+ * Status: implemented procedural approximation; owner visual acceptance pending.
  *   - Door heights are estimated; constrained entrances omit obstructive exterior stairs/columns.
  *   - Tests: urban-engine-continuity.ts; parcel/architecture accuracy remains unverified.
  * Limitations:
@@ -32,6 +40,7 @@ import * as THREE from 'three';
 
 import {fitBuildingEnvelope} from './buildingEnvelope.ts';
 import {buildFacadeClearance} from './buildingRoadClearance.ts';
+import {albertSourceConflictNote} from '../world/albertStreetEvidence.ts';
 import {WGS84_MEAN_RADIUS} from '../constants.ts';
 import {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
 import {hash2D} from '../geospatial/noise.ts';
@@ -502,7 +511,7 @@ export function buildChunkBuildingsGeometry(
           : b.heightEvidence.source === 'osm_levels_estimate'
             ? `Estimated from ${b.heightEvidence.value} OSM levels`
             : `Estimated from OSM building type: ${b.heightEvidence.value}`
-        : 'height provenance unavailable'} · procedural facade`,
+        : 'height provenance unavailable'} · procedural facade${albertSourceConflictNote(b.id)}`,
       lat: b.center[0],
       lon: b.center[1],
       widthM: maxE - minE,

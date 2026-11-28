@@ -7,8 +7,10 @@
  * rendering, geographic acquisition or correction of the original source.
  * Layer: L2 construction/engineering diagnostics; immutable inputs, transient results.
  * Depends on: src/geodesy/wgs84.ts, src/world/worldRegistryTypes.ts.
- * Consumed by: tests/downtown-scale.ts. Public surface: auditCorridorScale, CorridorScaleSample.
+ * Consumed by: tests/downtown-scale.ts, tests/albert-street-evidence.ts.
+ * Public surface: auditCorridorScale, CorridorScaleSample.
  * Units: WGS84 degrees, ENU metres, along-centreline metres; local tangent approximation.
+ * Samples include interpolated source coordinates for evidence-window filtering.
  * Contracts: exact source IDs preserved; missing boundary is null, never zero;
  * centreline inside a mapped polygon is reported independently of boundary distance.
  * Deterministic, synchronous, read-only; no IO or gameplay dependencies.
@@ -25,6 +27,8 @@ type Point={x:number;y:number};
 type Ring={id:string;points:Point[];minX:number;maxX:number;minY:number;maxY:number};
 export interface CorridorScaleSample {
   alongM:number;
+  latDeg:number;
+  lonDeg:number;
   leftM:number|null;
   rightM:number|null;
   insideIds:string[];
@@ -96,7 +100,11 @@ export function auditCorridorScale(road:NarcoRoad,buildings:readonly NarcoBuildi
           if(t<=0&&-t<=maxBoundaryM&&(rightM===null||-t<rightM))rightM=-t;
         }
       }
-      samples.push({alongM:lengthM+f*len,leftM,rightM,insideIds:insideIds.sort()});
+      // Retain source-space location, allowing a recorded HUD window to be
+      // selected without interpreting approximate along-distance as latitude.
+      const start=road.coords[i-1],end=road.coords[i];
+      samples.push({alongM:lengthM+f*len,latDeg:start[0]+f*(end[0]-start[0]),
+        lonDeg:start[1]+f*(end[1]-start[1]),leftM,rightM,insideIds:insideIds.sort()});
     }
     lengthM+=len;
   }
