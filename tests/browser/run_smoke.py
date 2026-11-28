@@ -42,6 +42,15 @@ def release():
         time.sleep(15)
     raise NotVerified("Expected release not available: "+str(last))
 
+def visible_version(page, surface):
+    # Compare visible compiled UI identity against the independently fetched release manifest.
+    version=E.report['release'].get('version')
+    assert isinstance(version,str) and version, 'Missing release version'
+    label=page.locator('[data-game-version="'+surface+'"]')
+    expect(label).to_be_visible(timeout=20000)
+    expect(label).to_have_text('v'+version,timeout=20000)
+    return {'surface':surface,'version':version}
+
 def require_move(ui,sprint):
     data=ui.move(sprint)
     E.report["sprint" if sprint else "walk"]=data
@@ -132,8 +141,11 @@ def main():
                         raise NotVerified("Software renderer not confirmed: "+value)
                     return {"renderer":value,"browser":browser.version}
                 ready=E.case("02_software_webgl",renderer) and E.case("03_title_screen",ui.launch)
+                if ready:
+                    E.case("03a_title_release_version",lambda:visible_version(page,"title"))
                 entered=ready and E.case("04_cold_swing_bridge_spawn",lambda:ui.enter(17.495376,-88.186983))
                 if entered:
+                    E.case("04a_hud_release_version",lambda:visible_version(page,"hud"))
                     E.case("05_swing_bridge_collision",lambda:bridge_verify(ui))
                     E.case("06_forward_movement",lambda:require_move(ui,False))
                     E.case("07_sprint",lambda:require_move(ui,True))

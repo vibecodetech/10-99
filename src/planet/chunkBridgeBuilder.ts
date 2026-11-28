@@ -22,6 +22,9 @@
  *   - Carriageway triangles share rendered footprint; actual parity requires tests.
  *   - Historic Swing Bridge uses photo-informed open-top side girders; no through-truss.
  *   - Side structure delegated to swingBridgeSideStructure.ts; dimensions provisional.
+ *   - swingBridgeAssembly.ts identifies integral footways, fixes section estimate and prevents duplicate decks.
+ *   - North Front canal span has sidewalks even when endpoint DEM is dry; exact top triangles.
+ *   - Linear short connector preserves approach datum; no claim of full route acceptance.
  *   - Short North Front connector uses the same provisional effective width as approaches.
  * File: src/planet/chunkBridgeBuilder.ts; consumer chunkRoadBuilder.ts.
  * Tests: bridge-parity.ts, north-front-truck.ts; knowledge artifacts/dump-truck.md.
@@ -32,6 +35,7 @@
 
 import {buildPedestrianOverpass} from './chunkPedestrianBridge.ts';
 import {emitSwingBridgeSides} from './swingBridgeSideStructure.ts';
+import {isIntegratedSwingWalkway,SWING_BRIDGE_ID,SWING_SECTION} from './swingBridgeAssembly.ts';
 import {buildPolylinePoints,computeBridgeEdges,sampleSpanPoint,sampleSpanTangent,type SpanPoint} from './chunkBridgeProfile.ts';
 import type {WalkableBridgeDeck} from '../types.ts';
 import type {NarcoRoad} from '../world/worldRegistryTypes.ts';
@@ -92,6 +96,8 @@ export function buildContinuousBridge(
   road: NarcoRoad,
   ctx: BridgeBuildContext
 ): void {
+  // Integral mapped sidewalks are emitted once by their physical parent bridge.
+  if(isIntegratedSwingWalkway(road))return;
   const {pts, totalLen, maxGroundAsl, minGroundAsl} = buildPolylinePoints(road,ctx.toLocal,isPedestrianOverpass(road)?2:Infinity);
   if (pts.length < 2 || totalLen < 0.35) return;
 
@@ -113,11 +119,18 @@ function buildVehicularBridge(
   // North Front Street's short mapped connector shares the same legacy 4 m
   // estimate as both approaches; use their existing effective width rather
   // than silently narrowing only the bridge. This is not a surveyed width.
-  const width=road.id==='w_1092725323'?getEffectiveRoadWidth(road):(Number.isFinite(road.width)&&road.width>0?road.width:8.4);
+  const isNorthFront=road.id==='w_1092725323';
+  const isMappedSwing=road.id===SWING_BRIDGE_ID;
+  const width=isMappedSwing?SWING_SECTION.carriagewayM:isNorthFront?getEffectiveRoadWidth(road):(Number.isFinite(road.width)&&road.width>0?road.width:8.4);
   const halfW = width * 0.5;
   const lowerName = (road.name || '').toLowerCase();
   const isSwingBridge = lowerName.includes('swing');
-  const spansWater = minGroundAsl < 0.35 || isSwingBridge;
+  // A short mapped canal span may have only land-side endpoint DEM samples.
+  const spansWater = minGroundAsl < 0.35 || isSwingBridge || isNorthFront;
+  const walkWidth=isMappedSwing?SWING_SECTION.walkwayM:1.15;
+  const walkGap=isMappedSwing?SWING_SECTION.innerGapM:isNorthFront?0:.075;
+  const walkStep=isNorthFront?.16:.24;
+  const walkOuter=halfW+walkGap+walkWidth;
   // A historic swing plate-girder bridge is not a through-truss.
   const isTrussBridge = !isSwingBridge && spansWater && totalLen > 24 && totalLen < 120;
 
@@ -178,26 +191,30 @@ function buildVehicularBridge(
     const my = (a.deckY + b.deckY) * 0.5;
     const midAsl = (a.deckAsl + b.deckAsl) * 0.5;
 
-    const railOff = spansWater ? halfW + 1.15 : halfW + 0.18;
+    const railOff = spansWater ? walkOuter : halfW + 0.18;
     for (const side of [-1, 1]) {
       if (spansWater) {
-        const offset = side * (halfW + 0.65);
+        const offset = side * (halfW + walkGap + walkWidth/2);
         ctx.strips.push({
           lat1: a.lat - nz * offset / ctx.metersPerLat,
           lat2: b.lat - nz * offset / ctx.metersPerLat,
           lon1: a.lon + nx * offset / ctx.metersPerLon,
           lon2: b.lon + nx * offset / ctx.metersPerLon,
-          halfWidthM: 1.15 / 2,
-          startElevM: a.deckAsl + 0.24, endElevM: b.deckAsl + 0.24,
-          kind: 'sidewalk', roadName: name, roadWidthM: 1.15, isElevated: true,
+          halfWidthM: walkWidth / 2,
+          startElevM: a.deckAsl + walkStep, endElevM: b.deckAsl + walkStep,
+          kind: 'sidewalk', roadName: name, roadWidthM: walkWidth, isElevated: true,
         });
         // Use the same endpoint height profile as collision, rather than a horizontal midpoint box.
-        const lo = offset - 1.15 / 2, hi = offset + 1.15 / 2;
+        const lo = offset - walkWidth / 2, hi = offset + walkWidth / 2;
         // Left is the smaller signed offset; this gives the top face +Y winding.
-        const l0 = {x:a.e + nx*lo,y:a.deckY + 0.24,z:a.s + nz*lo};
-        const r0 = {x:a.e + nx*hi,y:a.deckY + 0.24,z:a.s + nz*hi};
-        const l1 = {x:b.e + nx*lo,y:b.deckY + 0.24,z:b.s + nz*lo};
-        const r1 = {x:b.e + nx*hi,y:b.deckY + 0.24,z:b.s + nz*hi};
+        const l0 = {x:a.e + nx*lo,y:a.deckY + walkStep,z:a.s + nz*lo};
+        const r0 = {x:a.e + nx*hi,y:a.deckY + walkStep,z:a.s + nz*hi};
+        const l1 = {x:b.e + nx*lo,y:b.deckY + walkStep,z:b.s + nz*lo};
+        const r1 = {x:b.e + nx*hi,y:b.deckY + walkStep,z:b.s + nz*hi};
+        // The support footprint uses exactly the visible sidewalk top triangles.
+        const vertex=(p:SpanPoint,v:{x:number;z:number}):DeckVertex=>[p.lat-(v.z-p.s)/ctx.metersPerLat,p.lon+(v.x-p.e)/ctx.metersPerLon,p.deckAsl+walkStep];
+        const al=vertex(a,l0),ar=vertex(a,r0),bl=vertex(b,l1),br=vertex(b,r1);
+        ctx.strips[ctx.strips.length-1].triangles=[[al,ar,br],[al,br,bl]];
         const slab = ctx.bridgeWalkways;
         pushQuadUV(slab,l0.x,l0.y,l0.z,r0.x,r0.y,r0.z,r1.x,r1.y,r1.z,l1.x,l1.y,l1.z);
         pushQuadUV(slab,r0.x,r0.y-0.24,r0.z,l0.x,l0.y-0.24,l0.z,l1.x,l1.y-0.24,l1.z,r1.x,r1.y-0.24,r1.z);
@@ -227,7 +244,7 @@ function buildVehicularBridge(
       });
     }
 
-    if(isSwingBridge)emitSwingBridgeSides(a,b,halfW,ctx);
+    if(isSwingBridge)emitSwingBridgeSides(a,b,halfW,ctx,walkOuter);
 
     const dashW = 0.13;
     pushQuadUV(
@@ -239,7 +256,7 @@ function buildVehicularBridge(
       0, 0, 1, 1
     );
 
-    const deckHalf = halfW + (spansWater ? 1.15 : 0.25);
+    const deckHalf = spansWater ? walkOuter : halfW + .25;
     ctx.walkableBridges.push({
       lat1: a.lat, lon1: a.lon, lat2: b.lat, lon2: b.lon,
       halfWidthM: deckHalf, startElevM: a.deckAsl, midElevM: midAsl, endElevM: b.deckAsl, rampFraction: 0,

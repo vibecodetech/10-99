@@ -1,3 +1,17 @@
+/**
+ * File: src/ui/hudController.ts — title, HUD and pause presentation.
+ * Responsibilities: create shell, controls and live telemetry display; delegate atlas/minimap/dev.
+ * Non-responsibilities: physics, world persistence or release deployment.
+ * Layer: frontend UI; owns DOM nodes and input presentation; consumes callbacks and telemetry.
+ * Depends on: ../releaseVersion.ts, ../constants.ts, ../types.ts, ../geospatial/geospatialPipeline.ts,
+ * ./devDrawerView.ts, ./fullMapView.ts, ./minimapView.ts, ../planet collision/building contracts.
+ * Public surface: HudController, HudCallbacks; UI updates do not mutate physics directly.
+ * Units: WGS84 degrees, metres ASL, SI telemetry; UI lifecycle follows app mode.
+ * Failures: callbacks own action errors; no remote version lookup; baked release identity.
+ * Tests: tests/browser/run_smoke.py. Knowledge: artifacts/operations.md, CHANGELOG.md.
+ * Status: implemented; existing UI decomposition and runtime verification remain open.
+ */
+import {GAME_VERSION} from '../releaseVersion.ts';
 import {DEFAULT_SPAWN_BELIZE} from '../constants.ts';
 import {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
 import {
@@ -31,7 +45,7 @@ export interface HudCallbacks {
 
 /**
  * Full-Viewport Game Shell & Low-Occlusion HUD Controller:
- * - Atmospheric Title Screen with bespoke inline SVG NARCO wordmark & configurable spawn
+ * - Atmospheric Title Screen with bespoke inline SVG 10-99 wordmark & configurable spawn
  * - Minimal top-left live WGS84 coordinate & biome readout
  * - Single collapsible bottom utility dock (H toggles Cinema/Zen Mode)
  * - Pause / Controls reference modal (Esc)
@@ -101,6 +115,7 @@ export class HudController {
     titleHeader.innerHTML = `
       <div class="title-meta">
         <span>10-99</span>
+        <span data-game-version="title">v${GAME_VERSION}</span>
         <span class="hud-sep">·</span>
         <span>Phase 1: Permanent Planet Earth</span>
       </div>
@@ -192,10 +207,15 @@ export class HudController {
     const brand = document.createElement('span');
     brand.className = 'hud-brand';
     brand.textContent = '10-99';
+    // Keep the baked version visible in gameplay recordings, independent of network state.
+    const version = document.createElement('span');
+    version.className = 'hud-region tabular';
+    version.dataset.gameVersion = 'hud';
+    version.textContent = `v${GAME_VERSION}`;
     this.regionEl = document.createElement('span');
     this.regionEl.className = 'hud-region';
     this.regionEl.textContent = 'Belize City · Urban Coastal';
-    brandRow.append(brand, this.regionEl);
+    brandRow.append(brand, version, this.regionEl);
 
     this.coordsEl = document.createElement('div');
     this.coordsEl.className = 'hud-coords tabular';

@@ -6,7 +6,8 @@
  * Layer: L2-derived runtime geometry; stateless; no external requests.
  * Depends on: chunkBridgeProfile.ts, chunkBridgeBuilder.ts (types), chunkSlopedBeam.ts,
  * chunkGeometryUtils.ts. Consumer: chunkBridgeBuilder.ts. Units: local metres, degrees.
- * Contract: no overhead member crosses carriageway; side barriers follow deck grade.
+ * Contract: no overhead member crosses carriageway; side barriers follow deck grade;
+ * outer offset is the actual deck edge passed by chunkBridgeBuilder.ts.
  * Dimensions are provisional photo-informed estimates, not a measured survey.
  * Tests: tests/north-front-truck.ts (open-top fixture). Knowledge: artifacts/dump-truck.md.
  * Status: reconstructed approximation; visual/runtime verification pending.
@@ -16,7 +17,7 @@ import type {BridgeBuildContext} from './chunkBridgeBuilder.ts';
 import {emitSlopedBeam} from './chunkSlopedBeam.ts';
 import {pushBox} from './chunkGeometryUtils.ts';
 
-export function emitSwingBridgeSides(a:SpanPoint,b:SpanPoint,halfW:number,ctx:BridgeBuildContext):void {
+export function emitSwingBridgeSides(a:SpanPoint,b:SpanPoint,halfW:number,ctx:BridgeBuildContext,outer:number):void {
   const dx=b.e-a.e,dz=b.s-a.s,len=Math.hypot(dx,dz);
   if(len<.25)return;
   const ux=dx/len,uz=dz/len,nx=-uz,nz=ux;
@@ -37,7 +38,7 @@ export function emitSwingBridgeSides(a:SpanPoint,b:SpanPoint,halfW:number,ctx:Br
     emitSlopedBeam(rail,point(a,girder,1.07),point(b,girder,1.07),.22,.08);
     barrier(girder,0,1.11,.22);
     // Outer pedestrian balustrade: rail and pickets, with sloped base/top.
-    const outer=halfW+1.19;
+    // Outer rail shares the actual walkway edge supplied by the deck builder.
     emitSlopedBeam(rail,point(a,outer,1.27),point(b,outer,1.27),.065,.065);
     emitSlopedBeam(rail,point(a,outer,.32),point(b,outer,.32),.055,.055);
     const count=Math.max(1,Math.ceil(len/.65));

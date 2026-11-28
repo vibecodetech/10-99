@@ -117,3 +117,7 @@ Maintain one hourly report timer in America/Belize. Verify existing identity/sta
 ## 13. Definition of done
 
 All applicable acceptance gates must pass or be explicitly blocked/open, source and tests remain traceable, no regression hidden, owner acceptance distinct, and the permanent knowledge base reflects the actual implementation. Ultimate standard: realistic, geographically accurate, physically coherent, maintainable and independently verifiable 1:1 open-world game.
+
+## Game release version gate (owner directive, 2026-11-27)
+
+Every gameplay-affecting update must increment the semantic game version, update CHANGELOG.md latest heading, package.json and root package-lock metadata, and src/releaseVersion.ts. Title and persistent gameplay HUD show the same baked version; release.json uses the validated version. Exact SHA still identifies the build. Documentation-only commits may retain version. Release preparation fails on mismatch; browser smoke checks both visible version labels. No owner test notification until exact live revision, automated gates and readiness are verified.

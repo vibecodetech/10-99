@@ -15,6 +15,8 @@
  *   - Detect every non-bridge road crossing a mapped canal/drain, smoothly grade
  *     the culvert crossing elevation, and record exact crossing break intervals
  *     on the waterway so canal railings and wall caps break cleanly at roads.
+ *   - Select nearest qualifying waterway; integrate known Swing Bridge footways via swingBridgeAssembly.ts.
+ *   - Short North Front bridge-only abutments do not manufacture road junctions.
  * Dependencies:
  *   - `../constants.ts`, `../geospatial/geospatialPipeline.ts`,
  *     `../world/worldRegistryTypes.ts`, `./chunkRoundaboutBuilder.ts`.
@@ -25,6 +27,7 @@
  *   - Parallel dual-carriageway pairing operates within the current chunk bounds.
  */
 
+import {isIntegratedSwingWalkway} from './swingBridgeAssembly.ts';
 import {clipRoadToChannel} from './channelCrossingSpan.ts';
 import {hasObservedYellowCanalRail,reconstructWaterway} from '../world/reconstructionCorrections.ts';
 import {resolveChannelConflicts} from './channelCorridorConflicts.ts';
@@ -203,17 +206,21 @@ export function resolveChunkCorridorTopology(
   const findNearestWaterway = (e: number, s: number): ResolvedWaterwaySegment | null => {
     const bucket = waterwayGrid.get(`${Math.floor(e / WATER_CELL)}_${Math.floor(s / WATER_CELL)}`);
     if (!bucket) return null;
+    // Select the nearest qualifying centreline, not insertion-order first match.
+    let nearest:ResolvedWaterwaySegment|null=null;
+    let nearestDist=Infinity;
     for (let i = 0; i < bucket.length; i++) {
       const w = bucket[i];
       const {dist} = pointToSegmentDist2D(e, s, w.a.e, w.a.s, w.b.e, w.b.s);
-      if (dist <= w.halfW + 2.4) return w;
+      if (dist <= w.halfW + 2.4 && (dist<nearestDist || (dist===nearestDist && nearest!==null && w.waterwayId<nearest.waterwayId))) {nearest=w;nearestDist=dist;}
     }
-    return null;
+    return nearest;
   };
 
   // 2. Build subdivided road polylines, grade culvert crossings, and register crossing breaks
   const junctions = new Map<string, JunctionNodeInfo>();
   const bridgeEndSpecs: Array<{
+    bridgeId: string;
     key: string;
     lat: number;
     lon: number;
@@ -233,7 +240,8 @@ export function resolveChunkCorridorTopology(
   }> = [];
 
   for (const road of chunk.roads) {
-    if (road.coords.length < 2) continue;
+    // Integral Swing Bridge footways must not generate independent abutments or water breaks.
+    if (road.coords.length < 2 || isIntegratedSwingWalkway(road)) continue;
     const width = getEffectiveRoadWidth(road);
     const halfW = width * 0.5;
     const layerY = getRoadElevationLayerOffset(road.highway);
@@ -250,6 +258,7 @@ export function resolveChunkCorridorTopology(
         const loc = toLocalRaw(lat, lon);
         const key = quantizeCoordKey(lat, lon);
         bridgeEndSpecs.push({
+          bridgeId:road.id,
           key,
           lat,
           lon,
@@ -360,7 +369,9 @@ export function resolveChunkCorridorTopology(
   for (const ab of bridgeEndSpecs) {
     const exact = junctions.get(ab.key);
     if (exact) {
-      exact.count = Math.max(exact.count + 1, 2);
+      // The short North Front span is a continuation of one road, not an intersecting street.
+      // Do not trim its adjoining sidewalk merely because a bridge shares the endpoint.
+      if(ab.bridgeId!=='w_1092725323')exact.count = Math.max(exact.count + 1, 2);
       if (ab.halfW > exact.maxHalfW) exact.maxHalfW = ab.halfW;
       bridgeAbutments.set(ab.key, exact.rawElev + exact.maxLayer);
       continue;

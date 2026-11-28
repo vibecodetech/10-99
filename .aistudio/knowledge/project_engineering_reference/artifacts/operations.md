@@ -74,3 +74,7 @@ Source configured values: FixedStepClock step 1/60 s, max 15 catch-up steps; rep
 | Mesh/collider parity distribution | Existing test evidence; fresh independent measurement required for affected change |
 
 Use [src/types.ts](../../../../src/types.ts) StreamingDiagnostics, [src/ui/devDiagnosticsTab.ts](../../../../src/ui/devDiagnosticsTab.ts), [src/character/fixedStepClock.ts](../../../../src/character/fixedStepClock.ts) for instrumented values. No fabricated performance chart; [source inventory](source-inventory.md) contains measured physical line counts, not performance data.
+
+## Versioned game identity
+
+Owner directive 2026-11-27: src/releaseVersion.ts exports GAME_VERSION for src/ui/hudController.ts; scripts/validateReleaseVersion.mjs checks package.json, package-lock.json root metadata and CHANGELOG.md latest heading; scripts/preparePagesRelease.mjs uses the validated result in dist/release.json. tests/browser/run_smoke.py checks visible title and HUD labels against fetched manifest. Version is product update identity, SHA is exact build identity. Current change 0.1.1-alpha; CI/deployment/owner verification pending. No external runtime release request required for HUD.

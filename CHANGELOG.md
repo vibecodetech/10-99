@@ -1,0 +1,18 @@
+# 10-99 game changelog
+
+The latest heading is the exact version displayed in the game title and HUD and in release.json. Each gameplay-affecting update increments the version. Commit SHA distinguishes exact builds, including documentation-only commits. No entry implies owner acceptance.
+
+## [0.1.1-alpha] — 2026-11-27
+
+### Implemented; validation pending
+- Visible baked version on title and in-game HUD; release gate rejects mismatch with package, lock and changelog; browser smoke checks title/HUD against release manifest.
+- Historic Swing Bridge: integrate exact two mapped side footways into one vehicular bridge assembly, rather than separate 5.35 m-clearance overpasses. Adopt provisional JICA 5.60 m carriageway and 1.54 m walkways; preserve source ways and coordinates. Rail offsets and approach joins remain unverified.
+- North Front Street: short mapped bridge emits sidewalks even when endpoint DEM is dry; matched 0.16 m sidewalk step and top triangles. Avoid fake bridge-only junction trim; select nearest qualifying waterway rather than first.
+- New actual-source Swing Bridge regression. Existing geometry and browser suites retained.
+
+### Open
+- Full North Front actual-player and truck routes, exact canal/road/junction/sidewalk fit, all building and camera issues, browser interaction stalls, public release identity and live smoke. Owner acceptance FAIL from prior recording; no release readiness claim.
+
+## [0.1.0-alpha] — previous unnumbered repair baseline
+
+- Historical baseline through e7d1be4: truck contact-plane, road and sidewalk triangle support, waterway precedence, camera clearance and initial Swing Bridge side structure. Local smoke 22 PASS, 6 FAIL, 1 NOT VERIFIED; live identity denied. Not owner accepted.
