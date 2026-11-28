@@ -1,6 +1,11 @@
 # 10-99 — One-time GitLab source migration
 # Purpose: restore verified v0.1.33-alpha source files.
 # No GitHub access or external repository imports.
+# Layer: migration only; no game build, deployment or permanent credentials.
+# Inputs: verified source ZIP and current protected main branch; output: a
+# non-force source restoration commit. Keep the ZIP until remote verification.
+# Failure: bounded noninteractive Git commands, explicit exit codes, no secret logs.
+# Audit: original job 18455192960 stalled after local commit; root cause unconfirmed.
 
 stages:
   - migration
@@ -8,6 +13,16 @@ stages:
 import_game_source:
   stage: migration
   image: python:3.12-bookworm
+  timeout: 8m
+  resource_group: source-migration
+  variables:
+    GIT_TERMINAL_PROMPT: "0"
+    GIT_ASKPASS: /bin/false
+    SSH_ASKPASS: /bin/false
+    GCM_INTERACTIVE: Never
+    GIT_TRACE: "0"
+    GIT_TRACE_CURL: "0"
+    GIT_CURL_VERBOSE: "0"
 
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
@@ -52,9 +67,8 @@ import_game_source:
       # Preserve all source directories, including hidden files.
       cp -a "$SOURCE"/. .
 
-      # Remove the redundant ZIP from the current tree.
-      # The original archive remains in Git history.
-      git rm -- "$ARCHIVE"
+      # Retain the uploaded archive until the remote source tree is independently
+      # verified. A separate cleanup commit can then remove the redundant ZIP.
 
       # Commit the complete extracted source.
       git config user.name "${GITLAB_USER_NAME:-10-99 Migration}"
@@ -63,8 +77,46 @@ import_game_source:
       git add -f -- .
       git commit -m "Restore 10-99 v0.1.33-alpha complete source"
 
-      # Push using GitLab's temporary CI/CD job token.
-      # No force push, permanent token or GitHub connection.
-      git push "$CI_REPOSITORY_URL" "HEAD:refs/heads/$CI_DEFAULT_BRANCH"
+      # Use only the temporary job-token remote provisioned by this project.
+      # Disable credential helpers and prompts, never print the authenticated URL.
+      test -n "${CI_JOB_TOKEN:-}"
+      test -n "${CI_REPOSITORY_URL:-}"
+      git remote set-url origin "$CI_REPOSITORY_URL"
 
+      # Redact the exact token and URL userinfo even on remote errors.
+      redact_log() {
+        python -c 'import os,re,sys; s=sys.stdin.read(); t=os.environ.get("CI_JOB_TOKEN"); print(re.sub(r"(https?://)[^/\s@]+@",r"\1[REDACTED]@",s.replace(t,"[REDACTED]") if t else s),end="")'
+      }
+
+      # A timed read distinguishes authentication/connectivity from push.
+      # A remote branch change aborts rather than overwriting unrelated work.
+      remote_head() {
+        if timeout --kill-after=5s 40s git -c credential.helper= -c http.lowSpeedLimit=1024 -c http.lowSpeedTime=30 ls-remote --exit-code origin "refs/heads/$CI_DEFAULT_BRANCH" >"$TEMP_DIR/head.log" 2>"$TEMP_DIR/remote.err"; then
+          awk '{print $1}' "$TEMP_DIR/head.log"
+        else
+          code=$?
+          redact_log <"$TEMP_DIR/remote.err" >&2
+          echo "Remote authentication/read failed (exit $code)" >&2
+          return "$code"
+        fi
+      }
+      echo "Checking authenticated remote branch"
+      BEFORE="$(remote_head)"
+      test "$BEFORE" = "$CI_COMMIT_SHA" || { echo "Remote branch changed; migration stopped safely"; exit 1; }
+
+      # Bound the push to three minutes; never force or request credentials.
+      echo "Starting noninteractive source push (180-second limit)"
+      if timeout --kill-after=10s 180s git -c credential.helper= -c http.lowSpeedLimit=1024 -c http.lowSpeedTime=30 push --porcelain origin "HEAD:refs/heads/$CI_DEFAULT_BRANCH" >"$TEMP_DIR/push.log" 2>&1; then
+        redact_log <"$TEMP_DIR/push.log"
+      else
+        code=$?
+        redact_log <"$TEMP_DIR/push.log"
+        echo "Source push failed (exit $code; 124 indicates timeout)"
+        exit "$code"
+      fi
+
+      # Verify that the server acknowledges the exact restored commit.
+      AFTER="$(remote_head)"
+      test "$AFTER" = "$(git rev-parse HEAD)" || { echo "Remote SHA verification failed"; exit 1; }
+      echo "Verified remote migration commit: $AFTER"
       echo "10-99 source migration completed successfully."
