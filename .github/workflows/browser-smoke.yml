@@ -1,3 +1,7 @@
+# 10-99 smoke evidence loop: exact-SHA local/deployed tests; no code mutation.
+# Depends on tests/browser/run_smoke.py, smoke_triage.py and pinned requirements.
+# Emits video, screenshots, telemetry, trace and triage JSON for repair automation.
+# Missing evidence stays blocked; workflow failure is never suppressed.
 name: 10-99 deployed browser smoke
 on:
   push:
@@ -34,6 +38,11 @@ jobs:
         run: python -m playwright install --with-deps chromium 2>&1 | tee smoke-evidence/chromium-install.log
       - name: Await exact Cloudflare release and test live browser
         run: python tests/browser/run_smoke.py
+      - name: Generate repair triage even after failed smoke
+        if: always()
+        run: |
+          python tests/browser/test_smoke_triage.py
+          python tests/browser/smoke_triage.py --output smoke-evidence --expected "$SMOKE_EXPECTED_COMMIT"
       - name: Publish smoke evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -41,7 +50,7 @@ jobs:
           name: 10-99-browser-smoke-${{ github.run_id }}
           path: smoke-evidence/
           if-no-files-found: warn
-          retention-days: 7
+          retention-days: 30
   local-build-browser-smoke:
     # Test the exact commit on loopback independently of public-host access.
     # This is NOT a substitute for or a pass of the deployed URL check.
@@ -76,11 +85,16 @@ jobs:
           server=$!
           trap 'kill "$server" || true' EXIT
           python tests/browser/run_smoke.py
+      - name: Generate local repair triage even after failed smoke
+        if: always()
+        run: |
+          python tests/browser/test_smoke_triage.py
+          python tests/browser/smoke_triage.py --output smoke-evidence --expected "$SMOKE_EXPECTED_COMMIT"
       - name: Publish local-build evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: 10-99-local-build-browser-smoke-${{ github.run_id }}
           path: smoke-evidence/
-          retention-days: 7
+          retention-days: 30
           if-no-files-found: warn

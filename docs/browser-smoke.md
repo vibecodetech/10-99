@@ -16,3 +16,7 @@ Set SMOKE_EXPECTED_COMMIT to enforce a specific deployed commit locally.
 
 ## 2026-11-27 follow-up
 The title/HUD/developer panels are opacity-animated. Tests now check the actual playing state and drawer classes, not bounding-box visibility. Exact read-only HUD telemetry provides metre-scale spawn/motion observations without game control injection. The local build path produced title, WebGL and disabled-WebGL recovery evidence; public endpoint 403 remains unresolved. The current changes require fresh browser execution.
+
+
+## Continuous repair loop (2026-11-28)
+For every engineering SHA, retain exact release identity and independent local/deployed smoke. Existing Playwright recording, screenshots, trace, logs and HUD telemetry are retained for 30 days. evidence.py saves a pre-case checkpoint; smoke_triage.py emits triage.json and a SMOKE_TRIAGE log line after ordinary failure or success. Missing report, wrong release and interrupted required coverage are BLOCKED. Cancellation/runner loss can still prevent artifact upload; inspect actual jobs and never infer evidence. The triage is advisory, not a replacement for the required smoke exit status. Unit tests in test_smoke_triage.py run on each triage step. Repair agent reads actual CI and triage, reproduces, adds regression, commits a bounded fix and retests; it must not push unchanged code, bypass Cloudflare access controls or weaken tests. Owner acceptance remains separate. See canonical continuous-repair-loop.md.

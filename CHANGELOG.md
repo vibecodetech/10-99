@@ -3,6 +3,9 @@
 The latest heading is the exact version displayed in the game title and HUD and in release.json. Each gameplay-affecting update increments the version. Commit SHA distinguishes exact builds, including documentation-only commits. No entry implies owner acceptance.
 
 ## [0.1.14-alpha] — 2026-11-28
+### Engineering follow-up (no gameplay version change)
+- Repair stale Albert regression fixture: reconstruct original solid obstruction from ground envelope and include actual interior floor/wall collision in corrected registry. Assertions retained; fresh CI pending.
+- Continuous smoke loop: durable case checkpoints, exact-SHA triage JSON/log, missing/interrupt blockers, 30-day artifacts, triage tests and canonical prioritized backlog. No automatic source mutation by CI.
 ### Implemented; validation pending
 - Owner clarifies global scope: Belize City, Albert Street and Princess Hotel are examples, never reconstruction policy boundaries.
 - Shared topology checks finite transverse overlaps even across densified segments. Standalone non-bridge footway/path mesh and support are cut at vehicle rectangles; existing road owns crossings. No new speculative crossing paint; T-junction heuristics remain.

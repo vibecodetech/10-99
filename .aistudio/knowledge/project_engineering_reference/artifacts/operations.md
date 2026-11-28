@@ -78,3 +78,7 @@ Use [src/types.ts](../../../../src/types.ts) StreamingDiagnostics, [src/ui/devDi
 ## Versioned game identity
 
 Owner directive 2026-11-27: src/releaseVersion.ts exports GAME_VERSION for src/ui/hudController.ts; scripts/validateReleaseVersion.mjs checks package.json, package-lock.json root metadata and CHANGELOG.md latest heading; scripts/preparePagesRelease.mjs uses the validated result in dist/release.json. tests/browser/run_smoke.py checks visible title and HUD labels against fetched manifest. Version is product update identity, SHA is exact build identity. Current change 0.1.1-alpha; CI/deployment/owner verification pending. No external runtime release request required for HUD.
+
+
+## Continuous development and repair
+See [continuous repair loop](continuous-repair-loop.md) for the normative backlog, evidence contract, bounded repair stages and escalation. Preserve one hourly reporting timer; a separately scheduled repair iteration is a coding task, not a duplicate status timer. Never equate task scheduling with continuous player control or a successful run.

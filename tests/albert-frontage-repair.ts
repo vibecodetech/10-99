@@ -93,11 +93,12 @@ const roads=buildChunkRoadsGeometry(fixture,lat,lon,my,mx,pipe);
 assert.ok(roads.redCurb,'Albert continuous red pavement not emitted');
 assert.ok(buildings.inspectRecords.some(b=>b.id===known.id&&b.provenance.includes('provisional Albert ground envelope')));
 const wall=buildings.colliders.find(b=>b.id===known.id);assert.ok(wall);
+const envelope=buildings.inspectRecords.find(b=>b.id===known.id);assert.ok(envelope);
 const correctedKnown=resolveAlbertFrontage(known).building;
 assert.ok(wall.ring.every(p=>correctedKnown.footprint.some(q=>q[0]===p[0]&&q[1]===p[1])));
 assert.ok(wall.ring.some(p=>!known.footprint.some(q=>q[0]===p[0]&&q[1]===p[1])),'wall collider still raw');
 const registry=new WorldCollisionSystem();
-registry.registerChunk({...source.bounds,chunkId:'albert-repair',strips:roads.strips,disks:roads.disks,barriers:roads.barriers,buildings:buildings.colliders,culvertCount:0});
+registry.registerChunk({...source.bounds,chunkId:'albert-repair',strips:[...roads.strips,...buildings.interiorStrips],disks:roads.disks,barriers:[...roads.barriers,...buildings.interiorBarriers],buildings:buildings.colliders,culvertCount:0});
 const projection=new ChunkGeodeticProjection(lat,lon,my,mx);
 const material=new T.MeshBasicMaterial({side:T.DoubleSide});
 function meshes(values:unknown[]){
@@ -137,7 +138,9 @@ for(const road of [albert,east,west]){
 }
 // Confirm the identical physical query rejects an original obstruction.
 const negative=rawAudit.find(s=>s.insideIds.includes(known.id));assert.ok(negative);
-const rawWall:BuildingCollider={...wall,ring:known.footprint,
+// The historical negative is a solid source obstruction, not an upper-floor
+// volume. Use the independently recorded ground elevation and unchanged roof.
+const rawWall:BuildingCollider={...wall,baseElevM:envelope.baseElevM,ring:known.footprint,
  minLat:Math.min(...known.footprint.map(p=>p[0])),maxLat:Math.max(...known.footprint.map(p=>p[0])),
  minLon:Math.min(...known.footprint.map(p=>p[1])),maxLon:Math.max(...known.footprint.map(p=>p[1]))};
 const raw=new WorldCollisionSystem();

@@ -1,6 +1,10 @@
 """Collect bounded browser evidence and explicit per-case acceptance results.
 
-Responsibility: evidence capture and reporting, not game control or deployment.
+File: tests/browser/evidence.py. Responsibility: evidence capture/reporting, not game control or deployment.
+Layer engineering; state owned per run; depends on Python stdlib, Playwright page contract.
+Consumers run_smoke.py and smoke_triage.py (report.json). Units: seconds, exact Git SHA.
+No source mutation or game injection; preserve incomplete evidence. Tests: test_smoke_triage.py.
+Knowledge: docs/browser-smoke.md, engineering operations; status: validation pending.
 No production code injection, credentials, or external geographical acquisition.
 """
 import json
@@ -17,10 +21,11 @@ class Evidence:
         self.root = Path(output)
         self.root.mkdir(parents=True, exist_ok=True)
         self.origin = urlsplit(url).netloc
-        self.report = {"url": url, "cases": [], "events": [], "event_count": 0,
+        self.report = {"url": url, "expected_commit": os.environ.get("SMOKE_EXPECTED_COMMIT", ""), "cases": [], "events": [], "event_count": 0,
                        "external_requests": [], "page_errors": [],
                        "world_http_errors": [], "release": None}
         self.page = None
+        self.save()  # Preserve run identity even if browser startup is interrupted.
 
     def event(self, kind, **data):
         self.report["event_count"] += 1
@@ -58,6 +63,9 @@ class Evidence:
 
     def case(self, name, fn, required=True, capture=True):
         start = time.monotonic()
+        # Durable checkpoint exposes interrupted cases, never converts them to PASS.
+        self.report['active_case'] = name
+        self.save()
         status, detail = "PASS", None
         try:
             detail = fn()
@@ -68,6 +76,7 @@ class Evidence:
         result = {"name": name, "status": status, "required": required,
                   "detail": detail, "elapsed_seconds": round(time.monotonic()-start, 2)}
         self.report["cases"].append(result)
+        self.report['active_case'] = None
         print("SMOKE_CASE " + json.dumps(result, ensure_ascii=True), flush=True)
         if capture:
             self.screenshot(name)
