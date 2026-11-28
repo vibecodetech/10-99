@@ -55,7 +55,10 @@ export function buildPedestrianOverpass(
     const v1 = b.arcM * 0.25;
 
     // Expose the actual top deck to independent raycasting, not the piers or railing.
-    pushQuadUV(ctx.bridgeWalkways, lA.x, lA.y, lA.z, rA.x, rA.y, rA.z, rB.x, rB.y, rB.z, lB.x, lB.y, lB.z, 0, v0, 1, v1);
+    // Split at the actual centreline: a twisted quad around a curved incline
+    // otherwise interpolates height across its diagonal instead of along the walking path.
+    pushQuadUV(ctx.bridgeWalkways,lA.x,lA.y,lA.z,a.e,a.deckY,a.s,b.e,b.deckY,b.s,lB.x,lB.y,lB.z,0,v0,0.5,v1);
+    pushQuadUV(ctx.bridgeWalkways,a.e,a.deckY,a.s,rA.x,rA.y,rA.z,rB.x,rB.y,rB.z,b.e,b.deckY,b.s,0.5,v0,1,v1);
     pushQuadUV(ctx.concrete, lB.x, lB.y - slabH, lB.z, rB.x, rB.y - slabH, rB.z, rA.x, rA.y - slabH, rA.z, lA.x, lA.y - slabH, lA.z, 0, v0, 1, v1);
     pushQuadUV(ctx.steel, lA.x, lA.y - slabH, lA.z, lA.x, lA.y, lA.z, lB.x, lB.y, lB.z, lB.x, lB.y - slabH, lB.z, 0, v0, 0.2, v1);
     pushQuadUV(ctx.steel, rB.x, rB.y - slabH, rB.z, rB.x, rB.y, rB.z, rA.x, rA.y, rA.z, rA.x, rA.y - slabH, rA.z, 0, v0, 0.2, v1);

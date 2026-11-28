@@ -502,7 +502,7 @@ export function resolveChunkCorridorTopology(
       }
 
       // Check genuine transverse road-over-canal culvert crossing & register railing breaks on waterway
-      const crossed = markWaterwayCrossings(waterwayGrid, WATER_CELL, a.e, a.s, b.e, b.s, r.halfW + 1.85);
+      const crossed = markWaterwayCrossings(waterwayGrid, WATER_CELL, a.e, a.s, b.e, b.s, r.halfW + (isFootway?0.15:1.85));
       if (crossed) {
         segIsCulvert[i] = true;
         // A small roadside drain crossing is covered by the road and sidewalk; do not install parapets or cut the walkway.
