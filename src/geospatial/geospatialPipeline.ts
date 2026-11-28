@@ -1,5 +1,5 @@
 /**
- * NARCO System B — Persistent Geospatial Terrain & Elevation Pipeline
+ * 10-99 System B — Persistent Geospatial Terrain & Elevation Pipeline
  *
  * Purpose:
  *   Samples terrain elevation, bathymetry, coastlines, biome classification,
@@ -16,6 +16,7 @@
  *     outside constructed country packages.
  * Dependencies:
  *   - `../world/narcoElevationGrid.ts`, `../world/narcoHydrology.ts`,
+ *     `../world/channelTerrainProfile.ts` (shared retained-bank/bed contract).
  *     `../world/narcoWorldRepo.ts`, `./biomeClassifier.ts`, `./continentData.ts`.
  * Invariants:
  *   - Strictly synchronous, deterministic, and 100% free of external HTTP calls.
@@ -31,6 +32,7 @@ import {
   TerrainSample,
 } from '../types.ts';
 import {narcoElevationGrid} from '../world/narcoElevationGrid.ts';
+import {carveChannelTerrain} from '../world/channelTerrainProfile.ts';
 import {narcoHydrology} from '../world/narcoHydrology.ts';
 import {narcoWorldRepo} from '../world/narcoWorldRepo.ts';
 import {classifyBiome} from './biomeClassifier.ts';
@@ -276,19 +278,13 @@ export class GeospatialPipeline {
     // Carve mapped rivers, canals, and urban drainage channels cleanly into terrain
     let insideWaterway = false;
     if (waterQuery) {
-      const bankSlopeM = waterQuery.kind === 'river' ? 5.5 : waterQuery.kind === 'canal' ? Math.min(2.8,waterQuery.halfWidthM*0.35) : Math.min(0.45,waterQuery.halfWidthM*0.5);
-      const totalRadius = waterQuery.halfWidthM + bankSlopeM;
-      if (waterQuery.distM < totalRadius) {
-        const innerFlat = Math.max(0.05, waterQuery.halfWidthM - Math.min(1.4,waterQuery.halfWidthM*0.25));
-        const bankT = smoothstep(innerFlat, totalRadius, waterQuery.distM);
-        const bankTop = Math.max(1.25, elevationMeters);
-        const carved = waterQuery.bedElevM + bankT * (bankTop - waterQuery.bedElevM);
-        elevationMeters = Math.min(elevationMeters, carved);
-        if (waterQuery.distM < waterQuery.halfWidthM + 0.5 || elevationMeters < 0.05) {
-          insideWaterway = true;
-          if (elevationMeters < 0) landMask = Math.min(landMask, -0.05);
-        }
-      }
+      // The constructed urban retaining walls define the wet footprint. Natural
+      // rivers outside the city retain the broad bank slope, without changing raw DEM.
+      const retained=waterQuery.kind!=='river'||inBelizeCityBox;
+      const profile=carveChannelTerrain(elevationMeters,waterQuery.distM,waterQuery.halfWidthM,waterQuery.bedElevM,retained);
+      elevationMeters=profile.elev;
+      insideWaterway=profile.inside;
+      if(insideWaterway&&elevationMeters<0)landMask=Math.min(landMask,-.05);
     }
 
     const onLandSideOfCoast = Boolean(coastQuery && coastQuery.signedLandDistM >= -1.0);

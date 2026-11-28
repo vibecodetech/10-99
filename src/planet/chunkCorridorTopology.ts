@@ -17,6 +17,7 @@
  *     on the waterway so canal railings and wall caps break cleanly at roads.
  *   - Select nearest qualifying waterway; integrate known Swing Bridge footways via swingBridgeAssembly.ts.
  *   - Short North Front bridge-only abutments do not manufacture road junctions.
+ *   - channelRoadClearance.ts clips actual wall footprints at finite road/bridge approaches.
  * Dependencies:
  *   - `../constants.ts`, `../geospatial/geospatialPipeline.ts`,
  *     `../world/worldRegistryTypes.ts`, `./chunkRoundaboutBuilder.ts`.
@@ -28,6 +29,7 @@
  */
 
 import {isIntegratedSwingWalkway} from './swingBridgeAssembly.ts';
+import {bankRoadBreaks} from './channelRoadClearance.ts';
 import {clipRoadToChannel} from './channelCrossingSpan.ts';
 import {hasObservedYellowCanalRail,reconstructWaterway} from '../world/reconstructionCorrections.ts';
 import {resolveChannelConflicts} from './channelCorridorConflicts.ts';
@@ -753,6 +755,7 @@ function markWaterwayCrossings(
   const rUx = (bx - ax) / rLen;
   const rUz = (bz - az) / rLen;
 
+  // Bank intersections are searched against the padded waterway grid.
   const pad = roadHalfClearanceM + 2.0;
   const gx0 = Math.floor((Math.min(ax, bx) - pad) / cellSize);
   const gx1 = Math.floor((Math.max(ax, bx) + pad) / cellSize);
@@ -771,6 +774,9 @@ function markWaterwayCrossings(
         if (seen.has(w)) continue;
         seen.add(w);
 
+        // The road may meet a bank without crossing the canal centreline.
+        // Clear actual coping footprints even at an approach ending beside water.
+        w.crossingBreaks.push(...bankRoadBreaks(ax,az,bx,bz,roadHalfClearanceM,w));
         const parallelDot = Math.abs(rUx * w.ux + rUz * w.uz);
         if (parallelDot > 0.90) continue;
         if(!clipRoadToChannel(ax,az,bx,bz,w))continue;

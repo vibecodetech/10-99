@@ -9,6 +9,7 @@
  * Responsibilities:
  *   - Emit continuous sidewalks synchronized with road miters.
  *   - Emit lane markings strictly outside junction interiors and roundabouts.
+ *   - Follow each segment's longitudinal grade instead of floating at midpoint height.
  * Dependencies:
  *   - `./chunkCorridorTypes.ts`, `./chunkGeometryUtils.ts`, `./roadSurfaceTriangles.ts` (type).
  * Consumer: chunkRoadBuilder.ts; sidewalk emitter returns the actual top quad.
@@ -71,6 +72,8 @@ export function emitCrosswalk(
   if (d1 - d0 < 1.0) return;
   const t0 = d0 / segLen;
   const t1 = d1 / segLen;
+  // Input y is the pavement midpoint datum; follow the actual longitudinal grade.
+  const y0=y+(b.y-a.y)*(t0-.5),y1=y+(b.y-a.y)*(t1-.5);
   const cx0 = a.e + (b.e - a.e) * t0;
   const cz0 = a.s + (b.s - a.s) * t0;
   const cx1 = a.e + (b.e - a.e) * t1;
@@ -79,10 +82,10 @@ export function emitCrosswalk(
   for (let lat = -maxLateral + 0.4; lat <= maxLateral - 0.4; lat += 0.95) {
     pushQuadUV(
       buf,
-      cx0 + nx * (lat - bw), y, cz0 + nz * (lat - bw),
-      cx0 + nx * (lat + bw), y, cz0 + nz * (lat + bw),
-      cx1 + nx * (lat + bw), y, cz1 + nz * (lat + bw),
-      cx1 + nx * (lat - bw), y, cz1 + nz * (lat - bw),
+      cx0 + nx * (lat - bw), y0, cz0 + nz * (lat - bw),
+      cx0 + nx * (lat + bw), y0, cz0 + nz * (lat + bw),
+      cx1 + nx * (lat + bw), y1, cz1 + nz * (lat + bw),
+      cx1 + nx * (lat - bw), y1, cz1 + nz * (lat - bw),
       0, 0, 1, 1
     );
   }
@@ -99,16 +102,18 @@ export function emitDashedLine(
     if (d1 - d < 0.6) continue;
     const t0 = d / segLen;
     const t1 = d1 / segLen;
+  // Input y is the pavement midpoint datum; follow the actual longitudinal grade.
+  const y0=y+(b.y-a.y)*(t0-.5),y1=y+(b.y-a.y)*(t1-.5);
     const x0 = a.e + (b.e - a.e) * t0;
     const z0 = a.s + (b.s - a.s) * t0;
     const x1 = a.e + (b.e - a.e) * t1;
     const z1 = a.s + (b.s - a.s) * t1;
     pushQuadUV(
       buf,
-      x0 - nx * halfLineW, y, z0 - nz * halfLineW,
-      x0 + nx * halfLineW, y, z0 + nz * halfLineW,
-      x1 + nx * halfLineW, y, z1 + nz * halfLineW,
-      x1 - nx * halfLineW, y, z1 - nz * halfLineW,
+      x0 - nx * halfLineW, y0, z0 - nz * halfLineW,
+      x0 + nx * halfLineW, y0, z0 + nz * halfLineW,
+      x1 + nx * halfLineW, y1, z1 + nz * halfLineW,
+      x1 - nx * halfLineW, y1, z1 - nz * halfLineW,
       0, 0, 1, 1
     );
   }
@@ -121,16 +126,18 @@ export function emitEdgeLine(
 ): void {
   const t0 = startM / segLen;
   const t1 = endM / segLen;
+  // Input y is the pavement midpoint datum; follow the actual longitudinal grade.
+  const y0=y+(b.y-a.y)*(t0-.5),y1=y+(b.y-a.y)*(t1-.5);
   const x0 = a.e + (b.e - a.e) * t0 + nx * lateralOffset;
   const z0 = a.s + (b.s - a.s) * t0 + nz * lateralOffset;
   const x1 = a.e + (b.e - a.e) * t1 + nx * lateralOffset;
   const z1 = a.s + (b.s - a.s) * t1 + nz * lateralOffset;
   pushQuadUV(
     buf,
-    x0 - nx * halfLineW, y, z0 - nz * halfLineW,
-    x0 + nx * halfLineW, y, z0 + nz * halfLineW,
-    x1 + nx * halfLineW, y, z1 + nz * halfLineW,
-    x1 - nx * halfLineW, y, z1 - nz * halfLineW,
+    x0 - nx * halfLineW, y0, z0 - nz * halfLineW,
+    x0 + nx * halfLineW, y0, z0 + nz * halfLineW,
+    x1 + nx * halfLineW, y1, z1 + nz * halfLineW,
+    x1 - nx * halfLineW, y1, z1 - nz * halfLineW,
     0, 0, 1, 1
   );
 }

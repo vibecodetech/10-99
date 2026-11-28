@@ -23,6 +23,7 @@
  *     `./chunkRoundaboutBuilder.ts`, `./worldCollisionSystem.ts`, `./roadSurfaceTriangles.ts`.
  *   - Road/sidewalk support uses emitted top quads; median/disk parity remains separate.
  * Tests: tests/road-surface-parity.ts; existing traversal/geometry regressions.
+ * Retains short positive road and sidewalk spans; no invented junction filling.
  * Invariants:
  *   - Zero external runtime requests; 100% driven by Layer 2 OSM geometry.
  *   - All horizontal quads emit verified +Y upward normals (FrontSide CCW).
@@ -279,7 +280,8 @@ export function buildChunkRoadsGeometry(
       const a = pts[i];
       const b = pts[i + 1];
       const segLen = Math.hypot(b.e - a.e, b.s - a.s);
-      if (segLen < 0.25) continue;
+      // Preserve short mapped connectors instead of leaving a missing strip.
+      if (segLen < 0.05) continue;
 
       const lA = leftPts[i];
       const rA = rightPts[i];
@@ -337,14 +339,15 @@ export function buildChunkRoadsGeometry(
       const usableLen = segLen - trimStart - trimEnd;
 
       // Continuous mitered outer sidewalks cleanly broken at EVERY intersection & crossing road!
-      if ((isMajor || isResidential) && !isRoundabout && !rc.segInRoundaboutZone[i] && usableLen > 1.2) {
+      if ((isMajor || isResidential) && !isRoundabout && !rc.segInRoundaboutZone[i] && usableLen > 0.08) {
         const s0 = trimStart / segLen;
         const s1 = 1 - trimEnd / segLen;
 
         if (rc.leftEdgeMode[i] === 'sidewalk') {
           const leftSpans = subtractSubIntervals(s0, s1, rc.leftSidewalkBreaks[i]);
           for (const [u0, u1] of leftSpans) {
-            if ((u1 - u0) * segLen < 1.0) continue;
+            // Short positive sidewalk remnants remain physical surfaces.
+            if ((u1 - u0) * segLen < 0.05) continue;
             const top = emitContinuousSidewalkRibbon(
               curb,
               lerpPt(lA, lB, u0), lerpPt(lA, lB, u1),
@@ -374,7 +377,8 @@ export function buildChunkRoadsGeometry(
         if (rc.rightEdgeMode[i] === 'sidewalk') {
           const rightSpans = subtractSubIntervals(s0, s1, rc.rightSidewalkBreaks[i]);
           for (const [u0, u1] of rightSpans) {
-            if ((u1 - u0) * segLen < 1.0) continue;
+            // Short positive sidewalk remnants remain physical surfaces.
+            if ((u1 - u0) * segLen < 0.05) continue;
             const top = emitContinuousSidewalkRibbon(
               curb,
               lerpPt(rA, rB, u0), lerpPt(rA, rB, u1),

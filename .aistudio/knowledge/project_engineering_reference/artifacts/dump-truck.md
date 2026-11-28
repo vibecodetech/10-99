@@ -88,3 +88,7 @@ Baseline 7f5a74f2861255121db34e54ed45361aff189b64; deployed SHA not visible. T r
 - Road/sidewalk support triangles now derive from emitted mitered quads with identical diagonal; index includes triangle bounds and terrain drape uses triangle footprint. Junction disks and median geometry remain separate. Tests: road-surface-parity.ts, waterway-precedence.ts, camera-clearance.ts; all wired to geometry suite.
 - Character chase endpoint clearance now includes water surface for a non-submerged player and rechecks after damping. Obstacle contraction remains; genuine diving permitted. No claim of complete camera volume/mesh collision.
 - New modules: roadSurfaceTriangles.ts (builder/markings), waterwayIdentity.ts (hydrology), cameraSurfaceFloor.ts (characterController); no new global controller. Existing large builder/registry/controller remain decomposition candidates; no broad refactor mixed into this repair. Validation and owner acceptance pending exact commit.
+
+### v0.1.2-alpha infrastructure repair
+
+Owner v0.1.1-alpha footage shows concrete crossing North Front road and actual player fall/swim. Finite bank clearance and retained-bank terrain profile implemented; no claim of truck route acceptance. See recording-audit-register.md and root CHANGELOG.md. Existing road/canal widths retained. CI pending.

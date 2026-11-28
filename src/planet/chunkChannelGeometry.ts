@@ -3,10 +3,16 @@
  * Responsibilities: separate walkable tops from bank walls; honor crossing breaks.
  * Non-responsibilities: terrain sampling, acquisition and road ownership.
  * Dependencies: corridor types, reconstruction evidence and mesh primitives.
- * Invariant: physical covers and rails use the same endpoints as their meshes.
+ * File: src/planet/chunkChannelGeometry.ts; consumer: chunkUrbanPropsBuilder.ts.
+ * Depends additionally on channelRoadClearance.ts and ../world/channelTerrainProfile.ts.
+ * Invariant: physical covers and rails use the same endpoints as their meshes;
+ * bed ASL shared with hydrology; continuous lower wall remains submerged.
+ * Tests: tests/physical-corridor-surfaces.ts, tests/channel-road-continuity.ts.
  * Limitations: channel dimensions and bank heights are provisional estimates.
  */
 import {hasObservedYellowCanalRail} from '../world/reconstructionCorrections.ts';
+import {channelBedAsl} from '../world/channelTerrainProfile.ts';
+import {bankWallWidth} from './channelRoadClearance.ts';
 import type {ResolvedWaterwaySegment} from './chunkCorridorTypes.ts';
 import {pushBox,pushQuadUV,type PosNormUvBuf} from './chunkGeometryUtils.ts';
 import type {BarrierSegmentCollider,SurfaceStripCollider} from './worldCollisionSystem.ts';
@@ -47,7 +53,6 @@ export function emitChannelGeometry(waterSegs:readonly ResolvedWaterwaySegment[]
   for (const seg of waterSegs) {
     // Full corridor stays available for occupancy; only the owner emits geometry.
     if (!ownsWaterway(seg.waterwayId)) continue;
-    const isRiver = seg.kind === 'river';
     const isCanalOrDrain = seg.kind === 'canal' || seg.kind === 'drain';
     // Covered roadside drainage: top slab and support share the same endpoints.
     // Do not render water, raised bank walls or rails across a walkable cover.
@@ -78,7 +83,8 @@ export function emitChannelGeometry(waterSegs:readonly ResolvedWaterwaySegment[]
 
     // Concrete U-channel floor slab beneath shallow urban canals/drains
     if (isCanalOrDrain) {
-      const bedY = seg.waterY - (seg.kind === 'canal' ? 1.15 : 0.75);
+      // Shared bed ASL, rather than a second shallower decorative channel floor.
+      const bedY = channelBedAsl(seg.kind)-seg.curveDrop;
       pushQuadUV(
         bankBuf,
         seg.a.e - seg.nx * seg.halfW, bedY, seg.a.s - seg.nz * seg.halfW,
@@ -91,8 +97,8 @@ export function emitChannelGeometry(waterSegs:readonly ResolvedWaterwaySegment[]
 
     // Lower retaining walls run continuously below road decks; upper coping & yellow railings
     // ONLY appear on open unobstructed spans (cleanly broken across every road/bridge crossing!).
-    const wallBot = seg.waterY - 1.9;
-    const wallW = isRiver ? 0.85 : seg.kind === 'drain' ? 0.18 : Math.min(0.48,seg.halfW*0.45);
+    const wallBot = channelBedAsl(seg.kind)-seg.curveDrop-.05;
+    const wallW = bankWallWidth(seg);
     const subSpans = subtractBreakIntervals(seg.crossingBreaks);
     const fullWallH = Math.max(0.85, seg.bankTopY - wallBot);
     const mxFull = (seg.a.e + seg.b.e) * 0.5;
@@ -101,8 +107,10 @@ export function emitChannelGeometry(waterSegs:readonly ResolvedWaterwaySegment[]
     for (const side of [-1, 1]) {
       const wallOff = seg.halfW + wallW * 0.45;
       // Submerged/lower retaining concrete bank wall (kept below culvert road soffit)
-      const lowerTop = Math.min(seg.bankTopY - 0.18, seg.waterY + 0.95);
-      const lowerH = Math.max(0.6, lowerTop - wallBot);
+      // Crossing breaks must not leave a concrete lower wall above water across
+      // a low approach. Only the submerged retaining foundation stays continuous.
+      const lowerTop = Math.min(seg.bankTopY - 0.18, seg.waterY - .05);
+      const lowerH = Math.max(.05, lowerTop - wallBot);
       pushBox(
         bankBuf,
         mxFull + side * seg.nx * wallOff,

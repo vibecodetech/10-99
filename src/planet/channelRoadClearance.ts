@@ -1,0 +1,39 @@
+/**
+ * File: src/planet/channelRoadClearance.ts — finite retaining-wall clearance.
+ * Purpose: identify actual bank/road footprint overlap, including short bridge approaches.
+ * Responsibilities: intersect bank centre segments with expanded finite road rectangle.
+ * Non-responsibilities: alter source geometry, infer crossings, grade decks or emit mesh.
+ * Layer: L3 topology calculation; no state or IO.
+ * Depends on: chunkCorridorTypes.ts (type). Consumers: chunkCorridorTopology.ts,
+ * tests/channel-road-continuity.ts. Units: local east/south metres, normalized intervals.
+ * Contract: both wall footprints included; only actual overlap produces a break.
+ * Limits: common union on both banks may remove a slightly longer coping section;
+ * grade separation and surveyed structural spans need independent validation.
+ * Knowledge: recording-audit-register.md, CHANGELOG.md. Status: CI pending.
+ */
+import type {ResolvedWaterwaySegment} from './chunkCorridorTypes.ts';
+export function bankWallWidth(w:ResolvedWaterwaySegment):number{
+  return w.kind==='river'?.85:w.kind==='drain'?.18:Math.min(.48,w.halfW*.45);
+}
+export function bankRoadBreaks(ax:number,az:number,bx:number,bz:number,halfClearance:number,w:ResolvedWaterwaySegment):Array<[number,number]>{
+  const len=Math.hypot(bx-ax,bz-az);
+  if(len<.05)return [];
+  const ux=(bx-ax)/len,uz=(bz-az)/len,wall=bankWallWidth(w);
+  const off=w.halfW+wall*.45;
+  // Expand by the actual bank wall half-width, coping overhang and end tolerance.
+  const pad=wall/2+.15,intervals:Array<[number,number]>=[];
+  for(const side of [-1,1]){
+    const x=w.a.e+side*w.nx*off-ax,z=w.a.s+side*w.nz*off-az;
+    const dx=w.b.e-w.a.e,dz=w.b.s-w.a.s;
+    let lo=0,hi=1;
+    // Liang-Barsky clipping in road-aligned coordinates.
+    const clip=(v:number,d:number,min:number,max:number)=>{
+      if(Math.abs(d)<1e-9)return v>=min&&v<=max;
+      const a=(min-v)/d,b=(max-v)/d;lo=Math.max(lo,Math.min(a,b));hi=Math.min(hi,Math.max(a,b));return lo<=hi;
+    };
+    if(!clip(x*ux+z*uz,dx*ux+dz*uz,-pad,len+pad))continue;
+    if(!clip(-x*uz+z*ux,-dx*uz+dz*ux,-halfClearance-pad,halfClearance+pad))continue;
+    if((hi-lo)*w.len>.01)intervals.push([lo,hi]);
+  }
+  return intervals;
+}

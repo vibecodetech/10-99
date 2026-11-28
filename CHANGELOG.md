@@ -2,6 +2,17 @@
 
 The latest heading is the exact version displayed in the game title and HUD and in release.json. Each gameplay-affecting update increments the version. Commit SHA distinguishes exact builds, including documentation-only commits. No entry implies owner acceptance.
 
+## [0.1.2-alpha] — 2026-11-27
+### Implemented; validation pending
+- Owner recording at 21:52 visibly confirms v0.1.1-alpha and improved Swing Bridge, but repeated actual swimming/fall-through, terrain depressions, and concrete crossing North Front Street.
+- Clip actual retaining-bank footprints against finite road and bridge approaches; keep continuous lower walls submerged; share canal/drain bed ASL with terrain.
+- Retained urban channel terrain reaches original ground at the visible waterway boundary, without carving an additional trough beyond it. Natural river bank slopes preserved outside Belize City; source coordinates and widths untouched.
+- Lower Haulover Creek seed geometry is suppressed only when its exact detailed source way hydrates.
+- Preserve short positive road/sidewalk ribbons; markings follow longitudinal grade.
+- New actual-source bank clearance regression, independent mesh rays and terrain profile checks.
+### Open
+- Full actual-player and six-wheel North Front traversal, precise banks and approach grades, dry land DEM and all terrain discontinuities, full browser smoke and deployment. These are targeted repairs, not complete terrain acceptance.
+
 ## [0.1.1-alpha] — 2026-11-27
 
 ### Implemented; validation pending

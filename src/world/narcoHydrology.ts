@@ -17,7 +17,9 @@
  * Dependencies:
  *   - `./worldRegistryTypes.ts`, `./waterwayIdentity.ts`, reconstructionCorrections.ts, waterwayDimensions.ts.
  *   - Exact named endpoint matches prefer hydrated detailed waterways; no raw asset mutation.
- * Tests: tests/waterway-precedence.ts. Limits: unidentified/split waterways remain unresolved.
+ * Tests: tests/waterway-precedence.ts, tests/channel-road-continuity.ts.
+ * channelTerrainProfile.ts owns shared bed ASL; lower Haulover seed yields to exact detailed way.
+ * Limits: unidentified/split waterways and other seed sections remain unresolved.
  * Invariants:
  *   - Zero external runtime requests; 100% driven by Layer 2 persistent data.
  *   - Includes surveyed Belize City shoreline & Haulover Creek fallback
@@ -29,6 +31,7 @@
 
 import {reconstructWaterway, reconstructOverviewWaterway} from './reconstructionCorrections.ts';
 import {resolveWaterwayDimensions} from './waterwayDimensions.ts';
+import {channelBedAsl} from './channelTerrainProfile.ts';
 import {namedWaterwayIdentity} from './waterwayIdentity.ts';
 import type {NarcoChunkData, NarcoOverviewData, NarcoWaterway} from './worldRegistryTypes.ts';
 
@@ -48,6 +51,8 @@ interface WaterwaySegment {
   depthM: number;
   kind: 'river' | 'canal' | 'drain';
   overviewKey?: string;
+  /** Lower seed segment superseded by the exact hydrated Haulover way. */
+  seedLowerHaulover?:boolean;
 }
 
 export interface CoastlineQuery {
@@ -167,7 +172,7 @@ export class NarcoHydrologyIndex {
     for (let i = 0; i < overview.waterways.length; i++) {
       const ww = reconstructOverviewWaterway(overview.waterways[i], i);
       const {kind,halfW} = resolveWaterwayDimensions(ww);
-      const depth = kind === 'river' ? -3.4 : kind === 'canal' ? -2.0 : -0.75;
+      const depth = channelBedAsl(kind);
       // Existing explicit corrections already share the detailed ID and geometry.
       const key=ww.id.startsWith('ov_w_')?namedWaterwayIdentity(ww):undefined;
       if(key&&this.detailedKeys.has(key))continue;
@@ -185,7 +190,7 @@ export class NarcoHydrologyIndex {
         if (this.addCoastPolyline(ww.id, ww.coords)) added++;
       } else {
         const {kind, halfW} = resolveWaterwayDimensions(ww);
-        const depth = kind === 'river' ? -3.4 : kind === 'canal' ? -2.0 : -0.75;
+        const depth = channelBedAsl(kind);
         // Once the exact named detailed feature is present, its simplified
         // overview chord must not compete in terrain-carving distance queries.
         const key=namedWaterwayIdentity(ww);
@@ -223,7 +228,9 @@ export class NarcoHydrologyIndex {
     for (let i = 0; i < coords.length - 1; i++) {
       const [lat1, lon1] = coords[i];
       const [lat2, lon2] = coords[i + 1];
-      const seg: WaterwaySegment = {lat1, lon1, lat2, lon2, halfWidthM, depthM, kind,overviewKey};
+      // The lower seed begins at the rounded start of detailed rw_947451685.
+      // It remains available until that exact source way has hydrated.
+      const seg: WaterwaySegment = {lat1, lon1, lat2, lon2, halfWidthM, depthM, kind,overviewKey,seedLowerHaulover:id==='seed_haulover'&&i>=8};
       this.insertIntoGrid(this.waterGrid, lat1, lon1, lat2, lon2, seg);
     }
     return true;
@@ -321,6 +328,7 @@ export class NarcoHydrologyIndex {
         for (let i = 0; i < list.length; i++) {
           const s = list[i];
           if(s.overviewKey&&this.detailedKeys.has(s.overviewKey))continue;
+          if(s.seedLowerHaulover&&this.ingestedIds.has('rw_947451685'))continue;
           const ax = (s.lon1 - lonDeg) * mPerLon;
           const ay = (s.lat1 - latDeg) * M_PER_LAT;
           const bx = (s.lon2 - lonDeg) * mPerLon;
