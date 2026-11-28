@@ -5,7 +5,8 @@
  * Responsibilities: finite segment distance, polygon containment, vertical
  * bounds. Non-responsibilities: indexing, render meshes, camera movement.
  * State: pure; no IO or persistent mutation.
- * Depends on: worldCollisionSystem.ts type contracts only.
+ * Depends on: worldCollisionSystem.ts type contracts, buildingRoofSupport.ts,
+ * src/geodesy/localWgs84Metric.ts. v0.1.34 uses shared differential scale.
  * Consumers: worldCollisionSystem.ts, tests/camera-clearance.ts.
  * Public: cameraPointBlocked. Units: WGS84 degrees, metres ASL approximation.
  * Invariants: no infinite barrier extension; respect sloped base/top.
@@ -20,13 +21,15 @@
  */
 import type {BarrierSegmentCollider,BuildingCollider} from './worldCollisionSystem.ts';
 import {roofVolumeTopAt} from './buildingRoofSupport.ts';
-const MY=111132;
+import {localWgs84Metric} from '../geodesy/localWgs84Metric.ts';
 export function cameraPointBlocked(lat:number,lon:number,alt:number,radius:number,
  barriers:readonly BarrierSegmentCollider[],buildings:readonly BuildingCollider[]):boolean{
- const mx=Math.max(12000,111320*Math.cos(lat*Math.PI/180));
+ // Empty contact sets cannot obstruct a camera; no planar polar chart needed.
+ if(!barriers.length&&!buildings.length)return false;
+ const {metersPerLat:my,metersPerLon:mx}=localWgs84Metric(lat);
  // Evaluate nearest point on each finite segment, with altitude at that point.
  const closest=(la:number,lo:number,lb:number,lp:number)=>{
-  const ax=(lo-lon)*mx,ay=(la-lat)*MY,dx=(lp-lo)*mx,dy=(lb-la)*MY;
+  const ax=(lo-lon)*mx,ay=(la-lat)*my,dx=(lp-lo)*mx,dy=(lb-la)*my;
   const len=dx*dx+dy*dy,t=len>1e-8?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/len)):0;
   return {t,d:Math.hypot(ax+t*dx,ay+t*dy)};
  };
@@ -38,7 +41,7 @@ export function cameraPointBlocked(lat:number,lon:number,alt:number,radius:numbe
  }
  for(const b of buildings){
   if(alt+radius<b.baseElevM||alt-radius>roofVolumeTopAt(b,lat,lon))continue;
-  if(lat<b.minLat-radius/MY||lat>b.maxLat+radius/MY||lon<b.minLon-radius/mx||lon>b.maxLon+radius/mx)continue;
+  if(lat<b.minLat-radius/my||lat>b.maxLat+radius/my||lon<b.minLon-radius/mx||lon>b.maxLon+radius/mx)continue;
   let inside=false;
   for(let i=0,j=b.ring.length-1;i<b.ring.length;j=i++){
    const a=b.ring[j],c=b.ring[i];

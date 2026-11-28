@@ -39,12 +39,16 @@
  * captures builder/projection dependencies and revalidates on DEM/hydrology revision.
  * Source object replacement also triggers reconciliation; no change to L2 storage.
  * Tests construction-elevation-dependencies.ts. Runtime timing not yet measured.
+ * v0.1.34: detailed topology, mesh construction and local inspection use
+ * localWgs84Metric.ts; preserves source coordinates, not surveyed dimensions.
+ * Tests: tests/world-metric-scale.ts; legacy fallback and polar charts remain open.
  */
 
 import * as THREE from 'three';
 
 import {FloatingOrigin} from '../geodesy/floatingOrigin.ts';
 import {geodeticToEcef, setEnuQuaternion} from '../geodesy/wgs84.ts';
+import {localWgs84Metric} from '../geodesy/localWgs84Metric.ts';
 import {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
 import type {
   EcefVec3,
@@ -263,8 +267,9 @@ export class NarcoChunk3dManager extends THREE.Group {
       for (const chunk of ordered) {
         const lat = (chunk.bounds.minLat + chunk.bounds.maxLat) * 0.5;
         const lon = (chunk.bounds.minLon + chunk.bounds.maxLon) * 0.5;
-        const mLon = Math.max(10_000, 111_320.0 * Math.cos((lat * Math.PI) / 180));
-        const corridor = resolveChunkCorridorTopology(chunk, lat, lon, 111_132.0, mLon, this.constructionElevation);
+        // Use the identical local ellipsoid metric for topology and emission.
+        const {metersPerLat,metersPerLon}=localWgs84Metric(lat);
+        const corridor = resolveChunkCorridorTopology(chunk, lat, lon, metersPerLat, metersPerLon, this.constructionElevation);
         corridors.set(chunk.id, corridor);
         for (const node of corridor.junctions.values()) {
           if (node.count < 2 || node.maxHalfW < 2 || node.insideRoundabout) continue;
@@ -334,11 +339,8 @@ export class NarcoChunk3dManager extends THREE.Group {
     const anchorEcef: EcefVec3 = {x: 0, y: 0, z: 0};
     geodeticToEcef(anchorLat, anchorLon, 0, anchorEcef);
 
-    const metersPerLat = 111_132.0;
-    const metersPerLon = Math.max(
-      10_000,
-      111_320.0 * Math.cos((anchorLat * Math.PI) / 180)
-    );
+    // Authored offsets are physical metres; invert through the same local metric.
+    const {metersPerLat,metersPerLon}=localWgs84Metric(anchorLat);
 
     const group = new THREE.Group();
     group.name = `NarcoChunk_${chunk.id}`;
@@ -540,10 +542,8 @@ export class NarcoChunk3dManager extends THREE.Group {
   }
 
   inspectNearestBuilding(lat: number, lon: number, maxRadiusM = 85): BuildingInspectRecord | null {
-    if(!this.visible)return null;
-    const cosLat = Math.max(0.1, Math.cos((lat * Math.PI) / 180));
-    const mLat = 111_132.0;
-    const mLon = 111_320.0 * cosLat;
+    if(!this.visible||this.loaded.size===0)return null;
+    const {metersPerLat:mLat,metersPerLon:mLon}=localWgs84Metric(lat);
     let best: BuildingInspectRecord | null = null;
     let bestDist = maxRadiusM;
     for (const entry of this.loaded.values()) {
@@ -560,10 +560,8 @@ export class NarcoChunk3dManager extends THREE.Group {
   }
 
   isPointOccupied(lat: number, lon: number): boolean {
-    if(!this.visible)return false;
-    const cosLat = Math.max(0.1, Math.cos((lat * Math.PI) / 180));
-    const mLat = 111_132.0;
-    const mLon = 111_320.0 * cosLat;
+    if(!this.visible||this.loaded.size===0)return false;
+    const {metersPerLat:mLat,metersPerLon:mLon}=localWgs84Metric(lat);
 
     for (const entry of this.loaded.values()) {
       if (!entry.group.visible) continue;

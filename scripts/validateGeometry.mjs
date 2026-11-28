@@ -4,7 +4,8 @@
  * Responsibility: execute all registered tests, never alter test results or production assets.
  * Non-responsibilities: geometry, collision, survey and visual acceptance.
  * Depends on: node:child_process, tsx, tests listed below (including downtown-scale.ts, albert-street-evidence.ts albert-frontage-repair.ts urban-detail-repair.ts and hotel-crossings.ts).
- * Consumers: package.json test:geometry, .github/workflows/engineering-validation.yml.
+ * Consumers: package.json test:geometry, .gitlab/ci/engineering.yml; historical workflow inactive.
+ * v0.1.34 also runs tests/world-metric-scale.ts.
  * State: process exit status; deterministic test order; child process execution only.
  * Public: CLI; units: suite counts. Fail any nonzero or failed spawn; no silent skips.
  * Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/validation.md; CHANGELOG.md.
@@ -19,7 +20,7 @@
  * Status: implemented, new suite CI pending.
  */
 import {spawnSync} from 'node:child_process';
-const tests=['chunk-traversal','road-ownership','road-geometry-ownership','north-front-traversal','bridge-parity','search-dedup','corridor-reconstruction','physical-corridor-surfaces','geodetic-bridge-traversal','terrain-coverage','camera-clearance','dump-truck','north-front-truck','road-surface-parity','waterway-precedence','swing-bridge-assembly','channel-road-continuity','north-front-real-crossing','north-front-landing','median-drain-parity','urban-engine-continuity','downtown-scale','albert-street-evidence','albert-frontage-repair','urban-detail-repair','hotel-crossings','reality-first','coastal-building-ground','building-openings','building-roof-parity','horizontal-contact-evidence','building-two-storeys','compound-building-massing','building-foundation-skirt','building-multi-storeys','building-room-partitions','building-footprint-index','building-ridge-roofs','building-concave-stairs','building-construction-policy','waterway-rail-policy','road-dimension-policy','construction-elevation-dependencies'];
+const tests=['chunk-traversal','road-ownership','road-geometry-ownership','north-front-traversal','bridge-parity','search-dedup','corridor-reconstruction','physical-corridor-surfaces','geodetic-bridge-traversal','terrain-coverage','camera-clearance','dump-truck','north-front-truck','road-surface-parity','waterway-precedence','swing-bridge-assembly','channel-road-continuity','north-front-real-crossing','north-front-landing','median-drain-parity','urban-engine-continuity','downtown-scale','albert-street-evidence','albert-frontage-repair','urban-detail-repair','hotel-crossings','reality-first','coastal-building-ground','building-openings','building-roof-parity','horizontal-contact-evidence','building-two-storeys','compound-building-massing','building-foundation-skirt','building-multi-storeys','building-room-partitions','building-footprint-index','building-ridge-roofs','building-concave-stairs','building-construction-policy','waterway-rail-policy','road-dimension-policy','construction-elevation-dependencies','world-metric-scale'];
 let failed=0;
 for(const test of tests){
   console.log('=== '+test+' ===');

@@ -30,3 +30,6 @@ Baseline d8f13cc CI 46166639512 FAIL TS2339 in waterwayRailPolicy.ts legacy evid
 
 ## v0.1.33 — construction validity and efficiency
 Shared exact elevation memo with revision-aware bounded capacity, structural sampling interface across topology and all detailed builders, and actual builder/projection dependency traces per resident chunk. Source replacement with unchanged ID triggers reconciliation. On DEM/hydrology revision, compare captured samples when existing asset signature matches; trace overflow invalidates conservatively. No coarse sampling or physical detail reduction. L3 only; L2 persistence and full asynchronous construction remain open. Tests construction-elevation-dependencies.ts; new CI/live/performance pending.
+
+## v0.1.34 — shared ellipsoid dimensional contract
+Detailed chunk topology and emission now use src/geodesy/localWgs84Metric.ts; the same differential metric is used by local collision queries/index padding and camera obstruction. The former hard-coded latitude and longitude clamps distorted authored physical metres. No changes to source footprints, heights, permanent data or inferred building layouts. See geodesy-physics.md and tests/world-metric-scale.ts. Legacy and other geospatial consumers, complete persistent assembly, source surveys and all reality requirements stay OPEN; CI and deployed acceptance pending.

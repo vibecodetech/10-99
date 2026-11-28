@@ -6,6 +6,11 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.34-alpha] — 2026-11-28
+### World scale — shared ellipsoidal local metric
+- Correct the detailed chunk construction latitude/longitude metre scale using WGS84 radii of curvature, shared with indexed collision and finite camera contacts. Retain exact source coordinates and existing physical dimensions; no arbitrary global scale. The metre offset chart remains local and does not resolve polar/antimeridian topology or the vertical datum.
+- Add independent GeographicLib finite-distance references, projected 5 m width checks at six latitudes and positive/negative finite camera contact checks. Existing 44 geometry suites retained. Source changes not yet validated by CI or live player tests.
+
 ## [0.1.33-alpha] — 2026-11-28
 ### Construction sampling and residency validity
 - Share exact terrain elevation samples across detailed topology, signatures and builders through bounded revision-aware memoization. No coordinate quantization, interpolation, physical coverage reduction or permanent data changes.
