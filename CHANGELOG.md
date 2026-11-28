@@ -3,6 +3,9 @@
 The latest heading is the exact version displayed in the game title and HUD and in release.json. Each gameplay-affecting update increments the version. Commit SHA distinguishes exact builds, including documentation-only commits. No entry implies owner acceptance.
 
 ## [0.1.15-alpha] — 2026-11-28
+### Engineering workflow follow-up (no gameplay version change)
+- GitHub final handoff job: six-slot exact-SHA evidence, recording index, open reality requirements, durable issue comment keyed by run/attempt; tests cover missing/stale evidence and green smoke not implying world completion.
+- Owner rejects empty hotel shell and inaccessible fake floors; global acceptance register keeps rooms, floor slabs, stairs, elevators, furnishing, persistence and source-backed visual fidelity open. Direct GitHub-to-ChatGPT event wake not configured.
 ### Smoke automation and observable UI identity (validation pending)
 - Separate exact-SHA core, flight and reconstruction suites for local and deployed builds; required coverage manifest and evidence-backed issue queue. Previous in-progress run kept independent.
 - Correct Cloudflare 1010 preflight client identification using documented descriptive User-Agent; no authentication bypass. Atlas exact search/inspector coordinate identity and heading telemetry; retain real pointer clicks with bounded software-renderer timeout.

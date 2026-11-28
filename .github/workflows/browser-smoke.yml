@@ -107,3 +107,44 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 tests/browser/publish_smoke_issues.py smoke-artifacts
+
+  repair-handoff:
+    # Runs after the suite matrix and issue publisher, including ordinary failures.
+    # Separate artifact and issue steps preserve handoff if issue permissions fail.
+    needs: [smoke, repair-queue]
+    if: always() && !cancelled()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    concurrency:
+      group: 10-99-continuous-repair-handoff
+      cancel-in-progress: false
+    env:
+      SMOKE_RESULT: ${{ needs.smoke.result }}
+      QUEUE_RESULT: ${{ needs.repair-queue.result }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download available evidence
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: 10-99-smoke-*-${{ github.run_id }}-${{ github.run_attempt }}
+          path: smoke-artifacts
+      - name: Validate and construct exact-run handoff
+        run: |
+          python3 tests/browser/test_repair_handoff.py
+          python3 tests/browser/repair_handoff.py --input smoke-artifacts --output repair-handoff
+      - name: Preserve handoff
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 10-99-repair-handoff-${{ github.run_id }}-${{ github.run_attempt }}
+          path: repair-handoff/
+          retention-days: 30
+          if-no-files-found: error
+      - name: Publish durable engineering update
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 tests/browser/repair_handoff.py --input smoke-artifacts --output repair-handoff --notify
