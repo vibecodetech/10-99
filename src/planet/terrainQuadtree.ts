@@ -20,6 +20,7 @@
 import * as THREE from 'three';
 import {selectTerrainFrontier,shouldRefineTerrain,buildWithinBudget} from './terrainCoverage.ts';
 import {createTerrainMaterial,type TerrainShaderUniforms} from './terrainMaterial.ts';
+import {needsUrbanTileRefresh} from '../geospatial/urbanTerrainPolicy.ts';
 
 import {WGS84_A, WGS84_B} from '../constants.ts';
 import {FloatingOrigin} from '../geodesy/floatingOrigin.ts';
@@ -162,10 +163,12 @@ export class TerrainQuadtree extends THREE.Group {
     cameraAltMeters: number,
     localCutoutCenter: THREE.Vector3 | null,
     localCutoutRadius: number,
+    urbanWaterHandoff=false,
   ): void {
     this.shaderUniforms.uSunDir.value.copy(sunDir);
     this.shaderUniforms.uTime.value = elapsedSec;
     this.shaderUniforms.uCamAlt.value = cameraAltMeters;
+    this.shaderUniforms.uUrbanWaterHandoff.value=urbanWaterHandoff?1:0;
     if (localCutoutCenter && localCutoutRadius > 1) {
       this.shaderUniforms.uLocalCutoutCenter.value.copy(localCutoutCenter);
       this.shaderUniforms.uLocalCutoutRadius.value = localCutoutRadius;
@@ -252,15 +255,28 @@ export class TerrainQuadtree extends THREE.Group {
     }
 
     this.buildQueue.sort((a, b) => a.level - b.level);
+    // Keep stale visible geometry until its replacement is built. Share the
+    // existing frame budget; do not clear all roots when detail data hydrates.
+    const revision=this.pipeline.getElevationRevision();
+    const stale:TerrainTileKey[]=[];
+    for(const id of desiredIds){
+      const tile=this.tileCache.get(id);if(!tile)continue;
+      const g=ecefToGeodetic(tile.centerEcef.x,tile.centerEcef.y,tile.centerEcef.z);
+      if(needsUrbanTileRefresh(tile.elevationRevision,revision,tile.key.level,g.latDeg,g.lonDeg))stale.push(tile.key);
+    }
     // Limit main-thread work by elapsed time as well as tile count. Root
     // coverage remains visible while delayed detail builds complete.
     const buildStart=performance.now();
-    this.lastBuildCount=buildWithinBudget(this.buildQueue,maxBuildsThisFrame,maxBuildsThisFrame===24?18:5,()=>performance.now(),key=>{
+    this.lastBuildCount=buildWithinBudget([...this.buildQueue,...stale],maxBuildsThisFrame,maxBuildsThisFrame===24?18:5,()=>performance.now(),key=>{
       const id = makeTileId(key);
-      if (!this.tileCache.has(id)) {
-        const built = buildTerrainTile(key, this.pipeline, this.lodHeatEnabled);
-        built.lastUsedFrame = this.frameCounter;
-        this.tileCache.set(id, built);
+      const previous=this.tileCache.get(id);
+      if(!previous||previous.elevationRevision!==revision){
+        const built=buildTerrainTile(key,this.pipeline,this.lodHeatEnabled);
+        built.lastUsedFrame=this.frameCounter;
+        this.tileCache.set(id,built);
+        const mesh=this.activeMeshes.get(id);
+        if(mesh)mesh.geometry=built.geometry;
+        previous?.geometry.dispose();
       }
     });
     this.lastBuildMs=performance.now()-buildStart;

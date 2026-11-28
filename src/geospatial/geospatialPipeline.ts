@@ -1,6 +1,8 @@
 /**
  * 10-99 System B — Persistent Geospatial Terrain & Elevation Pipeline
  *
+ * File: src/geospatial/geospatialPipeline.ts; consumers terrainTile.ts, localEnvironment.ts, physics.
+ * urbanTerrainPolicy.ts shares city LOD hydrology; test urban-engine-continuity.ts.
  * Purpose:
  *   Samples terrain elevation, bathymetry, coastlines, biome classification,
  *   and surface PBR albedo anywhere on 1:1 WGS84 Planet Earth with ZERO
@@ -33,6 +35,7 @@ import {
 } from '../types.ts';
 import {narcoElevationGrid} from '../world/narcoElevationGrid.ts';
 import {carveChannelTerrain} from '../world/channelTerrainProfile.ts';
+import {inBelizeCityTerrainRegion,useMappedHydrology} from './urbanTerrainPolicy.ts';
 import {narcoHydrology} from '../world/narcoHydrology.ts';
 import {narcoWorldRepo} from '../world/narcoWorldRepo.ts';
 import {classifyBiome} from './biomeClassifier.ts';
@@ -101,7 +104,9 @@ export class GeospatialPipeline {
     let elevationMeters: number;
     let provenance: DataProvenance = 'embedded-real-world';
 
-    const detailNoise = highDetail
+    // Urban hydrological corrections must not change with rendering LOD.
+    const urbanDetail=useMappedHydrology(highDetail,latDeg,lonDeg);
+    const detailNoise = urbanDetail
       ? fbm3D(nx * 240.0, ny * 240.0, nz * 240.0, 3)
       : 0;
 
@@ -112,7 +117,7 @@ export class GeospatialPipeline {
       } else if (elevationMeters <= -0.15) {
         landMask = Math.min(-0.06, -Math.abs(maskEval.signedDistDeg) - 0.06);
       }
-      if (highDetail && elevationMeters > 6.0) {
+      if (urbanDetail && elevationMeters > 6.0) {
         const micro = fbm3D(nx * 1800.0, ny * 1800.0, nz * 1800.0, 2);
         elevationMeters += micro * 0.42;
       }
@@ -184,7 +189,7 @@ export class GeospatialPipeline {
         }
       }
 
-      if (highDetail) {
+      if (urbanDetail) {
         const localReliefAmp =
           elevationMeters > 350 ? 28.0 : elevationMeters > 5 ? 4.2 : 1.2;
         elevationMeters +=
@@ -199,14 +204,10 @@ export class GeospatialPipeline {
     //    mapped rivers/canals/drains so the Caribbean Sea meets the seawall
     //    directly and Haulover Creek flows cleanly under every Belize bridge.
     let isUrbanBelize = false;
-    const inBelizeCityBox =
-      latDeg >= 17.465 &&
-      latDeg <= 17.540 &&
-      lonDeg >= -88.255 &&
-      lonDeg <= -88.165;
+    const inBelizeCityBox=inBelizeCityTerrainRegion(latDeg,lonDeg);
 
-    const coastQuery = highDetail ? narcoHydrology.queryCoastline(latDeg, lonDeg) : null;
-    const waterQuery = highDetail ? narcoHydrology.queryWaterway(latDeg, lonDeg) : null;
+    const coastQuery = urbanDetail ? narcoHydrology.queryCoastline(latDeg, lonDeg) : null;
+    const waterQuery = urbanDetail ? narcoHydrology.queryWaterway(latDeg, lonDeg) : null;
 
     if (coastQuery && coastQuery.absDistM < 620) {
       if (coastQuery.signedLandDistM < 0) {

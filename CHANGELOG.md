@@ -2,6 +2,16 @@
 
 The latest heading is the exact version displayed in the game title and HUD and in release.json. Each gameplay-affecting update increments the version. Commit SHA distinguishes exact builds, including documentation-only commits. No entry implies owner acceptance.
 
+## [0.1.6-alpha] — 2026-11-27
+### Implemented; validation pending
+- Owner v0.1.5-alpha 48.1 s free-flight recording: Albert/Albert West/South/Queen street frontage conflicts, sidewalk gaps, inconsistent paint, underwater jagged terrain and extensive apparent urban flooding at 246–391 m ASL. Stationary HUD does not establish a performance stall by itself.
+- Use the same mapped urban hydrology and elevation correction at coarse/fine LOD. Keep actual DEM and waterways intact.
+- Clip the previously unmasked ocean disc to the detailed local urban patch; distant tiles own sea representation. Refresh stale visible detailed urban tiles under existing build budget, replacing only after new geometry exists.
+- Conservative carriageway-clearance-aware entrance steps/canopy columns; preserve building footprints. Suppress provisional opposing centreline on explicit one-way/single-lane roads and exact narrow legacy downtown ways.
+- New actual DEM coarse/fine equality and facade/marking policy regressions. Local street photography and aerial sources retained in research.
+### Open
+- Actual aerial GPU visual acceptance, coarse triangle/interpolation accuracy, residual lowland/water boundary issues, exterior wall/footprint intersections, real sidewalk/paint/building survey, actual player tests, atlas responsiveness and public identity. No claim that all defects are fixed.
+
 ## [0.1.5-alpha] — 2026-11-27
 ### Implemented; validation pending
 - Owner recording v0.1.4-alpha (265.63 s): downtown road, canal, building and terrain visual defects remain; actual Princess Margaret Drive running at -0.8 m ASL near rounded 17.5051,-88.1964. Free-flight footage is not physical character collision evidence.

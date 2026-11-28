@@ -26,6 +26,7 @@ export interface TerrainShaderUniforms {
   uSunDir: {value: THREE.Vector3};
   uTime: {value: number};
   uCamAlt: {value: number};
+  uUrbanWaterHandoff:{value:number};
   uLodHeat: {value: number};
   uLocalCutoutCenter: {value: THREE.Vector3};
   uLocalCutoutRadius: {value: number};
@@ -41,6 +42,7 @@ export function createTerrainMaterial(earthTextures:BakedEarthTextures):{materia
       uSunDir: {value: new THREE.Vector3(0.6, -0.6, 0.4).normalize()},
       uTime: {value: 0},
       uCamAlt: {value: 1000},
+      uUrbanWaterHandoff:{value:0},
       uLodHeat: {value: 0},
       uLocalCutoutCenter: {value: new THREE.Vector3(0, -1e9, 0)},
       uLocalCutoutRadius: {value: 0},
@@ -63,6 +65,7 @@ export function createTerrainMaterial(earthTextures:BakedEarthTextures):{materia
           attribute vec3 aUnitDir;
           attribute vec3 aSeaLift;
           uniform float uCamAlt;
+          uniform float uUrbanWaterHandoff;
           varying vec3 vTerrainLocalPos;
           varying vec3 vTerrainWorldPos;
           varying vec3 vUnitDir;
@@ -73,7 +76,8 @@ export function createTerrainMaterial(earthTextures:BakedEarthTextures):{materia
           `#include <begin_vertex>
           // Lift only submerged vertices into the distant water representation.
           // Physical bathymetry stays unchanged; local ocean owns near water.
-          transformed += aSeaLift * smoothstep(700.0, 1400.0, uCamAlt);
+          // Outside the clipped urban micro-patch, tiles own the water representation.
+          transformed += aSeaLift * max(uUrbanWaterHandoff,smoothstep(700.0, 1400.0, uCamAlt));
           vTerrainLocalPos = position;
           vUnitDir = aUnitDir;`,
         )

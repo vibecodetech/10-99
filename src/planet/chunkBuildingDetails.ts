@@ -16,7 +16,8 @@
  * Dependencies:
  *   - `../world/worldRegistryTypes.ts`, `./chunkGeometryUtils.ts`.
  * Invariants:
- *   - Every building receives a physical street-facing door & steps at 1:1 scale.
+ *   - Entrance steps and canopy columns respect the caller's estimated clearance; constrained entries omit obstructive projections.
+ *   - Consumer chunkBuildingBuilder.ts; tests urban-engine-continuity.ts. Not surveyed accessibility.
  *   - Zero external network calls; 100% deterministic from Layer 2 metadata.
  * Limitations:
  *   - Procedural architectural approximations derived from OSM footprints & tags.
@@ -316,7 +317,8 @@ export function getArchitecturalSpec(
 export function emitPrimaryEntrance(
   doorBuf: PosNormUvColBuf, accentBuf: PosNormUvColBuf, stepBuf: PosNormUvBuf, winBuf: PosNormUvBuf,
   ax: number, az: number, dirX: number, dirZ: number, outX: number, outZ: number,
-  edgeLen: number, groundY: number, plinthTopY: number, spec: ArchitecturalSpec
+  edgeLen: number, groundY: number, plinthTopY: number, spec: ArchitecturalSpec,
+  clearanceM=2
 ): void {
   const cx = ax + dirX * (edgeLen * 0.5);
   const cz = az + dirZ * (edgeLen * 0.5);
@@ -346,7 +348,8 @@ export function emitPrimaryEntrance(
   const rise = Math.max(0.24, plinthTopY - groundY);
   const stepW = Math.min(edgeLen * 0.72, dw + 1.15);
   const steps = rise > 0.45 ? 3 : 2;
-  for (let s = 0; s < steps; s++) {
+  // No invented steps in a carriageway; constrained door remains provisional.
+  for (let s = 0; s < steps && clearanceM>=.58+(steps-1)*.36+.22; s++) {
     const stepH = rise * (1 - s / steps);
     const depthOut = 0.58 + s * 0.36;
     pushBox(stepBuf, cx + outX * depthOut, groundY + stepH * 0.5 - 0.04, cz + outZ * depthOut, outX, outZ, stepW, stepH + 0.08, 0.44);
@@ -354,11 +357,11 @@ export function emitPrimaryEntrance(
 
   // 4. Covered entrance canopy / storefront awning + portico columns
   const canopyW = Math.min(edgeLen * 0.84, dw + 1.65);
-  const canopyDepth = spec.semantic === 'bank' || spec.semantic === 'civic' ? 1.65 : 1.25;
+  const canopyDepth=Math.min(clearanceM/1.02,spec.semantic==='bank'||spec.semantic==='civic'?1.65:1.25);
   const canopyY = plinthTopY + dh + 0.24;
-  pushColoredBox(accentBuf, cx + outX * (canopyDepth * 0.52), canopyY, cz + outZ * (canopyDepth * 0.52), outX, outZ, canopyW, 0.22, canopyDepth, ar, ag, ab);
+  if(canopyDepth>=.35)pushColoredBox(accentBuf, cx + outX * (canopyDepth * 0.52), canopyY, cz + outZ * (canopyDepth * 0.52), outX, outZ, canopyW, 0.22, canopyDepth, ar, ag, ab);
 
-  if (spec.semantic === 'residential' || spec.semantic === 'bank' || spec.semantic === 'school' || spec.semantic === 'civic' || spec.semantic === 'church') {
+  if (canopyDepth>=.8&&clearanceM>=canopyDepth*.88+.09&&(spec.semantic === 'residential' || spec.semantic === 'bank' || spec.semantic === 'school' || spec.semantic === 'civic' || spec.semantic === 'church')) {
     const colH = canopyY - groundY;
     for (const side of [-0.44, 0.44]) {
       pushColoredBox(

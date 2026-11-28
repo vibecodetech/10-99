@@ -42,6 +42,7 @@ export interface BuiltTerrainTile {
   geometry: THREE.BufferGeometry;
   triangleCount: number;
   lastUsedFrame: number;
+  elevationRevision:number;
 }
 
 const LOD_HEAT_COLORS: readonly [number, number, number][] = [
@@ -330,5 +331,6 @@ export function buildTerrainTile(
     geometry,
     triangleCount: indices.length / 3,
     lastUsedFrame: 0,
+    elevationRevision:pipeline.getElevationRevision(),
   };
 }

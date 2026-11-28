@@ -21,7 +21,9 @@
  *     `./chunkGeometryUtils.ts`, `./chunkBuildingDetails.ts`.
  * Invariants:
  *   - Zero external runtime calls; deterministic per building ID.
- *   - Every building includes a physical 2.15–2.25 m door & entry steps.
+ *   - Entrance projections limited by estimated road clearance via buildingRoadClearance.ts.
+ *   - Door heights are estimated; constrained entrances omit obstructive exterior stairs/columns.
+ *   - Tests: urban-engine-continuity.ts; parcel/architecture accuracy remains unverified.
  * Limitations:
  *   - Procedurally approximates facades from OSM footprints, levels, and tags.
  */
@@ -29,6 +31,7 @@
 import * as THREE from 'three';
 
 import {fitBuildingEnvelope} from './buildingEnvelope.ts';
+import {buildFacadeClearance} from './buildingRoadClearance.ts';
 import {WGS84_MEAN_RADIUS} from '../constants.ts';
 import {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
 import {hash2D} from '../geospatial/noise.ts';
@@ -174,6 +177,7 @@ export function buildChunkBuildingsGeometry(
   const concreteSteps = createPosNormUvBuf();
   const inspectRecords: BuildingInspectRecord[] = [];
   const colliders: BuildingCollider[] = [];
+  const facadeClearance=buildFacadeClearance(chunk.roads,anchorLat,anchorLon,metersPerLat,metersPerLon);
 
   // Spatial-hash local street midpoints (40 m cells) so primary-facade lookup is O(1)
   const ROAD_CELL = 40.0;
@@ -370,7 +374,8 @@ export function buildChunkBuildingsGeometry(
           edgeLen,
           groundY,
           plinthTopY,
-          spec
+          spec,
+          facadeClearance((a.e+bPt.e)/2,(a.s+bPt.s)/2,dirX,dirZ,Math.min(edgeLen*.42,(spec.doorWidthM+1.65)/2))
         );
       }
 

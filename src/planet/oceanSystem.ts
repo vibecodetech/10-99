@@ -151,6 +151,9 @@ const HORIZON_OCEAN_FRAGMENT = /* glsl */ `
   uniform float uTime;
   uniform float uIsUnderwater;
   uniform float uOpacityScale;
+  uniform float uUrbanClip;
+  uniform vec3 uUrbanClipCenter;
+  uniform float uUrbanClipRadius;
 
   varying vec3 vWorldPos;
   varying vec3 vNormalWorld;
@@ -161,6 +164,9 @@ const HORIZON_OCEAN_FRAGMENT = /* glsl */ `
 
   void main() {
     #include <logdepthbuf_fragment>
+    // An unmasked horizon disc must not cover the coarse urban terrain.
+    // Within the detailed patch, normal depth testing still owns the shore.
+    if(uUrbanClip>0.5 && distance(vWorldPos,uUrbanClipCenter)>uUrbanClipRadius)discard;
 
     vec3 N = normalize(vNormalWorld);
     if (!gl_FrontFacing) N = -N;
@@ -262,6 +268,7 @@ export class OceanSystem extends THREE.Group {
         uAnchorOffset: {value: new THREE.Vector2(0, 0)},
         uIsUnderwater: {value: 0},
         uOpacityScale: {value: 1.0},
+        uUrbanClip:{value:0},uUrbanClipCenter:{value:new THREE.Vector3()},uUrbanClipRadius:{value:0},
       },
       vertexShader: HORIZON_OCEAN_VERTEX,
       fragmentShader: HORIZON_OCEAN_FRAGMENT,
@@ -285,10 +292,13 @@ export class OceanSystem extends THREE.Group {
     fogColor?: THREE.Color,
     skyZenithColor?: THREE.Color,
     fogDensity?: number,
+    urbanPatch?:{center:THREE.Vector3|null;radius:number},
   ): void {
     // Hand off to the tile water surface before the local terrain cutout
     // retires. The unmasked ocean disc otherwise covers low coastal land.
-    const showOcean = cameraAltMeters < 1_400;
+    // In the reconstructed city, tiles own distant water at every altitude.
+    // The local ocean only replaces water inside the active detailed patch.
+    const showOcean=urbanPatch?Boolean(urbanPatch.center&&urbanPatch.radius>1):cameraAltMeters<1_400;
     this.oceanMesh.visible = showOcean;
     if (!showOcean) return;
 
@@ -324,8 +334,10 @@ export class OceanSystem extends THREE.Group {
     u.uRadiusScale.value = radiusScale;
     u.uAnchorOffset.value.set(eastWorldM, northWorldM);
     u.uIsUnderwater.value = cameraAltMeters < 0 ? 1.0 : 0.0;
-    u.uOpacityScale.value =
-      1.0 - THREE.MathUtils.smoothstep(cameraAltMeters, 700, 1_400);
+    u.uUrbanClip.value=urbanPatch?1:0;
+    if(urbanPatch?.center)u.uUrbanClipCenter.value.copy(urbanPatch.center);
+    u.uUrbanClipRadius.value=urbanPatch?.radius??0;
+    u.uOpacityScale.value=urbanPatch?1:1.0-THREE.MathUtils.smoothstep(cameraAltMeters,700,1400);
   }
 
   dispose(): void {

@@ -44,6 +44,7 @@ import {createRoadSurfaceProjector} from './roadSurfaceTriangles.ts';
 import {northFrontLandingSections,isNorthFrontLandingSegment,NORTH_FRONT_BEFORE,NORTH_FRONT_AFTER} from './northFrontLanding.ts';
 import {emitRoadSidewalkSpans} from './roadSidewalkSpans.ts';
 import {emitMedianGeometry} from './chunkMedianGeometry.ts';
+import {shouldDrawOpposingCenterline} from './roadMarkingPolicy.ts';
 import {
   resolveChunkCorridorTopology,
   type ResolvedChunkCorridor,
@@ -367,7 +368,7 @@ export function buildChunkRoadsGeometry(
               rc.leftEdgeMode[i] === 'median' || rc.rightEdgeMode[i] === 'median';
             if (isDualCarriageway) {
               emitDashedLine(laneWhite, a, b, segLen, markStart, markEnd, nx, nz, yMark, 0.11, 3.8, 3.4);
-            } else {
+            } else if(shouldDrawOpposingCenterline(road)) {
               emitDashedLine(laneYellow, a, b, segLen, markStart, markEnd, nx, nz, yMark, 0.12, 4.5, 3.2);
             }
             emitEdgeLine(laneWhite, a, b, segLen, markStart, markEnd, nx, nz, halfW - 0.36, yMark, 0.11);
@@ -378,7 +379,7 @@ export function buildChunkRoadsGeometry(
             if (endIsJunction && usableLen > 6.8) {
               emitCrosswalk(laneWhite, a, b, segLen, segLen - trimEnd - 1.6, nx, nz, halfW - 0.6, yMark + 0.004);
             }
-          } else if (width >= 5.8 && usableLen > 5.5) {
+          } else if (width >= 5.8 && usableLen > 5.5 && shouldDrawOpposingCenterline(road)) {
             emitDashedLine(laneWhite, a, b, segLen, markStart, markEnd, nx, nz, yMark, 0.1, 3.0, 4.0);
           }
         }

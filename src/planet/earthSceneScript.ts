@@ -36,6 +36,7 @@ import {narcoWorldRepo} from '../world/narcoWorldRepo.ts';
 import {runtimeNetworkGuard} from '../world/runtimeNetworkGuard.ts';
 import {AtmosphereSystem} from './atmosphereSystem.ts';
 import {LocalEnvironment} from './localEnvironment.ts';
+import {inBelizeCityTerrainRegion} from '../geospatial/urbanTerrainPolicy.ts';
 import {OceanSystem} from './oceanSystem.ts';
 import {TerrainQuadtree} from './terrainQuadtree.ts';
 import {XrSessionBridge} from './xrSessionBridge.ts';
@@ -736,12 +737,14 @@ export class EarthSceneScript extends xb.Script {
     this.truck.sync(this.origin,this.appMode!=='title'&&this.activeCamGeo.altMeters<4500);
     this.truck.showHud(this.appMode==='playing'&&!this.freeFlight.isActive()&&!this.hud?.fullMap.isOpen()&&!this.hud?.devDrawer.isOpen());
     const cutout = this.localEnv.getCutoutState();
+    const urbanWater=inBelizeCityTerrainRegion(this.activeCamGeo.latDeg,this.activeCamGeo.lonDeg);
     this.terrain.syncRenderState(
       this.atmosphere.sunDirection,
       this.elapsedSec,
       this.activeCamGeo.altMeters,
       cutout.center,
       cutout.radius,
+      urbanWater,
     );
     this.terrain.updateStreaming(this.activeCamEcef, camera, this.origin);
 
@@ -754,6 +757,7 @@ export class EarthSceneScript extends xb.Script {
       this.atmosphere.horizonColor,
       this.atmosphere.zenithColor,
       this.atmosphere.getFogDensity(),
+      urbanWater?cutout:undefined,
     );
     this.measurer.update(this.origin, this.activeCamEcef);
 
