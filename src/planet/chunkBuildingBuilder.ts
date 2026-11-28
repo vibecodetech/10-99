@@ -31,7 +31,9 @@
  * Additional dependencies: src/world/albertStreetEvidence.ts, src/world/albertFrontageOverlay.ts,
  * src/planet/albertStorefront.ts, chunkBuildingSurfaces.ts, buildingRoadClearance.ts, buildingEnvelope.ts, worldCollisionSystem.ts.
  * Tests: tests/albert-frontage-repair.ts, tests/albert-street-evidence.ts.
- * Knowledge: .aistudio/knowledge/belize_city_reference_reconstruction/artifacts/research.md; CHANGELOG.md (0.1.10-alpha).
+ * Knowledge: .aistudio/knowledge/belize_city_reference_reconstruction/artifacts/research.md; CHANGELOG.md (0.1.11-alpha).
+ * New consumers/dependencies: buildingNameSigns.ts, buildingFacadeDetail.ts, src/world/buildingIdentity.ts.
+ * Named wall sign records are consumed by narcoChunk3dManager.ts; tests/urban-detail-repair.ts.
  * Status: implemented procedural approximation; owner visual acceptance pending.
  *   - Door heights are estimated; constrained entrances omit obstructive exterior stairs/columns.
  *   - Tests: urban-engine-continuity.ts; parcel/architecture accuracy remains unverified.
@@ -45,6 +47,9 @@ import {fitBuildingEnvelope} from './buildingEnvelope.ts';
 import {buildFacadeClearance} from './buildingRoadClearance.ts';
 import {albertSourceConflictNote} from '../world/albertStreetEvidence.ts';
 import {resolveAlbertFrontage} from '../world/albertFrontageOverlay.ts';
+import {resolveBuildingIdentities} from '../world/buildingIdentity.ts';
+import {createBuildingNameSign,type BuildingNameSign} from './buildingNameSigns.ts';
+import {emitWindowJoinery,emitFacadeFloorBand} from './buildingFacadeDetail.ts';
 import {applyAlbertStorefrontSpec,findAlbertFrontageEdge,hasAlbertRollerShutter,isAlbertRetail,emitAlbertRollerShutter,emitAlbertFlushEntrance} from './albertStorefront.ts';
 import {pushColoredTri,pushWallQuad,pushWindowQuad,emitConstrainedFlatRoof} from './chunkBuildingSurfaces.ts';
 import {WGS84_MEAN_RADIUS} from '../constants.ts';
@@ -77,6 +82,7 @@ export interface ChunkBuildingGeometries {
   accentPainted: THREE.BufferGeometry | null;
   concreteSteps: THREE.BufferGeometry | null;
   inspectRecords: BuildingInspectRecord[];
+  nameSigns:BuildingNameSign[];
   colliders: BuildingCollider[];
 }
 
@@ -105,6 +111,8 @@ export function buildChunkBuildingsGeometry(
   const accentPainted = createPosNormUvColBuf();
   const concreteSteps = createPosNormUvBuf();
   const inspectRecords: BuildingInspectRecord[] = [];
+  const nameSigns:BuildingNameSign[]=[];
+  const identities=resolveBuildingIdentities(chunk.buildings,chunk.pois);
   const colliders: BuildingCollider[] = [];
   const facadeClearance=buildFacadeClearance(chunk.roads,anchorLat,anchorLon,metersPerLat,metersPerLon);
 
@@ -131,7 +139,10 @@ export function buildChunkBuildingsGeometry(
     // Resolve only exact legacy source rings; both geometry and collision use
     // the same derived copy. No mutation of the persistent chunk or raw record.
     const source=chunk.buildings[bIdx],resolved=resolveAlbertFrontage(source);
-    const b=resolved.building,corrected=resolved.status==='corrected';
+    const identity=identities.get(source.id),corrected=resolved.status==='corrected';
+    // Preserve geometry and source names; use only a uniquely contained facility
+    // to enrich an otherwise unnamed building's architectural identity.
+    const b=identity?{...resolved.building,name:identity.name,kind:identity.kind}:resolved.building;
     if (b.footprint.length < 3) continue;
 
     let ring: Array<{e: number; s: number; lat: number; lon: number}> = [];
@@ -296,6 +307,17 @@ export function buildChunkBuildingsGeometry(
 
       // Emit street-facing primary entrance door, concrete steps, awning & signboard
       const isPrimaryEdge = i === primaryEdgeIdx && edgeLen >= 2.6;
+      // One readable, source-backed wall nameplate per named building. Keep
+      // unknown occupants unnamed; never draw the inspector's generic fallback.
+      if(isPrimaryEdge&&identity){
+        const sign=createBuildingNameSign(b.id,identity.name,(a.e+bPt.e)/2,(a.s+bPt.s)/2,dirX,dirZ,edgeLen,plinthTopY,spec.heightM,spec.doorHeightM);
+        if(sign){nameSigns.push(sign);spec.hasSignboard=false;}
+      }
+      // Storey bands and window joinery add shallow geometric detail only to
+      // street-facing facades, bounding the extra vertex budget.
+      if(isPrimaryEdge&&spec.levels>1&&spec.semantic!=='residential'){
+        for(let level=1;level<Math.min(spec.levels,12);level++)emitFacadeFloorBand(doorsTrim,(a.e+bPt.e)/2,(a.s+bPt.s)/2,plinthTopY+level*spec.floorHeightM,edgeLen,outX,outZ,spec.wallRgb);
+      }
       if (isPrimaryEdge && spec.heightM >= spec.doorHeightM + 0.3) {
         // Reconciled ground envelopes use shallow frontage details rather than
         // rebuilding speculative steps or columns in the protected public space.
@@ -383,6 +405,8 @@ export function buildChunkBuildingsGeometry(
               wx0, yMid + curH * 0.5, wz0
             );
 
+            if(isPrimaryEdge&&lv<3&&!(corrected&&isGroundShop&&hasAlbertRollerShutter(b.id)))
+              emitWindowJoinery(doorsTrim,wxCenter,wzCenter,yMid,curW,curH,outX,outZ,spec.semantic!=='residential');
             if (!corrected && isPrimaryEdge && lv < 2) {
               emitWindowShuttersAndAc(
                 doorsTrim,
@@ -448,7 +472,7 @@ export function buildChunkBuildingsGeometry(
           : b.heightEvidence.source === 'osm_levels_estimate'
             ? `Estimated from ${b.heightEvidence.value} OSM levels`
             : `Estimated from OSM building type: ${b.heightEvidence.value}`
-        : 'height provenance unavailable'} · procedural facade${albertSourceConflictNote(b.id)}${resolved.note}`,
+        : 'height provenance unavailable'} · procedural facade${identity?' · name from '+identity.source+' '+identity.sourceId:''}${albertSourceConflictNote(b.id)}${resolved.note}`,
       lat: b.center[0],
       lon: b.center[1],
       widthM: maxE - minE,
@@ -470,6 +494,7 @@ export function buildChunkBuildingsGeometry(
     accentPainted: toColoredBufferGeometry(accentPainted),
     concreteSteps: toBufferGeometry(concreteSteps),
     inspectRecords,
+    nameSigns,
     colliders,
   };
 }

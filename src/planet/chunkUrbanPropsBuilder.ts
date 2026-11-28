@@ -23,8 +23,11 @@
  *   - All horizontal water/promenade quads emit verified +Y upward normals.
  * Limitations:
  *   - Utility wires between poles are omitted to avoid sub-pixel aliasing.
- *   - Procedural road/park props use corridorPropClearance.ts; surveyed placement
- *     and cross-chunk occupancy remain unverified. Tests: dump-truck.ts.
+ *   - Procedural props use corridorPropClearance.ts and propBuildingClearance.ts; surveyed placement
+ *     and cross-chunk occupancy remain unverified. Tests: dump-truck.ts, urban-detail-repair.ts.
+ * File: src/planet/chunkUrbanPropsBuilder.ts; L3 transient geometry/instance buffers.
+ * Consumer: narcoChunk3dManager.ts. Public: buildChunkUrbanProps, createSharedUrbanFoliageGeos.
+ * Units: local metres, ASL and WGS84 degrees. No external IO; CHANGELOG.md (0.1.11-alpha).
  */
 
 import * as THREE from 'three';
@@ -40,6 +43,7 @@ import {
 } from './biomeGeometryFactory.ts';
 import {emitChannelGeometry} from './chunkChannelGeometry.ts';
 import {corridorPropClear} from './corridorPropClearance.ts';
+import {buildPropBuildingClearance,pointInLocalRing} from './propBuildingClearance.ts';
 import type {ResolvedChunkCorridor} from './chunkCorridorTopology.ts';
 import {
   createPosNormUvBuf,
@@ -87,9 +91,9 @@ export interface SharedUrbanFoliageGeos {
 export function createSharedUrbanFoliageGeos(): SharedUrbanFoliageGeos {
   const palmTrunk = createPalmTrunkGeometry();
   const palmCrown = createPalmCrownGeometry();
-  const treeTrunk = new THREE.CylinderGeometry(0.16, 0.3, 4.2, 7);
+  const treeTrunk = new THREE.CylinderGeometry(0.16, 0.3, 4.2, 12, 3);
   treeTrunk.translate(0, 2.1, 0);
-  const treeCrown = createBroadleafCrownGeometry();
+  const treeCrown = createBroadleafCrownGeometry(2);
   const shrub = new THREE.IcosahedronGeometry(0.85, 1);
   shrub.scale(1.35, 0.72, 1.35);
   shrub.translate(0, 0.45, 0);
@@ -130,6 +134,7 @@ export function buildChunkUrbanProps(
   pipeline: GeospatialPipeline,
   corridor?: ResolvedChunkCorridor,
   ownsWaterway: (id: string) => boolean = () => true,
+  clearanceCorridor: ResolvedChunkCorridor|undefined = corridor,
 ): ChunkUrbanPropsResult {
   const waterBuf = createPosNormUvBuf();
   const bankBuf = createPosNormUvBuf();
@@ -144,6 +149,10 @@ export function buildChunkUrbanProps(
   const promenadeStrips: SurfaceStripCollider[] = [];
   const barriers: BarrierSegmentCollider[] = [];
   const dummy = new THREE.Object3D();
+  // Reserve full foliage crown radii (including eaves), not just trunk bases.
+  const buildingClear=buildPropBuildingClearance(chunk.buildings,anchorLat,anchorLon,metersPerLat,metersPerLon);
+  const treeClear=(x:number,z:number)=>buildingClear(x,z,5.4);
+  const lampClear=(x:number,z:number)=>buildingClear(x,z,2.5);
 
   const toLocal = (lat: number, lon: number) => {
     const east = (lon - anchorLon) * metersPerLon;
@@ -214,8 +223,8 @@ export function buildChunkUrbanProps(
       seawallLampAccum += len;
       if (seawallLampAccum >= 26.0) {
         seawallLampAccum = 0;
-        emitStreetlight(steelBuf, lampBuf, mx + landX * 2.4, wallTopY + 0.05, mz + landZ * 2.4, seaX, seaZ, 6.8);
-        if (palmMatrices.length < 110) {
+        if(lampClear(mx+landX*2.4,mz+landZ*2.4))emitStreetlight(steelBuf, lampBuf, mx + landX * 2.4, wallTopY + 0.05, mz + landZ * 2.4, seaX, seaZ, 6.8);
+        if (palmMatrices.length < 110&&treeClear(mx+landX*3.8,mz+landZ*3.8)) {
           dummy.position.set(mx + landX * 3.8, wallTopY - 0.02, mz + landZ * 3.8);
           dummy.rotation.set(0.04, Math.atan2(seaX, seaZ), -0.02);
           dummy.scale.setScalar(0.86 + hash2D(i * 11, Math.round(mx), 29) * 0.36);
@@ -240,6 +249,7 @@ export function buildChunkUrbanProps(
       const ang = (i / palmCount) * Math.PI * 2 + rIdx * 0.35;
       const px = rb.centerEast + Math.cos(ang) * palmRingR;
       const pz = rb.centerSouth + Math.sin(ang) * palmRingR;
+      if(!treeClear(px,pz))continue;
       dummy.position.set(px, rb.elev + 0.18, pz);
       dummy.rotation.set(0.03, ang + 1.2, -0.02);
       dummy.scale.setScalar(0.88 + hash2D(rIdx * 17 + i, 5, 19) * 0.34);
@@ -253,6 +263,7 @@ export function buildChunkUrbanProps(
       const ang = (i / shrubCount) * Math.PI * 2 + 0.15;
       const sx = rb.centerEast + Math.cos(ang) * shrubRingR;
       const sz = rb.centerSouth + Math.sin(ang) * shrubRingR;
+      if(!buildingClear(sx,sz,1.8))continue;
       dummy.position.set(sx, rb.elev + 0.02, sz);
       dummy.rotation.set(0, ang, 0);
       dummy.scale.setScalar(0.72 + hash2D(rIdx * 29 + i, 11, 31) * 0.45);
@@ -267,7 +278,7 @@ export function buildChunkUrbanProps(
       const lx = rb.centerEast + Math.cos(ang) * lampR;
       const lz = rb.centerSouth + Math.sin(ang) * lampR;
       // Radial lamp positions can coincide with connected approach roads.
-      if(!corridorPropClear(corridor,lx,lz,.45))continue;
+      if(!corridorPropClear(clearanceCorridor,lx,lz,.45)||!lampClear(lx,lz))continue;
       emitStreetlight(steelBuf, lampBuf, lx, rb.elev - 0.18, lz, -Math.cos(ang), -Math.sin(ang), 8.2);
     }
   }
@@ -310,7 +321,7 @@ export function buildChunkUrbanProps(
         const side: -1 | 1 =
           leftOk && rightOk ? (lampTotal % 2 === 0 ? 1 : -1) : rightOk ? 1 : -1;
         const lx=px+side*nx*(rc.halfW+1.45),lz=pz+side*nz*(rc.halfW+1.45);
-        if(corridorPropClear(corridor,lx,lz,.45)&&!isInsideAnyWaterway(lx,lz,waterSegs)){
+        if(corridorPropClear(clearanceCorridor,lx,lz,.45)&&lampClear(lx,lz)&&!isInsideAnyWaterway(lx,lz,waterSegs)){
           emitStreetlight(steelBuf,lampBuf,lx,py,lz,-side*nx,-side*nz,8.6);lampTotal++;
         }
 
@@ -319,8 +330,11 @@ export function buildChunkUrbanProps(
         if (palmMatrices.length < 130 && hash2D(lampTotal * 7, i * 13, 41) < 0.65) {
           const tx = px + treeSide * nx * (rc.halfW + 3.4);
           const tz = pz + treeSide * nz * (rc.halfW + 3.4);
-          if (corridorPropClear(corridor,tx,tz,2)&&!isInsideAnyWaterway(tx, tz, waterSegs)) {
-            dummy.position.set(tx, py - 0.08, tz);
+          if (corridorPropClear(clearanceCorridor,tx,tz,2)&&treeClear(tx,tz)&&!isInsideAnyWaterway(tx, tz, waterSegs)) {
+            // Sample the tree's actual ground rather than the neighboring road.
+            const ground=toLocal(anchorLat-tz/metersPerLat,anchorLon+tx/metersPerLon).elev;
+            if(ground<.35){cursor+=spacing;continue;}
+            dummy.position.set(tx, ground, tz);
             dummy.rotation.set(0, hash2D(lampTotal, 3, 17) * Math.PI * 2, 0);
             dummy.scale.setScalar(0.84 + hash2D(lampTotal, 9, 23) * 0.42);
             dummy.updateMatrix();
@@ -349,13 +363,16 @@ export function buildChunkUrbanProps(
     if (cElev < 0.35) continue;
     if (roundabouts.some((rb) => Math.hypot(rb.centerEast - cx, rb.centerSouth - cz) < rb.outerRadiusM + 2.0)) continue;
 
+    const landRing=area.coords.map(([la,lo])=>({x:(lo-anchorLon)*metersPerLon,z:-(la-anchorLat)*metersPerLat}));
     const treesHere = area.kind === 'forest' || area.kind === 'wood' ? 6 : 3;
     for (let k = 0; k < treesHere; k++) {
       const h1 = hash2D(nIdx * 13 + k, 7, 61), h2 = hash2D(nIdx * 13 + k, 19, 71);
       const offR = 2.0 + h1 * 8.5, ang = h2 * Math.PI * 2;
       const tx = cx + Math.cos(ang) * offR, tz = cz + Math.sin(ang) * offR;
-      if (!corridorPropClear(corridor,tx,tz,2)||isInsideAnyWaterway(tx, tz, waterSegs)) continue;
-      dummy.position.set(tx, cElev, tz);
+      if (!pointInLocalRing(tx,tz,landRing)||!corridorPropClear(clearanceCorridor,tx,tz,2)||!treeClear(tx,tz)||isInsideAnyWaterway(tx, tz, waterSegs)) continue;
+      const ground=toLocal(anchorLat-tz/metersPerLat,anchorLon+tx/metersPerLon).elev;
+      if(ground<.35)continue;
+      dummy.position.set(tx, ground, tz);
       dummy.rotation.set(0, ang, 0);
       dummy.scale.setScalar(0.85 + h1 * 0.48);
       dummy.updateMatrix();

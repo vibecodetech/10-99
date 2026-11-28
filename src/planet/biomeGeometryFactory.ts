@@ -16,6 +16,9 @@
  *   - All geometries are positioned with their base at `y = 0` for clean
  *     WGS84 terrain grounding.
  * Limitations:
+ * File: src/planet/biomeGeometryFactory.ts; L3 shared reusable geometry and textures.
+ * Consumer: chunkUrbanPropsBuilder.ts and biome vegetation renderer. Units: metres.
+ * Tests: urban-detail-repair.ts; CHANGELOG.md (0.1.11-alpha). No surveyed trees.
  *   - Procedural foliage silhouettes; future phases can swap in photogrammetry
  *     or botanical LOD assets via the same factory interface.
  */
@@ -78,7 +81,7 @@ export function mergeBufferGeometries(
 }
 
 export function createPalmTrunkGeometry(): THREE.BufferGeometry {
-  const geo = new THREE.CylinderGeometry(0.11, 0.24, 7.2, 8, 7);
+  const geo = new THREE.CylinderGeometry(0.11, 0.24, 7.2, 12, 14);
   geo.translate(0, 3.6, 0);
   const pos = geo.getAttribute('position') as THREE.BufferAttribute;
   for (let i = 0; i < pos.count; i++) {
@@ -113,7 +116,7 @@ export function createPalmCrownGeometry(): THREE.BufferGeometry {
       const angle = (f / tier.count) * Math.PI * 2 + tier.phase;
       const cosA = Math.cos(angle);
       const sinA = Math.sin(angle);
-      const segs = 5;
+      const segs = 10;
       const verts: number[] = [];
       const idxs: number[] = [];
 
@@ -152,7 +155,7 @@ export function createPalmCrownGeometry(): THREE.BufferGeometry {
   return mergeBufferGeometries(parts);
 }
 
-export function createBroadleafCrownGeometry(): THREE.BufferGeometry {
+export function createBroadleafCrownGeometry(detail:1|2=1): THREE.BufferGeometry {
   const lobes: Array<[number, number, number, number]> = [
     [0, 6.2, 0, 2.15],
     [1.35, 5.65, 0.65, 1.55],
@@ -161,7 +164,15 @@ export function createBroadleafCrownGeometry(): THREE.BufferGeometry {
     [-0.55, 6.95, 0.85, 1.4],
   ];
   const parts = lobes.map(([x, y, z, r]) => {
-    const g = new THREE.IcosahedronGeometry(r, 1);
+    const g = new THREE.IcosahedronGeometry(r, detail);
+    // Small deterministic radial irregularity avoids a perfectly spherical crown.
+    const p=g.getAttribute('position');
+    for(let i=0;i<p.count;i++){
+      const px=p.getX(i),py=p.getY(i),pz=p.getZ(i);
+      const f=1+.09*Math.sin(px*7+py*4+pz*5)*Math.cos(pz*6-px*3);
+      p.setXYZ(i,px*f,py*f,pz*f);
+    }
+    g.computeVertexNormals();
     g.scale(1.08, 0.86, 1.08);
     g.translate(x, y, z);
     return g;

@@ -1,5 +1,5 @@
 /**
- * NARCO System B — Persistent World Registry & Chunk Schema Types
+ * File: src/world/worldRegistryTypes.ts — persistent world registry & chunk schema types
  *
  * Purpose:
  *   Defines canonical TypeScript interfaces for NARCO's Layer 2 Persistent
@@ -17,6 +17,9 @@
  *   - Chunk IDs follow deterministic geographic addressing (`bz_r{row}_c{col}`).
  *   - Coordinates are WGS84 decimal degrees (`[lat, lon]`).
  * Limitations:
+ *   - Optional facilityKind preserves source business/public-service tags, no invented identity.
+ * Consumer: buildingIdentity.ts, belizeOsmExtractor.mjs (schema contract); tests/urban-detail-repair.ts.
+ * CHANGELOG.md (0.1.11-alpha). Layer L2 types; no runtime state or IO.
  *   - Gameplay overlay records are reserved structurally for future phases and
  *     carry no Phase 1 gameplay behavior.
  */
@@ -164,6 +167,8 @@ export interface NarcoBuilding {
   id: string;
   name: string;
   kind: string;
+  /** Explicit named facility tag from a newer construction-time source import. */
+  facilityKind?:string;
   height: number;
   heightEvidence?: {source: 'osm_height' | 'osm_levels_estimate' | 'type_estimate'; value: string};
   roofShape: string;

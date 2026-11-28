@@ -23,7 +23,12 @@
  *     `./chunkDebugOverlayBuilder.ts`, `./worldCollisionSystem.ts`.
  * Invariants:
  *   - ZERO external geographical network calls.
- *   - All geometries, overlays, and colliders are cleaned up on eviction/flush.
+ *   - All geometries, overlays, sign atlas materials/textures and colliders are cleaned up on eviction/flush.
+ * File: src/planet/narcoChunk3dManager.ts; L3 GPU and active collider ownership.
+ * New dependencies: buildingNameSigns.ts, propBuildingClearance.ts; full resolved corridor passed to prop clearance.
+ * Cached polygon clearance also protects generic biome foliage in visible resident chunks.
+ * Units: WGS84 degrees, ECEF and chunk local metres. Tests: urban-detail-repair.ts.
+ * CHANGELOG.md (0.1.11-alpha); source nameplates provisional.
  * Limitations:
  *   - Active 3D street/building streaming operates below 4,500 m camera ASL.
  */
@@ -56,6 +61,8 @@ import {
   type InfraDebugMaterials,
 } from './chunkDebugOverlayBuilder.ts';
 import {buildChunkLandmarks} from './chunkLandmarkBuilder.ts';
+import {buildBuildingSignBatches,type BuildingSignBatch} from './buildingNameSigns.ts';
+import {buildPropBuildingClearance} from './propBuildingClearance.ts';
 import {buildChunkRoadsGeometry} from './chunkRoadBuilder.ts';
 // Exact render-frame conversion preserves the source coordinates used by collision.
 import {ChunkGeodeticProjection} from './chunkGeodeticProjection.ts';
@@ -89,6 +96,8 @@ interface LoadedChunkGpu {
   collisionBundle: ChunkCollisionBundle;
   debugOverlays: ChunkDebugOverlays | null;
   geometries: THREE.BufferGeometry[];
+  signBatches:BuildingSignBatch[];
+  buildingClear:ReturnType<typeof buildPropBuildingClearance>;
 }
 
 export class NarcoChunk3dManager extends THREE.Group {
@@ -369,10 +378,13 @@ export class NarcoChunk3dManager extends THREE.Group {
     addMesh(buildings.doorsTrim, this.materials.doorTrimMat, false, true);
     addMesh(buildings.accentPainted, this.materials.accentPaintedMat, false, true);
     addMesh(buildings.concreteSteps, this.materials.concreteStructMat, false, true);
+    // Batched physical wall signs use the same geodetic projection as walls.
+    const signBatches=buildBuildingSignBatches(buildings.nameSigns);
+    for(const batch of signBatches)addMesh(batch.geometry,batch.material,false,false);
 
     // 4. Build coordinated canals, anchored railings (+ barriers), lamps & greenery
     const props = buildChunkUrbanProps(
-      chunk, roads.roundabouts, anchorLat, anchorLon, metersPerLat, metersPerLon, this.pipeline, {...corridor, roads: corridor.roads.filter((road) => ownsRoad(road.road.id))}, ownsWaterway
+      chunk, roads.roundabouts, anchorLat, anchorLon, metersPerLat, metersPerLon, this.pipeline, {...corridor, roads: corridor.roads.filter((road) => ownsRoad(road.road.id))}, ownsWaterway,corridor
     );
     addMesh(props.waterSurface, this.materials.canalWaterMat, false, true);
     addMesh(props.embankmentConcrete, this.materials.concreteStructMat, false, true);
@@ -428,6 +440,8 @@ export class NarcoChunk3dManager extends THREE.Group {
       collisionBundle,
       debugOverlays: null,
       geometries,
+      signBatches,
+      buildingClear:buildPropBuildingClearance(chunk.buildings,anchorLat,anchorLon,metersPerLat,metersPerLon),
     };
     this.applyDebugOverlaysToEntry(entry);
 
@@ -438,6 +452,9 @@ export class NarcoChunk3dManager extends THREE.Group {
   private disposeEntry(entry: LoadedChunkGpu): void {
     this.remove(entry.group);
     for (const g of entry.geometries) g.dispose();
+    // Atlas geometries are already in the owned geometry list; release the
+    // per-chunk materials/textures as well on eviction and flush.
+    for(const batch of entry.signBatches){batch.material.dispose();batch.texture.dispose();}
     if (entry.debugOverlays) {
       for (const g of entry.debugOverlays.geometries) g.dispose();
     }
@@ -480,7 +497,9 @@ export class NarcoChunk3dManager extends THREE.Group {
     for (const entry of this.loaded.values()) {
       if (!entry.group.visible) continue;
       const b = entry.data.bounds;
-      if (lat < b.minLat || lat > b.maxLat || lon < b.minLon || lon > b.maxLon) continue;
+      // Adjacent visible chunks may have roof envelopes crossing the cell boundary.
+      if (lat < b.minLat-6/mLat || lat > b.maxLat+6/mLat || lon < b.minLon-6/mLon || lon > b.maxLon+6/mLon) continue;
+      if(!entry.buildingClear((lon-entry.anchorLon)*entry.metersPerLon,-(lat-entry.anchorLat)*entry.metersPerLat,5.4))return true;
       for (const road of entry.data.roads) {
         const half = Math.max(3.5, (road.width || 6) * 0.5) + 2.4;
         for (let i = 0; i < road.coords.length - 1; i++) {
@@ -494,9 +513,6 @@ export class NarcoChunk3dManager extends THREE.Group {
           const t = lenSq > 1e-4 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / lenSq)) : 0;
           if (Math.hypot(ax + t * dx, ay + t * dy) <= half) return true;
         }
-      }
-      for (const bld of entry.data.buildings) {
-        if (Math.hypot((bld.center[1] - lon) * mLon, (bld.center[0] - lat) * mLat) < 11) return true;
       }
       for (const ww of entry.data.waterways) {
         const half = Math.max(3.0, (ww.width || 10) * 0.5) + 1.5;

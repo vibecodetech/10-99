@@ -6,7 +6,7 @@
  * Non-responsibilities: identify new roads, survey driveways, edit source coordinates.
  * Layer: L3 geometry construction; caller owns buffers and collider arrays.
  * Depends on: chunkRoadMarkings.ts, chunkCorridorTypes.ts, roadSurfaceTriangles.ts,
- * chunkGeometryUtils.ts, worldCollisionSystem.ts. Consumer: chunkRoadBuilder.ts.
+ * chunkGeometryUtils.ts, worldCollisionSystem.ts, curbEdgePaint.ts. Consumer: chunkRoadBuilder.ts.
  * Units: local metres, normalized arc parameter, WGS84 degrees, metres ASL.
  * Contract: ordinary segments retain existing exclusions; a recognized short bridge
  * landing or identified commercial way replaces missing trimmed spans with flush pavement and short curb ramps.
@@ -15,6 +15,7 @@
  * Tests: tests/north-front-landing.ts, tests/north-front-real-crossing.ts, tests/albert-frontage-repair.ts.
  * Knowledge: recording-audit-register.md, CHANGELOG.md. Status: CI pending.
  */
+import {emitCurbEdgePaint} from './curbEdgePaint.ts';
 import {emitContinuousSidewalkRibbon,lerpPt} from './chunkRoadMarkings.ts';
 import type {ResolvedRoadCorridor} from './chunkCorridorTypes.ts';
 import type {PosNormUvBuf} from './chunkGeometryUtils.ts';
@@ -27,7 +28,7 @@ type Interval=readonly[number,number];
 type Span={u0:number;u1:number;step0:number;step1:number};
 type Inputs={rc:ResolvedRoadCorridor;i:number;segLen:number;trimStart:number;trimEnd:number;
   step:number;width:number;v0:number;v1:number;left:Side;right:Side;landing:boolean;
-  curb:PosNormUvBuf;strips:SurfaceStripCollider[];supportTriangles:ReturnType<typeof createRoadSurfaceProjector>};
+  curb:PosNormUvBuf;edgePaint?:PosNormUvBuf;strips:SurfaceStripCollider[];supportTriangles:ReturnType<typeof createRoadSurfaceProjector>};
 
 /** Cover the whole normalized landing, using zero curb height inside actual cut
  * intervals and short transitions outside. No fabricated invisible support. */
@@ -58,7 +59,10 @@ export function emitRoadSidewalkSpans(c:Inputs):void{
       if(!landing&&(u1-u0)*segLen<.05)continue;
       const oa=lerpPt(outA,outB,u0),ob=lerpPt(outA,outB,u1);
       oa.y+=step0-step;ob.y+=step1-step;
-      const top=emitContinuousSidewalkRibbon(c.curb,lerpPt(inA,inB,u0),lerpPt(inA,inB,u1),oa,ob,step0,v0+(v1-v0)*u0,v0+(v1-v0)*u1,isLeft,step1);
+      const ia=lerpPt(inA,inB,u0),ib=lerpPt(inA,inB,u1);
+      const top=emitContinuousSidewalkRibbon(c.curb,ia,ib,oa,ob,step0,v0+(v1-v0)*u0,v0+(v1-v0)*u1,isLeft,step1);
+      // Paint only this road-facing curb, never mapped standalone pedestrian paths.
+      if(c.edgePaint)emitCurbEdgePaint(c.edgePaint,ia,ib,oa,ob,step0,step1,isLeft);
       const lerp=(a:number,b:number,t:number)=>a+(b-a)*t;
       c.strips.push({lat1:lerp(outA.lat,outB.lat,u0),lon1:lerp(outA.lon,outB.lon,u0),
         lat2:lerp(outA.lat,outB.lat,u1),lon2:lerp(outA.lon,outB.lon,u1),halfWidthM:width*.55,

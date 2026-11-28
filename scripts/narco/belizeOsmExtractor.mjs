@@ -1,6 +1,7 @@
 import {buildingHeight} from './buildingHeight.mjs';
 import {waterwayWidth} from './waterwayWidth.mjs';
 import {roadSemantics} from './roadSemantics.mjs';
+import {namedFacilityKind} from './namedFacilityKind.mjs';
 /**
  * NARCO System A — Belize OpenStreetMap Feature Extractor & Chunker
  *
@@ -17,6 +18,10 @@ import {roadSemantics} from './roadSemantics.mjs';
  *   - ./osmPbfDecoder.mjs, ./sourceArchive.mjs, ./roadSemantics.mjs.
  *   - Road widths retain provenance, lane count and direction when supplied.
  *     Existing persisted packages require a reviewed reconstruction run.
+ * File: scripts/narco/belizeOsmExtractor.mjs; L1 -> L2 data extraction.
+ * Depends also on namedFacilityKind.mjs; consumer belizeWorldBuilder.mjs.
+ * New named facility node/way metadata is preserved; no guessed identities.
+ * Tests: urban-detail-repair.ts; CHANGELOG.md (0.1.11-alpha).
  * Invariants:
  *   - Build/import-time Node.js tool only; zero runtime browser dependency.
  *   - Output ordering is deterministic across identical source inputs.
@@ -207,7 +212,7 @@ export function extractBelizeOsm(pbfPath) {
         });
       } else if (
         name &&
-        (aeroway === 'aerodrome' ||
+        (namedFacilityKind(tags) || aeroway === 'aerodrome' ||
           aeroway === 'helipad' ||
           amenity === 'ferry_terminal' ||
           amenity === 'hospital' ||
@@ -220,7 +225,7 @@ export function extractBelizeOsm(pbfPath) {
           tags.man_made === 'lighthouse')
       ) {
         stats.pois++;
-        const kind = aeroway || amenity || tourism || historic || tags.man_made || 'landmark';
+        const kind = namedFacilityKind(tags) || aeroway || amenity || tourism || historic || tags.man_made || 'landmark';
         searchEntries.push({
           id: `n_${id}`,
           name,
@@ -325,12 +330,15 @@ export function extractBelizeOsm(pbfPath) {
           id: `b_${id}`,
           name,
           kind: building,
+          ...(namedFacilityKind(tags)?{facilityKind:namedFacilityKind(tags)}:{}),
           ...buildingHeight(tags),
           roofShape: tags['roof:shape'] || '',
           center: [cLat, cLon],
           footprint: pts.length > 24 ? simplifyPolyline(pts, 0.00003) : pts,
         });
         stats.buildings++;
+        // Named building ways participate in the internal Atlas immediately.
+        if(name)searchEntries.push({id:`b_${id}`,name,kind:namedFacilityKind(tags)||building,category:'landmark',lat:cLat,lon:cLon,region:'Belize'});
         return;
       }
 

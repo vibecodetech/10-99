@@ -21,6 +21,10 @@
  *   - Zero external network calls; 100% deterministic from Layer 2 metadata.
  * Limitations:
  *   - Procedural architectural approximations derived from OSM footprints & tags.
+ * File: src/planet/chunkBuildingDetails.ts; L3, owns spec and emitted detail buffers.
+ * Public: architectural spec, classifier, facade emitters and inspector types.
+ * Units: local metres; no source mutation; source-backed facility classes included.
+ * Tests: urban-detail-repair.ts, urban-engine-continuity.ts; CHANGELOG.md (0.1.11-alpha).
  */
 
 import type {NarcoBuilding} from '../world/worldRegistryTypes.ts';
@@ -141,8 +145,8 @@ export function classifySemanticBuilding(b: NarcoBuilding): SemanticBuildingClas
     kind.includes('public') ||
     kind.includes('civic') ||
     kind.includes('government') ||
-    kind.includes('hospital') ||
-    /court|city hall|ministry|police|post office|museum|library|embassy|customs|hospital|clinic|civic/.test(name)
+    kind.includes('hospital') || /^(clinic|doctors|dentist|police|fire_station|townhall|library|post_office|community_centre)$/.test(kind) ||
+    /court|city hall|ministry|police|fire station|fire department|post office|museum|library|embassy|customs|hospital|clinic|civic/.test(name)
   ) {
     return 'civic';
   }
@@ -159,7 +163,7 @@ export function classifySemanticBuilding(b: NarcoBuilding): SemanticBuildingClas
     kind.includes('retail') ||
     kind.includes('supermarket') ||
     kind.includes('shop') ||
-    kind.includes('office') ||
+    kind.includes('office') || /^(restaurant|cafe|pharmacy|fuel|marketplace)$/.test(kind) ||
     /brodies|supermarket|store|shop|market|digi|pharmacy|restaurant|cafe|bakery|plaza|mall|hardware|auto|bar|grill/.test(name)
   ) {
     return 'retail';
@@ -408,8 +412,10 @@ export function emitWindowShuttersAndAc(
         x1, yMid - halfH, z1,
         x1, yMid + halfH, z1,
         x0, yMid + halfH, z0,
-        0, 0, 1, 1,
-        sr, sg, sb
+        // RGB precedes UV bounds in pushColoredQuadUV; reversed arguments
+        // previously forced all shutters to saturated blue.
+        sr, sg, sb,
+        0, 0, 1, 1
       );
     }
   }

@@ -10,6 +10,9 @@
  * Responsibilities:
  *   - Classify circular roundabout loops from real OSM road geometry.
  *   - Emit curb rings, turf disks, and monument plinth/flagpole meshes.
+ * File: src/planet/chunkRoundaboutBuilder.ts; L3 geometry; local metres.
+ * Red curb only on outer 12 cm lip, original island envelope preserved.
+ * Tests: urban-detail-repair.ts; CHANGELOG.md (0.1.11-alpha).
  *   - Route the mapped National Flags Monument to its photo-informed asset.
  *   - Output `RoundaboutIslandSpec` metadata for urban palm/shrub/lamp placement.
  * Dependencies:
@@ -152,7 +155,10 @@ export function buildRoundaboutIsland(
   const outerR = info.avgR + halfW;
   const baseY = info.elev + layerY;
 
-  pushRingBand(buffers.redCurb, info.cx, baseY - 0.02, info.cz, innerR - 0.55, innerR + 0.12, 0.24, 32);
+  // Preserve the original island footprint and top elevation, but color only
+  // its outer road-facing 12 cm lip. The inner 55 cm remains concrete.
+  pushRingBand(buffers.curb, info.cx, baseY - 0.02, info.cz, innerR - 0.55, innerR, 0.24, 32);
+  pushRingBand(buffers.redCurb, info.cx, baseY - 0.02, info.cz, innerR, innerR + 0.12, 0.24, 32);
   pushRingBand(buffers.curb, info.cx, baseY - 0.02, info.cz, innerR - 1.05, innerR - 0.55, 0.3, 32);
   pushDisk(buffers.turf, info.cx, baseY + 0.24, info.cz, Math.max(2.0, innerR - 0.98), 32, 0.08, 0.52);
 
