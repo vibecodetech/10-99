@@ -110,3 +110,11 @@ Baseline d8f13cc engineering FAIL 46166639512 (TS2339 legacy evidence optional f
 
 ### v0.1.33-alpha — construction sampling and validity
 Baseline bd3bbde engineering PASS 46166968690 (43/43 geometry suites; 5382 records), knowledge PASS 46166968801; browser 46166968706 active. Audit found repeated elevation samples, centre-only signature gaps and unchanged-ID source replacement bypass. Exact memo, actual dependency traces and replacement reconciliation implemented; local full validation NOT RUN; new CI, deployment and benchmark pending. No issue closure.
+
+## GitLab handoff cutover — 2026-11-28
+
+Canonical GitLab project 89599650, protected main, no GitHub access. Exact tested v0.1.33-alpha revision `648454ab7c3bd232c76ca4b62a6e100e3d2970d3`, [pipeline 3127328348](https://gitlab.com/10-99-group/10-99/-/pipelines/3127328348): migration byte parity 418/418, engineering (44/44 geometry), production and knowledge PASS. Local core 22 PASS/8 FAIL; flight 10/1; world 9/2 observed case records. All 11 failures have exact verified release identity in triage and are tracked in [coordination issue #1](https://gitlab.com/10-99-group/10-99/-/work_items/1) and work items #2–12. Deployed suites NOT RUN; case timeout does not prove geometry or performance root cause. Review original artifacts where accessible; no owner closure.
+
+GitLab handoff job .gitlab/ci/handoff.yml and tests/browser/gitlab_handoff.py generate local suite work keys and open reality requirements, retaining independent deployed status. test_gitlab_handoff.py exercises stale/missing/contradictory evidence and stable keys. Scheduled repair task uses GitLab connector for issue creation/deduplication and run notes (stable marker 10-99-smoke:target:suite:case and 10-99-pipeline:id), reads exact-SHA logs before repairs; no CI API credentials or legacy publisher invoked. First automated handoff execution pending. No automatic closure; existing recording and world backlog remain open.
+
+Cloudflare account and Worker read access verified. Creation of private GitLab repository connection returned Cloudflare error 8000008; owner must authorize GitLab in Cloudflare. Existing production Worker unchanged. Infrastructure-only change; keep v0.1.33-alpha. 
