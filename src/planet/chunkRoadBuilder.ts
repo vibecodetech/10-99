@@ -30,6 +30,7 @@
  * Units: construction east/up/south metres, WGS84 degrees, ASL metres; deterministic, no IO.
  * Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/world-reconstruction.md; CHANGELOG.md (0.1.13-alpha).
  * Status: implemented, owner acceptance and complete junction fidelity pending.
+ * Global standalone path cuts: roadFootwaySpans.ts; tests/reality-first.ts; CHANGELOG.md (0.1.14-alpha).
  * Sidewalk spans delegated to roadSidewalkSpans.ts; exact North Front endpoint miters from northFrontLanding.ts.
  * Albert legacy way uses continuous lowered crossing aprons and provisional red curb lip only;
  * concrete walking surface remains unpainted; source identity gate src/world/albertStreetEvidence.ts. Tests: tests/albert-frontage-repair.ts.
@@ -51,6 +52,7 @@ import {emitCulvertStructures} from './chunkCulvertStructures.ts';
 import {buildContinuousBridge} from './chunkBridgeBuilder.ts';
 import {createRoadSurfaceProjector} from './roadSurfaceTriangles.ts';
 import {northFrontLandingSections,isNorthFrontLandingSegment,NORTH_FRONT_BEFORE,NORTH_FRONT_AFTER} from './northFrontLanding.ts';
+import {emitOpenFootway} from './roadFootwaySpans.ts';
 import {emitRoadSidewalkSpans} from './roadSidewalkSpans.ts';
 import {isAlbertContinuousApron} from '../world/albertStreetEvidence.ts';
 import {emitMedianGeometry} from './chunkMedianGeometry.ts';
@@ -318,6 +320,13 @@ export function buildChunkRoadsGeometry(
 
       // Top asphalt/pavement ribbon (+Y upward normal) + downward shoulder skirts
       const skirtDrop = rc.segIsCulvert[i] ? 0.45 : 0.30;
+      // A pedestrian line across asphalt is not a second physical sidewalk.
+      const footCuts=rc.footwayVehicleCuts?.[i];
+      if(isFootway&&footCuts?.length){
+        emitOpenFootway({buf:curb,strips,support:supportTriangles,quad:[lA,rA,rB,lB],cuts:footCuts,v0,v1,drop:skirtDrop,
+          strip:{lat1:a.lat,lon1:a.lon,lat2:b.lat,lon2:b.lon,halfWidthM:halfW+.12,startElevM:a.rawElev+layerY,endElevM:b.rawElev+layerY,kind:'sidewalk',roadName,roadWidthM:width}});
+        continue;
+      }
       pushQuadUV(targetRoadBuf, ta.x, ta.y, ta.z, tb.x, tb.y, tb.z, tc.x, tc.y, tc.z, td.x, td.y, td.z, 0, v0, 1, v1);
       pushQuadUV(targetRoadBuf, ta.x, ta.y - skirtDrop, ta.z, ta.x, ta.y, ta.z, td.x, td.y, td.z, td.x, td.y - skirtDrop, td.z, 0, v0, 0.15, v1);
       pushQuadUV(targetRoadBuf, tc.x, tc.y - skirtDrop, tc.z, tc.x, tc.y, tc.z, tb.x, tb.y, tb.z, tb.x, tb.y - skirtDrop, tb.z, 0, v0, 0.15, v1);

@@ -2,6 +2,13 @@
 
 The latest heading is the exact version displayed in the game title and HUD and in release.json. Each gameplay-affecting update increments the version. Commit SHA distinguishes exact builds, including documentation-only commits. No entry implies owner acceptance.
 
+## [0.1.14-alpha] — 2026-11-28
+### Implemented; validation pending
+- Owner clarifies global scope: Belize City, Albert Street and Princess Hotel are examples, never reconstruction policy boundaries.
+- Shared topology checks finite transverse overlaps even across densified segments. Standalone non-bridge footway/path mesh and support are cut at vehicle rectangles; existing road owns crossings. No new speculative crossing paint; T-junction heuristics remain.
+- Generic ground-floor shell eligibility checks opening and terrain at any coordinates; raised/unsafe approaches retain unresolved solid proxies. Existing hotel pilot retained. Feasible reported floor count reserves wall height without inflating total; inferred storeys bounded by headroom.
+- New tests/reality-first.ts. Raw source unchanged. CI, real terrain traversal, grade separation, cross-chunk ownership, performance, stairs, elevators, room plans, persisted interior assets and owner acceptance remain open.
+
 ## [0.1.13-alpha] — 2026-11-28
 ### Implemented; validation pending
 - Owner recording 23:58 Belize, 140.43 s, v0.1.11-alpha: concrete ribbons across vehicle crossings, generic shallow building massing and solid inaccessible facades, later free-flight evidence of angular intersections and building/road conflicts. Owner directs all future buildings to be life-size, physically enterable, with evidence-based interiors; no global scaling or source relocation.

@@ -1,6 +1,7 @@
 /**
  * File: src/planet/buildingInteriorShell.ts
- * Purpose: construct one provisional accessible ground-floor shell with exact floor triangles.
+ * Purpose: construct a provisional ground-floor shell for any eligible building.
+ * Tests: tests/reality-first.ts; consumer buildingEntryPolicy.ts; CHANGELOG.md (0.1.14-alpha).
  * Responsibilities: finite wall panels, genuine doorway gap, floor/ceiling triangulation,
  * matching wall barriers and floor support. Non-responsibilities: room layout, elevators,
  * stairs, door interaction, surveyed interior, upper-floor navigation.
@@ -27,10 +28,11 @@ export type InteriorShell={entryEdge:number;doorWidth:number;doorHeight:number;f
 const THICKNESS=.18;
 /** Gate the pilot on an adequate edge and real headroom; never remove solid collision
  * from an unusable shell. The doorway is a provisional engineering placement. */
-export function createInteriorShell(ring:readonly InteriorPoint[],entryEdge:number,floorY:number,ceilingY:number,lat:number,lon:number,my:number,mx:number,name:string):InteriorShell|null{
+export function createInteriorShell(ring:readonly InteriorPoint[],entryEdge:number,floorY:number,ceilingY:number,lat:number,lon:number,my:number,mx:number,name:string,doorWidth=2,doorHeight=2.35):InteriorShell|null{
  const a=ring[entryEdge],b=ring[(entryEdge+1)%ring.length];
- if(!a||!b||Math.hypot(b.e-a.e,b.s-a.s)<3.2||ceilingY-floorY<2.65)return null;
- return {entryEdge,doorWidth:2,doorHeight:2.35,floorY,ceilingY,lat,lon,my,mx,name};
+ // A non-finite or undersized opening cannot replace solid collision safely.
+ if(!a||!b||!Number.isFinite(doorWidth)||!Number.isFinite(doorHeight)||doorWidth<.95||doorHeight<2.05||Math.hypot(b.e-a.e,b.s-a.s)<doorWidth+1.2||ceilingY-floorY<Math.max(2.65,doorHeight+.25))return null;
+ return {entryEdge,doorWidth,doorHeight,floorY,ceilingY,lat,lon,my,mx,name};
 }
 function geo(s:InteriorShell,e:number,y:number,z:number):DeckVertex{
  return [s.lat-z/s.my,s.lon+e/s.mx,y+(e*e+z*z)/(2*WGS84_MEAN_RADIUS)];

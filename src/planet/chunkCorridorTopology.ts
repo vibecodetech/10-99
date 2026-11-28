@@ -1,7 +1,8 @@
 /**
  * 10-99 System B — Unified Infrastructure Corridor & Hydrology Topology Resolver
  *
- * Dependencies added: roadCrossingIntervals.ts; angle-aware finite vehicle/sidewalk cuts.
+ * Dependencies added: roadCrossingIntervals.ts; global finite vehicle/pedestrian cuts.
+ * Tests: tests/reality-first.ts; CHANGELOG.md (0.1.14-alpha). Planar overlap; tunnel/grade metadata incomplete.
  * Tests: tests/hotel-crossings.ts; CHANGELOG.md (0.1.13-alpha).
  * Purpose:
  *   Resolves roads, shared intersections, circular roundabouts, divided
@@ -31,7 +32,7 @@
  *   - Parallel dual-carriageway pairing operates within the current chunk bounds.
  */
 
-import {sidewalkVehicleCut} from './roadCrossingIntervals.ts';
+import {footwayVehicleCut,sidewalkVehicleCut} from './roadCrossingIntervals.ts';
 import {isIntegratedSwingWalkway} from './swingBridgeAssembly.ts';
 import {bankRoadBreaks} from './channelRoadClearance.ts';
 import {clipRoadToChannel} from './channelCrossingSpan.ts';
@@ -555,6 +556,7 @@ export function resolveChunkCorridorTopology(
       roundabout: rbSelf,
       leftEdgeMode,
       rightEdgeMode,
+      footwayVehicleCuts: isFootway && r.road.highway!=='steps' ? Array.from({length:nSegs},()=>[]) : undefined,
       leftSidewalkBreaks,
       rightSidewalkBreaks,
       segIsCulvert,
@@ -612,12 +614,13 @@ function resolveSidewalkCrossingBreaks(
 
   for (let rIdx = 0; rIdx < roads.length; rIdx++) {
     const rc = roads[rIdx];
-    if (rc.isFootway) continue;
+    // Query standalone pedestrian ribbons against the vehicle-only grid.
+    if (rc.isFootway && !rc.footwayVehicleCuts) continue;
     for (let sIdx = 0; sIdx < rc.pts.length - 1; sIdx++) {
       const a = rc.pts[sIdx];
       const b = rc.pts[sIdx + 1];
       const len = Math.hypot(b.e - a.e, b.s - a.s);
-      if (len < 0.6) continue;
+      if (len < 0.05) continue;
       const pad = rc.halfW + 2.4;
       const entry: SegEntry = {
         rIdx,
@@ -634,6 +637,7 @@ function resolveSidewalkCrossingBreaks(
         maxZ: Math.max(a.s, b.s) + pad,
       };
       allSegs.push(entry);
+      if(rc.isFootway)continue;
       const gx0 = Math.floor(entry.minX / CELL);
       const gx1 = Math.floor(entry.maxX / CELL);
       const gz0 = Math.floor(entry.minZ / CELL);
@@ -656,7 +660,7 @@ function resolveSidewalkCrossingBreaks(
     const rA = roads[sA.rIdx];
     const hasLeft = rA.leftEdgeMode[sA.sIdx] === 'sidewalk';
     const hasRight = rA.rightEdgeMode[sA.sIdx] === 'sidewalk';
-    if (!hasLeft && !hasRight) continue;
+    if (!hasLeft && !hasRight && !rA.footwayVehicleCuts) continue;
 
     const ux = (sA.bx - sA.ax) / sA.len;
     const uz = (sA.bz - sA.az) / sA.len;
@@ -685,22 +689,22 @@ function resolveSidewalkCrossingBreaks(
           const buz = (sB.bz - sB.az) / sB.len;
           const dot = Math.abs(ux * bux + uz * buz);
 
-          // 1. Direct X-intersection between road centerlines
-          const hit = segmentIntersect2D(sA.ax, sA.az, sA.bx, sA.bz, sB.ax, sB.az, sB.bx, sB.bz);
-          if (hit && dot < 0.92) {
-            // Intersections at an angle meet each sidewalk at a different
-            // chainage. Use finite incoming road width, not symmetric centerline trim.
-            const swWidth=rA.isMajor?1.55:1.15;
-            const left=hasLeft?sidewalkVehicleCut(sA,sB,-1,swWidth):null;
-            const right=hasRight?sidewalkVehicleCut(sA,sB,1,swWidth):null;
-            if(left)rA.leftSidewalkBreaks[sA.sIdx].push(left);
-            if(right)rA.rightSidewalkBreaks[sA.sIdx].push(right);
+          // A sidewalk can intersect an incoming road even when the current
+          // densified centreline segment does not. Check finite vehicle rectangles.
+          if(dot>=0.92)continue;
+          if(rA.footwayVehicleCuts){
+            const cut=footwayVehicleCut(sA,sB);
+            if(cut)rA.footwayVehicleCuts[sA.sIdx].push(cut);
             continue;
           }
+          const swWidth=rA.isMajor?1.55:1.15;
+          const left=hasLeft?sidewalkVehicleCut(sA,sB,-1,swWidth):null;
+          const right=hasRight?sidewalkVehicleCut(sA,sB,1,swWidth):null;
+          if(left)rA.leftSidewalkBreaks[sA.sIdx].push(left);
+          if(right)rA.rightSidewalkBreaks[sA.sIdx].push(right);
+          const hit=segmentIntersect2D(sA.ax,sA.az,sA.bx,sA.bz,sB.ax,sB.az,sB.bx,sB.bz);
+          if(hit)continue;
 
-          // Parallel continuations and parallel carriageways are not T-junctions.
-          // In particular their densified vertices must not erase adjacent sidewalks.
-          if(dot>=0.92)continue;
           // 2. T-junction / driveway endpoint of sB landing near sA's curb edge
           const checkEndpoint = (px: number, pz: number, ox: number, oz: number) => {
             const {dist, t} = pointToSegmentDist2D(px, pz, sA.ax, sA.az, sA.bx, sA.bz);

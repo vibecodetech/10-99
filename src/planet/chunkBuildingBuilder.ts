@@ -33,7 +33,8 @@
  * Tests: tests/albert-frontage-repair.ts, tests/albert-street-evidence.ts.
  * Knowledge: .aistudio/knowledge/belize_city_reference_reconstruction/artifacts/research.md; CHANGELOG.md (0.1.13-alpha).
  * Dependencies: src/world/princessHotelEvidence.ts, buildingInteriorShell.ts; tests/hotel-crossings.ts.
- * Provisional hotel height and accessible ground shell only; upper volume solid.
+ * Global ground shell eligibility via buildingEntryPolicy.ts; unsafe approaches remain unresolved solid proxies.
+ * Tests: tests/reality-first.ts; CHANGELOG.md (0.1.14-alpha). No upper-floor traversal, surveyed layout or elevator.
  * New consumers/dependencies: buildingNameSigns.ts, buildingFacadeDetail.ts, src/world/buildingIdentity.ts.
  * Named wall sign records are consumed by narcoChunk3dManager.ts; tests/urban-detail-repair.ts.
  * Status: implemented procedural approximation; owner visual acceptance pending.
@@ -47,6 +48,7 @@ import * as THREE from 'three';
 
 import {resolvePrincessHotelEvidence} from '../world/princessHotelEvidence.ts';
 import {createInteriorShell,emitInteriorWallEdge,emitInteriorFloorAndCeiling} from './buildingInteriorShell.ts';
+import {resolveGroundInterior} from './buildingEntryPolicy.ts';
 import {fitBuildingEnvelope} from './buildingEnvelope.ts';
 import {buildFacadeClearance} from './buildingRoadClearance.ts';
 import {albertSourceConflictNote} from '../world/albertStreetEvidence.ts';
@@ -227,10 +229,11 @@ export function buildChunkBuildingsGeometry(
     // OSM height is total above-ground height, not wall height plus a roof.
     // Source and category estimates are total envelopes, never wall height plus extra roof.
     const totalHeight = reportedHeight ?? spec.heightM;
-    const envelope = fitBuildingEnvelope(totalHeight, spec.heightM, spec.plinthHeightM, desiredRoofRise);
+    const knownLevels=Boolean(hotel||clinic||b.heightEvidence?.source==='osm_levels_estimate');
+    const envelope = fitBuildingEnvelope(totalHeight, spec.heightM, spec.plinthHeightM, desiredRoofRise,knownLevels?spec.levels*2.65:0);
     spec.plinthHeightM = envelope.plinthM;
     spec.heightM = envelope.wallM;
-    if (!clinic && !hotel && b.heightEvidence?.source !== 'osm_levels_estimate') spec.levels = Math.max(1, Math.round(spec.heightM / spec.floorHeightM));
+    if (!knownLevels) spec.levels = Math.max(1, Math.min(Math.round(spec.heightM / spec.floorHeightM),Math.floor(spec.heightM/2.65)));
     spec.floorHeightM = spec.heightM / spec.levels;
     const plinthTopY = groundY + spec.plinthHeightM;
     const wallTopY = plinthTopY + spec.heightM;
@@ -276,9 +279,11 @@ export function buildChunkBuildingsGeometry(
     // Exact Albert frontage chooses a wall facing the finite street segments.
     if(corrected)primaryEdgeIdx=findAlbertFrontageEdge(ring,chunk.roads,anchorLat,anchorLon,metersPerLat,metersPerLon)??primaryEdgeIdx;
 
-    // Hotel ground floor is an explicitly provisional pilot. All other
-    // structures retain solid collision until their interior is reconstructed.
-    const interior=hotel?createInteriorShell(ring,primaryEdgeIdx,plinthTopY,plinthTopY+spec.floorHeightM,anchorLat,anchorLon,metersPerLat,metersPerLon,b.name):null;
+    // Apply generic entrance eligibility worldwide. Preserve the existing hotel
+    // fixture while its actual entrance and annex geometry remain unresolved.
+    const entry=hotel?{shell:createInteriorShell(ring,primaryEdgeIdx,plinthTopY,plinthTopY+spec.floorHeightM,anchorLat,anchorLon,metersPerLat,metersPerLon,b.name),note:'hotel pilot; approach unverified'}:
+      resolveGroundInterior({ring,edge:primaryEdgeIdx,floorY:plinthTopY,ceilingY:plinthTopY+spec.floorHeightM,lat:anchorLat,lon:anchorLon,my:metersPerLat,mx:metersPerLon,name:b.name,doorWidth:spec.doorWidthM,doorHeight:spec.doorHeightM,sampleElevation:(la,lo)=>pipeline.sampleElevation(la,lo)});
+    const interior=entry.shell;
     if(interior)emitInteriorFloorAndCeiling(interiorFloors,walls,interiorStrips,ring,interior);
 
     // 1. Foundation Plinth + Walls + Primary Door/Steps/Awning + Windows + Shutters + Pilasters
@@ -500,7 +505,7 @@ export function buildChunkBuildingsGeometry(
           : b.heightEvidence.source === 'osm_levels_estimate'
             ? `Estimated from ${b.heightEvidence.value} OSM levels`
             : `Estimated from OSM building type: ${b.heightEvidence.value}`
-        : 'height provenance unavailable'} · procedural facade${identity?' · name from '+identity.source+' '+identity.sourceId:''}${albertSourceConflictNote(b.id)}${resolved.note}${hotel?.note??''}${hotel&&!interior?' · entrance unsuitable, solid retained':''}`,
+        : 'height provenance unavailable'} · procedural facade${identity?' · name from '+identity.source+' '+identity.sourceId:''}${albertSourceConflictNote(b.id)}${resolved.note}${hotel?.note??''}${' · '+entry.note}${spec.floorHeightM<2.65?' · incompatible headroom; needs reconstruction':''}`,
       lat: b.center[0],
       lon: b.center[1],
       widthM: maxE - minE,

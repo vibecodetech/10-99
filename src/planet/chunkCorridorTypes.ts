@@ -138,6 +138,8 @@ export interface ResolvedRoadCorridor {
   leftEdgeMode: LateralEdgeMode[];
   rightEdgeMode: LateralEdgeMode[];
   /** Normalized [t0, t1] breaks along each segment where crossing roads interrupt the sidewalk. */
+  /** Vehicle-owned intervals on standalone pedestrian ways. */
+  footwayVehicleCuts?: Array<Array<[number, number]>>;
   leftSidewalkBreaks: Array<Array<[number, number]>>;
   rightSidewalkBreaks: Array<Array<[number, number]>>;
   segIsCulvert: boolean[];
