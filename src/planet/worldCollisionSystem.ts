@@ -84,7 +84,7 @@ export interface BarrierSegmentCollider {
   endBaseElevM?:number;
   endTopElevM?:number;
   thicknessM: number;
-  kind: 'canal_railing' | 'bridge_railing' | 'seawall';
+  kind: 'canal_railing' | 'bridge_railing' | 'seawall' | 'vehicle_body';
 }
 
 export interface BuildingCollider {

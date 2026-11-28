@@ -17,7 +17,7 @@
 import {DUMP_TRUCK as S} from './dumpTruckSpec.ts';
 import {geodeticToEcef,ecefToGeodetic,getEnuBasis} from '../geodesy/wgs84.ts';
 import type {GeodeticCoord,SurfaceCollisionSample} from '../types.ts';
-import type {WorldCollisionSystem} from '../planet/worldCollisionSystem.ts';
+import type {WorldCollisionSystem,BarrierSegmentCollider} from '../planet/worldCollisionSystem.ts';
 import type {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
 export interface TruckPose{geo:GeodeticCoord;heading:number;pitch:number;roll:number}
 export function offsetTruck(geo:GeodeticCoord,heading:number,right:number,forward:number):GeodeticCoord{
@@ -28,6 +28,17 @@ export function offsetTruck(geo:GeodeticCoord,heading:number,right:number,forwar
 }
 const drivable=new Set(['road','junction','roundabout','culvert','bridge']);
 export class TruckWorld{
+ private readonly parkedId='local-dump-truck-parked';
+ /** Parked truck perimeter uses a separate runtime-only collision registration. */
+ syncParked(p:TruckPose|null):void{
+  if(!p){this.collision.unregisterChunk(this.parkedId);return;}
+  if(this.collision.getActiveBundles().some(b=>b.chunkId===this.parkedId))return;
+  const corners=[[-S.widthM/2,-S.lengthM/2],[S.widthM/2,-S.lengthM/2],[S.widthM/2,S.lengthM/2],[-S.widthM/2,S.lengthM/2]].map(([x,f])=>offsetTruck(p.geo,p.heading,x,f));
+  const barriers:BarrierSegmentCollider[]=corners.map((a,i)=>{const b=corners[(i+1)%4];return {lat1:a.latDeg,lon1:a.lonDeg,lat2:b.latDeg,lon2:b.lonDeg,baseElevM:p.geo.altMeters,topElevM:p.geo.altMeters+S.heightM,thicknessM:.08,kind:'vehicle_body'};});
+  this.collision.registerChunk({chunkId:this.parkedId,minLat:Math.min(...corners.map(c=>c.latDeg)),maxLat:Math.max(...corners.map(c=>c.latDeg)),minLon:Math.min(...corners.map(c=>c.lonDeg)),maxLon:Math.max(...corners.map(c=>c.lonDeg)),strips:[],disks:[],barriers,buildings:[],culvertCount:0});
+ }
+ /** Read-only safe entry/exit candidate, never moves the character. */
+ door(p:TruckPose):GeodeticCoord|null{return this.exit(p);}
  constructor(private readonly collision:WorldCollisionSystem,private readonly pipeline:GeospatialPipeline){}
  surface(p:GeodeticCoord,alt:number):SurfaceCollisionSample{
   return this.collision.querySurface(p.latDeg,p.lonDeg,alt,this.pipeline.sampleElevation(p.latDeg,p.lonDeg));
@@ -84,7 +95,7 @@ export class TruckWorld{
  }
  exit(p:TruckPose):GeodeticCoord|null{
   // Both doors are possible; never exit into a wall, water or a raised deck.
-  for(const right of [-2,2,-2.8,2.8]){
+  for(const right of [-2.15,2.15,-2.8,2.8]){
    const g=offsetTruck(p.geo,p.heading,right,2.3),s=this.surface(g,p.geo.altMeters);
    if(s.elevM<.05||Math.abs(s.elevM-p.geo.altMeters)>.5||this.collision.isCameraObstructed(g.latDeg,g.lonDeg,s.elevM+.8,.45)||this.collision.isCameraObstructed(g.latDeg,g.lonDeg,s.elevM+1.45,.35))continue;
    return {...g,altMeters:s.elevM};

@@ -150,6 +150,11 @@ export interface NarcoRoad {
   ref: string;
   highway: string;
   width: number;
+  /** Optional provenance on newly constructed packs; legacy widths are unclassified estimates. */
+  widthEvidence?:{source:'osm_width'|'osm_lanes_estimate'|'type_estimate';value:string};
+  lanes?:number;
+  oneway?:string;
+  junction?:string;
   bridge: boolean;
   surface: string;
   coords: [number, number][];

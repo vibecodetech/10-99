@@ -1,5 +1,6 @@
 import {buildingHeight} from './buildingHeight.mjs';
 import {waterwayWidth} from './waterwayWidth.mjs';
+import {roadSemantics} from './roadSemantics.mjs';
 /**
  * NARCO System A — Belize OpenStreetMap Feature Extractor & Chunker
  *
@@ -13,7 +14,9 @@ import {waterwayWidth} from './waterwayWidth.mjs';
  *   - Round coordinates to 6 decimal places (~0.1 m) for deterministic hashes.
  *   - Insert polylines into every touched chunk to eliminate chunk-boundary gaps.
  * Dependencies:
- *   - `./osmPbfDecoder.mjs`, `./sourceArchive.mjs`.
+ *   - ./osmPbfDecoder.mjs, ./sourceArchive.mjs, ./roadSemantics.mjs.
+ *   - Road widths retain provenance, lane count and direction when supplied.
+ *     Existing persisted packages require a reviewed reconstruction run.
  * Invariants:
  *   - Build/import-time Node.js tool only; zero runtime browser dependency.
  *   - Output ordering is deterministic across identical source inputs.
@@ -265,7 +268,8 @@ export function extractBelizeOsm(pbfPath) {
           name,
           ref: tags.ref || '',
           highway: cls,
-          width: aeroway === 'runway' ? 30 : roadWidthMeters(cls, tags),
+          // Preserve raw lane/direction evidence before runtime geometry generation.
+          ...roadSemantics(tags,aeroway === 'runway' ? 30 : roadWidthMeters(cls, {})),
           bridge: isBridge,
           surface: tags.surface || '',
           coords: pts,

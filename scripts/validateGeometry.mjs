@@ -10,5 +10,8 @@ for(const test of tests){
   const result=spawnSync(process.execPath,['--import','tsx','tests/'+test+'.ts'],{stdio:'inherit'});
   if(result.status!==0){failed++;console.error('FAIL '+test, result.error??result.status);}
 }
-console.log('Geometry regressions: '+(tests.length-failed)+'/'+tests.length+' passed');
+// Construction provenance uses a native JS fixture alongside geometry tests.
+const semantics=spawnSync(process.execPath,['tests/road-semantics.mjs'],{stdio:'inherit'});
+if(semantics.status!==0){failed++;console.error('FAIL road-semantics',semantics.error??semantics.status);}
+console.log('Geometry regressions: '+(tests.length+1-failed)+'/'+(tests.length+1)+' passed');
 process.exitCode=failed?1:0;

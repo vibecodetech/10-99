@@ -17,7 +17,11 @@
 import assert from 'node:assert/strict';
 import {DUMP_TRUCK as S,truckMass} from '../src/vehicle/dumpTruckSpec.ts';
 import {initialTruck,stepTruck} from '../src/vehicle/dumpTruckDynamics.ts';
-import {offsetTruck} from '../src/vehicle/dumpTruckWorld.ts';
+import {offsetTruck,TruckWorld} from '../src/vehicle/dumpTruckWorld.ts';
+import {WorldCollisionSystem} from '../src/planet/worldCollisionSystem.ts';
+import type {GeospatialPipeline} from '../src/geospatial/geospatialPipeline.ts';
+import {getEffectiveRoadWidth} from '../src/planet/chunkCorridorTypes.ts';
+import type {NarcoRoad} from '../src/world/worldRegistryTypes.ts';
 import {geodesicDistanceMeters} from '../src/geodesy/wgs84.ts';
 import {corridorPropClear} from '../src/planet/corridorPropClearance.ts';
 import type {ResolvedChunkCorridor} from '../src/planet/chunkCorridorTypes.ts';
@@ -46,3 +50,24 @@ assert.equal(corridorPropClear(corridor,2,0,.4),false);
 assert.equal(corridorPropClear(corridor,8,0,2),true);
 assert.equal(corridorPropClear(undefined,8,0,2),false);
 console.log('Dump truck mass, load acceleration, stopping, reverse, steering, grade, geographic distance and prop clearance verified', {stoppingM:stopping,loadedSpeed:loaded.speed});
+
+// Independent actual registry fixture: a wide road accepts a truck, a narrow
+// road fails its six-wheel road-only spawn, parked perimeter blocks pedestrians.
+const system=new WorldCollisionSystem();
+const a=offsetTruck(geo,0,0,-40),b=offsetTruck(geo,0,0,40);
+const pack=(halfWidthM:number)=>({chunkId:'truck-test',minLat:a.latDeg-.001,maxLat:b.latDeg+.001,minLon:geo.lonDeg-.001,maxLon:geo.lonDeg+.001,strips:[{lat1:a.latDeg,lon1:a.lonDeg,lat2:b.latDeg,lon2:b.lonDeg,halfWidthM,startElevM:1.4,endElevM:1.4,kind:'road' as const,roadName:'fixture',roadWidthM:halfWidthM*2}],disks:[],barriers:[],buildings:[],culvertCount:0});
+const pipeline={sampleElevation:()=>1.4} as unknown as GeospatialPipeline;
+const world=new TruckWorld(system,pipeline);
+system.registerChunk(pack(3.5));
+const fit=world.fit(geo,0,true);assert.ok(fit);
+assert.ok(world.spawnNear(geo));
+world.syncParked(fit);
+const side=offsetTruck(geo,0,S.widthM/2,0);
+assert.ok(system.isCameraObstructed(side.latDeg,side.lonDeg,2));
+world.syncParked(null);
+assert.equal(system.isCameraObstructed(side.latDeg,side.lonDeg,2),false);
+system.registerChunk(pack(.8));assert.equal(world.fit(geo,0,true),null);
+const road={id:'test',name:'test',ref:'',highway:'primary',width:4,bridge:false,surface:'',coords:[],widthEvidence:{source:'osm_width',value:'4 m'}} as NarcoRoad;
+assert.equal(getEffectiveRoadWidth(road),4);
+assert.equal(getEffectiveRoadWidth({...road,widthEvidence:undefined}),8.4);
+console.log('Truck registry fit, safe spawn, narrow-road rejection, parked collision and explicit road width verified');

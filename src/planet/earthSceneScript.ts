@@ -218,8 +218,8 @@ export class EarthSceneScript extends xb.Script {
             this.collectDiagnostics(),
             this.terrain.getEarthTextureDimensions(),
             this.localEnv.getCollisionSystem(),
-            this.freeFlight.isActive() ? null : this.character.getLastSurfaceSample(),
-            this.freeFlight.isActive() ? null : this.localEnv.probeVisibleSupport(this.character.geodetic, this.origin),
+            this.freeFlight.isActive()||this.truck.isDriving() ? null : this.character.getLastSurfaceSample(),
+            this.freeFlight.isActive()||this.truck.isDriving() ? null : this.localEnv.probeVisibleSupport(this.character.geodetic, this.origin),
           ),
         onFlushRamCache: () => {
           const flushed = narcoWorldRepo.flushLayer3RamCache();
@@ -574,7 +574,7 @@ export class EarthSceneScript extends xb.Script {
   private getCurrentPointOnSurface(): GeodeticCoord {
     const src = this.freeFlight.isActive()
       ? this.freeFlight.geodetic
-      : this.character.geodetic;
+      : this.truck.telemetry(this.character.getTelemetry()).geodetic;
     const elev = this.pipeline.sampleElevation(src.latDeg, src.lonDeg);
     return {latDeg: src.latDeg, lonDeg: src.lonDeg, altMeters: Math.max(0, elev)};
   }

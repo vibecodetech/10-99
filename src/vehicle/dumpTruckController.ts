@@ -38,6 +38,7 @@ export class DumpTruckController{
  private cab=false;
  private enabled=false;
  private blocked=false;
+ private door:GeodeticCoord|null=null;
  constructor(private readonly world:TruckWorld){
   this.mesh.visible=false;
   // Isolated noninteractive overlay; the player uses normal keyboard shortcuts.
@@ -62,25 +63,25 @@ export class DumpTruckController{
   if(this.pose)return 'Dump truck already spawned; approach its cab and press G.';
   const pose=this.world.spawnNear(player);
   if(!pose)return 'No safe truck-sized road space within 38 m. Move to a wider road and press T.';
-  this.pose=pose;this.state=initialTruck();this.blocked=false;return 'Dump truck spawned nearby. Walk to its cab and press G.';
+  this.pose=pose;this.state=initialTruck();this.mesh.setLoaded(false);this.door=this.world.door(pose);this.world.syncParked(pose);this.blocked=false;return 'Dump truck spawned nearby. Walk to its cab and press G.';
  }
  enter(player:GeodeticCoord):boolean{
   if(!this.pose||this.occupied)return false;
   const door=offsetTruck(this.pose.geo,this.pose.heading,0,2.3);
   if(geodesicDistanceMeters(player,door)>3.7||Math.abs(player.altMeters-door.altMeters)>1.2)return false;
-  this.occupied=true;this.keys.clear();this.clock.resetPending();return true;
+  this.world.syncParked(null);this.occupied=true;this.keys.clear();this.clock.resetPending();return true;
  }
  exit():GeodeticCoord|null{
   if(!this.pose||!this.occupied||Math.abs(this.state.speed)>.15)return null;
   const geo=this.world.exit(this.pose);if(!geo)return null;
-  this.occupied=false;this.enabled=false;this.keys.clear();this.clock.resetPending();return geo;
+  this.occupied=false;this.enabled=false;this.keys.clear();this.clock.resetPending();this.door=geo;this.world.syncParked(this.pose);return geo;
  }
  toggleLoad():string{
   if(!this.occupied||Math.abs(this.state.speed)>.15)return 'Stop the truck before changing payload.';
-  this.state.loaded=!this.state.loaded;return 'Truck mass: '+truckMass(this.state.loaded)+' kg.';
+  this.state.loaded=!this.state.loaded;this.mesh.setLoaded(this.state.loaded);return 'Truck mass: '+truckMass(this.state.loaded)+' kg.';
  }
  toggleCamera():void{this.cab=!this.cab;}
- clear():void{this.pose=null;this.occupied=false;this.enabled=false;this.keys.clear();this.clock.resetPending();this.mesh.visible=false;this.state=initialTruck();}
+ clear():void{this.world.syncParked(null);this.door=null;this.pose=null;this.occupied=false;this.enabled=false;this.keys.clear();this.clock.resetPending();this.mesh.visible=false;this.state=initialTruck();}
  update(rawDt:number,enabled:boolean,origin:FloatingOrigin,camera:THREE.PerspectiveCamera):void{
   if(!this.pose||!this.occupied)return;
   this.enabled=enabled;
@@ -101,7 +102,8 @@ export class DumpTruckController{
   }
   const p=this.pose.geo;origin.updateFromFocus(geodeticToEcef(p.latDeg,p.lonDeg,p.altMeters));
   this.sync(origin,true);
-  const eye=new THREE.Vector3(0,this.cab?2.72:5.1,this.cab?-2.3:11.5).applyQuaternion(this.mesh.quaternion).add(this.mesh.position);
+  // Exterior hood view avoids looking out through the solid procedural cab.
+  const eye=new THREE.Vector3(0,this.cab?2.72:5.1,this.cab?-3.55:11.5).applyQuaternion(this.mesh.quaternion).add(this.mesh.position);
   const target=new THREE.Vector3(0,this.cab?2.6:1.6,this.cab?-18:-1.5).applyQuaternion(this.mesh.quaternion).add(this.mesh.position);
   camera.position.copy(eye);camera.up.set(0,1,0).applyQuaternion(this.q);camera.lookAt(target);
   // Restore global up convention for existing character/free-flight camera code.
@@ -109,6 +111,7 @@ export class DumpTruckController{
  }
  sync(origin:FloatingOrigin,visible:boolean):void{
   this.mesh.visible=!!this.pose&&visible;if(!this.pose)return;
+  if(!this.occupied)this.world.syncParked(this.pose);
   const {geo,heading,pitch,roll}=this.pose;
   origin.ecefToLocal(geodeticToEcef(geo.latDeg,geo.lonDeg,geo.altMeters),this.mesh.position);
   setEnuQuaternion(geo.latDeg,geo.lonDeg,this.q);
@@ -122,8 +125,8 @@ export class DumpTruckController{
  }
  showHud(visible:boolean):void{
   this.panel.style.display=visible?'block':'none';
-  this.panel.dataset.vehicle=JSON.stringify({spawned:!!this.pose,driving:this.occupied,mass_kg:truckMass(this.state.loaded),speed_mps:this.state.speed,blocked:this.blocked,lat:this.pose?.geo.latDeg,lon:this.pose?.geo.lonDeg});
-  this.panel.textContent=this.occupied?'DUMP TRUCK 6×4 | '+(Math.abs(this.state.speed)*3.6).toFixed(1)+' km/h | '+truckMass(this.state.loaded).toLocaleString()+' kg\n'+(this.state.speed<0?'R':'D'+this.state.gear)+' | '+Math.round(this.state.rpm)+' rpm'+(this.blocked?' | Obstacle / unsupported ground':'')+'\nW/S drive/reverse · A/D steer · Space brake · V view · L payload · G exit':this.pose?'Dump truck parked · walk to cab, G enter':'T spawn dump truck';
+  this.panel.dataset.vehicle=JSON.stringify({spawned:!!this.pose,driving:this.occupied,mass_kg:truckMass(this.state.loaded),speed_mps:this.state.speed,blocked:this.blocked,lat:this.pose?.geo.latDeg,lon:this.pose?.geo.lonDeg,door_lat:this.door?.latDeg,door_lon:this.door?.lonDeg,door_alt:this.door?.altMeters});
+  this.panel.textContent=this.occupied?'DUMP TRUCK 6×4 | '+(Math.abs(this.state.speed)*3.6).toFixed(1)+' km/h | '+truckMass(this.state.loaded).toLocaleString()+' kg\n'+(this.state.speed<0?'R':'D'+this.state.gear)+' | '+Math.round(this.state.rpm)+' rpm'+(this.blocked?' | Obstacle / unsupported ground':'')+'\nW/S drive/reverse · A/D steer · Space brake · V hood/chase · L payload · G exit':this.pose?'Dump truck parked · walk to cab, G enter':'T spawn dump truck';
  }
  dispose():void{this.clear();this.mesh.dispose();this.panel.remove();}
 }

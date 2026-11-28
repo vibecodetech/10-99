@@ -13,6 +13,7 @@ from playwright.sync_api import sync_playwright, expect
 from evidence import Evidence, NotVerified
 from game_ui import GameUI
 from planetary_flight import continuous_flight
+from dump_truck_smoke import truck_smoke
 
 URL=os.environ.get("SMOKE_URL","https://10-99.10-99.workers.dev").rstrip("/")
 EXPECTED=os.environ.get("SMOKE_EXPECTED_COMMIT","")
@@ -146,6 +147,7 @@ def main():
                         ui.button("Close (M)").click(timeout=20000)
                     E.case("19_north_front_street_spawn",lambda:ui.teleport(17.499995,-88.191960,0,True))
                     E.case("20_north_front_street_diagnostics",ui.diagnostics)
+                    E.case("20a_dump_truck_spawn_enter_drive_brake_exit",lambda:truck_smoke(ui))
                     E.case("21_offshore_spawn",lambda:ui.teleport(17.4956,-88.1500,0,True))
                     E.case("22_offshore_diagnostics",ui.diagnostics)
                     def observe_swim():

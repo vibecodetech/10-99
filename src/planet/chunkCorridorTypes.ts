@@ -190,6 +190,9 @@ export function getEffectiveRoadWidth(road: NarcoRoad): number {
   const reconciled = correctedCarriagewayWidth(road);
   if (reconciled !== null) return reconciled;
   if (road.bridge && ['footway','pedestrian','steps','cycleway','path'].includes(road.highway)) return pedestrianDeckWidth(road);
+  // Tagged width is not a class minimum. Lane-derived estimates also retain
+  // their explicit provenance instead of being silently inflated a second time.
+  if((road.widthEvidence?.source==='osm_width'||road.widthEvidence?.source==='osm_lanes_estimate')&&Number.isFinite(road.width)&&road.width>0)return road.width;
   const base = road.width || 6.0;
   if (road.highway === 'primary' || road.highway === 'trunk' || road.highway === 'motorway') {
     return Math.max(8.4, base);

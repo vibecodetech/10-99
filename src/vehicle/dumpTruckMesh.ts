@@ -21,6 +21,7 @@ export class DumpTruckMesh extends THREE.Group{
  private readonly materials:THREE.Material[]=[];
  private readonly wheels:{steer:THREE.Group;spin:THREE.Mesh;front:boolean}[]=[];
  private rotationRad=0;
+ private readonly cargo:THREE.Mesh;
  constructor(){
   super();this.name='10-99 6x4 dump truck';
   const mat=(color:number,metalness=.1,roughness=.65)=>{
@@ -53,6 +54,8 @@ export class DumpTruckMesh extends THREE.Group{
   }
   box(2.48,1.25,.16,0,2.06,4.27,yellow);
   box(2.48,1.55,.16,0,2.21,-1.18,yellow);
+  // The load display is only a visual approximation, not individual granular bodies.
+  this.cargo=box(2.19,.82,5.18,0,1.89,1.58,mat(0x8e7960));this.cargo.visible=false;
   box(2.44,.28,.15,0,.83,4.29,steel);
   for(const x of [-1.04,1.04])box(.28,.16,.05,x,.95,4.38,red);
   // Six axle-side assemblies, dual rear tires represented by wider tread.
@@ -68,6 +71,7 @@ export class DumpTruckMesh extends THREE.Group{
    }
   }
  }
+ setLoaded(loaded:boolean):void{this.cargo.visible=loaded;}
  updateWheels(distance:number,steer:number):void{
   this.rotationRad=(this.rotationRad-distance/S.wheelRadiusM)%(2*Math.PI);
   for(const w of this.wheels){w.steer.rotation.y=w.front?-steer:0;w.spin.rotation.x=this.rotationRad;}
