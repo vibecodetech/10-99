@@ -19,7 +19,14 @@
  *   - Zero external geographical URLs; 100% Layer 2 persistent + embedded assets.
  *   - Vegetation never spawns on top of persistent chunk roads or buildings.
  * Limitations:
- *   - Micro-terrain patch covers a 290 m circular radius around the local anchor.
+ *   - Micro-terrain patch radius up to 290 m; projected via ChunkGeodeticProjection.
+ *     Canal-mask and drape UVs remain in immutable construction coordinates.
+ * File: src/planet/localEnvironment.ts; consumers: earthSceneScript.ts.
+ * State: owns local render patch, foliage, settlement and chunk manager lifecycles.
+ * Units: WGS84 degrees, local metres; no persistent source mutations.
+ * Tests: geodetic-bridge-traversal, physical-corridor-surfaces, browser smoke.
+ * Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/planetary-continuity.md.
+ * Status: implementation changed; rendered canal alignment needs independent smoke.
  */
 
 import * as THREE from 'three';
@@ -47,6 +54,7 @@ import {BiomeFoliageLayer} from './biomeFoliageLayer.ts';
 import {createGroundDetailTexture} from './biomeGeometryFactory.ts';
 import {NarcoChunk3dManager} from './narcoChunk3dManager.ts';
 import {LocalCanalMask} from './localCanalMask.ts';
+import {ChunkGeodeticProjection} from './chunkGeodeticProjection.ts';
 import {SettlementBuilder} from './settlementBuilder.ts';
 
 const PATCH_CUTOUT_RADIUS_M = 289.2;
@@ -107,6 +115,12 @@ export class LocalEnvironment extends THREE.Group {
       segs
     );
     this.microTerrainGeo.rotateX(-Math.PI * 0.5);
+    // Preserve construction coordinates for masks and repeatable rebuilds;
+    // actual rendered positions are projected into exact ENU.
+    const grid=this.microTerrainGeo.getAttribute('position');
+    const microXZ=new Float32Array(grid.count*2);
+    for(let i=0;i<grid.count;i++){microXZ[i*2]=grid.getX(i);microXZ[i*2+1]=grid.getZ(i);}
+    this.microTerrainGeo.setAttribute('aMicroXZ',new THREE.BufferAttribute(microXZ,2));
     this.microTerrainGeo.setAttribute(
       'color',
       new THREE.BufferAttribute(new Float32Array(vertCount * 3), 3)
@@ -124,8 +138,8 @@ export class LocalEnvironment extends THREE.Group {
       shader.uniforms.uBakedMap = this.drapeUniforms.uBakedMap;
       shader.uniforms.uBakedBlend = this.drapeUniforms.uBakedBlend;
       shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', '#include <common>\nvarying vec2 vMicroXZ;')
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMicroXZ = position.xz;');
+        .replace('#include <common>', '#include <common>\nattribute vec2 aMicroXZ;\nvarying vec2 vMicroXZ;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMicroXZ = aMicroXZ;');
       shader.fragmentShader = shader.fragmentShader
         .replace(
           '#include <common>',
@@ -333,12 +347,15 @@ export class LocalEnvironment extends THREE.Group {
 
     const posAttr = this.microTerrainGeo.getAttribute('position') as THREE.BufferAttribute;
     const colAttr = this.microTerrainGeo.getAttribute('color') as THREE.BufferAttribute;
+    const grid=this.microTerrainGeo.getAttribute('aMicroXZ');
+    const projection=new ChunkGeodeticProjection(centerLat,centerLon,metersPerLat,metersPerLon);
+    const projected={x:0,y:0,z:0};
     const hasInfra = this.chunk3d.hasActiveGeometry();
     this.canalMask.rebuild(this.chunk3d.getVisibleCanalSegments(),centerLat,centerLon,metersPerLat,metersPerLon,PATCH_HALF_SIZE_M);
 
     for (let i = 0; i < posAttr.count; i++) {
-      const lx = posAttr.getX(i);
-      const lz = posAttr.getZ(i);
+      // Never use previously projected mesh positions as construction input.
+      const lx=grid.getX(i),lz=grid.getY(i);
       const lat = centerLat - lz / metersPerLat;
       const lon = centerLon + lx / metersPerLon;
       const sample = this.pipeline.sampleTerrain(lat, lon, true);
@@ -352,12 +369,14 @@ export class LocalEnvironment extends THREE.Group {
         }
       }
       const curveDrop = (lx * lx + lz * lz) / (2.0 * WGS84_MEAN_RADIUS);
-      posAttr.setY(i, elevM - curveDrop);
+      projection.point(lx,elevM-curveDrop,lz,projected);
+      posAttr.setXYZ(i,projected.x,projected.y,projected.z);
       colAttr.setXYZ(i, sample.colorR, sample.colorG, sample.colorB);
     }
     posAttr.needsUpdate = true;
     colAttr.needsUpdate = true;
     this.microTerrainGeo.computeVertexNormals();
+    this.microTerrainGeo.computeBoundingSphere();
 
     this.foliage.populate(
       this.pipeline,

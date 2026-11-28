@@ -19,21 +19,27 @@
  *     bridge parapets, seawalls, and closed 2D solid building polygons so the
  *     character is constrained by registered solid footprints and finite rail contacts.
  * Dependencies:
- *   - ../types.ts; ./finiteBarrierContact.ts; ./pedestrianDeckSupport.ts.
+ *   - ../types.ts; ./finiteBarrierContact.ts; ./pedestrianDeckSupport.ts; ./cameraObstruction.ts.
  * Invariants:
  *   - NEVER uses a global flat city collision plane hack: every collider maps
  *     1:1 to a rendered structural primitive generated from the same geometry.
- *   - Ground-level roads, culverts, junctions, roundabouts, and vehicular
- *     bridges guarantee non-tunneling vertical support.
+ *   - Ground-level surfaces register analytical support; no guarantee of
+ *     non-tunneling without regression evidence.
  * Limitations:
  *   - Uses analytic WGS84 tangent-plane 2D capsules/strips/disks/polygons for
- *     deterministic zero-allocation O(1) frame performance.
+ *     local queries over active spatial cells; actual time depends on candidates.
+ * File: src/planet/worldCollisionSystem.ts; owns L3 collider registry.
+ * Consumers include characterController.ts, narcoChunk3dManager.ts and diagnostics.
+ * Public camera query uses radius/altitude, not player body extents.
+ * Tests: camera-clearance.ts, geodetic-bridge-traversal.ts, surface-parity.ts.
+ * Status: implemented, browser camera acceptance pending.
  */
 
 import {narcoHydrology} from '../world/narcoHydrology.ts';
 import type {SurfaceCollisionSample, SurfaceKind} from '../types.ts';
 
 import {finiteBarrierContact} from './finiteBarrierContact.ts';
+import {cameraPointBlocked} from './cameraObstruction.ts';
 import {deckTriangleElevation,type DeckTriangle} from './pedestrianDeckSupport.ts';
 
 const M_PER_LAT = 111_132.0;
@@ -265,6 +271,16 @@ export class WorldCollisionSystem {
   clear(): void {
     this.indexed.clear();
     this.activeChunkIds.clear();
+  }
+
+  /** Nearby camera sphere query uses the same active spatial registry. */
+  isCameraObstructed(lat:number,lon:number,alt:number,radius=.24):boolean {
+    const key=packCellKey(Math.floor(lat/CELL_LAT),Math.floor(lon/CELL_LON));
+    for(const id of this.activeChunkIds){
+      const cell=this.indexed.get(id)?.cells.get(key);
+      if(cell&&cameraPointBlocked(lat,lon,alt,radius,cell.barriers,cell.buildings))return true;
+    }
+    return false;
   }
 
   getActiveBundles(): ChunkCollisionBundle[] {

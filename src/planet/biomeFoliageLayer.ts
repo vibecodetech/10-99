@@ -17,12 +17,20 @@
  *   - Deterministic placement via `hash2D`; consistent across sessions.
  *   - Releases all geometries and materials cleanly in `dispose()`.
  * Limitations:
- *   - Covers a 260 m radius around the local terrain anchor.
+ *   - Covers a 260 m radius around the local terrain anchor; procedural placement.
+ * File: src/planet/biomeFoliageLayer.ts; consumer: localEnvironment.ts.
+ * Depends also on chunkGeodeticProjection.ts; state owns GPU instance buffers.
+ * Contract: use allocation capacity (instanceMatrix.count), not last visible count.
+ * Units: metres and WGS84 coordinates; deterministic placement per grid sample.
+ * Tests: browser reconstruction/streaming; no exact species survey.
+ * Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/planetary-continuity.md.
+ * Status: implementation updated, visual validation pending.
  */
 
 import * as THREE from 'three';
 
 import {WGS84_MEAN_RADIUS} from '../constants.ts';
+import {ChunkGeodeticProjection} from './chunkGeodeticProjection.ts';
 import {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
 import {hash2D} from '../geospatial/noise.ts';
 import {
@@ -129,6 +137,8 @@ export class BiomeFoliageLayer extends THREE.Group {
     metersPerLon: number,
     isOccupied: (lat: number, lon: number) => boolean
   ): void {
+    // Capacity is immutable GPU allocation, not last frame's visible count.
+    const projection=new ChunkGeodeticProjection(centerLat,centerLon,metersPerLat,metersPerLon);
     let palmIdx = 0;
     let treeIdx = 0;
     let coniferIdx = 0;
@@ -162,7 +172,7 @@ export class BiomeFoliageLayer extends THREE.Group {
 
         const scale = 0.8 + h3 * 0.48;
         const curveDrop = (eastM * eastM + southM * southM) / (2.0 * WGS84_MEAN_RADIUS);
-        this.dummy.position.set(eastM, sample.elevationMeters - curveDrop, southM);
+        projection.point(eastM,sample.elevationMeters-curveDrop,southM,this.dummy.position);
         this.dummy.rotation.set((h1 - 0.5) * 0.12, h2 * Math.PI * 2, (h3 - 0.5) * 0.12);
         this.dummy.scale.setScalar(scale);
         this.dummy.updateMatrix();
@@ -172,7 +182,7 @@ export class BiomeFoliageLayer extends THREE.Group {
           sample.elevationMeters < -0.9 &&
           sample.elevationMeters > -28.0 &&
           h1 < sample.vegetationDensity * 0.72 &&
-          coralIdx < this.coralMesh.count
+          coralIdx < this.coralMesh.instanceMatrix.count
         ) {
           this.coralMesh.setMatrixAt(coralIdx, this.dummy.matrix);
           this.tempColor.setHSL(0.03 + h2 * 0.14, 0.48 + h3 * 0.22, 0.42 + h1 * 0.16);
@@ -184,7 +194,7 @@ export class BiomeFoliageLayer extends THREE.Group {
           sample.elevationMeters > -0.15 &&
           sample.elevationMeters < 2.2 &&
           h1 < 0.58 &&
-          mangroveIdx < this.mangroveRootsMesh.count
+          mangroveIdx < this.mangroveRootsMesh.instanceMatrix.count
         ) {
           this.mangroveRootsMesh.setMatrixAt(mangroveIdx, this.dummy.matrix);
           this.mangroveCrownMesh.setMatrixAt(mangroveIdx, this.dummy.matrix);
@@ -203,7 +213,7 @@ export class BiomeFoliageLayer extends THREE.Group {
         if (
           isPalmZone &&
           h1 < Math.max(0.42, sample.vegetationDensity * 0.82) &&
-          palmIdx < this.palmTrunkMesh.count
+          palmIdx < this.palmTrunkMesh.instanceMatrix.count
         ) {
           this.palmTrunkMesh.setMatrixAt(palmIdx, this.dummy.matrix);
           this.palmCrownMesh.setMatrixAt(palmIdx, this.dummy.matrix);
@@ -220,7 +230,7 @@ export class BiomeFoliageLayer extends THREE.Group {
           isConiferZone &&
           sample.vegetationDensity > 0.22 &&
           h1 < sample.vegetationDensity * 0.85 &&
-          coniferIdx < this.coniferTrunkMesh.count
+          coniferIdx < this.coniferTrunkMesh.instanceMatrix.count
         ) {
           this.coniferTrunkMesh.setMatrixAt(coniferIdx, this.dummy.matrix);
           this.coniferCrownMesh.setMatrixAt(coniferIdx, this.dummy.matrix);
@@ -231,7 +241,7 @@ export class BiomeFoliageLayer extends THREE.Group {
         if (
           sample.vegetationDensity > 0.25 &&
           h1 < sample.vegetationDensity * 0.85 &&
-          treeIdx < this.broadleafTrunkMesh.count
+          treeIdx < this.broadleafTrunkMesh.instanceMatrix.count
         ) {
           this.broadleafTrunkMesh.setMatrixAt(treeIdx, this.dummy.matrix);
           this.broadleafCrownMesh.setMatrixAt(treeIdx, this.dummy.matrix);
@@ -239,7 +249,7 @@ export class BiomeFoliageLayer extends THREE.Group {
           this.broadleafCrownMesh.setColorAt(treeIdx++, this.tempColor);
           continue;
         }
-        if (h1 > 0.84 && rockIdx < this.rockMesh.count) {
+        if (h1 > 0.84 && rockIdx < this.rockMesh.instanceMatrix.count) {
           this.rockMesh.setMatrixAt(rockIdx, this.dummy.matrix);
           this.tempColor.setScalar(0.36 + h2 * 0.22);
           this.rockMesh.setColorAt(rockIdx++, this.tempColor);

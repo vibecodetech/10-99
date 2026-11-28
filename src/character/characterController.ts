@@ -23,9 +23,17 @@ import {
 } from '../types.ts';
 import type {WorldCollisionSystem} from '../planet/worldCollisionSystem.ts';
 import {HumanRig} from './humanRig.ts';
+import {clearCameraFraction} from './cameraArm.ts';
 
 /**
+ * File: src/character/characterController.ts — player simulation and camera.
  * Playable 1.8 m Human Character Physics & Camera Controller.
+ * Depends on cameraArm.ts and worldCollisionSystem.ts for third-person clearance.
+ * Consumers: earthSceneScript.ts, HUD via telemetry. Owns player motion/camera state.
+ * Camera sweep is presentation only; no player mutation. Solid registered envelopes
+ * only, not all render geometry. Tests: camera-clearance.ts, browser smoke.
+ * Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/planetary-continuity.md.
+ * Status: partial, full camera and locomotion acceptance pending.
  *
  * Physics operates in the local tangent East-North-Up (ENU) frame computed from
  * the exact WGS84 geodetic normal at the player's 64-bit ECEF position:
@@ -73,6 +81,7 @@ export class CharacterController {
   private readonly backVec = new THREE.Vector3();
   private readonly desiredCamPos = new THREE.Vector3();
   private readonly currentCamPos = new THREE.Vector3();
+  private readonly camSweepPoint=new THREE.Vector3();
   private readonly camCheckEcef: EcefVec3 = {x: 0, y: 0, z: 0};
   private readonly camCheckGeo: GeodeticCoord = {latDeg: 0, lonDeg: 0, altMeters: 0};
   private camInitialized = false;
@@ -735,6 +744,9 @@ export class CharacterController {
           origin.ecefToLocal(this.camCheckEcef, this.desiredCamPos);
         }
 
+        // Contract before damping, then check the damped position as well:
+        // a previous-frame camera may lie behind a newly encountered wall.
+        this.limitCameraArm(this.worldCamTarget,this.desiredCamPos,origin);
         if (!this.camInitialized) {
           this.currentCamPos.copy(this.desiredCamPos);
           this.camInitialized = true;
@@ -742,6 +754,7 @@ export class CharacterController {
           const alpha = 1 - Math.exp(-16 * dt);
           this.currentCamPos.lerp(this.desiredCamPos, alpha);
         }
+        this.limitCameraArm(this.worldCamTarget,this.currentCamPos,origin);
         camera.position.copy(this.currentCamPos);
         camera.quaternion.copy(this.worldCamQuat);
       }
@@ -752,6 +765,19 @@ export class CharacterController {
         camera.fov = THREE.MathUtils.damp(camera.fov, targetFov, 7, dt);
         camera.updateProjectionMatrix();
       }
+  }
+
+  /** Camera-only sweep; does not change player collision or geodetic state. */
+  private limitCameraArm(anchor:THREE.Vector3,end:THREE.Vector3,origin:FloatingOrigin):void {
+    const collision=this.collisionSystem;
+    if(!collision)return;
+    const fraction=clearCameraFraction(anchor.distanceTo(end),t=>{
+      this.camSweepPoint.copy(anchor).lerp(end,t);
+      origin.localToEcef(this.camSweepPoint,this.camCheckEcef);
+      const geo=ecefToGeodetic(this.camCheckEcef.x,this.camCheckEcef.y,this.camCheckEcef.z,this.camCheckGeo);
+      return collision.isCameraObstructed(geo.latDeg,geo.lonDeg,geo.altMeters);
+    });
+    if(fraction<1)end.lerp(anchor,1-fraction);
   }
 
   getTelemetry(): PlayerTelemetry {
