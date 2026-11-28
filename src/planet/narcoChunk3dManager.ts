@@ -28,7 +28,9 @@
  * New dependencies: buildingNameSigns.ts, propBuildingClearance.ts; full resolved corridor passed to prop clearance.
  * Cached polygon clearance also protects generic biome foliage in visible resident chunks.
  * Units: WGS84 degrees, ECEF and chunk local metres. Tests: urban-detail-repair.ts.
- * CHANGELOG.md (0.1.11-alpha); source nameplates provisional.
+ * CHANGELOG.md (0.1.12-alpha); source nameplates provisional.
+ * Revision tracks actual visible geometry/ownership transitions, not repository events.
+ * Tests: tests/chunk-ram-cache.ts; knowledge persistence.md.
  * Limitations:
  *   - Active 3D street/building streaming operates below 4,500 m camera ASL.
  */
@@ -107,7 +109,6 @@ export class NarcoChunk3dManager extends THREE.Group {
   private readonly materials: WorldMaterialSet;
   private readonly debugMats: InfraDebugMaterials;
   private readonly foliage: SharedUrbanFoliageGeos;
-  private readonly unsubscribeRepo: () => void;
   private debugOptions: InfrastructureDebugOptions = {
     collisionOverlay: false,
     topologyOverlay: false,
@@ -127,9 +128,8 @@ export class NarcoChunk3dManager extends THREE.Group {
     this.materials = createWorldMaterialSet();
     this.debugMats = createInfraDebugMaterials();
     this.foliage = createSharedUrbanFoliageGeos();
-    this.unsubscribeRepo = narcoWorldRepo.subscribe(() => {
-      this.revision++;
-    });
+    // Revisions describe emitted infrastructure, not unrelated repository
+    // notifications. syncAround observes the actual ready neighborhood.
   }
 
   setInfraDebugOptions(next: Partial<InfrastructureDebugOptions>): void {
@@ -186,6 +186,7 @@ export class NarcoChunk3dManager extends THREE.Group {
 
   /** Only mask terrain where an actual visible channel mesh has been emitted. */
   getVisibleCanalSegments():ResolvedChunkCorridor['waterwaySegments']{
+    if(!this.visible)return [];
     return [...this.loaded.values()].filter(e=>e.group.visible).flatMap(e=>e.ownedCanals);
   }
 
@@ -209,9 +210,16 @@ export class NarcoChunk3dManager extends THREE.Group {
   ): void {
     const show =
       cameraAltMeters < 4_500 && narcoWorldRepo.isInsideBelize(latDeg, lonDeg);
+    const visibilityChanged=this.visible!==show;
     this.visible = show;
     if (!show) {
-      for (const id of this.loaded.keys()) this.collision.setChunkActive(id, false);
+      // Parent visibility alone does not hide data from physical queries.
+      // Keep warm GPU bundles but deactivate every child and the RAM demand.
+      if(visibilityChanged){
+        narcoWorldRepo.releaseActiveDemand();
+        for(const [id,entry] of this.loaded){entry.group.visible=false;this.collision.setChunkActive(id,false);}
+        this.revision++;
+      }
       return;
     }
 
@@ -275,6 +283,9 @@ export class NarcoChunk3dManager extends THREE.Group {
         this.assetSignatures.set(chunk.id, next.get(chunk.id)!);
       }
       this.ownershipSignature = signature;
+      this.revision++;
+    }else if(visibilityChanged){
+      // Re-entering an unchanged warm neighborhood changes visible support.
       this.revision++;
     }
     for (const [id, entry] of this.loaded) {
@@ -462,6 +473,7 @@ export class NarcoChunk3dManager extends THREE.Group {
   }
 
   getWalkableBridges(): WalkableBridgeDeck[] {
+    if(!this.visible)return [];
     const decks: WalkableBridgeDeck[] = [];
     for (const entry of this.loaded.values()) {
       if (!entry.group.visible) continue;
@@ -471,6 +483,7 @@ export class NarcoChunk3dManager extends THREE.Group {
   }
 
   inspectNearestBuilding(lat: number, lon: number, maxRadiusM = 85): BuildingInspectRecord | null {
+    if(!this.visible)return null;
     const cosLat = Math.max(0.1, Math.cos((lat * Math.PI) / 180));
     const mLat = 111_132.0;
     const mLon = 111_320.0 * cosLat;
@@ -490,6 +503,7 @@ export class NarcoChunk3dManager extends THREE.Group {
   }
 
   isPointOccupied(lat: number, lon: number): boolean {
+    if(!this.visible)return false;
     const cosLat = Math.max(0.1, Math.cos((lat * Math.PI) / 180));
     const mLat = 111_132.0;
     const mLon = 111_320.0 * cosLat;
@@ -544,7 +558,6 @@ export class NarcoChunk3dManager extends THREE.Group {
   }
 
   dispose(): void {
-    this.unsubscribeRepo();
     this.flushGpuCache();
     this.materials.dispose();
     this.debugMats.dispose();

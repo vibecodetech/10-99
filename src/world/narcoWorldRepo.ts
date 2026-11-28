@@ -1,5 +1,5 @@
 /**
- * NARCO System B — Layer 2 Persistent World Repository & Layer 3 Streamer
+ * File: src/world/narcoWorldRepo.ts — Layer 2 persistent repository & Layer 3 streamer
  *
  * Purpose:
  *   Coordinates loading, IndexedDB hydration, integrity verification, and
@@ -11,6 +11,13 @@
  *   - Stream deterministic Belize spatial chunks (`bz_r{row}_c{col}`) into a
  *     bounded Layer 3 RAM cache while tracking explicit `RuntimeMemoryState`.
  *   - Guarantee that flushing Layer 3 RAM never deletes Layer 2 data.
+ *   - Delegate request generations, demand, retry and LRU to chunkRamCache.ts and sectorPackCache.ts.
+ *   - Inspection is read-only; preload does not modify active demand.
+ * Layer: L2 artifact coordination; L3 transient cache composition. Units: WGS84 degrees, bytes, ms.
+ * Consumers: src/planet/narcoChunk3dManager.ts, earthSceneScript.ts and Atlas/HUD.
+ * Public: narcoWorldRepo singleton, initialization, demand/preload, query and flush APIs.
+ * Tests: tests/chunk-ram-cache.ts; knowledge persistence.md; CHANGELOG.md (0.1.12-alpha).
+ * Status: implemented, validation pending. Pending IO can finish, but stale publication is rejected.
  * Dependencies:
  *   - `./worldRegistryTypes.ts`, `./narcoIndexedDb.ts`,
  *     `./narcoRepoStorage.ts`, `./narcoElevationGrid.ts`, `./narcoSearchIndex.ts`.
@@ -26,6 +33,8 @@ import {
   parseNarcoElevationBinary,
 } from './narcoElevationGrid.ts';
 import {narcoHydrology} from './narcoHydrology.ts';
+import {ChunkRamCache,type ChunkLoadFailure} from './chunkRamCache.ts';
+import {SectorPackCache} from './sectorPackCache.ts';
 import {verifyJsonPayload} from './artifactIntegrity.ts';
 import {NarcoIndexedDb, type IndexedDbStats} from './narcoIndexedDb.ts';
 import {
@@ -44,7 +53,6 @@ import {
   type InternalInspectResult,
 } from './narcoSearchIndex.ts';
 import type {
-  ChunkRuntimeRecord,
   NarcoChunkData,
   NarcoOverviewData,
   NarcoRegionRegistryEntry,
@@ -63,10 +71,8 @@ class NarcoWorldRepo {
   private searchIndex: NarcoSearchEntry[] = [];
   private albedoImage: HTMLImageElement | null = null;
   private reliefImage: HTMLImageElement | null = null;
-  private ramChunks = new Map<string, ChunkRuntimeRecord>();
-  private inFlightChunks = new Map<string, Promise<NarcoChunkData | null>>();
-  private packCache = new Map<string, Record<string, NarcoChunkData>>();
-  private inFlightPacks = new Map<string, Promise<Record<string, NarcoChunkData> | null>>();
+  private readonly ramChunks = new ChunkRamCache(MAX_LAYER3_RAM_CHUNKS);
+  private readonly packCache = new SectorPackCache(12);
   private initPromise: Promise<void> | null = null;
   private listeners = new Set<() => void>();
   private lastFlushCount = 0;
@@ -74,7 +80,8 @@ class NarcoWorldRepo {
   init(): Promise<void> {
     if (!this.initPromise) {
       // Never swallow an initialization error and expose a partial world as ready.
-      this.initPromise = this.bootstrap();
+      // A transient network or storage failure must not poison future attempts.
+      this.initPromise = this.bootstrap().catch(error=>{this.initPromise=null;throw error;});
     }
     return this.initPromise;
   }
@@ -85,7 +92,8 @@ class NarcoWorldRepo {
   }
 
   private emit(): void {
-    for (const cb of this.listeners) cb();
+    // One diagnostic/UI subscriber must not invalidate verified world data.
+    for (const cb of this.listeners){try{cb();}catch(error){console.error('World repository subscriber failed',error);}}
   }
 
   private async bootstrap(): Promise<void> {
@@ -203,156 +211,78 @@ class NarcoWorldRepo {
 
   getActiveChunksAround(lat: number, lon: number, radiusCells = 1): NarcoChunkData[] {
     const ids = this.getNeighborhoodChunkIds(lat, lon, radiusCells);
-    const activeSet = new Set(ids);
-    const result: NarcoChunkData[] = [];
-
-    for (const [id, rec] of this.ramChunks) {
-      if (rec.data) rec.memoryState = activeSet.has(id) ? 'ACTIVE' : 'INACTIVE';
-    }
-
-    for (const id of ids) {
-      const cached = this.ramChunks.get(id);
-      if (cached?.data) {
-        cached.lastUsedMs = performance.now();
-        cached.memoryState = 'ACTIVE';
-        result.push(cached.data);
-      } else {
-        void this.ensureChunkLoaded(id);
-      }
+    this.ramChunks.setDemand(ids);
+    const result:NarcoChunkData[]=[];
+    for(const id of ids){
+      const data=this.ramChunks.peek(id);
+      if(data)result.push(data);
+      else void this.ensureChunkLoaded(id);
     }
     return result;
   }
 
-  async ensureChunkLoaded(chunkId: string): Promise<NarcoChunkData | null> {
-    const existing = this.ramChunks.get(chunkId);
-    if (existing?.data) {
-      existing.lastUsedMs = performance.now();
-      return existing.data;
-    }
-    const inflight = this.inFlightChunks.get(chunkId);
-    if (inflight) return inflight;
+  /** No detailed GPU world is active; retain only inactive warm records. */
+  releaseActiveDemand():void{this.ramChunks.setDemand([]);}
 
-    const reg = this.belizeRegion;
-    const manifest = this.manifest;
-    if (!reg || !manifest || !reg.chunks[chunkId]) return null;
-
-    const record: ChunkRuntimeRecord = {
-      id: chunkId,
-      memoryState: 'LOADING',
-      data: null,
-      lastUsedMs: performance.now(),
-      source: 'none',
-    };
-    this.ramChunks.set(chunkId, record);
-
-    const promise = (async () => {
-      try {
-        const entry = reg.chunks[chunkId];
-        const cached = await this.idb.get<NarcoChunkData>('baseline_chunks', chunkId);
-        if (cached && cached.buildId === manifest.buildId && cached.sha256 === entry.sha256 && cached.payload?.id === chunkId && await verifyJsonPayload(cached.payload, entry.sha256)) {
-          narcoHydrology.ingestChunk(cached.payload);
-          record.data = cached.payload;
-          record.memoryState = 'ACTIVE';
-          record.source = 'indexeddb';
-          record.lastUsedMs = performance.now();
-          this.enforceLayer3Cap();
-          this.emit();
-          return cached.payload;
-        }
-
-        let data: NarcoChunkData | null = null;
-        let byteLen = entry.bytes ?? 0;
-        if (entry.pack) {
-          const packData = await this.fetchSectorPack(reg.artifacts.basePath, entry.pack);
-          data = packData?.[chunkId] ?? null;
-          if (data) byteLen = JSON.stringify(data).length;
-        }
-        if (!data) {
-          const res = await fetch(`${reg.artifacts.basePath}chunks/${chunkId}.json`);
-          if (!res.ok) {
-            this.ramChunks.delete(chunkId);
-            return null;
-          }
-          const text = await res.text();
-          byteLen = text.length;
-          data = JSON.parse(text) as NarcoChunkData;
-        }
-        // A sector pack is only a transport container; validate the individual record.
-        if (data.id !== chunkId || !await verifyJsonPayload(data, entry.sha256)) throw new Error('Chunk integrity failure: ' + chunkId);
-        narcoHydrology.ingestChunk(data);
-        await this.idb.put('baseline_chunks', {
-          key: chunkId,
-          buildId: manifest.buildId,
-          sha256: entry.sha256,
-          byteSize: byteLen,
-          storedAt: Date.now(),
-          payload: data,
+  /** Preload a verified record without changing the player's active demand. */
+  ensureChunkLoaded(chunkId:string):Promise<NarcoChunkData|null>{
+    const reg=this.belizeRegion,manifest=this.manifest;
+    if(!reg||!manifest||!reg.chunks[chunkId])return Promise.resolve(null);
+    return this.ramChunks.load(chunkId,async current=>{
+      const requireCurrent=()=>{if(!current())throw Error('Chunk request invalidated: '+chunkId);};
+      requireCurrent();
+      const entry=reg.chunks[chunkId];
+      const cached=await this.idb.get<NarcoChunkData>('baseline_chunks',chunkId);
+      requireCurrent();
+      if(cached&&cached.buildId===manifest.buildId&&cached.sha256===entry.sha256&&cached.payload?.id===chunkId&&await verifyJsonPayload(cached.payload,entry.sha256)){
+        requireCurrent();
+        return {data:cached.payload,source:'indexeddb'};
+      }
+      requireCurrent();
+      let data:NarcoChunkData|null=null;
+      if(entry.pack){
+        // A pack is a transport container, not an integrity authority.
+        const pack=await this.packCache.get(entry.pack,async()=>{
+          const res=await fetch(reg.artifacts.basePath+'chunk_packs/'+entry.pack+'.json',{signal:AbortSignal.timeout(12000)});
+          return res.ok?await res.json() as Record<string,NarcoChunkData>:null;
         });
-        record.data = data;
-        record.memoryState = 'ACTIVE';
-        record.source = 'narco-repo';
-        record.lastUsedMs = performance.now();
-        this.enforceLayer3Cap();
-        this.emit();
-        return data;
-      } catch {
-        this.ramChunks.delete(chunkId);
-        return null;
-      } finally {
-        this.inFlightChunks.delete(chunkId);
+        requireCurrent();
+        data=pack?.[chunkId]??null;
       }
-    })();
-
-    this.inFlightChunks.set(chunkId, promise);
-    return promise;
-  }
-
-  private async fetchSectorPack(
-    basePath: string,
-    packId: string
-  ): Promise<Record<string, NarcoChunkData> | null> {
-    const cached = this.packCache.get(packId);
-    if (cached) return cached;
-    const pending = this.inFlightPacks.get(packId);
-    if (pending) return pending;
-    const req = (async () => {
-      try {
-        const res = await fetch(`${basePath}chunk_packs/${packId}.json`);
-        if (!res.ok) return null;
-        const parsed = (await res.json()) as Record<string, NarcoChunkData>;
-        if (this.packCache.size > 12) {
-          const oldest = this.packCache.keys().next().value;
-          if (oldest) this.packCache.delete(oldest);
-        }
-        this.packCache.set(packId, parsed);
-        return parsed;
-      } catch {
-        return null;
-      } finally {
-        this.inFlightPacks.delete(packId);
+      if(!data){
+        const res=await fetch(reg.artifacts.basePath+'chunks/'+chunkId+'.json',{signal:AbortSignal.timeout(12000)});
+        requireCurrent();
+        if(!res.ok)throw Error('Chunk HTTP '+res.status+': '+chunkId);
+        data=await res.json() as NarcoChunkData;
       }
-    })();
-    this.inFlightPacks.set(packId, req);
-    return req;
+      requireCurrent();
+      const verified=data.id===chunkId&&await verifyJsonPayload(data,entry.sha256);
+      requireCurrent();
+      if(!verified){
+        // Never retry against the same corrupted parsed transport container.
+        if(entry.pack)this.packCache.invalidate(entry.pack);
+        throw Error('Chunk integrity failure: '+chunkId);
+      }
+      requireCurrent();
+      const persisted=await this.idb.put('baseline_chunks',{
+        key:chunkId,buildId:manifest.buildId,sha256:entry.sha256,
+        byteSize:new TextEncoder().encode(JSON.stringify(data)).byteLength,storedAt:Date.now(),payload:data
+      });
+      if(!persisted)console.warn('Verified chunk resident; IndexedDB mirror unavailable: '+chunkId);
+      requireCurrent();
+      return {data,source:'narco-repo'};
+    },data=>narcoHydrology.ingestChunk(data),failure=>console.warn('Chunk load failed; retry cooldown',failure),()=>this.emit());
   }
 
-  private enforceLayer3Cap(): void {
-    if (this.ramChunks.size <= MAX_LAYER3_RAM_CHUNKS) return;
-    const victims = [...this.ramChunks.values()]
-      .filter((r) => r.memoryState === 'INACTIVE')
-      .sort((a, b) => a.lastUsedMs - b.lastUsedMs);
+  /** Read the last load failure without initiating a request. */
+  getChunkLoadFailure(id:string):ChunkLoadFailure|undefined{return this.ramChunks.getFailure(id);}
 
-    while (this.ramChunks.size > MAX_LAYER3_RAM_CHUNKS && victims.length > 0) {
-      const victim = victims.shift()!;
-      victim.memoryState = 'UNLOADING';
-      this.ramChunks.delete(victim.id);
-    }
-  }
-
-  flushLayer3RamCache(): number {
-    const count = this.ramChunks.size;
-    this.ramChunks.clear();
-    this.lastFlushCount = count;
+  flushLayer3RamCache():number{
+    // Invalidate both request generations; old network completions cannot
+    // publish RAM, hydrology or notifications. Permanent IndexedDB is untouched.
+    const count=this.ramChunks.flush();
+    this.packCache.flush();
+    this.lastFlushCount=count;
     this.emit();
     return count;
   }
@@ -412,6 +342,7 @@ class NarcoWorldRepo {
     idb: IndexedDbStats;
     ramCounts: Record<RuntimeMemoryState, number>;
     ramTotal: number;
+    parsedPackCount:number;
     lastFlushCount: number;
   }> {
     const idb = await this.idb.getStats();
@@ -427,6 +358,7 @@ class NarcoWorldRepo {
       idb,
       ramCounts,
       ramTotal: this.ramChunks.size,
+      parsedPackCount:this.packCache.size,
       lastFlushCount: this.lastFlushCount,
     };
   }
@@ -436,7 +368,10 @@ class NarcoWorldRepo {
   }
 
   queryActiveStreet(lat: number, lon: number): ActiveStreetMatch | null {
-    return findNearestStreetInChunks(this.getActiveChunksAround(lat, lon, 1), lat, lon);
+    // Remote map inspection is read-only: never displace player demand or
+    // start requests just to answer a HUD/Atlas proximity query.
+    const chunks=this.getNeighborhoodChunkIds(lat,lon,1).map(id=>this.ramChunks.peek(id)).filter((c):c is NarcoChunkData=>c!==null);
+    return findNearestStreetInChunks(chunks,lat,lon);
   }
 
   reverseInspectInternal(lat: number, lon: number): InternalInspectResult {

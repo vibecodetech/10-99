@@ -1,5 +1,5 @@
 /**
- * NARCO System B — Layer 2 Browser IndexedDB Persistent World Mirror
+ * File: src/world/narcoIndexedDb.ts — Layer 2 browser IndexedDB mirror
  *
  * Purpose:
  *   Persists NARCO's immutable world manifest, Belize spatial chunks, binary
@@ -11,7 +11,12 @@
  *     (`baseline_chunks`, `elevation_grids`, `baked_rasters`, `manifests`) and
  *     the reserved `gameplay_overlays` store for future phases.
  *   - Provide typed async read/write/count/byte-size inspection methods.
- *   - Degrade gracefully if IndexedDB is unavailable in restricted contexts.
+ *   - Degrade gracefully if IndexedDB is unavailable or blocked; aborted transactions settle.
+ * Consumers: narcoWorldRepo.ts, narcoRepoStorage.ts, artifactIntegrity.ts.
+ * Public: NarcoIndexedDb, PersistedRecord, IndexedDbStats, sha256HexBrowser.
+ * Units: bytes, milliseconds; lifecycle: one cached connection, close on version change.
+ * No deletion on L3 flush. Knowledge persistence.md; CHANGELOG.md (0.1.12-alpha).
+ * Status: implemented; blocked/abort browser behavior not yet independently verified.
  * Dependencies:
  *   - Browser `indexedDB` API only.
  * Invariants:
@@ -83,7 +88,15 @@ export class NarcoIndexedDb {
             }
           }
         };
-        req.onsuccess = () => resolve(req.result);
+        let blocked=false;
+        // A separate tab holding an old schema must not block all startup.
+        req.onblocked=()=>{blocked=true;console.warn('World IndexedDB upgrade blocked; using verified network artifacts');resolve(null);};
+        req.onsuccess = () => {
+          const db=req.result;
+          if(blocked){db.close();return;}
+          db.onversionchange=()=>{db.close();this.dbPromise=null;};
+          resolve(db);
+        };
         req.onerror = () => resolve(null);
       } catch {
         resolve(null);
@@ -105,6 +118,7 @@ export class NarcoIndexedDb {
         req.onsuccess = () =>
           resolve((req.result as PersistedRecord<T> | undefined) ?? null);
         req.onerror = () => resolve(null);
+        tx.onabort=()=>resolve(null);
       } catch {
         resolve(null);
       }
@@ -123,6 +137,7 @@ export class NarcoIndexedDb {
         tx.objectStore(storeName).put(record);
         tx.oncomplete = () => resolve(true);
         tx.onerror = () => resolve(false);
+        tx.onabort=()=>resolve(false);
       } catch {
         resolve(false);
       }
@@ -138,6 +153,7 @@ export class NarcoIndexedDb {
         const req = tx.objectStore(storeName).count();
         req.onsuccess = () => resolve(req.result ?? 0);
         req.onerror = () => resolve(0);
+        tx.onabort=()=>resolve(0);
       } catch {
         resolve(0);
       }
@@ -163,6 +179,7 @@ export class NarcoIndexedDb {
           }
         };
         req.onerror = () => resolve(total);
+        tx.onabort=()=>resolve(total);
       } catch {
         resolve(0);
       }

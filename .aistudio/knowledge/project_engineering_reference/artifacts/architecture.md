@@ -94,3 +94,7 @@ sequenceDiagram
   end
 ```
 System-level responsibility flow; exact calls and intermediate LocalEnvironment layer require source-level inspection. Do not confuse this with a compiler-generated call graph. [Source inventory](source-inventory.md) contains actual lexical direct/reverse candidates.
+
+## v0.1.12-alpha — residency/query ownership correction
+
+[Repository](../../../../src/world/narcoWorldRepo.ts) separates renderer demand, explicit preload and read-only street inspection. Map/HUD inspection cannot alter active residency or trigger new IO. [Chunk GPU manager](../../../../src/planet/narcoChunk3dManager.ts) derives its revision from actual neighborhood/geometry and visibility transitions, not any unrelated repository notification; localEnvironment.ts and earthSceneScript.ts consume revision for patch rebuild, minimap and settling. Hidden manager deactivates child groups and collision and releases demand; canal, bridge, building and occupancy queries return empty while hidden; warm GPU assets retained, reentry reactivates existing compatible bundles. No change to 1:1 geometry, collision algorithms or data. Full GPU scheduling and frame timing remain unmeasured. See [persistence](persistence.md), [tests](../../../../tests/chunk-ram-cache.ts), CHANGELOG.md.

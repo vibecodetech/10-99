@@ -2,6 +2,17 @@
 
 The latest heading is the exact version displayed in the game title and HUD and in release.json. Each gameplay-affecting update increments the version. Commit SHA distinguishes exact builds, including documentation-only commits. No entry implies owner acceptance.
 
+## [0.1.12-alpha] — 2026-11-27
+### Implemented; validation pending
+- Engine audit: split L3 transient chunk and parsed sector-pack caches from repository. Current demand determines ACTIVE; read-only HUD/Atlas street inspection does not initiate loads or change demand. Explicit preloads stay inactive until demanded. 36 chunk-record cap, 12 parsed-pack LRU cap; 3 s per-chunk retry cooldown, bounded failure metadata, 12 s per-fetch timeout. Failed startup can be retried. Corrupt parsed pack invalidated before retry. No raw asset changes.
+- Flush invalidates both async generations, prevents stale publication/hydrology/notification and request-map deletion, clears both transient caches and leaves IndexedDB untouched. Outstanding external requests may finish; already-started durable writes may complete. Parsed-pack count now available in storage diagnostics.
+- GPU revision follows visible emitted infrastructure/ownership, not unrelated repo notifications. Hidden parent returns no bridge, canal, building or occupancy query result; deactivates child groups/colliders and releases active RAM demand, warm GPU bundles retained. Reentry increments revision.
+- IndexedDB blocked upgrade resolves to verified network fallback, late connection closes; versionchange closes connection; aborted transactions settle. No migration or store deletion.
+- New unit fixture for concurrent dedup, stale success/failure, read-only demand, cap, cooldown, LRU, corrupt pack invalidation, hidden query guard and synthetic IndexedDB event delivery.
+- Prior v0.1.11-alpha engineering run 46114061392 PASS, 26/26 geometry, 208 source identities, 5 named signs, 175 tree placements, 4.0596% paint-to-concrete area. Public smoke denied access; no bypass. New validation pending.
+### Open
+- Full browser timing and spawn stability, actual IndexedDB browser behavior, GPU rebuild scheduling/performance, wider engine audit, owner runtime acceptance. No claim of measured FPS improvement or all bugs resolved.
+
 ## [0.1.11-alpha] — 2026-11-27
 ### Implemented; validation pending
 - Owner recording 23:42 Belize, 87.5333 s, v0.1.10-alpha, predominantly free-flight. Albert carriageway visually clearer; whole-red sidewalks, discontinuous/angled corners, tree penetrating roof, repetitive architecture and bright blue shutters, unnamed facades, vacant-looking property grounds, generic vegetation and markings. Visual evidence not walking/vehicle acceptance.
