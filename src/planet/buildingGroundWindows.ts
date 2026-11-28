@@ -7,7 +7,8 @@
  * Deterministic; no IO. Openings reserve jambs, lintel, sill and door clearance;
  * glass and frames are physical, not opaque texture painted on masonry.
  * Fixed glazing only; inferred placement, no source-survey or breakage/sash mechanic.
- * Upper solid proxies remain explicitly incomplete. Knowledge world-reconstruction.md;
+ * Eligible upper storeys reuse this same physical opening emitter; other
+ * upper solid proxies remain explicitly incomplete. tests/building-two-storeys.ts. Knowledge world-reconstruction.md;
  * CHANGELOG.md v0.1.17-alpha. Status experimental, CI/owner acceptance pending.
  */
 import type {InteriorPoint,InteriorShell} from './buildingInteriorShell.ts';
@@ -20,7 +21,9 @@ export type GroundWindow={start:number;end:number;low:number;high:number};
 export function planGroundWindows(len:number,s:InteriorShell,index:number,wide:boolean,maxCount=12):GroundWindow[]{
  const count=Math.min(maxCount,Math.floor((len-1.1)/(wide?3.1:3.5)));
  const height=s.ceilingY-s.floorY;
- if(count<1||height<2.65)return [];
+ // A real slab consumes part of the nominal storey height; the aperture
+ // still fits a clear room of at least 2.40 m without crossing its ceiling.
+ if(count<1||height<2.40-1e-8)return [];
  const width=wide?1.52:1.16,h=Math.min(wide?1.5:1.28,height-.95-.32);
  if(h<.6)return [];
  const low=s.floorY+.95,high=low+h,result:GroundWindow[]=[];

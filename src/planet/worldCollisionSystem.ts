@@ -39,6 +39,9 @@
  * Tests building-roof-parity.ts; CHANGELOG.md v0.1.19-alpha. Conservative volume margins remain.
  * Horizontal contact evidence retains one historical resolved collider for diagnostics;
  * tests/horizontal-contact-evidence.ts; no collision decision changes.
+ * buildingSlabCollision.ts adds finite interior slab/head and camera contacts;
+ * upper interior support is excluded from auto-spawn and terrain drape.
+ * Tests building-two-storeys.ts, Issue #1; CHANGELOG.md v0.1.22-alpha.
  * Status: implemented, browser camera acceptance pending.
  */
 
@@ -49,6 +52,7 @@ import {finiteBarrierContact} from './finiteBarrierContact.ts';
 import {cameraPointBlocked} from './cameraObstruction.ts';
 import {ContactEvidenceStore,type HorizontalContactEvidence} from './horizontalContactEvidence.ts';
 import {roofSupportAt,roofVolumeTopAt} from './buildingRoofSupport.ts';
+import {ceilingCrossing,slabBlocksCamera} from './buildingSlabCollision.ts';
 import {deckTriangleElevation,type DeckTriangle} from './pedestrianDeckSupport.ts';
 
 const M_PER_LAT = 111_132.0;
@@ -68,6 +72,10 @@ export interface SurfaceStripCollider {
   roadWidthM: number;
   /** True only for elevated grade-separated pedestrian overpasses/flyovers. */
   isElevated?: boolean;
+  /** Interior treads and upper slabs are not spawn destinations. */
+  excludeFromSpawn?:boolean;
+  /** Actual slab thickness below triangle tops; finite overhead collision. */
+  solidThicknessM?:number;
   /** Exact triangle footprint for switchback decks; legacy road strips omit this. */
   triangles?: readonly DeckTriangle[];
 }
@@ -109,6 +117,8 @@ export interface BuildingCollider {
   roofElevM: number;
   /** Actual emitted roof faces; absence denotes legacy scalar fixture. */
   roofTriangles?:readonly DeckTriangle[];
+  /** Constructed interior ceiling underneath the remaining solid roof volume. */
+  interiorCeilingM?:number;
 }
 
 export interface ChunkCollisionBundle {
@@ -146,6 +156,8 @@ export interface HorizontalResolveResult {
 
 interface SpatialCell {
   strips: SurfaceStripCollider[];
+  slabs:SurfaceStripCollider[];
+  interiorCaps:BuildingCollider[];
   disks: SurfaceDiskCollider[];
   barriers: BarrierSegmentCollider[];
   buildings: BuildingCollider[];
@@ -164,7 +176,7 @@ function getOrCreateCell(cells: Map<number, SpatialCell>, row: number, col: numb
   const key = packCellKey(row, col);
   let cell = cells.get(key);
   if (!cell) {
-    cell = {strips: [], disks: [], barriers: [], buildings: []};
+    cell = {strips: [], slabs:[], interiorCaps:[], disks: [], barriers: [], buildings: []};
     cells.set(key, cell);
   }
   return cell;
@@ -193,7 +205,10 @@ function buildSpatialIndex(bundle: ChunkCollisionBundle): IndexedChunk {
     const c0=Math.floor((minLon-padLon)/CELL_LON),c1=Math.floor((maxLon+padLon)/CELL_LON);
     for (let r = r0; r <= r1; r++) {
       for (let c = c0; c <= c1; c++) {
-        getOrCreateCell(cells, r, c).strips.push(s);
+        const cell=getOrCreateCell(cells,r,c);
+        cell.strips.push(s);
+        // Hot camera/head queries never scan unrelated road strips.
+        if(s.solidThicknessM&&s.triangles)cell.slabs.push(s);
       }
     }
   }
@@ -244,7 +259,8 @@ function buildSpatialIndex(bundle: ChunkCollisionBundle): IndexedChunk {
     const c1 = Math.floor((maxLon + padLon) / CELL_LON);
     for (let r = r0; r <= r1; r++) {
       for (let c = c0; c <= c1; c++) {
-        getOrCreateCell(cells, r, c).buildings.push(b);
+        const cell=getOrCreateCell(cells,r,c);cell.buildings.push(b);
+        if(b.interiorCeilingM!==undefined)cell.interiorCaps.push(b);
       }
     }
   }
@@ -304,9 +320,23 @@ export class WorldCollisionSystem {
     const key=packCellKey(Math.floor(lat/CELL_LAT),Math.floor(lon/CELL_LON));
     for(const id of this.activeChunkIds){
       const cell=this.indexed.get(id)?.cells.get(key);
-      if(cell&&cameraPointBlocked(lat,lon,alt,radius,cell.barriers,cell.buildings))return true;
+      if(cell&&(cameraPointBlocked(lat,lon,alt,radius,cell.barriers,cell.buildings)||
+        slabBlocksCamera(cell.slabs,lat,lon,alt,radius)))return true;
     }
     return false;
+  }
+
+  /** Resolve rising head against an actual interior slab or cap. No spawn lift. */
+  queryInteriorCeiling(lat:number,lon:number,fromHead:number,toHead:number):number|null{
+    const key=packCellKey(Math.floor(lat/CELL_LAT),Math.floor(lon/CELL_LON));
+    let best=Infinity;
+    for(const id of this.activeChunkIds){
+      const cell=this.indexed.get(id)?.cells.get(key);
+      if(!cell)continue;
+      const y=ceilingCrossing(cell.slabs,cell.interiorCaps,lat,lon,fromHead,toHead);
+      if(y!==null)best=Math.min(best,y);
+    }
+    return Number.isFinite(best)?best:null;
   }
 
   getActiveBundles(): ChunkCollisionBundle[] {
@@ -503,6 +533,7 @@ export class WorldCollisionSystem {
       // 2. Check oriented strip colliders (roads, culverts, sidewalks, medians, bridges, overpasses)
       for (let i = 0; i < cell.strips.length; i++) {
         const s = cell.strips[i];
+        if(forSpawn&&s.excludeFromSpawn)continue;
         let elev:number;
         if(s.triangles){
           const y=deckTriangleElevation(s.triangles,latDeg,lonDeg);

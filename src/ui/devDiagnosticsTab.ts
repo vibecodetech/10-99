@@ -17,6 +17,8 @@
  * Invariants:
  *   - Pure DOM presentation; zero external network requests.
  * Horizontal contact evidence is historical, not nearest-building identity or current blockage.
+ * Floor inspector reports emitted vs represented storeys; not owner accessibility acceptance.
+ * Issue #1; tests building-two-storeys.ts; CHANGELOG.md v0.1.22-alpha.
  * Unreleased engineering diagnostics; tests/horizontal-contact-evidence.ts.
  * Limitations:
  *   - Updated only when the developer drawer is open.
@@ -151,7 +153,7 @@ export class DevDiagnosticsPanel {
       this.bldNameEl.textContent = `${nearestBuilding.name}${distStr}`;
       this.bldKindEl.textContent = `${nearestBuilding.semanticKind} (OSM: ${nearestBuilding.osmKind})`;
       this.bldDimsEl.textContent = `${nearestBuilding.widthM.toFixed(1)} m × ${nearestBuilding.depthM.toFixed(1)} m × ${nearestBuilding.heightM.toFixed(1)} m`;
-      this.bldFloorsEl.textContent = `${nearestBuilding.levels} fl · ${nearestBuilding.floorHeightM.toFixed(2)} m/fl`;
+      this.bldFloorsEl.textContent = `${nearestBuilding.constructedLevels??0}/${nearestBuilding.levels} constructed · ${nearestBuilding.floorHeightM.toFixed(2)} m nominal/fl`;
       this.bldDoorEl.textContent = `${nearestBuilding.doorHeightM.toFixed(2)} m (Player ${CHARACTER_CONSTANTS.heightMeters.toFixed(2)} m)`;
       this.bldAslEl.textContent = `Base ${nearestBuilding.baseElevM.toFixed(2)} m · Roof ${nearestBuilding.roofElevM.toFixed(2)} m`;
       this.bldRatioEl.textContent = `${(nearestBuilding.heightM / CHARACTER_CONSTANTS.heightMeters).toFixed(2)}× human height (1:1)`;
@@ -229,7 +231,7 @@ export class DevDiagnosticsPanel {
     this.bldNameEl = this.createMetricRow(bldSec, 'Nearest Building', '—');
     this.bldKindEl = this.createMetricRow(bldSec, 'Semantic Class', '—');
     this.bldDimsEl = this.createMetricRow(bldSec, 'W × D × H', '—');
-    this.bldFloorsEl = this.createMetricRow(bldSec, 'Floors / Story H', '—');
+    this.bldFloorsEl = this.createMetricRow(bldSec, 'Floors built / represented', '—');
     this.bldDoorEl = this.createMetricRow(bldSec, 'Door Clearance', '—');
     this.bldAslEl = this.createMetricRow(bldSec, 'Base / Roof ASL', '—');
     this.bldRatioEl = this.createMetricRow(bldSec, 'Scale Ratio', '—');

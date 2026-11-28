@@ -27,6 +27,9 @@ import {clearCameraFraction} from './cameraArm.ts';
 import {cameraSurfaceFloor} from './cameraSurfaceFloor.ts';
 
 /**
+ * v0.1.22-alpha: rising head uses WorldCollisionSystem.queryInteriorCeiling;
+ * physical slab/ceiling query clamps upward player velocity before horizontal contact.
+ * Tests building-two-storeys.ts; Issue #1; no full swept capsule/owner acceptance.
  * File: src/character/characterController.ts — player simulation and camera.
  * Playable 1.8 m Human Character Physics & Camera Controller.
  * Depends on cameraArm.ts, cameraSurfaceFloor.ts and worldCollisionSystem.ts for third-person clearance.
@@ -591,6 +594,19 @@ export class CharacterController {
       this.positionEcef.z,
       this.geodetic,
     );
+
+    // Clamp upward motion at physical interior slab undersides before the
+    // horizontal volume check can push the player outside a building.
+    if(this.collisionSystem&&this.geodetic.altMeters>previousAlt){
+      const head=1.68;
+      const ceiling=this.collisionSystem.queryInteriorCeiling(this.geodetic.latDeg,this.geodetic.lonDeg,
+        previousAlt+head,this.geodetic.altMeters+head);
+      if(ceiling!==null){
+        this.geodetic.altMeters=Math.max(previousAlt,ceiling-head-.002);
+        this.vUp=0;
+        geodeticToEcef(this.geodetic.latDeg,this.geodetic.lonDeg,this.geodetic.altMeters,this.positionEcef);
+      }
+    }
 
     // 3B. Resolve horizontal building, canal-railing, seawall & bridge-parapet obstruction
     if (this.collisionSystem) {

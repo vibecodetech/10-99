@@ -74,3 +74,9 @@ Unreleased: horizontalContactEvidence.ts owns one copied historical contact; wor
 
 Graded sill contact: worldCollisionSystem.ts uses finiteBarrierContact.ts; tests/building-openings.ts covers open graded sill, lower blocked sill and closed leaf. No new dependency edge. Runtime validation pending.
 \n\n### 2026-11-28 — storey planning prerequisite\nbuildingStoreyPlan.mjs has no imports; tests/building-storey-plan.mjs imports it; package.json test:unit runs the regression. Runtime integration pending.\n
+
+### v0.1.22-alpha (Issue #1)
+- buildingStairPlan.ts -> buildingStoreyPlan.mjs + .d.mts, buildingInteriorShell.ts and buildingDoorGeometry.ts types. Pure validated inferred plan; consumer chunkBuildingBuilder.ts and buildingTwoStoreys.ts. Same-chunk overlap check and stair corridor reservation, no source writes.
+- buildingTwoStoreys.ts -> three, buildingStairPlan.ts, chunkBuildingSurfaces.ts, chunkGeometryUtils.ts, roadSurfaceTriangles.ts, constants.ts and collision types. Caller owns geometry buffers, strips and barriers. Builder suppresses original ground ceiling only after full plan succeeds; upper glazing uses existing window assembly. Remaining roof cap stays solid. Manager receives existing aggregated geometry/registry without new mesh allocation per tread.
+- buildingSlabCollision.ts -> pedestrianDeckSupport.ts, collision types. WorldCollisionSystem indexes slab/cap subsets per spatial cell; camera and queryInteriorCeiling consume exact support top/thickness; characterController consumes rising head clamp. Ground spawn excludes interior upper support, elevated flag excludes terrain drape. No new L2 state.
+- BuildingInspectRecord.constructedLevels emitted by chunkBuildingBuilder.ts -> narcoChunk3dManager.ts -> devDiagnosticsTab.ts (constructed/represented); legacy fixtures optional field. Tests building-two-storeys.ts registered in validateGeometry.mjs. Runtime source and generated knowledge map verification pending.

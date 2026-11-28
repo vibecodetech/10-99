@@ -23,6 +23,8 @@
  *   - Procedural architectural approximations derived from OSM footprints & tags.
  * File: src/planet/chunkBuildingDetails.ts; L3, owns spec and emitted detail buffers.
  * Public: architectural spec, classifier, facade emitters and inspector types.
+ * Inspector constructedLevels distinguishes actual interior geometry from facade levels;
+ * consumer devDiagnosticsTab.ts. Issue #1; tests building-two-storeys.ts.
  * Units: local metres; no source mutation; source-backed facility classes included.
  * Tests: urban-detail-repair.ts, urban-engine-continuity.ts; CHANGELOG.md (0.1.11-alpha).
  */
@@ -59,6 +61,8 @@ export interface BuildingInspectRecord {
   depthM: number;
   heightM: number;
   levels: number;
+  /** Actual emitted interior levels, distinct from represented facade bands. */
+  constructedLevels?:number;
   floorHeightM: number;
   doorHeightM: number;
   baseElevM: number;

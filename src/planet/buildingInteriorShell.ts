@@ -11,7 +11,8 @@
  * Public: createInteriorShell, emitInteriorWallEdge, emitInteriorFloorAndCeiling.
  * Units: local east/up/south metres, WGS84 degrees, ASL. Deterministic; no IO.
  * Invariants: walls and barriers share finite endpoints; no volume collider in accessible
- * floor; upper volume remains solid. No invented real room layout.
+ * floor. Optional ceiling suppression delegates to buildingTwoStoreys.ts only for a validated
+ * plan; its slab and opening replace the ceiling. No invented real room layout.
  * Ground apertures accept buildingGroundWindows.ts plan; leaf and pane collision owned by respective assemblies.
  * Tests: tests/building-openings.ts; CHANGELOG.md v0.1.17-alpha.
  * Limits: pilot single hall only, entrance inferred from street-facing edge; terrain and
@@ -34,7 +35,7 @@ const THICKNESS=.18;
 export function createInteriorShell(ring:readonly InteriorPoint[],entryEdge:number,floorY:number,ceilingY:number,lat:number,lon:number,my:number,mx:number,name:string,doorWidth=2,doorHeight=2.35):InteriorShell|null{
  const a=ring[entryEdge],b=ring[(entryEdge+1)%ring.length];
  // A non-finite or undersized opening cannot replace solid collision safely.
- if(!a||!b||!Number.isFinite(doorWidth)||!Number.isFinite(doorHeight)||doorWidth<.95||doorHeight<2.05||Math.hypot(b.e-a.e,b.s-a.s)<doorWidth+1.2||ceilingY-floorY<Math.max(2.65,doorHeight+.25))return null;
+ if(!a||!b||!Number.isFinite(doorWidth)||!Number.isFinite(doorHeight)||doorWidth<.95||doorHeight<2.05||Math.hypot(b.e-a.e,b.s-a.s)<doorWidth+1.2||ceilingY-floorY<Math.max(2.65,doorHeight+.25)-1e-8)return null;
  return {entryEdge,doorWidth,doorHeight,floorY,ceilingY,lat,lon,my,mx,name};
 }
 function geo(s:InteriorShell,e:number,y:number,z:number):DeckVertex{
@@ -71,7 +72,7 @@ export function emitInteriorWallEdge(buf:PosNormUvColBuf,barriers:BarrierSegment
 }
 /** Same triangulation feeds visible floor and physical support. Ceiling faces down,
  * preserving a real enclosed space without a phantom full-footprint ground collider. */
-export function emitInteriorFloorAndCeiling(floor:PosNormUvColBuf,ceiling:PosNormUvColBuf,strips:SurfaceStripCollider[],ring:readonly InteriorPoint[],s:InteriorShell):void{
+export function emitInteriorFloorAndCeiling(floor:PosNormUvColBuf,ceiling:PosNormUvColBuf,strips:SurfaceStripCollider[],ring:readonly InteriorPoint[],s:InteriorShell,emitCeiling=true):void{
  const indices=ShapeUtils.triangulateShape(ring.map(p=>new Vector2(p.e,p.s)),[]);
  if(!indices.length)throw Error('Interior polygon triangulation failed');
  const triangles:DeckTriangle[]=[];
@@ -81,7 +82,9 @@ export function emitInteriorFloorAndCeiling(floor:PosNormUvColBuf,ceiling:PosNor
  for(const [i,j,k] of indices){
    const a=ring[i];let b=ring[j],c=ring[k];
    if((b.e-a.e)*(c.s-a.s)-(b.s-a.s)*(c.e-a.e)>0)[b,c]=[c,b];
-   emit(floor,a,b,c,s.floorY,[.68,.64,.58]);emit(ceiling,a,c,b,s.ceilingY,[.85,.83,.78]);
+   emit(floor,a,b,c,s.floorY,[.68,.64,.58]);
+   // A multi-storey slab owns the lower ceiling; never cover its stair void.
+   if(emitCeiling)emit(ceiling,a,c,b,s.ceilingY,[.85,.83,.78]);
    triangles.push([geo(s,a.e,s.floorY,a.s),geo(s,b.e,s.floorY,b.s),geo(s,c.e,s.floorY,c.s)]);
  }
  const p=triangles[0][0],q=triangles[0][1];

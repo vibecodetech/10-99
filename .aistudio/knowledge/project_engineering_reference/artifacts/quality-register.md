@@ -55,3 +55,7 @@ Inventory actual responsibilities, contracts and consumers. Define baseline test
 
 ## v0.1.18-alpha bounded decomposition follow-up
 New narrow modules buildingDoorBatch.ts and spawnPreparation.ts separate render buffer ownership from door state, and async request/lease/deadline from scene orchestration. Existing oversized earthSceneScript.ts remains a documented refactor candidate (not closed); touched integration removes inline spawn preparation block, no new subsystem embedded. No full LOC compliance or owner acceptance asserted. Map CI validates updated lexical inventory; tests and runtime evidence pending.
+
+
+## Issue #1 v0.1.22-alpha scoped modularity audit
+New narrow planning, slab/stair emission and slab-contact modules; no new god manager. Existing oversized chunkBuildingBuilder.ts, worldCollisionSystem.ts and characterController.ts remain refactor debt (hard gate not fully satisfied); integration touches those existing owners instead of replacing unrelated behavior. Extract facade/ground construction, spatial index/query and character integration responsibilities as follow-up. Generated dependency/LOC inventory CI pending. No claim of full header/SRP compliance or gameplay acceptance.

@@ -21,14 +21,14 @@
       "scope": "All multi-storey buildings worldwide",
       "requirement": "Every represented occupiable storey has a real floor slab, physical walls, ceilings, openings and a reachable route; stair/landing mesh and collision parity, ascent and descent via ordinary player controls.",
       "status": "OPEN",
-      "evidence": "Current buildingInteriorShell.ts constructs one ground hall; upper volume solid. Manual smoke issue #1 confirms absence of physical upper levels; all vertical architecture remains open."
+      "evidence": "Current buildingInteriorShell.ts constructs one ground hall; upper volume solid. Manual smoke issue #1 confirms absence of physical upper levels; all vertical architecture remains open. v0.1.22 experimental physical two-storey slab/stairs integrated for eligible explicit two-level source evidence only; legacy city pack lacks explicit level provenance; hotel remains ground-only. Synthetic positive/negative tests and live player/actual source acceptance pending. Owner 07:45 confirms upper storeys fake."
     },
     {
       "id": "BUILD-03",
       "scope": "All building interiors worldwide",
       "requirement": "Source-supported rooms, corridors, entrances, functional doors, circulation and negative wall collision tests; visually plausible provisional layout never counts as verified reality. Every real door must physically open and close with synchronized collision; actual glazing/frames and operable windows where real. No opaque painted wall pretending to be a functional window.",
       "status": "OPEN",
-      "evidence": "Owner reports huge empty hall in hotel; no verified room plan. MS02-02/03/08/10: ground physical entry leaf/fixed glazing implemented for eligible shells, other doors/windows/rooms remain open."
+      "evidence": "Owner reports huge empty hall in hotel; no verified room plan. MS02-02/03/08/10: ground physical entry leaf/fixed glazing implemented for eligible shells, other doors/windows/rooms remain open. Eligible upper walls and fixed glazing now reuse physical aperture assembly; actual layout and functional room doors remain OPEN."
     },
     {
       "id": "BUILD-04",
