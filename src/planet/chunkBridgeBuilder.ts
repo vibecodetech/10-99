@@ -25,6 +25,7 @@
  *     approaches aligned with the OSM footway centerline.
  */
 
+import {pedestrianDeckWidth} from '../world/reconstructionCorrections.ts';
 import type {WalkableBridgeDeck} from '../types.ts';
 import type {NarcoRoad} from '../world/worldRegistryTypes.ts';
 import {
@@ -72,7 +73,8 @@ export function isPedestrianOverpass(road: NarcoRoad): boolean {
     return true;
   }
   const lower = (road.name || '').toLowerCase();
-  return lower.includes('overpass') || lower.includes('footbridge') || lower.includes('pedestrian');
+  // A vehicular highway called an overpass is not a footbridge.
+  return !['motorway','trunk','primary','secondary','tertiary','residential','unclassified','service'].includes(hw) && (lower.includes('footbridge') || lower.includes('pedestrian'));
 }
 
 interface SpanPoint {
@@ -186,7 +188,7 @@ function buildPedestrianOverpass(
   maxGroundAsl: number,
   ctx: BridgeBuildContext
 ): void {
-  const deckW = Math.max(2.2, Math.min(3.4, road.width || 2.5));
+  const deckW = pedestrianDeckWidth(road);
   const halfW = deckW * 0.5;
   const clearanceAsl = Math.max(1.4, maxGroundAsl) + 5.35;
   const rampLen = Math.min(18.0, totalLen * 0.28);
@@ -250,11 +252,11 @@ function buildPedestrianOverpass(
     // Physical walkable overpass deck + side railing barriers
     ctx.walkableBridges.push({
       lat1: a.lat, lon1: a.lon, lat2: b.lat, lon2: b.lon,
-      halfWidthM: halfW + 0.25, startElevM: a.deckAsl, midElevM: (a.deckAsl + b.deckAsl) * 0.5, endElevM: b.deckAsl, rampFraction: 0,
+      halfWidthM: halfW, startElevM: a.deckAsl, midElevM: (a.deckAsl + b.deckAsl) * 0.5, endElevM: b.deckAsl, rampFraction: 0,
     });
     ctx.strips.push({
       lat1: a.lat, lon1: a.lon, lat2: b.lat, lon2: b.lon,
-      halfWidthM: halfW + 0.2,
+      halfWidthM: halfW,
       startElevM: a.deckAsl,
       endElevM: b.deckAsl,
       kind: 'overpass',
@@ -297,7 +299,7 @@ function buildVehicularBridge(
   minGroundAsl: number,
   ctx: BridgeBuildContext
 ): void {
-  const width = Math.max(6.4, road.width || 8.4);
+  const width = Number.isFinite(road.width) && road.width > 0 ? road.width : 8.4;
   const halfW = width * 0.5;
   const lowerName = (road.name || '').toLowerCase();
   const isSwingBridge = lowerName.includes('swing');

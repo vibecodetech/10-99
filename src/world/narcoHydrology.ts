@@ -25,6 +25,7 @@
  *     and future constructed regions.
  */
 
+import {reconstructWaterway, reconstructOverviewWaterway} from './reconstructionCorrections.ts';
 import {resolveWaterwayDimensions} from './waterwayDimensions.ts';
 import type {NarcoChunkData, NarcoOverviewData, NarcoWaterway} from './worldRegistryTypes.ts';
 
@@ -159,24 +160,24 @@ class NarcoHydrologyIndex {
       if (this.addCoastPolyline(`ov_c_${i}`, overview.coastlines[i])) added++;
     }
     for (let i = 0; i < overview.waterways.length; i++) {
-      const ww = overview.waterways[i];
-      const kind = ww.kind === 'river' ? 'river' : ww.kind === 'canal' ? 'canal' : 'drain';
-      const halfW = kind === 'river' ? 19.0 : kind === 'canal' ? 7.0 : 2.8;
-      const depth = kind === 'river' ? -3.4 : kind === 'canal' ? -2.0 : -1.1;
-      if (this.addWaterwayPolyline(`ov_w_${i}`, ww.coords, halfW, depth, kind)) added++;
+      const ww = reconstructOverviewWaterway(overview.waterways[i], i);
+      const {kind,halfW} = resolveWaterwayDimensions(ww);
+      const depth = kind === 'river' ? -3.4 : kind === 'canal' ? -2.0 : -0.75;
+      if (this.addWaterwayPolyline(ww.id, ww.coords, halfW, depth, kind)) added++;
     }
     if (added > 0) this.revision++;
   }
 
   ingestChunk(chunk: NarcoChunkData): void {
     let added = 0;
-    for (const ww of chunk.waterways) {
+    for (const source of chunk.waterways) {
+      const ww = reconstructWaterway(source);
       if (ww.coords.length < 2) continue;
       if (ww.kind === 'coastline') {
         if (this.addCoastPolyline(ww.id, ww.coords)) added++;
       } else {
         const {kind, halfW} = resolveWaterwayDimensions(ww);
-        const depth = kind === 'river' ? -3.4 : kind === 'canal' ? -2.0 : -1.1;
+        const depth = kind === 'river' ? -3.4 : kind === 'canal' ? -2.0 : -0.75;
         if (this.addWaterwayPolyline(ww.id, ww.coords, halfW, depth, kind)) added++;
       }
     }

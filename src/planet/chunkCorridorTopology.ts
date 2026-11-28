@@ -25,6 +25,8 @@
  *   - Parallel dual-carriageway pairing operates within the current chunk bounds.
  */
 
+import {reconstructWaterway} from '../world/reconstructionCorrections.ts';
+import {resolveChannelConflicts} from './channelCorridorConflicts.ts';
 import {WGS84_MEAN_RADIUS} from '../constants.ts';
 import {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
 import type {NarcoChunkData, NarcoRoad} from '../world/worldRegistryTypes.ts';
@@ -81,14 +83,22 @@ export function resolveChunkCorridorTopology(
 
   // 1. Resolve all non-coastline waterway segments first with smoothed continuous bank elevations
   const waterwaySegments: ResolvedWaterwaySegment[] = [];
-  for (const ww of chunk.waterways) {
+  for (const source of chunk.waterways) {
+    const ww = reconstructWaterway(source);
     if (ww.kind === 'coastline' || ww.coords.length < 2) continue;
     const {kind, halfW} = classifyWaterway(ww);
     const waterAsl = kind === 'drain' ? -0.18 : 0.04;
 
     // Sample local coordinates & raw bank elevations per vertex, then smooth along polyline
     // so adjacent canal wall segments never stair-step vertically.
-    const wwVerts = ww.coords.map(([lat, lon]) => ({
+    // Short drain spans allow targeted covers where a walkable corridor overlaps.
+    const coords: [number,number][] = [ww.coords[0]];
+    for (let i=1;i<ww.coords.length;i++) {
+      const [la,lo]=ww.coords[i-1], [lb,lob]=ww.coords[i];
+      const n=kind==='drain' ? Math.max(1,Math.ceil(Math.hypot((lb-la)*metersPerLat,(lob-lo)*metersPerLon)/6)) : 1;
+      for(let j=1;j<=n;j++) coords.push([la+(lb-la)*j/n,lo+(lob-lo)*j/n]);
+    }
+    const wwVerts = coords.map(([lat, lon]) => ({
       lat,
       lon,
       loc: toLocalRaw(lat, lon),
@@ -117,7 +127,7 @@ export function resolveChunkCorridorTopology(
           v.lon - (nx * (halfW + 3.5)) / metersPerLon
         )
       );
-      rawBankAsl[i] = Math.max(1.36, Math.min(2.22, probe > 0.8 ? probe + 0.12 : 1.44));
+      rawBankAsl[i] = kind === 'drain' ? Math.max(0.32, Math.min(2.22, probe)) : Math.max(1.36, Math.min(2.22, probe > 0.8 ? probe + 0.12 : 1.44));
     }
 
     // Two-pass 1D smoothing along the waterway polyline for continuous coping caps
@@ -494,7 +504,9 @@ export function resolveChunkCorridorTopology(
       const crossed = markWaterwayCrossings(waterwayGrid, WATER_CELL, a.e, a.s, b.e, b.s, r.halfW + 1.85);
       if (crossed) {
         segIsCulvert[i] = true;
-        // Suppress overhanging sidewalks on culvert spans so concrete headwalls sit cleanly at road edge
+        // A small roadside drain crossing is covered by the road and sidewalk; do not install parapets or cut the walkway.
+        if (crossed.kind === 'drain') continue;
+        // Suppress overhanging sidewalks on open canal culvert spans only.
         leftEdgeMode[i] = 'none';
         rightEdgeMode[i] = 'none';
         const deckAsl = Math.max(a.rawElev, b.rawElev, crossed.bankTopAsl + 0.04, 1.44) + r.layerY;
@@ -538,7 +550,8 @@ export function resolveChunkCorridorTopology(
   }
 
   // 5. Dual-carriageway central median detection (Freetown Rd / Central American Blvd)
-  const medians = resolveDualCarriagewayMedians(resolvedRoads, metersPerLat, metersPerLon);
+  const candidateMedians = resolveDualCarriagewayMedians(resolvedRoads, metersPerLat, metersPerLon);
+  const medians = resolveChannelConflicts(candidateMedians, resolvedRoads, waterwaySegments);
 
   // 6. Mid-segment road crossing & T-junction sidewalk break resolution
   //    Ensures sidewalks and curbs NEVER obstruct intersecting streets!
@@ -751,6 +764,8 @@ function markWaterwayCrossings(
         if (seen.has(w)) continue;
         seen.add(w);
 
+        const parallelDot = Math.abs(rUx * w.ux + rUz * w.uz);
+        if (parallelDot > 0.90) continue;
         const hit = segmentIntersect2D(ax, az, bx, bz, w.a.e, w.a.s, w.b.e, w.b.s);
         if (hit) {
           const halfT = (roadHalfClearanceM + 0.8) / Math.max(1.0, w.len);
@@ -761,7 +776,6 @@ function markWaterwayCrossings(
 
         // Only count near-bank midpoint crossings if the road is genuinely TRANSVERSE to the canal
         // (angle > 44 deg; parallel embankment streets must NOT strip canal railings or spawn culverts!)
-        const parallelDot = Math.abs(rUx * w.ux + rUz * w.uz);
         if (parallelDot > 0.72) continue;
 
         const midX = (ax + bx) * 0.5;

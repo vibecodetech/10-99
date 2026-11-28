@@ -12,5 +12,5 @@ export function waterwayWidth(tags) {
     }
   }
   const kind = String(tags.waterway ?? 'unknown');
-  return {width: kind === 'river' ? 38 : kind === 'canal' ? 14 : 5.6, widthEvidence:{source:'type_estimate',value:kind}};
+  return {width: kind === 'river' ? 38 : kind === 'canal' ? 14 : 0.9, widthEvidence:{source:'type_estimate',value:kind}};
 }

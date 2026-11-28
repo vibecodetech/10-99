@@ -34,7 +34,6 @@ import {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
 import {hash2D} from '../geospatial/noise.ts';
 import type {NarcoChunkData} from '../world/worldRegistryTypes.ts';
 import {
-  emitChurchSteeple,
   emitPrimaryEntrance,
   emitWindowShuttersAndAc,
   getArchitecturalSpec,
@@ -261,14 +260,16 @@ export function buildChunkBuildingsGeometry(
       Math.max(1.3, Math.sqrt(absArea) * (spec.semantic === 'church' ? 0.30 : 0.22)),
     );
     // OSM height is total above-ground height, not wall height plus a roof.
-    const envelope = fitBuildingEnvelope(reportedHeight, spec.heightM, spec.plinthHeightM, desiredRoofRise);
+    // Source and category estimates are total envelopes, never wall height plus extra roof.
+    const totalHeight = reportedHeight ?? spec.heightM;
+    const envelope = fitBuildingEnvelope(totalHeight, spec.heightM, spec.plinthHeightM, desiredRoofRise);
     spec.plinthHeightM = envelope.plinthM;
     spec.heightM = envelope.wallM;
-    if (reportedHeight !== null) spec.levels = Math.max(1, Math.round(spec.heightM / spec.floorHeightM));
+    if (b.heightEvidence?.source !== 'osm_levels_estimate') spec.levels = Math.max(1, Math.round(spec.heightM / spec.floorHeightM));
     spec.floorHeightM = spec.heightM / spec.levels;
     const plinthTopY = groundY + spec.plinthHeightM;
     const wallTopY = plinthTopY + spec.heightM;
-    const roofPeakY = wallTopY + (spec.isFlatParapet ? Math.min(0.18, envelope.roofM) : envelope.roofM);
+    const roofPeakY = wallTopY + envelope.roofM;
     const overhang = spec.isFlatParapet ? 0.10 : 0.52;
 
     // Select street-facing primary entrance edge via O(1) spatial hash lookup
@@ -464,10 +465,7 @@ export function buildChunkBuildingsGeometry(
         cx, roofPeakY, cz, cx * 0.32, cz * 0.32, rr * 1.06, rg * 1.06, rb * 1.06
       );
     }
-    // A synthetic steeple must not exceed an explicit total height.
-    if (spec.semantic === 'church' && reportedHeight === null) {
-      emitChurchSteeple(doorsTrim, accentPainted, cx, roofPeakY, cz, spec.wallRgb);
-    }
+    // A synthetic steeple would exceed the total envelope; defer it until a separate measured spire profile exists.
 
     const centerCurveDrop = (cx * cx + cz * cz) / (2.0 * WGS84_MEAN_RADIUS);
     const bName = b.name || `${spec.semantic[0].toUpperCase()}${spec.semantic.slice(1)} Structure`;

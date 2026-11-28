@@ -8,6 +8,7 @@ import json
 import os
 import time
 from urllib.request import Request, urlopen
+from urllib.error import HTTPError
 from playwright.sync_api import sync_playwright, expect
 from evidence import Evidence, NotVerified
 from game_ui import GameUI
@@ -28,9 +29,14 @@ def release():
             if last.get("name")=="10-99" and last.get("commit") and (not EXPECTED or last["commit"]==EXPECTED):
                 E.report["release"]=last
                 return last
+        except HTTPError as exc:
+            last=str(exc)
+            E.report['release_http_error']={'status':exc.code,'server':exc.headers.get('server'),'cf_ray':exc.headers.get('cf-ray'),'content_type':exc.headers.get('content-type'),'body_prefix':exc.read(1024).decode('utf-8','replace')}
+            if exc.code in (401,403):
+                raise NotVerified('Public endpoint denied access; no bypass attempted. See HTTP evidence.') from exc
         except Exception as exc:
             last=str(exc)
-        print("Awaiting Cloudflare release:",str(last)[:350],flush=True)
+        print("Awaiting release:",str(last)[:350],flush=True)
         time.sleep(15)
     raise NotVerified("Expected release not available: "+str(last))
 

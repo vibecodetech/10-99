@@ -284,10 +284,10 @@ export class GeospatialPipeline {
     // Carve mapped rivers, canals, and urban drainage channels cleanly into terrain
     let insideWaterway = false;
     if (waterQuery) {
-      const bankSlopeM = waterQuery.kind === 'river' ? 5.5 : waterQuery.kind === 'canal' ? 2.8 : 1.6;
+      const bankSlopeM = waterQuery.kind === 'river' ? 5.5 : waterQuery.kind === 'canal' ? Math.min(2.8,waterQuery.halfWidthM*0.35) : Math.min(0.45,waterQuery.halfWidthM*0.5);
       const totalRadius = waterQuery.halfWidthM + bankSlopeM;
       if (waterQuery.distM < totalRadius) {
-        const innerFlat = Math.max(0.5, waterQuery.halfWidthM - 1.4);
+        const innerFlat = Math.max(0.05, waterQuery.halfWidthM - Math.min(1.4,waterQuery.halfWidthM*0.25));
         const bankT = smoothstep(innerFlat, totalRadius, waterQuery.distM);
         const bankTop = Math.max(1.25, elevationMeters);
         const carved = waterQuery.bedElevM + bankT * (bankTop - waterQuery.bedElevM);

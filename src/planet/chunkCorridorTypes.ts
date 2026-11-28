@@ -19,6 +19,7 @@
  *   - Dual-carriageway pairing operates within the supplied chunk road array.
  */
 
+import {correctedCarriagewayWidth, pedestrianDeckWidth} from '../world/reconstructionCorrections.ts';
 import {resolveWaterwayDimensions} from '../world/waterwayDimensions.ts';
 import type {NarcoRoad, NarcoWaterway} from '../world/worldRegistryTypes.ts';
 import type {DetectedRoundabout} from './chunkRoundaboutBuilder.ts';
@@ -113,6 +114,8 @@ export interface ResolvedWaterwaySegment {
   curveDrop: number;
   /** Normalized [t0, t1] intervals along segment where roads/bridges cross cleanly. */
   crossingBreaks: Array<[number, number]>;
+  /** Covered roadside drainage span, at the adjacent walkable surface elevation. */
+  drainCover?: {startY:number;endY:number;startAsl:number;endAsl:number};
 }
 
 export type LateralEdgeMode = 'sidewalk' | 'median' | 'none';
@@ -180,6 +183,9 @@ export function getRoadElevationLayerOffset(hw: string): number {
 }
 
 export function getEffectiveRoadWidth(road: NarcoRoad): number {
+  const reconciled = correctedCarriagewayWidth(road);
+  if (reconciled !== null) return reconciled;
+  if (road.bridge && ['footway','pedestrian','steps','cycleway','path'].includes(road.highway)) return pedestrianDeckWidth(road);
   const base = road.width || 6.0;
   if (road.highway === 'primary' || road.highway === 'trunk' || road.highway === 'motorway') {
     return Math.max(8.4, base);

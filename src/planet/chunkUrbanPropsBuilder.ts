@@ -3,7 +3,7 @@
  *
  * Purpose:
  *   Constructs chunk-local coastal seawalls, waterfront promenades, coordinated
- *   river/canal channels, canal-edge yellow safety railings (strictly anchored
+ *   river/canal channels, canal-edge yellow safety railings (not ordinary roadside drains) (strictly anchored
  *   to validated canal coping edges with clean road-crossing breaks),
  *   streetlights, and tropical vegetation from Layer 2 OSM features.
  * Responsibilities:
@@ -253,6 +253,19 @@ export function buildChunkUrbanProps(
     if (!ownsWaterway(seg.waterwayId)) continue;
     const isRiver = seg.kind === 'river';
     const isCanalOrDrain = seg.kind === 'canal' || seg.kind === 'drain';
+    // Covered roadside drainage: top slab and support share the same endpoints.
+    // Do not render water, raised bank walls or rails across a walkable cover.
+    if (seg.kind === 'drain' && seg.drainCover) {
+      const cover=seg.drainCover, h=seg.halfW+0.24;
+      pushQuadUV(bankBuf,seg.a.e-seg.nx*h,cover.startY,seg.a.s-seg.nz*h,
+        seg.a.e+seg.nx*h,cover.startY,seg.a.s+seg.nz*h,
+        seg.b.e+seg.nx*h,cover.endY,seg.b.s+seg.nz*h,
+        seg.b.e-seg.nx*h,cover.endY,seg.b.s-seg.nz*h);
+      promenadeStrips.push({lat1:seg.a.lat,lon1:seg.a.lon,lat2:seg.b.lat,lon2:seg.b.lon,
+        halfWidthM:h,startElevM:cover.startAsl,endElevM:cover.endAsl,
+        kind:'sidewalk',roadName:'Covered roadside drainage',roadWidthM:h*2});
+      continue;
+    }
     const v0 = arc * 0.1;
     const v1 = (arc + seg.len) * 0.1;
     arc += seg.len;
@@ -283,7 +296,7 @@ export function buildChunkUrbanProps(
     // Lower retaining walls run continuously below road decks; upper coping & yellow railings
     // ONLY appear on open unobstructed spans (cleanly broken across every road/bridge crossing!).
     const wallBot = seg.waterY - 1.9;
-    const wallW = isRiver ? 0.85 : 0.48;
+    const wallW = isRiver ? 0.85 : seg.kind === 'drain' ? 0.18 : Math.min(0.48,seg.halfW*0.45);
     const subSpans = subtractBreakIntervals(seg.crossingBreaks);
     const fullWallH = Math.max(0.85, seg.bankTopY - wallBot);
     const mxFull = (seg.a.e + seg.b.e) * 0.5;
@@ -320,7 +333,7 @@ export function buildChunkUrbanProps(
         pushBox(bankBuf, wallX, wallBot + fullWallH * 0.5, wallZ, seg.ux, seg.uz, wallW, fullWallH, subLen + 0.08);
         pushBox(bankBuf, wallX, seg.bankTopY + 0.06, wallZ, seg.ux, seg.uz, wallW + 0.14, 0.12, subLen + 0.08);
 
-        if (isUrbanChunk && isCanalOrDrain && subLen >= 1.8) {
+        if (isUrbanChunk && seg.kind === 'canal' && subLen >= 1.8) {
           const railOff = seg.halfW + wallW * 0.45;
           const rx = sx + side * seg.nx * railOff;
           const rz = sz + side * seg.nz * railOff;
