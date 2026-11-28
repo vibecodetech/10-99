@@ -1,0 +1,15 @@
+{
+  "topic": "project_engineering_reference",
+  "title": "10-99 engineering knowledge base",
+  "version": "1.0",
+  "baseline": "dfb744ae8c83d0e5069704bdc4325d4807a86c3f",
+  "status": "PARTIALLY_IMPLEMENTED",
+  "artifacts": [
+    "README.md",
+    "artifacts/governance.md",
+    "artifacts/architecture.md",
+    "artifacts/gameplay.md",
+    "artifacts/core-dependencies.md",
+    "artifacts/repository-catalog.md"
+  ]
+}
