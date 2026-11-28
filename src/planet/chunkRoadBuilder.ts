@@ -20,7 +20,9 @@
  *   - `three`, `../geospatial/geospatialPipeline.ts`, `../types.ts`,
  *     `../world/worldRegistryTypes.ts`, `./chunkCorridorTopology.ts`,
  *     `./chunkBridgeBuilder.ts`, `./chunkGeometryUtils.ts`,
- *     `./chunkRoundaboutBuilder.ts`, `./worldCollisionSystem.ts`.
+ *     `./chunkRoundaboutBuilder.ts`, `./worldCollisionSystem.ts`, `./roadSurfaceTriangles.ts`.
+ *   - Road/sidewalk support uses emitted top quads; median/disk parity remains separate.
+ * Tests: tests/road-surface-parity.ts; existing traversal/geometry regressions.
  * Invariants:
  *   - Zero external runtime requests; 100% driven by Layer 2 OSM geometry.
  *   - All horizontal quads emit verified +Y upward normals (FrontSide CCW).
@@ -36,6 +38,7 @@ import type {WalkableBridgeDeck} from '../types.ts';
 import type {NarcoChunkData} from '../world/worldRegistryTypes.ts';
 import {emitCulvertStructures} from './chunkCulvertStructures.ts';
 import {buildContinuousBridge} from './chunkBridgeBuilder.ts';
+import {createRoadSurfaceProjector} from './roadSurfaceTriangles.ts';
 import {
   resolveChunkCorridorTopology,
   type ResolvedChunkCorridor,
@@ -107,6 +110,7 @@ export function buildChunkRoadsGeometry(
     preResolved ??
     resolveChunkCorridorTopology(chunk, anchorLat, anchorLon, metersPerLat, metersPerLon, pipeline);
 
+  const supportTriangles = createRoadSurfaceProjector(anchorLat,anchorLon,metersPerLat,metersPerLon);
   const asphalt = createPosNormUvBuf();
   const curb = createPosNormUvBuf();
   const redCurb = createPosNormUvBuf();
@@ -297,7 +301,7 @@ export function buildChunkRoadsGeometry(
       pushQuadUV(targetRoadBuf, ta.x, ta.y - skirtDrop, ta.z, ta.x, ta.y, ta.z, td.x, td.y, td.z, td.x, td.y - skirtDrop, td.z, 0, v0, 0.15, v1);
       pushQuadUV(targetRoadBuf, tc.x, tc.y - skirtDrop, tc.z, tc.x, tc.y, tc.z, tb.x, tb.y, tb.z, tb.x, tb.y - skirtDrop, tb.z, 0, v0, 0.15, v1);
 
-      // 1:1 synchronized physical road/culvert/roundabout strip collider!
+      // Use the actual mitered top, including endpoint extensions, for support.
       strips.push({
         lat1: a.lat,
         lon1: a.lon,
@@ -309,6 +313,7 @@ export function buildChunkRoadsGeometry(
         kind: isRoundabout ? 'roundabout' : rc.segIsCulvert[i] ? 'culvert' : isFootway ? 'sidewalk' : 'road',
         roadName,
         roadWidthM: width,
+        triangles: supportTriangles(ta,tb,tc,td),
       });
 
       if (isFootway) continue;
@@ -340,7 +345,7 @@ export function buildChunkRoadsGeometry(
           const leftSpans = subtractSubIntervals(s0, s1, rc.leftSidewalkBreaks[i]);
           for (const [u0, u1] of leftSpans) {
             if ((u1 - u0) * segLen < 1.0) continue;
-            emitContinuousSidewalkRibbon(
+            const top = emitContinuousSidewalkRibbon(
               curb,
               lerpPt(lA, lB, u0), lerpPt(lA, lB, u1),
               lerpPt(leftOuterSw[i], leftOuterSw[i + 1], u0),
@@ -361,6 +366,7 @@ export function buildChunkRoadsGeometry(
               kind: 'sidewalk',
               roadName: `${roadName} Sidewalk`,
               roadWidthM: swW,
+              triangles: supportTriangles(...top),
             });
           }
         }
@@ -369,7 +375,7 @@ export function buildChunkRoadsGeometry(
           const rightSpans = subtractSubIntervals(s0, s1, rc.rightSidewalkBreaks[i]);
           for (const [u0, u1] of rightSpans) {
             if ((u1 - u0) * segLen < 1.0) continue;
-            emitContinuousSidewalkRibbon(
+            const top = emitContinuousSidewalkRibbon(
               curb,
               lerpPt(rA, rB, u0), lerpPt(rA, rB, u1),
               lerpPt(rightOuterSw[i], rightOuterSw[i + 1], u0),
@@ -390,6 +396,7 @@ export function buildChunkRoadsGeometry(
               kind: 'sidewalk',
               roadName: `${roadName} Sidewalk`,
               roadWidthM: swW,
+              triangles: supportTriangles(...top),
             });
           }
         }

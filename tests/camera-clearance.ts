@@ -11,6 +11,7 @@
  */
 import assert from 'node:assert/strict';
 import {clearCameraFraction} from '../src/character/cameraArm.ts';
+import {cameraSurfaceFloor} from '../src/character/cameraSurfaceFloor.ts';
 import {cameraPointBlocked} from '../src/planet/cameraObstruction.ts';
 import {WorldCollisionSystem,type BarrierSegmentCollider,type BuildingCollider} from '../src/planet/worldCollisionSystem.ts';
 const lat=17.5,lon=-88.2,my=111132,mx=111320*Math.cos(lat*Math.PI/180);
@@ -36,3 +37,9 @@ assert.equal(sys.isCameraObstructed(...at(.1,1),1.8),true);
 sys.setChunkActive('fixture',false);
 assert.equal(sys.isCameraObstructed(...at(.1,1),1.8),false);
 console.log('Finite camera clearance, altitude, contraction and inactive registry verified');
+
+// Dry player near a negative canal bed must not put the chase eye underwater.
+assert.equal(cameraSurfaceFloor(-2,true,false),0.38);
+assert.equal(cameraSurfaceFloor(-2,true,true),-1.62);
+assert.equal(cameraSurfaceFloor(1.5,true,false),1.88);
+assert.equal(cameraSurfaceFloor(-2,false,false),-1.62);

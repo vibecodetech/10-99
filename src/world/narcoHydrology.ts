@@ -15,7 +15,9 @@
  *   - Compute exact distance to mapped rivers and urban canals so terrain
  *     carving, water surfaces, bridges, and seawalls stay 100% synchronized.
  * Dependencies:
- *   - `./worldRegistryTypes.ts`.
+ *   - `./worldRegistryTypes.ts`, `./waterwayIdentity.ts`, reconstructionCorrections.ts, waterwayDimensions.ts.
+ *   - Exact named endpoint matches prefer hydrated detailed waterways; no raw asset mutation.
+ * Tests: tests/waterway-precedence.ts. Limits: unidentified/split waterways remain unresolved.
  * Invariants:
  *   - Zero external runtime requests; 100% driven by Layer 2 persistent data.
  *   - Includes surveyed Belize City shoreline & Haulover Creek fallback
@@ -27,6 +29,7 @@
 
 import {reconstructWaterway, reconstructOverviewWaterway} from './reconstructionCorrections.ts';
 import {resolveWaterwayDimensions} from './waterwayDimensions.ts';
+import {namedWaterwayIdentity} from './waterwayIdentity.ts';
 import type {NarcoChunkData, NarcoOverviewData, NarcoWaterway} from './worldRegistryTypes.ts';
 
 interface CoastSegment {
@@ -44,6 +47,7 @@ interface WaterwaySegment {
   halfWidthM: number;
   depthM: number;
   kind: 'river' | 'canal' | 'drain';
+  overviewKey?: string;
 }
 
 export interface CoastlineQuery {
@@ -129,10 +133,11 @@ const SURVEYED_BELIZE_COASTS: ReadonlyArray<ReadonlyArray<readonly [number, numb
   ],
 ];
 
-class NarcoHydrologyIndex {
+export class NarcoHydrologyIndex {
   private readonly coastGrid = new Map<string, CoastSegment[]>();
   private readonly waterGrid = new Map<string, WaterwaySegment[]>();
   private readonly ingestedIds = new Set<string>();
+  private readonly detailedKeys = new Set<string>();
   private revision = 0;
 
   constructor() {
@@ -163,7 +168,10 @@ class NarcoHydrologyIndex {
       const ww = reconstructOverviewWaterway(overview.waterways[i], i);
       const {kind,halfW} = resolveWaterwayDimensions(ww);
       const depth = kind === 'river' ? -3.4 : kind === 'canal' ? -2.0 : -0.75;
-      if (this.addWaterwayPolyline(ww.id, ww.coords, halfW, depth, kind)) added++;
+      // Existing explicit corrections already share the detailed ID and geometry.
+      const key=ww.id.startsWith('ov_w_')?namedWaterwayIdentity(ww):undefined;
+      if(key&&this.detailedKeys.has(key))continue;
+      if (this.addWaterwayPolyline(ww.id, ww.coords, halfW, depth, kind,key)) added++;
     }
     if (added > 0) this.revision++;
   }
@@ -178,7 +186,13 @@ class NarcoHydrologyIndex {
       } else {
         const {kind, halfW} = resolveWaterwayDimensions(ww);
         const depth = kind === 'river' ? -3.4 : kind === 'canal' ? -2.0 : -0.75;
-        if (this.addWaterwayPolyline(ww.id, ww.coords, halfW, depth, kind)) added++;
+        // Once the exact named detailed feature is present, its simplified
+        // overview chord must not compete in terrain-carving distance queries.
+        const key=namedWaterwayIdentity(ww);
+        if (this.addWaterwayPolyline(ww.id, ww.coords, halfW, depth, kind)) {
+          if(key)this.detailedKeys.add(key);
+          added++;
+        }
       }
     }
     if (added > 0) this.revision++;
@@ -201,14 +215,15 @@ class NarcoHydrologyIndex {
     coords: ReadonlyArray<readonly [number, number]>,
     halfWidthM: number,
     depthM: number,
-    kind: 'river' | 'canal' | 'drain'
+    kind: 'river' | 'canal' | 'drain',
+    overviewKey?:string
   ): boolean {
     if (this.ingestedIds.has(id) || coords.length < 2) return false;
     this.ingestedIds.add(id);
     for (let i = 0; i < coords.length - 1; i++) {
       const [lat1, lon1] = coords[i];
       const [lat2, lon2] = coords[i + 1];
-      const seg: WaterwaySegment = {lat1, lon1, lat2, lon2, halfWidthM, depthM, kind};
+      const seg: WaterwaySegment = {lat1, lon1, lat2, lon2, halfWidthM, depthM, kind,overviewKey};
       this.insertIntoGrid(this.waterGrid, lat1, lon1, lat2, lon2, seg);
     }
     return true;
@@ -305,6 +320,7 @@ class NarcoHydrologyIndex {
         if (!list) continue;
         for (let i = 0; i < list.length; i++) {
           const s = list[i];
+          if(s.overviewKey&&this.detailedKeys.has(s.overviewKey))continue;
           const ax = (s.lon1 - lonDeg) * mPerLon;
           const ay = (s.lat1 - latDeg) * M_PER_LAT;
           const bx = (s.lon2 - lonDeg) * mPerLon;

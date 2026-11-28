@@ -31,7 +31,8 @@
  * File: src/planet/worldCollisionSystem.ts; owns L3 collider registry.
  * Consumers include characterController.ts, narcoChunk3dManager.ts and diagnostics.
  * Public camera query uses radius/altitude, not player body extents.
- * Tests: camera-clearance.ts, geodetic-bridge-traversal.ts, surface-parity.ts.
+ * Tests: camera-clearance.ts, geodetic-bridge-traversal.ts, road-surface-parity.ts.
+ * Spatial indexing includes actual triangle bounds; terrain drape excludes elevated decks.
  * Status: implemented, browser camera acceptance pending.
  */
 
@@ -168,10 +169,16 @@ function buildSpatialIndex(bundle: ChunkCollisionBundle): IndexedChunk {
     const s = bundle.strips[i];
     const padLat = (s.halfWidthM + 1.0) / M_PER_LAT;
     const padLon = (s.halfWidthM + 1.0) / mPerLon;
-    const r0 = Math.floor((Math.min(s.lat1, s.lat2) - padLat) / CELL_LAT);
-    const r1 = Math.floor((Math.max(s.lat1, s.lat2) + padLat) / CELL_LAT);
-    const c0 = Math.floor((Math.min(s.lon1, s.lon2) - padLon) / CELL_LON);
-    const c1 = Math.floor((Math.max(s.lon1, s.lon2) + padLon) / CELL_LON);
+    // Index triangle tips as well as legacy centreline envelopes: acute miters
+    // may extend beyond the nominal strip and even into the next spatial cell.
+    let minLat=Math.min(s.lat1,s.lat2),maxLat=Math.max(s.lat1,s.lat2);
+    let minLon=Math.min(s.lon1,s.lon2),maxLon=Math.max(s.lon1,s.lon2);
+    for(const tri of s.triangles??[])for(const [lat,lon] of tri){
+      minLat=Math.min(minLat,lat);maxLat=Math.max(maxLat,lat);
+      minLon=Math.min(minLon,lon);maxLon=Math.max(maxLon,lon);
+    }
+    const r0=Math.floor((minLat-padLat)/CELL_LAT),r1=Math.floor((maxLat+padLat)/CELL_LAT);
+    const c0=Math.floor((minLon-padLon)/CELL_LON),c1=Math.floor((maxLon+padLon)/CELL_LON);
     for (let r = r0; r <= r1; r++) {
       for (let c = c0; c <= c1; c++) {
         getOrCreateCell(cells, r, c).strips.push(s);
@@ -344,6 +351,12 @@ export class WorldCollisionSystem {
       for (let i = 0; i < cell.strips.length; i++) {
         const s = cell.strips[i];
         if (s.isElevated || s.kind === 'bridge' || s.kind === 'overpass' || s.kind === 'culvert') continue;
+        // Terrain draping must not infer support outside the actual road top.
+        if(s.triangles){
+          const elev=deckTriangleElevation(s.triangles,latDeg,lonDeg);
+          if(elev!==null&&(best===null||elev<best))best=elev;
+          continue;
+        }
         const px = (lonDeg - s.lon1) * mPerLon;
         const py = (latDeg - s.lat1) * M_PER_LAT;
         const dx = (s.lon2 - s.lon1) * mPerLon;

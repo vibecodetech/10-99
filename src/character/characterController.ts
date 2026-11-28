@@ -24,11 +24,13 @@ import {
 import type {WorldCollisionSystem} from '../planet/worldCollisionSystem.ts';
 import {HumanRig} from './humanRig.ts';
 import {clearCameraFraction} from './cameraArm.ts';
+import {cameraSurfaceFloor} from './cameraSurfaceFloor.ts';
 
 /**
  * File: src/character/characterController.ts — player simulation and camera.
  * Playable 1.8 m Human Character Physics & Camera Controller.
- * Depends on cameraArm.ts and worldCollisionSystem.ts for third-person clearance.
+ * Depends on cameraArm.ts, cameraSurfaceFloor.ts and worldCollisionSystem.ts for third-person clearance.
+ * Dry-player chase endpoints stay above sampled water; submerged gameplay remains permitted.
  * Consumers: earthSceneScript.ts, HUD via telemetry. Owns player motion/camera state.
  * Camera sweep is presentation only; no player mutation. Solid registered envelopes
  * only, not all render geometry. Tests: camera-clearance.ts, browser smoke.
@@ -718,31 +720,7 @@ export class CharacterController {
           .applyQuaternion(this.worldCamQuat);
         this.desiredCamPos.copy(this.worldCamTarget).add(this.backVec);
 
-        // Prevent third-person camera from clipping below terrain on slopes
-        origin.localToEcef(this.desiredCamPos, this.camCheckEcef);
-        ecefToGeodetic(
-          this.camCheckEcef.x,
-          this.camCheckEcef.y,
-          this.camCheckEcef.z,
-          this.camCheckGeo,
-        );
-        const camGroundElev = this.getEffectiveGroundHeight(
-          this.camCheckGeo.latDeg,
-          this.camCheckGeo.lonDeg,
-          this.pipeline.sampleElevation(
-            this.camCheckGeo.latDeg,
-            this.camCheckGeo.lonDeg,
-          ),
-        );
-        if (camGroundElev > -0.1 && this.camCheckGeo.altMeters < camGroundElev + 0.38) {
-          geodeticToEcef(
-            this.camCheckGeo.latDeg,
-            this.camCheckGeo.lonDeg,
-            camGroundElev + 0.38,
-            this.camCheckEcef,
-          );
-          origin.ecefToLocal(this.camCheckEcef, this.desiredCamPos);
-        }
+        this.clampCameraEndpoint(this.desiredCamPos,origin);
 
         // Contract before damping, then check the damped position as well:
         // a previous-frame camera may lie behind a newly encountered wall.
@@ -754,6 +732,8 @@ export class CharacterController {
           const alpha = 1 - Math.exp(-16 * dt);
           this.currentCamPos.lerp(this.desiredCamPos, alpha);
         }
+        // Damping can otherwise leave the camera below water after exiting a vehicle.
+        this.clampCameraEndpoint(this.currentCamPos,origin);
         this.limitCameraArm(this.worldCamTarget,this.currentCamPos,origin);
         camera.position.copy(this.currentCamPos);
         camera.quaternion.copy(this.worldCamQuat);
@@ -765,6 +745,19 @@ export class CharacterController {
         camera.fov = THREE.MathUtils.damp(camera.fov, targetFov, 7, dt);
         camera.updateProjectionMatrix();
       }
+  }
+
+  /** Clamp chase endpoint before obstacle contraction; never move the player. */
+  private clampCameraEndpoint(point:THREE.Vector3,origin:FloatingOrigin):void {
+    origin.localToEcef(point,this.camCheckEcef);
+    const geo=ecefToGeodetic(this.camCheckEcef.x,this.camCheckEcef.y,this.camCheckEcef.z,this.camCheckGeo);
+    const sample=this.pipeline.sampleTerrain(geo.latDeg,geo.lonDeg,true);
+    const ground=this.getEffectiveGroundHeight(geo.latDeg,geo.lonDeg,sample.elevationMeters);
+    const floor=cameraSurfaceFloor(ground,sample.isInlandWaterway===true||!sample.isLand,this.isSubmerged);
+    if(geo.altMeters<floor){
+      geodeticToEcef(geo.latDeg,geo.lonDeg,floor,this.camCheckEcef);
+      origin.ecefToLocal(this.camCheckEcef,point);
+    }
   }
 
   /** Camera-only sweep; does not change player collision or geodetic state. */
