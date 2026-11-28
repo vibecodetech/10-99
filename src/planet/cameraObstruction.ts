@@ -14,9 +14,12 @@
  * no ceiling/terrain or rendered-only props; sampled camera sweep by consumer.
  * Tests/knowledge: tests/camera-clearance.ts, tests/hotel-crossings.ts;
  * artifacts/planetary-continuity.md; CHANGELOG.md (0.1.13-alpha).
+ * Actual roof top sampled via buildingRoofSupport.ts; finite sphere margin remains approximate.
+ * Tests building-roof-parity.ts; CHANGELOG.md v0.1.19-alpha.
  * Status: implemented, automated/browser validation pending.
  */
 import type {BarrierSegmentCollider,BuildingCollider} from './worldCollisionSystem.ts';
+import {roofVolumeTopAt} from './buildingRoofSupport.ts';
 const MY=111132;
 export function cameraPointBlocked(lat:number,lon:number,alt:number,radius:number,
  barriers:readonly BarrierSegmentCollider[],buildings:readonly BuildingCollider[]):boolean{
@@ -34,7 +37,7 @@ export function cameraPointBlocked(lat:number,lon:number,alt:number,radius:numbe
   if(d<=radius+b.thicknessM*.5&&alt+radius>=low&&alt-radius<=high)return true;
  }
  for(const b of buildings){
-  if(alt+radius<b.baseElevM||alt-radius>b.roofElevM)continue;
+  if(alt+radius<b.baseElevM||alt-radius>roofVolumeTopAt(b,lat,lon))continue;
   if(lat<b.minLat-radius/MY||lat>b.maxLat+radius/MY||lon<b.minLon-radius/mx||lon>b.maxLon+radius/mx)continue;
   let inside=false;
   for(let i=0,j=b.ring.length-1;i<b.ring.length;j=i++){

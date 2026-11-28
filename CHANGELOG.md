@@ -2,6 +2,14 @@
 
 The latest heading is the exact version displayed in the game title and HUD and in release.json. Each gameplay-affecting update increments the version. Commit SHA distinguishes exact builds, including documentation-only commits. No entry implies owner acceptance.
 
+## [0.1.19-alpha] — 2026-11-28
+### Footprint-constrained roof geometry and physical scale inspection — validation pending
+- Owner global mandate: map records are construction inputs, not acceptance evidence; independently reconcile real land, terrain, building proportions and dimensions worldwide. No global scaling factor or arbitrary relocation. Preserve source and distinguish measured, inferred and unknown.
+- Shared roof builder admits only convex, interior-center pitched fans; concave or ambiguous pitched envelopes use an explicitly provisional, footprint-constrained flat proxy at the existing envelope peak. Flat profiles constrained to the footprint. No claim of surveyed roof geometry.
+- Production roofs publish physical triangles from the exact emitted vertices. Surface and camera/volume queries use local roof height rather than a phantom constant apex plane. Conservative wall margins and legacy scalar fixtures remain; actual roof underside/CCD not implemented.
+- Inspector width/depth are WGS84 geodesic bounding extents of source coordinates, not surveyed dimensions. No source footprint, DEM or total envelope changed. Three-latitude independent ray/support positive and concavity/slope/no-spawn negative regression.
+- v0.1.18 exact deployed SHA verified; engineering/knowledge PASS. Local/deployed flight PASS (11 each), startup gate passes 5/6; core 25/4/1 and 26/3/1; world 10/2/0 each. Local core artifact 15253913319 trace contains three explicit destination-load failure messages; no precise failing chunk ID or timeout/admission cause established. Hotel doorway and E cycle remain blocked before interior arrival. Owner video v0.1.17 (011701) and all earlier defects remain open. New CI pending.
+
 ## [0.1.18-alpha] — 2026-11-28
 ### Startup responsiveness and destination preparation — validation pending
 - Exact v0.1.17-alpha 91c06b57 deployment initially returned v0.1.16-alpha until Cloudflare published new assets; all three deployed suites subsequently verified release.json and visible title v0.1.17-alpha. All six local/deployed suites failed the 30 s Enter World click. Local artifact 15253610442 contains a screenshot of the actual spawned player on Swing Bridge despite click timeout; trace confirms action timeout, zero page/world HTTP errors. This is a responsiveness failure, not definitive failure to reach the destination. Actual renderer bottleneck remains to be profiled.

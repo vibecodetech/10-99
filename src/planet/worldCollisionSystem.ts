@@ -35,6 +35,8 @@
  * Spatial indexing includes actual triangle bounds; terrain drape excludes elevated decks.
  * Interior shell walls use finite barriers; floor triangles use the same support registry.
  * Tests: tests/hotel-crossings.ts; CHANGELOG.md (0.1.13-alpha).
+ * buildingRoofSupport.ts uses actual roof triangles; legacy scalar fixtures remain supported.
+ * Tests building-roof-parity.ts; CHANGELOG.md v0.1.19-alpha. Conservative volume margins remain.
  * Status: implemented, browser camera acceptance pending.
  */
 
@@ -43,6 +45,7 @@ import type {SurfaceCollisionSample, SurfaceKind} from '../types.ts';
 
 import {finiteBarrierContact} from './finiteBarrierContact.ts';
 import {cameraPointBlocked} from './cameraObstruction.ts';
+import {roofSupportAt,roofVolumeTopAt} from './buildingRoofSupport.ts';
 import {deckTriangleElevation,type DeckTriangle} from './pedestrianDeckSupport.ts';
 
 const M_PER_LAT = 111_132.0;
@@ -101,6 +104,8 @@ export interface BuildingCollider {
   maxLon: number;
   baseElevM: number;
   roofElevM: number;
+  /** Actual emitted roof faces; absence denotes legacy scalar fixture. */
+  roofTriangles?:readonly DeckTriangle[];
 }
 
 export interface ChunkCollisionBundle {
@@ -222,10 +227,16 @@ function buildSpatialIndex(bundle: ChunkCollisionBundle): IndexedChunk {
     const b = bundle.buildings[i];
     const padLat = 1.2 / M_PER_LAT;
     const padLon = 1.2 / mPerLon;
-    const r0 = Math.floor((b.minLat - padLat) / CELL_LAT);
-    const r1 = Math.floor((b.maxLat + padLat) / CELL_LAT);
-    const c0 = Math.floor((b.minLon - padLon) / CELL_LON);
-    const c1 = Math.floor((b.maxLon + padLon) / CELL_LON);
+    // Include physical eaves in support indexing without expanding wall footprint.
+    let minLat=b.minLat,maxLat=b.maxLat,minLon=b.minLon,maxLon=b.maxLon;
+    for(const tri of b.roofTriangles??[])for(const [lat,lon] of tri){
+      minLat=Math.min(minLat,lat);maxLat=Math.max(maxLat,lat);
+      minLon=Math.min(minLon,lon);maxLon=Math.max(maxLon,lon);
+    }
+    const r0 = Math.floor((minLat - padLat) / CELL_LAT);
+    const r1 = Math.floor((maxLat + padLat) / CELL_LAT);
+    const c0 = Math.floor((minLon - padLon) / CELL_LON);
+    const c1 = Math.floor((maxLon + padLon) / CELL_LON);
     for (let r = r0; r <= r1; r++) {
       for (let c = c0; c <= c1; c++) {
         getOrCreateCell(cells, r, c).buildings.push(b);
@@ -396,7 +407,7 @@ export class WorldCollisionSystem {
       if(cameraPointBlocked(latDeg,lonDeg,altM+.9,marginM,cell.barriers.filter(b=>b.kind==='building_wall'),[]))return true;
       for (let i = 0; i < cell.buildings.length; i++) {
         const b = cell.buildings[i];
-        if (charHeadY < b.baseElevM || charFootY > b.roofElevM) continue;
+        if (charHeadY < b.baseElevM || charFootY > roofVolumeTopAt(b,latDeg,lonDeg)) continue;
         if (
           latDeg < b.minLat - padLat ||
           latDeg > b.maxLat + padLat ||
@@ -516,11 +527,11 @@ export class WorldCollisionSystem {
       // 3. Support standing on solid building roofs if descending from above
       for (let i = 0; i < cell.buildings.length; i++) {
         const b = cell.buildings[i];
-        if (forSpawn || b.roofElevM > currentAltM + 0.32) continue;
-        if (latDeg < b.minLat || latDeg > b.maxLat || lonDeg < b.minLon || lonDeg > b.maxLon) continue;
-        if (!isPointInPolygonDeg(latDeg, lonDeg, b.ring)) continue;
-        if (!hasCollider || b.roofElevM > bestColliderElev) {
-          bestColliderElev = b.roofElevM;
+        if(forSpawn)continue;
+        const roof=roofSupportAt(b,latDeg,lonDeg);
+        if(roof===null||roof>currentAltM+.32)continue;
+        if (!hasCollider || roof > bestColliderElev) {
+          bestColliderElev = roof;
           bestKind = 'building_roof';
           bestName = b.name;
           bestWidth = null;
@@ -610,7 +621,7 @@ export class WorldCollisionSystem {
         const bPadLon = (radiusM + 0.5) / mPerLon;
         for (let i = 0; i < cell.buildings.length; i++) {
           const b = cell.buildings[i];
-          if (charHeadY < b.baseElevM || charFootY > b.roofElevM) continue;
+          if (charHeadY < b.baseElevM || charFootY > roofVolumeTopAt(b,curLat,curLon)) continue;
           if (
             curLat < b.minLat - bPadLat ||
             curLat > b.maxLat + bPadLat ||

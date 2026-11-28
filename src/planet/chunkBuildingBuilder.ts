@@ -45,6 +45,9 @@
  * Tests: tests/building-openings.ts; CHANGELOG.md v0.1.17-alpha.
  * New consumers/dependencies: buildingNameSigns.ts, buildingFacadeDetail.ts, src/world/buildingIdentity.ts.
  * Named wall sign records are consumed by narcoChunk3dManager.ts; tests/urban-detail-repair.ts.
+ * buildingRoofGeometry.ts emits constrained geometry and matching roof triangles;
+ * inspector extents are WGS84 geodesic, not surveyed building dimensions.
+ * Tests: tests/building-roof-parity.ts; CHANGELOG.md v0.1.19-alpha.
  * Status: implemented procedural approximation; owner visual acceptance pending.
  *   - Door heights are estimated; constrained entrances omit obstructive exterior stairs/columns.
  *   - Tests: urban-engine-continuity.ts; parcel/architecture accuracy remains unverified.
@@ -70,7 +73,9 @@ import {resolveBuildingIdentities} from '../world/buildingIdentity.ts';
 import {createBuildingNameSign,type BuildingNameSign} from './buildingNameSigns.ts';
 import {emitWindowJoinery,emitFacadeFloorBand} from './buildingFacadeDetail.ts';
 import {applyAlbertStorefrontSpec,findAlbertFrontageEdge,hasAlbertRollerShutter,isAlbertRetail,emitAlbertRollerShutter,emitAlbertFlushEntrance} from './albertStorefront.ts';
-import {pushColoredTri,pushWallQuad,pushWindowQuad,emitConstrainedFlatRoof} from './chunkBuildingSurfaces.ts';
+import {pushWallQuad,pushWindowQuad} from './chunkBuildingSurfaces.ts';
+import {emitBuildingRoof} from './buildingRoofGeometry.ts';
+import {geodesicDistanceMeters} from '../geodesy/wgs84.ts';
 import {WGS84_MEAN_RADIUS} from '../constants.ts';
 import {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
 import {hash2D} from '../geospatial/noise.ts';
@@ -509,23 +514,12 @@ export function buildChunkBuildingsGeometry(
       }
     }
 
-    // 2. Corrugated Zinc Pitched/Hipped Roof or Commercial Flat Roof + Church Steeple
-    const roofRing = eavePts.length >= 3 ? eavePts : ring;
-    const roofBaseY = spec.isFlatParapet ? wallTopY + Math.min(0.14, envelope.roofM) : wallTopY - Math.min(0.06, spec.heightM * 0.1);
-    // A flat corrected roof must not fill the concave footprint's exterior.
-    if(hotel)emitConstrainedFlatRoof(roofs,ring,roofPeakY,[rr,rg,rb]);
-    else if(corrected&&spec.isFlatParapet)emitConstrainedFlatRoof(roofs,ring,roofBaseY,[rr,rg,rb]);
-    else for (let i = 0; i < roofRing.length; i++) {
-      const a = roofRing[i];
-      const bPt = roofRing[(i + 1) % roofRing.length];
-      pushColoredTri(
-        roofs,
-        a.e, roofBaseY, a.s, a.e * 0.32, a.s * 0.32, rr * 0.9, rg * 0.9, rb * 0.9,
-        bPt.e, roofBaseY, bPt.s, bPt.e * 0.32, bPt.s * 0.32, rr * 0.9, rg * 0.9, rb * 0.9,
-        cx, roofPeakY, cz, cx * 0.32, cz * 0.32, rr * 1.06, rg * 1.06, rb * 1.06
-      );
-    }
-    // A synthetic steeple would exceed the total envelope; defer it until a separate measured spire profile exists.
+    // Every roof support triangle comes from the actual emitted roof geometry.
+    // Do not fan across a concave footprint or give it a fictional level roof
+    // collider at the apex. Unknown profiles remain provisional.
+    const roof=emitBuildingRoof(roofs,{ring,eaves:eavePts,center:{e:cx,s:cz},
+      flat:spec.isFlatParapet,baseY:wallTopY-Math.min(.06,spec.heightM*.1),peakY:roofPeakY,
+      lat:anchorLat,lon:anchorLon,my:metersPerLat,mx:metersPerLon,rgb:[rr,rg,rb]});
 
     const centerCurveDrop = (cx * cx + cz * cz) / (2.0 * WGS84_MEAN_RADIUS);
     const bName = b.name || `${spec.semantic[0].toUpperCase()}${spec.semantic.slice(1)} Structure`;
@@ -539,7 +533,8 @@ export function buildChunkBuildingsGeometry(
       minLon,
       maxLon,
       baseElevM: (interior?interior.ceilingY:groundY) + centerCurveDrop,
-      roofElevM: roofPeakY + centerCurveDrop,
+      roofElevM: Math.max(...roof.triangles.flatMap(t=>t.map(v=>v[2]))),
+      roofTriangles:roof.triangles,
     });
 
     inspectRecords.push({
@@ -553,11 +548,13 @@ export function buildChunkBuildingsGeometry(
           : b.heightEvidence.source === 'osm_levels_estimate'
             ? `Estimated from ${b.heightEvidence.value} OSM levels`
             : `Estimated from OSM building type: ${b.heightEvidence.value}`
-        : 'height provenance unavailable'} · procedural facade${identity?' · name from '+identity.source+' '+identity.sourceId:''}${albertSourceConflictNote(b.id)}${resolved.note}${hotel?.note??''}${' · '+entry.note}${approachNote}${interior?' · physical ground entry/door and fixed glazing; upper facade proxy':' · decorative facade only; entry/window reconstruction unresolved'}${grade?' · '+grade.note:''}${spec.floorHeightM<2.65?' · incompatible headroom; needs reconstruction':''}`,
+        : 'height provenance unavailable'} · WGS84 source-derived extents (not surveyed) · ${roof.note} · procedural facade${identity?' · name from '+identity.source+' '+identity.sourceId:''}${albertSourceConflictNote(b.id)}${resolved.note}${hotel?.note??''}${' · '+entry.note}${approachNote}${interior?' · physical ground entry/door and fixed glazing; upper facade proxy':' · decorative facade only; entry/window reconstruction unresolved'}${grade?' · '+grade.note:''}${spec.floorHeightM<2.65?' · incompatible headroom; needs reconstruction':''}`,
       lat: b.center[0],
       lon: b.center[1],
-      widthM: maxE - minE,
-      depthM: maxS - minS,
+      // Measure source-coordinate extents on the WGS84 ellipsoid, not the
+      // legacy construction-plane scale. These are bounding extents, not survey.
+      widthM: geodesicDistanceMeters({latDeg:b.center[0],lonDeg:minLon},{latDeg:b.center[0],lonDeg:maxLon}),
+      depthM: geodesicDistanceMeters({latDeg:minLat,lonDeg:b.center[1]},{latDeg:maxLat,lonDeg:b.center[1]}),
       heightM: envelope.plinthM + envelope.wallM + envelope.roofM,
       levels: spec.levels,
       floorHeightM: spec.floorHeightM,

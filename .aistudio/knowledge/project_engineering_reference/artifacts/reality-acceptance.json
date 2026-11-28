@@ -14,7 +14,7 @@
       "scope": "All buildings worldwide",
       "requirement": "Evidence-based footprint, envelope, entrance threshold, accessible interior and actual player entry/exit; unsafe or unresolved entries remain open, never accepted as solid proxies.",
       "status": "OPEN",
-      "evidence": "Owner reports only Princess Hotel accessible; no planet-wide accessibility audit. MS1128-05/06: actual source and bounded floor grade checks added; foundation and overlapping-part roles unresolved. v0.1.16 both local/deployed doorway floor support FAIL at 1.40 m ASL; v0.1.17 physical leaf/threshold steps experimental, retest pending."
+      "evidence": "Owner reports only Princess Hotel accessible; no planet-wide accessibility audit. MS1128-05/06: actual source and bounded floor grade checks added; foundation and overlapping-part roles unresolved. v0.1.16 both local/deployed doorway floor support FAIL at 1.40 m ASL; v0.1.17 physical leaf/threshold steps experimental, retest pending. v0.1.18 both actual doorway and door cycle fail; roof support now triangle-backed, acceptance pending."
     },
     {
       "id": "BUILD-02",
@@ -61,16 +61,16 @@
     {
       "id": "WORLD-02",
       "scope": "True 1:1 Earth",
-      "requirement": "Independent dimensional/geospatial evidence, no arbitrary scaling, correct position, orientation, terrain, architecture and material comparison; unknowns remain explicit.",
+      "requirement": "Independent dimensional/geospatial evidence, no arbitrary scaling, correct position, orientation, terrain, architecture and material comparison; unknowns remain explicit. Source map geometry is provisional input: independently establish actual land/terrain and building dimensions, orientation, shape and position against higher-quality evidence; preserve WGS84, no global scale factor.",
       "status": "OPEN",
-      "evidence": "Source-derived approximations remain; no world-scale acceptance. MS1128-01: prior seed classified 11/22 hotel footprint vertices as sea; detailed source 0/22; exact-source correction pending CI and owner review."
+      "evidence": "Source-derived approximations remain; no world-scale acceptance. MS1128-01: prior seed classified 11/22 hotel footprint vertices as sea; detailed source 0/22; exact-source correction pending CI and owner review. v0.1.19 inspector geodesic source extents and exact roof support implemented; actual survey and terrain/site reconciliation still OPEN."
     },
     {
       "id": "PERF-01",
       "scope": "Runtime",
       "requirement": "Measured hardware/software performance, streaming integrity, actual UI and physics, cold/warm test evidence; no silent dropped-time acceptance.",
       "status": "OPEN",
-      "evidence": "Previous CI software renderer max frame 22582.3 ms."
+      "evidence": "Previous CI software renderer max frame 22582.3 ms. v0.1.18 five of six startup gates pass, max software frame ~35–48s; source-load failures repeated."
     },
     {
       "id": "ACCEPT-01",
