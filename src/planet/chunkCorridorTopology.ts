@@ -30,6 +30,8 @@
  *   - Both `chunkRoadBuilder` and `chunkUrbanPropsBuilder` consume this output.
  * Limitations:
  *   - Parallel dual-carriageway pairing operates within the current chunk bounds.
+  * v0.1.32: parallel road conflicts preserve per-bank intervals; width re-export
+ * resolves via roadDimensionPolicy.ts. Tests road-dimension-policy.ts.
  */
 
 import {footwayVehicleCut,sidewalkVehicleCut} from './roadCrossingIntervals.ts';
@@ -184,7 +186,7 @@ export function resolveChunkCorridorTopology(
         bankTopY: bankTopAsl - curveDrop,
         bankTopAsl,
         curveDrop,
-        crossingBreaks: [],rail,
+        crossingBreaks: [],bankBreaks:{left:[],right:[]},rail,
       });
     }
   }
@@ -795,9 +797,15 @@ function markWaterwayCrossings(
 
         // The road may meet a bank without crossing the canal centreline.
         // Clear actual coping footprints even at an approach ending beside water.
-        w.crossingBreaks.push(...corridorBankRoadBreaks(ax,az,bx,bz,roadHalfClearanceM,pavementHalfWidthM,w));
         const parallelDot = Math.abs(rUx * w.ux + rUz * w.uz);
-        if (parallelDot > 0.90) continue;
+        if(parallelDot>0.90){
+          // Parallel pavement can conflict with one bank without touching the
+          // other. Retain both sides' actual finite clearance independently.
+          const banks=w.bankBreaks??(w.bankBreaks={left:[],right:[]});
+          for(const side of ['left','right'] as const)banks[side].push(...corridorBankRoadBreaks(ax,az,bx,bz,roadHalfClearanceM,pavementHalfWidthM,w,side));
+          continue;
+        }
+        w.crossingBreaks.push(...corridorBankRoadBreaks(ax,az,bx,bz,roadHalfClearanceM,pavementHalfWidthM,w));
         if(!clipRoadToChannel(ax,az,bx,bz,w))continue;
         const hit = segmentIntersect2D(ax, az, bx, bz, w.a.e, w.a.s, w.b.e, w.b.s);
         if (hit) {

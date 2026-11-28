@@ -10,7 +10,7 @@
  *   - Export strongly typed corridor specs shared by road, urban-props, and
  *     diagnostic overlay builders.
  *   - Source node keys preserve packaged six-decimal precision (~0.11 m latitude).
- *   - Provide deterministic road width/elevation-layer helpers, 2D segment
+ *   - Re-export roadDimensionPolicy.ts width resolution; provide elevation-layer helpers, 2D segment
  *     intersection math, and dual-carriageway central median pairing.
  * Dependencies:
  *   - `../world/worldRegistryTypes.ts`, `./chunkRoundaboutBuilder.ts`.
@@ -20,7 +20,8 @@
  *   - Dual-carriageway pairing operates within the supplied chunk road array.
  */
 
-import {correctedCarriagewayWidth, pedestrianDeckWidth} from '../world/reconstructionCorrections.ts';
+// Compatibility export for existing topology, clearance and diagnostic callers.
+export {getEffectiveRoadWidth} from './roadDimensionPolicy.ts';
 import {resolveWaterwayDimensions} from '../world/waterwayDimensions.ts';
 import type {NarcoRoad, NarcoWaterway} from '../world/worldRegistryTypes.ts';
 import type {WaterwayRailProfile} from '../world/waterwayRailPolicy.ts';
@@ -120,6 +121,8 @@ export interface ResolvedWaterwaySegment {
   curveDrop: number;
   /** Normalized [t0, t1] intervals along segment where roads/bridges cross cleanly. */
   crossingBreaks: Array<[number, number]>;
+  /** Parallel-road conflicts affect only the bank actually intersected. */
+  bankBreaks?:{left:Array<[number,number]>;right:Array<[number,number]>};
   /** Normalized evidence profile; null is explicitly unresolved. */
   rail?:WaterwayRailProfile|null;
   /** Covered roadside drainage span, at the adjacent walkable surface elevation. */
@@ -192,25 +195,6 @@ export function getRoadElevationLayerOffset(hw: string): number {
     default:
       return 0.10;
   }
-}
-
-export function getEffectiveRoadWidth(road: NarcoRoad): number {
-  const reconciled = correctedCarriagewayWidth(road);
-  if (reconciled !== null) return reconciled;
-  if (road.bridge && ['footway','pedestrian','steps','cycleway','path'].includes(road.highway)) return pedestrianDeckWidth(road);
-  // Tagged width is not a class minimum. Lane-derived estimates also retain
-  // their explicit provenance instead of being silently inflated a second time.
-  if((road.widthEvidence?.source==='osm_width'||road.widthEvidence?.source==='osm_lanes_estimate')&&Number.isFinite(road.width)&&road.width>0)return road.width;
-  const base = road.width || 6.0;
-  if (road.highway === 'primary' || road.highway === 'trunk' || road.highway === 'motorway') {
-    return Math.max(8.4, base);
-  }
-  if (road.highway === 'secondary') return Math.max(7.4, base);
-  if (road.highway === 'tertiary') return Math.max(6.4, base);
-  if (road.highway === 'footway' || road.highway === 'path' || road.highway === 'steps') {
-    return Math.min(2.6, Math.max(1.8, base));
-  }
-  return Math.max(4.0, base);
 }
 
 export function classifyWaterway(ww: NarcoWaterway): {kind: 'river' | 'canal' | 'drain'; halfW: number} {

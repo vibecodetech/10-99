@@ -9,9 +9,10 @@
  * deterministic metres/ASL, no persistent mutation or external calls.
  * Tests/knowledge: tests/physical-corridor-surfaces.ts and geodetic-bridge-traversal.ts;
  * .aistudio/knowledge/belize_city_reference_reconstruction/artifacts/research.md.
- * Status: Implemented, width, height and ramp profile remain provisional.
+ * v0.1.32 uses roadDimensionPolicy.ts, with the Pallotti variable-width
+ * profile retained. Tests road-dimension-policy.ts. Status: provisional.
  */
-import {pedestrianDeckWidth} from '../world/reconstructionCorrections.ts';
+import {getEffectiveRoadWidth} from './roadDimensionPolicy.ts';
 import type {NarcoRoad} from '../world/worldRegistryTypes.ts';
 import type {BridgeBuildContext} from './chunkBridgeBuilder.ts';
 import {computeBridgeEdges,sampleSpanPoint,type SpanPoint} from './chunkBridgeProfile.ts';
@@ -31,7 +32,7 @@ export function buildPedestrianOverpass(
   maxGroundAsl: number,
   ctx: BridgeBuildContext
 ): void {
-  const deckW = pedestrianDeckWidth(road);
+  const deckW = getEffectiveRoadWidth(road);
   const halfW = deckW * 0.5;
   const clearanceAsl = Math.max(1.4, maxGroundAsl) + 5.35;
   const rampLen = Math.min(18.0, totalLen * 0.28);

@@ -104,3 +104,6 @@ Baseline 8f980be engineering PASS 46164246962, knowledge PASS 46164246966; brows
 
 ### v0.1.31-alpha — modular world domain audit
 Baseline e3f5047 engineering PASS 46166256074, knowledge PASS 46166256090, browser 46166256190 active. Shared evidence-backed bank protection and shared metal rail emission; release identity in runtime signatures. No new real-world evidence import, global coverage or L2 migration. Local NOT RUN, remote CI/deployment/owner pending. Generic bridges, road contracts, legacy fallback and other domains remain open.
+
+### v0.1.32-alpha — engineering audit and transport repair
+Baseline d8f13cc engineering FAIL 46166639512 (TS2339 legacy evidence optional fields, unit/geometry skipped; world integrity PASS 5382 records, production build PASS), knowledge PASS 46166639481; browser 46166639484 active. Typed fallback fixed; unified road/bridge width and parallel bank-specific cuts. Local validation NOT RUN; new CI/deployment/owner pending. No issue closure.

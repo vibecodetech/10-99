@@ -114,3 +114,7 @@ Graded sill contact: worldCollisionSystem.ts uses finiteBarrierContact.ts; tests
 ### v0.1.31
 - worldRegistryTypes.ts railEvidence -> waterwayRailPolicy.ts (legacy reconstructionCorrections.ts evidence) -> chunkCorridorTopology.ts resolved segment -> channelRoadClearance.ts, chunkChannelGeometry.ts -> physicalMetalRailing.ts -> chunkSlopedBeam.ts, chunkGeometryUtils.ts, collision types. chunkUrbanPropsBuilder.ts supplies existing steel/yellow material buffers; chunkCulvertStructures.ts shares physical emitter, retains independent legacy crossing eligibility. tests/waterway-rail-policy.ts via validateGeometry.mjs.
 - chunkResidencyPlan.ts -> releaseVersion.ts GAME_VERSION in derived signature. No persisted asset version migration.
+
+### v0.1.32
+- roadDimensionPolicy.ts -> reconstructionCorrections.ts, swingBridgeAssembly.ts and worldRegistryTypes.ts; chunkCorridorTypes.ts re-exports width, chunkBridgeBuilder.ts imports width/dispatch, chunkPedestrianBridge.ts uses shared deck base. tests/road-dimension-policy.ts registered.
+- channelRoadClearance.ts optional bank filter -> chunkCorridorTopology.ts per-bank parallel intervals -> chunkChannelGeometry.ts union per side; chunkResidencyPlan.ts includes bank counts. waterwayRailPolicy.ts explicit evidence annotation fixes type failure.

@@ -92,3 +92,6 @@ Do not create a god module. One canonical domain policy/assembly contract, speci
 
 ### v0.1.31 modularity audit
 Confirmed ID-only bank protection and duplicated rail emitters, now normalized evidence policy and shared physical emitter. Generic bridge width bypass, settlement fallback, large corridor/scene/collision modules remain. Full recursive Git tree enumerated; selected domain code inspected, not exhaustive semantic audit. No universal SRP compliance. New rail profile supports metal whole-way only; current common crossing union may remove opposite bank unnecessarily. New tests pending. No measured performance claim.
+
+### v0.1.32 audit
+Confirmed type regression, road/bridge width duplication and common parallel bank cuts. Repairs implemented with dedicated road dimension policy and focused tests. Generic bridge class estimate can change physical dimensions and requires existing and new parity regressions plus owner acceptance. Legacy settlement fallback, compound building plans, raised crossings, partial rail evidence, civil survey, L2 migration, large module decomposition and performance remain open. No universal modularity or visual certification.

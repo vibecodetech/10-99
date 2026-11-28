@@ -140,3 +140,6 @@ Owner observed different completeness in v0.1.29. Actual causes: hotel-specific 
 
 ## v0.1.31 — observed waterway protection
 Whole-way metal rail evidence can specify left/right/both, yellow/steel, source and optional dimensions for any source ID. Same normalized profile controls clearance and actual geometry. Legacy two observed canals retained, no other real observations added. Shared rail geometry/finite barrier emitter used on bank and existing admitted pedestrian culvert paths. Rail base is coping top; two beams/posts share collider height. Defaults 1.055 m, 2.6 m post spacing provisional. No surveyed dimensions, concrete barriers, partial spans or crash rating. See unified-construction.md; CI/live pending.
+
+## v0.1.32 — transport and channel consistency
+Shared road/deck dimension resolver preserves existing specific section evidence and explicit source widths; generic vehicular bridge dimensions now follow ordinary corridor width policy. Unknown class dimensions remain estimates. Separate parallel-road bank breaks preserve the opposite bank if it does not conflict. True transverse crossings remain common cuts. No actual Pallotti or Queen Street survey, raised speed table or compound hotel completion. CI pending.

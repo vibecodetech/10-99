@@ -14,6 +14,7 @@
  * physical-corridor-surfaces.ts includes parallel-road clearance regression.
  * v0.1.31: waterwayRailPolicy.ts selects evidence and side/material; shared
  * physicalMetalRailing.ts emits geometry and finite barrier. Tests waterway-rail-policy.ts.
+ * v0.1.32 per-bank parallel cuts retain opposite protection; tests road-dimension-policy.ts.
  * Limitations: channel dimensions and bank heights are provisional estimates.
  */
 import {railForSegment} from '../world/waterwayRailPolicy.ts';
@@ -91,12 +92,15 @@ export function emitChannelGeometry(waterSegs:readonly ResolvedWaterwaySegment[]
     // ONLY appear on open unobstructed spans (cleanly broken across every road/bridge crossing!).
     const wallBot = channelBedAsl(seg.kind)-seg.curveDrop-.05;
     const wallW = bankWallWidth(seg);
-    const subSpans = pedestrianOpenSpans(seg.crossingBreaks);
+    // Each bank combines real transverse openings with only its own
+    // parallel-road conflicts. A missing optional field is legacy input.
     const fullWallH = Math.max(0.85, seg.bankTopY - wallBot);
     const mxFull = (seg.a.e + seg.b.e) * 0.5;
     const mzFull = (seg.a.s + seg.b.s) * 0.5;
 
     for (const side of [-1, 1]) {
+      const bank=side===1?'right':'left';
+      const subSpans=pedestrianOpenSpans([...seg.crossingBreaks,...(seg.bankBreaks?.[bank]??[])]);
       const wallOff = seg.halfW + wallW * 0.45;
       // Submerged/lower retaining concrete bank wall (kept below culvert road soffit)
       // Crossing breaks must not leave a concrete lower wall above water across

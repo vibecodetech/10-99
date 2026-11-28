@@ -5,6 +5,7 @@
  * Dependencies: resolved corridor data, immutable regional records, elevation sampler.
  * Invariants: unchanged inputs retain their mesh and collider bundle.
  * v0.1.31 includes GAME_VERSION in derived mesh signature; no L2 mutation.
+ * v0.1.32 ownership score includes per-bank conflict evidence.
  * Limitation: local corridor candidates are scored, not globally reconciled.
  */
 import {GAME_VERSION} from '../releaseVersion.ts';
@@ -18,7 +19,7 @@ export function assignWaterwayOwners(chunks: readonly NarcoChunkData[], corridor
   for (const chunk of [...chunks].sort((a,b)=>a.id.localeCompare(b.id))) {
     const crossings = new Map<string, number>();
     for (const s of corridors.get(chunk.id)?.waterwaySegments ?? []) {
-      crossings.set(s.waterwayId, (crossings.get(s.waterwayId) ?? 0) + s.crossingBreaks.length);
+      crossings.set(s.waterwayId, (crossings.get(s.waterwayId) ?? 0) + s.crossingBreaks.length+(s.bankBreaks?.left.length??0)+(s.bankBreaks?.right.length??0));
     }
     for (const w of chunk.waterways) {
       const urban = chunk.roads.length >= 6 || chunk.buildings.length >= 12;

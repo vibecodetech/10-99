@@ -12,7 +12,8 @@
  * provisional defaults unless supplied, no crash rating or absence survey.
  * Invalid input throws rather than silently dropping a confirmed railing.
  * Tests waterway-rail-policy.ts, physical-corridor-surfaces.ts; CHANGELOG v0.1.31.
- * Knowledge unified-construction.md; status partial, CI/live pending.
+ * Knowledge unified-construction.md; v0.1.32 repairs TS2339 on legacy fallback.
+ * Status partial, CI/live pending.
  */
 import type {WaterwayRailEvidence} from './worldRegistryTypes.ts';
 import {hasObservedYellowCanalRail} from './reconstructionCorrections.ts';
@@ -24,7 +25,8 @@ export type WaterwayRailProfile=Readonly<{
 type Input={id:string;kind:string;railEvidence?:WaterwayRailEvidence};
 /** Only existing reviewed evidence or a supplied observation activates rails. */
 export function resolveWaterwayRail(w:Input):WaterwayRailProfile|null{
- const evidence=w.railEvidence??(w.kind==='canal'&&hasObservedYellowCanalRail(w.id)?
+ // Keep optional dimensions on the legacy fallback's declared contract.
+ const evidence:WaterwayRailEvidence|undefined=w.railEvidence??(w.kind==='canal'&&hasObservedYellowCanalRail(w.id)?
   {side:'both',finish:'yellow',source:'2026-11-27 owner recording; reconciled canal evidence'} as const:undefined);
  if(!evidence)return null;
  const height=evidence.heightM??1.055,spacing=evidence.postSpacingM??2.6;

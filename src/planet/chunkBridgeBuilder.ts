@@ -27,7 +27,8 @@
  *   - Generic parapet mesh and collider follow the same grade via chunkSlopedBeam.ts.
  *   - North Front carriageway and sidewalks share exact approach miters from northFrontLanding.ts.
  *   - Linear short connector preserves approach datum; no claim of full route acceptance.
- *   - Short North Front connector uses the same provisional effective width as approaches.
+ *   - v0.1.32 all detailed vehicle bridges use roadDimensionPolicy.ts with topology;
+ *     named section evidence remains, tests road-dimension-policy.ts and bridge-parity.ts.
  * File: src/planet/chunkBridgeBuilder.ts; consumer chunkRoadBuilder.ts.
  * Tests: bridge-parity.ts, north-front-truck.ts; knowledge artifacts/dump-truck.md.
  * Limitations:
@@ -49,7 +50,9 @@ import {
   pushQuadUV,
   type PosNormUvBuf,
 } from './chunkGeometryUtils.ts';
-import {quantizeCoordKey,getEffectiveRoadWidth} from './chunkCorridorTypes.ts';
+import {quantizeCoordKey} from './chunkCorridorTypes.ts';
+import {getEffectiveRoadWidth,isPedestrianOverpass} from './roadDimensionPolicy.ts';
+export {isPedestrianOverpass} from './roadDimensionPolicy.ts';
 import type {DeckVertex} from './pedestrianDeckSupport.ts';
 import type {
   BarrierSegmentCollider,
@@ -81,22 +84,6 @@ export interface BridgeBuildContext {
   };
 }
 
-export function isPedestrianOverpass(road: NarcoRoad): boolean {
-  const hw = road.highway;
-  if (
-    hw === 'footway' ||
-    hw === 'pedestrian' ||
-    hw === 'steps' ||
-    hw === 'cycleway' ||
-    hw === 'path'
-  ) {
-    return true;
-  }
-  const lower = (road.name || '').toLowerCase();
-  // A vehicular highway called an overpass is not a footbridge.
-  return !['motorway','trunk','primary','secondary','tertiary','residential','unclassified','service'].includes(hw) && (lower.includes('footbridge') || lower.includes('pedestrian'));
-}
-
 export function buildContinuousBridge(
   road: NarcoRoad,
   ctx: BridgeBuildContext
@@ -121,12 +108,11 @@ function buildVehicularBridge(
   minGroundAsl: number,
   ctx: BridgeBuildContext
 ): void {
-  // North Front Street's short mapped connector shares the same legacy 4 m
-  // estimate as both approaches; use their existing effective width rather
-  // than silently narrowing only the bridge. This is not a surveyed width.
+  // Use the same width policy as road topology, including historical section
+  // evidence and ordinary class defaults. No independent bridge width guess.
   const isNorthFront=road.id==='w_1092725323';
   const isMappedSwing=road.id===SWING_BRIDGE_ID;
-  const width=isMappedSwing?SWING_SECTION.carriagewayM:isNorthFront?getEffectiveRoadWidth(road):(Number.isFinite(road.width)&&road.width>0?road.width:8.4);
+  const width=getEffectiveRoadWidth(road);
   const halfW = width * 0.5;
   const lowerName = (road.name || '').toLowerCase();
   const isSwingBridge = lowerName.includes('swing');

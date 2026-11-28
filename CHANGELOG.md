@@ -6,6 +6,12 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.32-alpha] — 2026-11-28
+### Shared transportation dimensions and bank clearance
+- Fix TS2339 on legacy waterway rail evidence optional dimensions; retain prior behavior. Baseline engineering CI failed type checking, skipped unit/geometry tests.
+- Extract shared roadDimensionPolicy.ts: detailed road topology, generic vehicle bridges and pedestrian deck base use one resolver; preserve source-tagged widths, named Swing section and Pallotti variable profile. Generic vehicle bridge widths now follow existing ordinary road class estimates. Invalid tagged width fails explicitly; no survey or global scale claim.
+- Parallel road clearance retains independent bank intervals; genuine transverse cuts remain common. Update waterway ownership score. Add regression for width parity, explicit evidence and opposite-bank protection. Local validation NOT RUN, remote CI and owner acceptance pending.
+
 ## [0.1.31-alpha] — 2026-11-28
 ### Shared world construction: waterway protection
 - Optional construction-time whole-way metal railing evidence supports arbitrary waterway IDs, side, yellow/steel material, height and post spacing. Legacy two observed canal IDs remain evidence inputs only. Normalized profile is used for bank clearance and geometry; shared physical rail emitter also serves existing admitted pedestrian culverts. No bank observation implies crossing protection or vehicle crash certification. Unknown presence remains unresolved, not fabricated.

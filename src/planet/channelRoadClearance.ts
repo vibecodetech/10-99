@@ -10,7 +10,9 @@
  * v0.1.29: corridorBankRoadBreaks preserves rail clearance on observed median canals;
  * v0.1.31 uses normalized waterwayRailPolicy.ts evidence for any protected
  * waterway. Tests physical-corridor-surfaces.ts, waterway-rail-policy.ts.
- * Limits: common union on both banks may remove a slightly longer coping section;
+ * v0.1.32 parallel road conflicts can be queried per bank; genuine crossing
+ * cuts remain common. Tests road-dimension-policy.ts.
+ * Limits: transverse common union may remove a slightly longer coping section;
  * grade separation and surveyed structural spans need independent validation.
  * Knowledge: recording-audit-register.md, CHANGELOG.md. Status: CI pending.
  */
@@ -19,7 +21,7 @@ import {railForSegment} from '../world/waterwayRailPolicy.ts';
 export function bankWallWidth(w:ResolvedWaterwaySegment):number{
   return w.kind==='river'?.85:w.kind==='drain'?.18:Math.min(.48,w.halfW*.45);
 }
-export function bankRoadBreaks(ax:number,az:number,bx:number,bz:number,halfClearance:number,w:ResolvedWaterwaySegment):Array<[number,number]>{
+export function bankRoadBreaks(ax:number,az:number,bx:number,bz:number,halfClearance:number,w:ResolvedWaterwaySegment,bank?:'left'|'right'):Array<[number,number]>{
   const len=Math.hypot(bx-ax,bz-az);
   if(len<.05)return [];
   const ux=(bx-ax)/len,uz=(bz-az)/len,wall=bankWallWidth(w);
@@ -27,6 +29,9 @@ export function bankRoadBreaks(ax:number,az:number,bx:number,bz:number,halfClear
   // Expand by the actual bank wall half-width, coping overhang and end tolerance.
   const pad=wall/2+.15,intervals:Array<[number,number]>=[];
   for(const side of [-1,1]){
+    // Positive normal is right in east/south axes. A bank-specific query
+    // must never remove an unobstructed opposite bank.
+    if(bank&&bank!==(side===1?'right':'left'))continue;
     const x=w.a.e+side*w.nx*off-ax,z=w.a.s+side*w.nz*off-az;
     const dx=w.b.e-w.a.e,dz=w.b.s-w.a.s;
     let lo=0,hi=1;
@@ -46,10 +51,10 @@ export function bankRoadBreaks(ax:number,az:number,bx:number,bz:number,halfClear
  * Their generic sidewalk allowance must not erase a physical canal guard.
  * Use the actual pavement width for parallel approaches only; preserve the
  * existing full crossing allowance for transverse roads and other channels. */
-export function corridorBankRoadBreaks(ax:number,az:number,bx:number,bz:number,halfClearance:number,pavementHalfWidth:number,w:ResolvedWaterwaySegment):Array<[number,number]>{
+export function corridorBankRoadBreaks(ax:number,az:number,bx:number,bz:number,halfClearance:number,pavementHalfWidth:number,w:ResolvedWaterwaySegment,bank?:'left'|'right'):Array<[number,number]>{
  const len=Math.hypot(bx-ax,bz-az);
  if(len<.05)return [];
  const parallel=Math.abs(((bx-ax)*w.ux+(bz-az)*w.uz)/len)>.90;
  const width=parallel&&railForSegment(w)!==null?pavementHalfWidth:halfClearance;
- return bankRoadBreaks(ax,az,bx,bz,width,w);
+ return bankRoadBreaks(ax,az,bx,bz,width,w,bank);
 }
