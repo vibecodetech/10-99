@@ -1,7 +1,7 @@
 /**
  * File: tests/reality-first.ts — global reconstruction policy regressions.
  * Responsibilities: finite pedestrian cuts, mesh/support parity and generic entry eligibility.
- * Depends on roadCrossingIntervals.ts, roadFootwaySpans.ts, roadSurfaceTriangles.ts,
+ * Depends on roadCrossingIntervals.ts, roadFootwaySpans.ts, roadSidewalkSpans.ts, roadSurfaceTriangles.ts,
  * buildingEntryPolicy.ts, buildingEnvelope.ts, chunkGeometryUtils.ts, node:assert/strict.
  * Consumer scripts/validateGeometry.mjs. Metres, WGS84 degrees, normalized intervals.
  * Deterministic, no IO; assertion failure blocks CI. No survey/browser acceptance.
@@ -9,6 +9,7 @@
  */
 import assert from 'node:assert/strict';
 import {footwayVehicleCut,pedestrianOpenSpans} from '../src/planet/roadCrossingIntervals.ts';
+import {sidewalkOpenSpans} from '../src/planet/roadSidewalkSpans.ts';
 import {resolveGroundInterior} from '../src/planet/buildingEntryPolicy.ts';
 import {resolveInteriorGrade} from '../src/planet/buildingInteriorGrade.ts';
 import {fitBuildingEnvelope} from '../src/planet/buildingEnvelope.ts';
@@ -23,6 +24,11 @@ const cut=footwayVehicleCut(path,road);assert.ok(cut);
 assert.ok(cut[0]<.35&&cut[1]>.65);
 assert.equal(footwayVehicleCut(path,seg(5,0,10,0,3)),null);
 assert.deepEqual(pedestrianOpenSpans([[.2,.4],[.3,.6]]),[[0,.2],[.6,1]]);
+// A 0.004 normalized cut was formerly discarded. Preserve both the cut and
+// the actual junction trims, including overlapping/edge-touching cuts.
+assert.deepEqual(sidewalkOpenSpans(.1,.9,[[.4,.404]]),[[.1,.4],[.404,.9]]);
+assert.deepEqual(sidewalkOpenSpans(.1,.9,[[0,.12],[.3,.5],[.49,.6],[.88,1]]),[[.12,.3],[.6,.88]]);
+assert.deepEqual(sidewalkOpenSpans(.7,.2,[]),[]);
 // Real mesh emission with no concrete geometry inside vehicle cut.
 const buf=createPosNormUvBuf(),strips:SurfaceStripCollider[]=[];
 const p=(x:number,z:number)=>({x,y:1,z});

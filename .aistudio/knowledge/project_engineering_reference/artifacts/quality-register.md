@@ -65,3 +65,24 @@ Four narrow siblings isolate containment, exact source policy, raised mass emiss
 
 ### v0.1.26 architecture audit
 Removed obsolete decorative fallback blocks from chunkBuildingBuilder.ts rather than expanding the existing orchestrator; physical room planning/emission in sibling buildingRoomPartitions.ts. Existing oversized builder and settlementBuilder.ts still need responsibility-based decomposition; no claim of complete source-wide governance. Generated map workflow must be verified for exact revision. Legacy facade helper consumers and non-chunk settlement rendering need follow-up audit.
+
+## 2026-11-28 broad re-audit — baseline a83777af
+Git tree recursive listing complete (not full semantic file review). Critical type failure from removed dirX/dirZ in nameplate call; repaired. Current source findings and dispositions:
+| Scope | Finding | Disposition |
+|---|---|---|
+| chunkBuildingBuilder.ts | Per eligible building projects all remaining source rings; short facade edges skipped; order-dependent bIdx geometry seeds | Broad phase implemented; edge normalization/stable identities open |
+| buildingRoomPartitions.ts | Only strict convex quadrilaterals, one divider, reserved stairs/entry/window openings; no room use/furniture | Partial; general polygon partitioning and evidence-specific design open |
+| buildingInteriorGrade.ts / buildingEntryPolicy.ts | Bounded sampled grade; larger conflicts retain prior shell; one inferred primary entry | Open; grade/foundation and alternate entrance survey |
+| buildingMultiStoreyPlan.ts / raisedBuildingMass.ts | Complete stack only if straight flights fit; 2–12 provisional; hotel upper solid proxy | Open; general stairwell/shaft/circulation system |
+| buildingRoofGeometry.ts | Footprint-constrained fallback and connected eaves; unsurveyed roofs | Open; source-specific profile, soffits and exact roof volume |
+| roadSidewalkSpans.ts | Normalized epsilon discarded positive cuts | Repaired via shared interval subtraction |
+| chunkCorridorTopology.ts / chunkRoadBuilder.ts | Planar crossing topology, circular junction disks, inferred markings | Open; grade-aware polygonal junctions and surveyed crossing ownership |
+| localEnvironment.ts / settlementBuilder.ts | Fallback updated before ownership setter; synthetic streets/buildings not in chunk collision registry | Order repaired; fallback fidelity/physical eligibility open |
+| narcoChunk3dManager.ts | Synchronous topology and GPU rebuild on active set/elevation changes | Open; budgeted staged construction and profiling |
+| terrainQuadtree.ts / geospatialPipeline.ts | Bounded tile work but individual tile may exceed budget; coarse global terrain | Open; measured frame budget and high-detail coverage |
+| worldCollisionSystem.ts / characterController.ts | Analytical finite barriers, support triangles and scalar caps, not full swept 3D collision | Open; capsule/mesh parity and runtime traversal |
+| narcoWorldRepo.ts / chunkRamCache.ts | Bounded RAM and stale request handling present; persistent L2 reconstruction maturity incomplete | Open; restart, cache and region evidence |
+| runtimeNetworkGuard.ts | fetch/XHR/Image.src interception; not comprehensive browser network instrumentation | Open; browser request evidence and broader channels |
+| dumpTruckController.ts | One session-local truck; no durable save, suspension or collision impulse | Open; gameplay architecture |
+| generateKnowledgeMap.mjs | Static AST map only; no full semantic event/symbol map or governed LOC certification | Open; expand mapping and headers |
+Physical line counts from fetched baseline source: settlementBuilder 1459, earthSceneScript 966, chunkCorridorTopology 824, characterController 813, worldCollisionSystem 761, chunkBuildingBuilder 568 (physical, not governed LOC). Do not claim complete SRP compliance. Existing generated/geographic data separately classified. Audit not exhaustive; detailed code/test and real runtime evidence still required. v0.1.27 CI pending.

@@ -66,6 +66,9 @@
  * roof eaves share wall ring; physical ground slab per buildingInteriorShell.ts.
  * Tests building-room-partitions.ts; source-specific facade detail reconstruction remains open.
  * Door heights inferred; constrained entries retain unresolved envelopes.
+ * v0.1.27: buildingFootprintConflictIndex.ts preprojects and indexes source rings;
+ * nameplate tangent uses existing normalized edge vector. Tests building-footprint-index.ts,
+ * urban-detail-repair.ts; CHANGELOG.md. CI/owner acceptance pending.
  *   - Tests: urban-engine-continuity.ts; parcel/architecture accuracy remains unverified.
  * Limitations:
  *   - Procedurally approximates facades from OSM footprints, levels, and tags.
@@ -77,7 +80,7 @@ import {resolvePrincessHotelEvidence} from '../world/princessHotelEvidence.ts';
 import {resolvePrincessHotelMassing} from '../world/princessHotelMassing.ts';
 import {emitRaisedBuildingMass} from './raisedBuildingMass.ts';
 import {createInteriorShell,emitInteriorWallEdge,emitInteriorFloorAndCeiling} from './buildingInteriorShell.ts';
-import {hasStoreyFootprintConflict} from './buildingStairPlan.ts';
+import {buildFootprintConflictIndex} from './buildingFootprintConflictIndex.ts';
 import {planBuildingMultiStoreys} from './buildingMultiStoreyPlan.ts';
 import {emitTwoStoreys} from './buildingTwoStoreys.ts';
 import {planRoomPartition,emitRoomPartition} from './buildingRoomPartitions.ts';
@@ -182,6 +185,8 @@ export function buildChunkBuildingsGeometry(
   const raisedParts=new Map(activeCompound?.parts.map(p=>[p.id,p])??[]);
   const entryClearance=buildFacadeClearance(chunk.roads,anchorLat,anchorLon,metersPerLat,metersPerLon,true);
   const buildingClearance=buildPropBuildingClearance(chunk.buildings,anchorLat,anchorLon,metersPerLat,metersPerLon);
+  // Project raw overlap candidates once per chunk, not once per eligible building.
+  const footprintConflict=buildFootprintConflictIndex(chunk.buildings,anchorLat,anchorLon,metersPerLat,metersPerLon);
 
   // Spatial-hash local street midpoints (40 m cells) so primary-facade lookup is O(1)
   const ROAD_CELL = 40.0;
@@ -374,8 +379,7 @@ export function buildChunkBuildingsGeometry(
     const storeyStack=candidate&&spec.levels>=2&&!hotel&&!corrected&&
       (reportedLevels===null||reportedLevels===spec.levels)&&
       (grade?.note.startsWith('sampled floor grade clear')||grade?.note.startsWith('sampled floor raised'))&&
-      !hasStoreyFootprintConflict(ring,chunk.buildings.filter(other=>other.id!==b.id).map(other=>
-        other.footprint.map(([la,lo])=>({e:(lo-anchorLon)*metersPerLon,s:-(la-anchorLat)*metersPerLat}))))?
+      !footprintConflict(ring,b.id)?
       planBuildingMultiStoreys({ring,shell:candidate,door:createEntryDoor(b.id,ring,candidate),wallTopY,levels:spec.levels,
         source:reportedLevels===null?'Inferred from provisional exterior envelope; real storey count unknown':'OSM reported levels; inferred elevations and stairs, not surveyed',
         clear:p=>buildingClearance(p.e,p.s,.10,b.id)}):null;
@@ -464,12 +468,12 @@ export function buildChunkBuildingsGeometry(
       const outX = -dz / edgeLen;
       const outZ = dx / edgeLen;
 
-      // Emit street-facing primary entrance door, concrete steps, awning & signboard
+      // Source-backed nameplate uses the actual normalized wall tangent.
       const isPrimaryEdge = i === primaryEdgeIdx && edgeLen >= 2.6;
       // One readable, source-backed wall nameplate per named building. Keep
       // unknown occupants unnamed; never draw the inspector's generic fallback.
       if(isPrimaryEdge&&identity){
-        const sign=createBuildingNameSign(b.id,identity.name,(a.e+bPt.e)/2,(a.s+bPt.s)/2,dirX,dirZ,edgeLen,plinthTopY,spec.heightM,spec.doorHeightM);
+        const sign=createBuildingNameSign(b.id,identity.name,(a.e+bPt.e)/2,(a.s+bPt.s)/2,dx/edgeLen,dz/edgeLen,edgeLen,plinthTopY,spec.heightM,spec.doorHeightM);
         if(sign){nameSigns.push(sign);spec.hasSignboard=false;}
       }
       // Represent only constructed storey boundaries. A solid unresolved

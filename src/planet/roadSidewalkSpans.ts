@@ -11,13 +11,15 @@
  * Contract: ordinary segments retain existing exclusions; a recognized short bridge
  * landing or identified commercial way replaces missing trimmed spans with flush pavement and short curb ramps.
  * Albert fully lowered cuts use asphalt plus optional provisional painted bands, not raised sidewalk; bridge landings unchanged.
- * Depends also on roadCrossingPaint.ts; tests/hotel-crossings.ts; CHANGELOG.md (0.1.13-alpha).
+ * Depends also on roadCrossingPaint.ts and roadCrossingIntervals.ts; tests/hotel-crossings.ts,
+ * tests/reality-first.ts. v0.1.27 sidewalkOpenSpans preserves every positive crossing cut.
  * Limits: provisional 0.6 m ramp transitions; not surveyed accessibility or
  * driveway elevation; actual approach acceptance requires real-data regression.
  * Tests: tests/north-front-landing.ts, tests/north-front-real-crossing.ts, tests/albert-frontage-repair.ts.
  * Knowledge: recording-audit-register.md, CHANGELOG.md. Status: CI pending.
  */
 import {emitCrossingPaint} from './roadCrossingPaint.ts';
+import {pedestrianOpenSpans} from './roadCrossingIntervals.ts';
 import {emitCurbEdgePaint} from './curbEdgePaint.ts';
 import {emitContinuousSidewalkRibbon,lerpPt} from './chunkRoadMarkings.ts';
 import type {ResolvedRoadCorridor} from './chunkCorridorTypes.ts';
@@ -57,7 +59,7 @@ export function emitRoadSidewalkSpans(c:Inputs):void{
     const cuts=isLeft?rc.leftSidewalkBreaks[i]:rc.rightSidewalkBreaks[i];
     const [inA,inB,outA,outB]=isLeft?c.left:c.right;
     const spans=landing?landingSidewalkSpans([...cuts,[0,start],[end,1]],segLen,step):
-      subtractSubIntervals(start,end,cuts).map(([u0,u1])=>({u0,u1,step0:step,step1:step}));
+      sidewalkOpenSpans(start,end,cuts).map(([u0,u1])=>({u0,u1,step0:step,step1:step}));
     for(const {u0,u1,step0,step1} of spans){
       if(!landing&&(u1-u0)*segLen<.05)continue;
       const oa=lerpPt(outA,outB,u0),ob=lerpPt(outA,outB,u1);
@@ -82,33 +84,13 @@ export function emitRoadSidewalkSpans(c:Inputs):void{
 }
 
 
-function subtractSubIntervals(
-  start: number,
-  end: number,
-  breaks: ReadonlyArray<[number, number]>
-): Array<[number, number]> {
-  if (breaks.length === 0) return [[start, end]];
-  const sorted = [...breaks]
-    .map(([a, b]): [number, number] => [Math.max(start, a), Math.min(end, b)])
-    .filter(([a, b]) => b > a + 0.005)
-    .sort((a, b) => a[0] - b[0]);
-  if (sorted.length === 0) return [[start, end]];
-
-  const merged: Array<[number, number]> = [];
-  for (const [a, b] of sorted) {
-    if (merged.length === 0 || a > merged[merged.length - 1][1]) {
-      merged.push([a, b]);
-    } else {
-      merged[merged.length - 1][1] = Math.max(merged[merged.length - 1][1], b);
-    }
-  }
-
-  const open: Array<[number, number]> = [];
-  let cursor = start;
-  for (const [a, b] of merged) {
-    if (a > cursor + 0.01) open.push([cursor, a]);
-    cursor = Math.max(cursor, b);
-  }
-  if (end > cursor + 0.01) open.push([cursor, end]);
-  return open;
+/** Clip ordinary sidewalk spans to the untrimmed road section. Preserve
+ * every positive vehicle cut; a normalized epsilon previously erased real
+ * crossing widths on longer segments. The emitter retains its metre-based
+ * minimum visible span rather than inventing sidewalk over a vehicle cut. */
+export function sidewalkOpenSpans(start:number,end:number,cuts:readonly Interval[]):[number,number][]{
+ if(!Number.isFinite(start)||!Number.isFinite(end))throw Error('Invalid sidewalk bounds');
+ const a=Math.max(0,start),b=Math.min(1,end);
+ if(b<=a)return [];
+ return pedestrianOpenSpans([...cuts,[0,a],[b,1]]);
 }

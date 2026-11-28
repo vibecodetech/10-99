@@ -6,6 +6,13 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.27-alpha] — 2026-11-28
+### Engineering re-audit and targeted repairs
+- Repair missing nameplate wall-tangent variables introduced in v0.1.26; normalized existing edge tangent used directly. Baseline CI 46161740837 failed TS2304 and skipped unit/geometry suites.
+- Preproject and spatially index source building overlap candidates once per chunk; same inclusive exact footprint conflict predicate, bounded oversized-record fallback; regression against exhaustive oracle. No measured speedup claimed.
+- Preserve positive ordinary sidewalk crossing cuts and junction trim intervals via shared interval subtraction. Apply persistent ownership before procedural settlement update to avoid redundant fallback construction/disposal on handover.
+- Source-backed re-audit and engineering priorities recorded. Local full validation NOT RUN; remote validation and owner acceptance pending.
+
 ## [0.1.26-alpha] — 2026-11-28
 ### Issue #1 — physical architectural integrity
 - Suppress generic fake doors, steps, facade windows and unsupported upper-mass windows in the streamed chunk builder. Unresolved envelopes remain explicitly incomplete; the Albert legacy shutter depiction is temporarily omitted, not reconstructed or erased from evidence. Physical openings/steps remain for eligible shells.

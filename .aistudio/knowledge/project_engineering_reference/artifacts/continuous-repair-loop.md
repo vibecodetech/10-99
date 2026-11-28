@@ -89,3 +89,6 @@ Baseline c2bbecb engineering/knowledge CI PASS (46159831787, 46159831830); brows
 
 ### v0.1.26-alpha — architectural integrity iteration
 Baseline 6ec5b066 engineering CI PASS 46161225018 and knowledge PASS 46161225039; browser in progress. Owner requires real connected architecture throughout every building. Implemented bounded physical room divider, ground slab thickness, wall-ring roof connection and suppression of nonfunctional generic facade openings/steps in streamed chunk path. Local validation NOT RUN, CI/deployment/owner pending. Unresolved envelopes, real hotel plans, all-building coverage, grade, furniture, elevators, actual roof profiles and other fallback rendering paths remain OPEN.
+
+### v0.1.27-alpha — broad engineering audit
+Baseline a83777af CI 46161740837 FAIL: TS2304 dirX/dirZ, unit/geometry skipped, world integrity PASS 5,382 records, build PASS. Knowledge map PASS 46161740914; browser 46161740854 active at inspection. Repaired nameplate tangent, building overlap broad phase, positive sidewalk cuts and fallback update order. New tests and docs; local validation NOT RUN, new CI/deployment/owner acceptance pending. No issue closure.

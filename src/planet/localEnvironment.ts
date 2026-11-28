@@ -26,6 +26,8 @@
  * Units: WGS84 degrees, local metres; no persistent source mutations.
  * Tests: geodetic-bridge-traversal, physical-corridor-surfaces, browser smoke.
  * Door input forwards to narcoChunk3dManager.ts; no local door state.
+ * v0.1.27: apply persistent geometry ownership before procedural settlement update;
+ * no change to source coverage. Browser handover verification pending.
  * prepareSpawnInfrastructure avoids pre-spawn duplicate micro-terrain construction; v0.1.18-alpha. Tests building-openings.ts;
  * CHANGELOG.md v0.1.17-alpha.
  * Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/planetary-continuity.md.
@@ -267,8 +269,10 @@ export class LocalEnvironment extends THREE.Group {
     this.chunk3d.syncAround(focusGeo.latDeg, focusGeo.lonDeg, origin, cameraAltMeters);
     const hasPersistent3D = this.chunk3d.hasActiveGeometry();
 
-    this.settlements.update(focusGeo, origin, cameraAltMeters);
+    // Resolve ownership before updating the fallback, avoiding construction
+    // and immediate disposal when a persistent neighborhood has just arrived.
     this.settlements.setGroundGeometryHidden(hasPersistent3D);
+    this.settlements.update(focusGeo, origin, cameraAltMeters);
 
     // Shrink the replacement patch and its matched cutout continuously.
     // Coarse terrain remains resident beneath the handover.
