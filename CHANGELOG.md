@@ -2,6 +2,11 @@
 
 The latest heading is the exact version displayed in the game title and HUD and in release.json. Each gameplay-affecting update increments the version. Commit SHA distinguishes exact builds, including documentation-only commits. No entry implies owner acceptance.
 
+## [0.1.20-alpha] — 2026-11-28
+### Fail-fast destination preparation
+- Required chunk failure now terminates destination preparation without waiting for unrelated pending requests; preserve shared IO, cancellation, lease release, strict ready-only construction and the existing deadline. Structured console diagnostics distinguish deadline from failed chunk and list unresolved IDs. Regression covers a failed chunk alongside a hung request and prohibits late construction.
+- Exact v0.1.19 engineering/knowledge PASS, deployed identity confirmed, smoke run 46122312010 FAIL: hotel doorway/door cycle both targets, Manuel Esquivel/Belmopan both cores, local lighthouse and flight drawer timeout. No claim that fail-fast resolves the underlying unavailable chunk, rendering stalls, or hotel collision. New validation pending.
+
 ## [0.1.19-alpha] — 2026-11-28
 ### Footprint-constrained roof geometry and physical scale inspection — validation pending
 - Owner global mandate: map records are construction inputs, not acceptance evidence; independently reconcile real land, terrain, building proportions and dimensions worldwide. No global scaling factor or arbitrary relocation. Preserve source and distinguish measured, inferred and unknown.

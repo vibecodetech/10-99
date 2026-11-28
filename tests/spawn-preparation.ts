@@ -3,7 +3,7 @@
  * Engineering layer; synthetic deferred loaders and injected callbacks.
  * Depends on spawnPreparation.ts and node:assert/strict; consumer package.json test:unit.
  * Units ms, chunk IDs. No world source, browser or GPU mutation. Verifies cancellation,
- * timeout, ready-only construction and balanced leases. Actual latency remains smoke gate.
+ * timeout, fail-fast required chunk rejection, ready-only construction and balanced leases. Actual latency remains smoke gate.
  * Knowledge operations.md, persistence.md; CHANGELOG.md v0.1.18-alpha; CI pending.
  */
 import assert from 'node:assert/strict';
@@ -28,4 +28,14 @@ const cancelled=spawn.prepare(make('cancelled',async()=>true));spawn.cancel();
 assert.equal(await cancelled,false);assert.equal(leases,0);
 const timeout=await spawn.prepare(make('timeout',()=>new Promise<boolean>(()=>{})));
 assert.equal(timeout,false);assert.equal(leases,0);assert.deepEqual(built,['new']);
+// A failed required chunk must settle without waiting for a different hung chunk.
+let finishHung!:(value:boolean)=>void;
+const fast=new SpawnPreparation(1000);
+const result=await Promise.race([
+ fast.prepare({...make('multi',async()=>true),ids:['failed','hung'],
+  load:id=>id==='failed'?Promise.resolve(false):new Promise<boolean>(resolve=>{finishHung=resolve;})}),
+ new Promise<string>(resolve=>setTimeout(()=>resolve('not-fail-fast'),100)),
+]);
+assert.equal(result,false);assert.equal(leases,0);assert.ok(!built.includes('multi'));
+finishHung(true);await wait();assert.ok(!built.includes('multi'));
 console.log('Spawn reservation, cancellation, timeout and ready-only construction PASS');

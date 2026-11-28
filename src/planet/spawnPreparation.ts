@@ -8,9 +8,11 @@
  * milliseconds. One active generation; superseded requests cannot construct.
  * Yield an event-loop task before work and before synchronous infrastructure
  * publication; keep prior render demand during IO. Always release reservations.
+ * Failure: first failed chunk terminates the gate immediately; timeout reports pending IDs.
+ * Diagnostics are console-only, generation-scoped and never claim spawn.
  * Failure: timeout/load/construct failure explicitly reports, never claims spawn.
  * Limit: cannot preempt synchronous construction or abort shared source fetch.
- * Knowledge operations.md, persistence.md; CHANGELOG.md v0.1.18-alpha.
+ * Knowledge continuous-repair-loop.md, persistence.md; CHANGELOG.md v0.1.20-alpha.
  * Status experimental, browser acceptance pending.
  */
 type Request={
@@ -50,13 +52,31 @@ export class SpawnPreparation{
    input.notify('Loading destination...',0);
    await yieldTask();
    if(!current())return false;
+   const pendingIds=new Set(input.ids);
+   let failedId:string|undefined;
+   let deadline=false;
+   // A single unavailable required chunk makes construction impossible. Do not
+   // wait for unrelated slow/shared requests before releasing the destination lease.
+   const loads=Promise.all(input.ids.map(async id=>{
+    try{
+     if(!await input.load(id))throw Error('Required chunk unavailable');
+     pendingIds.delete(id);
+    }catch(error){
+     if(current()&&failedId===undefined)failedId=id;
+     throw error;
+    }
+   })).then(()=>true,()=>false);
    const ready=await Promise.race([
-    Promise.all(input.ids.map(input.load)).then(results=>results.every(Boolean)),
-    new Promise<boolean>(resolve=>{timer=setTimeout(()=>resolve(false),this.timeoutMs);}),
+    loads,
+    new Promise<boolean>(resolve=>{timer=setTimeout(()=>{deadline=true;resolve(false);},this.timeoutMs);}),
     cancelled,
    ]);
    if(!current())return false;
    if(!ready){
+    console.warn('SPAWN_PREPARATION_FAILURE',JSON.stringify({
+     reason:deadline?'deadline':'chunk_unavailable',failedId:failedId??null,
+     pendingIds:[...pendingIds],timeoutMs:this.timeoutMs,
+    }));
     input.notify('Destination infrastructure could not load. Retry when assets are available.',8000);
     return false;
    }

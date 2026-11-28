@@ -54,3 +54,7 @@ Snapshot dfb744ae8c83d0e5069704bdc4325d4807a86c3f. 15/15 selected files read. Di
 ### v0.1.19 static edges
 - buildingRoofGeometry.ts -> chunkBuildingSurfaces.ts, chunkGeometryUtils.ts types, constants.ts, pedestrianDeckSupport.ts types; consumed by chunkBuildingBuilder.ts. Emits roof triangles derived from actual buffer positions; builder owns mesh and collision records. Builder geodesic extents -> geodesy/wgs84.ts; no source mutation.
 - buildingRoofSupport.ts -> pedestrianDeckSupport.ts and worldCollisionSystem.ts type-only; consumers worldCollisionSystem.ts (support and finite volume top) and cameraObstruction.ts. Registry owns active indexed roof triangles, geometry remains chunk-owned. Scalar fixture compatibility, no roof spawn. tests/building-roof-parity.ts exercises actual projected mesh and physical queries; scripts/validateGeometry.mjs registers it. Existing large builder/collision orchestrators remain documented refactor backlog, new concerns split into sibling modules. Generated map and CI pending.
+
+
+### v0.1.20 destination gate
+spawnPreparation.ts owns generation-scoped required-load aggregation, deadline and lease lifecycle; earthSceneScript.ts injects repository loads and construction. tests/spawn-preparation.ts adds fail-fast failed/hung and no-late-construction controls. Console diagnostics contain chunk IDs only. No cache/network ownership change.
