@@ -46,6 +46,10 @@ export class DevDiagnosticsPanel {
 
   private diagFpsEl!: HTMLSpanElement;
   private diagMemEl!: HTMLSpanElement;
+  private diagFrameEl!: HTMLSpanElement;
+  private diagCoverageEl!: HTMLSpanElement;
+  private diagBuildEl!: HTMLSpanElement;
+  private diagFlightDistanceEl!: HTMLSpanElement;
   private diagTilesEl!: HTMLSpanElement;
   private diagCacheEl!: HTMLSpanElement;
   private diagLodEl!: HTMLSpanElement;
@@ -88,6 +92,11 @@ export class DevDiagnosticsPanel {
     collisionStats?: CollisionStats | null
   ): void {
     this.diagFpsEl.textContent = `${Math.round(diag.fps)} fps · ${(diag.droppedSimulationSeconds ?? 0).toFixed(2)} s overload time discarded`;
+    // CPU timing and structural frontier checks do not assert GPU visual parity.
+    this.diagFrameEl.textContent=diag.frameMs===undefined?'N/A':diag.frameMs.toFixed(1)+' ms · session max '+(diag.maxFrameMs??0).toFixed(1)+' ms';
+    this.diagCoverageEl.textContent=diag.terrainCoverageFailures===undefined?'N/A':diag.terrainCoverageFailures+' structural frontier failures';
+    this.diagBuildEl.textContent=diag.terrainBuildMs===undefined?'N/A':diag.terrainBuildMs.toFixed(1)+' ms · '+(diag.terrainBuildCount??0)+' tiles built';
+    this.diagFlightDistanceEl.textContent=diag.flightDistanceM===undefined?'—':diag.flightDistanceM.toFixed(2)+' m integrated';
     this.diagMemEl.textContent =
       diag.memoryMb !== null ? `${diag.memoryMb.toFixed(1)} MB` : 'N/A';
     this.diagTilesEl.textContent = `${diag.activeTiles} active / ${diag.queuedBuilds} queued`;
@@ -182,6 +191,10 @@ export class DevDiagnosticsPanel {
     perfSec.className = 'dev-section';
     perfSec.appendChild(this.makeTitle('Streaming, Precision & Performance'));
     this.diagFpsEl = this.createMetricRow(perfSec, 'Frame Rate', '60 fps');
+    this.diagFrameEl=this.createMetricRow(perfSec,'Frame Time','N/A');
+    this.diagCoverageEl=this.createMetricRow(perfSec,'Terrain Frontier','N/A');
+    this.diagBuildEl=this.createMetricRow(perfSec,'Terrain CPU Build','N/A');
+    this.diagFlightDistanceEl=this.createMetricRow(perfSec,'Flight Distance','—');
     this.diagMemEl = this.createMetricRow(perfSec, 'JS Heap Memory', 'N/A');
     this.diagTilesEl = this.createMetricRow(perfSec, 'Terrain Tiles', '0');
     this.diagCacheEl = this.createMetricRow(perfSec, 'Tile Cache', '0');

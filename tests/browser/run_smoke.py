@@ -12,6 +12,7 @@ from urllib.error import HTTPError
 from playwright.sync_api import sync_playwright, expect
 from evidence import Evidence, NotVerified
 from game_ui import GameUI
+from planetary_flight import continuous_flight
 
 URL=os.environ.get("SMOKE_URL","https://10-99.10-99.workers.dev").rstrip("/")
 EXPECTED=os.environ.get("SMOKE_EXPECTED_COMMIT","")
@@ -156,6 +157,7 @@ def main():
                     E.case("22b_offshore_swimming_state",observe_swim)
                     E.case("23a_pallotti_actual_player_walk",lambda:pallotti_walk(ui))
                     E.case("23_free_flight",lambda:ui.teleport(17.4956,-88.1864,120,False))
+                    E.case("23b_continuous_surface_space_surface",lambda:continuous_flight(ui,E))
                 else:
                     E.case("gameplay_coverage",lambda:(_ for _ in ()).throw(NotVerified("Startup or spawn failed")),capture=False)
                 E.case("24_browser_network_and_errors",network,capture=False)

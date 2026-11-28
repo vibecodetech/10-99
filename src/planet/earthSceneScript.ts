@@ -64,6 +64,8 @@ export class EarthSceneScript extends xb.Script {
   private smoothedFps = 60;
   private hudUpdateAccum = 0;
   private lastCamNear = 0.25;
+  private lastFrameMs=0;
+  private maxFrameMs=0;
   private lastDemRevision = -1;
   private lastChunkRevision = -1;
 
@@ -590,6 +592,8 @@ export class EarthSceneScript extends xb.Script {
 
   update(): void {
     const rawDt = xb.getDeltaTime();
+    // Observe uncapped frame time separately from simulation time.
+    if(Number.isFinite(rawDt)&&rawDt>0){this.lastFrameMs=rawDt*1000;this.maxFrameMs=Math.max(this.maxFrameMs,this.lastFrameMs);}
     const dt = Number.isFinite(rawDt) ? Math.min(Math.max(rawDt, 0), 0.25) : 0;
     this.elapsedSec += dt;
     if (rawDt > 0) {
@@ -815,7 +819,8 @@ export class EarthSceneScript extends xb.Script {
     const nearestBuilding = devOpen
       ? this.localEnv.inspectNearestBuilding(mapCoord.latDeg, mapCoord.lonDeg)
       : null;
-    const surfaceSample = devOpen ? this.character.getLastSurfaceSample() : null;
+    // The detached camera is not standing on the parked player's support.
+    const surfaceSample = devOpen&&!inFreeFlight ? this.character.getLastSurfaceSample() : null;
     const collisionStats = devOpen ? this.localEnv.getCollisionStats() : null;
     this.hud.updateHud(
       mapCoord,
@@ -876,6 +881,12 @@ export class EarthSceneScript extends xb.Script {
       queuedBuilds: stats.queuedBuilds,
       maxLodLevel: stats.maxLodLevel,
       visibleTriangles: stats.visibleTriangles,
+      terrainBuildMs:stats.terrainBuildMs,
+      terrainBuildCount:stats.terrainBuildCount,
+      terrainCoverageFailures:stats.terrainCoverageFailures,
+      frameMs:this.lastFrameMs,
+      maxFrameMs:this.maxFrameMs,
+      flightDistanceM:this.freeFlight.isActive()?this.freeFlight.getTravelledMeters():undefined,
       fps: this.smoothedFps,
       simulationSeconds: this.characterClock.simulatedSeconds,
       droppedSimulationSeconds: this.characterClock.droppedSeconds,

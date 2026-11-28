@@ -419,12 +419,12 @@ export class HudController {
 
     const modeLabel = isFreeFlight
       ? activeCoord.altMeters >= 80_000
-        ? 'Orbital Flight'
+        ? 'Free-Flight · Space Altitude'
         : 'Free-Flight'
       : `${telemetry.locomotion} · ${telemetry.speedMetersPerSec.toFixed(1)} m/s`;
     const regimeLabel =
       activeCoord.altMeters >= 100_000
-        ? 'Outer Space · Low Earth Orbit'
+        ? 'Outer Space · Geodetic Altitude'
         : activeCoord.altMeters >= 50_000
           ? 'Mesosphere / Karman Transition'
           : activeCoord.altMeters >= 12_000
@@ -452,7 +452,7 @@ export class HudController {
     }
 
     // Read-only exact telemetry for developer acceptance; compact display remains unchanged.
-    this.coordsEl.dataset.telemetry=JSON.stringify({lat:activeCoord.latDeg,lon:activeCoord.lonDeg,alt_m:activeCoord.altMeters,mode:isFreeFlight?'flight':'player',speed_mps:telemetry.speedMetersPerSec,locomotion:telemetry.locomotion});
+    this.coordsEl.dataset.telemetry=JSON.stringify({lat:activeCoord.latDeg,lon:activeCoord.lonDeg,alt_m:activeCoord.altMeters,mode:isFreeFlight?'flight':'player',speed_mps:telemetry.speedMetersPerSec,locomotion:telemetry.locomotion,flight_distance_m:diag.flightDistanceM,frame_ms:diag.frameMs,max_frame_ms:diag.maxFrameMs,terrain_build_ms:diag.terrainBuildMs,terrain_build_count:diag.terrainBuildCount,terrain_coverage_failures:diag.terrainCoverageFailures,active_tiles:diag.activeTiles,origin_shifts:diag.originShifts});
     this.coordsEl.innerHTML = `
       <span>${Math.abs(activeCoord.latDeg).toFixed(4)}° ${latDir}</span>
       <span class="hud-sep">·</span>

@@ -267,6 +267,13 @@ export interface StreamingDiagnostics {
   queuedBuilds: number;
   maxLodLevel: number;
   visibleTriangles: number;
+  /** Observed CPU terrain work, structural frontier failures and frame times. */
+  terrainBuildMs?:number;
+  terrainBuildCount?:number;
+  terrainCoverageFailures?:number;
+  frameMs?:number;
+  maxFrameMs?:number;
+  flightDistanceM?:number;
   fps: number;
   simulationSeconds?: number;
   droppedSimulationSeconds?: number;
