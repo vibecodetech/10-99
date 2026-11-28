@@ -59,3 +59,6 @@ New narrow modules buildingDoorBatch.ts and spawnPreparation.ts separate render 
 
 ## Issue #1 v0.1.22-alpha scoped modularity audit
 New narrow planning, slab/stair emission and slab-contact modules; no new god manager. Existing oversized chunkBuildingBuilder.ts, worldCollisionSystem.ts and characterController.ts remain refactor debt (hard gate not fully satisfied); integration touches those existing owners instead of replacing unrelated behavior. Extract facade/ground construction, spatial index/query and character integration responsibilities as follow-up. Generated dependency/LOC inventory CI pending. No claim of full header/SRP compliance or gameplay acceptance.
+
+## v0.1.23 scoped modularity
+Four narrow siblings isolate containment, exact source policy, raised mass emission and dry foundation emission. Existing oversized chunkBuildingBuilder.ts remains hard-gate refactor debt; no full compliance claim. New tests and generated map validation pending.

@@ -14,21 +14,21 @@
       "scope": "All buildings worldwide",
       "requirement": "Evidence-based footprint, envelope, entrance threshold, accessible interior and actual player entry/exit; unsafe or unresolved entries remain open, never accepted as solid proxies.",
       "status": "OPEN",
-      "evidence": "Owner reports only Princess Hotel accessible; no planet-wide accessibility audit. MS1128-05/06: actual source and bounded floor grade checks added; foundation and overlapping-part roles unresolved. v0.1.16 both local/deployed doorway floor support FAIL at 1.40 m ASL; v0.1.17 physical leaf/threshold steps experimental, retest pending. v0.1.18 both actual doorway and door cycle fail; roof support now triangle-backed, acceptance pending."
+      "evidence": "Owner reports only Princess Hotel accessible; no planet-wide accessibility audit. MS1128-05/06: actual source and bounded floor grade checks added; foundation and overlapping-part roles unresolved. v0.1.16 both local/deployed doorway floor support FAIL at 1.40 m ASL; v0.1.17 physical leaf/threshold steps experimental, retest pending. v0.1.18 both actual doorway and door cycle fail; roof support now triangle-backed, acceptance pending. MS03 v0.1.23 compound massing and dry exterior skirt implemented; actual full neighborhood and floor penetration unresolved."
     },
     {
       "id": "BUILD-02",
       "scope": "All multi-storey buildings worldwide",
       "requirement": "Every represented occupiable storey has a real floor slab, physical walls, ceilings, openings and a reachable route; stair/landing mesh and collision parity, ascent and descent via ordinary player controls.",
       "status": "OPEN",
-      "evidence": "Current buildingInteriorShell.ts constructs one ground hall; upper volume solid. Manual smoke issue #1 confirms absence of physical upper levels; all vertical architecture remains open. v0.1.22 experimental physical two-storey slab/stairs integrated for eligible explicit two-level source evidence only; legacy city pack lacks explicit level provenance; hotel remains ground-only. Synthetic positive/negative tests and live player/actual source acceptance pending. Owner 07:45 confirms upper storeys fake."
+      "evidence": "Current buildingInteriorShell.ts constructs one ground hall; upper volume solid. Manual smoke issue #1 confirms absence of physical upper levels; all vertical architecture remains open. v0.1.22 experimental physical two-storey slab/stairs integrated for eligible explicit two-level source evidence only; legacy city pack lacks explicit level provenance; hotel remains ground-only. Synthetic positive/negative tests and live player/actual source acceptance pending. Owner 07:45 confirms upper storeys fake. MS03 confirms actual hotel upper floors not built; compound upper proxies remain solid."
     },
     {
       "id": "BUILD-03",
       "scope": "All building interiors worldwide",
       "requirement": "Source-supported rooms, corridors, entrances, functional doors, circulation and negative wall collision tests; visually plausible provisional layout never counts as verified reality. Every real door must physically open and close with synchronized collision; actual glazing/frames and operable windows where real. No opaque painted wall pretending to be a functional window.",
       "status": "OPEN",
-      "evidence": "Owner reports huge empty hall in hotel; no verified room plan. MS02-02/03/08/10: ground physical entry leaf/fixed glazing implemented for eligible shells, other doors/windows/rooms remain open. Eligible upper walls and fixed glazing now reuse physical aperture assembly; actual layout and functional room doors remain OPEN."
+      "evidence": "Owner reports huge empty hall in hotel; no verified room plan. MS02-02/03/08/10: ground physical entry leaf/fixed glazing implemented for eligible shells, other doors/windows/rooms remain open. Eligible upper walls and fixed glazing now reuse physical aperture assembly; actual layout and functional room doors remain OPEN. MS03 empty rooms/internal exterior facades; two duplicate ground masses targeted, actual room plans open."
     },
     {
       "id": "BUILD-04",
@@ -56,7 +56,7 @@
       "scope": "All road/pedestrian infrastructure worldwide",
       "requirement": "Physical road/sidewalk ownership, grade separation, real painted crossings, drainage, barriers, mesh/support parity and player traversal; no concrete ribbons over asphalt.",
       "status": "OPEN",
-      "evidence": "Prior owner recordings; global policy partial, live cases pending."
+      "evidence": "Prior owner recordings; global policy partial, live cases pending. MS03 waterfront paths/junction markings/sidewalk transitions require location-specific verification."
     },
     {
       "id": "WORLD-02",

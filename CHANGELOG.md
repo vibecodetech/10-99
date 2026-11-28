@@ -6,6 +6,13 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.23-alpha] — 2026-11-28
+### Issue #1 — compound massing and dry foundation gaps
+- Owner MS03 recording: nine defect groups. Exact archived parent and two strictly contained taller records previously extruded independently from ground; provisional 7 m lower podium and supported 20.4/23.8 m peak estimates now composed only on complete exact match. No ground facade, doors, slab or collision from adopted upper masses. No source deletion or relocation; ownership/height not surveyed, OSM tags unavailable, other overlaps unchanged.
+- Shared dry perimeter gap skirt under physical shells; matching finite collision, preserve entrance, no terrain changes. Wet/invalid/buried/oversize cases unresolved. Floor penetration remains open.
+- Actual archive/flat-terrain compound mesh-ray/collision and source-preservation regression; foundation positive/negative tests at two latitudes. Existing tests retained. CI/live/owner acceptance pending.
+- Rooms, upper floors, stairs, elevators, actual windows/doors, precise land/site/road dimensions and performance remain OPEN. Prior engineering/knowledge PASS; active prior browser tests preserved.
+
 ## [0.1.22-alpha] — 2026-11-28
 ### Issue #1 — physical two-storey architecture, experimental
 - Implement actual upper floor slab (0.18 m thick), full stairwell opening, straight stair treads (max 0.18 m riser, 0.32 m tread, 1.45 m clear width), protective walls/upper guard and 1.25 m clear landings. Same emitted triangles provide physical support. Upper wall apertures and fixed glazing reuse ground assembly. Rising-head and camera queries include physical slab/cap; upper support excluded from automatic spawn and terrain drape. Inspector distinguishes constructed versus represented floor count.

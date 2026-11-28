@@ -326,3 +326,20 @@ Exact b11255f6 run 46139925247: engineering/knowledge PASS; core 30/0 both, loca
 
 ## Owner 07:45 and 08:48 observations / v0.1.22-alpha
 Owner reports only ground floors are physical; source confirms existing upper proxies. Owner 08:48 GitHub-check recording shows 10/11 checks; exact 7e750c4 automated suite 105 PASS/1 FAIL. Artifact 15267108729 local core trace and screenshot show Princess Margaret Drive arrival but telemetry read timeout; Issue #26 comment 7240970307. Owner FIFO priority Issue #1 first. New actual inferred two-storey slab, stairwell, treads, guards, upper glass and overhead collision integrated behind explicit evidence/clearance gate; not a real building acceptance. Legacy city pack dc05aef4: 12,804 records, no explicit storey count provenance in schema. Hotel six-storey overlap excluded; all original MS1128/MS02/011701 and BUILD-02–06 OPEN. New CI and owner evidence pending.
+
+## Owner smoke MS03 — 2026-11-28 09:16:47 Belize
+Source Screen Recording 2026-11-28 091647.mp4, 127.600 s, 1918×908, 30 FPS, SHA-256 52feb00a163dcbb1905508a7dde41e1e151d23f04839732c36ee4dd5384303bb. Owner upload, 32 frames sampled every 4 s, HUD v0.1.22-alpha; exact deployed SHA unverified. Original video not copied to repository.
+| ID | Approximate time | Observed defect / acceptance |
+|---|---|---|
+| MS03-01 | 00:00–00:08 | Ordinary player enters hotel; generic entrance, site grade and facade. |
+| MS03-02 | 00:08–00:24 | Huge empty hall with exterior-style walls, opaque windows and awning inside. Reconcile compound mass then real rooms. |
+| MS03-03 | 00:24–00:32 | No physical upper circulation demonstrated; hotel excluded from two-storey pilot. |
+| MS03-04 | 00:32–00:48 | Approximate waterfront paths/landscape/foundations. |
+| MS03-05 | 00:48–01:04 | Nearby decorative doors, irregular steps and site connections. |
+| MS03-06 | 01:04–01:20 | Uniform mass, repetitive opaque upper windows, generic roof. |
+| MS03-07 | 01:20–01:40 | Empty residential/commercial halls, missing room partitions and services. |
+| MS03-08 | 01:40–01:52 | Generic waterfront structures, vegetation and site. |
+| MS03-09 | 01:52–02:07 | Irregular junction markings, sidewalks, medians and lane continuity. |
+Most inspection after ~00:28 is developer free-flight, not ordinary-player collision proof. All findings OPEN. f5467234 engineering/knowledge PASS; browser run 46158201975 active at inspection, deployed world/local flight PASS, deployed flight FAIL, other jobs incomplete; preserve prior CI.
+Actual archived pack dc05aef4fd097f9b568785d7488a57383639216a, bz_r90_c58: parent b_295732805 7 m, contained b_553113444 20.4 m (37 unique vertices), b_553113445 23.8 m (6). All child vertices inside, zero boundary crossings; approximate minimum clearance 1.528/13.712 m. OSM original way tags unavailable. Legacy height estimates, not surveyed or verified building:part tags. Official property https://www.wyndhamhotels.com/ramada/belize-city-belize/ramada-belize-city-princess confirms casino/cinema/pool/restaurants; photo catalog https://www.businesstravelnews.com/Hotels/Belize-City-Belize/Ramada-Belize-City-Princess-Hotel/Images-p50442191 and https://www.booking.com/hotel/bz/princess-and-casino.html provide references, not precise dimensions. Tour https://www.youtube.com/watch?v=UJ7r24UoNIY located but not played.
+v0.1.23 provisional complete exact group podium + supported upper masses; no duplicate ground facade/door/collision from two adopted records. Other nearby overlaps retained. Upper masses remain solid proxies; six reported hotel levels distinct from inferred two-level podium. Shared dry foundation skirt closes eligible below-wall gaps with finite collision, leaves door opening, no terrain fill. Actual floor penetration, rooms, stairs/elevators, exact site and road geometry remain open. New validation pending.
