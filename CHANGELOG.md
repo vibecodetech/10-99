@@ -6,6 +6,12 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.30-alpha] — 2026-11-28
+### MS06 — unified building construction policy
+- Extract shared occupied-storey and partition planning from chunkBuildingBuilder.ts. Ordinary corrected frontage no longer has a blanket exclusion; same grade, overlap and stair constraints apply. Existing Princess compound/isolated pilot remains explicitly unresolved, not an accepted finished structure. Raised proxy reports the same typed construction outcome. No source mutations or fake upper floors.
+- Reserve minimum 2.65 m occupied wall height for inferred low-rise envelopes where total height permits, allocating plinth/roof within existing total. Explicit unresolved causes now included in inspection provenance. Add policy regression with class parity, positive and negative gates and height preservation.
+- Record MS06 and unified domain architecture requirement (buildings, roads, other systems). Baseline engineering PASS; local browser startup/teleport timeouts remain unresolved. New validation pending.
+
 ## [0.1.29-alpha] — 2026-11-28
 ### MS05 — canal clearance and wider stair footprint eligibility
 - On the two already evidence-identified median canals, parallel road clearance uses actual pavement width, not generic sidewalk allowance. True transverse crossings and actual pavement conflicts still clear coping/rails; retain positive open spans. Synthetic positive/negative regression added. Actual Pallotti rail continuity remains unverified.

@@ -69,6 +69,9 @@
  * v0.1.27: buildingFootprintConflictIndex.ts preprojects and indexes source rings;
  * nameplate tangent uses existing normalized edge vector. Tests building-footprint-index.ts,
  * urban-detail-repair.ts; CHANGELOG.md. CI/owner acceptance pending.
+ * v0.1.30: buildingConstructionPolicy.ts centralizes storey/room decisions and
+ * records explicit incomplete reasons; minimum occupied wall height reserved for
+ * inferred buildings when existing envelope permits. tests/building-construction-policy.ts.
  * v0.1.28: buildingRoofGeometry.ts consumes explicit or provisional ridge profile;
  * gable infill uses wall buffer and same wall/roof datum. tests/building-ridge-roofs.ts.
  *   - Tests: urban-engine-continuity.ts; parcel/architecture accuracy remains unverified.
@@ -83,9 +86,9 @@ import {resolvePrincessHotelMassing} from '../world/princessHotelMassing.ts';
 import {emitRaisedBuildingMass} from './raisedBuildingMass.ts';
 import {createInteriorShell,emitInteriorWallEdge,emitInteriorFloorAndCeiling} from './buildingInteriorShell.ts';
 import {buildFootprintConflictIndex} from './buildingFootprintConflictIndex.ts';
-import {planBuildingMultiStoreys} from './buildingMultiStoreyPlan.ts';
+import {planBuildingConstruction} from './buildingConstructionPolicy.ts';
 import {emitTwoStoreys} from './buildingTwoStoreys.ts';
-import {planRoomPartition,emitRoomPartition} from './buildingRoomPartitions.ts';
+import {emitRoomPartition} from './buildingRoomPartitions.ts';
 import {resolveGroundInterior} from './buildingEntryPolicy.ts';
 import {resolveInteriorGrade} from './buildingInteriorGrade.ts';
 import {emitDryFoundationSkirt} from './buildingFoundationSkirt.ts';
@@ -301,7 +304,7 @@ export function buildChunkBuildingsGeometry(
     // Source and category estimates are total envelopes, never wall height plus extra roof.
     const totalHeight = reportedHeight ?? spec.heightM;
     const knownLevels=Boolean(hotel||clinic||b.heightEvidence?.source==='osm_levels_estimate');
-    const envelope = fitBuildingEnvelope(totalHeight, spec.heightM, spec.plinthHeightM, desiredRoofRise,knownLevels?spec.levels*2.65:0);
+    const envelope = fitBuildingEnvelope(totalHeight, spec.heightM, spec.plinthHeightM, desiredRoofRise,knownLevels?spec.levels*2.65:2.65);
     spec.plinthHeightM = envelope.plinthM;
     spec.heightM = envelope.wallM;
     if (!knownLevels) spec.levels = Math.max(1, Math.min(Math.round(spec.heightM / spec.floorHeightM),Math.floor(spec.heightM/2.65)));
@@ -373,21 +376,16 @@ export function buildChunkBuildingsGeometry(
     const grade=entry.shell?resolveInteriorGrade(ring,entry.shell,sampleElevation,
       raised=>approachFor(createEntryDoor(b.id,ring,raised))!==null):null;
     const candidate=grade?.shell??entry.shell;
-    // Construct a complete connected provisional storey stack when the
-    // represented count fits the unchanged envelope, dry grade and stair
-    // reservations. Missing tags imply inferred levels, never surveyed truth.
-    // Compound hotel/Albert overlays still require their own reconciliation.
+    // All ordinary buildings share one occupied-space decision. Named
+    // compound evidence supplies an explicit unresolved constraint, never
+    // a claim of finished upper spaces. Corrected Albert rings use the same gate.
     const reportedLevels=source.heightEvidence?.source==='osm_levels_estimate'?Number(source.heightEvidence.value):null;
-    const storeyStack=candidate&&spec.levels>=2&&!hotel&&!corrected&&
-      (reportedLevels===null||reportedLevels===spec.levels)&&
-      (grade?.note.startsWith('sampled floor grade clear')||grade?.note.startsWith('sampled floor raised'))&&
-      !footprintConflict(ring,b.id)?
-      planBuildingMultiStoreys({ring,shell:candidate,door:createEntryDoor(b.id,ring,candidate),wallTopY,levels:spec.levels,
-        source:reportedLevels===null?'Inferred from provisional exterior envelope; real storey count unknown':'OSM reported levels; inferred elevations and stairs, not surveyed',
-        clear:p=>buildingClearance(p.e,p.s,.10,b.id)}):null;
-    const interior=storeyStack?.ground??candidate;
+    const plan=planBuildingConstruction({id:b.id,ring,candidate,wallTopY,levels:spec.levels,reportedLevels,
+      semantic:spec.semantic,gradeClear:Boolean(grade?.note.startsWith('sampled floor grade clear')||grade?.note.startsWith('sampled floor raised')),
+      compoundUnresolved:Boolean(hotel),footprintConflict:()=>footprintConflict(ring,b.id),clear:p=>buildingClearance(p.e,p.s,.10,b.id)});
+    const {interior,stack:storeyStack,outcome}=plan;
     let approachNote='',foundationNote='';
-    let partitionedLevels=0;
+    const partitionedLevels=outcome.partitionedLevels;
     if(interior){
       emitInteriorFloorAndCeiling(interiorFloors,walls,interiorStrips,ring,interior,!storeyStack);
       if(storeyStack)for(const [index,flight] of storeyStack.flights.entries())
@@ -397,19 +395,8 @@ export function buildChunkBuildingsGeometry(
       const door=createEntryDoor(b.id,ring,interior);entryDoors.push(door);
       const approach=approachFor(door);
       if(approach){emitEntryApproach(interiorFloors,interiorStrips,interiorBarriers,door,approach);approachNote=' · physical provisional entry steps '+approach.count;}
-      // Partition ordinary occupiable spaces only; known complex layouts and
-      // naturally open halls need dedicated designs. Each floor reserves its
-      // incoming/outgoing stair flights and actual exterior apertures.
-      if(!hotel&&!corrected&&!['church','industrial'].includes(spec.semantic)&&
-         (grade?.note.startsWith('sampled floor grade clear')||grade?.note.startsWith('sampled floor raised'))){
-        const shells=[interior,...(storeyStack?.upper??[])];
-        for(const [level,shell] of shells.entries()){
-          const flights=storeyStack?.flights.filter((_,i)=>i===level||i===level-1)??[];
-          const plan=planRoomPartition({id:b.id,level,ring,shell,exteriorDoor:door,flights,
-            wideWindows:['bank','retail','hotel'].includes(spec.semantic)});
-          if(plan){entryDoors.push(emitRoomPartition(walls,interiorBarriers,plan));partitionedLevels++;}
-        }
-      }
+      // Emit only the physical partitions approved by the shared plan.
+      for(const partition of plan.partitions)entryDoors.push(emitRoomPartition(walls,interiorBarriers,partition));
     }
 
     // 1. Foundation Plinth + Walls + Primary Door/Steps/Awning + Windows + Shutters + Pilasters
@@ -547,7 +534,7 @@ export function buildChunkBuildingsGeometry(
           : b.heightEvidence.source === 'osm_levels_estimate'
             ? `Estimated from ${b.heightEvidence.value} OSM levels`
             : `Estimated from OSM building type: ${b.heightEvidence.value}`
-        : 'height provenance unavailable'} · WGS84 source-derived extents (not surveyed) · ${roof.note} · procedural facade${identity?' · name from '+identity.source+' '+identity.sourceId:''}${albertSourceConflictNote(b.id)}${resolved.note}${podium?' · '+podium.note+' · six levels reported for hotel overall, not podium':hotel?.note??''}${' · '+entry.note}${approachNote}${foundationNote}${' · '+partitionedLevels+' levels with provisional physical room divider; detailed layout unverified'}${storeyStack?' · '+(storeyStack.upper.length+1)+' connected provisional storeys; '+(reportedLevels===null?'inferred count':'OSM reported count')+'; stairs/glazing, layout not surveyed':interior?' · physical ground entry/door and fixed glazing; unconstructed upper volumes have no simulated openings':' · unresolved solid envelope; no simulated doors/windows/steps'}${grade?' · '+grade.note:''}${spec.floorHeightM<2.65?' · incompatible headroom; needs reconstruction':''}`,
+        : 'height provenance unavailable'} · WGS84 source-derived extents (not surveyed) · ${roof.note} · procedural facade${identity?' · name from '+identity.source+' '+identity.sourceId:''}${albertSourceConflictNote(b.id)}${resolved.note}${podium?' · '+podium.note+' · six levels reported for hotel overall, not podium':hotel?.note??''}${' · '+entry.note}${approachNote}${foundationNote}${' · '+partitionedLevels+' levels with provisional physical room divider; detailed layout unverified'}${storeyStack?' · '+(storeyStack.upper.length+1)+' connected provisional storeys; '+(reportedLevels===null?'inferred count':'OSM reported count')+'; stairs/glazing, layout not surveyed':interior?' · physical ground entry/door and fixed glazing; unconstructed upper volumes have no simulated openings':' · unresolved solid envelope; no simulated doors/windows/steps'}${grade?' · '+grade.note:''} · construction outcome: ${outcome.reason}${spec.floorHeightM<2.65?' · incompatible headroom; needs reconstruction':''}`,
       lat: b.center[0],
       lon: b.center[1],
       // Measure source-coordinate extents on the WGS84 ellipsoid, not the
@@ -556,7 +543,8 @@ export function buildChunkBuildingsGeometry(
       depthM: geodesicDistanceMeters({latDeg:minLat,lonDeg:b.center[1]},{latDeg:maxLat,lonDeg:b.center[1]}),
       heightM: envelope.plinthM + envelope.wallM + envelope.roofM,
       levels: spec.levels,
-      constructedLevels:storeyStack?storeyStack.upper.length+1:interior?1:0,
+      constructedLevels:outcome.constructedLevels,
+      construction:outcome,
       floorHeightM: spec.floorHeightM,
       doorHeightM: interior?interior.doorHeight:0,
       baseElevM: groundY + centerCurveDrop,

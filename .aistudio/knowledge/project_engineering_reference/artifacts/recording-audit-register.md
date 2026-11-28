@@ -365,3 +365,6 @@ Screen Recording 2026-11-28 101049.mp4, 486.2333 s, 1916×906, SHA-256 d597bec10
 | MS05-04 | 06:32–07:12 and downtown route | Roundabout and Queen Street width realism rejected by owner; no independent width survey. |
 | MS05-05 | 02:16–02:24, 03:28–04:40, 07:28–07:44 | Empty ground interiors, upper volume only; no complete circulation, furniture or room plan. |
 All OPEN. v0.1.29 targeted parallel canal clearance and concave stair fit, not complete site reconstruction. See world-reconstruction.md for independent evidence and remaining tasks.
+
+## MS06 — 2026-11-28 10:34:22 Belize
+Screen Recording 2026-11-28 103422.mp4, 346.666633 s, 1916×954, sampled every 5 s (69 frames). HUD v0.1.29-alpha; exact SHA of owner browser not independently established. 00:00–01:20 mixed blank shells and functional openings; 01:35–02:25 large empty hotel hall and terrain intrusion; 03:10–03:55 other multi-storey building with stairs and empty floor spaces; 04:00–05:47 free-flight shows mixed architectural completeness. Owner requires shared domain construction for all world entities. Source root causes and bounded v0.1.30 repair in unified-construction.md; all acceptance open.

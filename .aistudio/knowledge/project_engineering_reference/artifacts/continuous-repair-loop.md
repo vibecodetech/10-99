@@ -98,3 +98,6 @@ Baseline 361b390 engineering PASS 46162218247, knowledge PASS 46162218226; brows
 
 ### v0.1.29-alpha — MS05
 Baseline 2e806b1 engineering PASS 46162706141, knowledge PASS 46162706108; browser 46162706133 active. Video reviewed, corridor research recorded. Parallel canal clearance and concave stair fit repaired in source; local tests NOT RUN, new CI/deployment/owner pending. School fence, raised pedestrian table, actual Queen/roundabout road width, hotel/complete interiors remain OPEN.
+
+### v0.1.30-alpha — MS06 unified construction
+Baseline 8f980be engineering PASS 46164246962, knowledge PASS 46164246966; browser 46164246983 FAIL (local core startup input timeout; local flight teleport timeout; deployed core/world/flight and local world PASS). Owner recording v0.1.29 uneven architecture. Shared construction policy, ordinary corrected frontage eligibility and low-rise height allocation implemented; compound hotel still unresolved. New CI/local full tests/deployment not verified. Performance and unified roads/fallback migration open.

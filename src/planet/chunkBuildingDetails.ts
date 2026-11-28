@@ -23,6 +23,7 @@
  *   - Procedural architectural approximations derived from OSM footprints & tags.
  * File: src/planet/chunkBuildingDetails.ts; L3, owns spec and emitted detail buffers.
  * Public: architectural spec, classifier, facade emitters and inspector types.
+ * v0.1.30 inspector construction outcome from buildingConstructionPolicy.ts.
  * Inspector constructedLevels distinguishes actual interior geometry from facade levels;
  * consumer devDiagnosticsTab.ts. Issue #1; tests building-two-storeys.ts.
  * Units: local metres; no source mutation; source-backed facility classes included.
@@ -30,6 +31,7 @@
  */
 
 import type {NarcoBuilding} from '../world/worldRegistryTypes.ts';
+import type {ConstructionOutcome} from './buildingConstructionPolicy.ts';
 import {
   pushBox,
   pushColoredBox,
@@ -63,6 +65,8 @@ export interface BuildingInspectRecord {
   levels: number;
   /** Actual emitted interior levels, distinct from represented facade bands. */
   constructedLevels?:number;
+  /** Shared decision and explicit reason; does not claim furnished interiors. */
+  construction?:ConstructionOutcome;
   floorHeightM: number;
   doorHeightM: number;
   baseElevM: number;

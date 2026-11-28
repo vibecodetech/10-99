@@ -107,3 +107,6 @@ Graded sill contact: worldCollisionSystem.ts uses finiteBarrierContact.ts; tests
 ### v0.1.29
 - channelRoadClearance.ts corridorBankRoadBreaks -> reconstructionCorrections.ts observed canal IDs, existing bankRoadBreaks; chunkCorridorTopology.ts supplies pavement width and full crossing allowance; chunkChannelGeometry.ts -> roadCrossingIntervals.ts for positive open intervals. tests/physical-corridor-surfaces.ts.
 - buildingStairFootprint.ts -> three triangulation + InteriorPoint type; buildingStairPlan.ts uses bounded concave candidate anchors and perimeter clearance, existing multi-storey planner and slab emitter unchanged. tests/building-concave-stairs.ts registered in validateGeometry.mjs.
+
+### v0.1.30
+- buildingConstructionPolicy.ts -> buildingMultiStoreyPlan.ts, buildingRoomPartitions.ts, buildingDoorGeometry.ts and shell/semantic types. chunkBuildingBuilder.ts consumes plan and emits partitions/stack; raisedBuildingMass.ts consumes unresolved outcome; chunkBuildingDetails.ts exposes typed inspection outcome (type-only reverse link). tests/building-construction-policy.ts registered via validateGeometry.mjs. Existing footprint/approach callbacks remain authoritative. No new persistent state.

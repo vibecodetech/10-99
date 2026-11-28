@@ -86,3 +86,6 @@ Git tree recursive listing complete (not full semantic file review). Critical ty
 | dumpTruckController.ts | One session-local truck; no durable save, suspension or collision impulse | Open; gameplay architecture |
 | generateKnowledgeMap.mjs | Static AST map only; no full semantic event/symbol map or governed LOC certification | Open; expand mapping and headers |
 Physical line counts from fetched baseline source: settlementBuilder 1459, earthSceneScript 966, chunkCorridorTopology 824, characterController 813, worldCollisionSystem 761, chunkBuildingBuilder 568 (physical, not governed LOC). Do not claim complete SRP compliance. Existing generated/geographic data separately classified. Audit not exhaustive; detailed code/test and real runtime evidence still required. v0.1.27 CI pending.
+
+### MS06 shared-domain policy
+Do not create a god module. One canonical domain policy/assembly contract, specialized sibling planners and emitters, evidence overlays as inputs, explicit incomplete states, versioned persistent assembly and derived LOD/collider parity. v0.1.30 extracts building decisions and removes corrected-frontage blanket exclusion; hotel raised mass still separate unresolved emitter, fallback and roads migration open. Browser local core/flight timeout failures remain open. Full source-wide governance not certified.

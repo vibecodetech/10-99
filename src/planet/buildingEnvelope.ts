@@ -5,6 +5,8 @@
  * Purpose: allocate a building's total source height between plinth, wall and roof.
  * Responsibility: dimensional envelope only; architecture and mesh generation stay separate.
  * Invariant: an explicit positive total height is never enlarged or capped.
+ * v0.1.30 caller reserves 2.65 m minimum wall for inferred occupied buildings
+ * when total height permits; no new height or survey claim. tests/reality-first.ts.
  */
 export function fitBuildingEnvelope(totalM: number | null, wallM: number, plinthM: number, roofM: number, minimumWallM=0) {
   if (totalM === null || !Number.isFinite(totalM) || totalM <= 0) {

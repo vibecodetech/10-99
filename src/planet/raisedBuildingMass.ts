@@ -11,7 +11,8 @@
  * accessibility or real window claims; decorative upper windows suppressed.
  * Deterministic no IO; invalid dimensions fail explicitly.
  * Tests compound-building-massing.ts; Issue #1; CHANGELOG.md v0.1.23-alpha.
- * Status experimental, unsurveyed upper proxy.
+ * v0.1.30 shared unresolved construction outcome via buildingConstructionPolicy.ts.
+ * Status experimental, unsurveyed upper proxy; no completed interior.
  */
 import type {NarcoBuilding} from '../world/worldRegistryTypes.ts';
 import type {PosNormUvColBuf} from './chunkGeometryUtils.ts';
@@ -19,6 +20,7 @@ import type {BuildingCollider} from './worldCollisionSystem.ts';
 import type {BuildingInspectRecord} from './chunkBuildingDetails.ts';
 import {pushWallQuad} from './chunkBuildingSurfaces.ts';
 import {emitBuildingRoof} from './buildingRoofGeometry.ts';
+import {unresolvedBuildingConstruction} from './buildingConstructionPolicy.ts';
 import {WGS84_MEAN_RADIUS} from '../constants.ts';
 import {geodesicDistanceMeters} from '../geodesy/wgs84.ts';
 type Input={building:NarcoBuilding;lat:number;lon:number;my:number;mx:number;datumY:number;baseY:number;note:string;name:string};
@@ -49,6 +51,6 @@ export function emitRaisedBuildingMass(walls:PosNormUvColBuf,roofs:PosNormUvColB
  const inspect:BuildingInspectRecord={id:b.id,name,semanticKind:'hotel',osmKind:b.kind,provenance:note+' · supported upper solid proxy; no constructed rooms, floors or simulated openings',lat:b.center[0],lon:b.center[1],
   widthM:geodesicDistanceMeters({latDeg:b.center[0],lonDeg:minLon},{latDeg:b.center[0],lonDeg:maxLon}),
   depthM:geodesicDistanceMeters({latDeg:minLat,lonDeg:b.center[1]},{latDeg:maxLat,lonDeg:b.center[1]}),
-  heightM:span,levels,constructedLevels:0,floorHeightM:(top-baseY)/levels,doorHeightM:0,baseElevM,roofElevM};
+  heightM:span,levels,constructedLevels:0,construction:unresolvedBuildingConstruction(levels),floorHeightM:(top-baseY)/levels,doorHeightM:0,baseElevM,roofElevM};
  return {collider,inspect};
 }
