@@ -71,6 +71,7 @@ export class LocalEnvironment extends THREE.Group {
   private readonly microTerrainMat: THREE.MeshStandardMaterial;
   private readonly microTerrainMesh: THREE.Mesh;
 
+  private readonly patchClip={value:PATCH_OUTER_CLIP_M};
   private lastAnchorLat = NaN;
   private lastAnchorLon = NaN;
   private lastSettlementId: string | null = null;
@@ -119,6 +120,7 @@ export class LocalEnvironment extends THREE.Group {
     });
     this.microTerrainMat.onBeforeCompile = (shader) => {
       shader.uniforms.uCanalMask={value:this.canalMask.texture};
+      shader.uniforms.uPatchClip=this.patchClip;
       shader.uniforms.uBakedMap = this.drapeUniforms.uBakedMap;
       shader.uniforms.uBakedBlend = this.drapeUniforms.uBakedBlend;
       shader.vertexShader = shader.vertexShader
@@ -129,6 +131,7 @@ export class LocalEnvironment extends THREE.Group {
           '#include <common>',
           `#include <common>
            uniform sampler2D uCanalMask;
+           uniform float uPatchClip;
            uniform sampler2D uBakedMap;
            uniform float uBakedBlend;
            varying vec2 vMicroXZ;`
@@ -137,7 +140,7 @@ export class LocalEnvironment extends THREE.Group {
           '#include <clipping_planes_fragment>',
           `#include <clipping_planes_fragment>
            float microDist = length(vMicroXZ);
-           if (microDist > ${PATCH_OUTER_CLIP_M.toFixed(1)}) discard;
+           if (microDist > uPatchClip) discard;
            vec2 canalUv=vMicroXZ/${(PATCH_HALF_SIZE_M*2).toFixed(1)}+vec2(0.5);
            if(texture2D(uCanalMask,canalUv).r>0.5) discard;`
         )
@@ -228,7 +231,7 @@ export class LocalEnvironment extends THREE.Group {
     if (!this.patchGroup.visible || Number.isNaN(this.lastAnchorLat)) {
       return {center: null, radius: 0};
     }
-    return {center: this.patchGroup.position, radius: PATCH_CUTOUT_RADIUS_M};
+    return {center: this.patchGroup.position, radius: Math.max(0,this.patchClip.value-(PATCH_OUTER_CLIP_M-PATCH_CUTOUT_RADIUS_M))};
   }
 
   update(focusGeo: GeodeticCoord, origin: FloatingOrigin, cameraAltMeters: number): void {
@@ -240,8 +243,12 @@ export class LocalEnvironment extends THREE.Group {
     this.settlements.update(focusGeo, origin, cameraAltMeters);
     this.settlements.setGroundGeometryHidden(hasPersistent3D);
 
-    const showLocalPatch = cameraAltMeters < 1_650;
-    this.patchGroup.visible = showLocalPatch;
+    // Shrink the replacement patch and its matched cutout continuously.
+    // Coarse terrain remains resident beneath the handover.
+    this.patchClip.value=PATCH_OUTER_CLIP_M*(1-THREE.MathUtils.smoothstep(cameraAltMeters,1200,2400));
+    const showLocalPatch=this.patchClip.value>1;
+    this.patchGroup.visible=showLocalPatch;
+    this.foliage.visible=cameraAltMeters<1200;
     if (!showLocalPatch) return;
 
     const activeSettlementId = this.settlements.getActiveSettlement()?.id ?? null;

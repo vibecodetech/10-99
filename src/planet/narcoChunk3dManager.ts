@@ -206,7 +206,10 @@ export class NarcoChunk3dManager extends THREE.Group {
       return;
     }
 
-    const radiusCells = cameraAltMeters > 900 ? 2 : 1;
+    // Keep the physical neighborhood stable during vertical flight; a 3x3
+    // to 5x5 synchronous rebuild at 900 m caused an avoidable workload burst.
+    // Distant city detail needs a separate coarse render representation.
+    const radiusCells = 1;
     // Physical residency is identical for hardware and software rendering.
     // Software mode reduces optional decoration and shadows, not collision coverage.
     const chunks = narcoWorldRepo.getActiveChunksAround(latDeg, lonDeg, radiusCells);

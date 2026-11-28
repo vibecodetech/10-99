@@ -114,13 +114,17 @@ function sampleSingleGrid(
 export class NarcoElevationGrid {
   private nationalGrid: ParsedElevationGrid | null = null;
   private cityInsetGrid: ParsedElevationGrid | null = null;
+  private revision=0;
+
+  /** Changes only when an actual elevation grid is replaced. */
+  getRevision():number{return this.revision;}
 
   setNationalGrid(grid: ParsedElevationGrid): void {
-    this.nationalGrid = grid;
+    if(this.nationalGrid!==grid){this.nationalGrid=grid;this.revision++;}
   }
 
   setCityInsetGrid(grid: ParsedElevationGrid): void {
-    this.cityInsetGrid = grid;
+    if(this.cityInsetGrid!==grid){this.cityInsetGrid=grid;this.revision++;}
   }
 
   isLoaded(): boolean {

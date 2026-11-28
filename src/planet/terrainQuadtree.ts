@@ -1,9 +1,30 @@
+/**
+ * File: src/planet/terrainQuadtree.ts — planetary terrain orchestration.
+ * Purpose: select and render persistent WGS84 terrain representations.
+ * Responsibilities: tile cache, culling, mesh lifecycle and material state.
+ * Non-responsibilities: physical player coordinates, source acquisition.
+ * Layer/state: L3; owns tile cache, frontier and render material.
+ * Depends on: terrainTile.ts, terrainCoverage.ts, earthTextureBaker.ts,
+ * geodesy/wgs84.ts, geodesy/floatingOrigin.ts, geospatial/geospatialPipeline.ts, three.
+ * Consumers: earthSceneScript.ts; tests/terrain-coverage.ts exercises selection helper.
+ * Public surface: TerrainQuadtree, updateStreaming, syncRenderState, getStats,
+ * prewarmAround, clearTileCache, setWireframe, setLodHeatMode, dispose.
+ * Units: ECEF metres, geodetic altitude metres, milliseconds, tile levels.
+ * Invariants: ready roots pinned, full sibling readiness before refinement;
+ * no permanent data deletion, no external runtime requests.
+ * Lifecycle: bounded synchronous tile work; individual tile may exceed budget.
+ * Failures/limits: coarse fallback not survey quality; worker/GPU timing unverified.
+ * Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/planetary-continuity.md.
+ * Status: implemented, full flight acceptance not verified.
+ */
 import * as THREE from 'three';
+import {selectTerrainFrontier,shouldRefineTerrain,buildWithinBudget} from './terrainCoverage.ts';
 
 import {WGS84_A, WGS84_B} from '../constants.ts';
 import {FloatingOrigin} from '../geodesy/floatingOrigin.ts';
 import {
   cubeFaceUvToUnitDir,
+  ecefToGeodetic,
   geodeticToEcef,
   unitDirToLatLon,
 } from '../geodesy/wgs84.ts';
@@ -67,6 +88,7 @@ export class TerrainQuadtree extends THREE.Group {
   private readonly material: THREE.MeshStandardMaterial;
   private readonly shaderUniforms: TerrainShaderUniforms;
 
+  private readonly splitHistory=new Set<string>();
   private frameCounter = 0;
   private lodHeatEnabled = false;
   private lastActiveCount = 0;
@@ -119,6 +141,8 @@ export class TerrainQuadtree extends THREE.Group {
           '#include <common>',
           `#include <common>
           attribute vec3 aUnitDir;
+          attribute vec3 aSeaLift;
+          uniform float uCamAlt;
           varying vec3 vTerrainLocalPos;
           varying vec3 vTerrainWorldPos;
           varying vec3 vUnitDir;
@@ -127,6 +151,9 @@ export class TerrainQuadtree extends THREE.Group {
         .replace(
           '#include <begin_vertex>',
           `#include <begin_vertex>
+          // Lift only submerged vertices into the distant water representation.
+          // Physical bathymetry stays unchanged; local ocean owns near water.
+          transformed += aSeaLift * smoothstep(700.0, 1400.0, uCamAlt);
           vTerrainLocalPos = position;
           vUnitDir = aUnitDir;`,
         )
@@ -203,7 +230,7 @@ export class TerrainQuadtree extends THREE.Group {
           if (uLocalCutoutRadius > 1.0) {
             vec3 dCut = vTerrainWorldPos - uLocalCutoutCenter;
             vec3 tangentD = dCut - earthUnit * dot(dCut, earthUnit);
-            if (dot(tangentD, tangentD) < uLocalCutoutRadius * uLocalCutoutRadius) {
+            if (dot(tangentD, tangentD) < uLocalCutoutRadius * uLocalCutoutRadius && abs(dot(dCut, earthUnit)) < 2000.0) {
               discard;
             }
           }
@@ -223,7 +250,8 @@ export class TerrainQuadtree extends THREE.Group {
           vec4 satNightSample = textureGrad(uSatNight, eqUv, duvDx, duvDy);
 
           // Infinite-resolution GPU fractal shoreline refinement (eliminates blocky texels at 350-1,200 km)
-          float coastNoise = (satFbm(earthUnit * 135.0) - 0.5) * 0.11 + (satNoise(earthUnit * 390.0) - 0.5) * 0.045;
+          // Preserve the baked land mask; noise must not invent geographical shorelines.
+           float coastNoise = 0.0;
           float sharpLand = smoothstep(0.47, 0.53, satSpecSample.a + coastNoise);
           float sharpOcean = 1.0 - sharpLand;
           float satRidgeDetail = satRidged(earthUnit * 165.0);`,
@@ -232,7 +260,7 @@ export class TerrainQuadtree extends THREE.Group {
           '#include <color_fragment>',
           `#include <color_fragment>
           // Close-range surface micro-grain for ground & aerial altitudes
-          float detailFade = smoothstep(32000.0, 260.0, vTerrainViewDist);
+          float detailFade = (1.0 - smoothstep(260.0, 32000.0, vTerrainViewDist));
           vec3 p1 = vTerrainLocalPos * 0.045;
           vec3 p2 = vTerrainLocalPos * 0.17;
           float g1 = sin(p1.x + cos(p1.z * 1.13)) * cos(p1.y * 0.87 - sin(p1.x * 0.71));
@@ -247,7 +275,7 @@ export class TerrainQuadtree extends THREE.Group {
           vec3 landSatCol = satAlbedoSample.rgb * (1.0 + landDetail);
 
           // Crisp shallow coastal reef & deep pelagic ocean coloration along sharpened shoreline
-          float coastBand = smoothstep(0.50, 0.34, satSpecSample.a + coastNoise);
+          float coastBand = (1.0 - smoothstep(0.34, 0.50, satSpecSample.a + coastNoise));
           vec3 shallowTint = vec3(0.032, 0.24, 0.38) * (0.75 + satSpecSample.b * 0.85);
           vec3 oceanSatCol = mix(shallowTint, satAlbedoSample.rgb, coastBand);
           oceanSatCol *= 1.0 + (satMicroLow - 0.5) * 0.09;
@@ -325,7 +353,7 @@ export class TerrainQuadtree extends THREE.Group {
             vec3 sunUnit = normalize(uSunDir);
             float sunDot = dot(earthUnit, sunUnit);
             // Night-side golden metropolitan lights across Americas & global cities
-            float nightMask = smoothstep(0.08, -0.18, sunDot);
+            float nightMask = (1.0 - smoothstep(-0.18, 0.08, sunDot));
             vec3 cityGlow = satNightSample.rgb * nightMask * orbitalBlend * sharpLand * 1.65;
 
             // Crisp atmospheric limb Fresnel strictly on Earth's curved horizon from orbit
@@ -351,6 +379,14 @@ export class TerrainQuadtree extends THREE.Group {
 
     for (let face = 0; face < 6; face++) {
       this.roots.push(this.createNode({face, level: 0, x: 0, y: 0}));
+    }
+    this.ensureRootCoverage();
+  }
+
+  /** Pinned coarse faces are always available before a frame is published. */
+  private ensureRootCoverage():void {
+    for(const node of this.roots)if(!this.tileCache.has(node.id)){
+      this.tileCache.set(node.id,buildTerrainTile(node.key,this.pipeline,this.lodHeatEnabled));
     }
   }
 
@@ -380,6 +416,7 @@ export class TerrainQuadtree extends THREE.Group {
     this.lodHeatEnabled = enabled;
     this.shaderUniforms.uLodHeat.value = enabled ? 1.0 : 0.0;
     this.clearTileCache();
+    this.ensureRootCoverage();
   }
 
   /**
@@ -419,6 +456,7 @@ export class TerrainQuadtree extends THREE.Group {
     this.tileCache.clear();
     this.buildQueue.length = 0;
     this.queuedIds.clear();
+    this.splitHistory.clear();
   }
 
   /**
@@ -439,6 +477,7 @@ export class TerrainQuadtree extends THREE.Group {
     maxBuildsThisFrame = this.defaultBuildsPerFrame,
   ): void {
     this.frameCounter += 1;
+    this.ensureRootCoverage();
 
     camera.updateMatrixWorld(true);
     camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
@@ -449,7 +488,8 @@ export class TerrainQuadtree extends THREE.Group {
     this.frustum.setFromProjectionMatrix(this.projScreenMatrix);
 
     const camRadius = Math.hypot(cameraEcef.x, cameraEcef.y, cameraEcef.z);
-    const camAltitude = Math.max(1.0, camRadius - WGS84_B);
+    // Use ellipsoidal geodetic altitude, not radius minus polar radius.
+    const camAltitude = Math.max(1.0,ecefToGeodetic(cameraEcef.x,cameraEcef.y,cameraEcef.z).altMeters);
     const effectiveHorizonR = WGS84_B - 18_000;
     const horizonCos = Math.min(
       0.985,
@@ -478,16 +518,16 @@ export class TerrainQuadtree extends THREE.Group {
     }
 
     this.buildQueue.sort((a, b) => a.level - b.level);
-    const buildCount = Math.min(maxBuildsThisFrame, this.buildQueue.length);
-    for (let i = 0; i < buildCount; i++) {
-      const key = this.buildQueue[i];
+    // Limit main-thread work by elapsed time as well as tile count. Root
+    // coverage remains visible while delayed detail builds complete.
+    buildWithinBudget(this.buildQueue,maxBuildsThisFrame,maxBuildsThisFrame===24?18:5,()=>performance.now(),key=>{
       const id = makeTileId(key);
       if (!this.tileCache.has(id)) {
         const built = buildTerrainTile(key, this.pipeline, this.lodHeatEnabled);
         built.lastUsedFrame = this.frameCounter;
         this.tileCache.set(id, built);
       }
-    }
+    });
 
     for (const [id, mesh] of this.activeMeshes.entries()) {
       if (!desiredIds.has(id)) {
@@ -530,108 +570,32 @@ export class TerrainQuadtree extends THREE.Group {
     desiredIds: Set<string>,
     onLod: (level: number) => void,
   ): void {
-    const dotCam =
-      (node.centerNormal.x * cameraEcef.x +
-        node.centerNormal.y * cameraEcef.y +
-        node.centerNormal.z * cameraEcef.z) /
-      camRadius;
-    const angularMargin = Math.min(
-      1.25,
-      (node.approxSpanMeters / WGS84_B) * 1.65 + 0.04,
-    );
-    if (node.key.level >= 2 && dotCam < horizonCos - angularMargin) {
-      return;
-    }
-
-    const dx = node.centerEcef.x - cameraEcef.x;
-    const dy = node.centerEcef.y - cameraEcef.y;
-    const dz = node.centerEcef.z - cameraEcef.z;
-    const dist = Math.hypot(dx, dy, dz);
-    const boundRadius = node.approxSpanMeters * 0.95 + 14_000;
-
-    if (node.key.level >= 1) {
-      origin.ecefToLocal(node.centerEcef, this.tempLocalPos);
-      this.tempSphere.set(this.tempLocalPos, boundRadius);
-      if (!this.frustum.intersectsSphere(this.tempSphere)) {
-        return;
+    // Select an atomic coverage frontier; never expose only cached siblings.
+    // Culling applies to ready nodes only, not to the existence of the world.
+    selectTerrainFrontier(node,n=>this.tileCache.has(n.id),n=>{
+      const dot=(n.centerNormal.x*cameraEcef.x+n.centerNormal.y*cameraEcef.y+n.centerNormal.z*cameraEcef.z)/camRadius;
+      const margin=Math.min(1.25,(n.approxSpanMeters/WGS84_B)*1.65+.04);
+      if(n.key.level>=2&&dot<horizonCos-margin)return false;
+      if(n.key.level>=1){
+        origin.ecefToLocal(n.centerEcef,this.tempLocalPos);
+        this.tempSphere.set(this.tempLocalPos,n.approxSpanMeters*.95+14000);
+        if(!this.frustum.intersectsSphere(this.tempSphere))return false;
       }
-    }
-
-    const splitFactor = camAltitude > 120_000 ? 2.25 : 2.65;
-    const shouldSplit =
-      node.key.level < this.maxLodLevel &&
-      dist < node.approxSpanMeters * splitFactor;
-
-    if (shouldSplit) {
-      if (!node.children) {
-        const nextLvl = node.key.level + 1;
-        const cx = node.key.x * 2;
-        const cy = node.key.y * 2;
-        node.children = [
-          this.createNode({face: node.key.face, level: nextLvl, x: cx, y: cy}),
-          this.createNode({face: node.key.face, level: nextLvl, x: cx + 1, y: cy}),
-          this.createNode({face: node.key.face, level: nextLvl, x: cx, y: cy + 1}),
-          this.createNode({
-            face: node.key.face,
-            level: nextLvl,
-            x: cx + 1,
-            y: cy + 1,
-          }),
-        ];
+      return true;
+    },n=>{
+      const dist=Math.hypot(n.centerEcef.x-cameraEcef.x,n.centerEcef.y-cameraEcef.y,n.centerEcef.z-cameraEcef.z);
+      const split=n.key.level<this.maxLodLevel&&shouldRefineTerrain(dist,n.approxSpanMeters*(1-.10*THREE.MathUtils.smoothstep(camAltitude,100000,140000)),this.splitHistory.has(n.id));
+      if(!split){this.splitHistory.delete(n.id);return null;}
+      this.splitHistory.add(n.id);
+      if(!n.children){
+        const level=n.key.level+1,x=n.key.x*2,y=n.key.y*2,face=n.key.face;
+        n.children=[this.createNode({face,level,x,y}),this.createNode({face,level,x:x+1,y}),
+          this.createNode({face,level,x,y:y+1}),this.createNode({face,level,x:x+1,y:y+1})];
       }
-
-      let allChildrenReady = true;
-      for (let i = 0; i < 4; i++) {
-        const child = node.children[i];
-        if (!this.tileCache.has(child.id)) {
-          allChildrenReady = false;
-          this.enqueueBuild(child.key, child.id);
-        }
-      }
-
-      if (allChildrenReady) {
-        for (let i = 0; i < 4; i++) {
-          this.traverseNode(
-            node.children[i],
-            cameraEcef,
-            camRadius,
-            camAltitude,
-            horizonCos,
-            origin,
-            desiredIds,
-            onLod,
-          );
-        }
-        return;
-      }
-
-      if (!this.tileCache.has(node.id)) {
-        this.enqueueBuild(node.key, node.id);
-        for (let i = 0; i < 4; i++) {
-          const child = node.children[i];
-          if (this.tileCache.has(child.id)) {
-            this.traverseNode(
-              child,
-              cameraEcef,
-              camRadius,
-              camAltitude,
-              horizonCos,
-              origin,
-              desiredIds,
-              onLod,
-            );
-          }
-        }
-        return;
-      }
-    }
-
-    if (this.tileCache.has(node.id)) {
-      desiredIds.add(node.id);
-      onLod(node.key.level);
-    } else {
-      this.enqueueBuild(node.key, node.id);
-    }
+      return n.children;
+    },n=>this.enqueueBuild(n.key,n.id),desiredIds);
+    // Selected levels describe the actual rendered frontier, not requested work.
+    for(const id of desiredIds){const tile=this.tileCache.get(id);if(tile)onLod(tile.key.level);}
   }
 
   private enqueueBuild(key: TerrainTileKey, id: string): void {
@@ -651,6 +615,7 @@ export class TerrainQuadtree extends THREE.Group {
       const tile = entries[i];
       tile.geometry.dispose();
       this.tileCache.delete(tile.id);
+      this.splitHistory.delete(tile.id);
     }
   }
 

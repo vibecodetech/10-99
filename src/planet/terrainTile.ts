@@ -1,3 +1,19 @@
+/**
+ * File: src/planet/terrainTile.ts — L3 cube-sphere mesh construction.
+ * Purpose: emit local-origin terrain and distant water render attributes.
+ * Responsibilities: sampling, vertices, normals, colors, skirts and bounds.
+ * Non-responsibilities: selection, persistence, player collision.
+ * Depends on: geodesy/wgs84.ts, geospatial/geospatialPipeline.ts, types.ts, three.
+ * Consumers: terrainQuadtree.ts; tests/terrain-coverage.ts.
+ * Public: TerrainTileKey, BuiltTerrainTile, TILE_GRID_SEGMENTS, makeTileId, buildTerrainTile.
+ * State/lifecycle: caller owns emitted buffers; deterministic for fixed sampler.
+ * Units: geodetic degrees, ECEF metres, tile-grid indices.
+ * Contracts: sea lift only for negative elevation, skirts inherit edge lift,
+ * source elevations unchanged; no external IO.
+ * Limitations: coarse triangulation and sampler accuracy limit shore detail.
+ * Tests/knowledge: tests/terrain-coverage.ts; artifacts/planetary-continuity.md.
+ * Status: implemented; runtime acceptance pending.
+ */
 import * as THREE from 'three';
 
 import {
@@ -97,6 +113,7 @@ export function buildTerrainTile(
   const colors = new Float32Array(totalVerts * 3);
   const normals = new Float32Array(totalVerts * 3);
   const unitDirs = new Float32Array(totalVerts * 3);
+  const seaLift = new Float32Array(totalVerts * 3);
 
   const heatRgb = LOD_HEAT_COLORS[key.level % LOD_HEAT_COLORS.length];
   let maxDistSq = 0;
@@ -141,6 +158,10 @@ export function buildTerrainTile(
       unitDirs[i3] = tempDir.x;
       unitDirs[i3 + 1] = tempDir.y;
       unitDirs[i3 + 2] = tempDir.z;
+      // WGS84 altitude offset along the geodetic normal. Coarse water
+      // already sits at zero; detailed negative terrain retains bathymetry.
+      const lift=Math.max(0,-vertexAlt);
+      seaLift[i3]=tempDir.x*lift;seaLift[i3+1]=tempDir.y*lift;seaLift[i3+2]=tempDir.z*lift;
 
       let cr = sample.colorR;
       let cg = sample.colorG;
@@ -207,6 +228,7 @@ export function buildTerrainTile(
   geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   geometry.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
   geometry.setAttribute('aUnitDir', new THREE.BufferAttribute(unitDirs, 3));
+  geometry.setAttribute('aSeaLift',new THREE.BufferAttribute(seaLift,3));
   geometry.setIndex(new THREE.BufferAttribute(gridIndices, 1));
   geometry.computeVertexNormals();
 
@@ -256,6 +278,8 @@ export function buildTerrainTile(
       unitDirs[dst3] = unitDirs[src3];
       unitDirs[dst3 + 1] = unitDirs[src3 + 1];
       unitDirs[dst3 + 2] = unitDirs[src3 + 2];
+      // Keep the water-side skirt joined to the lifted surface edge.
+      seaLift[dst3]=seaLift[src3];seaLift[dst3+1]=seaLift[src3+1];seaLift[dst3+2]=seaLift[src3+2];
       skirtCursor += 1;
     }
     const useFlip = flipped ? !outwardFlip : outwardFlip;

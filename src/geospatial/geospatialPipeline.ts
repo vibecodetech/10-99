@@ -40,16 +40,8 @@ import {fbm3D, ridged3D, smoothstep} from './noise.ts';
 const DEG_TO_RAD = Math.PI / 180.0;
 
 export class GeospatialPipeline {
-  private elevationRevision = 0;
-
-  constructor() {
-    narcoWorldRepo.subscribe(() => {
-      if (narcoElevationGrid.isLoaded()) {
-        this.elevationRevision++;
-      }
-    });
-  }
-
+  // Cache notifications are not elevation edits. Revision ownership stays
+  // with the actual DEM and hydrology stores.
   getDatasets(): readonly GeospatialDatasetMeta[] {
     return GEOSPATIAL_DATASETS;
   }
@@ -63,7 +55,7 @@ export class GeospatialPipeline {
   }
 
   getElevationRevision(): number {
-    return this.elevationRevision + narcoHydrology.getRevision();
+    return narcoElevationGrid.getRevision() + narcoHydrology.getRevision();
   }
 
   getPersistentDemGridCount(): number {

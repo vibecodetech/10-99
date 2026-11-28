@@ -54,8 +54,28 @@ const sys=new WorldCollisionSystem();sys.registerChunk({chunkId:'actual-overpass
 const central=ctx.strips.find(s=>s.roadWidthM>4.19)!;assert.ok(central);
 const probe={latDeg:(central.lat1+central.lat2)/2,lonDeg:(central.lon1+central.lon2)/2,altMeters:(central.startElevM+central.endElevM)/2};
 const oldHit=probeChunkSurface([group],probe,origin);
-assert.ok(oldHit===null||Math.abs(oldHit-probe.altMeters)>.005,'legacy projection unexpectedly met parity');
+// A vertical ray alone cannot detect a tangential offset on a broad flat deck.
+// Independently compare a source vertex's true ECEF position against legacy
+// world geometry; preserve the original ray reading as diagnostic evidence.
+const pos=geo.getAttribute('position');
+group.updateMatrixWorld(true);
+const x=pos.getX(0),y=pos.getY(0),z=pos.getZ(0);
+const source=geodeticToEcef(lat-z/my,lon+x/mx,y+(x*x+z*z)/(2*WGS84_MEAN_RADIUS));
+const expectedLocal=origin.ecefToLocal(source);
+const legacy=group.localToWorld(new T.Vector3(x,y,z));
+const legacyError=legacy.distanceTo(expectedLocal);
+assert.ok(legacyError>.02,'legacy vertex alignment unexpectedly within 2 cm');
 new ChunkGeodeticProjection(lat,lon,my,mx).geometry(geo);
+assert.ok(group.localToWorld(new T.Vector3(pos.getX(0),pos.getY(0),pos.getZ(0))).distanceTo(expectedLocal)<.002);
+console.log('Legacy ray',oldHit,'independent legacy vertex error (m)',legacyError);
+// Deliberately displace the corrected mesh vertically: the unchanged physical
+// query must not accept the displaced rendered surface as parity.
+const corrected=probeChunkSurface([group],probe,origin);
+assert.ok(corrected!==null);
+mesh.position.y+=.25;
+const displaced=probeChunkSurface([group],probe,origin);
+assert.ok(displaced===null||Math.abs(displaced-corrected)>.02,'negative control missed displaced mesh');
+mesh.position.y-=.25;
 
 // Probe every segment in the real render frame. Centreline and both walking
 // offsets are within the visible ribbon; use triangle centroids away from seams.

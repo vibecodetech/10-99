@@ -119,12 +119,13 @@ const HORIZON_OCEAN_VERTEX = /* glsl */ `
 
     // Exact WGS84 planetary curvature drop: y = R - sqrt(R^2 - r^2) ≈ r^2 / (2R)
     float clampedR = min(r, uEarthRadius * 0.35);
-    float curveDrop = uEarthRadius - sqrt(max(1.0, uEarthRadius * uEarthRadius - clampedR * clampedR));
+    // Rationalized expression avoids catastrophic float cancellation near shore.
+    float curveDrop = clampedR * clampedR / (uEarthRadius + sqrt(max(1.0, uEarthRadius * uEarthRadius - clampedR * clampedR)));
     pos.y = h - 0.03 - curveDrop;
 
     // Tilt local normal smoothly along curved planet surface
     vec2 radialSlope = (clampedR > 1.0) ? (pos.xz / max(1.0, uEarthRadius)) : vec2(0.0);
-    vec3 nLocal = normalize(vec3(-dx - radialSlope.x, 1.0, -dz - radialSlope.y));
+    vec3 nLocal = normalize(vec3(-dx + radialSlope.x, 1.0, -dz + radialSlope.y));
     vNormalWorld = normalize(mat3(modelMatrix) * nLocal);
     vWaveHeight = h;
 
@@ -285,8 +286,9 @@ export class OceanSystem extends THREE.Group {
     skyZenithColor?: THREE.Color,
     fogDensity?: number,
   ): void {
-    // Smoothly hand off to the quadtree's chord-sag-free orbital ocean above 28 km ASL
-    const showOcean = cameraAltMeters < 32_000;
+    // Hand off to the tile water surface before the local terrain cutout
+    // retires. The unmasked ocean disc otherwise covers low coastal land.
+    const showOcean = cameraAltMeters < 1_400;
     this.oceanMesh.visible = showOcean;
     if (!showOcean) return;
 
@@ -323,7 +325,7 @@ export class OceanSystem extends THREE.Group {
     u.uAnchorOffset.value.set(eastWorldM, northWorldM);
     u.uIsUnderwater.value = cameraAltMeters < 0 ? 1.0 : 0.0;
     u.uOpacityScale.value =
-      1.0 - THREE.MathUtils.smoothstep(cameraAltMeters, 16_000, 32_000);
+      1.0 - THREE.MathUtils.smoothstep(cameraAltMeters, 700, 1_400);
   }
 
   dispose(): void {

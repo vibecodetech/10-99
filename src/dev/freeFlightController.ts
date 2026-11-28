@@ -23,6 +23,12 @@ export class FreeFlightController {
   private baseSpeedMetersPerSec = 120;
   private autoAltitudeSpeed = true;
   private active = false;
+  private actualSpeedMetersPerSec=0;
+  private travelledMeters=0;
+
+  /** Actual integrated movement, not the configured speed setting. */
+  getActualSpeed():number{return this.actualSpeedMetersPerSec;}
+  getTravelledMeters():number{return this.travelledMeters;}
 
   private readonly keys = new Set<string>();
   private dragging = false;
@@ -47,6 +53,7 @@ export class FreeFlightController {
     if (!active) {
       this.keys.clear();
       this.dragging = false;
+      this.actualSpeedMetersPerSec=0;
     }
   }
 
@@ -89,6 +96,8 @@ export class FreeFlightController {
    * Teleports the free-flight camera to any exact WGS84 coordinate on Earth or in orbit.
    */
   teleportTo(latDeg: number, lonDeg: number, altMeters: number, pitchDeg = -28): void {
+    // Explicit developer teleport is separate from continuous flight distance.
+    this.actualSpeedMetersPerSec=0;this.travelledMeters=0;
     this.geodetic.latDeg = THREE.MathUtils.clamp(latDeg, -89.999, 89.999);
     this.geodetic.lonDeg = ((lonDeg + 180) % 360 + 360) % 360 - 180;
     this.geodetic.altMeters = THREE.MathUtils.clamp(altMeters, -12_000, 22_000_000);
@@ -195,6 +204,7 @@ export class FreeFlightController {
     this.lookQuat.setFromEuler(this.lookEuler);
     this.worldQuat.copy(this.enuQuat).multiply(this.lookQuat);
 
+    this.actualSpeedMetersPerSec=0;
     if (this.active) {
       let fwd = 0;
       let right = 0;
@@ -218,6 +228,9 @@ export class FreeFlightController {
 
         this.upVec.set(0, up, 0).applyQuaternion(this.enuQuat);
         this.moveVec.add(this.upVec);
+        // Combined ascent/forward input must not exceed commanded speed.
+        if(this.moveVec.lengthSq()>1)this.moveVec.normalize();
+        const oldX=this.positionEcef.x,oldY=this.positionEcef.y,oldZ=this.positionEcef.z;
 
         this.positionEcef.x += this.moveVec.x * speed * dt;
         this.positionEcef.y += this.moveVec.y * speed * dt;
@@ -248,6 +261,12 @@ export class FreeFlightController {
             );
           }
         }
+        const distance=Math.hypot(this.positionEcef.x-oldX,this.positionEcef.y-oldY,this.positionEcef.z-oldZ);
+        this.travelledMeters+=distance;
+        this.actualSpeedMetersPerSec=dt>0?distance/dt:0;
+        // Orientation follows the new geodetic position in the same frame.
+        setEnuQuaternion(this.geodetic.latDeg,this.geodetic.lonDeg,this.enuQuat);
+        this.worldQuat.copy(this.enuQuat).multiply(this.lookQuat);
       }
 
       origin.ecefToLocal(this.positionEcef, camera.position);

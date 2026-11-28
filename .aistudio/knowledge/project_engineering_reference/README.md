@@ -7,6 +7,7 @@
 | Topic | Document |
 |---|---|
 | Unrestricted master instructions and engineering constitution | [governance.md](artifacts/governance.md) |
+| Planetary continuity, flight audit and acceptance | [planetary-continuity.md](artifacts/planetary-continuity.md) |
 | Current architecture, system ownership and runtime sequences | [architecture.md](artifacts/architecture.md) |
 | Gameplay mechanics and controls | [gameplay.md](artifacts/gameplay.md) |
 | Geography, source provenance and reconstruction | [world-reconstruction.md](artifacts/world-reconstruction.md) |

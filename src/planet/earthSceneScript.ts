@@ -704,7 +704,7 @@ export class EarthSceneScript extends xb.Script {
 
     const telemetry = this.character.getTelemetry();
     const activeSpeed = this.freeFlight.isActive()
-      ? this.freeFlight.getEffectiveSpeed() * 0.25
+      ? this.freeFlight.getActualSpeed() * 0.25
       : telemetry.speedMetersPerSec;
     this.audio.update(
       this.elapsedSec,
@@ -802,7 +802,7 @@ export class EarthSceneScript extends xb.Script {
           0,
           this.activeCamGeo.altMeters - surfaceSample.elevationMeters,
         ),
-        speedMetersPerSec: this.freeFlight.getEffectiveSpeed(),
+        speedMetersPerSec: this.freeFlight.getActualSpeed(),
         locomotion: telemetry.locomotion,
         perspective: telemetry.perspective,
         biome: surfaceSample.biome,
