@@ -1327,6 +1327,10 @@ canvas {
   z-index: 45;
   width: 348px;
   max-width: calc(100vw - 32px);
+  /* Keep Atlas actions reachable on short browser viewports. */
+  max-height: calc(100dvh - 120px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 14px 16px;
   background: var(--surface-panel);
   border: 1px solid var(--border-strong);

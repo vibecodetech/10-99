@@ -17,9 +17,9 @@
  *     analytical support; rendered-mesh parity requires independent measurement.
  *   - Resolve 2-pass iterative horizontal capsule pushout against railings,
  *     bridge parapets, seawalls, and closed 2D solid building polygons so the
- *     character can NEVER penetrate a solid wall or railing.
+ *     character is constrained by registered solid footprints and finite rail contacts.
  * Dependencies:
- *   - `../types.ts`.
+ *   - ../types.ts; ./finiteBarrierContact.ts; ./pedestrianDeckSupport.ts.
  * Invariants:
  *   - NEVER uses a global flat city collision plane hack: every collider maps
  *     1:1 to a rendered structural primitive generated from the same geometry.
@@ -33,6 +33,7 @@
 import {narcoHydrology} from '../world/narcoHydrology.ts';
 import type {SurfaceCollisionSample, SurfaceKind} from '../types.ts';
 
+import {finiteBarrierContact} from './finiteBarrierContact.ts';
 import {deckTriangleElevation,type DeckTriangle} from './pedestrianDeckSupport.ts';
 
 const M_PER_LAT = 111_132.0;
@@ -514,7 +515,7 @@ export class WorldCollisionSystem {
    * Resolves horizontal movement against vertical safety barriers (canal
    * railings, bridge parapets, seawalls) AND solid 3D building footprints using
    * 2-pass iterative 2D capsule pushout so the character slides cleanly along
-   * walls and railings and NEVER penetrates any solid structure.
+   * walls and railings. Limits: finite fixed-step contacts, not full 3D CCD.
    */
   resolveHorizontalMovement(
     fromLat: number,
@@ -554,52 +555,22 @@ export class WorldCollisionSystem {
           const ay = (bar.lat1 - curLat) * M_PER_LAT;
           const bx = (bar.lon2 - curLon) * mPerLon;
           const by = (bar.lat2 - curLat) * M_PER_LAT;
-          const dx = bx - ax;
-          const dy = by - ay;
-          const lenSq = dx * dx + dy * dy;
-          if (lenSq < 0.04) continue;
-
-          const minClear = radiusM + bar.thicknessM * 0.5;
-          const t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / lenSq));
-          // Use local rail height, not the bounding elevation of the entire incline.
-          const base=bar.baseElevM+((bar.endBaseElevM??bar.baseElevM)-bar.baseElevM)*t;
-          const top=bar.topElevM+((bar.endTopElevM??bar.topElevM)-bar.topElevM)*t;
+          // Resolve finite contacts in metres. The original projected-endpoint
+          // plane test could use a different intersection than the actual step.
+          const fromX=(fromLon-curLon)*mPerLon,fromY=(fromLat-curLat)*M_PER_LAT;
+          const stepDist=Math.hypot((toLon-fromLon)*mPerLon,(toLat-fromLat)*M_PER_LAT);
+          const contact=finiteBarrierContact(ax,ay,bx,by,fromX,fromY,
+            radiusM+bar.thicknessM*.5,pass===0&&stepDist<4.5);
+          if(!contact)continue;
+          // Height must be evaluated at the actual finite contact, especially
+          // on adjacent switchback ramps at different elevations.
+          const base=bar.baseElevM+((bar.endBaseElevM??bar.baseElevM)-bar.baseElevM)*contact.t;
+          const top=bar.topElevM+((bar.endTopElevM??bar.topElevM)-bar.topElevM)*contact.t;
           if(charHeadY<base||charFootY>top)continue;
-          const closestX = ax + t * dx;
-          const closestY = ay + t * dy;
-          const dist = Math.hypot(closestX, closestY);
-
-          const fax = (bar.lon1 - fromLon) * mPerLon;
-          const fay = (bar.lat1 - fromLat) * M_PER_LAT;
-          const fbx = (bar.lon2 - fromLon) * mPerLon;
-          const fby = (bar.lat2 - fromLat) * M_PER_LAT;
-          const crossPrev = (fbx - fax) * (-fay) - (fby - fay) * (-fax);
-          const crossNext = dx * (-ay) - dy * (-ax);
-          const stepDist = Math.hypot((toLon - fromLon) * mPerLon, (toLat - fromLat) * M_PER_LAT);
-          const crossedPlane =
-            pass === 0 &&
-            crossPrev * crossNext < 0 &&
-            t > 0.01 &&
-            t < 0.99 &&
-            stepDist < 4.5;
-
-          if (dist < minClear || crossedPlane) {
-            blocked = true;
-            passHit = true;
-            hitKind = bar.kind;
-            const len = Math.sqrt(lenSq);
-            let nx = -dy / len;
-            let ny = dx / len;
-            if (crossPrev < 0) {
-              nx = -nx;
-              ny = -ny;
-            }
-            const pushDist = crossedPlane ? minClear + dist + 0.02 : minClear - dist + 0.015;
-            curLon += (nx * pushDist) / mPerLon;
-            curLat += (ny * pushDist) / M_PER_LAT;
-            lastNx = nx;
-            lastNy = ny;
-          }
+          blocked=true;passHit=true;hitKind=bar.kind;
+          curLon+=contact.nx*contact.push/mPerLon;
+          curLat+=contact.ny*contact.push/M_PER_LAT;
+          lastNx=contact.nx;lastNy=contact.ny;
         }
 
         // B. Solid 3D building polygon footprints (prevent wall penetration & interior entry)

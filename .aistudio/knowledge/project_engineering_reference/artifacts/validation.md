@@ -59,3 +59,6 @@ Blockers can occur at any stage; retain prior evidence and mark current gate BLO
 
 ## Smoke matrix
 Player: startup/recovery, cold spawn, actual movement, camera, bridge approaches/rails, canal cover, seam/ownership, search, local street accuracy, swimming where appropriate, negative collision probes. Developer: free flight, precise teleport, measure dimensions, mesh/collider overlay, world/data registry, network stats, frame timing, origin shifts, cache flush and restoration. Record local software WebGL separately from deployed and hardware WebGL. Test unavailable => NOT VERIFIED or BLOCKED, not PASS. Review [operations](operations.md) for hourly evidence.
+
+## Subsequent smoke remediation (baseline 2873180)
+Local browser job 140815322653: 21 PASS, 4 FAIL, 1 NOT VERIFIED; public job 140815322390 denied release access. See [run](https://github.com/vibecodetech/10-99/actions/runs/46092160397). New geometry regression tests/geodetic-bridge-traversal.ts checks actual WGS84 projected deck, finite barrier contacts and bidirectional centreline movement; browser case 23a exercises actual player on Pallotti. All new results pending exact revision CI. See [Belize research](../../belize_city_reference_reconstruction/artifacts/research.md).

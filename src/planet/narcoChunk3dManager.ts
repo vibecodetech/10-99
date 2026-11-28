@@ -57,6 +57,8 @@ import {
 } from './chunkDebugOverlayBuilder.ts';
 import {buildChunkLandmarks} from './chunkLandmarkBuilder.ts';
 import {buildChunkRoadsGeometry} from './chunkRoadBuilder.ts';
+// Exact render-frame conversion preserves the source coordinates used by collision.
+import {ChunkGeodeticProjection} from './chunkGeodeticProjection.ts';
 import {probeChunkSurface} from './chunkSurfaceProbe.ts';
 import {assignWaterwayOwners, chunkAssetSignature} from './chunkResidencyPlan.ts';
 import {assignRoadOwners} from './chunkRoadOwnership.ts';
@@ -151,6 +153,9 @@ export class NarcoChunk3dManager extends THREE.Group {
         entry.metersPerLon,
         this.debugMats
       );
+      // Debug geometry must use the same exact frame as the visible infrastructure.
+      const projection=new ChunkGeodeticProjection(entry.anchorLat,entry.anchorLon,entry.metersPerLat,entry.metersPerLon);
+      for(const geo of entry.debugOverlays.geometries)projection.geometry(geo);
       entry.group.add(
         entry.debugOverlays.collisionGroup,
         entry.debugOverlays.topologyGroup,
@@ -291,6 +296,9 @@ export class NarcoChunk3dManager extends THREE.Group {
     setEnuQuaternion(anchorLat, anchorLon, this.tempQuat);
     group.quaternion.copy(this.tempQuat);
 
+    // Preserve source WGS84 positions across the whole chunk rather than treating
+    // approximate builder offsets as exact ENU coordinates.
+    const projection=new ChunkGeodeticProjection(anchorLat,anchorLon,metersPerLat,metersPerLon);
     const geometries: THREE.BufferGeometry[] = [];
     const addMesh = (
       geo: THREE.BufferGeometry | null,
@@ -300,6 +308,7 @@ export class NarcoChunk3dManager extends THREE.Group {
       walkableProbe = false,
     ): void => {
       if (!geo) return;
+      projection.geometry(geo);
       geometries.push(geo);
       const mesh = new THREE.Mesh(geo, mat);
       mesh.userData.walkableProbe = walkableProbe;
@@ -316,7 +325,8 @@ export class NarcoChunk3dManager extends THREE.Group {
     ): void => {
       if (matrices.length === 0) return;
       const inst = new THREE.InstancedMesh(geo, mat, matrices.length);
-      for (let i = 0; i < matrices.length; i++) inst.setMatrixAt(i, matrices[i]);
+      const projected=new THREE.Matrix4();
+      for (let i = 0; i < matrices.length; i++) inst.setMatrixAt(i, projection.matrix(matrices[i],projected));
       inst.instanceMatrix.needsUpdate = true;
       inst.castShadow = castShadow && !this.isSoftwareGl;
       inst.receiveShadow = true;

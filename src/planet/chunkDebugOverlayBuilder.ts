@@ -7,8 +7,8 @@
  *   centerlines, roundabout envelopes, canal boundaries, and railing barriers
  *   directly inside the live 3D world via `F2 -> Diag`.
  * Responsibilities:
- *   - Construct translucent collider meshes directly from `ChunkCollisionBundle`
- *     (never synthesized independently, guaranteeing 1:1 visual audit fidelity).
+ *   - Construct translucent collider meshes from ChunkCollisionBundle; exact
+ *     registered triangles for pedestrian decks, approximated ribbons for legacy strips.
  *   - Construct road topology centerlines, junction markers, and roundabout
  *     exclusion rings from `ResolvedChunkCorridor`.
  *   - Construct canal boundary & crossing-break highlights.
@@ -94,6 +94,11 @@ export function buildChunkDebugOverlays(
   const colPositions: number[] = [];
 
   for (const st of bundle.strips) {
+    // Exact pedestrian deck triangles are not rounded/rectangular strip caps.
+    if(st.triangles){
+      for(const triangle of st.triangles)for(const [lat,lon,asl] of triangle)colPositions.push(...toLocalAt(lat,lon,asl));
+      continue;
+    }
     const [ax, ay, az] = toLocalAt(st.lat1, st.lon1, st.startElevM);
     const [bx, by, bz] = toLocalAt(st.lat2, st.lon2, st.endElevM);
     const dx = bx - ax;

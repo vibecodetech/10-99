@@ -71,6 +71,21 @@ def bridge_verify(ui):
     assert "swing" in diag.get("Road / Structure","").lower(), "Unexpected supporting structure: "+str(diag)
     return {"diagnostics":diag,"local_parity":surface,"all_verification_rows":rows}
 
+def pallotti_walk(ui):
+    # Actual player via developer coordinate teleport, then ordinary keyboard
+    # movement. Do not substitute an Atlas selection for a traversal assertion.
+    start=ui.teleport(17.50421,-88.196762,0,True)
+    diag=ui.diagnostics()
+    assert "overpass" in diag.get("Active Surface","").lower(),str(diag)
+    data=ui.move(False)
+    E.report["pallotti_walk"]=data
+    assert data["max_hud_displacement_m"]>=2.0,"Overpass player blocked: "+str(data)
+    assert min(s["alt_m"] for s in data["samples"])>=start["alt_m"]-.55,"Overpass player fell through: "+str(data)
+    after=ui.diagnostics()
+    assert "overpass" in after.get("Active Surface","").lower(),str(after)
+    ui.close_dev()
+    return {"start":start,"movement":data,"support":after}
+
 def search(ui,query,pattern):
     hits=ui.search(query)
     if not any(pattern.lower() in h.lower() and (query != "Haulover Creek" or "haulover creek street" not in h.lower()) for h in hits):
@@ -139,6 +154,7 @@ def main():
                             raise NotVerified("Swimming not observed after offshore spawn: "+str(current))
                         return current
                     E.case("22b_offshore_swimming_state",observe_swim)
+                    E.case("23a_pallotti_actual_player_walk",lambda:pallotti_walk(ui))
                     E.case("23_free_flight",lambda:ui.teleport(17.4956,-88.1864,120,False))
                 else:
                     E.case("gameplay_coverage",lambda:(_ for _ in ()).throw(NotVerified("Startup or spawn failed")),capture=False)

@@ -3,7 +3,13 @@
  * Responsibility: pedestrian bridges only; vehicular bridge generation is separate.
  * Dependencies: bridge profile, geometry primitives and reconstruction evidence.
  * Invariants: deck top is independently probeable; rails follow grade.
- * Limitation: width, height and ramp profile remain provisional.
+ * File: src/planet/chunkPedestrianBridge.ts; Layer 3 geometry/collision emitter.
+ * Consumers: chunkBridgeBuilder.ts; tests/geodetic-bridge-traversal.ts.
+ * Contracts: shared vertices for deck support, continuous finite edge barriers;
+ * deterministic metres/ASL, no persistent mutation or external calls.
+ * Tests/knowledge: tests/physical-corridor-surfaces.ts and geodetic-bridge-traversal.ts;
+ * .aistudio/knowledge/belize_city_reference_reconstruction/artifacts/research.md.
+ * Status: Implemented, width, height and ramp profile remain provisional.
  */
 import {pedestrianDeckWidth} from '../world/reconstructionCorrections.ts';
 import type {NarcoRoad} from '../world/worldRegistryTypes.ts';
@@ -44,6 +50,13 @@ export function buildPedestrianOverpass(
   let nextPostArc = 0;
   const {leftEdge, rightEdge} = computeBridgeEdges(pts,halfW,widths);
   const name = road.name || 'Pedestrian Overpass';
+  // Use the same inset at each shared miter vertex; segment-specific normals
+  // previously produced disconnected rail ends on tight switchbacks.
+  const railPoint=(i:number,side:number)=>{
+    const e=side<0?leftEdge[i]:rightEdge[i],p=pts[i];
+    const dx=p.e-e.x,dz=p.s-e.z,len=Math.hypot(dx,dz)||1;
+    return {x:e.x+dx/len*.06,z:e.z+dz/len*.06};
+  };
 
   for (let i = 0; i < pts.length - 1; i++) {
     const a = pts[i];
@@ -70,26 +83,22 @@ export function buildPedestrianOverpass(
 
     const dx = (b.e - a.e) / segLen;
     const dz = (b.s - a.s) / segLen;
-    const nx = -dz;
-    const nz = dx;
+    // Reference photographs show tall mesh on the upper approach and crossing;
+    // exact extent remains provisional. Retain low rails on lower approaches.
     // Historical transport-plan photographs show green rails and tall protective mesh on the crossing.
     // The fence height and span limits are visual estimates, not surveyed dimensions.
-    const fenced=isPallotti&&a.lat>=17.504115&&b.lat<=17.504315&&b.lat>a.lat;
+    const fenced=isPallotti&&Math.min(a.deckAsl,b.deckAsl)>=clearanceAsl-.65;
     const fenceH=fenced?2.05:1.12;
     for (const rh of fenced?[0.58,1.12,fenceH]:[0.58,1.12]) {
       for (const side of [-1, 1]) {
-        const rxA = (side < 0 ? lA.x : rA.x) - side * nx * 0.06;
-        const rzA = (side < 0 ? lA.z : rA.z) - side * nz * 0.06;
-        const rxB = (side < 0 ? lB.x : rB.x) - side * nx * 0.06;
-        const rzB = (side < 0 ? lB.z : rB.z) - side * nz * 0.06;
+        const {x:rxA,z:rzA}=railPoint(i,side),{x:rxB,z:rzB}=railPoint(i+1,side);
         emitSlopedBeam(railBuf,{x:rxA,y:a.deckY+rh,z:rzA},{x:rxB,y:b.deckY+rh,z:rzB},0.055,0.055);
       }
     }
 
     if(fenced&&ctx.pedestrianFence){
       for(const side of [-1,1]){
-        const ea=side<0?lA:rA,eb=side<0?lB:rB;
-        const ax=ea.x-side*nx*0.06,az=ea.z-side*nz*0.06,bx=eb.x-side*nx*0.06,bz=eb.z-side*nz*0.06;
+        const {x:ax,z:az}=railPoint(i,side),{x:bx,z:bz}=railPoint(i+1,side);
         pushQuadUV(ctx.pedestrianFence,ax,a.deckY+0.12,az,bx,b.deckY+0.12,bz,bx,b.deckY+fenceH,bz,ax,a.deckY+fenceH,az,a.arcM/0.12,0,b.arcM/0.12,(fenceH-0.12)/0.12);
       }
     }
@@ -97,8 +106,8 @@ export function buildPedestrianOverpass(
       const f = segLen > 0.01 ? Math.max(0, Math.min(1, (nextPostArc - a.arcM) / segLen)) : 0;
       const py = a.deckY + (b.deckY - a.deckY) * f;
       for (const side of [-1, 1]) {
-        const px = (side < 0 ? lA.x + (lB.x - lA.x) * f : rA.x + (rB.x - rA.x) * f) - side * nx * 0.06;
-        const pz = (side < 0 ? lA.z + (lB.z - lA.z) * f : rA.z + (rB.z - rA.z) * f) - side * nz * 0.06;
+        const ra=railPoint(i,side),rb=railPoint(i+1,side);
+        const px=ra.x+(rb.x-ra.x)*f,pz=ra.z+(rb.z-ra.z)*f;
         pushBox(railBuf, px, py + fenceH*0.5, pz, dx, dz, 0.05, fenceH, 0.05);
       }
       nextPostArc += 2.4;
@@ -128,8 +137,7 @@ export function buildPedestrianOverpass(
       isElevated: true,
     });
     for (const side of [-1, 1]) {
-      const ea=side<0?lA:rA,eb=side<0?lB:rB;
-      const ax=ea.x-side*nx*0.06,az=ea.z-side*nz*0.06,bx=eb.x-side*nx*0.06,bz=eb.z-side*nz*0.06;
+      const {x:ax,z:az}=railPoint(i,side),{x:bx,z:bz}=railPoint(i+1,side);
       ctx.barriers.push({
         lat1:a.lat-(az-a.s)/ctx.metersPerLat,lon1:a.lon+(ax-a.e)/ctx.metersPerLon,
         lat2:b.lat-(bz-b.s)/ctx.metersPerLat,lon2:b.lon+(bx-b.e)/ctx.metersPerLon,

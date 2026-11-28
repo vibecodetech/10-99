@@ -74,6 +74,10 @@ export function searchInternalIndex(
   if (!q) return belizeIndex.slice(0, limit);
 
   const results: Array<{score: number; entry: NarcoSearchEntry}> = [];
+  // Pack r9_c5 contains mapped BelCan bridge way w_780381204 but the baked
+  // search index may omit it. Add only its source-backed midpoint if absent.
+  const belcan:NarcoSearchEntry={id:'w_780381204',name:'BelCan Bridge',kind:'bridge',category:'transport',lat:(17.503143+17.502474)/2,lon:(-88.197091-88.19751)/2,region:'Belize'};
+  if(!belizeIndex.some(e=>e.id===belcan.id||e.name.toLowerCase()==='belcan bridge')&&belcan.name.toLowerCase().includes(q))results.push({score:belcan.name.toLowerCase()===q?0:1,entry:belcan});
   for (const entry of belizeIndex) {
     const nameLower = entry.name.toLowerCase();
     // The city renamed Pallotti Overpass in 2021; preserve the historical name as a search alias, not a duplicate asset.
