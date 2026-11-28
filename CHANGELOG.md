@@ -2,6 +2,15 @@
 
 The latest heading is the exact version displayed in the game title and HUD and in release.json. Each gameplay-affecting update increments the version. Commit SHA distinguishes exact builds, including documentation-only commits. No entry implies owner acceptance.
 
+## [0.1.8-alpha] — 2026-11-27
+### Implemented; validation pending
+- Owner 49.57 s third-person recording (v0.1.7-alpha) shows cramped Albert/Bishop corridors, walls intruding into streets and generic facade scale. Actual persisted pack r8_c5 audit: Albert w_30669714 length 555.001 m (independent WGS84 calculation), ~100/568 one-metre plane samples inside eight mapped building footprints; Bishop w_30669495 length 214.885 m, no sampled centreline intersections, min side clearance ~4.24 m. These are source-coordinate estimates, not surveyed curbs.
+- Exact legacy Bishop Street w_30669495 provisional carriageway envelope 5.5 m instead of 4 m: constrained by sampled mapped building clearance, reserving the existing 1.15 m sidewalk and 0.25 m margin per side. Preserve original source coordinates, width and newer explicit width/lane evidence. No global scaling.
+- Suppress invented longitudinal white edge paint on the two exact legacy Albert Street commercial ways; crosswalks and traffic rules unchanged.
+- New corridorScaleAudit.ts and downtown-scale.ts test independent reference lengths, projected source geometry, actual emitted Bishop road width and standing character bounds with negative compression and footprint controls. Raw Albert conflicts remain OPEN, not accepted by diagnostic pass.
+### Open
+- Georeferenced ground-level wall and curb positions, independent road-source reconciliation for Albert and citywide corridors, exact sidewalks and setbacks, source roof/ground distinction, actual browser and owner acceptance. Bishop width is provisional pending independent curb evidence; no arbitrary building/road coordinate relocation.
+
 ## [0.1.7-alpha] — 2026-11-27
 ### Implemented; validation pending
 - Fix stale urban terrain tiles when coarse grid vertices or edge vertices use mapped city hydrology although the tile centre is outside the city. Record actual urban vertex membership at build time at every LOD; prioritize visible stale samples within existing build budget; keep previous geometry until replacement exists.

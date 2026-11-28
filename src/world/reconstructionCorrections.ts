@@ -1,8 +1,17 @@
 /**
  * 10-99 — Versioned local reconstruction evidence overlay.
  * Purpose: reconcile identified source conflicts without rewriting verified raw OSM assets.
- * Responsibilities: correct two mapped canal sections and the observed overpass width estimate.
- * Dependencies: world registry types only. Consumed by hydrology and infrastructure builders.
+ * File: src/world/reconstructionCorrections.ts — L2 evidence overlay, read-only.
+ * Responsibilities: local waterway corrections and source-specific road/deck width estimates.
+ * Non-responsibilities: surveying, global scale, raw data mutation, rendering or collision.
+ * Depends on: src/world/worldRegistryTypes.ts. Consumers: src/world/narcoHydrology.ts,
+ * src/planet/chunkCorridorTypes.ts, src/planet/chunkCorridorTopology.ts and local infrastructure builders.
+ * Public: reconstructWaterway, reconstructOverviewWaterway, correctedCarriagewayWidth,
+ * pedestrianDeckWidth, hasObservedYellowCanalRail. Units: WGS84 degrees, metres.
+ * Lifecycle: pure deterministic overlays, no IO; original data remains immutable.
+ * Tests: tests/downtown-scale.ts, tests/corridor-reconstruction.ts, tests/physical-corridor-surfaces.ts.
+ * Knowledge: .aistudio/knowledge/belize_city_reference_reconstruction/artifacts/research.md;
+ * CHANGELOG.md (0.1.8-alpha). Status: provisional, not owner accepted.
  * Invariants: deterministic, exact source IDs, unchanged unrelated records, no network or global scaling.
  * Limitations: widths are provisional corridor estimates, NOT surveyed dimensions. No extension
  * across unmapped canal gaps. Source IDs and coordinates derive from the packaged Belize dataset;
@@ -38,10 +47,22 @@ export function reconstructOverviewWaterway(w: {name:string;kind:string;coords:[
   return reconstructWaterway({...w,id:id ?? 'ov_w_'+index,width:0});
 }
 
-/** Respect the stored carriageway width for the two directly reconciled roads.
- * Their source record has two 3.5 m lanes; the generic widening was extra. */
+/** Preserve the two reconciled Princess Margaret widths. For the exact legacy
+ * Bishop Street way, use a provisional clearance-constrained envelope, NOT a
+ * measured curb width. The 2026-11-27 pack audit finds at least ~4.24 m from
+ * centreline to mapped buildings: reserve 1.15 m sidewalk and 0.25 m margin
+ * per side, round the resulting 5.68 m limit down to 5.5 m. Do not apply to
+ * neighbouring ways, new width evidence, or a changed source record. */
 export function correctedCarriagewayWidth(road: NarcoRoad): number | null {
-  return (road.id==='w_25977641'||road.id==='w_376125506') && road.width>0 ? road.width : null;
+  if ((road.id==='w_25977641'||road.id==='w_376125506') && road.width>0) return road.width;
+  // Leave explicit widths and lane-derived inputs authoritative. The exact
+  // source endpoints guard the provisional legacy overlay against a remap.
+  const start=road.coords[0],end=road.coords.at(-1);
+  if(road.id==='w_30669495'&&road.name==='Bishop Street'&&road.highway==='residential'&&
+     !road.bridge&&road.width===4&&!road.widthEvidence&&road.lanes===undefined&&
+     start?.[0]===17.493323&&start[1]===-88.186796&&
+     end?.[0]===17.493604&&end[1]===-88.188798) return 5.5;
+  return null;
 }
 
 /** User observes a deck wide enough for a car. Keep pedestrian classification;

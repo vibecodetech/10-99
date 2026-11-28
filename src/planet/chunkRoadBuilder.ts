@@ -22,7 +22,14 @@
  *     `./chunkBridgeBuilder.ts`, `./chunkGeometryUtils.ts`,
  *     `./chunkRoundaboutBuilder.ts`, `./worldCollisionSystem.ts`, `./roadSurfaceTriangles.ts`.
  *   - Road/sidewalk support uses emitted top quads; median top parity delegated to chunkMedianGeometry.ts; disk parity remains separate.
- * Tests: tests/road-surface-parity.ts, tests/north-front-real-crossing.ts.
+ * Tests: tests/road-surface-parity.ts, tests/north-front-real-crossing.ts, tests/downtown-scale.ts.
+ * Edge paint uses roadMarkingPolicy.ts; width uses shared corridor resolver.
+ * File: src/planet/chunkRoadBuilder.ts; layer L3, owns emitted geometry and support records.
+ * Consumer: src/planet/narcoChunk3dManager.ts. Public: buildChunkRoadsGeometry, ChunkRoadGeometries, RoundaboutIslandSpec.
+ * Non-responsibilities: surveyed street widths, source relocation, runtime asset persistence.
+ * Units: construction east/up/south metres, WGS84 degrees, ASL metres; deterministic, no IO.
+ * Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/world-reconstruction.md; CHANGELOG.md (0.1.8-alpha).
+ * Status: implemented, owner acceptance and complete junction fidelity pending.
  * Sidewalk spans delegated to roadSidewalkSpans.ts; exact North Front endpoint miters from northFrontLanding.ts.
  * Retains short positive road and sidewalk spans; no invented junction filling.
  * Invariants:
@@ -44,7 +51,7 @@ import {createRoadSurfaceProjector} from './roadSurfaceTriangles.ts';
 import {northFrontLandingSections,isNorthFrontLandingSegment,NORTH_FRONT_BEFORE,NORTH_FRONT_AFTER} from './northFrontLanding.ts';
 import {emitRoadSidewalkSpans} from './roadSidewalkSpans.ts';
 import {emitMedianGeometry} from './chunkMedianGeometry.ts';
-import {shouldDrawOpposingCenterline} from './roadMarkingPolicy.ts';
+import {shouldDrawOpposingCenterline,shouldDrawProvisionalEdgeLines} from './roadMarkingPolicy.ts';
 import {
   resolveChunkCorridorTopology,
   type ResolvedChunkCorridor,
@@ -371,8 +378,11 @@ export function buildChunkRoadsGeometry(
             } else if(shouldDrawOpposingCenterline(road)) {
               emitDashedLine(laneYellow, a, b, segLen, markStart, markEnd, nx, nz, yMark, 0.12, 4.5, 3.2);
             }
-            emitEdgeLine(laneWhite, a, b, segLen, markStart, markEnd, nx, nz, halfW - 0.36, yMark, 0.11);
-            emitEdgeLine(laneWhite, a, b, segLen, markStart, markEnd, nx, nz, -(halfW - 0.36), yMark, 0.11);
+            // Do not invent continuous white gutters on the photographed downtown corridor.
+            if(shouldDrawProvisionalEdgeLines(road)){
+              emitEdgeLine(laneWhite, a, b, segLen, markStart, markEnd, nx, nz, halfW - 0.36, yMark, 0.11);
+              emitEdgeLine(laneWhite, a, b, segLen, markStart, markEnd, nx, nz, -(halfW - 0.36), yMark, 0.11);
+            }
             if (startIsJunction && usableLen > 6.8) {
               emitCrosswalk(laneWhite, a, b, segLen, trimStart + 1.6, nx, nz, halfW - 0.6, yMark + 0.004);
             }
