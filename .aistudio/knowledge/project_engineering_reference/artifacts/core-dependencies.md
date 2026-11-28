@@ -73,3 +73,4 @@ Unreleased: horizontalContactEvidence.ts owns one copied historical contact; wor
 
 
 Graded sill contact: worldCollisionSystem.ts uses finiteBarrierContact.ts; tests/building-openings.ts covers open graded sill, lower blocked sill and closed leaf. No new dependency edge. Runtime validation pending.
+\n\n### 2026-11-28 — storey planning prerequisite\nbuildingStoreyPlan.mjs has no imports; tests/building-storey-plan.mjs imports it; package.json test:unit runs the regression. Runtime integration pending.\n

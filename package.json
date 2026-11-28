@@ -10,7 +10,7 @@
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit",
     "narco:build-belize": "node scripts/narco/belizeWorldBuilder.mjs",
-    "test:unit": "tsx tests/fixed-step-clock.ts && tsx tests/building-envelope.ts && tsx tests/waterway-dimensions.ts && node tests/building-height.mjs && tsx tests/artifact-integrity.ts && tsx tests/surface-parity.ts && tsx tests/chunk-ram-cache.ts && tsx tests/spawn-preparation.ts && tsx tests/deferred-chunk-mirror.ts",
+    "test:unit": "tsx tests/fixed-step-clock.ts && tsx tests/building-envelope.ts && tsx tests/waterway-dimensions.ts && node tests/building-height.mjs && tsx tests/artifact-integrity.ts && tsx tests/surface-parity.ts && tsx tests/chunk-ram-cache.ts && tsx tests/spawn-preparation.ts && tsx tests/deferred-chunk-mirror.ts && node tests/building-storey-plan.mjs",
     "validate": "npm run lint && npm run test:unit && npm run test:world && npm run test:geometry && npm run build",
     "test:geometry": "node scripts/validateGeometry.mjs",
     "test:world": "node scripts/validateWorldArtifacts.mjs",
