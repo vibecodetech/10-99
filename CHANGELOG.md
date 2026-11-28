@@ -6,6 +6,12 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.24-alpha] — 2026-11-28
+### Issue #1 — ground shell grade and ceiling collision
+- Existing dry floor correction can accept a bounded adjustment up to 0.80 m only through the caller's validated physical entry approach; unchanged ceiling, headroom, source geometry, water and road clearance policies. Failed candidates retain explicit unresolved grade. No new steps beyond the existing approach envelope.
+- Register upward ceiling collision for single constructed ground shells using existing interior cap index. No additional upper floor or fabricated hotel floorplan.
+- Regression additions: raised-grade callback positive and unsafe/headroom/wet negatives; production single-shell ceiling registry and independent mesh ray. Previous v0.1.23 CI PASS; this revision validation pending. Actual compound hotel terrain and owner acceptance OPEN.
+
 ## [0.1.23-alpha] — 2026-11-28
 ### Issue #1 — compound massing and dry foundation gaps
 - Owner MS03 recording: nine defect groups. Exact archived parent and two strictly contained taller records previously extruded independently from ground; provisional 7 m lower podium and supported 20.4/23.8 m peak estimates now composed only on complete exact match. No ground facade, doors, slab or collision from adopted upper masses. No source deletion or relocation; ownership/height not surveyed, OSM tags unavailable, other overlaps unchanged.

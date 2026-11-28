@@ -80,3 +80,6 @@ Owner requires all open GitHub defect issues in oldest-created order, # number t
 
 ## v0.1.23 — owner MS03
 Oldest issue #1. New owner recording 091647 v0.1.22 shows actual entry, duplicate ground exterior facade, unfinished rooms/upper floors, generic site and road transitions. Preserve prior active CI f5467234, engineering/knowledge PASS. Exact archived compound differentiated into provisional lower podium and supported upper masses, shared bounded dry foundation gap skirt. All MS03 and earlier owner acceptance OPEN. Next exact CI/deployment and actual neighborhood inspection, real source parts, terrain/foundation, rooms/upper circulation, road/site. No closure on geometry pass.
+
+### v0.1.24-alpha — bounded Issue #1 iteration
+Baseline b9ca70aa6f8980861eb45afb3b0e68ae65197621 engineering and knowledge CI PASS (46159553089, 46159553104). Isolated hotel max terrain penetration .742708 m. Implemented conditional grade correction via existing physical approach and single-shell ceiling collision. Tests added; local full validation NOT RUN; CI and deployment pending. Actual compound grade and all MS03 visual/room/elevator acceptance remain OPEN. Preserve source and owner smoke requirements.

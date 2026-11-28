@@ -117,6 +117,19 @@ for(const [lat,lon] of [[17.5,-88.2],[-33,151]]){
  const unknown=buildChunkBuildingsGeometry({...chunk,buildings:[{...source,heightEvidence:undefined}]},lat,lon,my,mx,pipe);
  assert.ok((unknown.inspectRecords[0].constructedLevels??0)<2);
  assert.equal(unknown.interiorStrips.some(v=>v.excludeFromSpawn),false);
+ // The ordinary ground shell must stop a rising head at its real ceiling,
+ // without granting a phantom upper floor or blocking open sky outside.
+ const cap=unknown.colliders[0];assert.ok(cap.interiorCeilingM!==undefined);
+ registry.registerChunk({...bounds,chunkId:'fixture',strips:unknown.interiorStrips,disks:[],
+  barriers:unknown.interiorBarriers,buildings:unknown.colliders,culvertCount:0});
+ const ceiling=cap.interiorCeilingM;
+ assert.ok(Math.abs(registry.queryInteriorCeiling(lat,lon,ceiling-.2,ceiling+.2)!-ceiling)<.002);
+ assert.equal(registry.queryInteriorCeiling(lat+.001,lon,ceiling-.2,ceiling+.2),null);
+ assert.ok(unknown.walls);projection.geometry(unknown.walls);
+ const groundWalls=new T.Mesh(unknown.walls,material);groundWalls.updateMatrixWorld(true);
+ const from=toLocal(lat,lon,ceiling-.2),to=toLocal(lat,lon,ceiling+.2);
+ const ceilingHit=new T.Raycaster(from,to.clone().sub(from).normalize(),0,from.distanceTo(to)).intersectObject(groundWalls)[0];
+ assert.ok(ceilingHit);assert.ok(ceilingHit.point.distanceTo(toLocal(lat,lon,ceiling))<.015);
  for(const output of [mesh,unknown])for(const g of Object.values(output))if(g instanceof T.BufferGeometry)g.dispose();
  material.dispose();
 }

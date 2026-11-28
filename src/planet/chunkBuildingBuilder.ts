@@ -55,6 +55,9 @@
  * into provisional podium and supported upper volumes; tests compound-building-massing.ts.
  * buildingFoundationSkirt.ts closes dry exterior gaps below physical ground walls,
  * preserves entry clearance and source terrain. Tests building-foundation-skirt.ts.
+ * v0.1.24: buildingInteriorGrade.ts receives existing physical approach check;
+ * all constructed shell ceilings register upward collision in existing cap index.
+ * Tests reality-first.ts and building-two-storeys.ts; CHANGELOG.md.
  * Status: implemented procedural approximation; owner visual acceptance pending.
  *   - Door heights are estimated; constrained entrances omit obstructive exterior stairs/columns.
  *   - Tests: urban-engine-continuity.ts; parcel/architecture accuracy remains unverified.
@@ -354,7 +357,8 @@ export function buildChunkBuildingsGeometry(
     }
     // Check actual terrain inside eligible shells, not only the entrance/center.
     // Never bury or fill real water or compromise the current access to hide a conflict.
-    const grade=entry.shell?resolveInteriorGrade(ring,entry.shell,(la,lo)=>pipeline.sampleElevation(la,lo)):null;
+    const grade=entry.shell?resolveInteriorGrade(ring,entry.shell,sampleElevation,
+      raised=>approachFor(createEntryDoor(b.id,ring,raised))!==null):null;
     const candidate=grade?.shell??entry.shell;
     // Only explicit two-level source evidence can activate this bounded pilot.
     // It does not infer real storeys from facade height, and deliberately
@@ -589,9 +593,9 @@ export function buildChunkBuildingsGeometry(
       minLon,
       maxLon,
       baseElevM: (twoStoreys?twoStoreys.upper.ceilingY:interior?interior.ceilingY:groundY) + centerCurveDrop,
-      // Cap is used only for a constructed interior. Existing ground shells
-      // retain their conservative roof volume, not a new upper floor.
-      interiorCeilingM:twoStoreys?twoStoreys.upper.ceilingY+centerCurveDrop:undefined,
+      // Register the actual enclosed ceiling for every constructed shell,
+      // including one-storey buildings. No invented upper-floor support.
+      interiorCeilingM:twoStoreys?twoStoreys.upper.ceilingY+centerCurveDrop:interior?interior.ceilingY+centerCurveDrop:undefined,
       roofElevM: Math.max(...roof.triangles.flatMap(t=>t.map(v=>v[2]))),
       roofTriangles:roof.triangles,
     });

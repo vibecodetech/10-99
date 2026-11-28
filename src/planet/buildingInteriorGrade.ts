@@ -2,6 +2,9 @@
  * File: src/planet/buildingInteriorGrade.ts — sampled terrain/floor reconciliation.
  * Purpose: prevent modest terrain penetration into a provisional floor when a
  * safe threshold and headroom can be retained; surface unresolved conflicts.
+ * v0.1.24: optional caller-owned physical approach validator permits a dry
+ * bounded adjustment up to .80 m only when the same doorway and ceiling fit.
+ * No approval of a larger raise from direct threshold samples alone.
  * Layer L3 construction; owns no terrain or source data. Depends on three,
  * buildingInteriorShell.ts, buildingEntryPolicy.ts, ../constants.ts.
  * Consumer chunkBuildingBuilder.ts. Public resolveInteriorGrade.
@@ -16,17 +19,18 @@
  */
 import {ShapeUtils,Vector2} from 'three';
 import {resolveGroundInterior} from './buildingEntryPolicy.ts';
-import type {InteriorPoint,InteriorShell} from './buildingInteriorShell.ts';
+import {createInteriorShell,type InteriorPoint,type InteriorShell} from './buildingInteriorShell.ts';
 import {WGS84_MEAN_RADIUS} from '../constants.ts';
 
 type Result={shell:InteriorShell;note:string;sampleCount:number;wetCount:number;maxPenetrationM:number|null};
-const CLEARANCE_M=.025,MAX_ADJUSTMENT_M=.25;
+const CLEARANCE_M=.025,MAX_ADJUSTMENT_M=.25,MAX_CHECKED_ADJUSTMENT_M=.80;
 
 /** Probe only points on/in the real polygon, including its concave boundaries.
  * Deduplicate at centimetre resolution. Bounded subdivision limits construction
  * work; the 8-step cap explicitly makes large triangles a coarse audit. */
 export function resolveInteriorGrade(ring:readonly InteriorPoint[],shell:InteriorShell,
- sampleElevation:(lat:number,lon:number)=>number):Result{
+ sampleElevation:(lat:number,lon:number)=>number,
+ hasPhysicalApproach?:(candidate:InteriorShell)=>boolean):Result{
  const triangles=ShapeUtils.triangulateShape(ring.map(p=>new Vector2(p.e,p.s)),[]);
  let highest=-Infinity,wetCount=0,invalidCount=0;
  const seen=new Set<string>();
@@ -58,13 +62,19 @@ export function resolveInteriorGrade(ring:readonly InteriorPoint[],shell:Interio
   return {...base,note:'floor grade unresolved ('+metrics+', '+invalidCount+' invalid)'};
  const delta=highest+CLEARANCE_M-shell.floorY;
  if(delta<=0)return {...base,note:'sampled floor grade clear ('+metrics+'; not surveyed)'};
- if(delta>MAX_ADJUSTMENT_M)
+ if(delta>(hasPhysicalApproach?MAX_CHECKED_ADJUSTMENT_M:MAX_ADJUSTMENT_M))
   return {...base,note:'floor grade conflict '+delta.toFixed(2)+' m; measured foundation/approach required ('+metrics+')'};
  // Preserve the ceiling and overall building dimensions; only raise the floor
  // if the same ordinary doorway remains reachable and headroom remains valid.
  const candidate=resolveGroundInterior({ring,edge:shell.entryEdge,floorY:shell.floorY+delta,
   ceilingY:shell.ceilingY,lat:shell.lat,lon:shell.lon,my:shell.my,mx:shell.mx,name:shell.name,
   doorWidth:shell.doorWidth,doorHeight:shell.doorHeight,sampleElevation});
- if(!candidate.shell)return {...base,note:'floor grade conflict; safe threshold/headroom unavailable ('+metrics+')'};
- return {...base,shell:candidate.shell,note:'sampled floor raised '+delta.toFixed(3)+' m; threshold/headroom checked ('+metrics+'; provisional)'};
+ // Larger adjustments or non-flush thresholds require caller-owned physical
+ // approach validation. Reuse the same opening/headroom contract and do not
+ // change the external envelope. Never approve a merely decorative stair.
+ if(delta<=MAX_ADJUSTMENT_M&&candidate.shell)return {...base,shell:candidate.shell,note:'sampled floor raised '+delta.toFixed(3)+' m; threshold/headroom checked ('+metrics+'; provisional)'};
+ const raised=createInteriorShell(ring,shell.entryEdge,shell.floorY+delta,shell.ceilingY,
+  shell.lat,shell.lon,shell.my,shell.mx,shell.name,shell.doorWidth,shell.doorHeight);
+ if(raised&&hasPhysicalApproach?.(raised))return {...base,shell:raised,note:'sampled floor raised '+delta.toFixed(3)+' m; physical threshold approach checked ('+metrics+'; provisional)'};
+ return {...base,note:'floor grade conflict; safe threshold/headroom unavailable ('+metrics+')'};
 }

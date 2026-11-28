@@ -49,6 +49,18 @@ assert.equal(adjusted.shell.ceilingY,initial.ceilingY);
 assert.equal(resolveInteriorGrade(ring,initial,()=>2).shell,initial,'unsafe raise must not be accepted');
 assert.equal(resolveInteriorGrade(ring,initial,()=>-1).shell,initial,'wet terrain must not be filled');
 assert.equal(resolveInteriorGrade(ring,initial,()=>NaN).shell,initial,'invalid terrain must not be concealed');
+// A raised dry interior must have sufficient remaining headroom and a
+// physical approach validator; declining the approach preserves the old shell.
+const tall={...initial,ceilingY:5};
+const higher=(la:number,lo:number)=>lo>12+.00004?1.55:1;
+assert.equal(resolveInteriorGrade(ring,tall,higher).shell,tall);
+assert.equal(resolveInteriorGrade(ring,tall,higher,()=>false).shell,tall);
+let checked=0;
+const elevated=resolveInteriorGrade(ring,tall,higher,s=>{checked++;return s.floorY>1.55&&s.floorY<1.58;});
+assert.equal(checked,1);assert.ok(elevated.shell.floorY>1.55);assert.equal(elevated.shell.ceilingY,tall.ceilingY);
+assert.equal(resolveInteriorGrade(ring,{...tall,ceilingY:3.8},higher,()=>true).note.startsWith('floor grade conflict'),true);
+assert.equal(resolveInteriorGrade(ring,tall,()=>3,()=>true).shell,tall);
+assert.equal(resolveInteriorGrade(ring,tall,()=>-.1,()=>true).shell,tall);
 const e=fitBuildingEnvelope(10,10,1,3,8);
 assert.ok(Math.abs(e.plinthM+e.roofM+e.wallM-10)<1e-9&&e.wallM>=8-1e-9);
 console.log('Global reality-first policy fixture PASS');
