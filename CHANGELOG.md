@@ -2,6 +2,12 @@
 
 The latest heading is the exact version displayed in the game title and HUD and in release.json. Each gameplay-affecting update increments the version. Commit SHA distinguishes exact builds, including documentation-only commits. No entry implies owner acceptance.
 
+## [0.1.16-alpha] — 2026-11-28
+### Coastal reconstruction and interior terrain reconciliation — validation pending
+- Owner manual smoke [issue #1](https://github.com/vibecodetech/10-99/issues/1): the approximate cold-start shoreline classified 11 of 22 distinct hotel footprint vertices as sea; exact packaged c_1114744560 classified all 22 as land. Replace only that proven bad chord with its 68-point persistent detailed counterpart; source-matched overview and detailed ownership avoids competing coastlines. No raw world asset mutation or shoreline fill. Other legacy coast intervals remain provisional.
+- Shared interior grade reconciliation samples the real triangulated polygon, corrects only a modest dry floor penetration (at most 0.25 m, with unchanged ceiling and safe entrance/headroom), and exposes wet/invalid/unsafe terrain conflicts in inspector provenance. No guarantee of dense terrain parity or surveyed floor height. Existing unresolved shells remain provisional.
+- Actual-pack cold/overview/detail coastline and DEM regression with original-chord negative control and measured remaining floor penetration; shared grade positive and unsafe/wet/invalid negative fixtures. Overlapping b_553113444 (20.4 m) and b_553113445 (23.8 m) preserved until their source building-part roles and heights are independently reconciled. Foundation, room systems, stairs, elevators and exact visual fidelity remain open. New CI/runtime/owner acceptance pending.
+
 ## [0.1.15-alpha] — 2026-11-28
 ### Engineering workflow follow-up (no gameplay version change)
 - GitHub final handoff job: six-slot exact-SHA evidence, recording index, open reality requirements, durable issue comment keyed by run/attempt; tests cover missing/stale evidence and green smoke not implying world completion.

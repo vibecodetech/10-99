@@ -30,3 +30,9 @@ Snapshot dfb744ae8c83d0e5069704bdc4325d4807a86c3f. 15/15 selected files read. Di
 - [src/planet/narcoChunk3dManager.ts](../../../../src/planet/narcoChunk3dManager.ts) — 524 lines.
 - [src/planet/chunkBuildingBuilder.ts](../../../../src/planet/chunkBuildingBuilder.ts) — 524 lines.
 - [src/ui/hudController.ts](../../../../src/ui/hudController.ts) — 505 lines.
+
+
+### v0.1.16-alpha exact module edges (new, static source verified)
+- src/world/coastlineSourcePolicy.ts exports COLD_DETAIL_COASTS and resolveCoastOwnership; consumed by src/world/narcoHydrology.ts and tests/coastal-building-ground.ts. Source snapshot derived from exact packaged c_1114744560; hydrology owns active source priority map, consumes unchanged overview/chunk ingestion; geospatialPipeline.ts reads coastline query.
+- src/planet/buildingInteriorGrade.ts exports resolveInteriorGrade; depends on three ShapeUtils/Vector2, buildingEntryPolicy.ts, buildingInteriorShell.ts types and ../constants.ts. Consumers chunkBuildingBuilder.ts and tests/reality-first.ts; grade result selects existing floor/ceiling geometry and matching support emitted by buildingInteriorShell.ts. No permanent world mutation. Inspector provenance includes unresolved grade.
+- tests/coastal-building-ground.ts consumes source pack, overview, actual elevation grids, coast policy, hydrology, geospatial pipeline and building builder; scripts/validateGeometry.mjs executes it. Runtime terrain, dense physical parity and owner acceptance remain open; generated knowledge map CI pending.

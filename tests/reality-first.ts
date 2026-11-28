@@ -10,6 +10,7 @@
 import assert from 'node:assert/strict';
 import {footwayVehicleCut,pedestrianOpenSpans} from '../src/planet/roadCrossingIntervals.ts';
 import {resolveGroundInterior} from '../src/planet/buildingEntryPolicy.ts';
+import {resolveInteriorGrade} from '../src/planet/buildingInteriorGrade.ts';
 import {fitBuildingEnvelope} from '../src/planet/buildingEnvelope.ts';
 import {emitOpenFootway} from '../src/planet/roadFootwaySpans.ts';
 import {createPosNormUvBuf} from '../src/planet/chunkGeometryUtils.ts';
@@ -39,6 +40,15 @@ assert.ok(resolveGroundInterior({...input,lat:-33,lon:151,name:'Other region'}).
 assert.equal(resolveGroundInterior({...input,floorY:2}).shell,null);
 assert.equal(resolveGroundInterior({...input,ceilingY:2.5}).shell,null);
 assert.equal(resolveGroundInterior({...input,sampleElevation:()=>NaN}).shell,null);
+// Modest dry interior grade may be reconciled without shifting the external envelope.
+const initial=resolveGroundInterior(input).shell!;
+const bump=(la:number,lo:number)=>lo>12+.00004?1.15:1;
+const adjusted=resolveInteriorGrade(ring,initial,bump);
+assert.ok(adjusted.shell.floorY>initial.floorY&&adjusted.shell.floorY<1.20);
+assert.equal(adjusted.shell.ceilingY,initial.ceilingY);
+assert.equal(resolveInteriorGrade(ring,initial,()=>2).shell,initial,'unsafe raise must not be accepted');
+assert.equal(resolveInteriorGrade(ring,initial,()=>-1).shell,initial,'wet terrain must not be filled');
+assert.equal(resolveInteriorGrade(ring,initial,()=>NaN).shell,initial,'invalid terrain must not be concealed');
 const e=fitBuildingEnvelope(10,10,1,3,8);
 assert.ok(Math.abs(e.plinthM+e.roofM+e.wallM-10)<1e-9&&e.wallM>=8-1e-9);
 console.log('Global reality-first policy fixture PASS');

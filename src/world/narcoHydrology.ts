@@ -18,6 +18,9 @@
  *   - `./worldRegistryTypes.ts`, `./waterwayIdentity.ts`, reconstructionCorrections.ts, waterwayDimensions.ts.
  *   - Exact named endpoint matches prefer hydrated detailed waterways; no raw asset mutation.
  * Tests: tests/waterway-precedence.ts, tests/channel-road-continuity.ts.
+ * coastlineSourcePolicy.ts owns evidence-matched coastal source precedence;
+ * tests/coastal-building-ground.ts validates cold, overview and detailed states.
+ * MS1128-01; CHANGELOG.md v0.1.16-alpha; no surveyed shoreline claim.
  * channelTerrainProfile.ts owns shared bed ASL; lower Haulover seed yields to exact detailed way.
  * Limits: unidentified/split waterways and other seed sections remain unresolved.
  * Invariants:
@@ -29,6 +32,7 @@
  *     and future constructed regions.
  */
 
+import {COLD_DETAIL_COASTS,resolveCoastOwnership,type CoastOwnership} from './coastlineSourcePolicy.ts';
 import {reconstructWaterway, reconstructOverviewWaterway} from './reconstructionCorrections.ts';
 import {resolveWaterwayDimensions} from './waterwayDimensions.ts';
 import {channelBedAsl} from './channelTerrainProfile.ts';
@@ -40,6 +44,8 @@ interface CoastSegment {
   lon1: number;
   lat2: number;
   lon2: number;
+  /** Same directed feature, independently tracked source priority. */
+  ownership?:CoastOwnership;
 }
 
 interface WaterwaySegment {
@@ -98,10 +104,11 @@ const SURVEYED_HAULOVER_CREEK: ReadonlyArray<readonly [number, number]> = [
 ];
 
 /**
- * Exact OSM-verified Belize City urban shoreline loops (land on LEFT, Caribbean Sea on RIGHT):
+ * Cold-start approximate Belize City urban shoreline polylines (land on LEFT):
+ * Unverified legacy chords remain provisional outside explicitly reconciled intervals.
  * Southern Foreshore -> Swing Bridge South Mouth -> Fort George / Baron Bliss -> Marine Parade -> Northside.
  */
-const SURVEYED_BELIZE_COASTS: ReadonlyArray<ReadonlyArray<readonly [number, number]>> = [
+const COLD_BELIZE_COASTS: ReadonlyArray<ReadonlyArray<readonly [number, number]>> = [
   // Southern Foreshore heading NE toward Haulover Creek south mouth
   [
     [17.48645, -88.18898],
@@ -131,15 +138,19 @@ const SURVEYED_BELIZE_COASTS: ReadonlyArray<ReadonlyArray<readonly [number, numb
     [17.50084, -88.18328],
     [17.50148, -88.18576],
     [17.50197, -88.18650],
-    [17.50422, -88.18788],
-    [17.50820, -88.18845],
-    [17.51297, -88.18930],
+    // Exact detailed source begins here; do not bridge the actual marina with a chord.
+    [17.504222, -88.187877],
+  ],
+  [
+    // Continue the unrelated legacy seed beyond the exact detailed source endpoint.
+    [17.512972, -88.189304],
     [17.51488, -88.19258],
   ],
 ];
 
 export class NarcoHydrologyIndex {
   private readonly coastGrid = new Map<string, CoastSegment[]>();
+  private readonly coastAuthority=new Map<string,number>();
   private readonly waterGrid = new Map<string, WaterwaySegment[]>();
   private readonly ingestedIds = new Set<string>();
   private readonly detailedKeys = new Set<string>();
@@ -158,9 +169,11 @@ export class NarcoHydrologyIndex {
   }
 
   private seedSurveyedBelizeCityFallback(): void {
-    for (let i = 0; i < SURVEYED_BELIZE_COASTS.length; i++) {
-      this.addCoastPolyline(`seed_coast_${i}`, SURVEYED_BELIZE_COASTS[i]);
+    for (let i = 0; i < COLD_BELIZE_COASTS.length; i++) {
+      this.addCoastPolyline(`seed_coast_${i}`, COLD_BELIZE_COASTS[i]);
     }
+    // Exact detailed snapshots replace only proven conflicting intervals at cold start.
+    for(const coast of COLD_DETAIL_COASTS)this.addCoastPolyline(coast.seedId,coast.coords);
     this.addWaterwayPolyline('seed_haulover', SURVEYED_HAULOVER_CREEK, 21.0, -3.4, 'river');
   }
 
@@ -206,10 +219,13 @@ export class NarcoHydrologyIndex {
   private addCoastPolyline(id: string, coords: ReadonlyArray<readonly [number, number]>): boolean {
     if (this.ingestedIds.has(id) || coords.length < 2) return false;
     this.ingestedIds.add(id);
+    // Only explicitly matched feature coverage supersedes another source.
+    const ownership=resolveCoastOwnership(id,coords);
+    if(ownership)this.coastAuthority.set(ownership.key,Math.max(this.coastAuthority.get(ownership.key)??0,ownership.priority));
     for (let i = 0; i < coords.length - 1; i++) {
       const [lat1, lon1] = coords[i];
       const [lat2, lon2] = coords[i + 1];
-      const seg: CoastSegment = {lat1, lon1, lat2, lon2};
+      const seg: CoastSegment = {lat1, lon1, lat2, lon2,ownership};
       this.insertIntoGrid(this.coastGrid, lat1, lon1, lat2, lon2, seg);
     }
     return true;
@@ -279,6 +295,8 @@ export class NarcoHydrologyIndex {
         if (!list) continue;
         for (let i = 0; i < list.length; i++) {
           const s = list[i];
+          // Ignore only superseded geometry belonging to the same covered feature.
+          if(s.ownership&&s.ownership.priority<(this.coastAuthority.get(s.ownership.key)??0))continue;
           const ax = (s.lon1 - lonDeg) * mPerLon;
           const ay = (s.lat1 - latDeg) * M_PER_LAT;
           const bx = (s.lon2 - lonDeg) * mPerLon;

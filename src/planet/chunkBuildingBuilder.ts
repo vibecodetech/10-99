@@ -35,6 +35,9 @@
  * Dependencies: src/world/princessHotelEvidence.ts, buildingInteriorShell.ts; tests/hotel-crossings.ts.
  * Global ground shell eligibility via buildingEntryPolicy.ts; unsafe approaches remain unresolved solid proxies.
  * Tests: tests/reality-first.ts; CHANGELOG.md (0.1.14-alpha). No upper-floor traversal, surveyed layout or elevator.
+ * buildingInteriorGrade.ts reconciles modest sampled dry-terrain penetration only when
+ * threshold/headroom remain valid. Larger conflicts are exposed in inspector provenance.
+ * Tests: tests/coastal-building-ground.ts; CHANGELOG.md v0.1.16-alpha.
  * New consumers/dependencies: buildingNameSigns.ts, buildingFacadeDetail.ts, src/world/buildingIdentity.ts.
  * Named wall sign records are consumed by narcoChunk3dManager.ts; tests/urban-detail-repair.ts.
  * Status: implemented procedural approximation; owner visual acceptance pending.
@@ -49,6 +52,7 @@ import * as THREE from 'three';
 import {resolvePrincessHotelEvidence} from '../world/princessHotelEvidence.ts';
 import {createInteriorShell,emitInteriorWallEdge,emitInteriorFloorAndCeiling} from './buildingInteriorShell.ts';
 import {resolveGroundInterior} from './buildingEntryPolicy.ts';
+import {resolveInteriorGrade} from './buildingInteriorGrade.ts';
 import {fitBuildingEnvelope} from './buildingEnvelope.ts';
 import {buildFacadeClearance} from './buildingRoadClearance.ts';
 import {albertSourceConflictNote} from '../world/albertStreetEvidence.ts';
@@ -283,7 +287,10 @@ export function buildChunkBuildingsGeometry(
     // fixture while its actual entrance and annex geometry remain unresolved.
     const entry=hotel?{shell:createInteriorShell(ring,primaryEdgeIdx,plinthTopY,plinthTopY+spec.floorHeightM,anchorLat,anchorLon,metersPerLat,metersPerLon,b.name),note:'hotel pilot; approach unverified'}:
       resolveGroundInterior({ring,edge:primaryEdgeIdx,floorY:plinthTopY,ceilingY:plinthTopY+spec.floorHeightM,lat:anchorLat,lon:anchorLon,my:metersPerLat,mx:metersPerLon,name:b.name,doorWidth:spec.doorWidthM,doorHeight:spec.doorHeightM,sampleElevation:(la,lo)=>pipeline.sampleElevation(la,lo)});
-    const interior=entry.shell;
+    // Check actual terrain inside eligible shells, not only the entrance/center.
+    // Never bury or fill real water or compromise the current access to hide a conflict.
+    const grade=entry.shell?resolveInteriorGrade(ring,entry.shell,(la,lo)=>pipeline.sampleElevation(la,lo)):null;
+    const interior=grade?.shell??entry.shell;
     if(interior)emitInteriorFloorAndCeiling(interiorFloors,walls,interiorStrips,ring,interior);
 
     // 1. Foundation Plinth + Walls + Primary Door/Steps/Awning + Windows + Shutters + Pilasters
@@ -505,7 +512,7 @@ export function buildChunkBuildingsGeometry(
           : b.heightEvidence.source === 'osm_levels_estimate'
             ? `Estimated from ${b.heightEvidence.value} OSM levels`
             : `Estimated from OSM building type: ${b.heightEvidence.value}`
-        : 'height provenance unavailable'} · procedural facade${identity?' · name from '+identity.source+' '+identity.sourceId:''}${albertSourceConflictNote(b.id)}${resolved.note}${hotel?.note??''}${' · '+entry.note}${spec.floorHeightM<2.65?' · incompatible headroom; needs reconstruction':''}`,
+        : 'height provenance unavailable'} · procedural facade${identity?' · name from '+identity.source+' '+identity.sourceId:''}${albertSourceConflictNote(b.id)}${resolved.note}${hotel?.note??''}${' · '+entry.note}${grade?' · '+grade.note:''}${spec.floorHeightM<2.65?' · incompatible headroom; needs reconstruction':''}`,
       lat: b.center[0],
       lon: b.center[1],
       widthM: maxE - minE,

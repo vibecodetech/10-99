@@ -12,14 +12,14 @@
       "scope": "All buildings worldwide",
       "requirement": "Evidence-based footprint, envelope, entrance threshold, accessible interior and actual player entry/exit; unsafe or unresolved entries remain open, never accepted as solid proxies.",
       "status": "OPEN",
-      "evidence": "Owner reports only Princess Hotel accessible; no planet-wide accessibility audit."
+      "evidence": "Owner reports only Princess Hotel accessible; no planet-wide accessibility audit. MS1128-05/06: actual source and bounded floor grade checks added; foundation and overlapping-part roles unresolved."
     },
     {
       "id": "BUILD-02",
       "scope": "All multi-storey buildings worldwide",
       "requirement": "Every represented occupiable storey has a real floor slab, physical walls, ceilings, openings and a reachable route; stair/landing mesh and collision parity, ascent and descent via ordinary player controls.",
       "status": "OPEN",
-      "evidence": "Current buildingInteriorShell.ts constructs one ground hall; upper volume solid."
+      "evidence": "Current buildingInteriorShell.ts constructs one ground hall; upper volume solid. Manual smoke issue #1 confirms absence of physical upper levels; all vertical architecture remains open."
     },
     {
       "id": "BUILD-03",
@@ -61,7 +61,7 @@
       "scope": "True 1:1 Earth",
       "requirement": "Independent dimensional/geospatial evidence, no arbitrary scaling, correct position, orientation, terrain, architecture and material comparison; unknowns remain explicit.",
       "status": "OPEN",
-      "evidence": "Source-derived approximations remain; no world-scale acceptance."
+      "evidence": "Source-derived approximations remain; no world-scale acceptance. MS1128-01: prior seed classified 11/22 hotel footprint vertices as sea; detailed source 0/22; exact-source correction pending CI and owner review."
     },
     {
       "id": "PERF-01",
