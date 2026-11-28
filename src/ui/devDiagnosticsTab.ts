@@ -16,6 +16,8 @@
  *   - `../constants.ts`, `../types.ts`, `../planet/chunkBuildingDetails.ts`.
  * Invariants:
  *   - Pure DOM presentation; zero external network requests.
+ * Horizontal contact evidence is historical, not nearest-building identity or current blockage.
+ * Unreleased engineering diagnostics; tests/horizontal-contact-evidence.ts.
  * Limitations:
  *   - Updated only when the developer drawer is open.
  */
@@ -65,6 +67,7 @@ export class DevDiagnosticsPanel {
   private surfElevEl!: HTMLSpanElement;
   private surfStatusEl!: HTMLSpanElement;
   private surfCountsEl!: HTMLSpanElement;
+  private contactEl!: HTMLSpanElement;
 
   private bldNameEl!: HTMLSpanElement;
   private bldKindEl!: HTMLSpanElement;
@@ -91,6 +94,10 @@ export class DevDiagnosticsPanel {
     surfaceSample?: SurfaceCollisionSample | null,
     collisionStats?: CollisionStats | null
   ): void {
+    const contact=collisionStats?.lastContact;
+    this.contactEl.textContent=contact
+      ? contact.kind+' · '+contact.source+' · chunk '+contact.chunkId+' · '+contact.lat.toFixed(8)+','+contact.lon.toFixed(8)+' · foot '+contact.altM.toFixed(3)+' m · collider '+contact.baseM.toFixed(3)+'–'+contact.topM.toFixed(3)+' m ASL'
+      : 'No resolved contact recorded';
     this.diagFpsEl.textContent = `${Math.round(diag.fps)} fps · ${(diag.droppedSimulationSeconds ?? 0).toFixed(2)} s overload time discarded`;
     // CPU timing and structural frontier checks do not assert GPU visual parity.
     this.diagFrameEl.textContent=diag.frameMs===undefined?'N/A':diag.frameMs.toFixed(1)+' ms · session max '+(diag.maxFrameMs??0).toFixed(1)+' ms';
@@ -214,6 +221,7 @@ export class DevDiagnosticsPanel {
     this.surfElevEl = this.createMetricRow(surfSec, 'Vis / Col Elev', '—');
     this.surfStatusEl = this.createMetricRow(surfSec, 'Collider Sync', '—');
     this.surfCountsEl = this.createMetricRow(surfSec, 'Active Colliders', '—');
+    this.contactEl = this.createMetricRow(surfSec, 'Last Resolved Contact (historical)', '—');
 
     const bldSec = document.createElement('div');
     bldSec.className = 'dev-section';

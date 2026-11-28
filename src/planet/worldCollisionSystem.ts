@@ -37,6 +37,8 @@
  * Tests: tests/hotel-crossings.ts; CHANGELOG.md (0.1.13-alpha).
  * buildingRoofSupport.ts uses actual roof triangles; legacy scalar fixtures remain supported.
  * Tests building-roof-parity.ts; CHANGELOG.md v0.1.19-alpha. Conservative volume margins remain.
+ * Horizontal contact evidence retains one historical resolved collider for diagnostics;
+ * tests/horizontal-contact-evidence.ts; no collision decision changes.
  * Status: implemented, browser camera acceptance pending.
  */
 
@@ -45,6 +47,7 @@ import type {SurfaceCollisionSample, SurfaceKind} from '../types.ts';
 
 import {finiteBarrierContact} from './finiteBarrierContact.ts';
 import {cameraPointBlocked} from './cameraObstruction.ts';
+import {ContactEvidenceStore,type HorizontalContactEvidence} from './horizontalContactEvidence.ts';
 import {roofSupportAt,roofVolumeTopAt} from './buildingRoofSupport.ts';
 import {deckTriangleElevation,type DeckTriangle} from './pedestrianDeckSupport.ts';
 
@@ -122,6 +125,8 @@ export interface ChunkCollisionBundle {
 }
 
 export interface CollisionStats {
+  /** Historical last resolved contact, not necessarily a current obstruction. */
+  lastContact?:HorizontalContactEvidence|null;
   activeChunks: number;
   stripCount: number;
   diskCount: number;
@@ -267,6 +272,7 @@ function isPointInPolygonDeg(
 }
 
 export class WorldCollisionSystem {
+  private readonly contactEvidence=new ContactEvidenceStore();
   private readonly indexed = new Map<string, IndexedChunk>();
   private readonly activeChunkIds = new Set<string>();
 
@@ -329,6 +335,7 @@ export class WorldCollisionSystem {
       culvertCount += b.culvertCount;
     }
     return {
+      lastContact:this.contactEvidence.snapshot(),
       activeChunks: this.activeChunkIds.size,
       stripCount,
       diskCount,
@@ -610,6 +617,7 @@ export class WorldCollisionSystem {
           const base=bar.baseElevM+((bar.endBaseElevM??bar.baseElevM)-bar.baseElevM)*contact.t;
           const top=bar.topElevM+((bar.endTopElevM??bar.topElevM)-bar.topElevM)*contact.t;
           if(charHeadY<base||charFootY>top)continue;
+          this.contactEvidence.record({chunkId:id,kind:bar.kind,source:'barrier segment',lat:curLat,lon:curLon,altM,baseM:base,topM:top});
           blocked=true;passHit=true;hitKind=bar.kind;
           curLon+=contact.nx*contact.push/mPerLon;
           curLat+=contact.ny*contact.push/M_PER_LAT;
@@ -669,6 +677,7 @@ export class WorldCollisionSystem {
               blocked = true;
               passHit = true;
               hitKind = 'building';
+              this.contactEvidence.record({chunkId:id,kind:'building',source:b.id+' '+b.name,lat:curLat,lon:curLon,altM,baseM:b.baseElevM,topM:roofVolumeTopAt(b,curLat,curLon)});
               let nx: number;
               let ny: number;
               if (dist > 1e-4) {
@@ -692,6 +701,7 @@ export class WorldCollisionSystem {
             blocked = true;
             passHit = true;
             hitKind = 'building';
+            this.contactEvidence.record({chunkId:id,kind:'building',source:b.id+' '+b.name,lat:curLat,lon:curLon,altM,baseM:b.baseElevM,topM:roofVolumeTopAt(b,curLat,curLon)});
             curLon += bestPushX / mPerLon;
             curLat += bestPushY / M_PER_LAT;
             const pl = Math.hypot(bestPushX, bestPushY) || 1;
