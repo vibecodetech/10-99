@@ -10,6 +10,8 @@ import type {NarcoRoad} from '../world/worldRegistryTypes.ts';
 import type {BridgeBuildContext} from './chunkBridgeBuilder.ts';
 import {computeBridgeEdges,sampleSpanPoint,type SpanPoint} from './chunkBridgeProfile.ts';
 import {pushBox,pushCylinderPillar,pushQuadUV} from './chunkGeometryUtils.ts';
+import {pallottiProfile} from './pallottiBridgeProfile.ts';
+import type {DeckVertex,DeckTriangle} from './pedestrianDeckSupport.ts';
 import {emitSlopedBeam} from './chunkSlopedBeam.ts';
 function smoothstep01(t: number): number {
   const c = Math.max(0, Math.min(1, t));
@@ -28,6 +30,7 @@ export function buildPedestrianOverpass(
   const clearanceAsl = Math.max(1.4, maxGroundAsl) + 5.35;
   const rampLen = Math.min(18.0, totalLen * 0.28);
 
+  const isPallotti=road.id==='w_295708238';
   for (const p of pts) {
     const distFromEnd = Math.min(p.arcM, totalLen - p.arcM);
     const t = rampLen > 0.5 ? smoothstep01(distFromEnd / rampLen) : 1.0;
@@ -36,8 +39,9 @@ export function buildPedestrianOverpass(
     p.deckY = p.deckAsl - p.curveDrop;
   }
 
+  const widths=isPallotti?pallottiProfile(pts,totalLen,clearanceAsl):pts.map(()=>halfW);
   let nextPostArc = 0;
-  const {leftEdge, rightEdge} = computeBridgeEdges(pts, halfW);
+  const {leftEdge, rightEdge} = computeBridgeEdges(pts,halfW,widths);
   const name = road.name || 'Pedestrian Overpass';
 
   for (let i = 0; i < pts.length - 1; i++) {
@@ -88,19 +92,27 @@ export function buildPedestrianOverpass(
       nextPostArc += 2.4;
     }
 
+    // Register the same four triangles as the visible split ribbon. This prevents
+    // adjacent ramp endpoints from granting higher invisible support.
+    const toVertex=(p:SpanPoint,x:number,z:number):DeckVertex=>[p.lat-(z-p.s)/ctx.metersPerLat,p.lon+(x-p.e)/ctx.metersPerLon,p.deckAsl];
+    const al=toVertex(a,lA.x,lA.z),ac=toVertex(a,a.e,a.s),ar=toVertex(a,rA.x,rA.z);
+    const bl=toVertex(b,lB.x,lB.z),bc=toVertex(b,b.e,b.s),br=toVertex(b,rB.x,rB.z);
+    const triangles:DeckTriangle[]=[[al,ac,bc],[al,bc,bl],[ac,ar,br],[ac,br,bc]];
+    const widthM=widths[i]+widths[i+1];
     // Physical walkable overpass deck + side railing barriers
     ctx.walkableBridges.push({
       lat1: a.lat, lon1: a.lon, lat2: b.lat, lon2: b.lon,
-      halfWidthM: halfW, startElevM: a.deckAsl, midElevM: (a.deckAsl + b.deckAsl) * 0.5, endElevM: b.deckAsl, rampFraction: 0,
+      halfWidthM: Math.max(widths[i],widths[i+1]), startElevM: a.deckAsl, midElevM: (a.deckAsl + b.deckAsl) * 0.5, endElevM: b.deckAsl, rampFraction: 0,
     });
     ctx.strips.push({
       lat1: a.lat, lon1: a.lon, lat2: b.lat, lon2: b.lon,
-      halfWidthM: halfW,
+      halfWidthM: Math.max(widths[i],widths[i+1]),
+      triangles,
       startElevM: a.deckAsl,
       endElevM: b.deckAsl,
       kind: 'overpass',
       roadName: name,
-      roadWidthM: deckW,
+      roadWidthM: widthM,
       isElevated: true,
     });
     for (const side of [-1, 1]) {

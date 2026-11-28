@@ -249,6 +249,10 @@ export function buildChunkBuildingsGeometry(
     const h2 = hash2D(bIdx * 31 + Math.round(cz), Math.round(cx), 53);
 
     const spec = getArchitecturalSpec(b, absArea, ring.length, h1, h2);
+    // PAHO/WHO 2024 and earlier exterior references: this named polyclinic
+    // is a low-rise green-roofed facility, not an eleven-metre generic hospital.
+    const clinic=b.id==='b_375998604'&&b.heightEvidence?.source!=='osm_height'&&b.heightEvidence?.source!=='osm_levels_estimate';
+    if(clinic){spec.heightM=6.8;spec.levels=2;spec.isFlatParapet=false;spec.wallRgb=[.70,.80,.62];spec.roofRgb=[.19,.39,.27];spec.hasAcUnits=true;spec.hasPilasters=false;spec.awningRgb=[.18,.38,.26];}
     const [baseR, baseG, baseB] = spec.wallRgb;
     const [rr, rg, rb] = spec.roofRgb;
 
@@ -265,7 +269,7 @@ export function buildChunkBuildingsGeometry(
     const envelope = fitBuildingEnvelope(totalHeight, spec.heightM, spec.plinthHeightM, desiredRoofRise);
     spec.plinthHeightM = envelope.plinthM;
     spec.heightM = envelope.wallM;
-    if (b.heightEvidence?.source !== 'osm_levels_estimate') spec.levels = Math.max(1, Math.round(spec.heightM / spec.floorHeightM));
+    if (!clinic && b.heightEvidence?.source !== 'osm_levels_estimate') spec.levels = Math.max(1, Math.round(spec.heightM / spec.floorHeightM));
     spec.floorHeightM = spec.heightM / spec.levels;
     const plinthTopY = groundY + spec.plinthHeightM;
     const wallTopY = plinthTopY + spec.heightM;

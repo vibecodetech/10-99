@@ -1,0 +1,10 @@
+{
+  "topic": "belize_city_reference_reconstruction",
+  "date": "2026-11-27",
+  "status": "implementation_pending_validation",
+  "parent": "f720c10f21f8351ce984164b1f29607d1a03358a",
+  "scope": "Princess Margaret Drive / Flag Monument / Manuel Esquivel Overpass",
+  "artifacts": [
+    "artifacts/research.md"
+  ]
+}

@@ -34,14 +34,14 @@ const vehicle={...cross,concrete:createPosNormUvBuf(),yellowGuardrail:createPosN
 const chunks=JSON.parse(fs.readFileSync('public/narco-world/regions/belize/chunk_packs/pack_r9_c5.json','utf8')) as Record<string,NarcoChunkData>;
 const road=Object.values(chunks).flatMap(c=>c.roads).find(r=>r.id==='w_295708238');assert.ok(road);
 const bridge={asphalt:createPosNormUvBuf(),bridgeWalkways:createPosNormUvBuf(),concrete:createPosNormUvBuf(),steel:createPosNormUvBuf(),laneWhite:createPosNormUvBuf(),walkableBridges:[],strips:[] as SurfaceStripCollider[],barriers:[] as BarrierSegmentCollider[],metersPerLat:my,metersPerLon:mx,toLocal:(la:number,lo:number)=>({east:(lo-lon)*mx,south:-(la-lat)*my,elev:1.4,rawElev:1.4,curveDrop:0})};
-buildContinuousBridge(road,bridge);assert.ok(bridge.strips.length>10);assert.ok(bridge.strips.every(s=>s.roadWidthM>=4.2&&s.kind==='overpass'));
+buildContinuousBridge(road,bridge);assert.ok(bridge.strips.length>10);assert.ok(bridge.strips.every(s=>s.roadWidthM>=2.2&&s.kind==='overpass'&&s.triangles?.length===4));assert.ok(bridge.strips.some(s=>s.roadWidthM>=4.19));assert.ok(bridge.strips.some(s=>s.roadWidthM===2.2));
 const deckMesh=new T.Mesh(toBufferGeometry(bridge.bridgeWalkways)!,new T.MeshBasicMaterial({side:T.DoubleSide}));
 const bridgeSystem=new WorldCollisionSystem();bridgeSystem.registerChunk({chunkId:'overpass',minLat:lat-.01,maxLat:lat+.01,minLon:lon-.01,maxLon:lon+.01,strips:bridge.strips,disks:[],barriers:bridge.barriers,buildings:[],culvertCount:0});
 let measured=0,maxDelta=0;
 for(const s of bridge.strips){
  const la=(s.lat1+s.lat2)/2,lo=(s.lon1+s.lon2)/2,expected=(s.startElevM+s.endElevM)/2;
  // Same 1.5 m local vertical window as production: an unrelated higher span is not the player surface.
- const hits=new T.Raycaster(new T.Vector3((lo-lon)*mx,expected+.5,-(la-lat)*my),new T.Vector3(0,-1,0),0,1.5).intersectObject(deckMesh).filter(h=>h.face&&h.face.normal.y>0.5);
+ const hits=new T.Raycaster(new T.Vector3((lo-lon)*mx,expected+.32,-(la-lat)*my),new T.Vector3(0,-1,0),0,1.32).intersectObject(deckMesh).filter(h=>h.face&&h.face.normal.y>0.5);
  const v=hits[0]?.point.y;
  const support=bridgeSystem.querySurface(la,lo,expected,1.4);
  if(v===undefined||!support.hasCollider||Math.abs(v-support.elevM)>.006)throw Error('Overpass local parity mismatch '+JSON.stringify({la,lo,expected,mesh:v,hits:hits.map(h=>h.point.y),support,strip:s}));
@@ -49,3 +49,8 @@ for(const s of bridge.strips){
 }
 console.log('Maximum local overpass mesh/support delta (m)',maxDelta);
 assert.ok(bridge.barriers.every(b=>b.endTopElevM!==undefined));console.log('Covered drain ray/support, canal rail exclusion, clipped pedestrian crossing, and '+measured+' overpass deck sections verified');
+
+import {deckTriangleElevation} from '../src/planet/pedestrianDeckSupport.ts';
+const tri=[[[lat,lon,1],[lat,lon+1/mx,1],[lat-1/my,lon,2]]] as const;
+assert.equal(deckTriangleElevation(tri,lat-.2/my,lon+1.1/mx),null);
+assert.ok(Math.abs(deckTriangleElevation(tri,lat-.25/my,lon+.25/mx)!-1.25)<1e-7);

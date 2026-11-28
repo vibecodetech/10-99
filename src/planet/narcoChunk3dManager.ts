@@ -83,6 +83,7 @@ interface LoadedChunkGpu {
   walkableBridges: WalkableBridgeDeck[];
   buildingRecords: BuildingInspectRecord[];
   corridor: ResolvedChunkCorridor;
+  ownedCanals: ResolvedChunkCorridor['waterwaySegments'];
   collisionBundle: ChunkCollisionBundle;
   debugOverlays: ChunkDebugOverlays | null;
   geometries: THREE.BufferGeometry[];
@@ -167,6 +168,11 @@ export class NarcoChunk3dManager extends THREE.Group {
   probeVisibleSupport(coord: GeodeticCoord, origin: FloatingOrigin): number | null {
     if (!this.visible) return null;
     return probeChunkSurface([...this.loaded.values()].filter(e => e.group.visible).map(e => e.group), coord, origin);
+  }
+
+  /** Only mask terrain where an actual visible channel mesh has been emitted. */
+  getVisibleCanalSegments():ResolvedChunkCorridor['waterwaySegments']{
+    return [...this.loaded.values()].filter(e=>e.group.visible).flatMap(e=>e.ownedCanals);
   }
 
   hasActiveGeometry(): boolean {
@@ -403,6 +409,7 @@ export class NarcoChunk3dManager extends THREE.Group {
       walkableBridges: roads.walkableBridges,
       buildingRecords: buildings.inspectRecords,
       corridor,
+      ownedCanals:corridor.waterwaySegments.filter(s=>s.kind==='canal'&&ownsWaterway(s.waterwayId)),
       collisionBundle,
       debugOverlays: null,
       geometries,

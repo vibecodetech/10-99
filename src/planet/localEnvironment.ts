@@ -46,6 +46,7 @@ import {
 import {BiomeFoliageLayer} from './biomeFoliageLayer.ts';
 import {createGroundDetailTexture} from './biomeGeometryFactory.ts';
 import {NarcoChunk3dManager} from './narcoChunk3dManager.ts';
+import {LocalCanalMask} from './localCanalMask.ts';
 import {SettlementBuilder} from './settlementBuilder.ts';
 
 const PATCH_CUTOUT_RADIUS_M = 289.2;
@@ -54,6 +55,7 @@ const PATCH_HALF_SIZE_M = 310.0;
 
 export class LocalEnvironment extends THREE.Group {
   private readonly patchGroup = new THREE.Group();
+  private readonly canalMask=new LocalCanalMask();
   private readonly foliage = new BiomeFoliageLayer();
   private readonly settlements: SettlementBuilder;
   private readonly chunk3d: NarcoChunk3dManager;
@@ -116,6 +118,7 @@ export class LocalEnvironment extends THREE.Group {
       side: THREE.FrontSide,
     });
     this.microTerrainMat.onBeforeCompile = (shader) => {
+      shader.uniforms.uCanalMask={value:this.canalMask.texture};
       shader.uniforms.uBakedMap = this.drapeUniforms.uBakedMap;
       shader.uniforms.uBakedBlend = this.drapeUniforms.uBakedBlend;
       shader.vertexShader = shader.vertexShader
@@ -125,6 +128,7 @@ export class LocalEnvironment extends THREE.Group {
         .replace(
           '#include <common>',
           `#include <common>
+           uniform sampler2D uCanalMask;
            uniform sampler2D uBakedMap;
            uniform float uBakedBlend;
            varying vec2 vMicroXZ;`
@@ -133,7 +137,9 @@ export class LocalEnvironment extends THREE.Group {
           '#include <clipping_planes_fragment>',
           `#include <clipping_planes_fragment>
            float microDist = length(vMicroXZ);
-           if (microDist > ${PATCH_OUTER_CLIP_M.toFixed(1)}) discard;`
+           if (microDist > ${PATCH_OUTER_CLIP_M.toFixed(1)}) discard;
+           vec2 canalUv=vMicroXZ/${(PATCH_HALF_SIZE_M*2).toFixed(1)}+vec2(0.5);
+           if(texture2D(uCanalMask,canalUv).r>0.5) discard;`
         )
         .replace(
           '#include <color_fragment>',
@@ -152,7 +158,7 @@ export class LocalEnvironment extends THREE.Group {
            }`
         );
     };
-    this.microTerrainMat.customProgramCacheKey = () => 'narco-micro-terrain-v4';
+    this.microTerrainMat.customProgramCacheKey = () => 'narco-micro-terrain-v5-canal-mask';
 
     this.microTerrainMesh = new THREE.Mesh(this.microTerrainGeo, this.microTerrainMat);
     this.microTerrainMesh.receiveShadow = true;
@@ -321,6 +327,7 @@ export class LocalEnvironment extends THREE.Group {
     const posAttr = this.microTerrainGeo.getAttribute('position') as THREE.BufferAttribute;
     const colAttr = this.microTerrainGeo.getAttribute('color') as THREE.BufferAttribute;
     const hasInfra = this.chunk3d.hasActiveGeometry();
+    this.canalMask.rebuild(this.chunk3d.getVisibleCanalSegments(),centerLat,centerLon,metersPerLat,metersPerLon,PATCH_HALF_SIZE_M);
 
     for (let i = 0; i < posAttr.count; i++) {
       const lx = posAttr.getX(i);
@@ -367,6 +374,7 @@ export class LocalEnvironment extends THREE.Group {
     this.foliage.dispose();
     this.groundDetailTex.dispose();
     this.bakedPatchTex.dispose();
+    this.canalMask.dispose();
     this.microTerrainGeo.dispose();
     this.microTerrainMat.dispose();
   }

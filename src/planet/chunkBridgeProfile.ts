@@ -66,7 +66,8 @@ export function buildPolylinePoints(
 
 export function computeBridgeEdges(
   pts: SpanPoint[],
-  halfW: number
+  halfW: number,
+  halfWidths?:readonly number[]
 ): {
   leftEdge: Array<{x: number; y: number; z: number}>;
   rightEdge: Array<{x: number; y: number; z: number}>;
@@ -94,8 +95,14 @@ export function computeBridgeEdges(
     const tl = Math.hypot(tx, tz) || 1;
     const nx = -(tz / tl);
     const nz = tx / tl;
-    leftEdge.push({x: p.e - nx * halfW, y: p.deckY, z: p.s - nz * halfW});
-    rightEdge.push({x: p.e + nx * halfW, y: p.deckY, z: p.s + nz * halfW});
+    const w=halfWidths?.[i]??halfW;
+    // For variable-width pedestrian landings, miter across the actual angle.
+    const prev=i>0?pts[i-1]:null,next=i+1<pts.length?pts[i+1]:null;
+    const seg=next??prev;
+    const dot=seg?Math.abs(nx*(-(seg.s-p.s))+nz*(seg.e-p.e))/Math.max(.001,Math.hypot(seg.e-p.e,seg.s-p.s)):1;
+    const width=halfWidths?w/Math.max(.75,dot):w;
+    leftEdge.push({x:p.e-nx*width,y:p.deckY,z:p.s-nz*width});
+    rightEdge.push({x:p.e+nx*width,y:p.deckY,z:p.s+nz*width});
   }
   return {leftEdge, rightEdge};
 }

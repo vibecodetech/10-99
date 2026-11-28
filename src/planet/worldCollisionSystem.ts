@@ -33,6 +33,8 @@
 import {narcoHydrology} from '../world/narcoHydrology.ts';
 import type {SurfaceCollisionSample, SurfaceKind} from '../types.ts';
 
+import {deckTriangleElevation,type DeckTriangle} from './pedestrianDeckSupport.ts';
+
 const M_PER_LAT = 111_132.0;
 const CELL_LAT = 0.00036; // ~40 m spatial hash cell height
 const CELL_LON = 0.00038; // ~40 m spatial hash cell width at Belize latitude
@@ -50,6 +52,8 @@ export interface SurfaceStripCollider {
   roadWidthM: number;
   /** True only for elevated grade-separated pedestrian overpasses/flyovers. */
   isElevated?: boolean;
+  /** Exact triangle footprint for switchback decks; legacy road strips omit this. */
+  triangles?: readonly DeckTriangle[];
 }
 
 export interface SurfaceDiskCollider {
@@ -448,21 +452,21 @@ export class WorldCollisionSystem {
       // 2. Check oriented strip colliders (roads, culverts, sidewalks, medians, bridges, overpasses)
       for (let i = 0; i < cell.strips.length; i++) {
         const s = cell.strips[i];
-        const px = (lonDeg - s.lon1) * mPerLon;
-        const py = (latDeg - s.lat1) * M_PER_LAT;
-        const dx = (s.lon2 - s.lon1) * mPerLon;
-        const dy = (s.lat2 - s.lat1) * M_PER_LAT;
-        const lenSq = dx * dx + dy * dy;
-        if (lenSq < 0.04) continue;
-        const len = Math.sqrt(lenSq);
-        const tRaw = (px * dx + py * dy) / lenSq;
-        const endSlack = 0.28 / len;
-        if (tRaw < -endSlack || tRaw > 1 + endSlack) continue;
-        const tc = Math.max(0, Math.min(1, tRaw));
-        const perp = Math.hypot(px - dx * tc, py - dy * tc);
-        if (perp > s.halfWidthM) continue;
-
-        const elev = s.startElevM + (s.endElevM - s.startElevM) * tc;
+        let elev:number;
+        if(s.triangles){
+          const y=deckTriangleElevation(s.triangles,latDeg,lonDeg);
+          if(y===null)continue;
+          elev=y;
+        }else{
+          const px=(lonDeg-s.lon1)*mPerLon,py=(latDeg-s.lat1)*M_PER_LAT;
+          const dx=(s.lon2-s.lon1)*mPerLon,dy=(s.lat2-s.lat1)*M_PER_LAT;
+          const lenSq=dx*dx+dy*dy;if(lenSq<0.04)continue;
+          const len=Math.sqrt(lenSq),tRaw=(px*dx+py*dy)/lenSq,endSlack=0.28/len;
+          if(tRaw< -endSlack||tRaw>1+endSlack)continue;
+          const tc=Math.max(0,Math.min(1,tRaw));
+          if(Math.hypot(px-dx*tc,py-dy*tc)>s.halfWidthM)continue;
+          elev=s.startElevM+(s.endElevM-s.startElevM)*tc;
+        }
 
         // A surface beyond upward step reach cannot provide ground support.
         if (!forSpawn && elev > currentAltM + 0.32) continue;
