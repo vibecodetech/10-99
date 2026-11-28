@@ -209,7 +209,8 @@ export class HudController {
     brand.textContent = '10-99';
     // Keep the baked version visible in gameplay recordings, independent of network state.
     const version = document.createElement('span');
-    version.className = 'hud-region tabular';
+    // Keep the region selector unique for telemetry and browser tests.
+    version.className = 'tabular';
     version.dataset.gameVersion = 'hud';
     version.textContent = `v${GAME_VERSION}`;
     this.regionEl = document.createElement('span');
