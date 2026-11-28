@@ -305,3 +305,8 @@ Prior chat analysis of Screen Recording 2026-11-28 011701.mp4 (reported 3m43s, e
 
 ## v0.1.19 exact-SHA follow-up
 f8b126e0, run 46122312010 attempt 1: engineering/knowledge PASS, exact deployed identity PASS, smoke queue 10 failures. Hotel entry/cycle fail locally and deployed near longitude -88.188373, target -88.1883555; cause unproven. Manuel Esquivel/Belmopan both cores; local lighthouse and flight drawer timeout. Local offshore PASS. Handoff artifact 15254667377 downloaded; gameplay media not independently inspected in this iteration. Owner MS02/MS1128/011701 remain OPEN. v0.1.20 fail-fast gate is not building or destination acceptance.
+
+
+## v0.1.21 deferred verified chunk mirror
+v0.1.20 exact SHA 4161fd4a, run 46125938663 attempt 1: engineering/knowledge PASS, deployed identity verified; core local 25/4/1, deployed 28/2/0; flight 11/0/0 each; world 10/2/0 each; queue 10 issues. Local core trace artifact 15256296206: deadline pending bz_r82_c42, bz_r78_c28/c29, bz_r90_c60. Pack HTTP 200 in 17–34 ms; exact stalled internal stage not established. Hotel threshold/cycle still fail in both worlds. Optional IndexedDB write was awaited before verified RAM publication; v0.1.21 defers serialization and mirror write behind a task boundary, checks generation before starting, logs mirror failure without rejecting RAM. This removes a proven critical-path dependency, not proof of deadline root cause. No source or acceptance changes; exact-SHA smoke pending.
+

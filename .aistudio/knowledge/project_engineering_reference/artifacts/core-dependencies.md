@@ -58,3 +58,8 @@ Snapshot dfb744ae8c83d0e5069704bdc4325d4807a86c3f. 15/15 selected files read. Di
 
 ### v0.1.20 destination gate
 spawnPreparation.ts owns generation-scoped required-load aggregation, deadline and lease lifecycle; earthSceneScript.ts injects repository loads and construction. tests/spawn-preparation.ts adds fail-fast failed/hung and no-late-construction controls. Console diagnostics contain chunk IDs only. No cache/network ownership change.
+
+
+## v0.1.21 deferred verified chunk mirror
+v0.1.20 exact SHA 4161fd4a, run 46125938663 attempt 1: engineering/knowledge PASS, deployed identity verified; core local 25/4/1, deployed 28/2/0; flight 11/0/0 each; world 10/2/0 each; queue 10 issues. Local core trace artifact 15256296206: deadline pending bz_r82_c42, bz_r78_c28/c29, bz_r90_c60. Pack HTTP 200 in 17–34 ms; exact stalled internal stage not established. Hotel threshold/cycle still fail in both worlds. Optional IndexedDB write was awaited before verified RAM publication; v0.1.21 defers serialization and mirror write behind a task boundary, checks generation before starting, logs mirror failure without rejecting RAM. This removes a proven critical-path dependency, not proof of deadline root cause. No source or acceptance changes; exact-SHA smoke pending.
+narcoWorldRepo.ts -> deferredChunkMirror.ts -> injected IndexedDB write; tests/deferred-chunk-mirror.ts -> helper; package.json test:unit registers regression.

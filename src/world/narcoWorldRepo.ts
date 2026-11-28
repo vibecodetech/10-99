@@ -1,4 +1,6 @@
 /**
+ * v0.1.21: deferredChunkMirror.ts separates verified RAM readiness from optional L2 writes.
+ * Tests deferred-chunk-mirror.ts; persistence.md. Browser acceptance pending.
  * File: src/world/narcoWorldRepo.ts — Layer 2 persistent repository & Layer 3 streamer
  *
  * Purpose:
@@ -29,6 +31,7 @@
  *   - Regions outside Belize use NARCO's persistent global planetary baseline.
  */
 
+import {deferChunkMirror} from './deferredChunkMirror.ts';
 import {
   narcoElevationGrid,
   parseNarcoElevationBinary,
@@ -268,12 +271,14 @@ class NarcoWorldRepo {
         throw Error('Chunk integrity failure: '+chunkId);
       }
       requireCurrent();
-      const persisted=await this.idb.put('baseline_chunks',{
+      // Verified RAM residency must not wait for the optional persistent mirror.
+      // Capture immutable verified data; defer serialization and IDB transaction.
+      const verifiedData=data;
+      deferChunkMirror(current,()=>this.idb.put('baseline_chunks',{
         key:chunkId,buildId:manifest.buildId,sha256:entry.sha256,
-        byteSize:new TextEncoder().encode(JSON.stringify(data)).byteLength,storedAt:Date.now(),payload:data
-      });
-      if(!persisted)console.warn('Verified chunk resident; IndexedDB mirror unavailable: '+chunkId);
-      requireCurrent();
+        byteSize:new TextEncoder().encode(JSON.stringify(verifiedData)).byteLength,
+        storedAt:Date.now(),payload:verifiedData,
+      }),()=>console.warn('Verified chunk resident; IndexedDB mirror unavailable: '+chunkId));
       return {data,source:'narco-repo'};
     },data=>narcoHydrology.ingestChunk(data),failure=>console.warn('Chunk load failed; retry cooldown',failure),()=>this.emit());
   }

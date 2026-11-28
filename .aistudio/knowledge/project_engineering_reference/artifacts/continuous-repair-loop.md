@@ -56,3 +56,8 @@ v0.1.18 completed run 46120234356 verified deployed identity and two flight suit
 
 ## v0.1.20 continuation
 v0.1.19 f8b126e0 engineering/knowledge PASS; smoke 46122312010 failed, deployed exact identity PASS. Queue recorded 10 failures: Manuel Esquivel/Belmopan both cores, local lighthouse, local flight drawer, hotel doorway and cycle both worlds. Offshore local core now PASS; do not treat earlier failure as current. Destination gate had a concrete latency defect: Promise.all waited for every load even after a required load returned false. Fail fast and emit SPAWN_PREPARATION_FAILURE with failedId/pendingIds/deadline; test failed plus hung load, no late construction. Next inspect exact-SHA diagnostics, chunk cache admission/cooldown/network and actual hotel threshold. No source edits, no weakened smoke, all owner findings remain OPEN.
+
+
+## v0.1.21 deferred verified chunk mirror
+v0.1.20 exact SHA 4161fd4a, run 46125938663 attempt 1: engineering/knowledge PASS, deployed identity verified; core local 25/4/1, deployed 28/2/0; flight 11/0/0 each; world 10/2/0 each; queue 10 issues. Local core trace artifact 15256296206: deadline pending bz_r82_c42, bz_r78_c28/c29, bz_r90_c60. Pack HTTP 200 in 17–34 ms; exact stalled internal stage not established. Hotel threshold/cycle still fail in both worlds. Optional IndexedDB write was awaited before verified RAM publication; v0.1.21 defers serialization and mirror write behind a task boundary, checks generation before starting, logs mirror failure without rejecting RAM. This removes a proven critical-path dependency, not proof of deadline root cause. No source or acceptance changes; exact-SHA smoke pending.
+
