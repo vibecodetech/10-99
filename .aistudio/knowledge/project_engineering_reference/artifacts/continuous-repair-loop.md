@@ -92,3 +92,6 @@ Baseline 6ec5b066 engineering CI PASS 46161225018 and knowledge PASS 46161225039
 
 ### v0.1.27-alpha — broad engineering audit
 Baseline a83777af CI 46161740837 FAIL: TS2304 dirX/dirZ, unit/geometry skipped, world integrity PASS 5,382 records, build PASS. Knowledge map PASS 46161740914; browser 46161740854 active at inspection. Repaired nameplate tangent, building overlap broad phase, positive sidewalk cuts and fallback update order. New tests and docs; local validation NOT RUN, new CI/deployment/owner acceptance pending. No issue closure.
+
+### v0.1.28-alpha — architectural references
+Baseline 361b390 engineering PASS 46162218247, knowledge PASS 46162218226; browser 46162218238 in progress. Owner references reviewed and indexed; bounded ridge roof implementation, source tag priority and wall infill. Local full validation NOT RUN; new CI/deployment/owner pending. Architecture interior, ground grade, complex roof, roads, L2 persistent assembly and realism acceptance remain OPEN.

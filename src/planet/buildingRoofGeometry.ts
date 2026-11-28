@@ -3,7 +3,9 @@
  * Layer L3; emits provisional roof mesh and identical geographic support triangles.
  * Caller owns buffers and registry; no source or persistent asset mutation.
  * Depends on chunkBuildingSurfaces.ts, chunkGeometryUtils.ts types, constants.ts,
- * pedestrianDeckSupport.ts types. Consumer chunkBuildingBuilder.ts.
+ * pedestrianDeckSupport.ts types, buildingRidgeRoofPlan.ts. Consumers chunkBuildingBuilder.ts,
+ * raisedBuildingMass.ts. v0.1.28: ridge top faces and separate wall-material gable ends;
+ * exact support only from upward faces, inferred/explicit shape provenance. Tests building-ridge-roofs.ts.
  * Public emitBuildingRoof. Local east/up/south metres, WGS84 degrees, ASL.
  * Deterministic, no IO. A convex fan is admissible only when its center and
  * eaves pass orientation checks. Concave/ambiguous roofs use a bounded flat
@@ -15,12 +17,14 @@
  * CHANGELOG.md v0.1.19-alpha. Status experimental; survey and live acceptance open.
  */
 import {emitConstrainedFlatRoof,pushColoredTri,pushWallQuad} from './chunkBuildingSurfaces.ts';
+import {planRidgeRoof,type RidgeRoofProfile,type RoofFace} from './buildingRidgeRoofPlan.ts';
 import type {PosNormUvColBuf} from './chunkGeometryUtils.ts';
 import type {DeckTriangle,DeckVertex} from './pedestrianDeckSupport.ts';
 import {WGS84_MEAN_RADIUS} from '../constants.ts';
 type Point={e:number;s:number};
 type Input={ring:readonly Point[];eaves:readonly Point[];center:Point;flat:boolean;
- baseY:number;peakY:number;lat:number;lon:number;my:number;mx:number;rgb:readonly[number,number,number]};
+ baseY:number;peakY:number;lat:number;lon:number;my:number;mx:number;rgb:readonly[number,number,number];
+ profile?:RidgeRoofProfile;profileEvidence?:'source-tag'|'inferred';wallRgb?:readonly[number,number,number];endBuffer?:PosNormUvColBuf};
 function cross(a:Point,b:Point,c:Point){
  return (b.e-a.e)*(c.s-a.s)-(b.s-a.s)*(c.e-a.e);
 }
@@ -45,10 +49,20 @@ function validFan(ring:readonly Point[],center:Point):boolean{
 export function emitBuildingRoof(buf:PosNormUvColBuf,input:Input){
  const {ring,eaves,center,flat,baseY,peakY,lat,lon,my,mx,rgb}=input;
  const start=buf.pos.length;
- const fan=!flat&&validFan(ring,center)&&validFan(eaves,center);
+ // Ridge planning uses the exact wall contour. Nonmatching overhangs need
+ // separately constructed soffits; retain the old fan/fallback in that case.
+ const sameContour=ring.length===eaves.length&&ring.every((p,i)=>p.e===eaves[i].e&&p.s===eaves[i].s);
+ const ridge=!flat&&input.profile&&sameContour?planRidgeRoof(ring,baseY,peakY,input.profile):null;
+ const fan=!ridge&&!flat&&validFan(ring,center)&&validFan(eaves,center);
+ const emitFace=(target:PosNormUvColBuf,face:RoofFace,color:readonly[number,number,number])=>{
+  const [a,b,c]=face;
+  pushColoredTri(target,a.e,a.y,a.s,a.e*.32,a.s*.32,...color,
+   b.e,b.y,b.s,b.e*.32,b.s*.32,...color,c.e,c.y,c.s,c.e*.32,c.s*.32,...color);
+ };
  // Only use a pitched fan for a simple convex envelope. A flat provisional
  // substitute is not an accepted architectural profile for a concave building.
- if(!fan)emitConstrainedFlatRoof(buf,ring,peakY,rgb);
+ if(ridge){for(const face of ridge.top)emitFace(buf,face,rgb);}
+ else if(!fan)emitConstrainedFlatRoof(buf,ring,peakY,rgb);
  else{
   const [r,g,b]=rgb;
   for(let i=0;i<eaves.length;i++){
@@ -70,7 +84,10 @@ export function emitBuildingRoof(buf:PosNormUvColBuf,input:Input){
  // Concave pitched fallback formerly left a visible air gap from wall top
  // to the flat peak. Close the existing envelope without adding support faces
  // or extending outside the footprint. Flat parapets already own these walls.
- if(!fan&&!flat&&peakY>baseY){
+ // End walls close the gable at the same ridge and wall datum, but must
+ // never become horizontal support or an opaque roof texture on masonry.
+ if(ridge)for(const face of ridge.ends)emitFace(input.endBuffer??buf,face,input.wallRgb??rgb);
+ if(!ridge&&!fan&&!flat&&peakY>baseY){
   const area=ring.reduce((n,p,i)=>{const q=ring[(i+1)%ring.length];return n+p.e*q.s-q.e*p.s;},0);
   const perimeter=area<0?ring:[...ring].reverse();
   for(let i=0;i<perimeter.length;i++){
@@ -78,5 +95,7 @@ export function emitBuildingRoof(buf:PosNormUvColBuf,input:Input){
    if(len>.001)pushWallQuad(buf,a.e,a.s,b.e,b.s,baseY,peakY,0,len/4.2,0,(peakY-baseY)/4.2,...rgb,.9,1);
   }
  }
- return {triangles,note:fan?'provisional convex pitched roof':flat?'provisional footprint-constrained flat roof':'unverified concave roof profile; bounded flat proxy'};
+ const note=ridge?('provisional '+input.profile+' ridge roof; '+(input.profileEvidence==='source-tag'?'source roof-shape tag, ridge placement inferred':'inferred profile and ridge placement')):
+  fan?'provisional convex pitched roof':flat?'provisional footprint-constrained flat roof':'unverified concave roof profile; bounded flat proxy';
+ return {triangles,note:input.profile&&!ridge&&!flat?note+'; requested '+input.profile+' ridge unresolved':note};
 }

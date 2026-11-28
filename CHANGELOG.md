@@ -6,6 +6,11 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.28-alpha] — 2026-11-28
+### Reference-led architectural construction
+- Added explicit gable/hip ridge planning for near-rectangular footprints; source roof form takes precedence over generic flat-category defaults. Untagged residential roofs may use a clearly inferred gable. Actual footprint, existing wall datum and total roof envelope retained. Gable end infill is wall material and excluded from upward support; incompatible outlines retain explicit fallback. No surveyed roof pitch, rafters, soffit or compound valleys claimed.
+- Added independent projected roof ray and collision support regressions, both windings, extended ridge, hip ends, gable closure and unsupported outline negatives. Owner's 14 architectural reference files indexed as design evidence, not building surveys. CI/deployment/owner acceptance pending.
+
 ## [0.1.27-alpha] — 2026-11-28
 ### Engineering re-audit and targeted repairs
 - Repair missing nameplate wall-tangent variables introduced in v0.1.26; normalized existing edge tangent used directly. Baseline CI 46161740837 failed TS2304 and skipped unit/geometry suites.

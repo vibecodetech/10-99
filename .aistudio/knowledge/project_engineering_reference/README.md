@@ -13,6 +13,7 @@
 | Current architecture, system ownership and runtime sequences | [architecture.md](artifacts/architecture.md) |
 | Gameplay mechanics and controls | [gameplay.md](artifacts/gameplay.md) |
 | Geography, source provenance and reconstruction | [world-reconstruction.md](artifacts/world-reconstruction.md) |
+| Owner architectural and civil reference standard | [architectural-reference-standard.md](artifacts/architectural-reference-standard.md) |
 | Geodesy, movement and collision contracts | [geodesy-physics.md](artifacts/geodesy-physics.md) |
 | Actual local data models, storage, ERD and residency | [persistence.md](artifacts/persistence.md) |
 | Future backend, networking and security (planned) | [backend.md](artifacts/backend.md) |

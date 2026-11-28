@@ -69,6 +69,8 @@
  * v0.1.27: buildingFootprintConflictIndex.ts preprojects and indexes source rings;
  * nameplate tangent uses existing normalized edge vector. Tests building-footprint-index.ts,
  * urban-detail-repair.ts; CHANGELOG.md. CI/owner acceptance pending.
+ * v0.1.28: buildingRoofGeometry.ts consumes explicit or provisional ridge profile;
+ * gable infill uses wall buffer and same wall/roof datum. tests/building-ridge-roofs.ts.
  *   - Tests: urban-engine-continuity.ts; parcel/architecture accuracy remains unverified.
  * Limitations:
  *   - Procedurally approximates facades from OSM footprints, levels, and tags.
@@ -505,7 +507,13 @@ export function buildChunkBuildingsGeometry(
     // Every roof support triangle comes from the actual emitted roof geometry.
     // Do not fan across a concave footprint or give it a fictional level roof
     // collider at the apex. Unknown profiles remain provisional.
+    // Use the known source form before category inference. For untagged
+    // residential roofs try a provisional gable; incompatible rings retain
+    // explicit fallback provenance. Exact surveyed ridge/pitch remains open.
+    const profile=!spec.isFlatParapet&&(source.roofShape==='gabled'||source.roofShape==='hipped')?source.roofShape:
+      !spec.isFlatParapet&&!source.roofShape&&spec.semantic==='residential'?'gabled':undefined;
     const roof=emitBuildingRoof(roofs,{ring,eaves:ring,center:{e:cx,s:cz},
+      profile,profileEvidence:source.roofShape===profile&&profile?'source-tag':'inferred',wallRgb:spec.wallRgb,endBuffer:walls,
       flat:spec.isFlatParapet,baseY:wallTopY-Math.min(.06,spec.heightM*.1),peakY:roofPeakY,
       lat:anchorLat,lon:anchorLon,my:metersPerLat,mx:metersPerLon,rgb:[rr,rg,rb]});
 

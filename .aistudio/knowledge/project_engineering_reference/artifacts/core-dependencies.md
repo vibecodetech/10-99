@@ -100,3 +100,6 @@ Graded sill contact: worldCollisionSystem.ts uses finiteBarrierContact.ts; tests
 ### v0.1.27
 - buildingFootprintConflictIndex.ts -> buildingStairPlan.ts exact overlap predicate and shell/world registry types. Builder creates one transient grid per chunk, calls it with current derived ring and own ID; raw source preserved. tests/building-footprint-index.ts compares with prior exhaustive predicate; validateGeometry.mjs registers it.
 - roadSidewalkSpans.ts -> roadCrossingIntervals.ts pedestrianOpenSpans; ordinary side ribbon emitter preserves positive cut intervals; tests/reality-first.ts. localEnvironment.ts calls existing settlement visibility setter before update, no new runtime edge. Building nameplate existing wall tangent restored.
+
+### v0.1.28
+- buildingRidgeRoofPlan.ts pure local metre triangle plan -> buildingRoofGeometry.ts -> chunkBuildingBuilder.ts (roof top buffer, wall-material gable end buffer), roof support triangles -> existing worldCollisionSystem.ts. chunkBuildingDetails.ts prioritizes explicit supported shape tags. tests/building-ridge-roofs.ts exercises both winding orientations, rays and support; scripts/validateGeometry.mjs registers.

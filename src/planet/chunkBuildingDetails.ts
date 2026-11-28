@@ -283,10 +283,12 @@ export function getArchitecturalSpec(
     semantic === 'civic' ||
     semantic === 'school';
 
-  const isFlatParapet =
+  // Supported source roof-shape tags take precedence over semantic defaults.
+  // The tag specifies form, not a surveyed ridge, pitch or parapet detail.
+  const isFlatParapet = b.roofShape==='flat'?true:
+    b.roofShape==='gabled'||b.roofShape==='hipped'?false:
     semantic !== 'church' &&
-    (b.roofShape === 'flat' ||
-      semantic === 'bank' ||
+    (semantic === 'bank' ||
       semantic === 'hotel' ||
       (semantic === 'retail' && levels >= 2) ||
       levels >= 3 ||
