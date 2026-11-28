@@ -4,7 +4,7 @@
  * Responsibilities: Input, occupied/parked lifecycle, fixed-step dynamics, camera, HUD and render transform.
  * Non-responsibilities: World persistence, multiplayer, certified simulator physics.
  * Layer/state ownership: local gameplay/engineering; no authoritative backend.
- * Depends on: three, dumpTruckSpec.ts, dumpTruckDynamics.ts, dumpTruckMesh.ts, dumpTruckWorld.ts, character/fixedStepClock.ts, geodesy/*, types.ts
+ * Depends on: character/cameraArm.ts, three, dumpTruckSpec.ts, dumpTruckDynamics.ts, dumpTruckMesh.ts, dumpTruckWorld.ts, character/fixedStepClock.ts, geodesy/*, types.ts
  * Depended on by: planet/earthSceneScript.ts
  * Public surface/contracts: DumpTruckController methods; explicit spawn/entry/exit failure messages
  * Units: SI, ECEF, degrees, radians
@@ -20,7 +20,8 @@ import {initialTruck,stepTruck} from './dumpTruckDynamics.ts';
 import {DumpTruckMesh} from './dumpTruckMesh.ts';
 import {offsetTruck,TruckWorld,type TruckPose} from './dumpTruckWorld.ts';
 import {FixedStepClock} from '../character/fixedStepClock.ts';
-import {geodeticToEcef,setEnuQuaternion,geodesicDistanceMeters} from '../geodesy/wgs84.ts';
+import {clearCameraFraction} from '../character/cameraArm.ts';
+import {geodeticToEcef,ecefToGeodetic,setEnuQuaternion,geodesicDistanceMeters} from '../geodesy/wgs84.ts';
 import type {FloatingOrigin} from '../geodesy/floatingOrigin.ts';
 import type {GeodeticCoord,PlayerTelemetry} from '../types.ts';
 export class DumpTruckController{
@@ -109,6 +110,18 @@ export class DumpTruckController{
   // Exterior hood view avoids looking out through the solid procedural cab.
   const eye=new THREE.Vector3(0,this.cab?2.72:5.1,this.cab?-3.55:11.5).applyQuaternion(this.mesh.quaternion).add(this.mesh.position);
   const target=new THREE.Vector3(0,this.cab?2.6:1.6,this.cab?-18:-1.5).applyQuaternion(this.mesh.quaternion).add(this.mesh.position);
+  // Sweep the chase arm through registered physical obstacles. Keep an
+  // exterior camera anchor above the truck; do not mutate vehicle physics.
+  if(!this.cab){
+   const anchor=new THREE.Vector3(0,3.65,0).applyQuaternion(this.mesh.quaternion).add(this.mesh.position);
+   const sample=new THREE.Vector3(),ecef={x:0,y:0,z:0};
+   const fraction=clearCameraFraction(anchor.distanceTo(eye),t=>{
+    sample.copy(anchor).lerp(eye,t);origin.localToEcef(sample,ecef);
+    const geo=ecefToGeodetic(ecef.x,ecef.y,ecef.z);
+    return this.world.cameraBlocked(geo);
+   });
+   eye.lerp(anchor,1-fraction);
+  }
   camera.position.copy(eye);camera.up.set(0,1,0).applyQuaternion(this.q);camera.lookAt(target);
   // Restore global up convention for existing character/free-flight camera code.
   camera.up.set(0,1,0);

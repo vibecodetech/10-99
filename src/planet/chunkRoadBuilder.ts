@@ -11,7 +11,8 @@
  * Responsibilities:
  *   - Emit every road, culvert, junction, roundabout, sidewalk, median, bridge,
  *     and overpass collider from the EXACT same resolved coordinates as the
- *     rendered meshes (zero fall-throughs, zero collider-vs-visual drift).
+ *     rendered meshes where supported; legacy strip/disk approximations still
+ *     require independent mesh/collider parity validation.
  *   - Keep approach sidewalks & lane markings cleanly OUTSIDE roundabouts and
  *     junction interiors, and replace colliding dual-carriageway inner slabs
  *     with coordinated curbed central medians.
@@ -135,6 +136,7 @@ export function buildChunkRoadsGeometry(
       bridgeWalkways,
       concrete,
       steel,
+      yellowGuardrail,
       pedestrianRail,
       pedestrianFence,
       laneWhite,

@@ -48,3 +48,14 @@ for(const direction of [1,-1]){
  for(let i=0;i<80;i++){const next=world.fit(offsetTruck(pose.geo,h,0,.25),h,true,pose);assert.ok(next,world.getLastFitFailure());pose=next;}
 }
 console.log('North Front short bridge: shared source endpoints, consistent provisional width, triangle bounds, 160 controlled truck steps verified');
+
+// Historic Swing Bridge must not generate a fictional overhead through-truss.
+// Inspect generated steel and rail vertices over the central carriageway.
+const swingRoad={...road,id:'swing-fixture',name:'Swing Bridge',width:6.4,coords:[[lat,lon],[lat+37/my,lon]] as [number,number][]};
+const swingCtx={...ctx,asphalt:createPosNormUvBuf(),bridgeWalkways:createPosNormUvBuf(),concrete:createPosNormUvBuf(),steel:createPosNormUvBuf(),yellowGuardrail:createPosNormUvBuf(),laneWhite:createPosNormUvBuf(),walkableBridges:[],strips:[] as SurfaceStripCollider[],barriers:[] as BarrierSegmentCollider[]};
+buildContinuousBridge(swingRoad,swingCtx);
+assert.ok(swingCtx.yellowGuardrail.pos.length>0);
+for(const buffer of [swingCtx.steel,swingCtx.yellowGuardrail])for(let i=0;i<buffer.pos.length;i+=3){
+ if(Math.abs(buffer.pos[i])<2.5)assert.ok(buffer.pos[i+1]<3.4,'fictional overhead member over Swing Bridge carriageway');
+}
+assert.ok(swingCtx.barriers.some(b=>b.endTopElevM!==undefined),'grade-following side structure required');

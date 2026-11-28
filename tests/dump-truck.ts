@@ -18,6 +18,7 @@ import assert from 'node:assert/strict';
 import {DUMP_TRUCK as S,truckMass} from '../src/vehicle/dumpTruckSpec.ts';
 import {initialTruck,stepTruck} from '../src/vehicle/dumpTruckDynamics.ts';
 import {offsetTruck,TruckWorld} from '../src/vehicle/dumpTruckWorld.ts';
+import {fitTruckSupport,wheelContactHeight} from '../src/vehicle/dumpTruckSupportPlane.ts';
 import {WorldCollisionSystem} from '../src/planet/worldCollisionSystem.ts';
 import type {GeospatialPipeline} from '../src/geospatial/geospatialPipeline.ts';
 import {getEffectiveRoadWidth} from '../src/planet/chunkCorridorTypes.ts';
@@ -78,3 +79,18 @@ world.syncParked(fit);world.syncParked(null);world.syncParked(nextFit);
 assert.equal(system.isCameraObstructed(side.latDeg,side.lonDeg,2),false);
 const nextSide=offsetTruck(nextGeo,0,S.widthM/2,0);assert.equal(system.isCameraObstructed(nextSide.latDeg,nextSide.lonDeg,2),true);
 world.syncParked(null);
+
+// Positive and negative wheel-plane fixtures: use known origin and grade rather
+// than the centroid; reject non-finite contacts and expose axle twist residual.
+const gradePitch=.16,crossRoll=.10,originAlt=2.15;
+const contacts=[S.frontAxleZ,S.rearBogieZ-S.tandemSpacingM/2,S.rearBogieZ+S.tandemSpacingM/2].flatMap(z=>[-S.trackM/2,S.trackM/2].map(x=>wheelContactHeight(originAlt,gradePitch,crossRoll,x,z)));
+const support=fitTruckSupport(contacts);assert.ok(support);
+assert.ok(Math.abs(support.alt-originAlt)<1e-9);
+assert.ok(Math.abs(support.pitch-gradePitch)<1e-9);
+assert.ok(Math.abs(support.roll-crossRoll)<1e-9);
+assert.ok(support.maxResidual<1e-9);
+const twisted=[...contacts];twisted[0]+=.8;
+assert.ok(fitTruckSupport(twisted)!.maxResidual>.18);
+assert.equal(fitTruckSupport([0,0,0,0,0,NaN]),null);
+assert.equal(world.cameraBlocked({...geo,altMeters:1.45}),true);
+assert.equal(world.cameraBlocked({...geo,altMeters:5}),false);

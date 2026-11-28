@@ -4,17 +4,18 @@
  * Responsibilities: WGS84 offsets, six-wheel ground samples, body obstruction, safe spawn/exit candidates.
  * Non-responsibilities: Rigid-body dynamics and render mesh validation.
  * Layer/state ownership: local gameplay/engineering; no authoritative backend.
- * Depends on: dumpTruckSpec.ts, geodesy/wgs84.ts, types.ts, planet/worldCollisionSystem.ts, geospatial/geospatialPipeline.ts
+ * Depends on: dumpTruckSupportPlane.ts, dumpTruckSpec.ts, geodesy/wgs84.ts, types.ts, planet/worldCollisionSystem.ts, geospatial/geospatialPipeline.ts
  * Depended on by: dumpTruckController.ts, tests/dump-truck.ts
  * Public surface/contracts: offsetTruck, TruckPose, TruckWorld
  * Units: degrees, ECEF metres, radians
  * Determinism/lifecycle: deterministic for fixed inputs; caller owns state and disposal.
  * Failure modes/limitations: Analytical registered support only; conservative rejection of unsupported terrain, no fall/crash response. No exact swept OBB.
- * Tests: tests/dump-truck.ts
+ * Tests: tests/dump-truck.ts, tests/north-front-truck.ts
  * Knowledge/decision/changelog: .aistudio/knowledge/project_engineering_reference/artifacts/dump-truck.md.
  * Status: implemented source; exact-build validation pending.
  */
 import {DUMP_TRUCK as S} from './dumpTruckSpec.ts';
+import {fitTruckSupport,wheelContactHeight} from './dumpTruckSupportPlane.ts';
 import {geodeticToEcef,ecefToGeodetic,getEnuBasis} from '../geodesy/wgs84.ts';
 import type {GeodeticCoord,SurfaceCollisionSample} from '../types.ts';
 import type {WorldCollisionSystem,BarrierSegmentCollider} from '../planet/worldCollisionSystem.ts';
@@ -46,6 +47,11 @@ export class TruckWorld{
  surface(p:GeodeticCoord,alt:number):SurfaceCollisionSample{
   return this.collision.querySurface(p.latDeg,p.lonDeg,alt,this.pipeline.sampleElevation(p.latDeg,p.lonDeg));
  }
+ /** Chase camera only: ground and finite registered obstacle clearance. */
+ cameraBlocked(geo:GeodeticCoord):boolean{
+  return geo.altMeters<this.pipeline.sampleElevation(geo.latDeg,geo.lonDeg)+.22||
+   this.collision.isCameraObstructed(geo.latDeg,geo.lonDeg,geo.altMeters,.22);
+ }
  fit(geo:GeodeticCoord,heading:number,roadOnly=false,previous?:TruckPose):TruckPose|null{
   this.lastFitFailure='';
   // Sample every axle-side ground contact. Reject deep water, roofs, pedestrian
@@ -56,23 +62,27 @@ export class TruckWorld{
     const p=offsetTruck(geo,heading,x,-z);
     // Reach is relative to the previous wheel's estimated contact height,
     // not a flat chassis datum. A pitched truck has different axle heights.
-    const expected=previous?previous.geo.altMeters-Math.tan(previous.pitch)*(z-(S.frontAxleZ+2*S.rearBogieZ)/3)+Math.tan(previous.roll)*x:geo.altMeters;
+    const expected=previous?wheelContactHeight(previous.geo.altMeters,previous.pitch,previous.roll,x,z):geo.altMeters;
     const h=this.surface(p,expected);
     if(roadOnly?!drivable.has(h.surfaceKind):(!drivable.has(h.surfaceKind)&&h.surfaceKind!=='terrain'&&h.surfaceKind!=='sidewalk'))return this.reject('Wheel support: '+h.surfaceKind+' at axle '+z.toFixed(2)+' m');
     if(h.elevM<.05||Math.abs(h.elevM-expected)>.65)return this.reject('Wheel elevation discontinuity: '+(h.elevM-expected).toFixed(2)+' m at axle '+z.toFixed(2)+' m');
     heights.push(h.elevM);
    }
   }
-  const front=(heights[0]+heights[1])/2,rear=(heights[2]+heights[3]+heights[4]+heights[5])/4;
-  const pitch=Math.atan2(front-rear,S.wheelbaseM);
-  const roll=Math.atan2((heights[1]+heights[3]+heights[5]-heights[0]-heights[2]-heights[4])/3,S.trackM);
-  if(Math.abs(pitch)>.28||Math.abs(roll)>.23)return this.reject('Excessive pitch or cross-slope');
-  const alt=heights.reduce((a,b)=>a+b,0)/6;
+  // A common plane must explain all six contacts; averaging at the axle
+  // centroid offsets the rendered chassis on a grade. A rigid truck cannot
+  // legitimately float one axle or drive through a step to satisfy an average.
+  const plane=fitTruckSupport(heights);
+  if(!plane)return this.reject('Invalid wheel support samples');
+  const {alt,pitch,roll,maxResidual}=plane;
+  if(Math.abs(pitch)>.28||Math.abs(roll)>.23)return this.reject('Excessive pitch '+(pitch*180/Math.PI).toFixed(1)+'° or cross-slope '+(roll*180/Math.PI).toFixed(1)+'°');
+  // Provisional tolerance for the unsimulated suspension, not a survey value.
+  if(maxResidual>.18)return this.reject('Non-planar wheel support: '+maxResidual.toFixed(2)+' m residual');
   // Conservative spheres cover the chassis width and length at three heights.
   // Actual full 3D mesh contacts and deformable tires are not represented.
   for(const x of [-.66,.66])for(const f of [-3.78,-2.5,-1.25,0,1.25,2.5,3.78]){
    const p=offsetTruck(geo,heading,x,f);
-   for(const y of [.65,1.9,2.8])if(this.collision.isCameraObstructed(p.latDeg,p.lonDeg,alt+y+Math.tan(pitch)*f,.67))return this.reject('Registered body obstacle at '+f.toFixed(2)+' m longitudinal offset');
+   for(const y of [.65,1.9,2.8])if(this.collision.isCameraObstructed(p.latDeg,p.lonDeg,wheelContactHeight(alt,pitch,roll,x,-f)+y,.67))return this.reject('Registered body obstacle at '+f.toFixed(2)+' m longitudinal offset');
   }
   return {geo:{latDeg:geo.latDeg,lonDeg:geo.lonDeg,altMeters:alt},heading,pitch,roll};
  }

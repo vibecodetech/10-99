@@ -20,6 +20,8 @@
  * Invariants:
  *   - Source metadata plus versioned local evidence determine bridge profiles.
  *   - Carriageway triangles share rendered footprint; actual parity requires tests.
+ *   - Historic Swing Bridge uses photo-informed open-top side girders; no through-truss.
+ *   - Side structure delegated to swingBridgeSideStructure.ts; dimensions provisional.
  *   - Short North Front connector uses the same provisional effective width as approaches.
  * File: src/planet/chunkBridgeBuilder.ts; consumer chunkRoadBuilder.ts.
  * Tests: bridge-parity.ts, north-front-truck.ts; knowledge artifacts/dump-truck.md.
@@ -29,6 +31,7 @@
  */
 
 import {buildPedestrianOverpass} from './chunkPedestrianBridge.ts';
+import {emitSwingBridgeSides} from './swingBridgeSideStructure.ts';
 import {buildPolylinePoints,computeBridgeEdges,sampleSpanPoint,sampleSpanTangent,type SpanPoint} from './chunkBridgeProfile.ts';
 import type {WalkableBridgeDeck} from '../types.ts';
 import type {NarcoRoad} from '../world/worldRegistryTypes.ts';
@@ -50,6 +53,7 @@ export interface BridgeBuildContext {
   bridgeWalkways: PosNormUvBuf;
   concrete: PosNormUvBuf;
   steel: PosNormUvBuf;
+  yellowGuardrail?: PosNormUvBuf;
   pedestrianRail?: PosNormUvBuf;
   pedestrianFence?: PosNormUvBuf;
   laneWhite: PosNormUvBuf;
@@ -114,7 +118,8 @@ function buildVehicularBridge(
   const lowerName = (road.name || '').toLowerCase();
   const isSwingBridge = lowerName.includes('swing');
   const spansWater = minGroundAsl < 0.35 || isSwingBridge;
-  const isTrussBridge = isSwingBridge || (spansWater && totalLen > 24 && totalLen < 120);
+  // A historic swing plate-girder bridge is not a through-truss.
+  const isTrussBridge = !isSwingBridge && spansWater && totalLen > 24 && totalLen < 120;
 
   const startPt = pts[0];
   const endPt = pts[pts.length - 1];
@@ -158,7 +163,7 @@ function buildVehicularBridge(
     const v0 = a.arcM / 8.0;
     const v1 = b.arcM / 8.0;
 
-    const girderBuf = isTrussBridge ? ctx.steel : ctx.concrete;
+    const girderBuf = isTrussBridge || isSwingBridge ? ctx.steel : ctx.concrete;
     pushQuadUV(ctx.asphalt, lA.x, lA.y, lA.z, rA.x, rA.y, rA.z, rB.x, rB.y, rB.z, lB.x, lB.y, lB.z, 0, v0, 1, v1);
     pushQuadUV(girderBuf, lB.x, lB.y - deckThick, lB.z, rB.x, rB.y - deckThick, rB.z, rA.x, rA.y - deckThick, rA.z, lA.x, lA.y - deckThick, lA.z, 0, v0, 1, v1);
     pushQuadUV(girderBuf, lA.x, lA.y - deckThick, lA.z, lA.x, lA.y + 0.16, lA.z, lB.x, lB.y + 0.16, lB.z, lB.x, lB.y - deckThick, lB.z, 0, v0, 0.3, v1);
@@ -201,6 +206,8 @@ function buildVehicularBridge(
         if (i === 0) pushQuadUV(slab,r0.x,r0.y-0.24,r0.z,r0.x,r0.y,r0.z,l0.x,l0.y,l0.z,l0.x,l0.y-0.24,l0.z);
         if (i === pts.length-2) pushQuadUV(slab,l1.x,l1.y-0.24,l1.z,l1.x,l1.y,l1.z,r1.x,r1.y,r1.z,r1.x,r1.y-0.24,r1.z);
       }
+      // Swing Bridge has its own side-girder and balustrade reconstruction.
+      if(isSwingBridge)continue;
       const px = mx + side * nx * railOff;
       const pz = mz + side * nz * railOff;
       pushBox(ctx.concrete, px, my + 0.28, pz, dx, dz, 0.24, 0.56, segLen + 0.12);
@@ -219,6 +226,8 @@ function buildVehicularBridge(
         kind: 'bridge_railing',
       });
     }
+
+    if(isSwingBridge)emitSwingBridgeSides(a,b,halfW,ctx);
 
     const dashW = 0.13;
     pushQuadUV(
@@ -253,9 +262,9 @@ function buildVehicularBridge(
     });
   }
 
-  // Steel-truss overhead superstructure (authentic Belize Swing Bridge / Pratt river truss)
+  // Generic provisional through-truss for other mapped spans only.
   if (isTrussBridge) {
-    const trussH = isSwingBridge ? 4.4 : 4.9;
+    const trussH = 4.9;
     const bayCount = Math.max(4, Math.min(12, Math.round(totalLen / 5.5)));
     const trussHalfW = halfW + 0.18;
     for (let k = 0; k <= bayCount; k++) {
