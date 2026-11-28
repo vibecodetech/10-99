@@ -616,7 +616,10 @@ export class WorldCollisionSystem {
           // on adjacent switchback ramps at different elevations.
           const base=bar.baseElevM+((bar.endBaseElevM??bar.baseElevM)-bar.baseElevM)*contact.t;
           const top=bar.topElevM+((bar.endTopElevM??bar.topElevM)-bar.topElevM)*contact.t;
-          if(charHeadY<base||charFootY>top)continue;
+          // A short masonry sill may nearly meet the capsule's 0.14 m foot clearance
+          // on a graded tread. Limit tangent tolerance to short masonry only.
+          const sillTolerance=(bar.kind==='building_wall'&&top-base<=.151)? .005:0;
+          if(charHeadY<base||charFootY>top||(sillTolerance>0&&charFootY>=top-sillTolerance))continue;
           this.contactEvidence.record({chunkId:id,kind:bar.kind,source:'barrier segment',lat:curLat,lon:curLon,altM,baseM:base,topM:top});
           blocked=true;passHit=true;hitKind=bar.kind;
           curLon+=contact.nx*contact.push/mPerLon;

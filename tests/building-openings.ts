@@ -56,6 +56,12 @@ for(const [lat,lon] of [[17.5,-88.2],[-33,151]]){
  const outside=geo(-1.5,7),inside=geo(1.5,7),cross=()=>registry.resolveHorizontalMovement(outside.latDeg,outside.lonDeg,inside.latDeg,inside.lonDeg,1.5,.34);
  set([...staticBarriers,doorBarrier(d,false)]);assert.equal(cross().blocked,true);
  set([...staticBarriers,doorBarrier(d,true)]);assert.equal(cross().blocked,false);
+ // Graded final tread: preserve the lower sill and closed leaf as negative controls.
+ const graded=(alt:number)=>registry.resolveHorizontalMovement(outside.latDeg,outside.lonDeg,inside.latDeg,inside.lonDeg,alt,.34);
+ assert.equal(graded(1.357).blocked,false,'open near-tangent sill');
+ assert.equal(graded(1.33).blocked,true,'lower sill remains solid');
+ set([...staticBarriers,doorBarrier(d,false)]);assert.equal(graded(1.357).blocked,true,'closed door');
+ set([...staticBarriers,doorBarrier(d,true)]);
  const wa=geo(-.8,mid),wb=geo(.8,mid);
  assert.equal(registry.resolveHorizontalMovement(wa.latDeg,wa.lonDeg,wb.latDeg,wb.lonDeg,1.5,.34).blocked,true,'glass collision');
  // A .43 m rise requires real treads, not a phantom teleport. No wet,

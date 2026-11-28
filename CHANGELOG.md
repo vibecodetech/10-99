@@ -196,3 +196,7 @@ The latest heading is the exact version displayed in the game title and HUD and 
 ## [0.1.0-alpha] — previous unnumbered repair baseline
 
 - Historical baseline through e7d1be4: truck contact-plane, road and sidewalk triangle support, waterway precedence, camera clearance and initial Swing Bridge side structure. Local smoke 22 PASS, 6 FAIL, 1 NOT VERIFIED; live identity denied. Not owner accepted.
+
+
+## 2026-11-28 — graded masonry sill contact repair (unreleased)
+Exact b11255f6 run 46139925247: engineering/knowledge PASS; core 30/0 both, local flight 10/1, deployed flight 11/0, world 10/2 both; deployed identity verified. Local world artifact 15261643065 checkpoints report building_wall barrier chunk bz_r90_c58, foot 1.672 m, base 1.662 m, top 1.812 m. This matches the 150 mm below-floor sill emitted by buildingInteriorShell.ts; historical contact does not prove exclusive obstruction. Capsule clearance 0.14 m falls about 3 mm short on a ~0.143 m final tread. Bound near-tangent tolerance to 5 mm for building_wall barriers <=151 mm; lower sill and closed leaf remain blocking. tests/building-openings.ts adds positive/negative controls. No source/terrain changes. New CI, full-neighborhood DEM traversal and owner acceptance pending; all MS1128/MS02/011701 and global requirements OPEN. Local flight click timeout unresolved.

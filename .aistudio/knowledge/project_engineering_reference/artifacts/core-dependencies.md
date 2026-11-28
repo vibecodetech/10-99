@@ -70,3 +70,6 @@ Run 46131198525 attempt 1, SHA 817b1fcd6f8163283929518616a805a89303bf61: enginee
 
 
 Unreleased: horizontalContactEvidence.ts owns one copied historical contact; worldCollisionSystem.ts records actual barrier/building resolution and publishes via CollisionStats; devDiagnosticsTab.ts displays it; browser route_failure_evidence.py captures diagnostic rows. tests/horizontal-contact-evidence.ts checks bounded replacement, copy isolation and clear; validateGeometry.mjs registers it. No physics decision change.
+
+
+Graded sill contact: worldCollisionSystem.ts uses finiteBarrierContact.ts; tests/building-openings.ts covers open graded sill, lower blocked sill and closed leaf. No new dependency edge. Runtime validation pending.
