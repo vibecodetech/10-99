@@ -22,13 +22,16 @@
  * Invariants:
  *   - Zero external runtime calls; deterministic per building ID.
  *   - Entrance projections limited by estimated road and identified sidewalk clearance via buildingRoadClearance.ts.
- *   - Exact known Albert source conflicts exposed in inspector provenance, not silently relocated.
+ *   - Source-guarded Albert provisional ground envelope is shared by mesh and collider.
+ *   - Original footprint provenance and unresolved survey uncertainty are exposed.
  * File: src/planet/chunkBuildingBuilder.ts. Layer L3; owns emitted buffers and collider/inspection records.
  * Consumer: src/planet/narcoChunk3dManager.ts. Public: buildChunkBuildingsGeometry, ChunkBuildingGeometries, BuildingInspectRecord.
  * Non-responsibilities: source acquisition, surveyed wall location, permanent data mutation.
  * Units: WGS84 degrees, east/up/south metres, ASL approximation; deterministic batch, no external IO.
- * Additional dependencies: src/world/albertStreetEvidence.ts, buildingRoadClearance.ts, buildingEnvelope.ts, worldCollisionSystem.ts.
- * Knowledge: .aistudio/knowledge/belize_city_reference_reconstruction/artifacts/research.md; CHANGELOG.md (0.1.9-alpha).
+ * Additional dependencies: src/world/albertStreetEvidence.ts, src/world/albertFrontageOverlay.ts,
+ * src/planet/albertStorefront.ts, chunkBuildingSurfaces.ts, buildingRoadClearance.ts, buildingEnvelope.ts, worldCollisionSystem.ts.
+ * Tests: tests/albert-frontage-repair.ts, tests/albert-street-evidence.ts.
+ * Knowledge: .aistudio/knowledge/belize_city_reference_reconstruction/artifacts/research.md; CHANGELOG.md (0.1.10-alpha).
  * Status: implemented procedural approximation; owner visual acceptance pending.
  *   - Door heights are estimated; constrained entrances omit obstructive exterior stairs/columns.
  *   - Tests: urban-engine-continuity.ts; parcel/architecture accuracy remains unverified.
@@ -41,6 +44,9 @@ import * as THREE from 'three';
 import {fitBuildingEnvelope} from './buildingEnvelope.ts';
 import {buildFacadeClearance} from './buildingRoadClearance.ts';
 import {albertSourceConflictNote} from '../world/albertStreetEvidence.ts';
+import {resolveAlbertFrontage} from '../world/albertFrontageOverlay.ts';
+import {applyAlbertStorefrontSpec,findAlbertFrontageEdge,hasAlbertRollerShutter,isAlbertRetail,emitAlbertRollerShutter,emitAlbertFlushEntrance} from './albertStorefront.ts';
+import {pushColoredTri,pushWallQuad,pushWindowQuad,emitConstrainedFlatRoof} from './chunkBuildingSurfaces.ts';
 import {WGS84_MEAN_RADIUS} from '../constants.ts';
 import {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
 import {hash2D} from '../geospatial/noise.ts';
@@ -57,8 +63,6 @@ import {
   pushColoredBox,
   toBufferGeometry,
   toColoredBufferGeometry,
-  type PosNormUvBuf,
-  type PosNormUvColBuf,
 } from './chunkGeometryUtils.ts';
 
 import type {BuildingCollider} from './worldCollisionSystem.ts';
@@ -84,90 +88,6 @@ function computeSignedArea(pts: Array<{e: number; s: number}>): number {
     area += a.e * b.s - b.e * a.s;
   }
   return area * 0.5;
-}
-
-function pushColoredTri(
-  buf: PosNormUvColBuf,
-  ax: number, ay: number, az: number, au: number, av: number, acr: number, acg: number, acb: number,
-  bx: number, by: number, bz: number, bu: number, bv: number, bcr: number, bcg: number, bcb: number,
-  cx: number, cy: number, cz: number, cu: number, cv: number, ccr: number, ccg: number, ccb: number
-): void {
-  const ux = bx - ax;
-  const uy = by - ay;
-  const uz = bz - az;
-  const vx = cx - ax;
-  const vy = cy - ay;
-  const vz = cz - az;
-  let nx = uy * vz - uz * vy;
-  let ny = uz * vx - ux * vz;
-  let nz = ux * vy - uy * vx;
-  const len = Math.hypot(nx, ny, nz) || 1;
-  nx /= len;
-  ny /= len;
-  nz /= len;
-  buf.pos.push(ax, ay, az, bx, by, bz, cx, cy, cz);
-  buf.norm.push(nx, ny, nz, nx, ny, nz, nx, ny, nz);
-  buf.uv.push(au, av, bu, bv, cu, cv);
-  buf.col.push(acr, acg, acb, bcr, bcg, bcb, ccr, ccg, ccb);
-}
-
-function pushWallQuad(
-  buf: PosNormUvColBuf,
-  ax: number, az: number,
-  bx: number, bz: number,
-  y0: number, y1: number,
-  u0: number, u1: number,
-  v0: number, v1: number,
-  r: number, g: number, b: number,
-  bottomAo: number,
-  topAo: number
-): void {
-  const rb = r * bottomAo;
-  const gb = g * bottomAo;
-  const bb = b * bottomAo;
-  const rt = r * topAo;
-  const gt = g * topAo;
-  const bt = b * topAo;
-  pushColoredTri(
-    buf,
-    ax, y0, az, u0, v0, rb, gb, bb,
-    bx, y0, bz, u1, v0, rb, gb, bb,
-    bx, y1, bz, u1, v1, rt, gt, bt
-  );
-  pushColoredTri(
-    buf,
-    ax, y0, az, u0, v0, rb, gb, bb,
-    bx, y1, bz, u1, v1, rt, gt, bt,
-    ax, y1, az, u0, v1, rt, gt, bt
-  );
-}
-
-function pushWindowQuad(
-  buf: PosNormUvBuf,
-  ax: number, ay: number, az: number,
-  bx: number, by: number, bz: number,
-  cx: number, cy: number, cz: number,
-  dx: number, dy: number, dz: number
-): void {
-  const ux = bx - ax;
-  const uy = by - ay;
-  const uz = bz - az;
-  const vx = cx - ax;
-  const vy = cy - ay;
-  const vz = cz - az;
-  let nx = uy * vz - uz * vy;
-  let ny = uz * vx - ux * vz;
-  let nz = ux * vy - uy * vx;
-  const len = Math.hypot(nx, ny, nz) || 1;
-  nx /= len;
-  ny /= len;
-  nz /= len;
-  buf.pos.push(
-    ax, ay, az, bx, by, bz, cx, cy, cz,
-    ax, ay, az, cx, cy, cz, dx, dy, dz
-  );
-  for (let i = 0; i < 6; i++) buf.norm.push(nx, ny, nz);
-  buf.uv.push(0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1);
 }
 
 export function buildChunkBuildingsGeometry(
@@ -208,7 +128,10 @@ export function buildChunkBuildingsGeometry(
   }
 
   for (let bIdx = 0; bIdx < chunk.buildings.length; bIdx++) {
-    const b = chunk.buildings[bIdx];
+    // Resolve only exact legacy source rings; both geometry and collision use
+    // the same derived copy. No mutation of the persistent chunk or raw record.
+    const source=chunk.buildings[bIdx],resolved=resolveAlbertFrontage(source);
+    const b=resolved.building,corrected=resolved.status==='corrected';
     if (b.footprint.length < 3) continue;
 
     let ring: Array<{e: number; s: number; lat: number; lon: number}> = [];
@@ -261,7 +184,8 @@ export function buildChunkBuildingsGeometry(
     const h1 = hash2D(bIdx * 17 + Math.round(cx), Math.round(cz), 29);
     const h2 = hash2D(bIdx * 31 + Math.round(cz), Math.round(cx), 53);
 
-    const spec = getArchitecturalSpec(b, absArea, ring.length, h1, h2);
+    const spec = getArchitecturalSpec(corrected&&isAlbertRetail(b.id)?{...b,kind:'retail'}:b, absArea, ring.length, h1, h2);
+    if(corrected)applyAlbertStorefrontSpec(b,spec);
     // PAHO/WHO 2024 and earlier exterior references: this named polyclinic
     // is a low-rise green-roofed facility, not an eleven-metre generic hospital.
     const clinic=b.id==='b_375998604'&&b.heightEvidence?.source!=='osm_height'&&b.heightEvidence?.source!=='osm_levels_estimate';
@@ -287,7 +211,8 @@ export function buildChunkBuildingsGeometry(
     const plinthTopY = groundY + spec.plinthHeightM;
     const wallTopY = plinthTopY + spec.heightM;
     const roofPeakY = wallTopY + envelope.roofM;
-    const overhang = spec.isFlatParapet ? 0.10 : 0.52;
+    // Constrained frontage cannot regain a speculative overhanging roof.
+    const overhang = corrected?0:spec.isFlatParapet ? 0.10 : 0.52;
 
     // Select street-facing primary entrance edge via O(1) spatial hash lookup
     let primaryEdgeIdx = 0;
@@ -323,6 +248,9 @@ export function buildChunkBuildingsGeometry(
         primaryEdgeIdx = i;
       }
     }
+
+    // Exact Albert frontage chooses a wall facing the finite street segments.
+    if(corrected)primaryEdgeIdx=findAlbertFrontageEdge(ring,chunk.roads,anchorLat,anchorLon,metersPerLat,metersPerLon)??primaryEdgeIdx;
 
     // 1. Foundation Plinth + Walls + Primary Door/Steps/Awning + Windows + Shutters + Pilasters
     let perimCursor = 0;
@@ -369,7 +297,10 @@ export function buildChunkBuildingsGeometry(
       // Emit street-facing primary entrance door, concrete steps, awning & signboard
       const isPrimaryEdge = i === primaryEdgeIdx && edgeLen >= 2.6;
       if (isPrimaryEdge && spec.heightM >= spec.doorHeightM + 0.3) {
-        emitPrimaryEntrance(
+        // Reconciled ground envelopes use shallow frontage details rather than
+        // rebuilding speculative steps or columns in the protected public space.
+        if(corrected)emitAlbertFlushEntrance(doorsTrim,accentPainted,(a.e+bPt.e)/2,(a.s+bPt.s)/2,plinthTopY,edgeLen,spec,outX,outZ,hasAlbertRollerShutter(b.id));
+        else emitPrimaryEntrance(
           doorsTrim,
           accentPainted,
           concreteSteps,
@@ -389,7 +320,7 @@ export function buildChunkBuildingsGeometry(
       }
 
       // Corner / facade pilasters on banks, civic halls, and cathedrals
-      if (spec.hasPilasters && edgeLen >= 4.0) {
+      if (!corrected && spec.hasPilasters && edgeLen >= 4.0) {
         pushColoredBox(
           doorsTrim,
           a.e + outX * 0.08,
@@ -440,7 +371,11 @@ export function buildChunkBuildingsGeometry(
             const wx1 = wxCenter + dirX * (curW * 0.5) + outX * offsetOut;
             const wz1 = wzCenter + dirZ * (curW * 0.5) + outZ * offsetOut;
 
-            pushWindowQuad(
+            // Photographed commercial frontages use slim shutter panels at
+            // ground level; other windows retain the existing material.
+            if(corrected&&isPrimaryEdge&&isGroundShop&&hasAlbertRollerShutter(b.id))
+              emitAlbertRollerShutter(doorsTrim,wxCenter,wzCenter,yMid,curW,curH,outX,outZ);
+            else pushWindowQuad(
               windows,
               wx0, yMid - curH * 0.5, wz0,
               wx1, yMid - curH * 0.5, wz1,
@@ -448,7 +383,7 @@ export function buildChunkBuildingsGeometry(
               wx0, yMid + curH * 0.5, wz0
             );
 
-            if (isPrimaryEdge && lv < 2) {
+            if (!corrected && isPrimaryEdge && lv < 2) {
               emitWindowShuttersAndAc(
                 doorsTrim,
                 accentPainted,
@@ -473,7 +408,9 @@ export function buildChunkBuildingsGeometry(
     // 2. Corrugated Zinc Pitched/Hipped Roof or Commercial Flat Roof + Church Steeple
     const roofRing = eavePts.length >= 3 ? eavePts : ring;
     const roofBaseY = spec.isFlatParapet ? wallTopY + Math.min(0.14, envelope.roofM) : wallTopY - Math.min(0.06, spec.heightM * 0.1);
-    for (let i = 0; i < roofRing.length; i++) {
+    // A flat corrected roof must not fill the concave footprint's exterior.
+    if(corrected&&spec.isFlatParapet)emitConstrainedFlatRoof(roofs,ring,roofBaseY,[rr,rg,rb]);
+    else for (let i = 0; i < roofRing.length; i++) {
       const a = roofRing[i];
       const bPt = roofRing[(i + 1) % roofRing.length];
       pushColoredTri(
@@ -504,14 +441,14 @@ export function buildChunkBuildingsGeometry(
       id: b.id,
       name: bName,
       semanticKind: spec.semantic,
-      osmKind: b.kind || 'yes',
-      provenance: `OSM footprint · ${clinic ? '6.8 m estimated from low-rise photo reference; not surveyed' : b.heightEvidence
+      osmKind: source.kind || 'yes',
+      provenance: `OSM source footprint · ${clinic ? '6.8 m estimated from low-rise photo reference; not surveyed' : b.heightEvidence
         ? b.heightEvidence.source === 'osm_height'
           ? `OSM height tag: ${b.heightEvidence.value}`
           : b.heightEvidence.source === 'osm_levels_estimate'
             ? `Estimated from ${b.heightEvidence.value} OSM levels`
             : `Estimated from OSM building type: ${b.heightEvidence.value}`
-        : 'height provenance unavailable'} · procedural facade${albertSourceConflictNote(b.id)}`,
+        : 'height provenance unavailable'} · procedural facade${albertSourceConflictNote(b.id)}${resolved.note}`,
       lat: b.center[0],
       lon: b.center[1],
       widthM: maxE - minE,

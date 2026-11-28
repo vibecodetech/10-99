@@ -3,11 +3,12 @@
  * Purpose: reproduce the recorded corridor conflict, and guard evidence-based
  * sidewalk protection and truthful building inspector metadata.
  * Responsibilities: read actual persisted records, test both mapped sidewalks,
- * verify positive/negative facade clearance and rendered inspector wiring.
+ * verify positive/negative facade clearance and corrected inspector wiring.
+ * Updated for provisional overlay; raw-source conflict detection remains mandatory.
  * Non-responsibilities: relocate buildings, survey, establish visual acceptance.
  * Layer: engineering regression; transient fixtures and immutable input.
  * Depends on: src/geospatial/corridorScaleAudit.ts, geospatialPipeline.ts (same directory),
- * src/world/albertStreetEvidence.ts, worldRegistryTypes.ts (same directory),
+ * src/world/albertStreetEvidence.ts, albertFrontageOverlay.ts, worldRegistryTypes.ts (same directory),
  * src/planet/buildingRoadClearance.ts, chunkBuildingBuilder.ts (same directory),
  * node:fs, node:assert/strict, three. Consumer: scripts/validateGeometry.mjs.
  * Units: WGS84 degrees, local metre distances; deterministic, no network or writes.
@@ -22,6 +23,7 @@ import {auditCorridorScale} from '../src/geospatial/corridorScaleAudit.ts';
 import {GeospatialPipeline} from '../src/geospatial/geospatialPipeline.ts';
 import {ALBERT_SIDEWALK_IDS,isAlbertMappedSidewalk,albertSourceConflictNote} from '../src/world/albertStreetEvidence.ts';
 import {buildFacadeClearance} from '../src/planet/buildingRoadClearance.ts';
+import {resolveAlbertFrontage} from '../src/world/albertFrontageOverlay.ts';
 import {buildChunkBuildingsGeometry} from '../src/planet/chunkBuildingBuilder.ts';
 import type {NarcoChunkData,NarcoRoad} from '../src/world/worldRegistryTypes.ts';
 
@@ -56,8 +58,8 @@ assert.equal(buildFacadeClearance([{...west,id:'unrelated'}],lat,lon,my,mx)(0,0,
 assert.equal(buildFacadeClearance([{...west,bridge:true}],lat,lon,my,mx)(0,0,1,0,.5),2);
 assert.equal(buildFacadeClearance([west],lat,lon,my,mx)(1000,1000,1,0,.5),2);
 
-// Verify the warning reaches the actual builder output without changing the
-// source footprint or the collision ring. Use flat ground to isolate this contract.
+// Verify the original conflict warning remains visible, the source is immutable,
+// and the production collider now uses the derived ground envelope.
 const b=buildings.find(x=>x.id==='b_375420728');assert.ok(b);
 const chunk=chunks.find(c=>c.buildings.some(x=>x.id===b.id));assert.ok(chunk);
 const before=JSON.stringify(b);
@@ -68,6 +70,8 @@ assert.equal(mesh.inspectRecords.length,1);
 assert.ok(mesh.inspectRecords[0].provenance.includes('OPEN legacy Albert road and sidewalk footprint conflict'));
 assert.equal(mesh.colliders.length,1);
 assert.equal(JSON.stringify(b),before);
-for(const p of mesh.colliders[0].ring)assert.ok(b.footprint.some(q=>q[0]===p[0]&&q[1]===p[1]));
+const corrected=resolveAlbertFrontage(b);assert.equal(corrected.status,'corrected');
+assert.ok(mesh.inspectRecords[0].provenance.includes('provisional Albert ground envelope'));
+for(const p of mesh.colliders[0].ring)assert.ok(corrected.building.footprint.some(q=>q[0]===p[0]&&q[1]===p[1]));
 for(const g of Object.values(mesh))if(g instanceof BufferGeometry)g.dispose();
-console.log('Albert targeted sidewalk projection protection and inspector evidence wiring PASS; wall conflicts remain OPEN');
+console.log('Albert targeted sidewalk projection protection and inspector evidence wiring PASS; raw conflicts remain recorded; corrected wall survey OPEN');

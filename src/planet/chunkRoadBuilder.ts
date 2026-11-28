@@ -28,9 +28,11 @@
  * Consumer: src/planet/narcoChunk3dManager.ts. Public: buildChunkRoadsGeometry, ChunkRoadGeometries, RoundaboutIslandSpec.
  * Non-responsibilities: surveyed street widths, source relocation, runtime asset persistence.
  * Units: construction east/up/south metres, WGS84 degrees, ASL metres; deterministic, no IO.
- * Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/world-reconstruction.md; CHANGELOG.md (0.1.8-alpha).
+ * Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/world-reconstruction.md; CHANGELOG.md (0.1.10-alpha).
  * Status: implemented, owner acceptance and complete junction fidelity pending.
  * Sidewalk spans delegated to roadSidewalkSpans.ts; exact North Front endpoint miters from northFrontLanding.ts.
+ * Albert legacy way uses continuous lowered crossing aprons and provisional red pavement
+ * material; source identity gate src/world/albertStreetEvidence.ts. Tests: tests/albert-frontage-repair.ts.
  * Retains short positive road and sidewalk spans; no invented junction filling.
  * Invariants:
  *   - Zero external runtime requests; 100% driven by Layer 2 OSM geometry.
@@ -50,6 +52,7 @@ import {buildContinuousBridge} from './chunkBridgeBuilder.ts';
 import {createRoadSurfaceProjector} from './roadSurfaceTriangles.ts';
 import {northFrontLandingSections,isNorthFrontLandingSegment,NORTH_FRONT_BEFORE,NORTH_FRONT_AFTER} from './northFrontLanding.ts';
 import {emitRoadSidewalkSpans} from './roadSidewalkSpans.ts';
+import {isAlbertContinuousApron} from '../world/albertStreetEvidence.ts';
 import {emitMedianGeometry} from './chunkMedianGeometry.ts';
 import {shouldDrawOpposingCenterline,shouldDrawProvisionalEdgeLines} from './roadMarkingPolicy.ts';
 import {
@@ -202,6 +205,7 @@ export function buildChunkRoadsGeometry(
     const rightOuterSw: Array<{x: number; y: number; z: number; lat: number; lon: number; asl: number}> = [];
     const arcDist: number[] = [0];
 
+    const albertApron=isAlbertContinuousApron(road);
     const swW = isMajor ? 1.55 : 1.15;
     const swStepH = 0.16;
 
@@ -358,8 +362,11 @@ export function buildChunkRoadsGeometry(
       if((isMajor||isResidential)&&!isRoundabout&&!rc.segInRoundaboutZone[i]){
         emitRoadSidewalkSpans({rc,i,segLen,trimStart,trimEnd,step:swStepH,width:swW,v0,v1,
           left:[lA,lB,leftOuterSw[i],leftOuterSw[i+1]],right:[rA,rB,rightOuterSw[i],rightOuterSw[i+1]],
-          landing:isNorthFrontLandingSegment(road.id,i,nPts-1,landingSections),
-          curb,strips,supportTriangles});
+          // Fill sidewalk breaks with lowered, grade-following crossing aprons.
+          // Historical photos show red paved frontage on Albert; material only,
+          // collider triangles continue to originate from the identical top quads.
+          landing:albertApron||isNorthFrontLandingSegment(road.id,i,nPts-1,landingSections),
+          curb:albertApron?redCurb:curb,strips,supportTriangles});
       }
 
       // Clean post-junction lane markings & zebra crosswalks (NEVER inside roundabout approaches!)

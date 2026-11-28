@@ -1,6 +1,6 @@
 /**
  * File: src/planet/roadSidewalkSpans.ts — road sidewalk intervals and support.
- * Purpose: emit ordinary sidewalks and continuous lowered North Front landing
+ * Purpose: emit ordinary sidewalks and continuous lowered North Front landing and Albert commercial
  * crossing aprons using the same road edges and top triangles.
  * Responsibilities: finite cut intervals, curb-height transitions and registration.
  * Non-responsibilities: identify new roads, survey driveways, edit source coordinates.
@@ -9,10 +9,10 @@
  * chunkGeometryUtils.ts, worldCollisionSystem.ts. Consumer: chunkRoadBuilder.ts.
  * Units: local metres, normalized arc parameter, WGS84 degrees, metres ASL.
  * Contract: ordinary segments retain existing exclusions; a recognized short bridge
- * landing replaces missing trimmed spans with flush pavement and short curb ramps.
+ * landing or identified commercial way replaces missing trimmed spans with flush pavement and short curb ramps.
  * Limits: provisional 0.6 m ramp transitions; not surveyed accessibility or
  * driveway elevation; actual approach acceptance requires real-data regression.
- * Tests: tests/north-front-landing.ts, tests/north-front-real-crossing.ts.
+ * Tests: tests/north-front-landing.ts, tests/north-front-real-crossing.ts, tests/albert-frontage-repair.ts.
  * Knowledge: recording-audit-register.md, CHANGELOG.md. Status: CI pending.
  */
 import {emitContinuousSidewalkRibbon,lerpPt} from './chunkRoadMarkings.ts';
@@ -46,7 +46,7 @@ export function landingSidewalkSpans(cuts:readonly Interval[],segLen:number,step
 export function emitRoadSidewalkSpans(c:Inputs):void{
   const {rc,i,segLen,trimStart,trimEnd,step,width,v0,v1,landing}=c;
   const start=trimStart/segLen,end=1-trimEnd/segLen;
-  // Keep normal sidewalk exclusion behavior unchanged away from the known landing.
+  // Keep ordinary sidewalk exclusions unchanged outside explicitly identified continuous aprons.
   if(!landing&&end-start<=.08/segLen)return;
   for(const isLeft of [true,false]){
     if((isLeft?rc.leftEdgeMode[i]:rc.rightEdgeMode[i])!=='sidewalk')continue;

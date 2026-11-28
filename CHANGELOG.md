@@ -2,6 +2,15 @@
 
 The latest heading is the exact version displayed in the game title and HUD and in release.json. Each gameplay-affecting update increments the version. Commit SHA distinguishes exact builds, including documentation-only commits. No entry implies owner acceptance.
 
+## [0.1.10-alpha] — 2026-11-27
+### Implemented; validation pending
+- Owner authorized physical repair of persistent Albert Street encroachment. Added 32 exact-ID, exact-raw-ring-guarded provisional ground envelopes for legacy pack r8_c5. Retain source and derived polygons, area fraction and segment indexes. Clip against 5.50 m street centerline halfplanes and 1.35 m mapped sidewalk centerline halfplanes, including 0.25 m reserve. No source coordinate changes, translated buildings or global scale. Independent survey remains open; four derived rings retain less than 50% of mapped area (Blue Bird 34.21%, b_375422001 37.58%, News 7 45.33%, b_525445213 18.25%). Provisional reconstruction, not a survey or exact replica.
+- Preliminary local plane test: 3,713 sampled positions across recorded street and sidewalk envelopes, zero inside corrected polygons; not mesh/collision proof. Actual builder now uses same resolved ring for walls/collision/inspector. Stale source ring bypasses overlay with explicit provenance warning. Preserve source height, no speculative eaves, stairs, columns or AC on corrected frontages. Named commercial classification, shallow storefront entrances, low plinth, photo-inspired metal shutters and color; flat roofs use polygon triangulation, explicit nonflat roof remains approximate.
+- Albert w_30669714 uses continuous lowered crossing aprons and provisional red pavement material; existing mapped paths retained. Mesh and support share emitted top triangles. No changes to road centerline or width. Extract facade surface helpers into sibling module.
+- Added production-geometry regression with actual packaged source, 32 guards, cross-section checks, full road centerline, independent projected mesh/support queries, horizontal collision and raw negative control. Prior raw conflict detection preserved. Flat-ground test is not real DEM or browser acceptance.
+### Open
+- Independently measured curb/ground wall geometry, large area corrections, actual architecture/roof shapes, utility furniture, remaining citywide geometry, real terrain and owner runtime acceptance. ArcGIS public directory identifies BelizeCityBuildingFootprints and BZBank_DowntownParcels; geometry query inaccessible here. No source imagery copied into game assets. New CI pending.
+
 ## [0.1.9-alpha] — 2026-11-27
 ### Implemented; validation pending
 - Owner v0.1.8-alpha recording (36.17 s) confirms persistent Albert Street wall encroachment from Bishop toward Prince, including King Street. HUD endpoints 17.4936,-88.1874 and 17.4921,-88.1877; ~169 m separation, rounded coordinates, not exact path.

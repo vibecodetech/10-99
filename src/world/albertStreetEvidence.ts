@@ -6,8 +6,9 @@
  * Layer: L2 evidence overlay; immutable source-specific historical findings, no IO.
  * Depends on: src/world/worldRegistryTypes.ts.
  * Consumers: src/planet/buildingRoadClearance.ts, src/planet/chunkBuildingBuilder.ts,
+ * src/planet/chunkRoadBuilder.ts,
  * tests/albert-street-evidence.ts. Public: ALBERT_SIDEWALK_IDS,
- * isAlbertMappedSidewalk, albertSourceConflictNote. Units: source feature IDs.
+ * isAlbertMappedSidewalk, isAlbertContinuousApron, albertSourceConflictNote. Units: source feature IDs.
  * Deterministic; no generalization to other streets. Conflict notes reflect the
  * current legacy pack audit, not a fresh survey or future dataset verification.
  * Failure/limits: unresolved source walls remain; do not hide or clip buildings.
@@ -38,4 +39,13 @@ export function albertSourceConflictNote(buildingId:string):string{
  const road=roadConflicts.has(buildingId),walk=walkConflicts.has(buildingId);
  if(!road&&!walk)return '';
  return ' · OPEN legacy Albert '+(road&&walk?'road and sidewalk':road?'road':'sidewalk')+' footprint conflict; not surveyed';
+}
+
+/** The identified Albert commercial way has paved pedestrian frontage on both
+ * sides. Use continuous lowered crossing aprons, not isolated curb slabs.
+ * Only the exact legacy way is eligible; existing bridge/other road rules stay. */
+export function isAlbertContinuousApron(road:NarcoRoad):boolean{
+ const a=road.coords[0],b=road.coords.at(-1);
+ return road.id==='w_30669714'&&road.name==='Albert Street'&&!road.bridge&&road.highway==='secondary'&&
+  a?.[0]===17.495117&&a[1]===-88.18724&&b?.[0]===17.490172&&b[1]===-88.18803;
 }

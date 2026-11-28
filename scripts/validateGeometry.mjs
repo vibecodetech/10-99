@@ -3,7 +3,7 @@
  * File: scripts/validateGeometry.mjs; engineering regression orchestration.
  * Responsibility: execute all registered tests, never alter test results or production assets.
  * Non-responsibilities: geometry, collision, survey and visual acceptance.
- * Depends on: node:child_process, tsx, tests listed below (including downtown-scale.ts and albert-street-evidence.ts).
+ * Depends on: node:child_process, tsx, tests listed below (including downtown-scale.ts, albert-street-evidence.ts and albert-frontage-repair.ts).
  * Consumers: package.json test:geometry, .github/workflows/engineering-validation.yml.
  * State: process exit status; deterministic test order; child process execution only.
  * Public: CLI; units: suite counts. Fail any nonzero or failed spawn; no silent skips.
@@ -11,7 +11,7 @@
  * Status: implemented, new suite CI pending.
  */
 import {spawnSync} from 'node:child_process';
-const tests=['chunk-traversal','road-ownership','road-geometry-ownership','north-front-traversal','bridge-parity','search-dedup','corridor-reconstruction','physical-corridor-surfaces','geodetic-bridge-traversal','terrain-coverage','camera-clearance','dump-truck','north-front-truck','road-surface-parity','waterway-precedence','swing-bridge-assembly','channel-road-continuity','north-front-real-crossing','north-front-landing','median-drain-parity','urban-engine-continuity','downtown-scale','albert-street-evidence'];
+const tests=['chunk-traversal','road-ownership','road-geometry-ownership','north-front-traversal','bridge-parity','search-dedup','corridor-reconstruction','physical-corridor-surfaces','geodetic-bridge-traversal','terrain-coverage','camera-clearance','dump-truck','north-front-truck','road-surface-parity','waterway-precedence','swing-bridge-assembly','channel-road-continuity','north-front-real-crossing','north-front-landing','median-drain-parity','urban-engine-continuity','downtown-scale','albert-street-evidence','albert-frontage-repair'];
 let failed=0;
 for(const test of tests){
   console.log('=== '+test+' ===');
