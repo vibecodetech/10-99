@@ -110,3 +110,7 @@ Graded sill contact: worldCollisionSystem.ts uses finiteBarrierContact.ts; tests
 
 ### v0.1.30
 - buildingConstructionPolicy.ts -> buildingMultiStoreyPlan.ts, buildingRoomPartitions.ts, buildingDoorGeometry.ts and shell/semantic types. chunkBuildingBuilder.ts consumes plan and emits partitions/stack; raisedBuildingMass.ts consumes unresolved outcome; chunkBuildingDetails.ts exposes typed inspection outcome (type-only reverse link). tests/building-construction-policy.ts registered via validateGeometry.mjs. Existing footprint/approach callbacks remain authoritative. No new persistent state.
+
+### v0.1.31
+- worldRegistryTypes.ts railEvidence -> waterwayRailPolicy.ts (legacy reconstructionCorrections.ts evidence) -> chunkCorridorTopology.ts resolved segment -> channelRoadClearance.ts, chunkChannelGeometry.ts -> physicalMetalRailing.ts -> chunkSlopedBeam.ts, chunkGeometryUtils.ts, collision types. chunkUrbanPropsBuilder.ts supplies existing steel/yellow material buffers; chunkCulvertStructures.ts shares physical emitter, retains independent legacy crossing eligibility. tests/waterway-rail-policy.ts via validateGeometry.mjs.
+- chunkResidencyPlan.ts -> releaseVersion.ts GAME_VERSION in derived signature. No persisted asset version migration.

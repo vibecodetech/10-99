@@ -18,7 +18,9 @@
  *   - Coordinates are WGS84 decimal degrees (`[lat, lon]`).
  * Limitations:
  *   - Optional facilityKind preserves source business/public-service tags, no invented identity.
- * Consumer: buildingIdentity.ts, belizeOsmExtractor.mjs (schema contract); tests/urban-detail-repair.ts.
+ * Consumers: buildingIdentity.ts, belizeOsmExtractor.mjs (schema contract),
+ * waterwayRailPolicy.ts (optional construction-time metal rail evidence).
+ * Tests urban-detail-repair.ts, waterway-rail-policy.ts; v0.1.31.
  * CHANGELOG.md (0.1.11-alpha). Layer L2 types; no runtime state or IO.
  *   - Gameplay overlay records are reserved structurally for future phases and
  *     carry no Phase 1 gameplay behavior.
@@ -176,12 +178,24 @@ export interface NarcoBuilding {
   footprint: [number, number][];
 }
 
+/** Construction-time observation of metal protection along the entire source
+ * way. Left/right follow source coordinate order; split the way or use a
+ * future interval overlay for partial coverage. No automatic presence inference. */
+export interface WaterwayRailEvidence {
+  side:'left'|'right'|'both';
+  finish:'yellow'|'steel';
+  source:string;
+  heightM?:number;
+  postSpacingM?:number;
+}
+
 export interface NarcoWaterway {
   id: string;
   name: string;
   kind: string;
   width: number;
   widthEvidence?: {source: 'osm_width' | 'type_estimate' | 'local_corridor_estimate'; value: string};
+  railEvidence?:WaterwayRailEvidence;
   coords: [number, number][];
 }
 

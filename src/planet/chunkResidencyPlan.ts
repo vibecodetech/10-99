@@ -4,8 +4,10 @@
  * Non-responsibilities: GPU allocation, physical queries or external acquisition.
  * Dependencies: resolved corridor data, immutable regional records, elevation sampler.
  * Invariants: unchanged inputs retain their mesh and collider bundle.
+ * v0.1.31 includes GAME_VERSION in derived mesh signature; no L2 mutation.
  * Limitation: local corridor candidates are scored, not globally reconciled.
  */
+import {GAME_VERSION} from '../releaseVersion.ts';
 import type {NarcoChunkData} from '../world/worldRegistryTypes.ts';
 import type {ResolvedChunkCorridor} from './chunkCorridorTypes.ts';
 import type {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
@@ -41,8 +43,10 @@ export function chunkAssetSignature(
     ...chunk.pois.map(p=>pipeline.sampleElevation(p.lat,p.lon)),
     ...chunk.naturalAreas.flatMap(a=>a.coords.map(p=>pipeline.sampleElevation(p[0],p[1]))),
   ];
+  // Explicit version makes every affected runtime signature invalidate on a
+  // construction release. This is not a persisted L2 assembly migration.
   return JSON.stringify([
-    chunk,
+    GAME_VERSION,chunk,
     chunk.roads.filter(r=>roadOwners.get(r.id)===chunk.id).map(r=>r.id),
     [...corridor.junctions.keys()].filter(k=>junctionOwners.get(k)===chunk.id),
     chunk.waterways.filter(w=>waterOwners.get(w.id)===chunk.id).map(w=>w.id),

@@ -237,7 +237,7 @@ export function buildChunkUrbanProps(
 
   // Use the same resolved channel spans for geometry and physical records.
   const waterSegs=corridor?.waterwaySegments??[];
-  emitChannelGeometry(waterSegs,{waterBuf,bankBuf,coverBuf,railBuf,promenadeStrips,barriers,metersPerLat,metersPerLon,ownsWaterway});
+  emitChannelGeometry(waterSegs,{waterBuf,bankBuf,coverBuf,railBuf,steelRailBuf:steelBuf,promenadeStrips,barriers,metersPerLat,metersPerLon,ownsWaterway});
 
   // 2. Roundabout Landscaping: Royal Palms, Ornamental Shrubs & Perimeter Streetlights
   for (let rIdx = 0; rIdx < roundabouts.length; rIdx++) {

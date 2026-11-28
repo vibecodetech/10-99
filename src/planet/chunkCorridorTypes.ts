@@ -23,6 +23,7 @@
 import {correctedCarriagewayWidth, pedestrianDeckWidth} from '../world/reconstructionCorrections.ts';
 import {resolveWaterwayDimensions} from '../world/waterwayDimensions.ts';
 import type {NarcoRoad, NarcoWaterway} from '../world/worldRegistryTypes.ts';
+import type {WaterwayRailProfile} from '../world/waterwayRailPolicy.ts';
 import type {DetectedRoundabout} from './chunkRoundaboutBuilder.ts';
 
 export interface CorridorVertex {
@@ -119,6 +120,8 @@ export interface ResolvedWaterwaySegment {
   curveDrop: number;
   /** Normalized [t0, t1] intervals along segment where roads/bridges cross cleanly. */
   crossingBreaks: Array<[number, number]>;
+  /** Normalized evidence profile; null is explicitly unresolved. */
+  rail?:WaterwayRailProfile|null;
   /** Covered roadside drainage span, at the adjacent walkable surface elevation. */
   drainCover?: {startY:number;endY:number;startAsl:number;endAsl:number};
 }

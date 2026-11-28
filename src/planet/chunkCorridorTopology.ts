@@ -36,6 +36,7 @@ import {footwayVehicleCut,sidewalkVehicleCut} from './roadCrossingIntervals.ts';
 import {isIntegratedSwingWalkway} from './swingBridgeAssembly.ts';
 import {corridorBankRoadBreaks} from './channelRoadClearance.ts';
 import {clipRoadToChannel} from './channelCrossingSpan.ts';
+import {resolveWaterwayRail} from '../world/waterwayRailPolicy.ts';
 import {hasObservedYellowCanalRail,reconstructWaterway} from '../world/reconstructionCorrections.ts';
 import {resolveChannelConflicts} from './channelCorridorConflicts.ts';
 import {WGS84_MEAN_RADIUS} from '../constants.ts';
@@ -96,6 +97,7 @@ export function resolveChunkCorridorTopology(
   const waterwaySegments: ResolvedWaterwaySegment[] = [];
   for (const source of chunk.waterways) {
     const ww = reconstructWaterway(source);
+    const rail=resolveWaterwayRail(ww);
     if (ww.kind === 'coastline' || ww.coords.length < 2) continue;
     const {kind, halfW} = classifyWaterway(ww);
     const waterAsl = kind === 'drain' ? -0.18 : 0.04;
@@ -182,7 +184,7 @@ export function resolveChunkCorridorTopology(
         bankTopY: bankTopAsl - curveDrop,
         bankTopAsl,
         curveDrop,
-        crossingBreaks: [],
+        crossingBreaks: [],rail,
       });
     }
   }

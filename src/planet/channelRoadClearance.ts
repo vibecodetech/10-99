@@ -8,13 +8,14 @@
  * tests/channel-road-continuity.ts. Units: local east/south metres, normalized intervals.
  * Contract: both wall footprints included; only actual overlap produces a break.
  * v0.1.29: corridorBankRoadBreaks preserves rail clearance on observed median canals;
- * depends on reconstructionCorrections.ts. Tests physical-corridor-surfaces.ts.
+ * v0.1.31 uses normalized waterwayRailPolicy.ts evidence for any protected
+ * waterway. Tests physical-corridor-surfaces.ts, waterway-rail-policy.ts.
  * Limits: common union on both banks may remove a slightly longer coping section;
  * grade separation and surveyed structural spans need independent validation.
  * Knowledge: recording-audit-register.md, CHANGELOG.md. Status: CI pending.
  */
 import type {ResolvedWaterwaySegment} from './chunkCorridorTypes.ts';
-import {hasObservedYellowCanalRail} from '../world/reconstructionCorrections.ts';
+import {railForSegment} from '../world/waterwayRailPolicy.ts';
 export function bankWallWidth(w:ResolvedWaterwaySegment):number{
   return w.kind==='river'?.85:w.kind==='drain'?.18:Math.min(.48,w.halfW*.45);
 }
@@ -49,6 +50,6 @@ export function corridorBankRoadBreaks(ax:number,az:number,bx:number,bz:number,h
  const len=Math.hypot(bx-ax,bz-az);
  if(len<.05)return [];
  const parallel=Math.abs(((bx-ax)*w.ux+(bz-az)*w.uz)/len)>.90;
- const width=parallel&&w.kind==='canal'&&hasObservedYellowCanalRail(w.waterwayId)?pavementHalfWidth:halfClearance;
+ const width=parallel&&railForSegment(w)!==null?pavementHalfWidth:halfClearance;
  return bankRoadBreaks(ax,az,bx,bz,width,w);
 }

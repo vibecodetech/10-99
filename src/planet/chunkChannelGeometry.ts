@@ -12,9 +12,12 @@
  * Tests: tests/physical-corridor-surfaces.ts, tests/channel-road-continuity.ts.
  * v0.1.29: roadCrossingIntervals.ts retains every positive opening interval;
  * physical-corridor-surfaces.ts includes parallel-road clearance regression.
+ * v0.1.31: waterwayRailPolicy.ts selects evidence and side/material; shared
+ * physicalMetalRailing.ts emits geometry and finite barrier. Tests waterway-rail-policy.ts.
  * Limitations: channel dimensions and bank heights are provisional estimates.
  */
-import {hasObservedYellowCanalRail} from '../world/reconstructionCorrections.ts';
+import {railForSegment} from '../world/waterwayRailPolicy.ts';
+import {emitPhysicalMetalRailing} from './physicalMetalRailing.ts';
 import {channelBedAsl} from '../world/channelTerrainProfile.ts';
 import {bankWallWidth} from './channelRoadClearance.ts';
 import {pedestrianOpenSpans} from './roadCrossingIntervals.ts';
@@ -23,7 +26,7 @@ import type {ResolvedWaterwaySegment} from './chunkCorridorTypes.ts';
 import {pushBox,pushQuadUV,type PosNormUvBuf} from './chunkGeometryUtils.ts';
 import type {BarrierSegmentCollider,SurfaceStripCollider} from './worldCollisionSystem.ts';
 interface Context {
- waterBuf:PosNormUvBuf;bankBuf:PosNormUvBuf;coverBuf:PosNormUvBuf;railBuf:PosNormUvBuf;
+ waterBuf:PosNormUvBuf;bankBuf:PosNormUvBuf;coverBuf:PosNormUvBuf;railBuf:PosNormUvBuf;steelRailBuf?:PosNormUvBuf;
  promenadeStrips:SurfaceStripCollider[];barriers:BarrierSegmentCollider[];
  metersPerLat:number;metersPerLon:number;ownsWaterway:(id:string)=>boolean;
 }
@@ -38,6 +41,7 @@ export function emitChannelGeometry(waterSegs:readonly ResolvedWaterwaySegment[]
   for (const seg of waterSegs) {
     // Full corridor stays available for occupancy; only the owner emits geometry.
     if (!ownsWaterway(seg.waterwayId)) continue;
+    const rail=railForSegment(seg);
     const isCanalOrDrain = seg.kind === 'canal' || seg.kind === 'drain';
     // Covered roadside drainage: top slab and support share the same endpoints.
     // Do not render water, raised bank walls or rails across a walkable cover.
@@ -125,45 +129,23 @@ export function emitChannelGeometry(waterSegs:readonly ResolvedWaterwaySegment[]
         pushBox(bankBuf, wallX, wallBot + fullWallH * 0.5, wallZ, seg.ux, seg.uz, wallW, fullWallH, subLen + 0.08);
         pushBox(bankBuf, wallX, seg.bankTopY + 0.06, wallZ, seg.ux, seg.uz, wallW + 0.14, 0.12, subLen + 0.08);
 
-        if (seg.kind === 'canal' && hasObservedYellowCanalRail(seg.waterwayId) && subLen >= 0.35) {
-          const railOff = seg.halfW + wallW * 0.45;
-          const rx = sx + side * seg.nx * railOff;
-          const rz = sz + side * seg.nz * railOff;
-          // Seat posts 6 cm directly into coping cap (top at seg.bankTopY + 0.12) so zero gap/floating
-          emitSafetyYellowRailing(railBuf, rx, seg.bankTopY + 0.08, rz, seg.ux, seg.uz, subLen);
-
-          // 1:1 synchronized horizontal physical railing barrier collider!
-          const latA = seg.a.lat + (seg.b.lat - seg.a.lat) * t0 - (side * seg.nz * railOff) / metersPerLat;
-          const lonA = seg.a.lon + (seg.b.lon - seg.a.lon) * t0 + (side * seg.nx * railOff) / metersPerLon;
-          const latB = seg.a.lat + (seg.b.lat - seg.a.lat) * t1 - (side * seg.nz * railOff) / metersPerLat;
-          const lonB = seg.a.lon + (seg.b.lon - seg.a.lon) * t1 + (side * seg.nx * railOff) / metersPerLon;
-          barriers.push({
-            lat1: latA,
-            lon1: lonA,
-            lat2: latB,
-            lon2: lonB,
-            baseElevM: seg.bankTopAsl,
-            topElevM: seg.bankTopAsl + 1.055,
-            thicknessM: 0.09,
-            kind: 'canal_railing',
+        // In east/south coordinates the positive normal is geographic right.
+        // Bank evidence is independent of waterway ID and material selection.
+        if(rail&&subLen>=.35&&(rail.side==='both'||rail.side===(side===1?'right':'left'))){
+          const target=rail.finish==='yellow'?railBuf:ctx.steelRailBuf;
+          if(!target)throw Error('Missing material buffer for '+rail.finish+' bank railing');
+          const point=(t:number)=>({
+            x:seg.a.e+(seg.b.e-seg.a.e)*t+side*seg.nx*wallOff,
+            z:seg.a.s+(seg.b.s-seg.a.s)*t+side*seg.nz*wallOff,
+            y:seg.bankTopY+.12,
+            lat:seg.a.lat+(seg.b.lat-seg.a.lat)*t-side*seg.nz*wallOff/metersPerLat,
+            lon:seg.a.lon+(seg.b.lon-seg.a.lon)*t+side*seg.nx*wallOff/metersPerLon,
+            asl:seg.bankTopAsl+.12
           });
+          emitPhysicalMetalRailing(target,barriers,{a:point(t0),b:point(t1),heightM:rail.heightM,postSpacingM:rail.postSpacingM});
         }
       }
     }
   }
 
 }
-function emitSafetyYellowRailing(
-  railBuf: PosNormUvBuf, cx: number, baseY: number, cz: number,
-  ux: number, uz: number, railLen: number
-): void {
-  pushBox(railBuf, cx, baseY + 0.92, cz, ux, uz, 0.08, 0.09, railLen);
-  pushBox(railBuf, cx, baseY + 0.50, cz, ux, uz, 0.07, 0.07, railLen);
-  const posts = Math.max(2, Math.min(18, Math.floor(railLen / 2.6) + 1));
-  for (let p = 0; p < posts; p++) {
-    const t = posts > 1 ? p / (posts - 1) - 0.5 : 0;
-    // Extend post 0.06 m down into the concrete coping cap so it is physically anchored
-    pushBox(railBuf, cx + ux * railLen * t, baseY + 0.45, cz + uz * railLen * t, ux, uz, 0.09, 1.02, 0.09);
-  }
-}
-

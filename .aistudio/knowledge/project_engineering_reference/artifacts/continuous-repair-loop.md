@@ -101,3 +101,6 @@ Baseline 2e806b1 engineering PASS 46162706141, knowledge PASS 46162706108; brows
 
 ### v0.1.30-alpha — MS06 unified construction
 Baseline 8f980be engineering PASS 46164246962, knowledge PASS 46164246966; browser 46164246983 FAIL (local core startup input timeout; local flight teleport timeout; deployed core/world/flight and local world PASS). Owner recording v0.1.29 uneven architecture. Shared construction policy, ordinary corrected frontage eligibility and low-rise height allocation implemented; compound hotel still unresolved. New CI/local full tests/deployment not verified. Performance and unified roads/fallback migration open.
+
+### v0.1.31-alpha — modular world domain audit
+Baseline e3f5047 engineering PASS 46166256074, knowledge PASS 46166256090, browser 46166256190 active. Shared evidence-backed bank protection and shared metal rail emission; release identity in runtime signatures. No new real-world evidence import, global coverage or L2 migration. Local NOT RUN, remote CI/deployment/owner pending. Generic bridges, road contracts, legacy fallback and other domains remain open.

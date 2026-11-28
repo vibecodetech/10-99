@@ -89,3 +89,6 @@ Physical line counts from fetched baseline source: settlementBuilder 1459, earth
 
 ### MS06 shared-domain policy
 Do not create a god module. One canonical domain policy/assembly contract, specialized sibling planners and emitters, evidence overlays as inputs, explicit incomplete states, versioned persistent assembly and derived LOD/collider parity. v0.1.30 extracts building decisions and removes corrected-frontage blanket exclusion; hotel raised mass still separate unresolved emitter, fallback and roads migration open. Browser local core/flight timeout failures remain open. Full source-wide governance not certified.
+
+### v0.1.31 modularity audit
+Confirmed ID-only bank protection and duplicated rail emitters, now normalized evidence policy and shared physical emitter. Generic bridge width bypass, settlement fallback, large corridor/scene/collision modules remain. Full recursive Git tree enumerated; selected domain code inspected, not exhaustive semantic audit. No universal SRP compliance. New rail profile supports metal whole-way only; current common crossing union may remove opposite bank unnecessarily. New tests pending. No measured performance claim.

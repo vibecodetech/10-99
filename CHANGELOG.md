@@ -6,6 +6,11 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.31-alpha] — 2026-11-28
+### Shared world construction: waterway protection
+- Optional construction-time whole-way metal railing evidence supports arbitrary waterway IDs, side, yellow/steel material, height and post spacing. Legacy two observed canal IDs remain evidence inputs only. Normalized profile is used for bank clearance and geometry; shared physical rail emitter also serves existing admitted pedestrian culverts. No bank observation implies crossing protection or vehicle crash certification. Unknown presence remains unresolved, not fabricated.
+- Derived chunk geometry signatures include release version. No persisted L2 assembly migration yet. Audit documents remaining road/bridge/settlement and other domain integration. Synthetic positive/negative tests added; local validation NOT RUN, CI/deployment/owner pending.
+
 ## [0.1.30-alpha] — 2026-11-28
 ### MS06 — unified building construction policy
 - Extract shared occupied-storey and partition planning from chunkBuildingBuilder.ts. Ordinary corrected frontage no longer has a blanket exclusion; same grade, overlap and stair constraints apply. Existing Princess compound/isolated pilot remains explicitly unresolved, not an accepted finished structure. Raised proxy reports the same typed construction outcome. No source mutations or fake upper floors.
