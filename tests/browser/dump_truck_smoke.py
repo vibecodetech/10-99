@@ -55,4 +55,11 @@ def truck_smoke(ui):
     page.keyboard.press("v")
     page.keyboard.press("g")
     exited=wait(lambda x:not x["driving"])
-    return {"spawn":spawn,"entered":entered,"loaded":loaded,"moving":moving,"travelled":travelled,"stopped":stopped,"exited":exited}
+    # T replaces the old parked truck after moving to a different road.
+    ui.teleport(17.499995,-88.191960,0,True)
+    ui.close_dev()
+    page.locator('body').click(position={'x':5,'y':5},force=True)
+    page.keyboard.press('t')
+    replacement=wait(lambda x:x['spawned'] and x['mass_kg']==14000)
+    assert not replacement['driving']
+    return {"spawn":spawn,"entered":entered,"loaded":loaded,"moving":moving,"travelled":travelled,"stopped":stopped,"exited":exited,"replacement":replacement}

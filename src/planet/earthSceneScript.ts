@@ -269,7 +269,16 @@ export class EarthSceneScript extends xb.Script {
       }
       // Vehicle ownership and interaction are exclusive with player/free-flight input.
       if(!e.repeat&&!isTyping(e.target)&&this.appMode==='playing'&&!this.freeFlight.isActive()&&!this.hud?.fullMap.isOpen()&&!this.hud?.devDrawer.isOpen()){
-        if(e.code==='KeyT'){e.preventDefault();this.hud?.showToast(this.truck.spawn(this.character.geodetic));return;}
+        if(e.code==='KeyT'){
+          e.preventDefault();
+          // While occupied, require a stationary safe exit before replacing.
+          // Respawn is an explicit developer action, not a physics teleport.
+          if(this.truck.isDriving()){
+            const exit=this.truck.exit();if(!exit){this.hud?.showToast('Stop the truck and find a safe exit before respawning.');return;}
+            this.character.spawnAt(exit.latDeg,exit.lonDeg,exit.altMeters);this.character.setEnabled(true);this.character.rig.visible=this.character.getPerspective()==='third-person';
+          }
+          this.hud?.showToast(this.truck.spawn(this.character.geodetic));return;
+        }
         if(e.code==='KeyG'){
           e.preventDefault();
           if(this.truck.isDriving()){

@@ -19,7 +19,10 @@
  *     `./worldCollisionSystem.ts`.
  * Invariants:
  *   - Source metadata plus versioned local evidence determine bridge profiles.
- *   - Collider ASL elevations match rendered deck top surfaces within < 1 cm.
+ *   - Carriageway triangles share rendered footprint; actual parity requires tests.
+ *   - Short North Front connector uses the same provisional effective width as approaches.
+ * File: src/planet/chunkBridgeBuilder.ts; consumer chunkRoadBuilder.ts.
+ * Tests: bridge-parity.ts, north-front-truck.ts; knowledge artifacts/dump-truck.md.
  * Limitations:
  *   - Spiral switchback staircases are approximated as continuous ramp/stair
  *     approaches aligned with the OSM footway centerline.
@@ -35,7 +38,8 @@ import {
   pushQuadUV,
   type PosNormUvBuf,
 } from './chunkGeometryUtils.ts';
-import {quantizeCoordKey} from './chunkCorridorTypes.ts';
+import {quantizeCoordKey,getEffectiveRoadWidth} from './chunkCorridorTypes.ts';
+import type {DeckVertex} from './pedestrianDeckSupport.ts';
 import type {
   BarrierSegmentCollider,
   SurfaceStripCollider,
@@ -102,7 +106,10 @@ function buildVehicularBridge(
   minGroundAsl: number,
   ctx: BridgeBuildContext
 ): void {
-  const width = Number.isFinite(road.width) && road.width > 0 ? road.width : 8.4;
+  // North Front Street's short mapped connector shares the same legacy 4 m
+  // estimate as both approaches; use their existing effective width rather
+  // than silently narrowing only the bridge. This is not a surveyed width.
+  const width=road.id==='w_1092725323'?getEffectiveRoadWidth(road):(Number.isFinite(road.width)&&road.width>0?road.width:8.4);
   const halfW = width * 0.5;
   const lowerName = (road.name || '').toLowerCase();
   const isSwingBridge = lowerName.includes('swing');
@@ -235,8 +242,14 @@ function buildVehicularBridge(
       endElevM: b.deckAsl,
       kind: 'bridge',
       roadName: name,
-      roadWidthM: deckHalf * 2,
+      // Report carriageway width, not the combined deck and walkways.
+      roadWidthM: width,
       isElevated: true,
+      triangles:(()=>{
+        const vertex=(p:SpanPoint,v:{x:number;z:number}):DeckVertex=>[p.lat-(v.z-p.s)/ctx.metersPerLat,p.lon+(v.x-p.e)/ctx.metersPerLon,p.deckAsl];
+        const al=vertex(a,lA),ar=vertex(a,rA),bl=vertex(b,lB),br=vertex(b,rB);
+        return [[al,ar,br],[al,br,bl]] as const;
+      })(),
     });
   }
 

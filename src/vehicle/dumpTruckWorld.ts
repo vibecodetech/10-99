@@ -29,6 +29,9 @@ export function offsetTruck(geo:GeodeticCoord,heading:number,right:number,forwar
 const drivable=new Set(['road','junction','roundabout','culvert','bridge']);
 export class TruckWorld{
  private readonly parkedId='local-dump-truck-parked';
+ private lastFitFailure='';
+ getLastFitFailure():string{return this.lastFitFailure;}
+ private reject(reason:string):null{this.lastFitFailure=reason;return null;}
  /** Parked truck perimeter uses a separate runtime-only collision registration. */
  syncParked(p:TruckPose|null):void{
   if(!p){this.collision.unregisterChunk(this.parkedId);return;}
@@ -43,28 +46,33 @@ export class TruckWorld{
  surface(p:GeodeticCoord,alt:number):SurfaceCollisionSample{
   return this.collision.querySurface(p.latDeg,p.lonDeg,alt,this.pipeline.sampleElevation(p.latDeg,p.lonDeg));
  }
- fit(geo:GeodeticCoord,heading:number,roadOnly=false):TruckPose|null{
+ fit(geo:GeodeticCoord,heading:number,roadOnly=false,previous?:TruckPose):TruckPose|null{
+  this.lastFitFailure='';
   // Sample every axle-side ground contact. Reject deep water, roofs, pedestrian
   // decks, medians and excessive step changes instead of teleporting the chassis.
   const heights:number[]=[];
   for(const z of [S.frontAxleZ,S.rearBogieZ-S.tandemSpacingM/2,S.rearBogieZ+S.tandemSpacingM/2]){
    for(const x of [-S.trackM/2,S.trackM/2]){
-    const p=offsetTruck(geo,heading,x,-z),h=this.surface(p,geo.altMeters);
-    if(roadOnly?!drivable.has(h.surfaceKind):(!drivable.has(h.surfaceKind)&&h.surfaceKind!=='terrain'&&h.surfaceKind!=='sidewalk'))return null;
-    if(h.elevM<.05||Math.abs(h.elevM-geo.altMeters)>.65)return null;
+    const p=offsetTruck(geo,heading,x,-z);
+    // Reach is relative to the previous wheel's estimated contact height,
+    // not a flat chassis datum. A pitched truck has different axle heights.
+    const expected=previous?previous.geo.altMeters-Math.tan(previous.pitch)*(z-(S.frontAxleZ+2*S.rearBogieZ)/3)+Math.tan(previous.roll)*x:geo.altMeters;
+    const h=this.surface(p,expected);
+    if(roadOnly?!drivable.has(h.surfaceKind):(!drivable.has(h.surfaceKind)&&h.surfaceKind!=='terrain'&&h.surfaceKind!=='sidewalk'))return this.reject('Wheel support: '+h.surfaceKind+' at axle '+z.toFixed(2)+' m');
+    if(h.elevM<.05||Math.abs(h.elevM-expected)>.65)return this.reject('Wheel elevation discontinuity: '+(h.elevM-expected).toFixed(2)+' m at axle '+z.toFixed(2)+' m');
     heights.push(h.elevM);
    }
   }
   const front=(heights[0]+heights[1])/2,rear=(heights[2]+heights[3]+heights[4]+heights[5])/4;
   const pitch=Math.atan2(front-rear,S.wheelbaseM);
   const roll=Math.atan2((heights[1]+heights[3]+heights[5]-heights[0]-heights[2]-heights[4])/3,S.trackM);
-  if(Math.abs(pitch)>.28||Math.abs(roll)>.23)return null;
+  if(Math.abs(pitch)>.28||Math.abs(roll)>.23)return this.reject('Excessive pitch or cross-slope');
   const alt=heights.reduce((a,b)=>a+b,0)/6;
   // Conservative spheres cover the chassis width and length at three heights.
   // Actual full 3D mesh contacts and deformable tires are not represented.
   for(const x of [-.66,.66])for(const f of [-3.78,-2.5,-1.25,0,1.25,2.5,3.78]){
    const p=offsetTruck(geo,heading,x,f);
-   for(const y of [.65,1.9,2.8])if(this.collision.isCameraObstructed(p.latDeg,p.lonDeg,alt+y+Math.tan(pitch)*f,.67))return null;
+   for(const y of [.65,1.9,2.8])if(this.collision.isCameraObstructed(p.latDeg,p.lonDeg,alt+y+Math.tan(pitch)*f,.67))return this.reject('Registered body obstacle at '+f.toFixed(2)+' m longitudinal offset');
   }
   return {geo:{latDeg:geo.latDeg,lonDeg:geo.lonDeg,altMeters:alt},heading,pitch,roll};
  }
@@ -90,7 +98,16 @@ export class TruckWorld{
    }
   }
   candidates.sort((a,b)=>a.distance-b.distance);
-  for(const c of candidates.slice(0,150)){const fit=this.fit(c.geo,c.heading,true);if(fit)return fit;}
+  for(const c of candidates.slice(0,150)){
+   const fit=this.fit(c.geo,c.heading,true);if(!fit||!this.door(fit))continue;
+   // A parked fit alone is insufficient: require at least one metre of
+   // contiguous forward or reverse road support, using the same drive query.
+   const canMove=(direction:number)=>{let p=fit;for(let i=0;i<4;i++){
+    const next=this.fit(offsetTruck(p.geo,p.heading,0,direction*.25),p.heading,true,p);
+    if(!next)return false;p=next;
+   }return true;};
+   if(canMove(1)||canMove(-1))return fit;
+  }
   return null;
  }
  exit(p:TruckPose):GeodeticCoord|null{

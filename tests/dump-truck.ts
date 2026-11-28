@@ -71,3 +71,10 @@ const road={id:'test',name:'test',ref:'',highway:'primary',width:4,bridge:false,
 assert.equal(getEffectiveRoadWidth(road),4);
 assert.equal(getEffectiveRoadWidth({...road,widthEvidence:undefined}),8.4);
 console.log('Truck registry fit, safe spawn, narrow-road rejection, parked collision and explicit road width verified');
+
+// Repeated parked registration must not retain the earlier vehicle footprint.
+const nextGeo=offsetTruck(geo,0,0,12);system.registerChunk(pack(3.5));const nextFit=world.fit(nextGeo,0,true);assert.ok(nextFit);
+world.syncParked(fit);world.syncParked(null);world.syncParked(nextFit);
+assert.equal(system.isCameraObstructed(side.latDeg,side.lonDeg,2),false);
+const nextSide=offsetTruck(nextGeo,0,S.widthM/2,0);assert.equal(system.isCameraObstructed(nextSide.latDeg,nextSide.lonDeg,2),true);
+world.syncParked(null);
