@@ -28,6 +28,7 @@
  */
 
 import * as THREE from 'three';
+import {WGS84_MEAN_RADIUS} from '../constants.ts';
 
 import {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
 import type {WalkableBridgeDeck} from '../types.ts';
@@ -60,6 +61,7 @@ import {
 } from './chunkRoundaboutBuilder.ts';
 import type {
   BarrierSegmentCollider,
+  BuildingCollider,
   SurfaceDiskCollider,
   SurfaceStripCollider,
 } from './worldCollisionSystem.ts';
@@ -86,6 +88,7 @@ export interface ChunkRoadGeometries {
   strips: SurfaceStripCollider[];
   disks: SurfaceDiskCollider[];
   barriers: BarrierSegmentCollider[];
+  monumentColliders: BuildingCollider[];
 }
 
 export function buildChunkRoadsGeometry(
@@ -122,6 +125,7 @@ export function buildChunkRoadsGeometry(
   const strips: SurfaceStripCollider[] = [];
   const disks: SurfaceDiskCollider[] = [];
   const barriers: BarrierSegmentCollider[] = [];
+  const monumentColliders: BuildingCollider[] = [];
 
   // Pass 1: Continuous bridges & pedestrian overpasses (with matching colliders)
   for (const road of chunk.roads) {
@@ -431,6 +435,17 @@ export function buildChunkRoadsGeometry(
         {curb, redCurb, turf, concrete, steel, flagCloth}
       );
       roundabouts.push(island);
+      // Reuse solid-footprint collision, using the exact masonry cap extents.
+      for(const [i,solid] of (island.monumentSolids??[]).entries()){
+        const minLat=anchorLat-(solid.z+solid.halfZ)/metersPerLat;
+        const maxLat=anchorLat-(solid.z-solid.halfZ)/metersPerLat;
+        const minLon=anchorLon+(solid.x-solid.halfX)/metersPerLon;
+        const maxLon=anchorLon+(solid.x+solid.halfX)/metersPerLon;
+        const drop=(solid.x*solid.x+solid.z*solid.z)/(2*WGS84_MEAN_RADIUS);
+        monumentColliders.push({id:road.id+'-monument-'+i,name:'National Flags Monument masonry',
+          ring:[[minLat,minLon],[minLat,maxLon],[maxLat,maxLon],[maxLat,minLon]],
+          minLat,maxLat,minLon,maxLon,baseElevM:solid.bottomY+drop,roofElevM:solid.topY+drop});
+      }
       // Full circulating roundabout carriageway + walkable central island disk colliders
       disks.push({
         centerLat: roundabout.info.lat,
@@ -506,6 +521,7 @@ export function buildChunkRoadsGeometry(
     strips,
     disks,
     barriers,
+    monumentColliders,
   };
 }
 

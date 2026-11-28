@@ -394,7 +394,7 @@ export class NarcoChunk3dManager extends THREE.Group {
       strips: [...roads.strips, ...props.promenadeStrips],
       disks: roads.disks,
       barriers: [...roads.barriers, ...props.barriers],
-      buildings: buildings.colliders,
+      buildings: [...buildings.colliders, ...roads.monumentColliders],
       culvertCount: corridor.culverts.length,
     };
     this.collision.registerChunk(collisionBundle);

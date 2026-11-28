@@ -10,6 +10,7 @@
  * Responsibilities:
  *   - Classify circular roundabout loops from real OSM road geometry.
  *   - Emit curb rings, turf disks, and monument plinth/flagpole meshes.
+ *   - Route the mapped National Flags Monument to its photo-informed asset.
  *   - Output `RoundaboutIslandSpec` metadata for urban palm/shrub/lamp placement.
  * Dependencies:
  *   - `../world/worldRegistryTypes.ts`, `./chunkGeometryUtils.ts`.
@@ -19,6 +20,7 @@
  *   - Uses standard circular island approximation around the loop centroid.
  */
 
+import {emitNationalFlagsMonument,NATIONAL_FLAGS_POI,NATIONAL_FLAGS_ROAD,type MonumentSolid} from './nationalFlagsMonument.ts';
 import type {NarcoPoi, NarcoRoad} from '../world/worldRegistryTypes.ts';
 import {
   pushCylinderPillar,
@@ -54,6 +56,7 @@ export interface RoundaboutIslandSpec {
   innerRadiusM: number;
   outerRadiusM: number;
   hasMonument: boolean;
+  monumentSolids?: MonumentSolid[];
   name: string;
 }
 
@@ -160,7 +163,14 @@ export function buildRoundaboutIsland(
   });
 
   const hasMonument = Boolean(monumentPoi || /flag/i.test(road.name || ''));
-  if (hasMonument) {
+  let monumentSolids: MonumentSolid[]|undefined;
+  // Identity is specific to the mapped roundabout, never a generic flag-name match.
+  const nationalPoi=pois.find(p=>p.id===NATIONAL_FLAGS_POI);
+  const nationalLoc=nationalPoi?toLocal(nationalPoi.lat,nationalPoi.lon):undefined;
+  if(road.id===NATIONAL_FLAGS_ROAD&&nationalLoc&&Math.hypot(nationalLoc.east-info.cx,nationalLoc.south-info.cz)+12<=innerR){
+    // Use the mapped POI, not the circular island centroid.
+    monumentSolids=emitNationalFlagsMonument(buffers.flagCloth,nationalLoc.east,baseY+.32,nationalLoc.south);
+  } else if (hasMonument) {
     buildRoundaboutFlagMonument(
       buffers.concrete,
       buffers.steel,
@@ -181,6 +191,7 @@ export function buildRoundaboutIsland(
     innerRadiusM: innerR,
     outerRadiusM: outerR,
     hasMonument,
+    monumentSolids,
     name: road.name || 'Roundabout',
   };
 }

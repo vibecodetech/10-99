@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as T from 'three';
-import {createPosNormUvBuf,toBufferGeometry} from '../src/planet/chunkGeometryUtils.ts';
+import {createPosNormUvBuf,createPosNormUvColBuf,toBufferGeometry} from '../src/planet/chunkGeometryUtils.ts';
 import {emitChannelGeometry} from '../src/planet/chunkChannelGeometry.ts';
 import {clipRoadToChannel} from '../src/planet/channelCrossingSpan.ts';
 import {emitCulvertStructures} from '../src/planet/chunkCulvertStructures.ts';
@@ -54,3 +54,28 @@ import {deckTriangleElevation} from '../src/planet/pedestrianDeckSupport.ts';
 const tri=[[[lat,lon,1],[lat,lon+1/mx,1],[lat-1/my,lon,2]]] as const;
 assert.equal(deckTriangleElevation(tri,lat-.2/my,lon+1.1/mx),null);
 assert.ok(Math.abs(deckTriangleElevation(tri,lat-.25/my,lon+.25/mx)!-1.25)<1e-7);
+
+// Reference-specific visual geometry and masonry envelope regression.
+import {emitNationalFlagsMonument} from '../src/planet/nationalFlagsMonument.ts';
+import {buildRoundaboutIsland,detectRoundabout} from '../src/planet/chunkRoundaboutBuilder.ts';
+const flagRoad=Object.values(chunks).flatMap(c=>c.roads).find(r=>r.id==='w_25976873');assert.ok(flagRoad);
+const flagPoi=Object.values(chunks).flatMap(c=>c.pois).find(p=>p.id==='n_4946074275');assert.ok(flagPoi);
+const local=(la:number,lo:number)=>({east:(lo-lon)*mx,south:-(la-lat)*my,elev:1.4});
+const ring=flagRoad.coords.map(([la,lo])=>({e:local(la,lo).east,s:local(la,lo).south,y:1.4,lat:la,lon:lo}));
+const info=detectRoundabout(flagRoad,ring,3.5);assert.ok(info);
+const buf=()=>({curb:createPosNormUvBuf(),redCurb:createPosNormUvBuf(),turf:createPosNormUvBuf(),concrete:createPosNormUvBuf(),steel:createPosNormUvBuf(),flagCloth:createPosNormUvColBuf()});
+const monumentBuffers=buf();
+const island=buildRoundaboutIsland(flagRoad,info,3.5,0,[flagPoi],local,monumentBuffers);
+assert.equal(island.monumentSolids?.length,5);
+const loc=local(flagPoi.lat,flagPoi.lon);
+for(const s of island.monumentSolids??[]){assert.ok(Math.abs(s.x-loc.east)<2);assert.ok(Math.abs(s.z-loc.south)<4);assert.ok(s.topY>s.bottomY);}
+const colored=monumentBuffers.flagCloth;
+assert.ok(colored.pos.length>10000);
+assert.equal(colored.pos.length,colored.col.length);assert.equal(colored.pos.length,colored.norm.length);assert.equal(colored.uv.length,colored.pos.length*2/3);
+assert.ok([...colored.pos,...colored.col,...colored.norm,...colored.uv].every(Number.isFinite));
+for(let i=0;i<colored.pos.length;i+=3)assert.ok(Math.hypot(colored.pos[i]-info.cx,colored.pos[i+2]-info.cz)<island.innerRadiusM);
+const generic=buf();assert.equal(buildRoundaboutIsland({...flagRoad,id:'unrelated'},info,3.5,0,[flagPoi],local,generic).monumentSolids,undefined);
+const bare=createPosNormUvColBuf(),belize=createPosNormUvColBuf();
+assert.deepEqual(emitNationalFlagsMonument(bare,0,0,0,'bare'),emitNationalFlagsMonument(belize,0,0,0,'belize'));
+assert.ok(belize.pos.length>bare.pos.length);
+console.log('National Flags Monument mapped identity, bounded geometry, attribute parity, and independent flag display verified');
