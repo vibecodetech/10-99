@@ -1,0 +1,39 @@
+# 10-99 engineering knowledge map.
+# Purpose: regenerate the static file/import map independently of gameplay CI.
+# Responsibilities: checkout the exact revision, install locked dependencies,
+# run the repository generator, and publish the resulting documentation.
+# Non-responsibilities: no deployment, source mutation, or automated Git commit.
+# Architecture: engineering/CI; depends on scripts/generateKnowledgeMap.mjs,
+# package-lock.json, .node-version; consumed by project engineering knowledge.
+# Invariants: read-only repository token; artifact is scoped to the run SHA.
+# Failure modes: dependency installation, parser or filesystem errors fail job.
+# Status: configured; first run outcome must be inspected independently.
+name: 10-99 knowledge map
+on:
+  push:
+    branches: ['engineering/smoke-remediation']
+  pull_request:
+    branches: ['engineering/smoke-remediation']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+      - name: Install locked parser dependency graph
+        run: npm ci --no-audit --no-fund
+      - name: Generate navigable source dependency map
+        run: node scripts/generateKnowledgeMap.mjs
+      - name: Publish exact-revision map
+        uses: actions/upload-artifact@v4
+        with:
+          name: 10-99-knowledge-map
+          path: .aistudio/knowledge/project_engineering_reference/artifacts/generated-file-map.md
+          include-hidden-files: true
+          if-no-files-found: error
