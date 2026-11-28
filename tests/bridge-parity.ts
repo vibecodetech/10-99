@@ -44,7 +44,7 @@ for(const name of ['Swing Bridge','BelCan Bridge']){
  if(below.surface.surfaceKind==='bridge'||below.surface.surfaceKind==='sidewalk') throw Error(name+' overhead support');
  if (verifySurfaceParity(visible, supported.surface).status !== 'PASS') throw Error('production verifier rejected valid fixture');
  const wrong = new WorldCollisionSystem();
- wrong.registerChunk({...c.bounds,chunkId:c.id,strips:roads.strips.map(s=>({...s,startElevM:s.startElevM-0.239,endElevM:s.endElevM-0.239})),disks:roads.disks.map(d=>({...d,elevM:d.elevM-0.239})),buildings:[],barriers:[],culvertCount:0});
+ wrong.registerChunk({...c.bounds,chunkId:c.id,strips:roads.strips.map(s=>({...s,startElevM:s.startElevM-0.239,endElevM:s.endElevM-0.239,triangles:s.triangles?.map(([a,b,c])=>[[a[0],a[1],a[2]-0.239],[b[0],b[1],b[2]-0.239],[c[0],c[1],c[2]-0.239]] as const)})),disks:roads.disks.map(d=>({...d,elevM:d.elevM-0.239})),buildings:[],barriers:[],culvertCount:0});
  const wrongSupport = wrong.querySurface(la,lo,visible,geometry.terrain);
  if (verifySurfaceParity(visible, wrongSupport).status !== 'FAIL') throw Error('registered displaced collider unexpectedly passed');
  const missing = new WorldCollisionSystem().querySurface(la,lo,visible,geometry.terrain);

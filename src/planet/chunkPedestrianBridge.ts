@@ -40,6 +40,7 @@ export function buildPedestrianOverpass(
   }
 
   const widths=isPallotti?pallottiProfile(pts,totalLen,clearanceAsl):pts.map(()=>halfW);
+  const railBuf=isPallotti?(ctx.pedestrianRail??ctx.steel):ctx.steel;
   let nextPostArc = 0;
   const {leftEdge, rightEdge} = computeBridgeEdges(pts,halfW,widths);
   const name = road.name || 'Pedestrian Overpass';
@@ -71,23 +72,34 @@ export function buildPedestrianOverpass(
     const dz = (b.s - a.s) / segLen;
     const nx = -dz;
     const nz = dx;
-    for (const rh of [0.58, 1.12]) {
+    // Historical transport-plan photographs show green rails and tall protective mesh on the crossing.
+    // The fence height and span limits are visual estimates, not surveyed dimensions.
+    const fenced=isPallotti&&a.lat>=17.504115&&b.lat<=17.504315&&b.lat>a.lat;
+    const fenceH=fenced?2.05:1.12;
+    for (const rh of fenced?[0.58,1.12,fenceH]:[0.58,1.12]) {
       for (const side of [-1, 1]) {
         const rxA = (side < 0 ? lA.x : rA.x) - side * nx * 0.06;
         const rzA = (side < 0 ? lA.z : rA.z) - side * nz * 0.06;
         const rxB = (side < 0 ? lB.x : rB.x) - side * nx * 0.06;
         const rzB = (side < 0 ? lB.z : rB.z) - side * nz * 0.06;
-        emitSlopedBeam(ctx.steel,{x:rxA,y:a.deckY+rh,z:rzA},{x:rxB,y:b.deckY+rh,z:rzB},0.055,0.055);
+        emitSlopedBeam(railBuf,{x:rxA,y:a.deckY+rh,z:rzA},{x:rxB,y:b.deckY+rh,z:rzB},0.055,0.055);
       }
     }
 
+    if(fenced&&ctx.pedestrianFence){
+      for(const side of [-1,1]){
+        const ea=side<0?lA:rA,eb=side<0?lB:rB;
+        const ax=ea.x-side*nx*0.06,az=ea.z-side*nz*0.06,bx=eb.x-side*nx*0.06,bz=eb.z-side*nz*0.06;
+        pushQuadUV(ctx.pedestrianFence,ax,a.deckY+0.12,az,bx,b.deckY+0.12,bz,bx,b.deckY+fenceH,bz,ax,a.deckY+fenceH,az,a.arcM/0.12,0,b.arcM/0.12,(fenceH-0.12)/0.12);
+      }
+    }
     while (nextPostArc <= b.arcM) {
       const f = segLen > 0.01 ? Math.max(0, Math.min(1, (nextPostArc - a.arcM) / segLen)) : 0;
       const py = a.deckY + (b.deckY - a.deckY) * f;
       for (const side of [-1, 1]) {
         const px = (side < 0 ? lA.x + (lB.x - lA.x) * f : rA.x + (rB.x - rA.x) * f) - side * nx * 0.06;
         const pz = (side < 0 ? lA.z + (lB.z - lA.z) * f : rA.z + (rB.z - rA.z) * f) - side * nz * 0.06;
-        pushBox(ctx.steel, px, py + 0.56, pz, dx, dz, 0.05, 1.12, 0.05);
+        pushBox(railBuf, px, py + fenceH*0.5, pz, dx, dz, 0.05, fenceH, 0.05);
       }
       nextPostArc += 2.4;
     }
@@ -121,8 +133,8 @@ export function buildPedestrianOverpass(
       ctx.barriers.push({
         lat1:a.lat-(az-a.s)/ctx.metersPerLat,lon1:a.lon+(ax-a.e)/ctx.metersPerLon,
         lat2:b.lat-(bz-b.s)/ctx.metersPerLat,lon2:b.lon+(bx-b.e)/ctx.metersPerLon,
-        baseElevM:a.deckAsl,topElevM:a.deckAsl+1.15,
-        endBaseElevM:b.deckAsl,endTopElevM:b.deckAsl+1.15,
+        baseElevM:a.deckAsl,topElevM:a.deckAsl+fenceH+0.03,
+        endBaseElevM:b.deckAsl,endTopElevM:b.deckAsl+fenceH+0.03,
         thicknessM: 0.14,
         kind: 'bridge_railing',
       });

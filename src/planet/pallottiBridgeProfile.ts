@@ -13,8 +13,6 @@ import type {SpanPoint} from './chunkBridgeProfile.ts';
 export function pallottiProfile(pts:SpanPoint[],totalLen:number,clearance:number):number[]{
  // The packaged way has two switchbacks at each end. Keep the source-width
  // approaches; widening them to 4.2 m makes adjacent legs intersect.
- const south=pts.find(p=>Math.abs(p.lat-17.504082)<1e-8&&Math.abs(p.lon+88.196725)<1e-8);
- const north=pts.find(p=>Math.abs(p.lat-17.504603)<1e-8&&Math.abs(p.lon+88.196773)<1e-8);
  // Grade rises over the whole access path, rather than the old 18 m approximation.
  const leftRamp=Math.min(52,totalLen*0.35);
  const rightRamp=Math.min(43,totalLen*0.35);

@@ -491,7 +491,7 @@ export function buildChunkBuildingsGeometry(
       name: bName,
       semanticKind: spec.semantic,
       osmKind: b.kind || 'yes',
-      provenance: `OSM footprint · ${b.heightEvidence
+      provenance: `OSM footprint · ${clinic ? '6.8 m estimated from low-rise photo reference; not surveyed' : b.heightEvidence
         ? b.heightEvidence.source === 'osm_height'
           ? `OSM height tag: ${b.heightEvidence.value}`
           : b.heightEvidence.source === 'osm_levels_estimate'

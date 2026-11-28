@@ -46,6 +46,8 @@ export interface BridgeBuildContext {
   bridgeWalkways: PosNormUvBuf;
   concrete: PosNormUvBuf;
   steel: PosNormUvBuf;
+  pedestrianRail?: PosNormUvBuf;
+  pedestrianFence?: PosNormUvBuf;
   laneWhite: PosNormUvBuf;
   walkableBridges: WalkableBridgeDeck[];
   strips: SurfaceStripCollider[];

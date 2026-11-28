@@ -341,6 +341,8 @@ export class NarcoChunk3dManager extends THREE.Group {
     addMesh(roads.yellowGuardrail, this.materials.guardrailYellowMat, true, true);
     addMesh(roads.concrete, this.materials.concreteStructMat, true, true);
     addMesh(roads.steel, this.materials.steelTrussMat, true, true);
+    addMesh(roads.pedestrianRail, this.materials.pedestrianRailMat, true, true);
+    addMesh(roads.pedestrianFence, this.materials.pedestrianFenceMat, false, true);
     addMesh(roads.turf, this.materials.roundaboutTurfMat, false, true);
     addMesh(roads.flagCloth, this.materials.flagClothMat, true, false);
 

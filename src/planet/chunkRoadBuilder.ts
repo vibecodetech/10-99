@@ -76,6 +76,8 @@ export interface ChunkRoadGeometries {
   yellowGuardrail: THREE.BufferGeometry | null;
   concrete: THREE.BufferGeometry | null;
   steel: THREE.BufferGeometry | null;
+  pedestrianRail: THREE.BufferGeometry | null;
+  pedestrianFence: THREE.BufferGeometry | null;
   turf: THREE.BufferGeometry | null;
   flagCloth: THREE.BufferGeometry | null;
   walkableBridges: WalkableBridgeDeck[];
@@ -110,6 +112,8 @@ export function buildChunkRoadsGeometry(
   const yellowGuardrail = createPosNormUvBuf();
   const concrete = createPosNormUvBuf();
   const steel = createPosNormUvBuf();
+  const pedestrianRail = createPosNormUvBuf();
+  const pedestrianFence = createPosNormUvBuf();
   const turf = createPosNormUvBuf();
   const flagCloth = createPosNormUvColBuf();
 
@@ -127,6 +131,8 @@ export function buildChunkRoadsGeometry(
       bridgeWalkways,
       concrete,
       steel,
+      pedestrianRail,
+      pedestrianFence,
       laneWhite,
       walkableBridges,
       strips,
@@ -490,6 +496,8 @@ export function buildChunkRoadsGeometry(
     yellowGuardrail: toBufferGeometry(yellowGuardrail),
     concrete: toBufferGeometry(concrete),
     steel: toBufferGeometry(steel),
+    pedestrianRail: toBufferGeometry(pedestrianRail),
+    pedestrianFence: toBufferGeometry(pedestrianFence),
     turf: toBufferGeometry(turf),
     flagCloth: toColoredBufferGeometry(flagCloth),
     walkableBridges,

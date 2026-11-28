@@ -33,6 +33,8 @@ export interface WorldMaterialSet {
   buildingWindowMat: THREE.MeshStandardMaterial;
   concreteStructMat: THREE.MeshStandardMaterial;
   steelTrussMat: THREE.MeshStandardMaterial;
+  pedestrianRailMat: THREE.MeshStandardMaterial;
+  pedestrianFenceMat: THREE.MeshStandardMaterial;
   guardrailYellowMat: THREE.MeshStandardMaterial;
   roundaboutTurfMat: THREE.MeshStandardMaterial;
   canalWaterMat: THREE.MeshStandardMaterial;
@@ -354,7 +356,20 @@ export function createWorldMaterialSet(): WorldMaterialSet {
   const turf = buildTurfTextures();
   const waterBump = buildCanalWaterBump();
 
+  // A repeating cutout mesh, rather than thousands of individual wire meshes.
+  const fenceCanvas=document.createElement('canvas');
+  fenceCanvas.width=fenceCanvas.height=64;
+  const fenceCtx=fenceCanvas.getContext('2d')!;
+  fenceCtx.fillStyle='#000'; fenceCtx.fillRect(0,0,64,64);
+  fenceCtx.strokeStyle='#fff'; fenceCtx.lineWidth=3;
+  for(const d of [-64,0,64]){
+    fenceCtx.beginPath(); fenceCtx.moveTo(d,0); fenceCtx.lineTo(d+64,64); fenceCtx.stroke();
+    fenceCtx.beginPath(); fenceCtx.moveTo(d+64,0); fenceCtx.lineTo(d,64); fenceCtx.stroke();
+  }
+  const fenceAlpha=new THREE.CanvasTexture(fenceCanvas);
+  fenceAlpha.wrapS=fenceAlpha.wrapT=THREE.RepeatWrapping;
   const textures: THREE.Texture[] = [
+    fenceAlpha,
     asphalt.map, asphalt.bump, concrete.map, concrete.bump, stucco.map, stucco.bump,
     roof.map, roof.bump, winTex, turf.map, turf.bump, waterBump,
   ];
@@ -387,6 +402,8 @@ export function createWorldMaterialSet(): WorldMaterialSet {
     map: concrete.map, bumpMap: concrete.bump, bumpScale: 0.035, color: 0xc2beb4, roughness: 0.84, metalness: 0.04,
   });
   const steelTrussMat = new THREE.MeshStandardMaterial({color: 0x6f7b87, roughness: 0.36, metalness: 0.68});
+  const pedestrianRailMat=new THREE.MeshStandardMaterial({color:0x42664a,roughness:0.67,metalness:0.22});
+  const pedestrianFenceMat=new THREE.MeshStandardMaterial({color:0x42664a,alphaMap:fenceAlpha,alphaTest:0.45,side:THREE.DoubleSide,roughness:0.7});
   const guardrailYellowMat = new THREE.MeshStandardMaterial({color: 0xe5aa1d, roughness: 0.42, metalness: 0.35});
   const roundaboutTurfMat = new THREE.MeshStandardMaterial({
     map: turf.map, bumpMap: turf.bump, bumpScale: 0.06, roughness: 0.92, metalness: 0.0,
@@ -405,12 +422,12 @@ export function createWorldMaterialSet(): WorldMaterialSet {
   });
   const materials: THREE.Material[] = [
     asphaltMat, curbMat, redCurbMat, laneWhiteMat, laneYellowMat, buildingWallMat, buildingRoofMat,
-    buildingWindowMat, concreteStructMat, steelTrussMat, guardrailYellowMat, roundaboutTurfMat,
+    buildingWindowMat, concreteStructMat, steelTrussMat, pedestrianRailMat, pedestrianFenceMat, guardrailYellowMat, roundaboutTurfMat,
     canalWaterMat, flagClothMat, doorTrimMat, accentPaintedMat,
   ];
   return {
     asphaltMat, curbMat, redCurbMat, laneWhiteMat, laneYellowMat, buildingWallMat, buildingRoofMat,
-    buildingWindowMat, concreteStructMat, steelTrussMat, guardrailYellowMat, roundaboutTurfMat,
+    buildingWindowMat, concreteStructMat, steelTrussMat, pedestrianRailMat, pedestrianFenceMat, guardrailYellowMat, roundaboutTurfMat,
     canalWaterMat, flagClothMat, doorTrimMat, accentPaintedMat,
     dispose: () => {
       for (const t of textures) t.dispose();
