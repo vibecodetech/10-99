@@ -24,6 +24,7 @@
  *   - Side structure delegated to swingBridgeSideStructure.ts; dimensions provisional.
  *   - swingBridgeAssembly.ts identifies integral footways, fixes section estimate and prevents duplicate decks.
  *   - North Front canal span has sidewalks even when endpoint DEM is dry; exact top triangles.
+ *   - Generic parapet mesh and collider follow the same grade via chunkSlopedBeam.ts.
  *   - Linear short connector preserves approach datum; no claim of full route acceptance.
  *   - Short North Front connector uses the same provisional effective width as approaches.
  * File: src/planet/chunkBridgeBuilder.ts; consumer chunkRoadBuilder.ts.
@@ -35,6 +36,7 @@
 
 import {buildPedestrianOverpass} from './chunkPedestrianBridge.ts';
 import {emitSwingBridgeSides} from './swingBridgeSideStructure.ts';
+import {emitSlopedBeam} from './chunkSlopedBeam.ts';
 import {isIntegratedSwingWalkway,SWING_BRIDGE_ID,SWING_SECTION} from './swingBridgeAssembly.ts';
 import {buildPolylinePoints,computeBridgeEdges,sampleSpanPoint,sampleSpanTangent,type SpanPoint} from './chunkBridgeProfile.ts';
 import type {WalkableBridgeDeck} from '../types.ts';
@@ -225,10 +227,11 @@ function buildVehicularBridge(
       }
       // Swing Bridge has its own side-girder and balustrade reconstruction.
       if(isSwingBridge)continue;
-      const px = mx + side * nx * railOff;
-      const pz = mz + side * nz * railOff;
-      pushBox(ctx.concrete, px, my + 0.28, pz, dx, dz, 0.24, 0.56, segLen + 0.12);
-      pushBox(ctx.steel, px, my + 0.98, pz, dx, dz, 0.07, 0.08, segLen + 0.12);
+      // Follow deck grade at each endpoint rather than a floating midpoint box.
+      const pa={x:a.e+side*nx*railOff,y:a.deckY,z:a.s+side*nz*railOff};
+      const pb={x:b.e+side*nx*railOff,y:b.deckY,z:b.s+side*nz*railOff};
+      emitSlopedBeam(ctx.concrete,{...pa,y:pa.y+.28},{...pb,y:pb.y+.28},.24,.56);
+      emitSlopedBeam(ctx.steel,{...pa,y:pa.y+.98},{...pb,y:pb.y+.98},.07,.08);
 
       // Physical bridge parapet barrier
       const offM = side * railOff;
@@ -237,9 +240,9 @@ function buildVehicularBridge(
         lon1: a.lon + (nx * offM) / ctx.metersPerLon,
         lat2: b.lat - (nz * offM) / ctx.metersPerLat,
         lon2: b.lon + (nx * offM) / ctx.metersPerLon,
-        baseElevM: Math.min(a.deckAsl, b.deckAsl),
-        topElevM: Math.max(a.deckAsl, b.deckAsl) + 1.15,
-        thicknessM: 0.28,
+        baseElevM:a.deckAsl,topElevM:a.deckAsl+1.02,
+        endBaseElevM:b.deckAsl,endTopElevM:b.deckAsl+1.02,
+        thicknessM:0.24,
         kind: 'bridge_railing',
       });
     }

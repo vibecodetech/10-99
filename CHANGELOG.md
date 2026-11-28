@@ -2,6 +2,15 @@
 
 The latest heading is the exact version displayed in the game title and HUD and in release.json. Each gameplay-affecting update increments the version. Commit SHA distinguishes exact builds, including documentation-only commits. No entry implies owner acceptance.
 
+## [0.1.3-alpha] — 2026-11-27
+### Implemented; verification pending
+- Prefer resident road owner with exact connected bridge endpoints. Actual North Front approach w_30751890 previously owned by bz_r89_c57, which contains neither bridge nor canal, while bz_r89_c58 contains all three connected road ways.
+- Preserve source six-decimal node identity rather than merging ~4 m buckets; prevent parallel roads and numerical subdivision endpoints from creating false sidewalk breaks.
+- Grade-following bridge parapets and matching endpoint-height barrier records.
+- New hard regression using actual persisted DEM, hydrated hydrology, real owner topology, independent mesh rays, contiguous foot-support and six-wheel truck fit across short North Front crossing.
+### Open
+- The new gate may expose further defects; no complete route, terrain visual or deployed acceptance claimed. All remaining recording issues stay open.
+
 ## [0.1.2-alpha] — 2026-11-27
 ### Implemented; validation pending
 - Owner recording at 21:52 visibly confirms v0.1.1-alpha and improved Swing Bridge, but repeated actual swimming/fall-through, terrain depressions, and concrete crossing North Front Street.

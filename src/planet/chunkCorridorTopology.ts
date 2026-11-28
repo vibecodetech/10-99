@@ -18,6 +18,7 @@
  *   - Select nearest qualifying waterway; integrate known Swing Bridge footways via swingBridgeAssembly.ts.
  *   - Short North Front bridge-only abutments do not manufacture road junctions.
  *   - channelRoadClearance.ts clips actual wall footprints at finite road/bridge approaches.
+ *   - T-junction breaks use real mapped way ends, not parallel or densified segments.
  * Dependencies:
  *   - `../constants.ts`, `../geospatial/geospatialPipeline.ts`,
  *     `../world/worldRegistryTypes.ts`, `./chunkRoundaboutBuilder.ts`.
@@ -692,6 +693,9 @@ function resolveSidewalkCrossingBreaks(
             continue;
           }
 
+          // Parallel continuations and parallel carriageways are not T-junctions.
+          // In particular their densified vertices must not erase adjacent sidewalks.
+          if(dot>=0.92)continue;
           // 2. T-junction / driveway endpoint of sB landing near sA's curb edge
           const checkEndpoint = (px: number, pz: number, ox: number, oz: number) => {
             const {dist, t} = pointToSegmentDist2D(px, pz, sA.ax, sA.az, sA.bx, sA.bz);
@@ -735,8 +739,11 @@ function resolveSidewalkCrossingBreaks(
             }
           };
 
-          checkEndpoint(sB.ax, sB.az, sB.bx, sB.bz);
-          checkEndpoint(sB.bx, sB.bz, sB.ax, sB.az);
+          // Only true mapped way ends can create a T-junction. Interior subdivision
+          // endpoints are numerical samples, not additional incoming streets.
+          const incoming=roads[sB.rIdx];
+          if(sB.sIdx===0)checkEndpoint(sB.ax,sB.az,sB.bx,sB.bz);
+          if(sB.sIdx===incoming.pts.length-2)checkEndpoint(sB.bx,sB.bz,sB.ax,sB.az);
         }
       }
     }

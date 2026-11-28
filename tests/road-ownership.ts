@@ -1,3 +1,8 @@
+/** File: tests/road-ownership.ts. Actual persisted road-owner context, deterministic handoff
+ * and uniqueness regression; not mesh or player acceptance. Depends on chunkRoadOwnership.ts
+ * and Belize packs; consumer validateGeometry.mjs. WGS84 degrees, deterministic read-only.
+ * Failures assert; knowledge recording-audit-register.md; status CI pending.
+ */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {assignRoadOwners} from '../src/planet/chunkRoadOwnership.ts';
@@ -14,6 +19,10 @@ assert.equal(active.filter(chunk => chunk.roads.some(road => road.id === target)
 let owners = assignRoadOwners(active);
 assert.equal(active.filter(chunk => owners.get(target) === chunk.id).length, 1);
 const original = owners.get(target);
+// The canal crossing and its approach must be built using the same local topology.
+assert.equal(original,'bz_r89_c58');
+assert.equal(owners.get('w_1092725323'),original);
+assert.equal(owners.get('w_1092725322'),original);
 const reduced = active.filter(chunk => chunk.id !== original);
 owners = assignRoadOwners(reduced);
 assert.ok(reduced.some(chunk => owners.get(target) === chunk.id));

@@ -9,6 +9,7 @@
  * Responsibilities:
  *   - Export strongly typed corridor specs shared by road, urban-props, and
  *     diagnostic overlay builders.
+ *   - Source node keys preserve packaged six-decimal precision (~0.11 m latitude).
  *   - Provide deterministic road width/elevation-layer helpers, 2D segment
  *     intersection math, and dual-carriageway central median pairing.
  * Dependencies:
@@ -162,7 +163,9 @@ export interface ResolvedChunkCorridor {
 }
 
 export function quantizeCoordKey(lat: number, lon: number): string {
-  return `${Math.round(lat * 25_000)}_${Math.round(lon * 25_000)}`;
+  // Packaged OSM coordinates retain six decimals. Four-metre buckets merged
+  // unrelated vertices and fabricated intersections at short bridge approaches.
+  return `${Math.round(lat * 1_000_000)}_${Math.round(lon * 1_000_000)}`;
 }
 
 export function getRoadElevationLayerOffset(hw: string): number {
