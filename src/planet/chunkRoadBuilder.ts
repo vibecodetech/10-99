@@ -22,7 +22,8 @@
  *     `./chunkBridgeBuilder.ts`, `./chunkGeometryUtils.ts`,
  *     `./chunkRoundaboutBuilder.ts`, `./worldCollisionSystem.ts`, `./roadSurfaceTriangles.ts`.
  *   - Road/sidewalk support uses emitted top quads; median/disk parity remains separate.
- * Tests: tests/road-surface-parity.ts; existing traversal/geometry regressions.
+ * Tests: tests/road-surface-parity.ts, tests/north-front-real-crossing.ts.
+ * Sidewalk spans delegated to roadSidewalkSpans.ts; exact North Front endpoint miters from northFrontLanding.ts.
  * Retains short positive road and sidewalk spans; no invented junction filling.
  * Invariants:
  *   - Zero external runtime requests; 100% driven by Layer 2 OSM geometry.
@@ -40,6 +41,8 @@ import type {NarcoChunkData} from '../world/worldRegistryTypes.ts';
 import {emitCulvertStructures} from './chunkCulvertStructures.ts';
 import {buildContinuousBridge} from './chunkBridgeBuilder.ts';
 import {createRoadSurfaceProjector} from './roadSurfaceTriangles.ts';
+import {northFrontLandingSections,isNorthFrontLandingSegment,NORTH_FRONT_BEFORE,NORTH_FRONT_AFTER} from './northFrontLanding.ts';
+import {emitRoadSidewalkSpans} from './roadSidewalkSpans.ts';
 import {
   resolveChunkCorridorTopology,
   type ResolvedChunkCorridor,
@@ -54,11 +57,9 @@ import {
   toColoredBufferGeometry,
 } from './chunkGeometryUtils.ts';
 import {
-  emitContinuousSidewalkRibbon,
   emitCrosswalk,
   emitDashedLine,
   emitEdgeLine,
-  lerpPt,
 } from './chunkRoadMarkings.ts';
 import {
   buildRoundaboutIsland,
@@ -111,6 +112,7 @@ export function buildChunkRoadsGeometry(
     preResolved ??
     resolveChunkCorridorTopology(chunk, anchorLat, anchorLon, metersPerLat, metersPerLon, pipeline);
 
+  const landingSections=northFrontLandingSections(chunk.roads,metersPerLat,metersPerLon);
   const supportTriangles = createRoadSurfaceProjector(anchorLat,anchorLon,metersPerLat,metersPerLon);
   const asphalt = createPosNormUvBuf();
   const curb = createPosNormUvBuf();
@@ -151,6 +153,7 @@ export function buildChunkRoadsGeometry(
       metersPerLat,
       metersPerLon,
       bridgeAbutments: corridor.bridgeAbutments,
+      landingSections,
       toLocal: corridor.toLocalRaw,
     });
   }
@@ -248,6 +251,9 @@ export function buildChunkRoadsGeometry(
         }
       }
 
+      // At the two mapped bridge seams both builders use the same miter.
+      const landing=(road.id===NORTH_FRONT_BEFORE&&i===nPts-1||road.id===NORTH_FRONT_AFTER&&i===0)?landingSections.get(p.key):undefined;
+      if(landing){mx=landing.nx;mz=landing.nz;miterFactor=landing.scale;}
       const ry = p.y + layerY;
       const asl = p.rawElev + layerY;
       const roadScale = halfW * miterFactor;
@@ -338,72 +344,13 @@ export function buildChunkRoadsGeometry(
         : 0;
       const usableLen = segLen - trimStart - trimEnd;
 
-      // Continuous mitered outer sidewalks cleanly broken at EVERY intersection & crossing road!
-      if ((isMajor || isResidential) && !isRoundabout && !rc.segInRoundaboutZone[i] && usableLen > 0.08) {
-        const s0 = trimStart / segLen;
-        const s1 = 1 - trimEnd / segLen;
-
-        if (rc.leftEdgeMode[i] === 'sidewalk') {
-          const leftSpans = subtractSubIntervals(s0, s1, rc.leftSidewalkBreaks[i]);
-          for (const [u0, u1] of leftSpans) {
-            // Short positive sidewalk remnants remain physical surfaces.
-            if ((u1 - u0) * segLen < 0.05) continue;
-            const top = emitContinuousSidewalkRibbon(
-              curb,
-              lerpPt(lA, lB, u0), lerpPt(lA, lB, u1),
-              lerpPt(leftOuterSw[i], leftOuterSw[i + 1], u0),
-              lerpPt(leftOuterSw[i], leftOuterSw[i + 1], u1),
-              swStepH,
-              v0 + (v1 - v0) * u0,
-              v0 + (v1 - v0) * u1,
-              true
-            );
-            strips.push({
-              lat1: leftOuterSw[i].lat + (leftOuterSw[i + 1].lat - leftOuterSw[i].lat) * u0,
-              lon1: leftOuterSw[i].lon + (leftOuterSw[i + 1].lon - leftOuterSw[i].lon) * u0,
-              lat2: leftOuterSw[i].lat + (leftOuterSw[i + 1].lat - leftOuterSw[i].lat) * u1,
-              lon2: leftOuterSw[i].lon + (leftOuterSw[i + 1].lon - leftOuterSw[i].lon) * u1,
-              halfWidthM: swW * 0.55,
-              startElevM: leftOuterSw[i].asl + (leftOuterSw[i + 1].asl - leftOuterSw[i].asl) * u0,
-              endElevM: leftOuterSw[i].asl + (leftOuterSw[i + 1].asl - leftOuterSw[i].asl) * u1,
-              kind: 'sidewalk',
-              roadName: `${roadName} Sidewalk`,
-              roadWidthM: swW,
-              triangles: supportTriangles(...top),
-            });
-          }
-        }
-
-        if (rc.rightEdgeMode[i] === 'sidewalk') {
-          const rightSpans = subtractSubIntervals(s0, s1, rc.rightSidewalkBreaks[i]);
-          for (const [u0, u1] of rightSpans) {
-            // Short positive sidewalk remnants remain physical surfaces.
-            if ((u1 - u0) * segLen < 0.05) continue;
-            const top = emitContinuousSidewalkRibbon(
-              curb,
-              lerpPt(rA, rB, u0), lerpPt(rA, rB, u1),
-              lerpPt(rightOuterSw[i], rightOuterSw[i + 1], u0),
-              lerpPt(rightOuterSw[i], rightOuterSw[i + 1], u1),
-              swStepH,
-              v0 + (v1 - v0) * u0,
-              v0 + (v1 - v0) * u1,
-              false
-            );
-            strips.push({
-              lat1: rightOuterSw[i].lat + (rightOuterSw[i + 1].lat - rightOuterSw[i].lat) * u0,
-              lon1: rightOuterSw[i].lon + (rightOuterSw[i + 1].lon - rightOuterSw[i].lon) * u0,
-              lat2: rightOuterSw[i].lat + (rightOuterSw[i + 1].lat - rightOuterSw[i].lat) * u1,
-              lon2: rightOuterSw[i].lon + (rightOuterSw[i + 1].lon - rightOuterSw[i].lon) * u1,
-              halfWidthM: swW * 0.55,
-              startElevM: rightOuterSw[i].asl + (rightOuterSw[i + 1].asl - rightOuterSw[i].asl) * u0,
-              endElevM: rightOuterSw[i].asl + (rightOuterSw[i + 1].asl - rightOuterSw[i].asl) * u1,
-              kind: 'sidewalk',
-              roadName: `${roadName} Sidewalk`,
-              roadWidthM: swW,
-              triangles: supportTriangles(...top),
-            });
-          }
-        }
+      // The same emitter owns ordinary interrupted sidewalks and continuous
+      // lowered landing aprons, including the exact visible support triangles.
+      if((isMajor||isResidential)&&!isRoundabout&&!rc.segInRoundaboutZone[i]){
+        emitRoadSidewalkSpans({rc,i,segLen,trimStart,trimEnd,step:swStepH,width:swW,v0,v1,
+          left:[lA,lB,leftOuterSw[i],leftOuterSw[i+1]],right:[rA,rB,rightOuterSw[i],rightOuterSw[i+1]],
+          landing:isNorthFrontLandingSegment(road.id,i,nPts-1,landingSections),
+          curb,strips,supportTriangles});
       }
 
       // Clean post-junction lane markings & zebra crosswalks (NEVER inside roundabout approaches!)
@@ -536,35 +483,4 @@ export function buildChunkRoadsGeometry(
     barriers,
     monumentColliders,
   };
-}
-
-function subtractSubIntervals(
-  start: number,
-  end: number,
-  breaks: ReadonlyArray<[number, number]>
-): Array<[number, number]> {
-  if (breaks.length === 0) return [[start, end]];
-  const sorted = [...breaks]
-    .map(([a, b]): [number, number] => [Math.max(start, a), Math.min(end, b)])
-    .filter(([a, b]) => b > a + 0.005)
-    .sort((a, b) => a[0] - b[0]);
-  if (sorted.length === 0) return [[start, end]];
-
-  const merged: Array<[number, number]> = [];
-  for (const [a, b] of sorted) {
-    if (merged.length === 0 || a > merged[merged.length - 1][1]) {
-      merged.push([a, b]);
-    } else {
-      merged[merged.length - 1][1] = Math.max(merged[merged.length - 1][1], b);
-    }
-  }
-
-  const open: Array<[number, number]> = [];
-  let cursor = start;
-  for (const [a, b] of merged) {
-    if (a > cursor + 0.01) open.push([cursor, a]);
-    cursor = Math.max(cursor, b);
-  }
-  if (end > cursor + 0.01) open.push([cursor, end]);
-  return open;
 }

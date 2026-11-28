@@ -25,6 +25,7 @@
  *   - swingBridgeAssembly.ts identifies integral footways, fixes section estimate and prevents duplicate decks.
  *   - North Front canal span has sidewalks even when endpoint DEM is dry; exact top triangles.
  *   - Generic parapet mesh and collider follow the same grade via chunkSlopedBeam.ts.
+ *   - North Front carriageway and sidewalks share exact approach miters from northFrontLanding.ts.
  *   - Linear short connector preserves approach datum; no claim of full route acceptance.
  *   - Short North Front connector uses the same provisional effective width as approaches.
  * File: src/planet/chunkBridgeBuilder.ts; consumer chunkRoadBuilder.ts.
@@ -37,6 +38,7 @@
 import {buildPedestrianOverpass} from './chunkPedestrianBridge.ts';
 import {emitSwingBridgeSides} from './swingBridgeSideStructure.ts';
 import {emitSlopedBeam} from './chunkSlopedBeam.ts';
+import type {LandingSections} from './northFrontLanding.ts';
 import {isIntegratedSwingWalkway,SWING_BRIDGE_ID,SWING_SECTION} from './swingBridgeAssembly.ts';
 import {buildPolylinePoints,computeBridgeEdges,sampleSpanPoint,sampleSpanTangent,type SpanPoint} from './chunkBridgeProfile.ts';
 import type {WalkableBridgeDeck} from '../types.ts';
@@ -69,6 +71,7 @@ export interface BridgeBuildContext {
   metersPerLat: number;
   metersPerLon: number;
   bridgeAbutments?: Map<string, number>;
+  landingSections?:LandingSections;
   toLocal: (lat: number, lon: number) => {
     east: number;
     south: number;
@@ -162,6 +165,13 @@ function buildVehicularBridge(
   }
 
   const {leftEdge, rightEdge} = computeBridgeEdges(pts, halfW);
+  // Share the exact endpoint miter with the adjoining North Front road ribbons.
+  const landingAt=(p:SpanPoint)=>isNorthFront?ctx.landingSections?.get(quantizeCoordKey(p.lat,p.lon)):undefined;
+  for(const i of [0,pts.length-1]){
+    const p=pts[i],m=landingAt(p);if(!m)continue;
+    leftEdge[i]={x:p.e-m.nx*m.scale*halfW,y:p.deckY,z:p.s-m.nz*m.scale*halfW};
+    rightEdge[i]={x:p.e+m.nx*m.scale*halfW,y:p.deckY,z:p.s+m.nz*m.scale*halfW};
+  }
   const name = road.name || 'Bridge';
 
   for (let i = 0; i < pts.length - 1; i++) {
@@ -209,10 +219,9 @@ function buildVehicularBridge(
         // Use the same endpoint height profile as collision, rather than a horizontal midpoint box.
         const lo = offset - walkWidth / 2, hi = offset + walkWidth / 2;
         // Left is the smaller signed offset; this gives the top face +Y winding.
-        const l0 = {x:a.e + nx*lo,y:a.deckY + walkStep,z:a.s + nz*lo};
-        const r0 = {x:a.e + nx*hi,y:a.deckY + walkStep,z:a.s + nz*hi};
-        const l1 = {x:b.e + nx*lo,y:b.deckY + walkStep,z:b.s + nz*lo};
-        const r1 = {x:b.e + nx*hi,y:b.deckY + walkStep,z:b.s + nz*hi};
+        // Road, sidewalk and rail endpoints follow one shared cross-section.
+        const at=(p:SpanPoint,o:number)=>{const m=landingAt(p);return {x:p.e+(m?m.nx*m.scale:nx)*o,y:p.deckY+walkStep,z:p.s+(m?m.nz*m.scale:nz)*o};};
+        const l0=at(a,lo),r0=at(a,hi),l1=at(b,lo),r1=at(b,hi);
         // The support footprint uses exactly the visible sidewalk top triangles.
         const vertex=(p:SpanPoint,v:{x:number;z:number}):DeckVertex=>[p.lat-(v.z-p.s)/ctx.metersPerLat,p.lon+(v.x-p.e)/ctx.metersPerLon,p.deckAsl+walkStep];
         const al=vertex(a,l0),ar=vertex(a,r0),bl=vertex(b,l1),br=vertex(b,r1);

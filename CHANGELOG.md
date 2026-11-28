@@ -2,6 +2,15 @@
 
 The latest heading is the exact version displayed in the game title and HUD and in release.json. Each gameplay-affecting update increments the version. Commit SHA distinguishes exact builds, including documentation-only commits. No entry implies owner acceptance.
 
+## [0.1.4-alpha] — 2026-11-27
+### Implemented; verification pending
+- v0.1.3-alpha real DEM crossing gate failed 105 of 750 sequential foot probes; 150 truck steps completed. One loss of support can cascade into later unreachable surfaces. Do not treat all 105 as independent mesh holes.
+- Shared exact endpoint miter for North Front road and bridge carriageway and sidewalk cross-sections, derived from the three immutable source ways.
+- Replace trimmed sidewalk spans at the two known bridge approach segments with continuous paved lowered crossing aprons and short curb transitions. Ordinary sidewalk exclusions elsewhere unchanged. Provisional construction geometry, not surveyed driveway accessibility.
+- Extract common sidewalk interval/emission module; retain mesh-derived collider triangles and original 750-probe/150-step acceptance gate. Add failure-group and independent spawn/mesh diagnostics and unit fixture for landing contracts.
+### Open
+- Exact new revision geometry and browser tests, all broader recorded terrain defects, deployment and owner acceptance remain open.
+
 ## [0.1.3-alpha] — 2026-11-27
 ### Implemented; verification pending
 - Prefer resident road owner with exact connected bridge endpoints. Actual North Front approach w_30751890 previously owned by bz_r89_c57, which contains neither bridge nor canal, while bz_r89_c58 contains all three connected road ways.

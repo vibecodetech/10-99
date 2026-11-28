@@ -7,7 +7,8 @@
  *   (dashed centerlines, solid edge lines, and zebra crosswalks) with verified
  *   `+Y` upward normals.
  * Responsibilities:
- *   - Emit continuous sidewalks synchronized with road miters.
+ *   - Emit continuous sidewalks synchronized with road miters, including variable endpoint curb heights.
+ *   - Consumer roadSidewalkSpans.ts emits lowered bridge-landing aprons with exact support.
  *   - Emit lane markings strictly outside junction interiors and roundabouts.
  *   - Follow each segment's longitudinal grade instead of floating at midpoint height.
  * Dependencies:
@@ -45,19 +46,20 @@ export function emitContinuousSidewalkRibbon(
   stepH: number,
   v0: number,
   v1: number,
-  isLeft: boolean
+  isLeft: boolean,
+  endStepH: number = stepH
 ): RoadSurfaceQuad {
   const drop = 0.34;
   // Return precisely the top vertices supplied to pushQuadUV; skirts do not support feet.
-  const raisedA={...inA,y:inA.y+stepH},raisedB={...inB,y:inB.y+stepH};
+  const raisedA={...inA,y:inA.y+stepH},raisedB={...inB,y:inB.y+endStepH};
   const top:RoadSurfaceQuad=isLeft?[outA,raisedA,raisedB,outB]:[raisedA,outA,outB,raisedB];
   const [a,b,c,d]=top;
   pushQuadUV(buf,a.x,a.y,a.z,b.x,b.y,b.z,c.x,c.y,c.z,d.x,d.y,d.z,0,v0,1,v1);
   if (isLeft) {
-    pushQuadUV(buf, inB.x, inB.y - 0.04, inB.z, inB.x, inB.y + stepH, inB.z, inA.x, inA.y + stepH, inA.z, inA.x, inA.y - 0.04, inA.z, 0, v0, 0.2, v1);
+    pushQuadUV(buf, inB.x, inB.y - 0.04, inB.z, inB.x, inB.y + endStepH, inB.z, inA.x, inA.y + stepH, inA.z, inA.x, inA.y - 0.04, inA.z, 0, v0, 0.2, v1);
     pushQuadUV(buf, outA.x, outA.y - drop, outA.z, outA.x, outA.y, outA.z, outB.x, outB.y, outB.z, outB.x, outB.y - drop, outB.z, 0, v0, 0.2, v1);
   } else {
-    pushQuadUV(buf, inA.x, inA.y - 0.04, inA.z, inA.x, inA.y + stepH, inA.z, inB.x, inB.y + stepH, inB.z, inB.x, inB.y - 0.04, inB.z, 0, v0, 0.2, v1);
+    pushQuadUV(buf, inA.x, inA.y - 0.04, inA.z, inA.x, inA.y + stepH, inA.z, inB.x, inB.y + endStepH, inB.z, inB.x, inB.y - 0.04, inB.z, 0, v0, 0.2, v1);
     pushQuadUV(buf, outB.x, outB.y - drop, outB.z, outB.x, outB.y, outB.z, outA.x, outA.y, outA.z, outA.x, outA.y - drop, outA.z, 0, v0, 0.2, v1);
   }
   return top;

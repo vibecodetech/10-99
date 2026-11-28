@@ -53,7 +53,8 @@ const [la,lo]=bridge.coords[0],end=bridge.coords.at(-1)!,mx=111320*Math.cos(la*M
 const heading=Math.atan2((end[1]-lo)*mx,(end[0]-la)*my),span=Math.hypot((end[1]-lo)*mx,(end[0]-la)*my);
 const start:GeodeticCoord={latDeg:la,lonDeg:lo,altMeters:0};
 const failures:string[]=[];
-function record(kind:string,data:unknown){failures.push(kind+' '+JSON.stringify(data));}
+const failureGroups:Record<string,number>={};
+function record(kind:string,data:unknown){failures.push(kind+' '+JSON.stringify(data));failureGroups[kind]=(failureGroups[kind]??0)+1;}
 function ray(p:GeodeticCoord,alt:number):number|null{
  let best:number|null=null;
  for(const m of meshes){
@@ -73,7 +74,12 @@ for(const side of [0,-3.65,3.65])for(const direction of [1,-1]){
   const d=a+(b-a)*i/n,p=offsetTruck(start,heading,side,d),terrain=pipe.sampleElevation(p.latDeg,p.lonDeg);
   const h=prev===undefined?sys.querySpawnSurface(p.latDeg,p.lonDeg,terrain):sys.querySurface(p.latDeg,p.lonDeg,prev,terrain);
   const visible=ray(p,h.elevM);
-  if(!h.hasCollider||h.elevM<.05||(prev!==undefined&&Math.abs(h.elevM-prev)>.28)||visible===null||Math.abs(visible-h.elevM)>.025)record('foot support',{side,direction,d,lat:p.latDeg,lon:p.lonDeg,prev,terrain,h,visible});
+  if(!h.hasCollider||h.elevM<.05||(prev!==undefined&&Math.abs(h.elevM-prev)>.28)||visible===null||Math.abs(visible-h.elevM)>.025){
+   // Independent spawn query distinguishes an absent top from cascading loss
+   // of reach after one gap. Original sequential acceptance remains unchanged.
+   const highest=sys.querySpawnSurface(p.latDeg,p.lonDeg,terrain);
+   record('foot support '+side+' direction '+direction,{side,direction,d,lat:p.latDeg,lon:p.lonDeg,prev,terrain,h,visible,highest,highestMesh:ray(p,highest.elevM)});
+  }
   prev=h.elevM;probes++;
  }
 }
@@ -91,5 +97,5 @@ for(const direction of [1,-1]){
  }
 }
 for(const m of meshes)for(const item of m.items)item.geometry.dispose();mat.dispose();
-console.log('North Front real DEM crossing',JSON.stringify({probes,truckSteps,failures:failures.length,firstFailures:failures.slice(0,12)}));
+console.log('North Front real DEM crossing',JSON.stringify({probes,truckSteps,failures:failures.length,failureGroups,firstFailures:failures.slice(0,12)}));
 assert.equal(failures.length,0,'Real crossing remains defective; see exact probe evidence');
