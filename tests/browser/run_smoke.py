@@ -1,5 +1,10 @@
 """Orchestrate live Cloudflare smoke tests using pinned Playwright Chromium.
 
+File: tests/browser/run_smoke.py. Engineering orchestrator for core/flight/world suites.
+Depends on evidence.py, game_ui.py, smoke_suites.py, world_route_smoke.py,
+planetary_flight.py and dump_truck_smoke.py. Consumers: browser-smoke.yml.
+Units WGS84 degrees, metres ASL, seconds; owns run evidence, no production mutation.
+Tests: test_smoke_triage.py; docs/browser-smoke.md; status: validation pending.
 Only the exact intended release is tested; unavailable deployment or rendering
 capability is NOT VERIFIED and fails required coverage. Browser evidence is
 collected via ordinary UI and actual network events, never patched game code.
@@ -14,9 +19,13 @@ from evidence import Evidence, NotVerified
 from game_ui import GameUI
 from planetary_flight import continuous_flight
 from dump_truck_smoke import truck_smoke
+from smoke_suites import required_cases
+from world_route_smoke import crossing_smoke, hotel_smoke
 
 URL=os.environ.get("SMOKE_URL","https://10-99.10-99.workers.dev").rstrip("/")
 EXPECTED=os.environ.get("SMOKE_EXPECTED_COMMIT","")
+SUITE=os.environ.get("SMOKE_SUITE","all")
+REQUIRED=required_cases(SUITE)
 E=Evidence(os.environ.get("SMOKE_OUTPUT","smoke-evidence"),URL)
 FLAGS=["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader","--disable-dev-shm-usage"]
 
@@ -25,7 +34,7 @@ def release():
     last=None
     while time.monotonic()<deadline:
         try:
-            req=Request(URL+"/release.json?smoke="+str(time.time_ns()),headers={"Cache-Control":"no-cache"})
+            req=Request(URL+"/release.json?smoke="+str(time.time_ns()),headers={"Cache-Control":"no-cache","User-Agent":"10-99-GitHub-Smoke/1.0 (repository vibecodetech/10-99)"})
             with urlopen(req,timeout=15) as res:
                 last=json.load(res)
             if last.get("name")=="10-99" and last.get("commit") and (not EXPECTED or last["commit"]==EXPECTED):
@@ -118,7 +127,7 @@ def network():
 
 def main():
     if not E.case("01_release_identity",release,capture=False):
-        return E.finish()
+        return E.finish(REQUIRED)
     try:
         with sync_playwright() as p:
             browser=p.chromium.launch(headless=True,args=FLAGS)
@@ -146,6 +155,7 @@ def main():
                 entered=ready and E.case("04_cold_swing_bridge_spawn",lambda:ui.enter(17.495376,-88.186983))
                 if entered:
                     E.case("04a_hud_release_version",lambda:visible_version(page,"hud"))
+                if entered and SUITE in ("core","all"):
                     E.case("05_swing_bridge_collision",lambda:bridge_verify(ui))
                     E.case("06_forward_movement",lambda:require_move(ui,False))
                     E.case("07_sprint",lambda:require_move(ui,True))
@@ -170,9 +180,13 @@ def main():
                         return current
                     E.case("22b_offshore_swimming_state",observe_swim)
                     E.case("23a_pallotti_actual_player_walk",lambda:pallotti_walk(ui))
+                if entered and SUITE in ("world","all"):
+                    E.case("26_albert_sidewalk_crossing",lambda:crossing_smoke(ui,E))
+                    E.case("27_hotel_doorway_enter_exit",lambda:hotel_smoke(ui,E))
+                if entered and SUITE in ("flight","all"):
                     E.case("23_free_flight",lambda:ui.teleport(17.4956,-88.1864,120,False))
                     E.case("23b_continuous_surface_space_surface",lambda:continuous_flight(ui,E))
-                else:
+                if not entered:
                     E.case("gameplay_coverage",lambda:(_ for _ in ()).throw(NotVerified("Startup or spawn failed")),capture=False)
                 E.case("24_browser_network_and_errors",network,capture=False)
             finally:
@@ -196,7 +210,7 @@ def main():
             E.case("25_webgl_disabled_recovery",recovery,capture=False)
     except Exception as exc:
         E.case("runner_failure",lambda:(_ for _ in ()).throw(exc),capture=False)
-    return E.finish()
+    return E.finish(REQUIRED)
 
 if __name__=="__main__":
     raise SystemExit(main())

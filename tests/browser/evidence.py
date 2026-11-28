@@ -21,10 +21,11 @@ class Evidence:
         self.root = Path(output)
         self.root.mkdir(parents=True, exist_ok=True)
         self.origin = urlsplit(url).netloc
-        self.report = {"url": url, "expected_commit": os.environ.get("SMOKE_EXPECTED_COMMIT", ""), "cases": [], "events": [], "event_count": 0,
+        self.report = {"url": url, "expected_commit": os.environ.get("SMOKE_EXPECTED_COMMIT", ""), "suite": os.environ.get("SMOKE_SUITE","all"), "target": os.environ.get("SMOKE_TARGET","manual"), "cases": [], "events": [], "event_count": 0,
                        "external_requests": [], "page_errors": [],
                        "world_http_errors": [], "release": None}
         self.page = None
+        self.started = time.monotonic()
         self.save()  # Preserve run identity even if browser startup is interrupted.
 
     def event(self, kind, **data):
@@ -63,6 +64,8 @@ class Evidence:
 
     def case(self, name, fn, required=True, capture=True):
         start = time.monotonic()
+        # Relative wall-clock timeline; video begins after release preflight.
+        started_seconds = round(start-self.started, 2)
         # Durable checkpoint exposes interrupted cases, never converts them to PASS.
         self.report['active_case'] = name
         self.save()
@@ -74,7 +77,7 @@ class Evidence:
         except Exception as exc:
             status, detail = "FAIL", str(exc)
         result = {"name": name, "status": status, "required": required,
-                  "detail": detail, "elapsed_seconds": round(time.monotonic()-start, 2)}
+                  "detail": detail, "started_seconds": started_seconds, "elapsed_seconds": round(time.monotonic()-start, 2)}
         self.report["cases"].append(result)
         self.report['active_case'] = None
         print("SMOKE_CASE " + json.dumps(result, ensure_ascii=True), flush=True)
@@ -86,7 +89,12 @@ class Evidence:
     def save(self):
         (self.root / "report.json").write_text(json.dumps(self.report, indent=2), encoding="utf-8")
 
-    def finish(self):
+    def finish(self, required_cases):
+        # Explicit missing-case records prevent partial coverage from being accepted.
+        observed = {c["name"] for c in self.report["cases"]}
+        for name in required_cases:
+            if name not in observed:
+                self.report["cases"].append({"name":name,"status":"NOT VERIFIED","required":True,"detail":"Required case not reached"})
         self.save()
         counts = {s: sum(c["status"] == s for c in self.report["cases"])
                   for s in ("PASS", "FAIL", "NOT VERIFIED")}

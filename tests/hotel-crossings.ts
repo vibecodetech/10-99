@@ -104,4 +104,7 @@ projection.geometry(mesh.walls);const wmesh=new T.Mesh(mesh.walls,material);wmes
 const rayA=project(outside.lat,outside.lon,floor.elevM+1.3),rayB=project(inside.lat,inside.lon,floor.elevM+1.3);
 assert.equal(new T.Raycaster(rayA,rayB.clone().sub(rayA).normalize(),0,rayA.distanceTo(rayB)).intersectObject(wmesh).length,0,'visible doorway is blocked');
 for(const g of Object.values(mesh))if(g instanceof T.BufferGeometry)g.dispose();material.dispose();
+// Optional route export uses the exact validated doorway, not an invented hotel layout.
+// The browser independently validates approach and floor support on live DEM.
+if(process.env.SMOKE_HOTEL_ROUTE)fs.writeFileSync(process.env.SMOKE_HOTEL_ROUTE,JSON.stringify({buildingId:hotel.id,provenance:'production footprint and derived doorway, flat-ground fixture; live terrain unverified',outside:point(1.5),inside:point(-1.5)},null,2));
 console.log('Hotel and crossing regression',JSON.stringify({levels:rec.levels,estimatedHeightM:rec.heightM,sourceDepthM:rec.depthM,wallBarriers:mesh.interiorBarriers.length,floorTriangles:mesh.interiorStrips[0].triangles?.length,meshFloorDeltaM:hit.point.distanceTo(to),doorway:'PASS',upperSolid:'PASS'}));

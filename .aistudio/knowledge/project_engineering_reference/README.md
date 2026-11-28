@@ -22,6 +22,7 @@
 | Historical core dependency map | [core-dependencies.md](artifacts/core-dependencies.md) |
 | No-god-file and code quality register | [quality-register.md](artifacts/quality-register.md) |
 | Tests, defects and acceptance | [validation.md](artifacts/validation.md) |
+| Continuous development and gameplay smoke loop | [continuous-repair-loop.md](artifacts/continuous-repair-loop.md) |
 | Release, hourly reporting and performance | [operations.md](artifacts/operations.md) |
 | Decision register and documentation changelog | [decision-log.md](artifacts/decision-log.md) |
 | Knowledge, mechanic, ADR, API and evidence templates | [templates.md](artifacts/templates.md) |

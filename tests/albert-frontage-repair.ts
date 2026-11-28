@@ -147,6 +147,24 @@ const raw=new WorldCollisionSystem();
 raw.registerChunk({...source.bounds,chunkId:'raw-obstruction',strips:[],disks:[],barriers:[],buildings:[rawWall],culvertCount:0});
 assert.equal(raw.resolveHorizontalMovement(negative.latDeg,negative.lonDeg,negative.latDeg,negative.lonDeg,1.7,.34).hitKind,'building');
 assert.equal(registry.resolveHorizontalMovement(negative.latDeg,negative.lonDeg,negative.latDeg,negative.lonDeg,1.7,.34).blocked,false);
+// Optional browser fixture: find actual sidewalk-road-sidewalk transition along
+// source footway using emitted support, not arbitrary intersection coordinates.
+if(process.env.SMOKE_CROSSING_ROUTE){
+ const candidates=[east,west].flatMap(road=>{
+  const points=auditCorridorScale(road,derived,.25).samples.filter(insideWindow).map(p=>({lat:p.latDeg,lon:p.lonDeg,kind:registry.querySpawnSurface(p.latDeg,p.lonDeg,1.5).surfaceKind}));
+  const routes:Array<{sourceId:string;start:typeof points[number];middle:typeof points[number];end:typeof points[number]}> = [];
+  for(let i=1;i<points.length-1;i++){
+   if(points[i-1].kind!=='sidewalk'||points[i].kind!=='road')continue;
+   let j=i;while(j<points.length&&points[j].kind==='road')j++;
+   if(j-i<4||j-i>60||points[j]?.kind!=='sidewalk')continue;
+   const start=points[Math.max(0,i-4)],end=points[Math.min(points.length-1,j+3)];
+   if(start.kind==='sidewalk'&&end.kind==='sidewalk')routes.push({sourceId:road.id,start,middle:points[Math.floor((i+j-1)/2)],end});
+  }
+  return routes;
+ });
+ // Absence is explicit NOT VERIFIED in the browser, never a fabricated route.
+ fs.writeFileSync(process.env.SMOKE_CROSSING_ROUTE,JSON.stringify({provenance:'production road/footway geometry on flat fixture; live DEM checked separately',route:candidates[0]??null},null,2));
+}
 for(const mesh of [...solids,...surfaces])mesh.geometry.dispose();
 for(const g of Object.values(roads))if(g instanceof T.BufferGeometry&&!surfaces.some(m=>m.geometry===g))g.dispose();
 material.dispose();

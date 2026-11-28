@@ -1,5 +1,10 @@
 /**
- * NARCO System B — Earth Atlas Internal Search & Coordinate Inspector UI
+ * File: src/ui/fullMapInspector.ts — 10-99 Earth Atlas search/inspector.
+ * UI layer; owns search and inspector DOM; consumer src/ui/fullMapView.ts.
+ * Public surface: layer panel, marker drawing, search dropdown, coordinate inspection.
+ * Exact read-only dataset lat/lon use WGS84 degrees; no player state mutation except callbacks.
+ * Tests: tests/browser/game_ui.py, run_smoke.py; docs/browser-smoke.md; CHANGELOG.md.
+ * Status: implemented; browser validation pending.
  *
  * Purpose:
  *   Renders the internal search autocomplete dropdown and click-to-inspect
@@ -144,6 +149,9 @@ export function renderAtlasSearchDropdown(
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'full-map-search-item';
+    // Expose exact source selection for accessible UI inspection and regression evidence.
+    btn.dataset.lat = String(hit.lat);
+    btn.dataset.lon = String(hit.lon);
     const left = document.createElement('div');
     const nameDiv = document.createElement('div');
     nameDiv.textContent = hit.name;
@@ -186,6 +194,9 @@ export function inspectAtlasCoordinate(
     info,
   };
 
+  // Coordinates belong to the inspected selection, not the rounded display string.
+  inspectorEl.dataset.lat = String(latDeg);
+  inspectorEl.dataset.lon = String(lonDeg);
   inspectorEl.innerHTML = '';
   const title = document.createElement('div');
   title.className = 'dossier-title';

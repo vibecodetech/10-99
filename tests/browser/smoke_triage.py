@@ -10,8 +10,9 @@ Knowledge: docs/browser-smoke.md and engineering operations. Status: validation 
 import argparse
 import json
 from pathlib import Path
+from smoke_suites import required_cases
 
-def classify(report, expected):
+def classify(report, expected, suite='all'):
     """Convert required nonpasses to work items; distinguish environmental blockers."""
     if not isinstance(report, dict) or not isinstance(report.get("cases"), list):
         return {"status": "BLOCKED", "items": [{"case": "evidence", "status": "BLOCKED", "detail": "Missing or invalid report"}]}
@@ -27,6 +28,8 @@ def classify(report, expected):
             continue
         items.append({"case": case.get("name", "unknown"), "status": status or "BLOCKED",
                       "detail": str(case.get("detail"))[:3000]})
+    if report.get("suite") != suite:
+        items.append({"case":"suite_identity","status":"BLOCKED","detail":"Report suite does not match requested suite"})
     if not expected or release.get("commit") != expected:
         items.append({"case": "release_identity", "status": "BLOCKED", "detail": "Exact release not verified"})
     if report.get("active_case"):
@@ -34,7 +37,7 @@ def classify(report, expected):
     # Full required sequence must reach final network and recovery checks.
     # Startup-only results and interrupted runs must never look green.
     names = {c.get("name") for c in cases if isinstance(c, dict)}
-    for name in ("04_cold_swing_bridge_spawn", "24_browser_network_and_errors", "25_webgl_disabled_recovery"):
+    for name in required_cases(suite):
         if name not in names:
             items.append({"case": name, "status": "NOT VERIFIED", "detail": "Required coverage absent"})
     status = "FAIL" if any(i["status"] == "FAIL" for i in items) else "BLOCKED" if items else "PASS"
@@ -45,6 +48,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", required=True)
     parser.add_argument("--expected", required=True)
+    parser.add_argument("--suite", choices=("core","flight","world","all"),required=True)
     args = parser.parse_args()
     root = Path(args.output)
     root.mkdir(parents=True, exist_ok=True)
@@ -52,7 +56,10 @@ def main():
         report = json.loads((root / "report.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         report = None
-    result = classify(report, args.expected)
+    result = classify(report, args.expected, args.suite)
+    result["suite"] = args.suite
+    result["target"] = (report or {}).get("target","unknown")
+    result["verified_commit"] = ((report or {}).get("release") or {}).get("commit")
     result["expected_commit"] = args.expected
     result["artifacts"] = sorted(str(p.relative_to(root)) for p in root.rglob("*") if p.is_file())
     (root / "triage.json").write_text(json.dumps(result, indent=2), encoding="utf-8")

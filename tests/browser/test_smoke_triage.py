@@ -6,12 +6,12 @@ Knowledge docs/browser-smoke.md. Status: validation pending.
 """
 import unittest
 from smoke_triage import classify
+from smoke_suites import required_cases
 
 class TriageTests(unittest.TestCase):
     def fixture(self):
-        return {"release": {"commit": "fixture"}, "cases": [
-            {"name": name, "status": "PASS", "required": True} for name in (
-                "04_cold_swing_bridge_spawn", "24_browser_network_and_errors", "25_webgl_disabled_recovery")]}
+        return {"suite":"all","release": {"commit": "fixture"}, "cases": [
+            {"name": name, "status": "PASS", "required": True} for name in required_cases("all")]}
 
     def test_complete(self):
         self.assertEqual(classify(self.fixture(), "fixture")["status"], "PASS")

@@ -1,5 +1,10 @@
 """Drive normal 10-99 browser controls and inspect observable HUD/diagnostics.
 
+File: tests/browser/game_ui.py. Engineering layer; owns ordinary browser UI actions.
+Depends on Playwright, evidence.py and read-only UI telemetry/Atlas coordinates.
+Consumers run_smoke.py, world_route_smoke.py, planetary_flight.py, dump_truck_smoke.py.
+Units: WGS84 degrees, metres ASL, milliseconds. Missing data or failed actions fail.
+Knowledge docs/browser-smoke.md; status: validation pending.
 Responsibility: UI interaction only. No internal scene access, bundle rewriting,
 artificial player movement, or fabricated physical measurements.
 """
@@ -7,6 +12,9 @@ import math
 import json
 import re
 import time
+
+# Preserve genuine pointer interactions; allow bounded software-renderer latency.
+ACTION_TIMEOUT = 60000
 from playwright.sync_api import expect
 from evidence import NotVerified
 
@@ -165,16 +173,21 @@ class GameUI:
         match=overlay.locator(".full-map-search-item:visible").filter(has_text=re.compile(pattern,re.I))
         if not match.count():
             raise AssertionError("No appropriate Atlas result for "+query+": "+str(hits))
-        match.first.click(timeout=20000)
+        # Bind clicked source hit to exact inspector selection; reject stale cards.
+        chosen=match.first
+        lat=chosen.get_attribute("data-lat",timeout=ACTION_TIMEOUT)
+        lon=chosen.get_attribute("data-lon",timeout=ACTION_TIMEOUT)
+        assert lat is not None and lon is not None, "Missing exact Atlas hit coordinates"
+        target={"lat":float(lat),"lon":float(lon)}
+        chosen.click(timeout=ACTION_TIMEOUT)
         card=overlay.locator(".full-map-inspector")
-        expect(card).to_be_visible(timeout=20000)
-        metrics=card.locator(".dossier-metrics").inner_text()
-        coord=re.match(r"(-?[\d.]+)°,\s*(-?[\d.]+)°",metrics)
-        assert coord, "Cannot read Atlas target coordinates: "+metrics
-        target={"lat":float(coord.group(1)),"lon":float(coord.group(2))}
-        card.get_by_role("button",name="Spawn Character Here",exact=True).click(timeout=20000)
-        expect(overlay).to_be_hidden(timeout=30000)
-        actual=self.near(target)
+        expect(card).to_be_visible(timeout=ACTION_TIMEOUT)
+        expect(card).to_have_attribute("data-lat",lat,timeout=ACTION_TIMEOUT)
+        expect(card).to_have_attribute("data-lon",lon,timeout=ACTION_TIMEOUT)
+        card.get_by_role("button",name="Spawn Character Here",exact=True).click(timeout=ACTION_TIMEOUT)
+        expect(overlay).to_be_hidden(timeout=ACTION_TIMEOUT)
+        actual=self.near(target,tolerance=1.0)
+        assert actual.get("mode")=="player", "Atlas did not spawn actual player"
         return {"query":query,"hits":hits,"target":target,"actual":actual,
                 "hud_deviation_m":round(self.distance(actual,target),2)}
 
@@ -185,9 +198,11 @@ class GameUI:
         for field,value in zip(inputs.all(),[lat,lon,alt]):
             field.fill(str(value),timeout=15000)
         drawer.get_by_text("Spawn playable character at destination",exact=True).locator("..").locator("input").set_checked(player)
-        self.button("Teleport to Coordinate").click(timeout=20000)
+        self.button("Teleport to Coordinate").click(timeout=ACTION_TIMEOUT)
         self.close_dev()
         actual=self.near({'lat':lat,'lon':lon},tolerance=1.0)
+        if player:
+            assert actual.get("mode")=="player", "Developer teleport did not spawn player"
         if not player:
             assert "free-flight" in actual["raw"].lower(), "Developer flight mode not observed: "+str(actual)
         return actual

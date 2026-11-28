@@ -2,6 +2,13 @@
 
 The latest heading is the exact version displayed in the game title and HUD and in release.json. Each gameplay-affecting update increments the version. Commit SHA distinguishes exact builds, including documentation-only commits. No entry implies owner acceptance.
 
+## [0.1.15-alpha] — 2026-11-28
+### Smoke automation and observable UI identity (validation pending)
+- Separate exact-SHA core, flight and reconstruction suites for local and deployed builds; required coverage manifest and evidence-backed issue queue. Previous in-progress run kept independent.
+- Correct Cloudflare 1010 preflight client identification using documented descriptive User-Agent; no authentication bypass. Atlas exact search/inspector coordinate identity and heading telemetry; retain real pointer clicks with bounded software-renderer timeout.
+- Export actual geometry fixture routes and exercise sidewalk-road-sidewalk and hotel entry/exit with ordinary player keyboard controls; actual terrain approach not verified. Stairs and elevators remain planned.
+- Video contact sheet/index and per-case timeline. Prior v0.1.13-alpha artifact 15251572455 inspected: 26 PASS, 5 FAIL; v0.1.14-alpha public artifact 15251791619 records 1010. No full autonomous acceptance claimed.
+
 ## [0.1.14-alpha] — 2026-11-28
 ### Engineering follow-up (no gameplay version change)
 - Repair stale Albert regression fixture: reconstruct original solid obstruction from ground envelope and include actual interior floor/wall collision in corrected registry. Assertions retained; fresh CI pending.
