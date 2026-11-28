@@ -86,7 +86,12 @@ for(const s of ctx.strips){
     const expected=(tri[0][2]+tri[1][2]+tri[2][2])/3;
     const support=sys.querySurface(la,lo,expected,1.4);
     const hit=probeChunkSurface([group],{latDeg:la,lonDeg:lo,altMeters:expected},origin);
-    assert.ok(support.hasCollider&&hit!==null,'missing deck at '+la+','+lo);
+    assert.ok(support.hasCollider&&hit!==null,'missing deck '+JSON.stringify({la,lo,expected,support,hit,tri}));
+    // Independently verify local grade, including narrow miter triangles.
+    const vertices=tri.map(v=>origin.ecefToLocal(geodeticToEcef(v[0],v[1],v[2])));
+    const normal=vertices[1].clone().sub(vertices[0]).cross(vertices[2].clone().sub(vertices[0])).normalize();
+    const up=origin.ecefToLocal(geodeticToEcef(la,lo,expected+1)).sub(origin.ecefToLocal(geodeticToEcef(la,lo,expected))).normalize();
+    assert.ok(normal.dot(up)>=Math.cos(44*Math.PI/180),'deck grade exceeds configured walkable slope');
     // A 2 cm engineering envelope covers builder centerline curvature
     // approximations; the existing local 5/6 mm parity tests stay unchanged.
     const delta=Math.abs(hit-support.elevM);
