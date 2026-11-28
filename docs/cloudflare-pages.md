@@ -1,3 +1,9 @@
+# Current deployment continuity — GitLab (2026-11-28)
+
+Existing Worker: `10-99`, public URL https://10-99.10-99.workers.dev. Keep existing live deployment until validation succeeds. Source: private GitLab `10-99-group/10-99`, protected main, root repository. Owner must authorize Cloudflare GitLab connection in Workers & Pages → 10-99 → Settings → Builds; disconnect former source connection and select GitLab, without accessing the former provider. Build: `npm run build:pages`; Node `22.23.5`, skip redundant automatic dependency install where supported. Deploy: `npx wrangler deploy --assets ./dist --name 10-99`; choose production branch main; disable preview builds unless needed. Cloudflare native builds run independent validation; no assumption they consume GitLab artifact. Verify exact SHA via /release.json and run deployed GitLab browser suites before owner acceptance. No Cloudflare credential or dashboard access established; cutover NOT VERIFIED. Reference: https://developers.cloudflare.com/workers/ci-cd/builds/ . Historical procedures below are not current instructions; never query GitHub.
+
+---
+
 # 10-99 — Automatic preview deployment
 
 Use the existing engineering/smoke-remediation branch. No new branch, external API token or manual ZIP upload is required for Cloudflare Pages Git integration.

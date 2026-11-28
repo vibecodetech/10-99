@@ -1,0 +1,29 @@
+# File: .gitlab/ci/knowledge.yml | 10-99 engineering CI
+# Purpose/responsibility: Regenerate the navigable static source dependency map.
+# Non-responsibilities: game runtime, world mutation, credentials or deployment.
+# Layer/ownership: CI; exact checked-out revision and job-local artifacts.
+# Depends on: scripts/generateKnowledgeMap.mjs; .node-version; pinned TypeScript 5.9.3 parser; .node_locked
+# Consumers: .gitlab-ci.yml; engineering knowledge hub
+# Contract: Isolated parser does not mutate application lockfile; artifact is exact SHA.
+# Units: commit SHA, file bytes, seconds/minutes; no coordinates.
+# Lifecycle/determinism: scoped to pipeline SHA; no repository writes.
+# Failure: explicit failing job; preserve available evidence, never bypass gates.
+# Tests/evidence: Generator job and artifact existence.
+# Knowledge/ADR: .aistudio/knowledge/project_engineering_reference/artifacts/operations.md
+# Status: implemented; first GitLab execution not yet verified.
+
+knowledge_map:
+  extends: .node_locked
+  stage: validate
+  timeout: 15m
+  script:
+    # Keep compatible AST parser separate from the application's compiler.
+    - export PARSER_DIR="$(mktemp -d)"
+    - npm install --prefix "$PARSER_DIR" --no-save --ignore-scripts --no-audit --no-fund typescript@5.9.3
+    - export KNOWLEDGE_TYPESCRIPT_MODULE="$PARSER_DIR/node_modules/typescript/lib/typescript.js"
+    - node scripts/generateKnowledgeMap.mjs
+    - test -s .aistudio/knowledge/project_engineering_reference/artifacts/generated-file-map.md
+  artifacts:
+    paths:
+      - .aistudio/knowledge/project_engineering_reference/artifacts/generated-file-map.md
+    expire_in: 30 days

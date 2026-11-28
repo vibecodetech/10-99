@@ -12,7 +12,7 @@ Source baseline: [14d2871](https://github.com/vibecodetech/10-99/commit/14d28715
 
 - Product direction: owner decisions and the project instructions.
 - Implementation truth: exact repository revision, source, generated artifacts and reproducible evidence. A document cannot override actual behavior by assertion.
-- Canonical repository: vibecodetech/10-99; active branch engineering/smoke-remediation unless officially superseded.
+- Canonical repository: https://gitlab.com/10-99-group/10-99 (project 89599650), protected main is the migrated integration branch; engineering/smoke-remediation may be used for reviewed development. Former repository and workflows are historical only; no GitHub access authorized.
 - Canonical knowledge: .aistudio/knowledge/; hub .aistudio/knowledge/project_engineering_reference/README.md. Read relevant records before work and reconcile contradictions. Historical records remain attributable to the revision/date; superseding information must be explicit.
 - Store each new Knowledge Item by snake_case topic, metadata.json and artifacts/. The hub uses separate artifacts for cohesive subjects; do not duplicate an existing item. Stable identifiers for mechanics, defects, requirements, tests, decisions and evidence allow machine navigation.
 - Changes are authorized by scope: routine corrections may proceed without repeated approvals. Stop for destructive data migration, incompatible contract changes, major architectural decisions, credentials/access changes, conflicting directives or unapproved design. Preserve unrelated changes, stable history and rollback capability.

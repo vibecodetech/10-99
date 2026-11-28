@@ -1,0 +1,58 @@
+# File: .gitlab/ci/browser.yml | 10-99 engineering CI
+# Purpose/responsibility: Run exact-SHA core, flight and world player/developer smoke independently.
+# Non-responsibilities: game runtime, world mutation, credentials or deployment.
+# Layer/ownership: CI; exact checked-out revision and job-local artifacts.
+# Depends on: production_build artifact; scripts/ci/runBrowserSmoke.sh; tests/browser/requirements.txt
+# Consumers: .gitlab-ci.yml; engineering monitor reads job logs and evidence
+# Contract: Local smoke automatic; deployed smoke manual until authorized hosting cutover; no legacy issue API calls.
+# Units: commit SHA, file bytes, seconds/minutes; no coordinates.
+# Lifecycle/determinism: scoped to pipeline SHA; no repository writes.
+# Failure: explicit failing job; preserve available evidence, never bypass gates.
+# Tests/evidence: Existing browser suites and triage tests; retain video/trace/logs on failure.
+# Knowledge/ADR: .aistudio/knowledge/project_engineering_reference/artifacts/operations.md
+# Status: implemented; first GitLab execution not yet verified.
+
+.browser_smoke:
+  stage: smoke
+  image: node:22.23.5-bookworm
+  timeout: 45m
+  needs:
+    - job: production_build
+      artifacts: true
+  variables:
+    PYTHONUNBUFFERED: "1"
+  parallel:
+    matrix:
+      - SMOKE_SUITE: [core, flight, world]
+  script:
+    # Dedicated runner setup; no dependency or browser installation on player machine.
+    - apt-get update -qq
+    - apt-get install -y --no-install-recommends python3 python3-venv ffmpeg
+    - python3 -m venv /tmp/10-99-browser-venv
+    - . /tmp/10-99-browser-venv/bin/activate
+    - python -m pip install -r tests/browser/requirements.txt
+    - python -m playwright install --with-deps chromium
+    - bash scripts/ci/runBrowserSmoke.sh
+  artifacts:
+    when: always
+    name: "10-99-smoke-$SMOKE_TARGET-$SMOKE_SUITE-$CI_PIPELINE_ID-$CI_JOB_ID"
+    paths: [smoke-evidence/]
+    expire_in: 30 days
+
+browser_local:
+  extends: .browser_smoke
+  variables:
+    SMOKE_TARGET: local
+    SMOKE_URL: "http://127.0.0.1:4173"
+
+browser_deployed:
+  extends: .browser_smoke
+  variables:
+    SMOKE_TARGET: deployed
+    SMOKE_URL: "https://10-99.10-99.workers.dev"
+  rules:
+    # Optional manual jobs do not falsely count deployment as verified.
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: manual
+      allow_failure: true
+    - when: never

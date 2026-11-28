@@ -1,3 +1,9 @@
+# GitLab execution (current, 2026-11-28)
+
+Use GitLab project 89599650 protected main. .gitlab/ci/browser.yml runs local core/flight/world matrix against exact `production_build` artifact; manual deployed jobs enforce `CI_COMMIT_SHA` via release.json, and remain NOT VERIFIED until run. scripts/ci/runBrowserSmoke.sh prepares physical fixture exports, starts loopback server, preserves original smoke exit status, generates triage and video index. Artifacts expire after 30 days; each path includes target/suite. GitHub issue publishing and notification scripts are historical only, not executed by GitLab CI. GitLab-native issue queue/handoff pending; read actual job logs and evidence. Historical text below is provenance, not an operational instruction. No player thresholds or required cases changed.
+
+---
+
 # 10-99 automated deployed browser smoke testing
 
 The existing engineering/smoke-remediation branch triggers a separate GitHub Actions workflow on pushes. No alternate branch, Cloudflare token or game modification is required. The workflow installs pinned Playwright and its Chromium, runs on Ubuntu 24.04 for compatibility with the pinned browser and uses SwiftShader software WebGL, waits up to ten minutes for the exact commit in the public /release.json, then drives the actual deployed application via visible UI. A new push cancels superseded runs.

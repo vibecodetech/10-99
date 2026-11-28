@@ -2,6 +2,10 @@
 
 **Canonical unrestricted reference.** The short ChatGPT project instructions are an entry point; the full engineering constitution and detailed living encyclopedia reside here. Source snapshot [14d2871](https://github.com/vibecodetech/10-99/commit/14d287150e1a1f831e7986be0b46c70c928c9fed) before this expansion. 114 scoped source/test/tool files retrieved and verified against Git blob identities, 358 lexical import candidates, 328 named export candidates, 31,309 physical lines and 15 physical-LOC review candidates. 253 tracked blobs catalogued at that snapshot. Documentation status: expanded / partial semantic verification; no gameplay acceptance is claimed.
 
+## GitLab migration — 2026-11-28
+
+Canonical repository: [10-99-group/10-99](https://gitlab.com/10-99-group/10-99), protected `main`. Imported v0.1.33-alpha at `c31c79408fb3aa932f2a5ab765d87886aa620478` (418 source files plus two bootstrap files). GitLab CI entry: [`.gitlab-ci.yml`](../../../.gitlab-ci.yml); modular jobs in `.gitlab/ci/`. Historical GitHub links and workflows are retained as provenance only and must not be accessed or executed. See [operations](artifacts/operations.md) for migration/validation state.
+
 ## Navigate the encyclopedia
 
 | Topic | Document |
@@ -38,7 +42,7 @@ Read [governance](artifacts/governance.md) before changes; choose the relevant s
 
 ## Automated regeneration
 
-The [generator](../../../scripts/generateKnowledgeMap.mjs) and [workflow](../../../.github/workflows/knowledge-map.yml) regenerate static module maps after branch pushes. Previous CI failed because TypeScript 7 no longer exposed the expected JS compiler API. The workflow now installs a pinned compatible TypeScript 5.9.3 parser in a separate temp directory; the application compiler and lockfile remain unchanged. First corrected run must be verified. Generated artifact is scoped to exact run revision, not automatically committed. Review and persist appropriate maps; source snapshot remains a durable reference.
+The [generator](../../../scripts/generateKnowledgeMap.mjs) and [GitLab workflow](../../../.gitlab/ci/knowledge.yml) regenerate static module maps after branch pushes. Previous CI failed because TypeScript 7 no longer exposed the expected JS compiler API. The workflow now installs a pinned compatible TypeScript 5.9.3 parser in a separate temp directory; the application compiler and lockfile remain unchanged. First corrected run must be verified. Generated artifact is scoped to exact run revision, not automatically committed. Review and persist appropriate maps; source snapshot remains a durable reference.
 
 Local example (POSIX shell):
 ```sh

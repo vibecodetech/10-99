@@ -9,7 +9,7 @@
  * State: writes only generated-file-map.md. Requires Git and compatible JS AST parser.
  * Parser: KNOWLEDGE_TYPESCRIPT_MODULE points to isolated TypeScript 5.9.3; app compiler unchanged.
  * Depends on: TypeScript parser, Node fs/path/child_process, tracked repository.
- * Consumers: .github/workflows/knowledge-map.yml, .aistudio/knowledge/project_engineering_reference/README.md.
+ * Consumers: .gitlab/ci/knowledge.yml, historical .github/workflows/knowledge-map.yml, .aistudio/knowledge/project_engineering_reference/README.md.
  * Public surface: node scripts/generateKnowledgeMap.mjs.
  * Invariants: deterministic sorted paths, no external requests; no fabricated edges.
  * Failure modes: missing checkout/dependency or unreadable tracked file fails.
