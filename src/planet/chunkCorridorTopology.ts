@@ -1,6 +1,8 @@
 /**
  * 10-99 System B — Unified Infrastructure Corridor & Hydrology Topology Resolver
  *
+ * Dependencies added: roadCrossingIntervals.ts; angle-aware finite vehicle/sidewalk cuts.
+ * Tests: tests/hotel-crossings.ts; CHANGELOG.md (0.1.13-alpha).
  * Purpose:
  *   Resolves roads, shared intersections, circular roundabouts, divided
  *   dual-carriageway central medians, canal/drain channels, and road-over-canal
@@ -29,6 +31,7 @@
  *   - Parallel dual-carriageway pairing operates within the current chunk bounds.
  */
 
+import {sidewalkVehicleCut} from './roadCrossingIntervals.ts';
 import {isIntegratedSwingWalkway} from './swingBridgeAssembly.ts';
 import {bankRoadBreaks} from './channelRoadClearance.ts';
 import {clipRoadToChannel} from './channelCrossingSpan.ts';
@@ -685,11 +688,13 @@ function resolveSidewalkCrossingBreaks(
           // 1. Direct X-intersection between road centerlines
           const hit = segmentIntersect2D(sA.ax, sA.az, sA.bx, sA.bz, sB.ax, sB.az, sB.bx, sB.bz);
           if (hit && dot < 0.92) {
-            const clearance = (sB.halfW + 1.45) / sA.len;
-            const b0 = Math.max(0, hit.u - clearance);
-            const b1 = Math.min(1, hit.u + clearance);
-            if (hasLeft) rA.leftSidewalkBreaks[sA.sIdx].push([b0, b1]);
-            if (hasRight) rA.rightSidewalkBreaks[sA.sIdx].push([b0, b1]);
+            // Intersections at an angle meet each sidewalk at a different
+            // chainage. Use finite incoming road width, not symmetric centerline trim.
+            const swWidth=rA.isMajor?1.55:1.15;
+            const left=hasLeft?sidewalkVehicleCut(sA,sB,-1,swWidth):null;
+            const right=hasRight?sidewalkVehicleCut(sA,sB,1,swWidth):null;
+            if(left)rA.leftSidewalkBreaks[sA.sIdx].push(left);
+            if(right)rA.rightSidewalkBreaks[sA.sIdx].push(right);
             continue;
           }
 

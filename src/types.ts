@@ -1,9 +1,14 @@
 /**
- * NARCO System B — Core Domain Types & Data Contracts
+ * File: src/types.ts — 10-99 core domain types and data contracts
  *
  * Purpose:
  *   Defines canonical geodetic, terrain, character, and telemetry interfaces
- *   shared across NARCO's 1:1 WGS84 Planet Earth runtime.
+ *   shared across the 1:1 WGS84 Earth runtime.
+ * Layer: shared contracts; no runtime ownership, IO or lifecycle side effects.
+ * SurfaceKind building_floor consumed by planet/worldCollisionSystem.ts,
+ * planet/buildingInteriorShell.ts and player telemetry. Units: degrees, metres, ASL.
+ * Tests: tests/hotel-crossings.ts; knowledge world-reconstruction.md; CHANGELOG.md.
+ * Status: interior-floor surface contract implemented; upper-floor access not implemented.
  */
 
 export interface GeodeticCoord {
@@ -84,6 +89,7 @@ export type SurfaceKind =
   | 'culvert'
   | 'bridge'
   | 'overpass'
+  | 'building_floor'
   | 'building_roof'
   | 'canal_bed'
   | 'river_bed'

@@ -28,7 +28,7 @@
  * New dependencies: buildingNameSigns.ts, propBuildingClearance.ts; full resolved corridor passed to prop clearance.
  * Cached polygon clearance also protects generic biome foliage in visible resident chunks.
  * Units: WGS84 degrees, ECEF and chunk local metres. Tests: urban-detail-repair.ts.
- * CHANGELOG.md (0.1.12-alpha); source nameplates provisional.
+ * CHANGELOG.md (0.1.13-alpha); interior floor and wall registration from building constructor; source nameplates provisional.
  * Revision tracks actual visible geometry/ownership transitions, not repository events.
  * Tests: tests/chunk-ram-cache.ts; knowledge persistence.md.
  * Limitations:
@@ -389,6 +389,8 @@ export class NarcoChunk3dManager extends THREE.Group {
     addMesh(buildings.doorsTrim, this.materials.doorTrimMat, false, true);
     addMesh(buildings.accentPainted, this.materials.accentPaintedMat, false, true);
     addMesh(buildings.concreteSteps, this.materials.concreteStructMat, false, true);
+    // Interior floors participate in the same visible-support query as roads.
+    addMesh(buildings.interiorFloors,this.materials.concreteStructMat,false,true,true);
     // Batched physical wall signs use the same geodetic projection as walls.
     const signBatches=buildBuildingSignBatches(buildings.nameSigns);
     for(const batch of signBatches)addMesh(batch.geometry,batch.material,false,false);
@@ -427,9 +429,9 @@ export class NarcoChunk3dManager extends THREE.Group {
       maxLat: chunk.bounds.maxLat,
       minLon: chunk.bounds.minLon,
       maxLon: chunk.bounds.maxLon,
-      strips: [...roads.strips, ...props.promenadeStrips],
+      strips: [...roads.strips, ...props.promenadeStrips,...buildings.interiorStrips],
       disks: roads.disks,
-      barriers: [...roads.barriers, ...props.barriers],
+      barriers: [...roads.barriers, ...props.barriers,...buildings.interiorBarriers],
       buildings: [...buildings.colliders, ...roads.monumentColliders],
       culvertCount: corridor.culverts.length,
     };

@@ -33,6 +33,8 @@
  * Public camera query uses radius/altitude, not player body extents.
  * Tests: camera-clearance.ts, geodetic-bridge-traversal.ts, road-surface-parity.ts.
  * Spatial indexing includes actual triangle bounds; terrain drape excludes elevated decks.
+ * Interior shell walls use finite barriers; floor triangles use the same support registry.
+ * Tests: tests/hotel-crossings.ts; CHANGELOG.md (0.1.13-alpha).
  * Status: implemented, browser camera acceptance pending.
  */
 
@@ -85,7 +87,7 @@ export interface BarrierSegmentCollider {
   endBaseElevM?:number;
   endTopElevM?:number;
   thicknessM: number;
-  kind: 'canal_railing' | 'bridge_railing' | 'seawall' | 'vehicle_body';
+  kind: 'canal_railing' | 'bridge_railing' | 'seawall' | 'vehicle_body' | 'building_wall';
 }
 
 export interface BuildingCollider {
@@ -389,8 +391,9 @@ export class WorldCollisionSystem {
       const entry = this.indexed.get(id);
       if (!entry) continue;
       const cell = entry.cells.get(cellKey);
-      if (!cell || cell.buildings.length === 0) continue;
-
+      if (!cell) continue;
+      // Entry/spawn checks must also reject the finite interior shell walls.
+      if(cameraPointBlocked(latDeg,lonDeg,altM+.9,marginM,cell.barriers.filter(b=>b.kind==='building_wall'),[]))return true;
       for (let i = 0; i < cell.buildings.length; i++) {
         const b = cell.buildings[i];
         if (charHeadY < b.baseElevM || charFootY > b.roofElevM) continue;

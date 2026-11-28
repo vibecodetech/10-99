@@ -2,6 +2,16 @@
 
 The latest heading is the exact version displayed in the game title and HUD and in release.json. Each gameplay-affecting update increments the version. Commit SHA distinguishes exact builds, including documentation-only commits. No entry implies owner acceptance.
 
+## [0.1.13-alpha] — 2026-11-28
+### Implemented; validation pending
+- Owner recording 23:58 Belize, 140.43 s, v0.1.11-alpha: concrete ribbons across vehicle crossings, generic shallow building massing and solid inaccessible facades, later free-flight evidence of angular intersections and building/road conflicts. Owner directs all future buildings to be life-size, physically enterable, with evidence-based interiors; no global scaling or source relocation.
+- Finite angle-aware direct vehicle intersection sidewalk cuts; opposite sidewalks may meet a diagonal road at different chainages. Albert fully lowered continuity spans use asphalt, with provisional zebra paint on detected vehicle cuts only. Concrete ramps/curb remain outside the zero-height span, same support triangles; North Front bridge landing unchanged. Standalone mapped footway and T-junction reconciliation remains incomplete.
+- Princess hotel source b_295732805 in legacy bz_r90_c58: 7 m unverified source height; six reported floors and 160 accommodations, elevators confirmed in public property directories. Exact source ring/name/height guard; provisional 20.2 m main mass envelope, six facade levels, flat constrained roof and more long-wing window bays. Whole legacy footprint may include lower annexes; accurate wing heights, facade and entrance still need survey. No source data edits.
+- Provisional hotel ground-floor shell pilot: physical open 2 m x 2.35 m doorway, finite wall panels and matching barriers, floor and ceiling triangles, same projected floor support; upper volume remains solid. No room layout, stairs, functioning elevator, access controls or full hotel interior. No global removal of solid collision. Interior floor/ceiling and shell geometry are explicitly inferred.
+- New actual-pack/fixture regression tests/hotel-crossings.ts covers angled finite cuts, road-level paint, original hotel source guard, six floor envelope, floor ray/collision parity, doorway passage, wall collision and upper solid negative control. CI pending.
+### Open
+- Actual hotel measurements, multi-wing reconstruction, detailed room/furniture/material layout, usable stairs/elevator, all-building interior pipeline and on-demand streaming, actual terrain/entrance clearance, broader intersections, owner smoke. No claim of verified interior or complete city repair.
+
 ## [0.1.12-alpha] — 2026-11-27
 ### Implemented; validation pending
 - Engine audit: split L3 transient chunk and parsed sector-pack caches from repository. Current demand determines ACTIVE; read-only HUD/Atlas street inspection does not initiate loads or change demand. Explicit preloads stay inactive until demanded. 36 chunk-record cap, 12 parsed-pack LRU cap; 3 s per-chunk retry cooldown, bounded failure metadata, 12 s per-fetch timeout. Failed startup can be retried. Corrupt parsed pack invalidated before retry. No raw asset changes.

@@ -10,11 +10,14 @@
  * Units: local metres, normalized arc parameter, WGS84 degrees, metres ASL.
  * Contract: ordinary segments retain existing exclusions; a recognized short bridge
  * landing or identified commercial way replaces missing trimmed spans with flush pavement and short curb ramps.
+ * Albert fully lowered cuts use asphalt plus optional provisional painted bands, not raised sidewalk; bridge landings unchanged.
+ * Depends also on roadCrossingPaint.ts; tests/hotel-crossings.ts; CHANGELOG.md (0.1.13-alpha).
  * Limits: provisional 0.6 m ramp transitions; not surveyed accessibility or
  * driveway elevation; actual approach acceptance requires real-data regression.
  * Tests: tests/north-front-landing.ts, tests/north-front-real-crossing.ts, tests/albert-frontage-repair.ts.
  * Knowledge: recording-audit-register.md, CHANGELOG.md. Status: CI pending.
  */
+import {emitCrossingPaint} from './roadCrossingPaint.ts';
 import {emitCurbEdgePaint} from './curbEdgePaint.ts';
 import {emitContinuousSidewalkRibbon,lerpPt} from './chunkRoadMarkings.ts';
 import type {ResolvedRoadCorridor} from './chunkCorridorTypes.ts';
@@ -28,7 +31,7 @@ type Interval=readonly[number,number];
 type Span={u0:number;u1:number;step0:number;step1:number};
 type Inputs={rc:ResolvedRoadCorridor;i:number;segLen:number;trimStart:number;trimEnd:number;
   step:number;width:number;v0:number;v1:number;left:Side;right:Side;landing:boolean;
-  curb:PosNormUvBuf;edgePaint?:PosNormUvBuf;strips:SurfaceStripCollider[];supportTriangles:ReturnType<typeof createRoadSurfaceProjector>};
+  curb:PosNormUvBuf;edgePaint?:PosNormUvBuf;crossingAsphalt?:PosNormUvBuf;crossingPaint?:PosNormUvBuf;strips:SurfaceStripCollider[];supportTriangles:ReturnType<typeof createRoadSurfaceProjector>};
 
 /** Cover the whole normalized landing, using zero curb height inside actual cut
  * intervals and short transitions outside. No fabricated invisible support. */
@@ -60,14 +63,19 @@ export function emitRoadSidewalkSpans(c:Inputs):void{
       const oa=lerpPt(outA,outB,u0),ob=lerpPt(outA,outB,u1);
       oa.y+=step0-step;ob.y+=step1-step;
       const ia=lerpPt(inA,inB,u0),ib=lerpPt(inA,inB,u1);
-      const top=emitContinuousSidewalkRibbon(c.curb,ia,ib,oa,ob,step0,v0+(v1-v0)*u0,v0+(v1-v0)*u1,isLeft,step1);
+      // Only the explicitly selected commercial crossing uses asphalt in a
+      // fully lowered span. Bridge landing continuity retains its prior material.
+      const asphalt=Boolean(c.crossingAsphalt&&step0<.001&&step1<.001);
+      const top=emitContinuousSidewalkRibbon(asphalt?c.crossingAsphalt!:c.curb,ia,ib,oa,ob,step0,v0+(v1-v0)*u0,v0+(v1-v0)*u1,isLeft,step1);
+      // Mark actual detected vehicle cuts only, not numerical trim intervals.
+      if(asphalt&&c.crossingPaint&&cuts.some(([a,b])=>(u0+u1)/2>=a&&(u0+u1)/2<=b))emitCrossingPaint(c.crossingPaint,ia,ib,ob,oa,isLeft);
       // Paint only this road-facing curb, never mapped standalone pedestrian paths.
       if(c.edgePaint)emitCurbEdgePaint(c.edgePaint,ia,ib,oa,ob,step0,step1,isLeft);
       const lerp=(a:number,b:number,t:number)=>a+(b-a)*t;
       c.strips.push({lat1:lerp(outA.lat,outB.lat,u0),lon1:lerp(outA.lon,outB.lon,u0),
         lat2:lerp(outA.lat,outB.lat,u1),lon2:lerp(outA.lon,outB.lon,u1),halfWidthM:width*.55,
         startElevM:lerp(outA.asl,outB.asl,u0)+step0-step,endElevM:lerp(outA.asl,outB.asl,u1)+step1-step,
-        kind:'sidewalk',roadName:(rc.road.name||'Urban Street')+' Sidewalk',roadWidthM:width,
+        kind:asphalt?'road':'sidewalk',roadName:(rc.road.name||'Urban Street')+' Sidewalk',roadWidthM:width,
         triangles:c.supportTriangles(...top)});
     }
   }

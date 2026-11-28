@@ -28,7 +28,7 @@
  * Consumer: src/planet/narcoChunk3dManager.ts. Public: buildChunkRoadsGeometry, ChunkRoadGeometries, RoundaboutIslandSpec.
  * Non-responsibilities: surveyed street widths, source relocation, runtime asset persistence.
  * Units: construction east/up/south metres, WGS84 degrees, ASL metres; deterministic, no IO.
- * Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/world-reconstruction.md; CHANGELOG.md (0.1.11-alpha).
+ * Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/world-reconstruction.md; CHANGELOG.md (0.1.13-alpha).
  * Status: implemented, owner acceptance and complete junction fidelity pending.
  * Sidewalk spans delegated to roadSidewalkSpans.ts; exact North Front endpoint miters from northFrontLanding.ts.
  * Albert legacy way uses continuous lowered crossing aprons and provisional red curb lip only;
@@ -366,7 +366,7 @@ export function buildChunkRoadsGeometry(
           // Paint is a narrow road-facing curb overlay, not a second pavement.
           // Collider triangles originate from the concrete top quads.
           landing:albertApron||isNorthFrontLandingSegment(road.id,i,nPts-1,landingSections),
-          curb,edgePaint:albertApron?redCurb:undefined,strips,supportTriangles});
+          curb,edgePaint:albertApron?redCurb:undefined,crossingAsphalt:albertApron?asphalt:undefined,crossingPaint:albertApron?laneWhite:undefined,strips,supportTriangles});
       }
 
       // Clean post-junction lane markings & zebra crosswalks (NEVER inside roundabout approaches!)

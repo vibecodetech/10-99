@@ -9,9 +9,11 @@
  * Consumers: worldCollisionSystem.ts, tests/camera-clearance.ts.
  * Public: cameraPointBlocked. Units: WGS84 degrees, metres ASL approximation.
  * Invariants: no infinite barrier extension; respect sloped base/top.
- * Limits: solid building envelope (no interiors), approximate local metric,
+ * Limits: solid building volumes plus finite pilot interior-wall barriers;
+ * upper volume remains solid; approximate local metric,
  * no ceiling/terrain or rendered-only props; sampled camera sweep by consumer.
- * Tests/knowledge: tests/camera-clearance.ts; artifacts/planetary-continuity.md.
+ * Tests/knowledge: tests/camera-clearance.ts, tests/hotel-crossings.ts;
+ * artifacts/planetary-continuity.md; CHANGELOG.md (0.1.13-alpha).
  * Status: implemented, automated/browser validation pending.
  */
 import type {BarrierSegmentCollider,BuildingCollider} from './worldCollisionSystem.ts';

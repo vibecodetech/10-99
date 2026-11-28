@@ -31,7 +31,9 @@
  * Additional dependencies: src/world/albertStreetEvidence.ts, src/world/albertFrontageOverlay.ts,
  * src/planet/albertStorefront.ts, chunkBuildingSurfaces.ts, buildingRoadClearance.ts, buildingEnvelope.ts, worldCollisionSystem.ts.
  * Tests: tests/albert-frontage-repair.ts, tests/albert-street-evidence.ts.
- * Knowledge: .aistudio/knowledge/belize_city_reference_reconstruction/artifacts/research.md; CHANGELOG.md (0.1.11-alpha).
+ * Knowledge: .aistudio/knowledge/belize_city_reference_reconstruction/artifacts/research.md; CHANGELOG.md (0.1.13-alpha).
+ * Dependencies: src/world/princessHotelEvidence.ts, buildingInteriorShell.ts; tests/hotel-crossings.ts.
+ * Provisional hotel height and accessible ground shell only; upper volume solid.
  * New consumers/dependencies: buildingNameSigns.ts, buildingFacadeDetail.ts, src/world/buildingIdentity.ts.
  * Named wall sign records are consumed by narcoChunk3dManager.ts; tests/urban-detail-repair.ts.
  * Status: implemented procedural approximation; owner visual acceptance pending.
@@ -43,6 +45,8 @@
 
 import * as THREE from 'three';
 
+import {resolvePrincessHotelEvidence} from '../world/princessHotelEvidence.ts';
+import {createInteriorShell,emitInteriorWallEdge,emitInteriorFloorAndCeiling} from './buildingInteriorShell.ts';
 import {fitBuildingEnvelope} from './buildingEnvelope.ts';
 import {buildFacadeClearance} from './buildingRoadClearance.ts';
 import {albertSourceConflictNote} from '../world/albertStreetEvidence.ts';
@@ -70,7 +74,7 @@ import {
   toColoredBufferGeometry,
 } from './chunkGeometryUtils.ts';
 
-import type {BuildingCollider} from './worldCollisionSystem.ts';
+import type {BuildingCollider,BarrierSegmentCollider,SurfaceStripCollider} from './worldCollisionSystem.ts';
 
 export type {BuildingInspectRecord};
 
@@ -81,6 +85,9 @@ export interface ChunkBuildingGeometries {
   doorsTrim: THREE.BufferGeometry | null;
   accentPainted: THREE.BufferGeometry | null;
   concreteSteps: THREE.BufferGeometry | null;
+  interiorFloors: THREE.BufferGeometry|null;
+  interiorBarriers:BarrierSegmentCollider[];
+  interiorStrips:SurfaceStripCollider[];
   inspectRecords: BuildingInspectRecord[];
   nameSigns:BuildingNameSign[];
   colliders: BuildingCollider[];
@@ -110,6 +117,9 @@ export function buildChunkBuildingsGeometry(
   const doorsTrim = createPosNormUvColBuf();
   const accentPainted = createPosNormUvColBuf();
   const concreteSteps = createPosNormUvBuf();
+  const interiorFloors=createPosNormUvColBuf();
+  const interiorBarriers:BarrierSegmentCollider[]=[];
+  const interiorStrips:SurfaceStripCollider[]=[];
   const inspectRecords: BuildingInspectRecord[] = [];
   const nameSigns:BuildingNameSign[]=[];
   const identities=resolveBuildingIdentities(chunk.buildings,chunk.pois);
@@ -197,6 +207,9 @@ export function buildChunkBuildingsGeometry(
 
     const spec = getArchitecturalSpec(corrected&&isAlbertRetail(b.id)?{...b,kind:'retail'}:b, absArea, ring.length, h1, h2);
     if(corrected)applyAlbertStorefrontSpec(b,spec);
+    const hotel=resolvePrincessHotelEvidence(source);
+    // Six reported floors are distinct from the estimated total height.
+    if(hotel){spec.heightM=hotel.heightM;spec.levels=hotel.levels;spec.plinthHeightM=.12;spec.isFlatParapet=true;spec.wallRgb=[.81,.75,.59];spec.roofRgb=[.66,.65,.61];spec.hasPilasters=false;spec.hasAcUnits=false;}
     // PAHO/WHO 2024 and earlier exterior references: this named polyclinic
     // is a low-rise green-roofed facility, not an eleven-metre generic hospital.
     const clinic=b.id==='b_375998604'&&b.heightEvidence?.source!=='osm_height'&&b.heightEvidence?.source!=='osm_levels_estimate';
@@ -217,13 +230,13 @@ export function buildChunkBuildingsGeometry(
     const envelope = fitBuildingEnvelope(totalHeight, spec.heightM, spec.plinthHeightM, desiredRoofRise);
     spec.plinthHeightM = envelope.plinthM;
     spec.heightM = envelope.wallM;
-    if (!clinic && b.heightEvidence?.source !== 'osm_levels_estimate') spec.levels = Math.max(1, Math.round(spec.heightM / spec.floorHeightM));
+    if (!clinic && !hotel && b.heightEvidence?.source !== 'osm_levels_estimate') spec.levels = Math.max(1, Math.round(spec.heightM / spec.floorHeightM));
     spec.floorHeightM = spec.heightM / spec.levels;
     const plinthTopY = groundY + spec.plinthHeightM;
     const wallTopY = plinthTopY + spec.heightM;
     const roofPeakY = wallTopY + envelope.roofM;
     // Constrained frontage cannot regain a speculative overhanging roof.
-    const overhang = corrected?0:spec.isFlatParapet ? 0.10 : 0.52;
+    const overhang = corrected||hotel?0:spec.isFlatParapet ? 0.10 : 0.52;
 
     // Select street-facing primary entrance edge via O(1) spatial hash lookup
     let primaryEdgeIdx = 0;
@@ -243,7 +256,7 @@ export function buildChunkBuildingsGeometry(
       const a = ring[i];
       const bPt = ring[(i + 1) % ring.length];
       const edgeLen = Math.hypot(bPt.e - a.e, bPt.s - a.s);
-      if (edgeLen < 2.6) continue;
+      if (edgeLen < (hotel?3.2:2.6)) continue;
       const midE = (a.e + bPt.e) * 0.5;
       const midS = (a.s + bPt.s) * 0.5;
       let roadDistSq = 1_000_000;
@@ -263,6 +276,11 @@ export function buildChunkBuildingsGeometry(
     // Exact Albert frontage chooses a wall facing the finite street segments.
     if(corrected)primaryEdgeIdx=findAlbertFrontageEdge(ring,chunk.roads,anchorLat,anchorLon,metersPerLat,metersPerLon)??primaryEdgeIdx;
 
+    // Hotel ground floor is an explicitly provisional pilot. All other
+    // structures retain solid collision until their interior is reconstructed.
+    const interior=hotel?createInteriorShell(ring,primaryEdgeIdx,plinthTopY,plinthTopY+spec.floorHeightM,anchorLat,anchorLon,metersPerLat,metersPerLon,b.name):null;
+    if(interior)emitInteriorFloorAndCeiling(interiorFloors,walls,interiorStrips,ring,interior);
+
     // 1. Foundation Plinth + Walls + Primary Door/Steps/Awning + Windows + Shutters + Pilasters
     let perimCursor = 0;
     const eavePts: Array<{e: number; s: number}> = [];
@@ -279,6 +297,12 @@ export function buildChunkBuildingsGeometry(
       const u1 = (perimCursor + edgeLen) / 4.2;
       perimCursor += edgeLen;
 
+      // Pilot ground shell uses finite walls and a genuine opening. Preserve
+      // the original solid upper envelope instead of making all floors permeable.
+      if(interior){
+        emitInteriorWallEdge(walls,interiorBarriers,interior,a,bPt,i,spec.wallRgb);
+        pushWallQuad(walls,a.e,a.s,bPt.e,bPt.s,interior.ceilingY,wallTopY,u0,u1,0,spec.heightM/4.2,baseR,baseG,baseB,.84,.96);
+      }else{
       // Grounded concrete foundation skirt
       pushWallQuad(
         walls, a.e, a.s, bPt.e, bPt.s, foundationY, plinthTopY,
@@ -290,6 +314,8 @@ export function buildChunkBuildingsGeometry(
         walls, a.e, a.s, bPt.e, bPt.s, plinthTopY, wallTopY,
         u0, u1, 0, spec.heightM / 4.2, baseR, baseG, baseB, 0.84, 0.96
       );
+
+      }
 
       // Parapet / cornice band
       if (spec.isFlatParapet) {
@@ -318,7 +344,7 @@ export function buildChunkBuildingsGeometry(
       if(isPrimaryEdge&&spec.levels>1&&spec.semantic!=='residential'){
         for(let level=1;level<Math.min(spec.levels,12);level++)emitFacadeFloorBand(doorsTrim,(a.e+bPt.e)/2,(a.s+bPt.s)/2,plinthTopY+level*spec.floorHeightM,edgeLen,outX,outZ,spec.wallRgb);
       }
-      if (isPrimaryEdge && spec.heightM >= spec.doorHeightM + 0.3) {
+      if (!interior && isPrimaryEdge && spec.heightM >= spec.doorHeightM + 0.3) {
         // Reconciled ground envelopes use shallow frontage details rather than
         // rebuilding speculative steps or columns in the protected public space.
         if(corrected)emitAlbertFlushEntrance(doorsTrim,accentPainted,(a.e+bPt.e)/2,(a.s+bPt.s)/2,plinthTopY,edgeLen,spec,outX,outZ,hasAlbertRollerShutter(b.id));
@@ -362,7 +388,8 @@ export function buildChunkBuildingsGeometry(
       // Multi-story framed glass windows + shutters + AC units (skipping primary door opening)
       if (edgeLen >= 3.0 && spec.heightM >= 1.2) {
         const winSpacing = spec.semantic === 'bank' || spec.semantic === 'retail' ? 3.1 : 3.5;
-        const winCount = Math.min(12, Math.floor((edgeLen - 1.1) / winSpacing));
+        // Long hotel wings require more facade bays than a small house.
+        const winCount = Math.min(hotel?64:12, Math.floor((edgeLen - 1.1) / winSpacing));
         const winW = spec.semantic === 'bank' || spec.semantic === 'retail' ? 1.52 : 1.16;
         const winH = spec.semantic === 'church' ? 2.35 : spec.semantic === 'bank' ? 1.65 : 1.28;
         const floorH = spec.heightM / spec.levels;
@@ -433,7 +460,8 @@ export function buildChunkBuildingsGeometry(
     const roofRing = eavePts.length >= 3 ? eavePts : ring;
     const roofBaseY = spec.isFlatParapet ? wallTopY + Math.min(0.14, envelope.roofM) : wallTopY - Math.min(0.06, spec.heightM * 0.1);
     // A flat corrected roof must not fill the concave footprint's exterior.
-    if(corrected&&spec.isFlatParapet)emitConstrainedFlatRoof(roofs,ring,roofBaseY,[rr,rg,rb]);
+    if(hotel)emitConstrainedFlatRoof(roofs,ring,roofPeakY,[rr,rg,rb]);
+    else if(corrected&&spec.isFlatParapet)emitConstrainedFlatRoof(roofs,ring,roofBaseY,[rr,rg,rb]);
     else for (let i = 0; i < roofRing.length; i++) {
       const a = roofRing[i];
       const bPt = roofRing[(i + 1) % roofRing.length];
@@ -457,7 +485,7 @@ export function buildChunkBuildingsGeometry(
       maxLat,
       minLon,
       maxLon,
-      baseElevM: groundY + centerCurveDrop,
+      baseElevM: (interior?interior.ceilingY:groundY) + centerCurveDrop,
       roofElevM: roofPeakY + centerCurveDrop,
     });
 
@@ -472,7 +500,7 @@ export function buildChunkBuildingsGeometry(
           : b.heightEvidence.source === 'osm_levels_estimate'
             ? `Estimated from ${b.heightEvidence.value} OSM levels`
             : `Estimated from OSM building type: ${b.heightEvidence.value}`
-        : 'height provenance unavailable'} · procedural facade${identity?' · name from '+identity.source+' '+identity.sourceId:''}${albertSourceConflictNote(b.id)}${resolved.note}`,
+        : 'height provenance unavailable'} · procedural facade${identity?' · name from '+identity.source+' '+identity.sourceId:''}${albertSourceConflictNote(b.id)}${resolved.note}${hotel?.note??''}${hotel&&!interior?' · entrance unsuitable, solid retained':''}`,
       lat: b.center[0],
       lon: b.center[1],
       widthM: maxE - minE,
@@ -480,7 +508,7 @@ export function buildChunkBuildingsGeometry(
       heightM: envelope.plinthM + envelope.wallM + envelope.roofM,
       levels: spec.levels,
       floorHeightM: spec.floorHeightM,
-      doorHeightM: spec.heightM >= spec.doorHeightM + 0.3 ? spec.doorHeightM : 0,
+      doorHeightM: interior?interior.doorHeight:spec.heightM >= spec.doorHeightM + 0.3 ? spec.doorHeightM : 0,
       baseElevM: groundY + centerCurveDrop,
       roofElevM: roofPeakY + centerCurveDrop,
     });
@@ -493,6 +521,7 @@ export function buildChunkBuildingsGeometry(
     doorsTrim: toColoredBufferGeometry(doorsTrim),
     accentPainted: toColoredBufferGeometry(accentPainted),
     concreteSteps: toBufferGeometry(concreteSteps),
+    interiorFloors:toColoredBufferGeometry(interiorFloors),interiorBarriers,interiorStrips,
     inspectRecords,
     nameSigns,
     colliders,
