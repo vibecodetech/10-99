@@ -1,4 +1,4 @@
-# Full recording audit register — 122 tracked requirements
+# Full recording audit register — 118 tracked requirements
 
 [Hub](../README.md) · [Planetary continuity and exact evidence](planetary-continuity.md). Scope derived from the owner recording audit, 2026-11-27. Items mix observed defects, hypotheses and quality targets. No owner acceptance or complete closure asserted. Source references are subsystem candidates, not proof of complete causal relationships.
 
@@ -190,3 +190,5 @@ Source anchors: worldMaterialLibrary.ts, atmosphereSystem.ts, oceanSystem.ts. Se
 | J05 | Water | Water handoff revised; visual open |
 | J06 | Atmosphere | OPEN — investigation, evidence or implementation required |
 
+
+Count correction: the ten original categories contain 118 entries, not 122. All enumerated IDs are retained; no scope was removed.
