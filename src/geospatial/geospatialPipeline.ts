@@ -20,6 +20,8 @@
  *   - `../world/narcoElevationGrid.ts`, `../world/narcoHydrology.ts`,
  *     `../world/channelTerrainProfile.ts` (shared retained-bank/bed contract).
  *     `../world/narcoWorldRepo.ts`, `./biomeClassifier.ts`, `./continentData.ts`.
+ * v0.1.39: separate DEM revision for national tile refresh.
+ * Tests: tests/inland-terrain-continuity.ts.
  * Invariants:
  *   - Strictly synchronous, deterministic, and 100% free of external HTTP calls.
  * Limitations:
@@ -58,6 +60,9 @@ export class GeospatialPipeline {
   prefetchElevation(_latDeg: number, _lonDeg: number, _includeLocal = true): void {
     void narcoWorldRepo.init();
   }
+
+  /** Separate DEM replacement from frequent waterway index hydration. */
+  getDemRevision():number{return narcoElevationGrid.getRevision();}
 
   getElevationRevision(): number {
     return narcoElevationGrid.getRevision() + narcoHydrology.getRevision();

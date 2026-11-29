@@ -12,11 +12,12 @@
  * prewarmAround, clearTileCache, setWireframe, setLodHeatMode, dispose.
  * Units: ECEF metres, geodetic altitude metres, milliseconds, tile levels.
  * Invariants: ready roots pinned, full sibling readiness before refinement;
- * visible stale urban samples refresh before optional finer tiles; previous
+ * visible stale urban or national DEM samples refresh before optional finer tiles; previous
  * mesh retained until replacement is ready; no permanent data deletion or runtime external requests.
  * Lifecycle: bounded synchronous tile work; individual tile may exceed budget.
  * Failures/limits: coarse fallback not survey quality; worker/GPU timing unverified.
- * Tests: tests/terrain-coverage.ts; tests/urban-engine-continuity.ts (refresh policy).
+ * Tests: tests/terrain-coverage.ts, urban-engine-continuity.ts, inland-terrain-continuity.ts.
+ * v0.1.39 depends on persistentTerrainRefresh.ts.
  * Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/planetary-continuity.md;
  * CHANGELOG.md (0.1.7-alpha).
  * Status: implemented, full flight acceptance not verified.
@@ -25,6 +26,7 @@ import * as THREE from 'three';
 import {selectTerrainFrontier,shouldRefineTerrain,buildWithinBudget} from './terrainCoverage.ts';
 import {createTerrainMaterial,type TerrainShaderUniforms} from './terrainMaterial.ts';
 import {needsUrbanTileRefresh} from '../geospatial/urbanTerrainPolicy.ts';
+import {needsNationalTerrainRefresh} from '../geospatial/persistentTerrainRefresh.ts';
 
 import {WGS84_A, WGS84_B} from '../constants.ts';
 import {FloatingOrigin} from '../geodesy/floatingOrigin.ts';
@@ -262,12 +264,16 @@ export class TerrainQuadtree extends THREE.Group {
     // Keep stale visible geometry until its replacement is built. Share the
     // existing frame budget; do not clear all roots when detail data hydrates.
     const revision=this.pipeline.getElevationRevision();
+    const demRevision=this.pipeline.getDemRevision();
     const stale:TerrainTileKey[]=[];
     for(const id of desiredIds){
       const tile=this.tileCache.get(id);if(!tile)continue;
       // A tile may sample mapped city hydrology even when its centre is outside
       // the correction envelope or its level is below the detailed threshold.
-      if(needsUrbanTileRefresh(tile.elevationRevision,revision,tile.samplesUrbanTerrain))stale.push(tile.key);
+      // Inland cached tiles must acquire newly hydrated national relief too.
+      // DEM-specific revision avoids rebuilding the country on every canal load.
+      if(needsUrbanTileRefresh(tile.elevationRevision,revision,tile.samplesUrbanTerrain)||
+         needsNationalTerrainRefresh(tile.demRevision,demRevision,tile.samplesNationalTerrain))stale.push(tile.key);
     }
     // Limit main-thread work by elapsed time as well as tile count. Root
     // coverage remains visible while delayed detail builds complete.
@@ -278,7 +284,7 @@ export class TerrainQuadtree extends THREE.Group {
     this.lastBuildCount=buildWithinBudget(this.buildQueue,maxBuildsThisFrame,maxBuildsThisFrame===24?18:5,()=>performance.now(),key=>{
       const id = makeTileId(key);
       const previous=this.tileCache.get(id);
-      if(!previous||previous.elevationRevision!==revision){
+      if(!previous||previous.elevationRevision!==revision||previous.demRevision!==demRevision){
         const built=buildTerrainTile(key,this.pipeline,this.lodHeatEnabled);
         built.lastUsedFrame=this.frameCounter;
         this.tileCache.set(id,built);

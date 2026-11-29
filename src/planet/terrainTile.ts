@@ -12,7 +12,8 @@
  * source elevations unchanged; record whether any grid vertex uses urban policy;
  * no external IO.
  * Limitations: coarse triangulation and sampler accuracy limit shore detail.
- * Tests: tests/urban-engine-continuity.ts (actual grid footprint and revision).
+ * Tests: tests/urban-engine-continuity.ts and tests/inland-terrain-continuity.ts.
+ * v0.1.39: persistentTerrainRefresh.ts records national DEM coverage and revision.
  * Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/planetary-continuity.md;
  * CHANGELOG.md (0.1.7-alpha).
  * Status: implemented; runtime acceptance pending.
@@ -26,6 +27,7 @@ import {
 } from '../geodesy/wgs84.ts';
 import {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
 import {inBelizeCityTerrainRegion} from '../geospatial/urbanTerrainPolicy.ts';
+import {inPersistentNationalTerrain} from '../geospatial/persistentTerrainRefresh.ts';
 import {EcefVec3} from '../types.ts';
 
 export const TILE_GRID_SEGMENTS = 20;
@@ -49,6 +51,8 @@ export interface BuiltTerrainTile {
   elevationRevision:number;
   // Sampling membership, not the tile centre or an assumed LOD threshold.
   samplesUrbanTerrain:boolean;
+  demRevision:number;
+  samplesNationalTerrain:boolean;
 }
 
 const LOD_HEAT_COLORS: readonly [number, number, number][] = [
@@ -125,6 +129,7 @@ export function buildTerrainTile(
   const heatRgb = LOD_HEAT_COLORS[key.level % LOD_HEAT_COLORS.length];
   let maxDistSq = 0;
   let samplesUrbanTerrain = false;
+  let samplesNationalTerrain=inPersistentNationalTerrain(centerGeo.latDeg,centerGeo.lonDeg);
 
   // Skirt drop proportional to tile physical span so no cracks ever appear
   const approxTileSpanMeters = 10_000_000 / (1 << key.level);
@@ -146,6 +151,8 @@ export function buildTerrainTile(
       // Every level uses city hydrology at these vertices; retain the exact
       // sampling membership so boundary/coarse tiles can refresh after hydration.
       if (inBelizeCityTerrainRegion(latDeg, lonDeg)) samplesUrbanTerrain = true;
+      // Record the national DEM dependency even before the source hydrates.
+      if(inPersistentNationalTerrain(latDeg,lonDeg))samplesNationalTerrain=true;
       const sample = pipeline.sampleTerrain(latDeg, lonDeg, highDetail);
 
       const isOrbitalOcean = !highDetail && sample.elevationMeters < 0;
@@ -343,5 +350,6 @@ export function buildTerrainTile(
     lastUsedFrame: 0,
     elevationRevision:pipeline.getElevationRevision(),
     samplesUrbanTerrain,
+    demRevision:pipeline.getDemRevision(),samplesNationalTerrain,
   };
 }
