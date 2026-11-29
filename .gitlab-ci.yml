@@ -4,20 +4,17 @@
 # Layer/ownership: CI; exact checked-out revision and job-local artifacts.
 # Depends on: .gitlab/ci/*.yml; GitLab CI include and workflow rules
 # Consumers: GitLab branch/MR pipelines
-# Contract: Only GitLab active execution; no automatic publication or cross-provider access.
+# Contract: Cloudflare is the exclusive execution platform; GitLab jobs retained inactive.
 # Units: commit SHA, file bytes, seconds/minutes; no coordinates.
 # Lifecycle/determinism: scoped to pipeline SHA; no repository writes.
 # Failure: explicit failing job; preserve available evidence, never bypass gates.
 # Tests/evidence: GitLab pipeline config evaluation and exact-SHA job outcomes.
 # Knowledge/ADR: .aistudio/knowledge/project_engineering_reference/artifacts/operations.md
-# Status: implemented; first GitLab execution not yet verified.
+# Status: inactive by owner decision 2026-11-29; historical job definitions retained.
 
 workflow:
   rules:
-    # Avoid duplicate branch/MR pipelines; preserve default-branch and manual runs.
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-    - if: '$CI_COMMIT_BRANCH == "engineering/smoke-remediation"'
+    # Never start GitLab CI; Workers Builds receives source pushes independently.
     - when: never
 
 stages: [audit, validate, build, smoke, handoff]
