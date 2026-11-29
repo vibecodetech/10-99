@@ -12,8 +12,8 @@
  *   - Compute signed coastline distance using OpenStreetMap's authoritative
  *     `natural=coastline` winding convention (land strictly on LEFT, sea
  *     strictly on RIGHT) so the ocean meets the seawall with meter accuracy.
- *   - Compute exact distance to mapped rivers and urban canals so terrain
- *     carving, water surfaces, bridges, and seawalls stay 100% synchronized.
+ *   - Compute local finite-chord distances to mapped rivers and canals for
+ *     terrain carving. Mesh/bank parity and survey accuracy remain separate.
  * Dependencies:
  *   - `./worldRegistryTypes.ts`, `./waterwayIdentity.ts`, reconstructionCorrections.ts, waterwayDimensions.ts.
  *   - Exact named endpoint matches prefer hydrated detailed waterways; no raw asset mutation.
@@ -25,11 +25,19 @@
  * Limits: unidentified/split waterways and other seed sections remain unresolved.
  * Invariants:
  *   - Zero external runtime requests; 100% driven by Layer 2 persistent data.
- *   - Includes surveyed Belize City shoreline & Haulover Creek fallback
- *     polylines prior to async Layer 2 hydration so spawn frame 1 is exact.
+ *   - Includes provisional Belize City shoreline & Haulover Creek fallback
+ *     polylines before hydration; no independent survey established.
  * Limitations:
- *   - Segment spatial grid uses 0.01° cells (~1.1 km) optimized for Belize
- *     and future constructed regions.
+ *   - v0.1.37: hydrologySegmentGrid.ts queries physical-radius envelopes,
+ *     hydrologySegmentMetric.ts evaluates finite WGS84 tangent chords.
+ * File: src/world/narcoHydrology.ts; consumers: geospatialPipeline.ts,
+ * worldCollisionSystem.ts, tests/waterway-precedence.ts and hydrology-metric-scale.ts.
+ * State: owns derived indexes, source authority and revision; no raw mutation.
+ * Units: WGS84 degrees, metres; deterministic for fixed ingestion order.
+ * Non-responsibilities: survey, datum conversion, mesh or hydraulic simulation.
+ * Limits: local mapped segments, not complete polar/global topology.
+ * Knowledge: geodesy-physics.md, world-reconstruction.md; CHANGELOG.md.
+ * Status: implementation changed, exact CI and owner acceptance pending.
  */
 
 import {COLD_DETAIL_COASTS,resolveCoastOwnership,type CoastOwnership} from './coastlineSourcePolicy.ts';
@@ -37,9 +45,11 @@ import {reconstructWaterway, reconstructOverviewWaterway} from './reconstruction
 import {resolveWaterwayDimensions} from './waterwayDimensions.ts';
 import {channelBedAsl} from './channelTerrainProfile.ts';
 import {namedWaterwayIdentity} from './waterwayIdentity.ts';
+import {HydrologySegmentGrid} from './hydrologySegmentGrid.ts';
+import {hydrologyMetricEndpoints,HydrologyMetricQuery,type HydrologyMetricEndpoints} from './hydrologySegmentMetric.ts';
 import type {NarcoChunkData, NarcoOverviewData, NarcoWaterway} from './worldRegistryTypes.ts';
 
-interface CoastSegment {
+interface CoastSegment extends HydrologyMetricEndpoints {
   lat1: number;
   lon1: number;
   lat2: number;
@@ -48,7 +58,7 @@ interface CoastSegment {
   ownership?:CoastOwnership;
 }
 
-interface WaterwaySegment {
+interface WaterwaySegment extends HydrologyMetricEndpoints {
   lat1: number;
   lon1: number;
   lat2: number;
@@ -78,8 +88,6 @@ export interface WaterwayQuery {
   kind: 'river' | 'canal' | 'drain';
 }
 
-const CELL_DEG = 0.01;
-const M_PER_LAT = 110_670.0;
 
 /**
  * Exact OSM-verified Haulover Creek centerline passing directly underneath
@@ -149,9 +157,10 @@ const COLD_BELIZE_COASTS: ReadonlyArray<ReadonlyArray<readonly [number, number]>
 ];
 
 export class NarcoHydrologyIndex {
-  private readonly coastGrid = new Map<string, CoastSegment[]>();
+  private readonly coastGrid = new HydrologySegmentGrid<CoastSegment>();
   private readonly coastAuthority=new Map<string,number>();
-  private readonly waterGrid = new Map<string, WaterwaySegment[]>();
+  private readonly waterGrid = new HydrologySegmentGrid<WaterwaySegment>();
+  private maxWaterHalfWidthM=0;
   private readonly ingestedIds = new Set<string>();
   private readonly detailedKeys = new Set<string>();
   private revision = 0;
@@ -162,10 +171,6 @@ export class NarcoHydrologyIndex {
 
   getRevision(): number {
     return this.revision;
-  }
-
-  private cellKey(r: number, c: number): string {
-    return `${r}_${c}`;
   }
 
   private seedSurveyedBelizeCityFallback(): void {
@@ -225,8 +230,9 @@ export class NarcoHydrologyIndex {
     for (let i = 0; i < coords.length - 1; i++) {
       const [lat1, lon1] = coords[i];
       const [lat2, lon2] = coords[i + 1];
-      const seg: CoastSegment = {lat1, lon1, lat2, lon2,ownership};
-      this.insertIntoGrid(this.coastGrid, lat1, lon1, lat2, lon2, seg);
+      const seg: CoastSegment = {lat1, lon1, lat2, lon2,ownership,
+        ...hydrologyMetricEndpoints(lat1,lon1,lat2,lon2)};
+      this.coastGrid.insert(lat1,lon1,lat2,lon2,seg);
     }
     return true;
   }
@@ -246,133 +252,47 @@ export class NarcoHydrologyIndex {
       const [lat2, lon2] = coords[i + 1];
       // The lower seed begins at the rounded start of detailed rw_947451685.
       // It remains available until that exact source way has hydrated.
-      const seg: WaterwaySegment = {lat1, lon1, lat2, lon2, halfWidthM, depthM, kind,overviewKey,seedLowerHaulover:id==='seed_haulover'&&i>=8};
-      this.insertIntoGrid(this.waterGrid, lat1, lon1, lat2, lon2, seg);
+      const seg: WaterwaySegment = {lat1, lon1, lat2, lon2, halfWidthM, depthM, kind,overviewKey,
+        seedLowerHaulover:id==='seed_haulover'&&i>=8,...hydrologyMetricEndpoints(lat1,lon1,lat2,lon2)};
+      this.waterGrid.insert(lat1,lon1,lat2,lon2,seg);
+      this.maxWaterHalfWidthM=Math.max(this.maxWaterHalfWidthM,halfWidthM);
     }
     return true;
   }
 
-  private insertIntoGrid<T>(
-    grid: Map<string, T[]>,
-    lat1: number, lon1: number, lat2: number, lon2: number,
-    item: T
-  ): void {
-    const r0 = Math.floor(Math.min(lat1, lat2) / CELL_DEG);
-    const r1 = Math.floor(Math.max(lat1, lat2) / CELL_DEG);
-    const c0 = Math.floor(Math.min(lon1, lon2) / CELL_DEG);
-    const c1 = Math.floor(Math.max(lon1, lon2) / CELL_DEG);
-    for (let r = r0; r <= r1; r++) {
-      for (let c = c0; c <= c1; c++) {
-        const key = this.cellKey(r, c);
-        let list = grid.get(key);
-        if (!list) {
-          list = [];
-          grid.set(key, list);
-        }
-        list.push(item);
+  /** Signed nearest mapped coast, preserving directed land-left ownership. */
+  queryCoastline(latDeg:number,lonDeg:number,maxSearchM=550):CoastlineQuery|null{
+    const frame=new HydrologyMetricQuery(latDeg,lonDeg);
+    let bestDistSq=maxSearchM*maxSearchM,bestSign=0,found=false;
+    for(const s of this.coastGrid.nearby(latDeg,lonDeg,maxSearchM)){
+      // Only the same proven feature interval can supersede an older source.
+      if(s.ownership&&s.ownership.priority<(this.coastAuthority.get(s.ownership.key)??0))continue;
+      const hit=frame.distance(s);
+      if(hit&&hit.distSq<bestDistSq){
+        bestDistSq=hit.distSq;bestSign=hit.sign;found=true;
       }
     }
+    if(!found)return null;
+    const absDistM=Math.sqrt(bestDistSq);
+    return {signedLandDistM:bestSign*absDistM,absDistM};
   }
 
-  /**
-   * Queries signed distance to the nearest authoritative OSM coastline within ~550 m.
-   * Returns null if far inland or far offshore.
-   * OSM `natural=coastline` convention: cross2D(segDir, toPoint) > 0 => LEFT (LAND), < 0 => RIGHT (SEA).
-   */
-  queryCoastline(latDeg: number, lonDeg: number, maxSearchM = 550): CoastlineQuery | null {
-    const cr = Math.floor(latDeg / CELL_DEG);
-    const cc = Math.floor(lonDeg / CELL_DEG);
-    const mPerLon = Math.max(12_000, 111_320.0 * Math.cos((latDeg * Math.PI) / 180));
-    const maxSq = maxSearchM * maxSearchM;
-
-    let bestDistSq = maxSq;
-    let bestSign = 0;
-    let found = false;
-
-    for (let dr = -1; dr <= 1; dr++) {
-      for (let dc = -1; dc <= 1; dc++) {
-        const list = this.coastGrid.get(this.cellKey(cr + dr, cc + dc));
-        if (!list) continue;
-        for (let i = 0; i < list.length; i++) {
-          const s = list[i];
-          // Ignore only superseded geometry belonging to the same covered feature.
-          if(s.ownership&&s.ownership.priority<(this.coastAuthority.get(s.ownership.key)??0))continue;
-          const ax = (s.lon1 - lonDeg) * mPerLon;
-          const ay = (s.lat1 - latDeg) * M_PER_LAT;
-          const bx = (s.lon2 - lonDeg) * mPerLon;
-          const by = (s.lat2 - latDeg) * M_PER_LAT;
-          const dx = bx - ax;
-          const dy = by - ay;
-          const lenSq = dx * dx + dy * dy;
-          if (lenSq < 0.01) continue;
-          const t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / lenSq));
-          const px = ax + t * dx;
-          const py = ay + t * dy;
-          const dSq = px * px + py * py;
-          if (dSq < bestDistSq) {
-            bestDistSq = dSq;
-            // Vector from segment start A to query point (0,0) is (-ax, -ay).
-            // 2D cross product dx * (-ay) - dy * (-ax) = dy * ax - dx * ay:
-            // Positive => query point is to the LEFT of A->B (LAND in OSM)!
-            const cross = dy * ax - dx * ay;
-            bestSign = cross >= 0 ? 1 : -1;
-            found = true;
-          }
-        }
-      }
-    }
-
-    if (!found) return null;
-    const absDistM = Math.sqrt(bestDistSq);
-    return {signedLandDistM: bestSign * absDistM, absDistM};
-  }
-
-  /**
-   * Queries nearest mapped river, canal, or urban drain centerline within ~60 m.
-   */
-  queryWaterway(latDeg: number, lonDeg: number, maxSearchM = 55): WaterwayQuery | null {
-    const cr = Math.floor(latDeg / CELL_DEG);
-    const cc = Math.floor(lonDeg / CELL_DEG);
-    const mPerLon = Math.max(12_000, 111_320.0 * Math.cos((latDeg * Math.PI) / 180));
-    const maxSq = maxSearchM * maxSearchM;
-
-    let bestScore = Infinity;
-    let best: WaterwayQuery | null = null;
-
-    for (let dr = -1; dr <= 1; dr++) {
-      for (let dc = -1; dc <= 1; dc++) {
-        const list = this.waterGrid.get(this.cellKey(cr + dr, cc + dc));
-        if (!list) continue;
-        for (let i = 0; i < list.length; i++) {
-          const s = list[i];
-          if(s.overviewKey&&this.detailedKeys.has(s.overviewKey))continue;
-          if(s.seedLowerHaulover&&this.ingestedIds.has('rw_947451685'))continue;
-          const ax = (s.lon1 - lonDeg) * mPerLon;
-          const ay = (s.lat1 - latDeg) * M_PER_LAT;
-          const bx = (s.lon2 - lonDeg) * mPerLon;
-          const by = (s.lat2 - latDeg) * M_PER_LAT;
-          const dx = bx - ax;
-          const dy = by - ay;
-          const lenSq = dx * dx + dy * dy;
-          if (lenSq < 0.01) continue;
-          const t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / lenSq));
-          const px = ax + t * dx;
-          const py = ay + t * dy;
-          const dSq = px * px + py * py;
-          if (dSq > Math.max(maxSq, s.halfWidthM * s.halfWidthM)) continue;
-          const distM = Math.sqrt(dSq);
-          // Prioritize being inside a wider river/canal over a narrow adjacent drain
-          const score = distM - s.halfWidthM;
-          if (score < bestScore) {
-            bestScore = score;
-            best = {
-              distM,
-              halfWidthM: s.halfWidthM,
-              bedElevM: s.depthM,
-              kind: s.kind,
-            };
-          }
-        }
+  /** Find the mapped channel with the nearest effective bank, not merely centreline. */
+  queryWaterway(latDeg:number,lonDeg:number,maxSearchM=55):WaterwayQuery|null{
+    if(!Number.isFinite(maxSearchM)||maxSearchM<0)throw new RangeError('Invalid waterway search radius');
+    const frame=new HydrologyMetricQuery(latDeg,lonDeg),maxSq=maxSearchM*maxSearchM;
+    let bestScore=Infinity,best:WaterwayQuery|null=null;
+    // A wide channel may contain the query even outside the default radius.
+    // Preserve the existing width eligibility rule in the spatial candidate search.
+    for(const s of this.waterGrid.nearby(latDeg,lonDeg,Math.max(maxSearchM,this.maxWaterHalfWidthM))){
+      if(s.overviewKey&&this.detailedKeys.has(s.overviewKey))continue;
+      if(s.seedLowerHaulover&&this.ingestedIds.has('rw_947451685'))continue;
+      const hit=frame.distance(s);
+      if(!hit||hit.distSq>Math.max(maxSq,s.halfWidthM*s.halfWidthM))continue;
+      const distM=Math.sqrt(hit.distSq),score=distM-s.halfWidthM;
+      if(score<bestScore){
+        bestScore=score;
+        best={distM,halfWidthM:s.halfWidthM,bedElevM:s.depthM,kind:s.kind};
       }
     }
     return best;

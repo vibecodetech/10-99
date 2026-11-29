@@ -6,6 +6,11 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.37-alpha] — 2026-11-28
+### World scale — physical hydrology queries
+- Replace fixed degree scales and fixed 3x3 candidate window with sparse physical-radius segment discovery and finite WGS84 tangent-chord distances. Preserve coast land-left direction, detailed-source precedence, mapped/estimated widths and bed values; handle local seam-crossing index bounds and wide-channel eligibility.
+- Extract hydrologySegmentGrid.ts and hydrologySegmentMetric.ts. Add tests/hydrology-metric-scale.ts for physical distances, finite endpoints, high latitudes, local seam and wide channels. No source geometry, survey, datum, long/polar arc or full rendered-water parity claim. Engineering branch validation pending.
+
 ## [0.1.36-alpha] — 2026-11-28
 ### World scale — local physical terrain chart
 - Replace local terrain's clamped degree conversion and mean-radius curvature approximation with a WGS84 orthographic ellipsoid frame. Share terrain sampling and rendered positions with local canal-mask endpoints and procedural foliage. Preserve 620 m grid, existing clip radii, support seating, source DEM and physical infrastructure.
