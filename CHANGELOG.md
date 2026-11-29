@@ -6,6 +6,12 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.45-alpha] — Long road terrain grade and continuous markings
+- Exact v0.1.44 Cloudflare build 0291d4fe-bcf4-41a5-8d84-f80fa3ae8154, SHA 54b5a66e91c1bf92e68c339cd858351ecb7f6c06: 54/54 geometry, compilation, release preflight and preview deployment PASS. https://7e6e84d8-10-99.10-99.workers.dev. Owner acceptance open.
+- Replace eight-step limit for long source road segments with physical grade sample spacing (target <=9 m on spans >10 m, maximum 128 steps per source segment). Preserve original endpoints and junction identity, explicitly report budget-limited spans. No new terrain or surveyed grades.
+- Keep periodic dash phase across mesh subdivisions using cumulative whole-way distance, including short positive fragments. Actual grade-draped paint, intersections and physical support retained. No surveyed markings or phase across independent ways.
+- Add actual long-hill mesh ray, physical support, exterior negative and dash continuity fixture; 55 suites registered. Cloudflare exact-build validation pending. Long-span CPU cost, crossfall, cut/fill, actual DEM resolution and owner traversal remain open.
+
 ## [0.1.44-alpha] — Junction physical footprint and grade-following road paint
 - Exact v0.1.43 Cloudflare build c0f311a7-aee1-4a1f-a0e9-284a7824df5c: 53/53 geometry, compilation, release preflight and preview deployment PASS. Owner acceptance remains open.
 - Register actual 16-sided junction fan triangles for spawn/player/terrain support; remove invisible ideal-circle exterior support on these pads, preserve legacy roundabout disks. No source coordinate or radius change.

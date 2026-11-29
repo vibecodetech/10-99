@@ -26,6 +26,8 @@
  * Edge paint uses roadMarkingPolicy.ts; width uses shared corridor resolver.
  * v0.1.42 roadSurfaceAppearance.ts routes tagged unpaved vehicle ribbons to a
  * separate shared material; same exact support, no invented longitudinal paint.
+ * v0.1.45 passes whole-way arc distance to dash emitter; grade subdivisions
+ * no longer restart longitudinal paint patterns. Tests road-grade-continuity.ts.
  * v0.1.44 junctionPadGeometry.ts registers emitted fan triangles; roadPaintDrape.ts
  * clips newly generated carriageway paint to actual mitered top triangles.
  * v0.1.43 all-explicit-unpaved junctions use rough finish; mixed/unknown junctions,
@@ -396,14 +398,14 @@ export function buildChunkRoadsGeometry(
           const whiteStart=laneWhite.pos.length,yellowStart=laneYellow.pos.length;
           const yMark = (a.y + b.y) * 0.5 + layerY + 0.018;
           if (isRoundabout) {
-            emitDashedLine(laneWhite, a, b, segLen, markStart, markEnd, nx, nz, yMark, 0.13, 3.2, 2.8);
+            emitDashedLine(laneWhite, a, b, segLen, markStart, markEnd, nx, nz, yMark, 0.13, 3.2, 2.8, arcDist[i]);
           } else if (isMajor) {
             const isDualCarriageway =
               rc.leftEdgeMode[i] === 'median' || rc.rightEdgeMode[i] === 'median';
             if (isDualCarriageway) {
-              emitDashedLine(laneWhite, a, b, segLen, markStart, markEnd, nx, nz, yMark, 0.11, 3.8, 3.4);
+              emitDashedLine(laneWhite, a, b, segLen, markStart, markEnd, nx, nz, yMark, 0.11, 3.8, 3.4, arcDist[i]);
             } else if(shouldDrawOpposingCenterline(road)) {
-              emitDashedLine(laneYellow, a, b, segLen, markStart, markEnd, nx, nz, yMark, 0.12, 4.5, 3.2);
+              emitDashedLine(laneYellow, a, b, segLen, markStart, markEnd, nx, nz, yMark, 0.12, 4.5, 3.2, arcDist[i]);
             }
             // Do not invent continuous white gutters on the photographed downtown corridor.
             if(shouldDrawProvisionalEdgeLines(road)){
@@ -417,7 +419,7 @@ export function buildChunkRoadsGeometry(
               emitCrosswalk(laneWhite, a, b, segLen, segLen - trimEnd - 1.6, nx, nz, halfW - 0.6, yMark + 0.004);
             }
           } else if (width >= 5.8 && usableLen > 5.5 && shouldDrawOpposingCenterline(road)) {
-            emitDashedLine(laneWhite, a, b, segLen, markStart, markEnd, nx, nz, yMark, 0.1, 3.0, 4.0);
+            emitDashedLine(laneWhite, a, b, segLen, markStart, markEnd, nx, nz, yMark, 0.1, 3.0, 4.0, arcDist[i]);
           }
           drapeRoadPaintTail(laneWhite,whiteStart,[ta,tb,tc,td]);
           drapeRoadPaintTail(laneYellow,yellowStart,[ta,tb,tc,td]);

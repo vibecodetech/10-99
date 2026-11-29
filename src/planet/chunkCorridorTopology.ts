@@ -29,6 +29,8 @@
  *   - Pure deterministic computation from Layer 2 chunk data + elevation grid.
  *   - Both `chunkRoadBuilder` and `chunkUrbanPropsBuilder` consume this output.
  * v0.1.43 roadSidewalkPolicy.ts controls sidewalk sides and explicit unpaved defaults.
+ * v0.1.45 roadGradeSubdivision.ts bounds long-span grade spacing and reports budget limits;
+ * tests/road-grade-continuity.ts. Original junction keys remain unchanged.
  * Limitations:
  *   - Parallel dual-carriageway pairing operates within the current chunk bounds.
   * v0.1.32: parallel road conflicts preserve per-bank intervals; width re-export
@@ -39,6 +41,7 @@
  * Oversized existing topology remains refactor debt.
  */
 
+import {roadGradeSubdivisionCount} from './roadGradeSubdivision.ts';
 import {roadSidewalkSides} from './roadSidewalkPolicy.ts';
 import {footwayVehicleCut,sidewalkVehicleCut} from './roadCrossingIntervals.ts';
 import {isIntegratedSwingWalkway} from './swingBridgeAssembly.ts';
@@ -324,13 +327,17 @@ export function resolveChunkCorridorTopology(
     }
     if (basePts.length < 2) continue;
 
-    // Subdivide segments > 10 m for clean terrain conformance & culvert grading
+    // Subdivide long source segments at physical spacing; synthetic grade
+    // samples never become junctions or replace original way endpoints.
     const pts: CorridorVertex[] = [basePts[0]];
     for (let i = 0; i < basePts.length - 1; i++) {
       const a = basePts[i];
       const b = basePts[i + 1];
       const segLen = Math.hypot(b.e - a.e, b.s - a.s);
-      const subSteps = segLen > 10.0 ? Math.min(8, Math.ceil(segLen / 9.0)) : 1;
+      const grade=roadGradeSubdivisionCount(segLen);
+      const subSteps=grade.count;
+      // Do not claim fine conformance on a pathological span exceeding budget.
+      if(grade.budgetLimited)console.warn('Road grade sampling budget limited',road.id,i,segLen,subSteps);
       for (let s = 1; s < subSteps; s++) {
         const t = s / subSteps;
         const lat = a.lat + (b.lat - a.lat) * t;

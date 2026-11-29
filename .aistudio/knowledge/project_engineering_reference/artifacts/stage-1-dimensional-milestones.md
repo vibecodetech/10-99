@@ -30,3 +30,6 @@ v0.1.39 SHA cd582c978f0addb2fabdb88fecdfe6f3b3e69338: Cloudflare 50/50 geometry 
 
 ### v0.1.42 owner scale and road appearance
 Source candidate adds explicit customary source length normalization and a dedicated unpaved-road render path with identical physical support. 52 geometry suites registered; exact Cloudflare validation pending. Existing source packs remain immutable. Official historical 92.1-mile Belize City–Santa Elena distance and Mile 92 chainage, BNSDI map and acre contract recorded in world-reconstruction.md. No route graph distance, surveyed parcel, marker placement, global geometry or owner acceptance established. 6/15 scoped checklist remains unchanged.
+
+### v0.1.45 candidate
+v0.1.43 and v0.1.44 Cloudflare exact previews validated (53/53 and 54/54 geometry); v0.1.44 immutable https://7e6e84d8-10-99.10-99.workers.dev. v0.1.45 long road grade spacing and continuous paint phase improve physical road/terrain continuity, 55 suites registered, exact validation pending. No new survey, cadastral/milepost import or owner acceptance; 6/15 scoped PASS remains 40%. All 15 milestone gates retained.
