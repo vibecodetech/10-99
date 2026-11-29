@@ -68,3 +68,26 @@ for(const [lat,lon] of [[89.8,45],[-89.8,-45],[0,179.9999]]){
 assert.throws(()=>equator.queryCoastline(91,0),RangeError);
 assert.throws(()=>equator.queryWaterway(0,0,-1),RangeError);
 console.log('Hydrology physical finite chords, directed coast, high-latitude radius, seam and wide channel PASS; real survey and global topology remain open.');
+
+// Repeated samples in one physical cell envelope reuse the immutable candidate
+// array. Different envelopes and subsequent hydration must not reuse stale data.
+const cache=new HydrologySegmentGrid<string>();
+cache.insert(17.495,-88.187,17.496,-88.187,'a');
+const first=cache.nearby(17.4955,-88.187,55);
+assert.deepEqual(first,['a']);
+assert.equal(cache.nearby(17.49551,-88.18701,55),first);
+assert.ok(Object.isFrozen(first));
+cache.insert(17.495,-88.187,17.496,-88.187,'b');
+const second=cache.nearby(17.4955,-88.187,55);
+assert.notEqual(second,first);assert.deepEqual(second,['a','b']);
+assert.deepEqual(first,['a']);
+const emptyBefore=cache.nearby(0,0,55);assert.deepEqual(emptyBefore,[]);
+cache.insert(0,0,0,.0001,'new');
+assert.deepEqual(cache.nearby(0,0,55),['new']);
+// Dense lists are not truncated to fit the cache budget.
+const dense=new HydrologySegmentGrid<number>();
+for(let i=0;i<32769;i++)dense.insert(0,0,0,.0001,i);
+const all=dense.nearby(0,0,55);
+assert.equal(all.length,32769);assert.equal(all.at(-1),32768);
+assert.notEqual(dense.nearby(0,0,55),all);
+console.log('Hydrology candidate reuse, hydration invalidation and oversized envelope coverage PASS');

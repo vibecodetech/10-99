@@ -6,12 +6,15 @@ Consumers run_smoke.py and smoke_triage.py (report.json). Units: seconds, exact 
 No source mutation or game injection; preserve incomplete evidence. Tests: test_smoke_triage.py.
 Knowledge: docs/browser-smoke.md, engineering operations; status: validation pending.
 No production code injection, credentials, or external geographical acquisition.
+Depends also on spawn_diagnostics.py; emit at most 64 allowlisted phase records
+per run for startup triage. Raw console remains in existing private artifact.
 """
 import json
 import os
 import time
 from pathlib import Path
 from urllib.parse import urlsplit
+from spawn_diagnostics import parse_spawn_phase
 
 class NotVerified(Exception):
     """Required evidence or capability was unavailable."""
@@ -25,6 +28,7 @@ class Evidence:
                        "external_requests": [], "page_errors": [],
                        "world_http_errors": [], "release": None}
         self.page = None
+        self.spawn_phase_count = 0
         self.started = time.monotonic()
         self.save()  # Preserve run identity even if browser startup is interrupted.
 
@@ -35,7 +39,15 @@ class Evidence:
 
     def bind(self, page):
         self.page = page
-        page.on("console", lambda msg: self.event("console", level=msg.type, text=msg.text[:2000]))
+        def console_message(msg):
+            # Preserve the existing artifact; publish only typed timing fields.
+            self.event("console", level=msg.type, text=msg.text[:2000])
+            if self.spawn_phase_count < 64:
+                phase = parse_spawn_phase(msg.text)
+                if phase is not None:
+                    self.spawn_phase_count += 1
+                    print("SMOKE_SPAWN_PHASE " + json.dumps(phase), flush=True)
+        page.on("console", console_message)
         def page_error(error):
             self.report["page_errors"].append(str(error)[:2000])
         page.on("pageerror", page_error)

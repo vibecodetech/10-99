@@ -16,7 +16,9 @@
  * Limits: tangent chord distances, not surveyed or full finite geodesic
  * distances; angular index and long/pole-spanning source topology remain open.
  * Tests: tests/hydrology-metric-scale.ts; geodesy-physics.md; CHANGELOG.md.
- * Status: implemented, CI pending.
+ * Optional caller-owned distance scratch prevents per-segment allocations in
+ * terrain sampling. Result is overwritten on each successful distance call.
+ * Status: implemented, candidate CI pending.
  */
 import {geodeticToEcef,getEnuBasis} from '../geodesy/wgs84.ts';
 import type {EcefVec3} from '../types.ts';
@@ -31,7 +33,7 @@ export class HydrologyMetricQuery{
   // Exact-pole longitude selects a local frame; no division by cos(latitude).
   this.anchor=geodeticToEcef(lat,lon,0);this.basis=getEnuBasis(lat,lon);
  }
- distance(segment:HydrologyMetricEndpoints):{distSq:number;sign:number}|null{
+ distance(segment:HydrologyMetricEndpoints,out={distSq:0,sign:0}):{distSq:number;sign:number}|null{
   const {a,b}=segment,{east,north,up}=this.basis,o=this.anchor;
   const ax0=a.x-o.x,ay0=a.y-o.y,az0=a.z-o.z;
   const bx0=b.x-o.x,by0=b.y-o.y,bz0=b.z-o.z;
@@ -48,6 +50,7 @@ export class HydrologyMetricQuery{
   // Clamp to the finite segment, not the infinite supporting line.
   const t=Math.max(0,Math.min(1,-(ax*dx+ay*dy)/lenSq));
   const px=ax+t*dx,py=ay+t*dy;
-  return {distSq:px*px+py*py,sign:dy*ax-dx*ay>=0?1:-1};
+  out.distSq=px*px+py*py;out.sign=dy*ax-dx*ay>=0?1:-1;
+  return out;
  }
 }

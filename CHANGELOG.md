@@ -7,6 +7,10 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
 ## [0.1.37-alpha] — 2026-11-28
+### Candidate startup remediation (not deployed)
+- Reuse bounded immutable hydrology candidate envelopes; invalidate on ingestion, preserve complete candidate coverage. Avoid empty-query frame construction and per-segment result allocations. Add cache reuse/invalidation/oversized coverage tests.
+- Add allowlisted, bounded destination-preparation phase timing in browser CI trace and parser fixtures. Issue #13 remains open; no startup deadline or physical measurement changes. New exact candidate validation pending.
+
 ### World scale — physical hydrology queries
 - Replace fixed degree scales and fixed 3x3 candidate window with sparse physical-radius segment discovery and finite WGS84 tangent-chord distances. Preserve coast land-left direction, detailed-source precedence, mapped/estimated widths and bed values; handle local seam-crossing index bounds and wide-channel eligibility.
 - Extract hydrologySegmentGrid.ts and hydrologySegmentMetric.ts. Add tests/hydrology-metric-scale.ts for physical distances, finite endpoints, high latitudes, local seam and wide channels. No source geometry, survey, datum, long/polar arc or full rendered-water parity claim. Engineering branch validation pending.

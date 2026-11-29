@@ -11,7 +11,12 @@
  * Contract: valid WGS84 coordinates, nonnegative finite radius, shortest
  * angular longitude chord; closed cell bounds, no arbitrary longitude clamp.
  * Determinism: row and cell traversal; insertion order within each cell.
- * Lifecycle: index grows on ingestion; no external IO or permanent writes.
+ * Lifecycle: index grows on ingestion; bounded transient candidate cache is
+ * invalidated on every insert. No external IO or permanent writes.
+ * v0.1.37 candidate repair: reuse immutable candidate lists for identical
+ * cell envelopes; never cache distances or source-authority decisions.
+ * Cache budget: 32 envelopes / 32768 total item references; oversized lists
+ * remain complete but uncached. No query result truncation.
  * Limits: endpoint angular bounds for local source chords, not polar-spanning
  * geodesic arcs. Very broad queries traverse existing sparse cells.
  * Tests: tests/hydrology-metric-scale.ts; geodesy-physics.md; CHANGELOG.md.
@@ -34,8 +39,12 @@ function validate(lat:number,lon:number):void{
 }
 export class HydrologySegmentGrid<T>{
  private readonly rows=new Map<number,Map<number,T[]>>();
+ private readonly candidates=new Map<string,readonly T[]>();
+ private cachedReferences=0;
  insert(lat1:number,lon1:number,lat2:number,lon2:number,item:T):void{
   validate(lat1,lon1);validate(lat2,lon2);
+  // Every insertion may affect an existing envelope, including an empty hit.
+  this.candidates.clear();this.cachedReferences=0;
   // Unwrap the endpoint near its predecessor, not across the entire Earth.
   const end=lon1+shortestLongitudeDelta(lon2-lon1);
   const r0=rowOf(Math.min(lat1,lat2)),r1=rowOf(Math.max(lat1,lat2));
@@ -51,7 +60,7 @@ export class HydrologySegmentGrid<T>{
    }
   }
  }
- *nearby(lat:number,lon:number,radiusM:number):IterableIterator<T>{
+ nearby(lat:number,lon:number,radiusM:number):readonly T[]{
   validate(lat,lon);
   if(!Number.isFinite(radiusM)||radiusM<0)throw new RangeError('Invalid hydrology search radius');
   // Expand by 1 m for local chord/projection and floating-point edge error.
@@ -63,6 +72,11 @@ export class HydrologySegmentGrid<T>{
   const r0=rowOf(Math.max(-90,lat-dLat)),r1=rowOf(Math.min(90,lat+dLat));
   const c0=colOf(lon-dLon),c1=colOf(lon+dLon);
   const span=Math.min(LON_CELLS,c1-c0+1),first=wrap(c0);
+  const key=`${r0}:${r1}:${first}:${span}`;
+  const cached=this.candidates.get(key);
+  if(cached!==undefined)return cached;
+  // Spatial envelope membership is identical across nearby sample points.
+  // Build it once; physical distances still evaluate for each query point.
   const seen=new Set<T>();
   for(let r=r0;r<=r1;r++){
    const row=this.rows.get(r);if(!row)continue;
@@ -73,9 +87,21 @@ export class HydrologySegmentGrid<T>{
    for(const c of keys){
     for(const item of row.get(c)??[]){
      if(seen.has(item))continue;
-     seen.add(item);yield item;
+     seen.add(item);
     }
    }
   }
+  const result=Object.freeze([...seen]);
+  // Bound both cache entries and total retained references, not query coverage.
+  if(result.length<=32768){
+   while(this.candidates.size>=32||this.cachedReferences+result.length>32768){
+    const oldest=this.candidates.keys().next();
+    if(oldest.done)break;
+    this.cachedReferences-=this.candidates.get(oldest.value)!.length;
+    this.candidates.delete(oldest.value);
+   }
+   this.candidates.set(key,result);this.cachedReferences+=result.length;
+  }
+  return result;
  }
 }

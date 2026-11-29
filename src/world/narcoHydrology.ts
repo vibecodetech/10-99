@@ -37,6 +37,8 @@
  * Non-responsibilities: survey, datum conversion, mesh or hydraulic simulation.
  * Limits: local mapped segments, not complete polar/global topology.
  * Knowledge: geodesy-physics.md, world-reconstruction.md; CHANGELOG.md.
+ * v0.1.37 candidate repair: reuse per-query distance scratch; avoid ECEF
+ * frame construction for empty candidate envelopes. Tests hydrology-metric-scale.ts.
  * Status: implementation changed, exact CI and owner acceptance pending.
  */
 
@@ -262,12 +264,14 @@ export class NarcoHydrologyIndex {
 
   /** Signed nearest mapped coast, preserving directed land-left ownership. */
   queryCoastline(latDeg:number,lonDeg:number,maxSearchM=550):CoastlineQuery|null{
-    const frame=new HydrologyMetricQuery(latDeg,lonDeg);
+    const candidates=this.coastGrid.nearby(latDeg,lonDeg,maxSearchM);
+    if(!candidates.length)return null;
+    const frame=new HydrologyMetricQuery(latDeg,lonDeg),scratch={distSq:0,sign:0};
     let bestDistSq=maxSearchM*maxSearchM,bestSign=0,found=false;
-    for(const s of this.coastGrid.nearby(latDeg,lonDeg,maxSearchM)){
+    for(const s of candidates){
       // Only the same proven feature interval can supersede an older source.
       if(s.ownership&&s.ownership.priority<(this.coastAuthority.get(s.ownership.key)??0))continue;
-      const hit=frame.distance(s);
+      const hit=frame.distance(s,scratch);
       if(hit&&hit.distSq<bestDistSq){
         bestDistSq=hit.distSq;bestSign=hit.sign;found=true;
       }
@@ -280,14 +284,17 @@ export class NarcoHydrologyIndex {
   /** Find the mapped channel with the nearest effective bank, not merely centreline. */
   queryWaterway(latDeg:number,lonDeg:number,maxSearchM=55):WaterwayQuery|null{
     if(!Number.isFinite(maxSearchM)||maxSearchM<0)throw new RangeError('Invalid waterway search radius');
-    const frame=new HydrologyMetricQuery(latDeg,lonDeg),maxSq=maxSearchM*maxSearchM;
-    let bestScore=Infinity,best:WaterwayQuery|null=null;
     // A wide channel may contain the query even outside the default radius.
     // Preserve the existing width eligibility rule in the spatial candidate search.
-    for(const s of this.waterGrid.nearby(latDeg,lonDeg,Math.max(maxSearchM,this.maxWaterHalfWidthM))){
+    const candidates=this.waterGrid.nearby(latDeg,lonDeg,Math.max(maxSearchM,this.maxWaterHalfWidthM));
+    if(!candidates.length)return null;
+    const frame=new HydrologyMetricQuery(latDeg,lonDeg),maxSq=maxSearchM*maxSearchM;
+    const scratch={distSq:0,sign:0};
+    let bestScore=Infinity,best:WaterwayQuery|null=null;
+    for(const s of candidates){
       if(s.overviewKey&&this.detailedKeys.has(s.overviewKey))continue;
       if(s.seedLowerHaulover&&this.ingestedIds.has('rw_947451685'))continue;
-      const hit=frame.distance(s);
+      const hit=frame.distance(s,scratch);
       if(!hit||hit.distSq>Math.max(maxSq,s.halfWidthM*s.halfWidthM))continue;
       const distM=Math.sqrt(hit.distSq),score=distM-s.halfWidthM;
       if(score<bestScore){

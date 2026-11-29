@@ -10,7 +10,8 @@
 # Units: SHA, URL, seconds, suite status; fixture coordinates come from tests.
 # Lifecycle: start/stop only own server; output under smoke-evidence.
 # Failure: strict shell; final triage cannot erase original failure.
-# Tests: existing smoke triage tests and core/flight/world cases.
+# Tests: existing smoke triage tests and core/flight/world cases;
+# test_spawn_diagnostics.py checks allowlisted console timing projection.
 # Knowledge/ADR: docs/browser-smoke.md; operations.md.
 # Status: implemented; first GitLab execution pending.
 set -euo pipefail
@@ -37,6 +38,7 @@ trap finish EXIT
 
 # Capture environment before driving real UI; world fixtures use production geometry.
 python -m compileall -q tests/browser
+python tests/browser/test_spawn_diagnostics.py
 cat /etc/os-release > "$SMOKE_OUTPUT/runner.txt"
 python --version >> "$SMOKE_OUTPUT/runner.txt"
 if [ "$SMOKE_SUITE" = world ]; then
