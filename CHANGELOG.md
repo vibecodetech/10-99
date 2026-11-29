@@ -6,6 +6,11 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.59-alpha] — Adaptive junction regression and legacy identity compatibility
+- Retain the independent mesh/collider negative test inside the ideal radius but outside the actual fan chord. Compute the probe from the emitted vertex count instead of a stale fixed 16-sided assumption. Assert adaptive resolution.
+- Treat absent archival name/ref as empty (never sufficient identity), avoiding a legacy-data exception in median pairing. No geometry policy relaxed.
+- 66 suites registered, exact Cloudflare validation pending. v0.1.58 was initializing at preparation.
+
 ## [0.1.58-alpha] — Finite median pairing and rounded exposed ends
 - v0.1.57 exact Cloudflare 65/65 PASS https://3ba32421-10-99.10-99.workers.dev. Owner 175142 recording visual FAIL, Street View confirms narrow yellow splitter curbs, red roadside curbs and flowing approach geometry.
 - Require shared road identity and opposing finite segments before inferring median. Bound width to minimum available gap and clip inner sidewalk only over paired extent. Parallel actual vehicle overlaps now cut inferred/explicit raised sidewalk spans, without cutting mere touching edges. Avoid unrelated-road pairing.

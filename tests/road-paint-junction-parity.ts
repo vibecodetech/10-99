@@ -5,7 +5,8 @@
  * localWgs84Metric.ts and worldRegistryTypes.ts. Consumer validateGeometry.mjs.
  * Synthetic local metres/WGS84 fixture; mesh rays independently test paint height,
  * exact junction footprint, terrain and spawn support. No real survey/browser IO.
- * Failures throw; deterministic. Knowledge world-reconstruction.md, CHANGELOG v0.1.44.
+ * v0.1.59 negative probe follows actual emitted adaptive fan count rather than fixed 16 sides.
+ * Failures throw; deterministic. Knowledge world-reconstruction.md, CHANGELOG v0.1.44–0.1.59.
  */
 import assert from 'node:assert/strict';
 import * as T from 'three';
@@ -44,12 +45,16 @@ for(let i=start;i<paint.pos.length;i+=9){
 }
 assert.ok(probes>=4);assert.equal(ray(pm,3,10),undefined);
 // Junction support: choose a point inside the former ideal circle but outside
-// its 16-sided rendered mesh, halfway between adjacent fan vertices.
+// its actual adaptive fan, halfway between adjacent rendered boundary vertices.
 const buf=createPosNormUvBuf(),disk=emitJunctionPad(buf,{key:'j',count:2,maxHalfW:3,y:2,rawElev:2,lat,lon,e:0,s:0,maxLayer:.2,insideRoundabout:false},lat,lon,my,mx);
 const jm=mesh(buf),sys=new WorldCollisionSystem();
 sys.registerChunk({chunkId:'j',minLat:lat-.01,maxLat:lat+.01,minLon:lon-.01,maxLon:lon+.01,strips:[],disks:[disk],barriers:[],buildings:[],culvertCount:0});
-const angle=Math.PI/16;
-for(const [radius,inside] of [[0,true],[disk.outerRadiusM*.95,true],[disk.outerRadiusM*.99,false],[disk.outerRadiusM*1.05,false]] as const){
+// Read the emitted fan count independently from the mesh position buffer.
+const sides=buf.pos.length/9;assert.ok(sides>=32);
+const angle=Math.PI/sides,apothem=Math.cos(angle)*disk.outerRadiusM;
+const outsideChord=(apothem+disk.outerRadiusM)/2;
+assert.ok(outsideChord>apothem&&outsideChord<disk.outerRadiusM);
+for(const [radius,inside] of [[0,true],[disk.outerRadiusM*.95,true],[outsideChord,false],[disk.outerRadiusM*1.05,false]] as const){
  const x=radius*Math.cos(angle),z=radius*Math.sin(angle),[la,lo]=coord(x,z),hit=ray(jm,x,z),support=sys.queryInfrastructureSupportElev(la,lo),spawn=sys.querySurface(la,lo,3,-2,true);
  if(inside){assert.ok(hit&&support!==null);assert.ok(Math.abs(support-hit.point.y)<.00002);assert.equal(spawn.surfaceKind,'junction');}
  else{assert.equal(hit,undefined);assert.equal(support,null);assert.equal(spawn.hasCollider,false);}

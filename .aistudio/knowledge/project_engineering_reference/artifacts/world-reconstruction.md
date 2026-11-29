@@ -206,3 +206,6 @@ roadPathOwnership.ts indexes only pedestrianOpenSpans after measured pavement an
 
 ### v0.1.58 median boundary continuity
 medianPairPolicy.ts → chunkCorridorTypes.ts limits inferred pairing to same name/ref opposing finite segments with conservative gap width and bounded inner sidewalk cuts. roadCrossingIntervals.ts / chunkCorridorTopology.ts evaluate parallel sidewalk overlap with 25mm inset. medianEndCaps.ts → chunkCorridorTopology.ts / chunkMedianGeometry.ts: exposed ends rounded within finite original footprint, exact top triangles; connected ends retain rectangular seams. junctionPadGeometry.ts adaptive shared circle resolution. tests/median-boundary-continuity.ts. 66 suites registered, validation pending. Existing independent median joins, grades, surveyed splitter/curb finishes, bike-path reconciliation and full dependency inventory remain open.
+
+### v0.1.59 follow-up
+Adaptive junction parity fixture derives the outside-chord negative sample from actual emitted fan count, preserves original positive/negative coverage and rejects <32 segments. medianPairPolicy.ts handles missing legacy identity as empty, never sufficient evidence. Exact Cloudflare validation pending.

@@ -10,7 +10,7 @@
  */
 import type {NarcoRoad} from '../world/worldRegistryTypes.ts';
 type P={e:number;s:number};
-const normalize=(s:string)=>s.trim().toLowerCase().replace(/\s+/g,' ');
+const normalize=(s:string|undefined)=>(s??'').trim().toLowerCase().replace(/\s+/g,' ');
 export function canPairCarriageways(a:NarcoRoad,b:NarcoRoad):boolean{
  if(a.id===b.id||a.bridge||b.bridge)return false;
  const an=normalize(a.name),bn=normalize(b.name),ar=normalize(a.ref),br=normalize(b.ref);
