@@ -45,3 +45,6 @@ v0.1.47 exact Cloudflare success and preview https://ae19509d-10-99.10-99.worker
 
 ### v0.1.49 comparison candidate
 v0.1.48 exact Cloudflare PASS 58/58, preview https://72b06510-10-99.10-99.workers.dev. Owner comparison of v0.1.47 FAIL; MS1453 retained. v0.1.49 explicit concrete road material and reviewed library frontage only. 59 suites registered, exact validation pending. Stage 1 scoped 6/15 remains 40%; no survey, full code-map or owner acceptance.
+
+### v0.1.50 candidate
+v0.1.49 exact FAIL 55/59, material-batch probe repairs and reference-backed missing-width defaults in v0.1.50; 60 suites pending. Scoped 6/15 (40%) unchanged. No measured library dimensions, acquired parcel polygons or visual acceptance.

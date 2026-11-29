@@ -45,7 +45,7 @@ for(const chunk of active){
  const corridor=resolveChunkCorridorTopology(chunk,lat,lon,my,mx,pipe);
  const g=buildChunkRoadsGeometry(chunk,lat,lon,my,mx,pipe,corridor,id=>owners.get(id)===chunk.id);
  sys.registerChunk({...chunk.bounds,chunkId:chunk.id,strips:g.strips,disks:g.disks,barriers:g.barriers,buildings:[],culvertCount:g.corridor.culverts.length});
- meshes.push({lat,lon,mx,items:[g.asphalt,g.curb,g.bridgeWalkways].filter((x):x is T.BufferGeometry=>x!==null).map(x=>new T.Mesh(x,mat))});
+ meshes.push({lat,lon,mx,items:[g.asphalt,g.concreteRoad,g.unpaved,g.curb,g.bridgeWalkways].filter((x):x is T.BufferGeometry=>x!==null).map(x=>new T.Mesh(x,mat))});
 }
 const [before,bridge,after]=ids.map(id=>focus.roads.find(r=>r.id===id)!);
 assert.deepEqual(before.coords.at(-1),bridge.coords[0]);assert.deepEqual(bridge.coords.at(-1),after.coords[0]);

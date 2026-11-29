@@ -24,13 +24,16 @@ system.registerChunk({...chunk.bounds,chunkId:chunk.id,strips:geometry.strips,di
 const road=chunk.roads.find(r=>r.id==='w_30751890');
 if (!road) throw Error('North Front Street fixture missing');
 let outside=0, unsupported=0, unreachableFromRawTerrain=0;
-const mesh = new T.Mesh(geometry.asphalt!,new T.MeshBasicMaterial({side:T.DoubleSide}));
-mesh.updateMatrixWorld(true);
+// Raycast every physical carriageway finish, not only asphalt. Missing
+// visible support is still a hard failure at every original sample.
+const mat=new T.MeshBasicMaterial({side:T.DoubleSide});
+const meshes=[geometry.asphalt,geometry.concreteRoad,geometry.unpaved].filter((g):g is T.BufferGeometry=>g!==null).map(g=>new T.Mesh(g,mat));
+for(const mesh of meshes)mesh.updateMatrixWorld(true);
 const ray = new T.Raycaster();
 function probe(la:number,lo:number) {
   const x=(lo-lon)*mx,z=-(la-lat)*my;
   ray.set(new T.Vector3(x,200,z),new T.Vector3(0,-1,0));
-  const hit=ray.intersectObject(mesh).find(h=>h.face && h.face.normal.y>0.5);
+  const hit=ray.intersectObjects(meshes).find(h=>h.face && h.face.normal.y>0.5);
   return hit ? hit.point.y + (x*x+z*z)/(2*6371008.8) : null;
 }
 for (let i=1;i<road.coords.length;i++) {

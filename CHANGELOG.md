@@ -6,6 +6,11 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.50-alpha] — Belize reference widths and material-independent physical probes
+- v0.1.49 exact Cloudflare build 8bd02b8c-12c9-44b1-ac9e-ecb7a020d83b FAILED 55/59 geometry. Four legacy probe suites queried asphalt only; concrete was emitted separately. Update all four to include actual pavement batches, preserving ray samples, support assertions, width measurement and compressed negative control. No production promotion.
+- Shared L2/L3 roadWidthDefaults.mjs uses Belize CDB 7.2 m highway carriageway, owner 18 ft residential / 10 ft alley defaults and class-aware lane estimates for new imports. Explicit source widths/lane estimates and reviewed local overlays retain priority. Missing/type-estimated widths and tagged alley/driveway use provisional fallback; positive unclassified legacy estimates remain until evidence reconciliation. Preserve source service tag.
+- 60 suites registered; Cloudflare exact validation pending. No source pack rebuild, surveyed library cross-section, parcel acquisition, shoulder construction or arbitrary global scale change.
+
 ## [0.1.49-alpha] — Source concrete carriageways and library public frontage
 - Owner recordings 144846 (v0.1.47, 387.867 s) and 145300 (May 2024 Street View, 81.9 s) compared; visual fidelity FAIL. v0.1.48 exact Cloudflare 58/58 geometry and deployment PASS https://72b06510-10-99.10-99.workers.dev, not tested in recordings.
 - Route explicitly concrete ordinary roads and homogeneous junctions through concrete pavement geometry/material; identical source dimensions and physical support, no traction/paint or bridge change.

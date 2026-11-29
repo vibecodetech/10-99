@@ -28,3 +28,8 @@ assert.equal(sourceMilepost({highway:'milestone',name:'Mile 92',distance:'88 mi'
 assert.equal(sourceMilepost({highway:'milestone',name:'Mile 92',direction:'90'}).facingDeg,90);
 assert.equal(sourceMilepost({highway:'milestone',distance:'92 mi'}).mile,92);
 console.log('Road semantics and milepost provenance fixtures verified');
+
+// v0.1.50 class-aware lane estimates and source service subtype.
+assert.equal(roadSemantics({highway:'primary',lanes:'2'},9.5).width,7.2);
+assert.equal(roadSemantics({highway:'residential',lanes:'2'},9.5).width,20*.3048);
+assert.equal(roadSemantics({highway:'service',service:'alley'},10*.3048).service,'alley');

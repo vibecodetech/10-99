@@ -8,10 +8,14 @@
  * Units metres; deterministic, no IO, no source mutation. Named bridge sections
  * remain evidence constraints; generic road and vehicle bridge use same rule.
  * Explicit source width/lane estimates are not enlarged by class minima.
+ * v0.1.50 shared Belize/owner provisional defaults apply to missing widths,
+ * type estimates and tagged narrow service ways; positive unclassified legacy
+ * widths retain earlier behavior pending location evidence.
  * Invalid explicit source width fails; missing legacy width uses a provisional
  * fallback. No surveyed road width, grade, lane geometry or L2 persistence claim.
  * Knowledge unified-construction.md; CHANGELOG v0.1.32-alpha. CI pending.
  */
+import {fallbackRoadWidthM} from '../world/roadWidthDefaults.mjs';
 import type {NarcoRoad} from '../world/worldRegistryTypes.ts';
 import {correctedCarriagewayWidth,pedestrianDeckWidth} from '../world/reconstructionCorrections.ts';
 import {SWING_BRIDGE_ID,SWING_SECTION} from './swingBridgeAssembly.ts';
@@ -43,7 +47,11 @@ export function resolveRoadDimensions(road:NarcoRoad):RoadDimensionResult{
   const width=pedestrianDeckWidth(road);
   return result(width,road.id==='w_295708238'?'local-reconstruction':known?'legacy-estimate':'class-default');
  }
- const base=known?road.width:6;
+ // Reconstruct only unsourced dimensions using the shared reference policy.
+ // Old positive unclassified estimates stay stable until independently reconciled.
+ if(!known||source==='type_estimate'||(road.highway==='service'&&['alley','driveway','parking_aisle'].includes(road.service??'')))
+  return result(fallbackRoadWidthM(road.highway,road.service,road.oneway),'class-default');
+ const base=road.width;
  let width:number;
  switch(road.highway){
   case 'primary':case 'trunk':case 'motorway':width=Math.max(8.4,base);break;

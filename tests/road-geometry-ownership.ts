@@ -60,7 +60,8 @@ for (const active of [fixture, fixture.slice(1)]) {
     const corridor = resolveChunkCorridorTopology(chunk, lat, lon, 111132, mlon, pipe);
     const geometry = buildChunkRoadsGeometry(chunk, lat, lon, 111132, mlon, pipe, corridor,
       id => owners.get(id) === chunk.id);
-    if (geometry.asphalt) {
+    // Ownership is material-independent: all physical carriageway batches count.
+    if (geometry.asphalt||geometry.concreteRoad||geometry.unpaved) {
       emitted++;
       assert.equal(chunk.id, owners.get(fixtureRoad.id));
     }

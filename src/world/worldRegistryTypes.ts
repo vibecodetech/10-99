@@ -158,6 +158,8 @@ export interface NarcoRoad {
   /** Optional provenance on newly constructed packs; legacy widths are unclassified estimates. */
   widthEvidence?:{source:'osm_width'|'osm_lanes_estimate'|'type_estimate';value:string};
   lanes?:number;
+  /** Source service subtype distinguishes an alley/driveway from a public street. */
+  service?:string;
   oneway?:string;
   junction?:string;
   /** Explicit source sidewalk presence; absent values are not surveyed. */

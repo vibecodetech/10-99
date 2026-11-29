@@ -2,6 +2,7 @@ import {sourceMilepost} from './sourceMilepost.mjs';
 import {buildingHeight} from './buildingHeight.mjs';
 import {waterwayWidth} from './waterwayWidth.mjs';
 import {roadSemantics} from './roadSemantics.mjs';
+import {fallbackRoadWidthM} from '../../src/world/roadWidthDefaults.mjs';
 import {namedFacilityKind} from './namedFacilityKind.mjs';
 /**
  * NARCO System A — Belize OpenStreetMap Feature Extractor & Chunker
@@ -17,7 +18,8 @@ import {namedFacilityKind} from './namedFacilityKind.mjs';
  *   - Insert polylines into every touched chunk to eliminate chunk-boundary gaps.
  * Dependencies:
  *   - ./osmPbfDecoder.mjs, ./sourceArchive.mjs, ./roadSemantics.mjs.
- *   - Road widths retain provenance, lane count and direction when supplied.
+ *   - Road widths retain provenance, lane count, service subtype and direction.
+ *   - v0.1.50 uses src/world/roadWidthDefaults.mjs for missing source widths.
  *     Existing persisted packages require a reviewed reconstruction run.
  * File: scripts/narco/belizeOsmExtractor.mjs; L1 -> L2 data extraction.
  * Depends also on namedFacilityKind.mjs; consumer belizeWorldBuilder.mjs.
@@ -111,31 +113,6 @@ function simplifyPolyline(pts, minDistDeg) {
   return out;
 }
 
-function roadWidthMeters(highway, tags) {
-  const lanes = tags.lanes ? parseInt(tags.lanes, 10) : NaN;
-  if (Number.isFinite(lanes) && lanes >= 1 && lanes <= 8) return Math.max(4, lanes * 3.5);
-  switch (highway) {
-    case 'motorway':
-    case 'trunk':
-      return 11.5;
-    case 'primary':
-      return 9.5;
-    case 'secondary':
-      return 8.0;
-    case 'tertiary':
-      return 7.0;
-    case 'residential':
-    case 'unclassified':
-    case 'living_street':
-      return 6.0;
-    case 'service':
-      return 4.2;
-    case 'track':
-      return 3.5;
-    default:
-      return 2.2;
-  }
-}
 
 export function extractBelizeOsm(pbfPath) {
   const nodeCoords = new Map();
@@ -285,7 +262,7 @@ export function extractBelizeOsm(pbfPath) {
           ref: tags.ref || '',
           highway: cls,
           // Preserve raw lane/direction evidence before runtime geometry generation.
-          ...roadSemantics(tags,aeroway === 'runway' ? 30 : roadWidthMeters(cls, {})),
+          ...roadSemantics(tags,fallbackRoadWidthM(cls,tags.service,tags.oneway)),
           bridge: isBridge,
           surface: tags.surface || '',
           coords: pts,
