@@ -4,7 +4,9 @@
  * Depends on buildingEntryPolicy.ts, buildingInteriorShell.ts, buildingDoorGeometry.ts,
  * buildingEntryApproach.ts, propBuildingClearance.ts. Consumer chunkBuildingBuilder.ts.
  * Public resolveAlternateBuildingEntry; local metres, WGS84 ASL.
- * Only failed inferred ordinary entrances, max 12 alternate edges, longest first.
+ * Only failed inferred ordinary entrances, max 12 alternate edges; v0.1.47
+ * prioritize and restrict to street-facing candidates when evidence exists;
+ * longest first only without a street ranking.
  * Require dry checked threshold/physical steps and exterior/inward swing clearance;
  * do not replace reviewed hotel or corrected Albert frontage. Deterministic.
  * Tests building-ground-access.ts; knowledge world-reconstruction.md;
@@ -18,11 +20,13 @@ import {pointInLocalRing} from './propBuildingClearance.ts';
 type Input={id:string;ring:readonly InteriorPoint[];preferred:number;floorY:number;ceilingY:number;
  lat:number;lon:number;my:number;mx:number;name:string;doorWidth:number;doorHeight:number;
  sampleElevation:(lat:number,lon:number)=>number;clear:(e:number,z:number)=>boolean;
- externalClearance:(d:DoorDefinition)=>number;approachFor:(d:DoorDefinition)=>EntryApproach|null};
+ externalClearance:(d:DoorDefinition)=>number;approachFor:(d:DoorDefinition)=>EntryApproach|null;rankedEdges?:readonly number[]};
 export function resolveAlternateBuildingEntry(c:Input):{shell:InteriorShell;note:string}|null{
  const own=c.ring.map(p=>({x:p.e,z:p.s}));
+ const rank=new Map((c.rankedEdges??[]).map((i,k)=>[i,k]));
  const edges=c.ring.map((a,i)=>({i,len:Math.hypot(c.ring[(i+1)%c.ring.length].e-a.e,c.ring[(i+1)%c.ring.length].s-a.s)}))
-  .filter(e=>e.i!==c.preferred&&e.len>=c.doorWidth+1.2).sort((a,b)=>b.len-a.len||a.i-b.i).slice(0,12);
+  .filter(e=>e.i!==c.preferred&&e.len>=c.doorWidth+1.2&&(!rank.size||rank.has(e.i)))
+  .sort((a,b)=>rank.size?(rank.get(a.i)!-rank.get(b.i)!):b.len-a.len||a.i-b.i).slice(0,12);
  for(const {i} of edges){
   const shell=createInteriorShell(c.ring,i,c.floorY,c.ceilingY,c.lat,c.lon,c.my,c.mx,c.name,c.doorWidth,c.doorHeight);
   if(!shell)continue;

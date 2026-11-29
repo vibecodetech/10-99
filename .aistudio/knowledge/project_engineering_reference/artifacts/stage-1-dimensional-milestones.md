@@ -36,3 +36,6 @@ v0.1.43 and v0.1.44 Cloudflare exact previews validated (53/53 and 54/54 geometr
 
 ### v0.1.46 candidate
 v0.1.45 exact Cloudflare 55/55 geometry and preview PASS. Shared building/compound ground datum, checked alternate ordinary doorway and denser bounded interior terrain probes improve milestones 7 and 12 without closing survey or gameplay gates. 56 suites registered, exact validation pending. 6/15 scoped PASS unchanged; no source data import or owner acceptance.
+
+### v0.1.47 owner smoke
+v0.1.46 Cloudflare build 23f8eb1f-2b73-43ad-b74b-e0fb389c6bd9 succeeded, owner recording MS1424 FAIL visual and source fidelity. v0.1.47 finite street frontage and median crossing cuts improve 9/12/13 but do not close milestone gates. 57 suites registered, exact validation pending; 6/15 scoped PASS remains 40%. No owner acceptance or source pack update.

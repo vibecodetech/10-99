@@ -66,6 +66,8 @@
  * roof eaves share wall ring; physical ground slab per buildingInteriorShell.ts.
  * Tests building-room-partitions.ts; source-specific facade detail reconstruction remains open.
  * Door heights inferred; constrained entries retain unresolved envelopes.
+ * v0.1.47 buildingStreetFrontage.ts ranks finite outward-facing street edges;
+ * ordinary alternate entrances respect available frontage ranking. Tests street-frontage-median.ts.
  * v0.1.46 buildingGroundDatum.ts shares compound datum; buildingAlternateEntry.ts retries
  * failed ordinary entries; buildingGradeSampling.ts bounds denser floor probes.
  * Tests building-ground-access.ts; reviewed compound interiors remain unresolved.
@@ -88,6 +90,7 @@
 
 import * as THREE from 'three';
 
+import {buildStreetFrontageRanker} from './buildingStreetFrontage.ts';
 import {buildingGroundDatum} from './buildingGroundDatum.ts';
 import {resolveAlternateBuildingEntry} from './buildingAlternateEntry.ts';
 import {reportedBuildingLevels} from '../world/reportedBuildingLevels.ts';
@@ -198,6 +201,7 @@ export function buildChunkBuildingsGeometry(
   // Project raw overlap candidates once per chunk, not once per eligible building.
   const footprintConflict=buildFootprintConflictIndex(chunk.buildings,anchorLat,anchorLon,metersPerLat,metersPerLon);
 
+  const rankStreetFrontage=buildStreetFrontageRanker(chunk.roads,anchorLat,anchorLon,metersPerLat,metersPerLon);
   // Spatial-hash local street midpoints (40 m cells) so primary-facade lookup is O(1)
   const ROAD_CELL = 40.0;
   const roadGrid = new Map<string, Array<{e: number; s: number}>>();
@@ -355,6 +359,10 @@ export function buildChunkBuildingsGeometry(
       }
     }
 
+    // Ordinary facades use actual finite road segments and outward-facing normals.
+    // Preserve reviewed special-location heuristics until their source survey.
+    const rankedEdges=!hotel&&!corrected?rankStreetFrontage(ring,Math.max(2.6,spec.doorWidthM+1.2)):[];
+    if(rankedEdges.length)primaryEdgeIdx=rankedEdges[0];
     // Exact Albert frontage chooses a wall facing the finite street segments.
     if(corrected)primaryEdgeIdx=findAlbertFrontageEdge(ring,chunk.roads,anchorLat,anchorLon,metersPerLat,metersPerLon)??primaryEdgeIdx;
 
@@ -382,7 +390,7 @@ export function buildChunkBuildingsGeometry(
         name:b.name,doorWidth:spec.doorWidthM,doorHeight:spec.doorHeightM,sampleElevation,
         clear:(e,z)=>buildingClearance(e,z,.025,b.id),
         externalClearance:d=>entryClearance(d.hinge.e+d.ux*d.width/2,d.hinge.s+d.uz*d.width/2,d.ux,d.uz,d.width/2),
-        approachFor});
+        approachFor,rankedEdges});
       if(fallback){entry.shell=fallback.shell;entry.note=fallback.note;primaryEdgeIdx=fallback.shell.entryEdge;}
     }
     // Check actual terrain inside eligible shells, not only the entrance/center.

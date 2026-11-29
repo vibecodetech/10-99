@@ -6,6 +6,12 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.47-alpha] — Street-facing entrances and median openings
+- Exact v0.1.46 Cloudflare build 23f8eb1f-2b73-43ad-b74b-e0fb389c6bd9 succeeded and deployed; owner recording 142401 (419 seconds) FAIL visual fidelity. Retain all prior defects, no owner acceptance.
+- Rank ordinary inferred entrances by finite road segment and outward facade normal; prioritize street-facing alternates where evidence exists, preserve reviewed hotel/Albert policy. No relocated building or surveyed entrance.
+- Clip generated solid median spans against actual transverse vehicle corridors, retaining width, grades and mesh/collider parity on remaining spans. Archived Leo Bradley Library b_295700590, Mercy Lane w_25981926, Saint Joseph Street w_113653030/w_1157344984 and Princess Margaret Drive w_376125506/w_25977641 already present. No fabricated junction. Actual intersection and road ownership traversal unverified.
+- 57 geometry suites registered; Cloudflare exact build pending. Road/parcel overlaps, terrain/water holes, real complete floors, camera clipping, high-detail architecture and owner smoke acceptance remain open.
+
 ## [0.1.46-alpha] — Grounded building access and compound foundation continuity
 - Exact v0.1.45 SHA 827d284b0c22eb2db676d3f817b297e0c77fdd7b Cloudflare build ceb5c3e2-b690-42b3-90b4-536608e8908e: 55/55 geometry, compilation, release preflight and preview deployment PASS. https://fd30b9aa-10-99.10-99.workers.dev. Owner acceptance open.
 - Use shared ASL-first building datum for ordinary envelopes and compound raised masses. Preserve source dimensions and existing provisional coastal threshold.

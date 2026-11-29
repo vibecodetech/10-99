@@ -29,6 +29,8 @@
  *   - Pure deterministic computation from Layer 2 chunk data + elevation grid.
  *   - Both `chunkRoadBuilder` and `chunkUrbanPropsBuilder` consume this output.
  * v0.1.43 roadSidewalkPolicy.ts controls sidewalk sides and explicit unpaved defaults.
+ * v0.1.47 medianVehicleOpenings.ts clips solid medians at mapped transverse road crossings;
+ * tests/street-frontage-median.ts. No invented junction source coordinates.
  * v0.1.45 roadGradeSubdivision.ts bounds long-span grade spacing and reports budget limits;
  * tests/road-grade-continuity.ts. Original junction keys remain unchanged.
  * Limitations:
@@ -41,6 +43,7 @@
  * Oversized existing topology remains refactor debt.
  */
 
+import {cutMedianVehicleOpenings} from './medianVehicleOpenings.ts';
 import {roadGradeSubdivisionCount} from './roadGradeSubdivision.ts';
 import {roadSidewalkSides} from './roadSidewalkPolicy.ts';
 import {footwayVehicleCut,sidewalkVehicleCut} from './roadCrossingIntervals.ts';
@@ -586,7 +589,9 @@ export function resolveChunkCorridorTopology(
 
   // 5. Dual-carriageway central median detection (Freetown Rd / Central American Blvd)
   const candidateMedians = resolveDualCarriagewayMedians(resolvedRoads, metersPerLat, metersPerLon);
-  const medians = resolveChannelConflicts(candidateMedians, resolvedRoads, waterwaySegments);
+  const dryMedians=resolveChannelConflicts(candidateMedians, resolvedRoads, waterwaySegments);
+  // Cut actual vehicle connections through inferred islands before emission.
+  const medians=cutMedianVehicleOpenings(dryMedians,resolvedRoads);
 
   // 6. Mid-segment road crossing & T-junction sidewalk break resolution
   //    Ensures sidewalks and curbs NEVER obstruct intersecting streets!
