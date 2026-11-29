@@ -116,6 +116,8 @@ export interface ResolvedWaterwaySegment {
   nz: number;
   halfW: number;
   waterY: number;
+  /** Elevated natural river endpoints; legacy coastal ribbon otherwise. */
+  inlandRiver?:{startWaterY:number;endWaterY:number;startAsl:number;endAsl:number};
   bankTopY: number;
   bankTopAsl: number;
   curveDrop: number;

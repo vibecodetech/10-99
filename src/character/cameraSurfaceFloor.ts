@@ -8,6 +8,7 @@
  * Depends on none. Deterministic; not a volume/sweep or bridge ceiling solver.
  * Knowledge: artifacts/dump-truck.md. Status: implemented, validation pending.
  */
-export function cameraSurfaceFloor(ground:number,waterPresent:boolean,playerSubmerged:boolean):number{
-  return Math.max(ground,waterPresent&&!playerSubmerged?0:-Infinity)+0.38;
+export function cameraSurfaceFloor(ground:number,waterPresent:boolean,playerSubmerged:boolean,waterSurfaceElevM=0):number{
+  // Dry chase camera stays above the local water plane rather than sea level.
+  return Math.max(ground,waterPresent&&!playerSubmerged?waterSurfaceElevM:-Infinity)+0.38;
 }

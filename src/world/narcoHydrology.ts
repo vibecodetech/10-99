@@ -39,6 +39,7 @@
  * Knowledge: geodesy-physics.md, world-reconstruction.md; CHANGELOG.md.
  * v0.1.37 candidate repair: reuse per-query distance scratch; avoid ECEF
  * frame construction for empty candidate envelopes. Tests hydrology-metric-scale.ts.
+ * v0.1.39: inlandRiverDatum.ts supplies DEM-relative stage after ranking.
  * Status: implementation changed, exact CI and owner acceptance pending.
  */
 
@@ -46,6 +47,7 @@ import {COLD_DETAIL_COASTS,resolveCoastOwnership,type CoastOwnership} from './co
 import {reconstructWaterway, reconstructOverviewWaterway} from './reconstructionCorrections.ts';
 import {resolveWaterwayDimensions} from './waterwayDimensions.ts';
 import {channelBedAsl} from './channelTerrainProfile.ts';
+import {inlandRiverOffset} from './inlandRiverDatum.ts';
 import {namedWaterwayIdentity} from './waterwayIdentity.ts';
 import {HydrologySegmentGrid} from './hydrologySegmentGrid.ts';
 import {hydrologyMetricEndpoints,HydrologyMetricQuery,type HydrologyMetricEndpoints} from './hydrologySegmentMetric.ts';
@@ -85,8 +87,10 @@ export interface WaterwayQuery {
   distM: number;
   /** Mapped half-width of the channel in metres. */
   halfWidthM: number;
-  /** Target channel bed depth below water surface in metres (negative). */
+  /** Bed height in the existing game datum, not necessarily below sea level. */
   bedElevM: number;
+  /** Provisional elevated river stage; absent for legacy coastal channels. */
+  waterSurfaceElevM?:number;
   kind: 'river' | 'canal' | 'drain';
 }
 
@@ -266,7 +270,7 @@ export class NarcoHydrologyIndex {
   queryCoastline(latDeg:number,lonDeg:number,maxSearchM=550):CoastlineQuery|null{
     const candidates=this.coastGrid.nearby(latDeg,lonDeg,maxSearchM);
     if(!candidates.length)return null;
-    const frame=new HydrologyMetricQuery(latDeg,lonDeg),scratch={distSq:0,sign:0};
+    const frame=new HydrologyMetricQuery(latDeg,lonDeg),scratch={distSq:0,sign:0,t:0};
     let bestDistSq=maxSearchM*maxSearchM,bestSign=0,found=false;
     for(const s of candidates){
       // Only the same proven feature interval can supersede an older source.
@@ -289,8 +293,9 @@ export class NarcoHydrologyIndex {
     const candidates=this.waterGrid.nearby(latDeg,lonDeg,Math.max(maxSearchM,this.maxWaterHalfWidthM));
     if(!candidates.length)return null;
     const frame=new HydrologyMetricQuery(latDeg,lonDeg),maxSq=maxSearchM*maxSearchM;
-    const scratch={distSq:0,sign:0};
+    const scratch={distSq:0,sign:0,t:0};
     let bestScore=Infinity,best:WaterwayQuery|null=null;
+    let selected:WaterwaySegment|null=null,selectedT=0;
     for(const s of candidates){
       if(s.overviewKey&&this.detailedKeys.has(s.overviewKey))continue;
       if(s.seedLowerHaulover&&this.ingestedIds.has('rw_947451685'))continue;
@@ -298,9 +303,16 @@ export class NarcoHydrologyIndex {
       if(!hit||hit.distSq>Math.max(maxSq,s.halfWidthM*s.halfWidthM))continue;
       const distM=Math.sqrt(hit.distSq),score=distM-s.halfWidthM;
       if(score<bestScore){
-        bestScore=score;
+        bestScore=score;selected=s;selectedT=hit.t;
         best={distM,halfWidthM:s.halfWidthM,bedElevM:s.depthM,kind:s.kind};
       }
+    }
+    // Only sample the raw DEM for the winning river, avoiding per-candidate
+    // extra work. Interpolate the same source vertices as rendered ribbons.
+    if(best&&selected?.kind==='river'){
+      const a=inlandRiverOffset(selected.lat1,selected.lon1),b=inlandRiverOffset(selected.lat2,selected.lon2);
+      const offset=a+(b-a)*selectedT;
+      if(offset>0){best.bedElevM+=offset;best.waterSurfaceElevM=.04+offset;}
     }
     return best;
   }

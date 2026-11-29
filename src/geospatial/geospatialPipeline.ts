@@ -20,7 +20,8 @@
  *   - `../world/narcoElevationGrid.ts`, `../world/narcoHydrology.ts`,
  *     `../world/channelTerrainProfile.ts` (shared retained-bank/bed contract).
  *     `../world/narcoWorldRepo.ts`, `./biomeClassifier.ts`, `./continentData.ts`.
- * v0.1.39: separate DEM revision for national tile refresh.
+ * v0.1.39: separate DEM revision for national tile refresh and local elevated
+ * river stages from narcoHydrology.ts, not absolute sea level.
  * Tests: tests/inland-terrain-continuity.ts.
  * Invariants:
  *   - Strictly synchronous, deterministic, and 100% free of external HTTP calls.
@@ -283,13 +284,17 @@ export class GeospatialPipeline {
 
     // Carve mapped rivers, canals, and urban drainage channels cleanly into terrain
     let insideWaterway = false;
+    let waterSurfaceElevM:number|undefined;
     if (waterQuery) {
       // The constructed urban retaining walls define the wet footprint. Natural
       // rivers outside the city retain the broad bank slope, without changing raw DEM.
       const retained=waterQuery.kind!=='river'||inBelizeCityBox;
       const profile=carveChannelTerrain(elevationMeters,waterQuery.distM,waterQuery.halfWidthM,waterQuery.bedElevM,retained);
       elevationMeters=profile.elev;
-      insideWaterway=profile.inside;
+      // Positive-altitude river beds are wet only below their local stage.
+      waterSurfaceElevM=waterQuery.waterSurfaceElevM;
+      insideWaterway=profile.inside&&(waterSurfaceElevM===undefined||elevationMeters<waterSurfaceElevM);
+      if(!insideWaterway)waterSurfaceElevM=undefined;
       if(insideWaterway&&elevationMeters<0)landMask=Math.min(landMask,-.05);
     }
 
@@ -323,12 +328,13 @@ export class GeospatialPipeline {
       climateNoise,
       detailNoise,
       isUrbanBelize,
-      isInlandWaterway
+      isInlandWaterway&&(elevationMeters<0||waterSurfaceElevM!==undefined)
     );
 
     return {
       elevationMeters,
-      isLand: elevationMeters >= 0,
+      isLand: elevationMeters >= 0 && waterSurfaceElevM===undefined,
+      ...(waterSurfaceElevM===undefined?{}:{waterSurfaceElevM}),
       isInlandWaterway,
       landMask,
       biome: biomeResult.biome,

@@ -9,7 +9,7 @@ The latest heading is the exact version displayed in the game title and HUD and 
 ## [0.1.39-alpha] — 2026-11-29
 ### Inland terrain hydration
 - Refresh national DEM-dependent cached terrain when the DEM hydrates, not only Belize City tiles. Preserve bounded streaming and old mesh until replacement. Add actual Mountain Pine Ridge source and cold/hydrated tile fixture (50th geometry suite). No source elevation changes or survey claims.
-- Register three owner recordings and remaining defects. Inland absolute sea-level river/bridge/player water contracts identified separately, not yet repaired. Candidate Cloudflare validation pending.
+- Register three owner recordings and remaining defects. Follow-up candidate adds provisional elevated natural-river stages from raw DEM source endpoints, shares terrain/water ribbon, character water plane and camera contract; inland bridge foundations seated relative to local terrain. Actual Macal source regression added to inland-terrain-continuity.ts. Coastal contract unchanged, survey and gameplay outstanding. Candidate Cloudflare validation pending.
  
 ## [0.1.38-alpha] — 2026-11-29
 ### World scale — provisional settlement terrain sampling

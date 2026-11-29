@@ -15,7 +15,8 @@
  * v0.1.31: waterwayRailPolicy.ts selects evidence and side/material; shared
  * physicalMetalRailing.ts emits geometry and finite barrier. Tests waterway-rail-policy.ts.
  * v0.1.32 per-bank parallel cuts retain opposite protection; tests road-dimension-policy.ts.
- * Limitations: channel dimensions and bank heights are provisional estimates.
+ * v0.1.39: elevated natural river ribbons, no unverified concrete bank.
+ * Tests inland-terrain-continuity.ts. Channel stages and bank geometry provisional.
  */
 import {railForSegment} from '../world/waterwayRailPolicy.ts';
 import {emitPhysicalMetalRailing} from './physicalMetalRailing.ts';
@@ -64,16 +65,19 @@ export function emitChannelGeometry(waterSegs:readonly ResolvedWaterwaySegment[]
     const v1 = (arc + seg.len) * 0.1;
     arc += seg.len;
 
-    // Continuous +Y upward water surface ribbon (passes cleanly under culverts/bridges!)
+    // Elevated river ribbons share source endpoint heights rather than sea level.
+    const startY=seg.inlandRiver?.startWaterY??seg.waterY,endY=seg.inlandRiver?.endWaterY??seg.waterY;
     pushQuadUV(
       waterBuf,
-      seg.a.e - seg.nx * seg.halfW, seg.waterY, seg.a.s - seg.nz * seg.halfW,
-      seg.a.e + seg.nx * seg.halfW, seg.waterY, seg.a.s + seg.nz * seg.halfW,
-      seg.b.e + seg.nx * seg.halfW, seg.waterY, seg.b.s + seg.nz * seg.halfW,
-      seg.b.e - seg.nx * seg.halfW, seg.waterY, seg.b.s - seg.nz * seg.halfW,
+      seg.a.e - seg.nx * seg.halfW, startY, seg.a.s - seg.nz * seg.halfW,
+      seg.a.e + seg.nx * seg.halfW, startY, seg.a.s + seg.nz * seg.halfW,
+      seg.b.e + seg.nx * seg.halfW, endY, seg.b.s + seg.nz * seg.halfW,
+      seg.b.e - seg.nx * seg.halfW, endY, seg.b.s - seg.nz * seg.halfW,
       0, v0, 1, v1
     );
 
+    // Natural inland banks are terrain, not an invented continuous concrete wall.
+    if(seg.inlandRiver)continue;
     // Concrete U-channel floor slab beneath shallow urban canals/drains
     if (isCanalOrDrain) {
       // Shared bed ASL, rather than a second shallower decorative channel floor.

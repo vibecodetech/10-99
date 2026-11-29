@@ -34,6 +34,8 @@
  * resolves via roadDimensionPolicy.ts. Tests road-dimension-policy.ts.
   * v0.1.33: structural ElevationSampler supports exact revision memo and dependency tracing;
  * tests/construction-elevation-dependencies.ts. No change to terrain coordinates or units.
+ * v0.1.39: inlandRiverDatum.ts shares river stage with terrain; test inland-terrain-continuity.ts.
+ * Oversized existing topology remains refactor debt.
  */
 
 import {footwayVehicleCut,sidewalkVehicleCut} from './roadCrossingIntervals.ts';
@@ -41,6 +43,7 @@ import {isIntegratedSwingWalkway} from './swingBridgeAssembly.ts';
 import {corridorBankRoadBreaks} from './channelRoadClearance.ts';
 import {clipRoadToChannel} from './channelCrossingSpan.ts';
 import {resolveWaterwayRail} from '../world/waterwayRailPolicy.ts';
+import {inlandRiverOffset} from '../world/inlandRiverDatum.ts';
 import {hasObservedYellowCanalRail,reconstructWaterway} from '../world/reconstructionCorrections.ts';
 import {resolveChannelConflicts} from './channelCorridorConflicts.ts';
 import {WGS84_MEAN_RADIUS} from '../constants.ts';
@@ -120,10 +123,12 @@ export function resolveChunkCorridorTopology(
       lon,
       loc: toLocalRaw(lat, lon),
     }));
+    // Use uncarved raw DEM stages at the original river source vertices.
+    const riverOffsets=wwVerts.map(v=>kind==='river'?inlandRiverOffset(v.lat,v.lon):0);
     const rawBankAsl: number[] = new Array(wwVerts.length).fill(1.40);
     for (let i = 0; i < wwVerts.length; i++) {
       if (kind === 'river') {
-        rawBankAsl[i] = 1.40;
+        rawBankAsl[i] = 1.40+riverOffsets[i];
         continue;
       }
       const prev = wwVerts[Math.max(0, i - 1)];
@@ -173,6 +178,8 @@ export function resolveChunkCorridorTopology(
       const curveDrop = (mx * mx + mz * mz) / (2.0 * WGS84_MEAN_RADIUS);
       const bankTopAsl = (smoothedBank[i] + smoothedBank[i + 1]) * 0.5;
 
+      const elevated=riverOffsets[i]>0||riverOffsets[i+1]>0;
+      const startAsl=waterAsl+riverOffsets[i],endAsl=waterAsl+riverOffsets[i+1];
       waterwaySegments.push({
         waterwayId: ww.id,
         kind,
@@ -184,7 +191,8 @@ export function resolveChunkCorridorTopology(
         nx,
         nz,
         halfW,
-        waterY: waterAsl - curveDrop,
+        waterY: (startAsl+endAsl)*.5 - curveDrop,
+        ...(elevated?{inlandRiver:{startAsl,endAsl,startWaterY:startAsl-va.loc.curveDrop,endWaterY:endAsl-vb.loc.curveDrop}}:{}),
         bankTopY: bankTopAsl - curveDrop,
         bankTopAsl,
         curveDrop,
@@ -295,7 +303,7 @@ export function resolveChunkCorridorTopology(
         if (Math.hypot(loc.east - prev.e, loc.south - prev.s) < 0.45) continue;
       }
       const ww = findNearestWaterway(loc.east, loc.south);
-      const overCanal = Boolean(ww && loc.rawElev < 1.15);
+      const overCanal = Boolean(ww && loc.rawElev < (ww.inlandRiver ? ww.waterY+ww.curveDrop+1.11 : 1.15));
       const baseAsl = overCanal
         ? Math.max(1.42, (ww?.bankTopAsl ?? 1.44) + 0.04)
         : Math.max(0.32, loc.rawElev);
@@ -327,7 +335,7 @@ export function resolveChunkCorridorTopology(
         const lon = a.lon + (b.lon - a.lon) * t;
         const loc = toLocalRaw(lat, lon);
         const ww = findNearestWaterway(loc.east, loc.south);
-        const overCanal = Boolean(ww && loc.rawElev < 1.15);
+        const overCanal = Boolean(ww && loc.rawElev < (ww.inlandRiver ? ww.waterY+ww.curveDrop+1.11 : 1.15));
         const baseAsl = overCanal
           ? Math.max(1.42, (ww?.bankTopAsl ?? 1.44) + 0.04)
           : Math.max(0.32, loc.rawElev);

@@ -79,13 +79,14 @@ export function resolveCharacterSpawnLocation(latDeg:number,lonDeg:number,
   }
   let target=sampleCandidate({latDeg,lonDeg},pipeline,collision);
   // Retain existing thresholds and radius order; improve physical location.
-  if(target.surfaceElev<.15){
+  // Dry support is relative to the local water plane (zero for coastal legacy).
+  if(target.surfaceElev<(target.sample.waterSurfaceElevM??0)+.15){
     target=searchRings(target,[6,12,20,32,48],12,pipeline,collision,
-      candidate=>candidate.surfaceElev>=.25,false)??target;
+      candidate=>candidate.surfaceElev>=(candidate.sample.waterSurfaceElevM??0)+.25,false)??target;
   }
   if(collision?.isPointInsideBuilding(target.latDeg,target.lonDeg,target.surfaceElev,.55)){
     target=searchRings(target,[4,8,12,18,26,36],16,pipeline,collision,
-      candidate=>candidate.surfaceElev>=.25&&
+      candidate=>candidate.surfaceElev>=(candidate.sample.waterSurfaceElevM??0)+.25&&
         !collision.isPointInsideBuilding(candidate.latDeg,candidate.lonDeg,candidate.surfaceElev,.55),
       true)??target;
   }

@@ -37,6 +37,7 @@ import {cameraSurfaceFloor} from './cameraSurfaceFloor.ts';
  * Depends on cameraArm.ts, cameraSurfaceFloor.ts and worldCollisionSystem.ts for third-person clearance.
  * Dry-player chase endpoints stay above sampled water; submerged gameplay remains permitted.
  * Consumers: earthSceneScript.ts, HUD via telemetry. Owns player motion/camera state.
+ * v0.1.39: water-state, buoyancy, spawn and camera use sampled local water stage.
  * v0.1.35: spawn search delegated to src/character/characterSpawnLocation.ts;
  * slope probe uses src/geodesy/localEnuOffset.ts (metres, ECEF tangent frame).
  * Tests: tests/local-physical-offsets.ts; physical terrain datum remains unresolved.
@@ -186,7 +187,7 @@ export class CharacterController {
     const spawnAlt =
       explicitAltMeters !== undefined
         ? Math.max(surfaceElev, explicitAltMeters)
-        : Math.max(surfaceElev, -1.08);
+        : Math.max(surfaceElev, (sample.waterSurfaceElevM??0)-1.08);
 
     this.geodetic.latDeg = targetLat;
     this.geodetic.lonDeg = targetLon;
@@ -430,12 +431,14 @@ export class CharacterController {
         this.keys.has('KeyC'));
 
     // Check swimming state (deep enough water to float/swim)
-    const waterDepth = -groundElev;
+    // Swimming and buoyancy share the rendered local river stage.
+    const waterSurface=sample.waterSurfaceElevM??0;
+    const waterDepth = waterSurface-groundElev;
     const waterPresent = sample.isInlandWaterway === true || !sample.isLand;
     const inWater = waterPresent &&
-      this.geodetic.altMeters <= 0.15 &&
+      this.geodetic.altMeters <= waterSurface+0.15 &&
       waterDepth >= Math.abs(CHARACTER_CONSTANTS.waterEntryDepth);
-    this.isSubmerged = waterPresent && this.geodetic.altMeters + CHARACTER_CONSTANTS.eyeHeightStanding < 0;
+    this.isSubmerged = waterPresent && this.geodetic.altMeters + CHARACTER_CONSTANTS.eyeHeightStanding < waterSurface;
 
     // Local ENU horizontal wish vector
     const fwdEast = -Math.sin(this.yawRad);
@@ -504,7 +507,7 @@ export class CharacterController {
       if (crouching) swimVert -= 2.2;
       // Gentle buoyancy near sea surface (-1.08 m keeps 1.80 m player head/shoulders cleanly above waterline)
       const surfaceBuoyancy =
-        swimVert === 0 ? THREE.MathUtils.clamp((-1.08 - this.geodetic.altMeters) * 5.0, -2.6, 2.6) : 0;
+        swimVert === 0 ? THREE.MathUtils.clamp((waterSurface-1.08 - this.geodetic.altMeters) * 5.0, -2.6, 2.6) : 0;
       this.vUp = THREE.MathUtils.damp(this.vUp, swimVert + surfaceBuoyancy, 6.0, dt);
     } else {
       if (this.jumpBufferTimer > 0 && this.coyoteTimer > 0) {
@@ -713,7 +716,7 @@ export class CharacterController {
     const geo=ecefToGeodetic(this.camCheckEcef.x,this.camCheckEcef.y,this.camCheckEcef.z,this.camCheckGeo);
     const sample=this.pipeline.sampleTerrain(geo.latDeg,geo.lonDeg,true);
     const ground=this.getEffectiveGroundHeight(geo.latDeg,geo.lonDeg,sample.elevationMeters);
-    const floor=cameraSurfaceFloor(ground,sample.isInlandWaterway===true||!sample.isLand,this.isSubmerged);
+    const floor=cameraSurfaceFloor(ground,sample.isInlandWaterway===true||!sample.isLand,this.isSubmerged,sample.waterSurfaceElevM??0);
     if(geo.altMeters<floor){
       geodeticToEcef(geo.latDeg,geo.lonDeg,floor,this.camCheckEcef);
       origin.ecefToLocal(this.camCheckEcef,point);

@@ -86,3 +86,6 @@ Baseline 7fdba89ff10d0d90167c9e8851e7f0c40b665c8e v0.1.37 candidate, full CI blo
 
 ## v0.1.39 inland relief cache dependency
 National DEM-dependent tile cache refresh uses separate DEM revision and sampled package coverage; urban hydrology refresh unchanged. Actual source has Maya relief, but stale inland tiles could retain fallback heights. New fixture tests/inland-terrain-continuity.ts. Coarse DEM, water stages, vertical datum and physical acceptance remain open. See MS1129 recording register. Candidate CI pending.
+
+### v0.1.39 inland water-stage integration
+inlandRiverDatum.ts derives provisional offset from raw DEM at natural river endpoints outside coastal city, smoothly transitions at 8–16 m source elevations. narcoHydrology uses closest finite chord parameter; chunkCorridorTopology and chunkChannelGeometry share endpoint stages, character water/spawn/camera reads sampled stage, bridge foundations use local positive terrain. Actual Macal source fixture appended. No actual survey, geoid conversion, global water or gameplay acceptance; coastal compatibility and all regression suites must pass. Oversized existing controller/topology remain refactor debt. CI pending.
