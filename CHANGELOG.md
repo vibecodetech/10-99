@@ -6,6 +6,14 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.43-alpha] — Dimensional inspection, building datum, sidewalks and mileposts
+- Fix v0.1.42 release-preflight mismatch: package, root lock and displayed release version synchronized. Previous exact Cloudflare build passed 52/52 geometry and compilation, failed release preflight, not deployed.
+- Display miles, feet, mph, square feet and acres while preserving SI simulation; add sampled route and local boundary measurement in F2. No legal survey or automatic routing.
+- Preserve independent height and whole-storey tags and full source footprint vertices for future imports. Correct coastal ground ASL before local curvature; expose footprint area.
+- Respect explicit sidewalk sides/no/separate; unpaved default no synthetic concrete curb; rough junction pads if all known roads are unpaved. Road support unchanged, explicit sidewalk fixture retained.
+- Import explicit mapped milepost labels and optional facing; render provisional grounded signs with collision only for safe explicit source points. No invented sign locations. No new actual source packs imported.
+- 53 geometry suites registered; Cloudflare validation pending. No production promotion, complete visual repair or owner acceptance claimed.
+
 ## [0.1.42-alpha] — Explicit road surface and customary dimensional inputs
 - Render explicitly unpaved vehicle-road ribbons with a separate provisional aggregate/earth finish and suppress invented lane paint; reuse identical top geometry and physical support, register debug probes and resource disposal. Junction pads and bridge finishes unchanged. Add actual builder parity fixture (52 geometry suites registered).
 - Normalize explicit feet/inches/yards/miles and metric lengths at construction for roads, buildings and waterways; preserve raw evidence and reject ambiguous strings. Existing persisted packs unchanged; new imports required. Remove centimetre rounding of explicit building height.

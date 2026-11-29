@@ -8,11 +8,12 @@
  * Depends on: ../releaseVersion.ts, ../constants.ts, ../types.ts, ../geospatial/geospatialPipeline.ts,
  * ./devDrawerView.ts, ./fullMapView.ts, ./minimapView.ts, ../planet collision/building contracts.
  * Public surface: HudController, HudCallbacks; UI updates do not mutate physics directly.
- * Units: WGS84 degrees, metres ASL, SI telemetry; UI lifecycle follows app mode.
+ * Units: WGS84 degrees, SI telemetry; customaryUnits.ts formats player display. UI lifecycle follows app mode.
  * Failures: callbacks own action errors; no remote version lookup; baked release identity.
  * Tests: tests/browser/run_smoke.py. Knowledge: artifacts/operations.md, CHANGELOG.md.
  * Status: implemented; existing UI decomposition and runtime verification remain open.
  */
+import {formatDistance,formatMph} from '../geodesy/customaryUnits.ts';
 import {GAME_VERSION} from '../releaseVersion.ts';
 import {DEFAULT_SPAWN_BELIZE} from '../constants.ts';
 import {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
@@ -436,16 +437,14 @@ export class HudController {
   ): void {
     const latDir = activeCoord.latDeg >= 0 ? 'N' : 'S';
     const lonDir = activeCoord.lonDeg >= 0 ? 'E' : 'W';
-    const altStr =
-      Math.abs(activeCoord.altMeters) >= 1000
-        ? `${(activeCoord.altMeters / 1000).toFixed(2)} km`
-        : `${activeCoord.altMeters.toFixed(1)} m`;
+    // Display customary units without changing SI telemetry or physics.
+    const altStr = formatDistance(activeCoord.altMeters);
 
     const modeLabel = isFreeFlight
       ? activeCoord.altMeters >= 80_000
         ? 'Free-Flight · Space Altitude'
         : 'Free-Flight'
-      : telemetry.vehicleMode?'Dump Truck · '+(telemetry.speedMetersPerSec*3.6).toFixed(1)+' km/h':`${telemetry.locomotion} · ${telemetry.speedMetersPerSec.toFixed(1)} m/s`;
+      : telemetry.vehicleMode?'Dump Truck · '+formatMph(telemetry.speedMetersPerSec):`${telemetry.locomotion} · ${formatMph(telemetry.speedMetersPerSec)}`;
     const regimeLabel =
       activeCoord.altMeters >= 100_000
         ? 'Outer Space · Geodetic Altitude'

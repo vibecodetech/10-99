@@ -28,6 +28,7 @@
  * Invariants:
  *   - Pure deterministic computation from Layer 2 chunk data + elevation grid.
  *   - Both `chunkRoadBuilder` and `chunkUrbanPropsBuilder` consume this output.
+ * v0.1.43 roadSidewalkPolicy.ts controls sidewalk sides and explicit unpaved defaults.
  * Limitations:
  *   - Parallel dual-carriageway pairing operates within the current chunk bounds.
   * v0.1.32: parallel road conflicts preserve per-bank intervals; width re-export
@@ -38,6 +39,7 @@
  * Oversized existing topology remains refactor debt.
  */
 
+import {roadSidewalkSides} from './roadSidewalkPolicy.ts';
 import {footwayVehicleCut,sidewalkVehicleCut} from './roadCrossingIntervals.ts';
 import {isIntegratedSwingWalkway} from './swingBridgeAssembly.ts';
 import {corridorBankRoadBreaks} from './channelRoadClearance.ts';
@@ -477,12 +479,9 @@ export function resolveChunkCorridorTopology(
       r.road.highway === 'unclassified';
 
     const nSegs = r.pts.length - 1;
-    const leftEdgeMode: LateralEdgeMode[] = new Array(nSegs).fill(
-      (isMajor || isResidential) && !rbSelf ? 'sidewalk' : 'none'
-    );
-    const rightEdgeMode: LateralEdgeMode[] = new Array(nSegs).fill(
-      (isMajor || isResidential) && !rbSelf ? 'sidewalk' : 'none'
-    );
+    const sides=roadSidewalkSides(r.road,isMajor||isResidential);
+    const leftEdgeMode: LateralEdgeMode[] = new Array(nSegs).fill(!isFootway&&!rbSelf&&sides.left?'sidewalk':'none');
+    const rightEdgeMode: LateralEdgeMode[] = new Array(nSegs).fill(!isFootway&&!rbSelf&&sides.right?'sidewalk':'none');
     const leftSidewalkBreaks: Array<Array<[number, number]>> = Array.from({length: nSegs}, () => []);
     const rightSidewalkBreaks: Array<Array<[number, number]>> = Array.from({length: nSegs}, () => []);
     const segIsCulvert: boolean[] = new Array(nSegs).fill(false);

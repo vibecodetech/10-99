@@ -160,6 +160,10 @@ export interface NarcoRoad {
   lanes?:number;
   oneway?:string;
   junction?:string;
+  /** Explicit source sidewalk presence; absent values are not surveyed. */
+  sidewalk?:string;
+  sidewalkLeft?:string;
+  sidewalkRight?:string;
   bridge: boolean;
   surface: string;
   coords: [number, number][];
@@ -173,6 +177,8 @@ export interface NarcoBuilding {
   facilityKind?:string;
   height: number;
   heightEvidence?: {source: 'osm_height' | 'osm_levels_estimate' | 'type_estimate'; value: string};
+  /** Independent explicit whole storey count, even when height is tagged. */
+  reportedLevels?:number;
   roofShape: string;
   center: [number, number];
   footprint: [number, number][];
@@ -213,6 +219,8 @@ export interface NarcoPoi {
   lat: number;
   lon: number;
   eleMeters?: number;
+  /** Explicit mapped milestone; orientation may be unresolved. */
+  milepost?:{mile:number;source:string;facingDeg?:number};
 }
 
 export interface NarcoChunkData {

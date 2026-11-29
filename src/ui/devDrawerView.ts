@@ -15,11 +15,14 @@
  *     `./worldBuildTab.ts`, `./devDiagnosticsTab.ts`.
  * Invariants:
  *   - Zero external geographical requests.
- *   - Strictly < 500 lines via modular tab delegation.
+ *   - Delegates sampled route/parcel measurement to routeParcelMeasurePanel.ts;
+ *     customaryUnits.ts formats SI display; teleport and simulation units unchanged.
  * Limitations:
  *   - Live metrics update only while the drawer is open.
  */
 
+import {formatDistance,formatMph} from '../geodesy/customaryUnits.ts';
+import {createRouteParcelMeasurePanel} from './routeParcelMeasurePanel.ts';
 import {GLOBAL_LOCATIONS} from '../constants.ts';
 import type {GeodesicMeasurementState} from '../dev/geodesicMeasure.ts';
 import type {
@@ -241,7 +244,7 @@ export class DevDrawerView {
     speedLbl.textContent = 'Base Flight Speed';
     this.speedValueEl = document.createElement('span');
     this.speedValueEl.className = 'metric-value tabular';
-    this.speedValueEl.textContent = '120 m/s';
+    this.speedValueEl.textContent = formatMph(120);
     speedRow.append(speedLbl, this.speedValueEl);
 
     this.speedSlider = document.createElement('input');
@@ -412,6 +415,8 @@ export class DevDrawerView {
     sec.prepend(title, btnRow);
     sec.appendChild(note);
     panel.appendChild(sec);
+    // Capture actual coordinates, never rounded HUD values.
+    panel.appendChild(createRouteParcelMeasurePanel(()=>{const s=this.actions.onSetPointB();this.updateMeasureReadout(s);return s.pointB;}));
     return panel;
   }
 
@@ -425,13 +430,13 @@ export class DevDrawerView {
     if (state.surfaceDistanceMeters !== null) {
       const m = state.surfaceDistanceMeters;
       this.measureSurfaceEl.textContent =
-        m >= 1000 ? `${(m / 1000).toFixed(3)} km (${Math.round(m)} m)` : `${m.toFixed(2)} m`;
+        formatDistance(m);
     } else {
       this.measureSurfaceEl.textContent = '—';
     }
     if (state.chordDistanceMeters !== null) {
       const c = state.chordDistanceMeters;
-      this.measureChordEl.textContent = c >= 1000 ? `${(c / 1000).toFixed(3)} km` : `${c.toFixed(2)} m`;
+      this.measureChordEl.textContent = formatDistance(c);
     } else {
       this.measureChordEl.textContent = '—';
     }
@@ -470,6 +475,5 @@ export class DevDrawerView {
 }
 
 function formatSpeed(ms: number): string {
-  if (ms >= 1000) return `${(ms / 1000).toFixed(1)} km/s`;
-  return `${Math.round(ms)} m/s`;
+  return formatMph(ms);
 }

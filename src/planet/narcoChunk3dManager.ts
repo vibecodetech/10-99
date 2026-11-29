@@ -25,6 +25,7 @@
  *   - ZERO external geographical network calls.
  *   - All geometries, overlays, sign atlas materials/textures and colliders are cleaned up on eviction/flush.
  * v0.1.42 registers explicit unpaved road geometry in the same physical probe and disposal lifecycle.
+ * v0.1.43 chunkMilepostBuilder.ts contributes source-backed signs and solid collision.
  * File: src/planet/narcoChunk3dManager.ts; L3 GPU and active collider ownership.
  * New dependencies: buildingNameSigns.ts, propBuildingClearance.ts; full resolved corridor passed to prop clearance.
  * Cached polygon clearance also protects generic biome foliage in visible resident chunks.
@@ -74,6 +75,7 @@ import {
   type InfraDebugMaterials,
 } from './chunkDebugOverlayBuilder.ts';
 import {buildChunkLandmarks} from './chunkLandmarkBuilder.ts';
+import {buildChunkMileposts} from './chunkMilepostBuilder.ts';
 import {buildBuildingSignBatches,type BuildingSignBatch} from './buildingNameSigns.ts';
 import {buildPropBuildingClearance} from './propBuildingClearance.ts';
 import {buildChunkRoadsGeometry} from './chunkRoadBuilder.ts';
@@ -428,7 +430,10 @@ export class NarcoChunk3dManager extends THREE.Group {
     addMesh(buildings.interiorFloors,this.materials.concreteStructMat,false,true,true);
     addMesh(buildings.interiorGlass,this.materials.interiorGlassMat,false,true);
     // Batched physical wall signs use the same geodetic projection as walls.
-    const signBatches=buildBuildingSignBatches(buildings.nameSigns);
+    const mileposts=buildChunkMileposts(chunk,anchorLat,anchorLon,metersPerLat,metersPerLon,trace,tracedCorridor);
+    addMesh(mileposts.geometry,this.materials.steelTrussMat,true,true);
+    if(mileposts.unresolved.length)console.warn('Unresolved mapped mileposts',chunk.id,mileposts.unresolved);
+    const signBatches=buildBuildingSignBatches([...buildings.nameSigns,...mileposts.signs]);
     for(const batch of signBatches)addMesh(batch.geometry,batch.material,false,false);
 
     // 4. Build coordinated canals, anchored railings (+ barriers), lamps & greenery
@@ -471,7 +476,7 @@ export class NarcoChunk3dManager extends THREE.Group {
       strips: [...roads.strips, ...props.promenadeStrips,...buildings.interiorStrips],
       disks: roads.disks,
       barriers: this.doorRuntime.barriers(chunk.id),
-      buildings: [...buildings.colliders, ...roads.monumentColliders],
+      buildings: [...buildings.colliders, ...roads.monumentColliders,...mileposts.colliders],
       culvertCount: corridor.culverts.length,
     };
     this.collision.registerChunk(collisionBundle);

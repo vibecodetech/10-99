@@ -66,6 +66,8 @@
  * roof eaves share wall ring; physical ground slab per buildingInteriorShell.ts.
  * Tests building-room-partitions.ts; source-specific facade detail reconstruction remains open.
  * Door heights inferred; constrained entries retain unresolved envelopes.
+ * v0.1.43 independent storeys, horizontal footprint area and coastal ASL before curvature.
+ * Tests dimensional-inspection.ts. No cadastral or survey claims.
  * v0.1.27: buildingFootprintConflictIndex.ts preprojects and indexes source rings;
  * nameplate tangent uses existing normalized edge vector. Tests building-footprint-index.ts,
  * urban-detail-repair.ts; CHANGELOG.md. CI/owner acceptance pending.
@@ -83,6 +85,7 @@
 
 import * as THREE from 'three';
 
+import {reportedBuildingLevels} from '../world/reportedBuildingLevels.ts';
 import {resolvePrincessHotelEvidence} from '../world/princessHotelEvidence.ts';
 import {resolvePrincessHotelMassing} from '../world/princessHotelMassing.ts';
 import {emitRaisedBuildingMass} from './raisedBuildingMass.ts';
@@ -269,8 +272,10 @@ export function buildChunkBuildingsGeometry(
     const cxPre = sumE / b.footprint.length;
     const czPre = sumS / b.footprint.length;
     const cCurveDrop = (cxPre * cxPre + czPre * czPre) / (2.0 * WGS84_MEAN_RADIUS);
-    const minElev = pipeline.sampleElevation(b.center[0], b.center[1]) - cCurveDrop;
-    if (ring.length < 3 || minElev < -0.5) continue;
+    // Water eligibility is source ASL, not curvature-depressed local Y.
+    const groundAsl = pipeline.sampleElevation(b.center[0], b.center[1]);
+    if(!Number.isFinite(groundAsl))throw Error('Invalid building ground: '+b.id);
+    if (ring.length < 3 || groundAsl < -0.5) continue;
 
     const area = computeSignedArea(ring);
     const absArea = Math.abs(area);
@@ -295,7 +300,8 @@ export function buildChunkBuildingsGeometry(
     const [baseR, baseG, baseB] = spec.wallRgb;
     const [rr, rg, rb] = spec.roofRgb;
 
-    const groundY = Math.max(0.26, minElev);
+    // Apply existing coastal floor in ASL, then convert to local Y.
+    const groundY = Math.max(0.26, groundAsl)-cCurveDrop;
     const foundationY = groundY - 0.6;
     const reportedHeight = b.heightEvidence?.source === 'osm_height' && Number.isFinite(b.height) && b.height > 0 ? b.height : null;
     const desiredRoofRise = spec.isFlatParapet ? 0.58 : Math.min(
@@ -305,7 +311,7 @@ export function buildChunkBuildingsGeometry(
     // OSM height is total above-ground height, not wall height plus a roof.
     // Source and category estimates are total envelopes, never wall height plus extra roof.
     const totalHeight = reportedHeight ?? spec.heightM;
-    const knownLevels=Boolean(hotel||clinic||b.heightEvidence?.source==='osm_levels_estimate');
+    const knownLevels=Boolean(hotel||clinic||reportedBuildingLevels(b)!==null);
     const envelope = fitBuildingEnvelope(totalHeight, spec.heightM, spec.plinthHeightM, desiredRoofRise,knownLevels?spec.levels*2.65:2.65);
     spec.plinthHeightM = envelope.plinthM;
     spec.heightM = envelope.wallM;
@@ -381,7 +387,7 @@ export function buildChunkBuildingsGeometry(
     // All ordinary buildings share one occupied-space decision. Named
     // compound evidence supplies an explicit unresolved constraint, never
     // a claim of finished upper spaces. Corrected Albert rings use the same gate.
-    const reportedLevels=source.heightEvidence?.source==='osm_levels_estimate'?Number(source.heightEvidence.value):null;
+    const reportedLevels=reportedBuildingLevels(source);
     const plan=planBuildingConstruction({id:b.id,ring,candidate,wallTopY,levels:spec.levels,reportedLevels,
       semantic:spec.semantic,gradeClear:Boolean(grade?.note.startsWith('sampled floor grade clear')||grade?.note.startsWith('sampled floor raised')),
       compoundUnresolved:Boolean(hotel),footprintConflict:()=>footprintConflict(ring,b.id),clear:p=>buildingClearance(p.e,p.s,.10,b.id)});
@@ -544,6 +550,7 @@ export function buildChunkBuildingsGeometry(
       widthM: geodesicDistanceMeters({latDeg:b.center[0],lonDeg:minLon},{latDeg:b.center[0],lonDeg:maxLon}),
       depthM: geodesicDistanceMeters({latDeg:minLat,lonDeg:b.center[1]},{latDeg:maxLat,lonDeg:b.center[1]}),
       heightM: envelope.plinthM + envelope.wallM + envelope.roofM,
+      footprintAreaM2:absArea,
       levels: spec.levels,
       constructedLevels:outcome.constructedLevels,
       construction:outcome,

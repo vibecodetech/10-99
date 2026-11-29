@@ -24,12 +24,14 @@
  * File: src/planet/chunkBuildingDetails.ts; L3, owns spec and emitted detail buffers.
  * Public: architectural spec, classifier, facade emitters and inspector types.
  * v0.1.30 inspector construction outcome from buildingConstructionPolicy.ts.
+ * v0.1.43 independent reportedBuildingLevels.ts and optional footprint area.
  * Inspector constructedLevels distinguishes actual interior geometry from facade levels;
  * consumer devDiagnosticsTab.ts. Issue #1; tests building-two-storeys.ts.
  * Units: local metres; no source mutation; source-backed facility classes included.
  * Tests: urban-detail-repair.ts, urban-engine-continuity.ts; CHANGELOG.md (0.1.11-alpha).
  */
 
+import {reportedBuildingLevels} from '../world/reportedBuildingLevels.ts';
 import type {NarcoBuilding} from '../world/worldRegistryTypes.ts';
 import type {ConstructionOutcome} from './buildingConstructionPolicy.ts';
 import {
@@ -62,6 +64,8 @@ export interface BuildingInspectRecord {
   widthM: number;
   depthM: number;
   heightM: number;
+  /** Horizontal footprint area, never cadastral parcel area. */
+  footprintAreaM2?:number;
   levels: number;
   /** Actual emitted interior levels, distinct from represented facade bands. */
   constructedLevels?:number;
@@ -213,7 +217,7 @@ export function getArchitecturalSpec(
   // Source dimensions and source floor-count estimates must not be capped by an archetype.
   const sourceHeight = (b.heightEvidence?.source === 'osm_height' || b.heightEvidence?.source === 'osm_levels_estimate') && Number.isFinite(b.height) && b.height > 0;
   const heightM = sourceHeight ? b.height : Math.max(minHeight, rawHeight);
-  const reportedLevels = b.heightEvidence?.source === 'osm_levels_estimate' ? Number(b.heightEvidence.value) : NaN;
+  const reportedLevels = reportedBuildingLevels(b) ?? NaN;
   const levels = Math.max(1, Math.round(Number.isFinite(reportedLevels) && reportedLevels > 0 ? reportedLevels : heightM / floorHeightM));
   const plinthHeightM =
     semantic === 'residential'

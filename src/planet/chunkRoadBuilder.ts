@@ -26,7 +26,8 @@
  * Edge paint uses roadMarkingPolicy.ts; width uses shared corridor resolver.
  * v0.1.42 roadSurfaceAppearance.ts routes tagged unpaved vehicle ribbons to a
  * separate shared material; same exact support, no invented longitudinal paint.
- * Junction pads, bridges and independent pedestrian paths retain prior finish.
+ * v0.1.43 all-explicit-unpaved junctions use rough finish; mixed/unknown junctions,
+ * bridges and independent paths retain prior finish. Resolved sidewalk sides govern ribbons.
  * File: src/planet/chunkRoadBuilder.ts; layer L3, owns emitted geometry and support records.
  * Consumer: src/planet/narcoChunk3dManager.ts. Public: buildChunkRoadsGeometry, ChunkRoadGeometries, RoundaboutIslandSpec.
  * Non-responsibilities: surveyed street widths, source relocation, runtime asset persistence.
@@ -180,13 +181,18 @@ export function buildChunkRoadsGeometry(
     });
   }
 
-  // Pass 2: Circular asphalt junction pads at shared intersection nodes + disk colliders
+  // All-explicit-unpaved junctions retain their rough finish; mixed/unknown stay provisional asphalt.
+  const junctionFinishes=new Map<string,boolean>();
+  for(const rc of corridor.roads)if(!rc.isFootway)for(const p of rc.pts){
+    if(corridor.junctions.has(p.key))junctionFinishes.set(p.key,(junctionFinishes.get(p.key)??true)&&isExplicitUnpavedRoad(rc.road));
+  }
+  // Pass 2: Junction pads and identical disk colliders
   for (const node of corridor.junctions.values()) {
     if (node.count < 2 || node.maxHalfW < 2.0 || node.insideRoundabout || !ownsJunction(node.key)) continue;
     const padR = node.maxHalfW * 1.1;
     const padY = node.y + node.maxLayer - 0.004;
     const padAsl = node.rawElev + node.maxLayer;
-    pushDisk(asphalt, node.e, padY, node.s, padR, 16, 0.16, 0);
+    pushDisk(junctionFinishes.get(node.key)===true?unpaved:asphalt, node.e, padY, node.s, padR, 16, 0.16, 0);
     disks.push({
       centerLat: node.lat,
       centerLon: node.lon,
@@ -201,7 +207,7 @@ export function buildChunkRoadsGeometry(
   // Pass 3: Mitered road ribbons, continuous outer sidewalks, markings & roundabouts
   for (const rc of corridor.roads) {
     if (!ownsRoad(rc.road.id)) continue;
-    const {road, pts, width, halfW, layerY, isFootway, isMajor, isResidential, roundabout} = rc;
+    const {road, pts, width, halfW, layerY, isFootway, isMajor, roundabout} = rc;
     const isRoundabout = Boolean(roundabout);
     const nPts = pts.length;
     if (nPts < 2) continue;
@@ -379,7 +385,7 @@ export function buildChunkRoadsGeometry(
 
       // The same emitter owns ordinary interrupted sidewalks and continuous
       // lowered landing aprons, including the exact visible support triangles.
-      if((isMajor||isResidential)&&!isRoundabout&&!rc.segInRoundaboutZone[i]){
+      if(!isRoundabout&&!rc.segInRoundaboutZone[i]&&(rc.leftEdgeMode[i]==='sidewalk'||rc.rightEdgeMode[i]==='sidewalk')){
         emitRoadSidewalkSpans({rc,i,segLen,trimStart,trimEnd,step:swStepH,width:swW,v0,v1,
           left:[lA,lB,leftOuterSw[i],leftOuterSw[i+1]],right:[rA,rB,rightOuterSw[i],rightOuterSw[i+1]],
           // Fill sidewalk breaks with lowered, grade-following crossing aprons.
