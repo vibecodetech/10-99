@@ -24,3 +24,6 @@ No scope deletion. Startup issue #13 remains a production integration blocker; d
 
 ### v0.1.39 owner recording response
 Cloudflare preview 9338004e-8216-4cc0-a87f-365735706b75 exact 85931506e54dc865410e8648e4e7aaeab4529c93 passed 49/49 geometry and deployed v0.1.38; owner recording shows unresolved performance and location fidelity. National DEM refresh slice advances milestone 7 but does not close it. 50th fixture registered, validation pending. See MS1129 recording register; 6/15 scoped PASS remains. GitLab quota blocked; Cloudflare preview independent; browser and owner acceptance open.
+
+### Latest validated engineering baseline
+v0.1.39 SHA cd582c978f0addb2fabdb88fecdfe6f3b3e69338: Cloudflare 50/50 geometry PASS and preview deploy; national DEM cache, actual Macal shared provisional stage fixture pass. v0.1.38 settlement fixture included in successful gate. Milestones 7–9 and 11 remain partial (source resolution, survey, datum, physical parity and latency). 1–6 scoped PASS unchanged, 6/15 = 40%; 10,12,13,15 open, 14 partial. v0.1.40 height/atlas equivalence fixture registered; validation pending. No change to geographic accuracy or owner acceptance claims.

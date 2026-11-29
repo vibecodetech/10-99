@@ -6,6 +6,12 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.40-alpha] — 2026-11-29
+### Shared physical sampling and atlas responsiveness
+- Extract terrainSampleCore.ts from the same elevation/hydrology algorithm. Height-only physics and construction queries skip presentation climate/biome classification; rendering continues to use the identical core.
+- Avoid redrawing the open atlas on unchanged marker telemetry. Source hydration, interactions and real marker movement continue to invalidate. Reuse the exact Mercator viewport centre and wrap span per draw.
+- Add cold/hydrated height and viewport parity, actual Macal and marker invalidation regression (51st geometry suite). No reduced geometry coverage or timeout weakening. Full browser responsiveness and construction stalls remain unverified.
+
 ## [0.1.39-alpha] — 2026-11-29
 ### Inland terrain hydration
 - Refresh national DEM-dependent cached terrain when the DEM hydrates, not only Belize City tiles. Preserve bounded streaming and old mesh until replacement. Add actual Mountain Pine Ridge source and cold/hydrated tile fixture (50th geometry suite). No source elevation changes or survey claims.

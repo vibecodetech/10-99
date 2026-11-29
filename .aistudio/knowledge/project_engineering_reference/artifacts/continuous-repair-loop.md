@@ -145,3 +145,6 @@ Build 7b79c1b4-7396-49ed-954c-f3dfa7f63a1d exact SHA 4b9b4b7362e567efec09b490697
 
 ### MS1129 candidate v0.1.39
 Owner requests coordinated video defect repair. v0.1.38 Cloudflare preview 9338004e-8216-4cc0-a87f-365735706b75 exact 8593150 49/49 geometry PASS and preview deploy SUCCESS; production main 0166184 unchanged, GitLab CI quota blocked. Three recordings sampled and MS1129-01..10 registered, no scope deletion. Confirmed national DEM cache refresh corrected in candidate. 50th geometry suite registered, preview validation pending. Inland sea-level water contracts, issue #13 and video performance/terrain/collision/architecture/flight remain open. Keep draft MR !1; no production promotion. Repair timer still disabled; no automatic schedule change.
+
+### 2026-11-29 owner recording response
+MS1129 register added with 10 defect groups from 127 sampled frames of three recordings. Cloudflare exact v0.1.39 cd582c978f0addb2fabdb88fecdfe6f3b3e69338 deployed preview, 50/50 geometry PASS. v0.1.40 height/atlas optimization candidate registered 51st regression. Issue #13 and owner acceptance remain open; production main unchanged, no scheduler change. Do not mark complete based on compilation or scoped fixtures.

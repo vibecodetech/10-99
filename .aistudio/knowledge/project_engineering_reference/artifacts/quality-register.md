@@ -104,3 +104,6 @@ src/character/characterSpawnLocation.ts now owns spawn candidate search formerly
 
 ## v0.1.38 legacy ground concern
 settlementBuilder.ts pre-existing oversized module receives truthful header and delegates terrain sampling/inverse occupancy to settlementGroundFrame.ts; chart reused from localTerrainFrame.ts. No arbitrary splitting or claim of full SRP closure; rendering, signage, regional procedural layouts and legacy landmark construction remain decomposition candidates. tests/settlement-ground-scale.ts registered. Generated maps require CI (quota blocked).
+
+### v0.1.40 responsibility extraction
+geospatialPipeline.ts delegates height/hydrology to terrainSampleCore.ts; fullMapView.ts uses atlasDrawPolicy.ts; internalMapRenderer.ts uses mercatorViewport.ts. Consumer/import/test mapping and headers updated at touched boundaries; full generated map refresh and historical oversized module refactors remain open (GitLab quota). No generated or vendor source edited.

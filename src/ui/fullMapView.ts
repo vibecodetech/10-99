@@ -16,11 +16,14 @@
  * Invariants:
  *   - ZERO external geographical network calls; displays mandatory ODbL & Open
  *     DEM attribution in footer.
+ * v0.1.40: atlasDrawPolicy.ts suppresses unchanged marker redraws; source/interaction invalidations remain.
+ * Test: tests/terrain-atlas-query-parity.ts; browser performance not accepted.
  * Limitations:
  *   - Street-level building & road detail is complete across Belize; outside
  *     Belize renders global borders, highways, rivers, settlements, and relief.
  */
 
+import {atlasMarkerChanged} from './atlasDrawPolicy.ts';
 import {DEFAULT_SPAWN_BELIZE} from '../constants.ts';
 import {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
 import {
@@ -280,9 +283,11 @@ export class FullMapView {
   }
 
   syncPlayer(playerCoord: GeodeticCoord, playerHeadingDeg: number): void {
+    // Retain current altitude for other actions without redrawing an unchanged marker.
+    const changed=atlasMarkerChanged(this.playerCoord,this.playerHeadingDeg,playerCoord,playerHeadingDeg);
     this.playerCoord = {...playerCoord};
     this.playerHeadingDeg = playerHeadingDeg;
-    if (this.open) this.scheduleDraw();
+    if (this.open && changed) this.scheduleDraw();
   }
 
   private resizeCanvas(): void {
