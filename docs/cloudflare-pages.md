@@ -16,6 +16,9 @@ Cloudflare builds independently install pinned dependencies, run typecheck/unit/
 
 References: https://developers.cloudflare.com/workers/ci-cd/builds/ and https://developers.cloudflare.com/workers/previews/ . Historical procedures below are retained for provenance only and are not instructions to execute.
 
+### First native preview result (2026-11-29)
+Build 7b79c1b4-7396-49ed-954c-f3dfa7f63a1d exact SHA 4b9b4b7362e567efec09b49069730df06f756c9f: build command SUCCESS, 49/49 geometry PASS, Vite compilation and release preflight PASS (156 files, 104 world files). Preview deployment FAIL because Wrangler 4.169.1 requires a `previews` block. Added empty `previews` block to wrangler.jsonc; top-level assets/production configuration unchanged, per https://developers.cloudflare.com/workers/previews/configuration/#wrangler-configuration-file . New automatic preview validation pending; no gameplay version change. Startup issue #13, full browser validation, GitLab-specific gates and full Stage 1 acceptance remain open. Production deployment eef07c70-2185-4fec-9a19-d49bdce40d0f preserved.
+
 ---
 
 # 10-99 — Automatic preview deployment
