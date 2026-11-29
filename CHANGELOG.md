@@ -6,6 +6,12 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.58-alpha] — Finite median pairing and rounded exposed ends
+- v0.1.57 exact Cloudflare 65/65 PASS https://3ba32421-10-99.10-99.workers.dev. Owner 175142 recording visual FAIL, Street View confirms narrow yellow splitter curbs, red roadside curbs and flowing approach geometry.
+- Require shared road identity and opposing finite segments before inferring median. Bound width to minimum available gap and clip inner sidewalk only over paired extent. Parallel actual vehicle overlaps now cut inferred/explicit raised sidewalk spans, without cutting mere touching edges. Avoid unrelated-road pairing.
+- Rounded exposed median ends, exact mesh-derived support, adaptive junction fan resolution. No surveyed splitter dimensions, yellow/red curb evidence overlay, continuous curved entry flares, full path union or water-hole closure.
+- 66 suites registered, exact Cloudflare validation pending.
+
 ## [0.1.57-alpha] — Surviving path ownership
 - Index only physically surviving mapped path spans after vehicle and measured pavement cuts, rather than allowing invisible clipped paths to suppress sidewalks.
 - Keep positive separate path fixture outside vehicle cut; add negative intruding path fixture. No removal of earlier geometric assertions.

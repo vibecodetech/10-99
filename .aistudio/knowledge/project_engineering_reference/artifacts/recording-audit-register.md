@@ -449,3 +449,6 @@ Screen Recording 2026-11-29 172542.mp4, 208.733s, 42 regularly sampled frames; v
 
 ### MS1725 v0.1.57 follow-up
 Identified pre-validation edge case: a vehicle-clipped path could suppress inferred sidewalk although no physical path survives. Correct ownership order and index complementary surviving intervals. Negative regression added. v0.1.56 validation still running at preparation; no acceptance claim.
+
+### MS1751 — owner 175142 recording, 282.30s, 56 sampled frames
+v0.1.57 gameplay 00:00–02:40 shows raised interior sidewalk fragments, angular green median ends, abrupt material transitions, canal edges and roundabout approach gaps. 02:45–04:42 Street View Coney approach: continuous swept road, narrow yellow rounded divider curbs, red outside curbs, landscaped island and landward pedestrian pavement. No new precise widths derived from perspective. v0.1.58 finite opposing road pairing, parallel sidewalk overlap cuts, rounded exposed ends and adaptive junction fans candidate; full outer geometry, exact curb finish, actual bike path position and architectural/terrain defects OPEN. 66 suites pending; previous exact 65/65 PASS.

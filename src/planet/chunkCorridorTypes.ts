@@ -17,12 +17,14 @@
  * Invariants:
  *   - Pure functions & immutable data structures; zero side effects or network calls.
  * Limitations:
+ * v0.1.58 medianPairPolicy.ts bounds pairing to same named/ref opposing finite segments.
  * v0.1.56 reject paired medians on either roundabout approach.
  *   - Dual-carriageway pairing operates within the supplied chunk road array.
  */
 
 // Compatibility export for existing topology, clearance and diagnostic callers.
 export {getEffectiveRoadWidth} from './roadDimensionPolicy.ts';
+import {canPairCarriageways,finiteMedianSpan} from './medianPairPolicy.ts';
 import {resolveWaterwayDimensions} from '../world/waterwayDimensions.ts';
 import type {NarcoRoad, NarcoWaterway} from '../world/worldRegistryTypes.ts';
 import type {WaterwayRailProfile} from '../world/waterwayRailPolicy.ts';
@@ -70,6 +72,9 @@ export interface RoundaboutEnvelope {
 
 export interface MedianStripSpec {
   roadId: string;
+  /** Rounded exposed ends, assigned after all clipping. */
+  roundStart?:boolean;
+  roundEnd?:boolean;
   ax: number;
   az: number;
   bx: number;
@@ -249,72 +254,39 @@ export function resolveDualCarriagewayMedians(
   metersPerLat: number,
   metersPerLon: number
 ): MedianStripSpec[] {
-  const medians: MedianStripSpec[] = [];
-  const majorRoads = resolvedRoads.filter((r) => r.isMajor && !r.roundabout);
-
-  for (let ai = 0; ai < majorRoads.length; ai++) {
-    const rA = majorRoads[ai];
-    for (let si = 0; si < rA.pts.length - 1; si++) {
-      if (rA.segInRoundaboutZone[si]) continue;
-      const a0 = rA.pts[si];
-      const a1 = rA.pts[si + 1];
-      const adx = a1.e - a0.e;
-      const adz = a1.s - a0.s;
-      const aLen = Math.hypot(adx, adz);
-      if (aLen < 2.2) continue;
-      const aux = adx / aLen;
-      const auz = adz / aLen;
-      const anx = -auz;
-      const anz = aux;
-      const amx = (a0.e + a1.e) * 0.5;
-      const amz = (a0.s + a1.s) * 0.5;
-
-      for (let bi = 0; bi < majorRoads.length; bi++) {
-        if (ai === bi) continue;
-        const rB = majorRoads[bi];
-        for (let sj = 0; sj < rB.pts.length - 1; sj++) {
-          // Neither side of a paired median may occupy a roundabout approach.
-          if(rB.segInRoundaboutZone[sj])continue;
-          const b0 = rB.pts[sj];
-          const b1 = rB.pts[sj + 1];
-          const bdx = b1.e - b0.e;
-          const bdz = b1.s - b0.s;
-          const bLen = Math.hypot(bdx, bdz);
-          if (bLen < 2.2) continue;
-          if (Math.abs((aux * bdx + auz * bdz) / bLen) < 0.84) continue;
-
-          const {dist, t} = pointToSegmentDist2D(amx, amz, b0.e, b0.s, b1.e, b1.s);
-          if (dist < rA.halfW + rB.halfW - 1.0 || dist > rA.halfW + rB.halfW + 7.5) continue;
-          if (t < 0.02 || t > 0.98) continue;
-
-          const signedLat = (b0.e + bdx * t - amx) * anx + (b0.s + bdz * t - amz) * anz;
-          const side: -1 | 1 = signedLat >= 0 ? 1 : -1;
-          if (side < 0) rA.leftEdgeMode[si] = 'median';
-          else rA.rightEdgeMode[si] = 'median';
-
-          const gapW = dist - rA.halfW - rB.halfW;
-          if (ai < bi && gapW >= 0.45 && gapW <= 6.2) {
-            const medOffset = rA.halfW + gapW * 0.5;
-            medians.push({
-              roadId: rA.road.id,
-              ax: a0.e + side * anx * medOffset,
-              az: a0.s + side * anz * medOffset,
-              bx: a1.e + side * anx * medOffset,
-              bz: a1.s + side * anz * medOffset,
-              lat1: a0.lat - (side * anz * medOffset) / metersPerLat,
-              lon1: a0.lon + (side * anx * medOffset) / metersPerLon,
-              lat2: a1.lat - (side * anz * medOffset) / metersPerLat,
-              lon2: a1.lon + (side * anx * medOffset) / metersPerLon,
-              widthM: Math.max(0.75, gapW + 0.18),
-              yStart: a0.y + rA.layerY + 0.12,
-              yEnd: a1.y + rA.layerY + 0.12,
-              aslStart: a0.rawElev + rA.layerY + 0.12,
-              aslEnd: a1.rawElev + rA.layerY + 0.12,
-              roadName: `${rA.road.name || 'Boulevard'} Median`,
-            });
-          }
-          break;
-        }
+  const medians:MedianStripSpec[]=[];
+  const major=resolvedRoads.filter(r=>r.isMajor&&!r.roundabout&&!r.isFootway);
+  const mix=(a:number,b:number,t:number)=>a+(b-a)*t;
+  // Each pair is processed once for solid construction; both sides still
+  // receive finite inner-sidewalk exclusions. No whole-segment overhang.
+  for(let ai=0;ai<major.length;ai++)for(let bi=0;bi<major.length;bi++){
+    const a=major[ai],b=major[bi];
+    if(!canPairCarriageways(a.road,b.road))continue;
+    for(let i=0;i<a.pts.length-1;i++){
+      if(a.segInRoundaboutZone[i])continue;
+      const p=a.pts[i],q=a.pts[i+1];
+      for(let j=0;j<b.pts.length-1;j++){
+        if(b.segInRoundaboutZone[j])continue;
+        const u=b.pts[j],v=b.pts[j+1],pad=a.halfW+b.halfW+7.5;
+        if(Math.max(p.e,q.e)+pad<Math.min(u.e,v.e)||Math.min(p.e,q.e)-pad>Math.max(u.e,v.e)||
+          Math.max(p.s,q.s)+pad<Math.min(u.s,v.s)||Math.min(p.s,q.s)-pad>Math.max(u.s,v.s))continue;
+        const span=finiteMedianSpan(p,q,u,v,a.halfW,b.halfW,a.road.oneway==='-1',b.road.oneway==='-1');
+        if(!span)continue;
+        const {lo,hi,side,width,offset,nx,nz}=span;
+        const mode=side<0?a.leftEdgeMode:a.rightEdgeMode,breaks=side<0?a.leftSidewalkBreaks:a.rightSidewalkBreaks;
+        // A paired inner edge is not a second pedestrian sidewalk. Preserve
+        // unpaired tails; only complete finite coverage changes edge mode.
+        if(hi-lo>=.995)mode[i]='median';
+        else breaks[i].push([lo,hi]);
+        if(ai>=bi||width<.45)continue;
+        const len=Math.hypot(q.e-p.e,q.s-p.s);
+        if((hi-lo)*len<1)continue;
+        const at=(t:number)=>({e:mix(p.e,q.e,t)+nx*offset,s:mix(p.s,q.s,t)+nz*offset,
+         lat:mix(p.lat,q.lat,t)-nz*offset/metersPerLat,lon:mix(p.lon,q.lon,t)+nx*offset/metersPerLon,
+         y:mix(p.y,q.y,t)+a.layerY+.12,asl:mix(p.rawElev,q.rawElev,t)+a.layerY+.12});
+        const x=at(lo),y=at(hi);
+        medians.push({roadId:a.road.id,ax:x.e,az:x.s,bx:y.e,bz:y.s,lat1:x.lat,lon1:x.lon,lat2:y.lat,lon2:y.lon,
+         widthM:width,yStart:x.y,yEnd:y.y,aslStart:x.asl,aslEnd:y.asl,roadName:`${a.road.name||'Boulevard'} Median`});
       }
     }
   }

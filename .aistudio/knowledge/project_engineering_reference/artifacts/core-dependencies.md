@@ -131,3 +131,6 @@ roundaboutMeasuredEvidence.ts → roundaboutCurvePlan.ts → chunkCorridorTopolo
 
 ### v0.1.56 curve/path dependencies
 roadCurveFillets.ts, roadPathOwnership.ts → chunkCorridorTopology.ts → chunkCorridorTypes.ts/chunkRoadBuilder.ts → roadSidewalkSpans.ts/roadFootwaySpans.ts/roadPaintDrape.ts and shared mesh support; roadDimensionPolicy.ts legacy cycleway dimension. tests/path-curve-continuity.ts → validateGeometry.mjs. Full generated dependency inventory remains outstanding.
+
+### v0.1.58
+medianPairPolicy.ts → chunkCorridorTypes.ts → chunkCorridorTopology.ts → medianEndCaps.ts → chunkMedianGeometry.ts → chunkRoadBuilder.ts and support triangles. roadCrossingIntervals.ts → chunkCorridorTopology.ts → roadSidewalkSpans.ts. roundaboutCurvePlan.ts → junctionPadGeometry.ts. tests/median-boundary-continuity.ts → validateGeometry.mjs. Full inventory outstanding.

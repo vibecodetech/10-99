@@ -46,6 +46,7 @@
  * Oversized existing topology remains refactor debt.
  */
 
+import {markExposedMedianEnds} from './medianEndCaps.ts';
 import {cutMedianVehicleOpenings} from './medianVehicleOpenings.ts';
 import {roadGradeSubdivisionCount} from './roadGradeSubdivision.ts';
 import {tangentFillet} from './roadCurveFillets.ts';
@@ -618,7 +619,7 @@ export function resolveChunkCorridorTopology(
   const dryMedians=resolveChannelConflicts(candidateMedians, resolvedRoads, waterwaySegments);
   // Cut actual vehicle connections through inferred islands before emission.
   const measuredPavements=resolveMeasuredPavements(chunk,resolvedRoads,toLocalRaw,metersPerLat,metersPerLon);
-  const medians=cutMedianVehicleOpenings(measuredPavements.length?suppressMeasuredMedians(dryMedians):dryMedians,resolvedRoads);
+  const medians=markExposedMedianEnds(cutMedianVehicleOpenings(measuredPavements.length?suppressMeasuredMedians(dryMedians):dryMedians,resolvedRoads));
 
   // 6. Mid-segment road crossing & T-junction sidewalk break resolution
   //    Ensures sidewalks and curbs NEVER obstruct intersecting streets!
@@ -754,8 +755,16 @@ function resolveSidewalkCrossingBreaks(
             if(cut)rA.footwayVehicleCuts[sA.sIdx].push(cut);
             continue;
           }
-          if(dot>=0.92)continue;
+          // Parallel vehicle ribbons also own any actual overlapping raised
+          // sidewalk. Use a slight inset so mere edge contact is not a cut.
           const swWidth=rA.isMajor?1.55:1.15;
+          if(dot>=.92){
+            const left=hasLeft?sidewalkVehicleCut(sA,sB,-1,swWidth,-.025):null;
+            const right=hasRight?sidewalkVehicleCut(sA,sB,1,swWidth,-.025):null;
+            if(left)rA.leftSidewalkBreaks[sA.sIdx].push(left);
+            if(right)rA.rightSidewalkBreaks[sA.sIdx].push(right);
+            continue;
+          }
           const left=hasLeft?sidewalkVehicleCut(sA,sB,-1,swWidth):null;
           const right=hasRight?sidewalkVehicleCut(sA,sB,1,swWidth):null;
           if(left)rA.leftSidewalkBreaks[sA.sIdx].push(left);

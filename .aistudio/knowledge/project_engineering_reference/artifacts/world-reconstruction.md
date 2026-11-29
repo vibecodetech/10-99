@@ -203,3 +203,6 @@ roadCurveFillets.ts → chunkCorridorTopology.ts → shared road/sidewalk/markin
 
 ### v0.1.57 surviving path ownership
 roadPathOwnership.ts indexes only pedestrianOpenSpans after measured pavement and vehicle cuts; prevents a removed mapped path from removing an inferred sidewalk a second time. Positive physically separate path and negative vehicle intrusion fixtures added. 65 suites registered, exact validation pending. Full polygon union, shared grades and bike-path evidence open.
+
+### v0.1.58 median boundary continuity
+medianPairPolicy.ts → chunkCorridorTypes.ts limits inferred pairing to same name/ref opposing finite segments with conservative gap width and bounded inner sidewalk cuts. roadCrossingIntervals.ts / chunkCorridorTopology.ts evaluate parallel sidewalk overlap with 25mm inset. medianEndCaps.ts → chunkCorridorTopology.ts / chunkMedianGeometry.ts: exposed ends rounded within finite original footprint, exact top triangles; connected ends retain rectangular seams. junctionPadGeometry.ts adaptive shared circle resolution. tests/median-boundary-continuity.ts. 66 suites registered, validation pending. Existing independent median joins, grades, surveyed splitter/curb finishes, bike-path reconciliation and full dependency inventory remain open.
