@@ -3,13 +3,14 @@
  * L3 derives finite polygons from owner evidence and archived roads. No mesh,
  * terrain mutation, cadastral ownership or network. Consumers chunkCorridorTopology.ts,
  * measuredPavementGeometry.ts, corridorPropClearance.ts, chunkResidencyPlan.ts.
- * Depends on princessMargaretMeasuredEvidence.ts, chunkCorridorTypes.ts,
- * roadCrossingIntervals.ts. Local east/south/up metres and WGS84 degrees.
+ * Depends on princessMargaretMeasuredEvidence.ts, princessMargaretCorridorEvidence.ts,
+ * chunkCorridorTypes.ts. Local east/south/up metres and WGS84 degrees.
  * Public resolveMeasuredPavements, suppressMeasuredMedians, cutMeasuredPedestrianSpans,
  * pointInMeasuredPavement. Deterministic. Preserve actual wet intervals,
  * do not alter raw centerlines; finite scope and approximate georegistration.
  * Tests measured-princess-margaret.ts; recording-audit-register.md;
- * CHANGELOG v0.1.52. Candidate, survey and owner acceptance open.
+ * CHANGELOG v0.1.52–0.1.53. v0.1.53 corrects Local chart coordinate fields
+ * after exact Cloudflare typecheck failure. Candidate, survey and owner acceptance open.
  */
 import {PM_MEASURED,PM_PAIR} from '../world/princessMargaretMeasuredEvidence.ts';
 import {princessMargaretDividedCarriageway} from '../world/princessMargaretCorridorEvidence.ts';
@@ -82,7 +83,8 @@ export function resolveMeasuredPavements(chunk:NarcoChunkData,roads:ResolvedRoad
  if(chunk.roads.some(r=>r.id==='w_295699817'&&r.coords.some(p=>p[0]===PM_MEASURED.apronAnchor[0]&&p[1]===PM_MEASURED.apronAnchor[1]))){
   const anchor=local(...PM_MEASURED.apronAnchor),scale=PM_MEASURED.apronPixelScaleM;
   const ring=PM_MEASURED.apronPixels.map(([px,py])=>{
-   const x=anchor.e+east.halfW+(px-832)*scale,z=anchor.s+(py-596)*scale;
+   // The resolved chart returns east/south, not CorridorVertex e/s.
+   const x=anchor.east+east.halfW+(px-832)*scale,z=anchor.south+(py-596)*scale;
    // Drape vertices to the nearest existing resolved vehicle support;
    // preserve its longitudinal grade rather than flat sea-level pavement.
    let best=Infinity,y=anchor.elev+east.layerY;

@@ -54,3 +54,6 @@ Historical four-lane corridor semantics and exact observed canal end physical ca
 
 ### v0.1.52 candidate
 v0.1.51 Cloudflare 61/61 PASS. Owner supplied imagery measurements; new finite pavement, false median removal and support candidate; 62 suites pending. Stage 1 scoped 6/15 unchanged; no cadastral or owner acceptance.
+
+### v0.1.53 candidate
+v0.1.52 exact Cloudflare FAIL (typecheck); other gates NOT RUN. v0.1.53 fixes apron coordinate contract. 62 suites pending; 6/15 scoped PASS unchanged.

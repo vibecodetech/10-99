@@ -434,3 +434,6 @@ Historical contractor four-lane evidence corroborates paired mapped carriageways
 
 ### MS1532 — owner recordings and screenshots 2026-11-29
 152548(1) 317.2s and 153213 105.23s; sampled 27+21 frames. v0.1.50: gameplay 01:36–01:48 and 02:36–02:48 Page Unresponsive; 03:36–04:24 false green medians, 04:48–05:12 broken sidewalks/water; comparison 00:05–00:35 canal round ends/trees, 00:40–00:45 and 01:05–01:10 SSB broad access, 00:50–01:40 false medians and missing access. Owner screenshot labels: 22.80m total main road at junction, 9.08m St Joseph, SSB 751.66m²/164.71m, library grounds 2367.80m²/195.45m, roof outline 483.17m²/102.14m. v0.1.52 measured pavement candidate, actual georegistration and grade provisional. v0.1.51 exact build PASS 61/61 not in recording. Library, drainage grates, rounded terminal trees, building floors, overlap, water holes outside patch, freezes remain OPEN. No assertion of Google 99% accuracy or survey.
+
+### MS1532 build follow-up v0.1.53
+Owner screenshot 20261129-215516 shows served v0.1.51. v0.1.52 exact Cloudflare failed before geometry tests (two TS2339 local chart field errors). v0.1.53 corrects fields, retains all measured geometry/negative controls. Exact validation pending. No visual acceptance.

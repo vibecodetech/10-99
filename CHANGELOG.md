@@ -6,6 +6,10 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.53-alpha] — Measured pavement coordinate contract repair
+- Exact v0.1.52 Cloudflare build d027ef77-defc-4f94-883d-566fe62fbd54 failed at tsc --noEmit: Local chart returns east/south, not e/s. Correct Social Security Board apron anchor accesses. No tests or geometry assertions removed. All measured dimensions and scope retained.
+- v0.1.52 unit/world/geometry/release checks NOT RUN because typecheck stopped the build. Owner screenshot confirms v0.1.51 remained served. v0.1.53 exact validation pending; 62 regression suites registered. No visual acceptance or production promotion.
+
 ## [0.1.52-alpha] — Owner-measured road and access pavement
 - v0.1.51 exact Cloudflare 61/61 geometry and preview PASS https://bb634db7-10-99.10-99.workers.dev. New recordings v0.1.50 visual FAIL; owner measurements supersede generic geometry in local scope.
 - Build finite dry concrete infill between actual channel ends and measured 22.80 m total width at Saint Joseph station; widen exact short connector to 9.08 m, local approach patch. Remove false green median spans and cut raised pedestrian overlap. Keep actual canal openings.
