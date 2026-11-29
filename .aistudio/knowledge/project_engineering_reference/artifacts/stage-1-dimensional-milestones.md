@@ -51,3 +51,6 @@ v0.1.49 exact FAIL 55/59, material-batch probe repairs and reference-backed miss
 
 ### v0.1.51 candidate
 Historical four-lane corridor semantics and exact observed canal end physical candidate; 61 suites registered, exact validation pending. 6/15 scoped PASS unchanged. Source parcel/road widths and actual owner acceptance remain open.
+
+### v0.1.52 candidate
+v0.1.51 Cloudflare 61/61 PASS. Owner supplied imagery measurements; new finite pavement, false median removal and support candidate; 62 suites pending. Stage 1 scoped 6/15 unchanged; no cadastral or owner acceptance.

@@ -55,6 +55,6 @@ export function chunkAssetSignature(
     [...corridor.junctions.keys()].filter(k=>junctionOwners.get(k)===chunk.id),
     chunk.waterways.filter(w=>waterOwners.get(w.id)===chunk.id).map(w=>w.id),
     corridor.roads,[...corridor.junctions],corridor.roundabouts,corridor.waterwaySegments,
-    corridor.medians,corridor.culverts,[...corridor.bridgeAbutments],otherElevations,
+    corridor.medians,corridor.measuredPavements,corridor.culverts,[...corridor.bridgeAbutments],otherElevations,
   ]);
 }

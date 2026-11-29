@@ -160,6 +160,8 @@ export interface ResolvedChunkCorridor {
   roundabouts: RoundaboutEnvelope[];
   waterwaySegments: ResolvedWaterwaySegment[];
   medians: MedianStripSpec[];
+  /** Finite imagery-derived paved surfaces; absent in legacy fixtures. */
+  measuredPavements?:import('./measuredCorridorPavements.ts').MeasuredPavement[];
   culverts: CulvertCrossingSpec[];
   /** Exact connecting road surface ASL elevation keyed by quantized bridge abutment endpoint. */
   bridgeAbutments: Map<string, number>;

@@ -15,6 +15,7 @@
  * fallback. No surveyed road width, grade, lane geometry or L2 persistence claim.
  * Knowledge unified-construction.md; CHANGELOG v0.1.32-alpha. CI pending.
  */
+import {measuredSaintJosephConnectorWidth} from '../world/princessMargaretMeasuredEvidence.ts';
 import {fallbackRoadWidthM} from '../world/roadWidthDefaults.mjs';
 import type {NarcoRoad} from '../world/worldRegistryTypes.ts';
 import {correctedCarriagewayWidth,pedestrianDeckWidth} from '../world/reconstructionCorrections.ts';
@@ -40,6 +41,8 @@ export function resolveRoadDimensions(road:NarcoRoad):RoadDimensionResult{
  if(road.bridge&&road.id===SWING_BRIDGE_ID)return result(SWING_SECTION.carriagewayM,'local-reconstruction');
  const source=road.widthEvidence?.source;
  if(source==='osm_width'||source==='osm_lanes_estimate')return result(road.width,source);
+ const measured=measuredSaintJosephConnectorWidth(road);
+ if(measured!==null)return result(measured,'local-reconstruction');
  const reconciled=correctedCarriagewayWidth(road);
  if(reconciled!==null)return result(reconciled,'local-reconstruction');
  const known=Number.isFinite(road.width)&&road.width>0;

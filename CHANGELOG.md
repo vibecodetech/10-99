@@ -6,6 +6,12 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.52-alpha] — Owner-measured road and access pavement
+- v0.1.51 exact Cloudflare 61/61 geometry and preview PASS https://bb634db7-10-99.10-99.workers.dev. New recordings v0.1.50 visual FAIL; owner measurements supersede generic geometry in local scope.
+- Build finite dry concrete infill between actual channel ends and measured 22.80 m total width at Saint Joseph station; widen exact short connector to 9.08 m, local approach patch. Remove false green median spans and cut raised pedestrian overlap. Keep actual canal openings.
+- Digitize SSB concave paved apron trace calibrated to 751.66 m²; provisional georegistration at archived lower service entrance, no surveyed coordinates. Same rendered triangles for support, exclude procedural props. Library measurements recorded; building and grounds reconstruction still open.
+- 62 regression suites registered, validation pending. No new parcel data, raw source mutation, global scale change or owner acceptance.
+
 ## [0.1.51-alpha] — Princess Margaret four-lane evidence and protected canal end
 - Cisco Construction Main Street Works 9A (1996–98) records Princess Margaret Drive as four lanes. Preserve exact mapped paired carriageway dimensions; avoid opposing yellow centerlines at median gaps. Explicit contradictory source metadata wins.
 - Source-guarded main canal north terminal (rw_553113466, existing reconciled endpoint): transverse retaining concrete and coping support triangles plus yellow rail with shared finite collision. Honor crossing and bank-break clearance; no geometry if clearance unresolved. No survey, rounded island, trees or hydraulic design claim.

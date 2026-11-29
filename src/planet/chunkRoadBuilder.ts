@@ -71,6 +71,7 @@ import {emitOpenFootway} from './roadFootwaySpans.ts';
 import {emitRoadSidewalkSpans} from './roadSidewalkSpans.ts';
 import {isAlbertContinuousApron} from '../world/albertStreetEvidence.ts';
 import {roadSurfaceFinish} from './roadSurfaceAppearance.ts';
+import {emitMeasuredPavement} from './measuredPavementGeometry.ts';
 import {emitMedianGeometry} from './chunkMedianGeometry.ts';
 import {princessMargaretDividedCarriageway} from '../world/princessMargaretCorridorEvidence.ts';
 import {shouldDrawOpposingCenterline,shouldDrawProvisionalEdgeLines} from './roadMarkingPolicy.ts';
@@ -488,6 +489,11 @@ export function buildChunkRoadsGeometry(
   for(const med of corridor.medians){
     if(ownsRoad(med.roadId))emitMedianGeometry(med,curb,turf,strips,supportTriangles);
   }
+
+  // One physical owner for the measured local patches, regardless of duplicated
+  // whole-way road ownership. The archive locates these in bz_r90_c57.
+  if(chunk.id==='bz_r90_c57')for(const p of corridor.measuredPavements??[])
+    emitMeasuredPavement(p,concreteRoad,strips,anchorLat,anchorLon,metersPerLat,metersPerLon);
 
   // Clipped structure support and positively identified pedestrian crossing rails.
   emitCulvertStructures(corridor.culverts,{concrete,yellowGuardrail,barriers,metersPerLat,metersPerLon,ownsRoad});

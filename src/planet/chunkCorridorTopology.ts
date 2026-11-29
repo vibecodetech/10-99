@@ -52,6 +52,7 @@ import {corridorBankRoadBreaks} from './channelRoadClearance.ts';
 import {clipRoadToChannel} from './channelCrossingSpan.ts';
 import {resolveWaterwayRail} from '../world/waterwayRailPolicy.ts';
 import {inlandRiverOffset} from '../world/inlandRiverDatum.ts';
+import {resolveMeasuredPavements,suppressMeasuredMedians,cutMeasuredPedestrianSpans} from './measuredCorridorPavements.ts';
 import {hasObservedYellowCanalRail,reconstructWaterway} from '../world/reconstructionCorrections.ts';
 import {resolveChannelConflicts} from './channelCorridorConflicts.ts';
 import {WGS84_MEAN_RADIUS} from '../constants.ts';
@@ -591,11 +592,13 @@ export function resolveChunkCorridorTopology(
   const candidateMedians = resolveDualCarriagewayMedians(resolvedRoads, metersPerLat, metersPerLon);
   const dryMedians=resolveChannelConflicts(candidateMedians, resolvedRoads, waterwaySegments);
   // Cut actual vehicle connections through inferred islands before emission.
-  const medians=cutMedianVehicleOpenings(dryMedians,resolvedRoads);
+  const measuredPavements=resolveMeasuredPavements(chunk,resolvedRoads,toLocalRaw,metersPerLat,metersPerLon);
+  const medians=cutMedianVehicleOpenings(measuredPavements.length?suppressMeasuredMedians(dryMedians):dryMedians,resolvedRoads);
 
   // 6. Mid-segment road crossing & T-junction sidewalk break resolution
   //    Ensures sidewalks and curbs NEVER obstruct intersecting streets!
   resolveSidewalkCrossingBreaks(resolvedRoads, junctions);
+  cutMeasuredPedestrianSpans(resolvedRoads,measuredPavements);
 
   return {
     roads: resolvedRoads,
@@ -603,6 +606,7 @@ export function resolveChunkCorridorTopology(
     roundabouts,
     waterwaySegments,
     medians,
+    measuredPavements,
     culverts,
     bridgeAbutments,
     toLocalRaw,
