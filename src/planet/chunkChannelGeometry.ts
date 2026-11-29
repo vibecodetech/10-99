@@ -15,9 +15,12 @@
  * v0.1.31: waterwayRailPolicy.ts selects evidence and side/material; shared
  * physicalMetalRailing.ts emits geometry and finite barrier. Tests waterway-rail-policy.ts.
  * v0.1.32 per-bank parallel cuts retain opposite protection; tests road-dimension-policy.ts.
+ * v0.1.51 canalTerminalGeometry.ts emits exact observed endpoint with clearance guard,
+ * retaining wall, coping and rail collision. Tests princess-margaret-terminal.ts.
  * v0.1.39: elevated natural river ribbons, no unverified concrete bank.
  * Tests inland-terrain-continuity.ts. Channel stages and bank geometry provisional.
  */
+import {emitObservedCanalTerminal} from './canalTerminalGeometry.ts';
 import {railForSegment} from '../world/waterwayRailPolicy.ts';
 import {emitPhysicalMetalRailing} from './physicalMetalRailing.ts';
 import {channelBedAsl} from '../world/channelTerrainProfile.ts';
@@ -154,6 +157,9 @@ export function emitChannelGeometry(waterSegs:readonly ResolvedWaterwaySegment[]
         }
       }
     }
+    // Only the independently observed exact end receives transverse concrete
+    // and railing; the helper rejects crossing/road clearance conflicts.
+    emitObservedCanalTerminal(seg,ctx);
   }
 
 }

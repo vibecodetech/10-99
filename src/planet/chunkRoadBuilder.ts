@@ -24,6 +24,7 @@
  *   - Road/sidewalk support uses emitted top quads; median top parity delegated to chunkMedianGeometry.ts; disk parity remains separate.
  * Tests: tests/road-surface-parity.ts, tests/north-front-real-crossing.ts, tests/downtown-scale.ts.
  * Edge paint uses roadMarkingPolicy.ts; width uses shared corridor resolver.
+ * v0.1.51 princessMargaretCorridorEvidence.ts retains divided marking semantics at median gaps.
  * v0.1.49 explicit concrete road/junction batch; same emitted support triangles.
  * Tests tests/library-concrete-frontage.ts. Bridge materials remain unchanged.
  * v0.1.42 roadSurfaceAppearance.ts routes tagged unpaved vehicle ribbons to a
@@ -71,6 +72,7 @@ import {emitRoadSidewalkSpans} from './roadSidewalkSpans.ts';
 import {isAlbertContinuousApron} from '../world/albertStreetEvidence.ts';
 import {roadSurfaceFinish} from './roadSurfaceAppearance.ts';
 import {emitMedianGeometry} from './chunkMedianGeometry.ts';
+import {princessMargaretDividedCarriageway} from '../world/princessMargaretCorridorEvidence.ts';
 import {shouldDrawOpposingCenterline,shouldDrawProvisionalEdgeLines} from './roadMarkingPolicy.ts';
 import {
   resolveChunkCorridorTopology,
@@ -409,7 +411,9 @@ export function buildChunkRoadsGeometry(
           if (isRoundabout) {
             emitDashedLine(laneWhite, a, b, segLen, markStart, markEnd, nx, nz, yMark, 0.13, 3.2, 2.8, arcDist[i]);
           } else if (isMajor) {
-            const isDualCarriageway =
+            // A mapped divided road remains divided even where its island
+            // opens for a junction; use the exact historical pair evidence.
+            const isDualCarriageway = princessMargaretDividedCarriageway(road)||
               rc.leftEdgeMode[i] === 'median' || rc.rightEdgeMode[i] === 'median';
             if (isDualCarriageway) {
               emitDashedLine(laneWhite, a, b, segLen, markStart, markEnd, nx, nz, yMark, 0.11, 3.8, 3.4, arcDist[i]);

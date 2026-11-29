@@ -6,6 +6,11 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.51-alpha] — Princess Margaret four-lane evidence and protected canal end
+- Cisco Construction Main Street Works 9A (1996–98) records Princess Margaret Drive as four lanes. Preserve exact mapped paired carriageway dimensions; avoid opposing yellow centerlines at median gaps. Explicit contradictory source metadata wins.
+- Source-guarded main canal north terminal (rw_553113466, existing reconciled endpoint): transverse retaining concrete and coping support triangles plus yellow rail with shared finite collision. Honor crossing and bank-break clearance; no geometry if clearance unresolved. No survey, rounded island, trees or hydraulic design claim.
+- 61 geometry suites registered; exact validation pending. v0.1.50 build running when prepared; no previous failure waived. Actual intersection width, terminal activation/appearance, library architecture, floors, road-building overlaps, holes and freezes remain open.
+
 ## [0.1.50-alpha] — Belize reference widths and material-independent physical probes
 - v0.1.49 exact Cloudflare build 8bd02b8c-12c9-44b1-ac9e-ecb7a020d83b FAILED 55/59 geometry. Four legacy probe suites queried asphalt only; concrete was emitted separately. Update all four to include actual pavement batches, preserving ray samples, support assertions, width measurement and compressed negative control. No production promotion.
 - Shared L2/L3 roadWidthDefaults.mjs uses Belize CDB 7.2 m highway carriageway, owner 18 ft residential / 10 ft alley defaults and class-aware lane estimates for new imports. Explicit source widths/lane estimates and reviewed local overlays retain priority. Missing/type-estimated widths and tagged alley/driveway use provisional fallback; positive unclassified legacy estimates remain until evidence reconciliation. Preserve source service tag.
