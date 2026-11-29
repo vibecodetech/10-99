@@ -23,7 +23,7 @@ assert.ok(Math.abs(arc.at(-1)!.s/arc.at(-1)!.e-.4)<1e-9);
 assert.equal(tangentFillet(a,b,{e:0,s:20},5.1),null);
 assert.equal(tangentFillet(a,b,c,100),null);
 const street=make('street','secondary',6,[coord(-20,0),coord(0,0),coord(20,8)]);
-const path=make('Bike Path','cycleway',2,[coord(-20,3.8),coord(-5,3.8)]);
+const path=make('Bike Path','cycleway',2,[coord(-20,4.4),coord(-5,4.4)]);
 const far=make('Separate Walkway','footway',2,[coord(-20,-8),coord(-5,-8)]);
 const chunk:NarcoChunkData={id:'fixture',row:0,col:0,bounds:{minLat:lat-.01,maxLat:lat+.01,minLon:lon-.01,maxLon:lon+.01},roads:[street,path,far],buildings:[],waterways:[],naturalAreas:[],pois:[]};
 assert.ok(isNonVehiclePath(path));assert.equal(isNonVehiclePath(street),false);
@@ -36,6 +36,12 @@ const cycle=corridor.roads.find(r=>r.road.id===path.id)!;assert.ok(cycle.isFootw
 const built=buildChunkRoadsGeometry(chunk,lat,lon,my,mx,pipe,corridor);
 assert.ok(built.strips.some(s=>s.roadName==='Bike Path'&&s.kind==='sidewalk'&&s.triangles?.length));
 assert.ok(built.strips.some(s=>s.roadName==='Separate Walkway'&&s.triangles?.length));
+// A mapped path whose width intrudes into the vehicle ribbon is clipped;
+// it cannot remove the inferred sidewalk as though it were still present.
+const intruding={...path,coords:[coord(-20,3.8),coord(-5,3.8)]};
+const clipped=resolveChunkCorridorTopology({...chunk,roads:[street,intruding]},lat,lon,my,mx,pipe);
+assert.ok(clipped.roads[1].footwayVehicleCuts?.some(s=>s.length));
+assert.ok(!clipped.roads[0].rightSidewalkBreaks.some(s=>s.length),'clipped path cannot displace sidewalk');
 const explicit=resolveChunkCorridorTopology({...chunk,roads:[{...street,sidewalk:'both'},path,far]},lat,lon,my,mx,pipe);
 assert.ok(!explicit.roads[0].rightSidewalkBreaks.some(s=>s.length),'explicit source sidewalk preserved');
 const crossing=make('shared','residential',5,[coord(0,0),coord(0,-15)]);

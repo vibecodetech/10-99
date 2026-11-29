@@ -200,3 +200,6 @@ Owner imagery measurements Flag 50.19m island, 9.74m sample band, 4503.94m²/336
 
 ### v0.1.56 shared curves and roadside paths
 roadCurveFillets.ts → chunkCorridorTopology.ts → shared road/sidewalk/marking/support emitters. Bounded 10–40° tangent arcs, <=0.5m deviation, dry, shared source nodes/endpoints preserved, minimum offset radius. roadPathOwnership.ts → topology: explicit cycleway/pedestrian classification, grid-indexed mapped parallel path precedence over overlapping inferred sidewalks, retain explicit source sidewalk and separated paths; whole-width interval clipping is provisional, exact polygon blending/grade remains open. Generic roundabout connection disks suppressed where center within circular core, paired medians respect both approach zones. tests/path-curve-continuity.ts; 65 suites registered pending. Owner 172542 visual FAIL. No source pack mutation or new survey; full dependency inventory and legacy oversized modules outstanding.
+
+### v0.1.57 surviving path ownership
+roadPathOwnership.ts indexes only pedestrianOpenSpans after measured pavement and vehicle cuts; prevents a removed mapped path from removing an inferred sidewalk a second time. Positive physically separate path and negative vehicle intrusion fixtures added. 65 suites registered, exact validation pending. Full polygon union, shared grades and bike-path evidence open.

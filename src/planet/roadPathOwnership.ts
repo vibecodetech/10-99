@@ -7,13 +7,14 @@
  * Preserve explicit mapped paths and non-overlapping parallel routes; only
  * suppress inferred sidewalk intervals that intersect a nearby parallel path.
  * Explicit sidewalk tags retain precedence; no fabricated cycleway classification.
+ * v0.1.57 index only physical path spans surviving vehicle/apron cuts.
  * Grid bounds limit work; no IO. Whole-width suppression may leave partial
  * uncovered sidewalk width; exact polygon union and shared grade remain open.
  * Knowledge world-reconstruction.md; CHANGELOG v0.1.56-alpha. Candidate.
  */
 import type {NarcoRoad} from '../world/worldRegistryTypes.ts';
 import type {ResolvedRoadCorridor} from './chunkCorridorTypes.ts';
-import {sidewalkVehicleCut} from './roadCrossingIntervals.ts';
+import {pedestrianOpenSpans,sidewalkVehicleCut} from './roadCrossingIntervals.ts';
 export function isNonVehiclePath(road:NarcoRoad):boolean{
  return ['footway','path','steps','cycleway','pedestrian'].includes(road.highway);
 }
@@ -36,7 +37,13 @@ export function cutInferredSidewalkOverlaps(roads:ResolvedRoadCorridor[]):void{
   if(!r.isFootway||r.road.bridge||r.road.highway==='steps')continue;
   for(let i=0;i<r.pts.length-1;i++){
    const s=segment(r,i);if(s.len<.05)continue;
-   for(const k of cells(s,s.halfW)){const bucket=grid.get(k)??[];bucket.push(s);grid.set(k,bucket);}
+   // Only surviving physical path spans can displace inferred sidewalk.
+   // A path clipped by a carriageway/apron must not leave a second hole.
+   for(const [a,b] of pedestrianOpenSpans(r.footwayVehicleCuts?.[i]??[])){
+    if((b-a)*s.len<.05)continue;
+    const p={ax:s.ax+(s.bx-s.ax)*a,az:s.az+(s.bz-s.az)*a,bx:s.ax+(s.bx-s.ax)*b,bz:s.az+(s.bz-s.az)*b,len:(b-a)*s.len,halfW:s.halfW};
+    for(const k of cells(p,p.halfW)){const bucket=grid.get(k)??[];bucket.push(p);grid.set(k,bucket);}
+   }
   }
  }
  if(!grid.size)return;

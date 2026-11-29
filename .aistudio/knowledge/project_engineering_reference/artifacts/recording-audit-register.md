@@ -446,3 +446,6 @@ Owner reports angular road joins and roundabouts; screenshots establish measured
 
 ### MS1725 — owner recording 2026-11-29
 Screen Recording 2026-11-29 172542.mp4, 208.733s, 42 regularly sampled frames; v0.1.55. 00:00–00:20 generic Flag island, 00:25–00:40 overpass path overlap, 00:45–01:15 canal edge gaps, 01:20–01:40 overlapping/fragmented sidewalks, 01:45–02:15 angular Coney approach and median fragments, 02:20–03:29 aerial reference discrepancy. Owner identifies roadside bike paths on street side and sidewalks landward. Source pack contains footway tags but no confirmed bike classification for those particular paths. v0.1.56 shared bounded tangent arcs, mapped path overlap ownership, explicit cycling semantics, ring pad and median exclusions candidate. Exact local bike path locations, blended grades, full approach flares, water gaps and architecture OPEN. Visual FAIL; 65 suites pending.
+
+### MS1725 v0.1.57 follow-up
+Identified pre-validation edge case: a vehicle-clipped path could suppress inferred sidewalk although no physical path survives. Correct ownership order and index complementary surviving intervals. Negative regression added. v0.1.56 validation still running at preparation; no acceptance claim.

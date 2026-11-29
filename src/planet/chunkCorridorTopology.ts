@@ -623,8 +623,9 @@ export function resolveChunkCorridorTopology(
   // 6. Mid-segment road crossing & T-junction sidewalk break resolution
   //    Ensures sidewalks and curbs NEVER obstruct intersecting streets!
   resolveSidewalkCrossingBreaks(resolvedRoads, junctions);
-  cutInferredSidewalkOverlaps(resolvedRoads);
   cutMeasuredPedestrianSpans(resolvedRoads,measuredPavements);
+  // Resolve ownership only after all vehicle and measured pavement cuts.
+  cutInferredSidewalkOverlaps(resolvedRoads);
 
   return {
     roads: resolvedRoads,

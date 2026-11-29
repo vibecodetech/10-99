@@ -6,6 +6,11 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.57-alpha] — Surviving path ownership
+- Index only physically surviving mapped path spans after vehicle and measured pavement cuts, rather than allowing invisible clipped paths to suppress sidewalks.
+- Keep positive separate path fixture outside vehicle cut; add negative intruding path fixture. No removal of earlier geometric assertions.
+- v0.1.56 Cloudflare running at preparation; exact v0.1.57 validation pending. 65 suites registered. Partial-width clipping and actual local bike path verification remain open.
+
 ## [0.1.56-alpha] — Shared tangent bends and mapped path precedence
 - v0.1.55 exact Cloudflare build 65009a3e-1430-491c-b183-56b5f68a8dca succeeded; owner recording 172542 (208.73s, 42 frames) shows continued visual failure of approach geometry, overlapping sidewalks and water gaps.
 - Bounded tangent arcs for eligible dry open-road bends (10–40 degrees, 0.50m maximum departure, minimum radius half carriageway +2.1m, preserve shared source nodes and endpoints). Shared topology feeds road/curb/paint/support. Sharp intentional corners and wet geometry unchanged.
