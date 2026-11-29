@@ -6,6 +6,9 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.41-alpha] — Release identity integrity
+- Reject Cloudflare commit metadata that differs from the checked-out Git revision; add identity regression tests. No gameplay acceptance claimed.
+
 ## [0.1.40-alpha] — 2026-11-29
 ### Shared physical sampling and atlas responsiveness
 - Extract terrainSampleCore.ts from the same elevation/hydrology algorithm. Height-only physics and construction queries skip presentation climate/biome classification; rendering continues to use the identical core.

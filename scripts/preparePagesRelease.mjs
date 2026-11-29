@@ -3,16 +3,17 @@
  * Responsibilities: file limits, copied world-byte parity and release identification.
  * Non-responsibilities: building the game, external network access, deployment.
  * Architecture layer: release tooling. Depends on Node filesystem and crypto APIs.
- * File: scripts/preparePagesRelease.mjs; consumer: npm run build:pages and engineering CI.
- * Depends additionally on scripts/validateReleaseVersion.mjs; consumers: .gitlab/ci/engineering.yml, npm run build:pages; test: browser release identity.
+ * File: scripts/preparePagesRelease.mjs; consumer: npm run build:pages and Cloudflare Workers Builds.
+ * Depends additionally on release version and commit validators; consumer: npm run build:pages; test: browser release identity.
  * Invariants: matching game/changelog/package version; no missing or changed world files; no symlink or oversized asset.
  * Side effects: writes dist/release.json only after the release checks succeed.
  * Failure modes: throws on an incomplete build, stale world bytes or exceeded limits.
  * State: job-local dist; units: bytes and Git SHA; deterministic for identical inputs.
  * Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/operations.md.
- * Status: GitLab identity support implemented; first CI run pending.
+ * Status: Cloudflare checkout identity guard implemented; exact-SHA validation pending.
  */
 import fs from 'node:fs';
+import {validateBuildCommit} from './validateBuildCommit.mjs';
 import {validateReleaseVersion} from './validateReleaseVersion.mjs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
@@ -46,8 +47,9 @@ if(builtWorld.size) throw Error('Unexpected stale world assets: '+[...builtWorld
 const files=inventory(dist).filter(f=>f.rel!=='release.json');
 if(files.length+1>maxFiles) throw Error('Cloudflare Pages free file count exceeded');
 for(const f of files) if(f.size>maxBytes) throw Error('Cloudflare Pages file size exceeded: '+f.rel);
-const commit=process.env.WORKERS_CI_COMMIT_SHA||process.env.CF_PAGES_COMMIT_SHA||process.env.CI_COMMIT_SHA||process.env.GITHUB_SHA||execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
-if(!/^[a-f0-9]{40}$/i.test(commit)) throw Error('Invalid build commit identity');
+// Cloudflare metadata must identify the actual checkout; never trust metadata alone.
+const checkout=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+const commit=validateBuildCommit(checkout,[process.env.WORKERS_CI_COMMIT_SHA,process.env.CF_PAGES_COMMIT_SHA]);
 const branch=process.env.WORKERS_CI_BRANCH||process.env.CF_PAGES_BRANCH||process.env.CI_COMMIT_REF_NAME||process.env.GITHUB_REF_NAME||execFileSync('git',['rev-parse','--abbrev-ref','HEAD'],{encoding:'utf8'}).trim();
 // Reject mismatched game, package, lockfile and changelog versions before publishing.
 const version=validateReleaseVersion();

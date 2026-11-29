@@ -107,3 +107,6 @@ Decision: keep protected main as migrated integration branch, retain archive for
 ### GitLab repair handoff and deployment blocker — 2026-11-28
 
 Pipeline 3127328348 exact 648454ab7c3bd232c76ca4b62a6e100e3d2970d3: migration 418/418 byte PASS, engineering 44/44 geometry PASS, production release and knowledge map PASS. Local core 22/8, flight 10/1, world 9/2 (PASS/FAIL observed cases); all three failed and deployed NOT RUN. Coordination issue #1 and 11 stable case issues #2–12 created through GitLab connector. .gitlab/ci/handoff.yml, tests/browser/gitlab_handoff.py and test_gitlab_handoff.py added; handoff execution and automated follow-up not yet verified. Cloudflare repository connection PUT for private GitLab project returned error 8000008, authorization required; no Worker/deployment mutation. Existing public game URL preserved. Version unchanged; no gameplay repair in this infrastructure slice.
+
+### v0.1.41-alpha release identity guard
+Cloudflare release preparation compares supplied Cloudflare SHA metadata against the actual Git checkout and rejects malformed or conflicting identities. Unit fixtures run in Cloudflare's existing validation command. Exact-SHA build, deployed browser smoke and owner acceptance remain pending.

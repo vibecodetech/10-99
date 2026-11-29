@@ -10,4 +10,4 @@
  * Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/operations.md.
  * Status: implemented; deployed identity and browser validation pending.
  */
-export const GAME_VERSION = '0.1.40-alpha';
+export const GAME_VERSION = '0.1.41-alpha';
