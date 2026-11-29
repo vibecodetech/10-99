@@ -6,6 +6,12 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.48-alpha] — Narrow physical floor stacks and canal edge mask repair
+- Exact v0.1.47 SHA a314dd5357d5ffab29bf1a9ceceee1e4585e60a7 Cloudflare build c1213754-447a-44d0-933d-f870adff0331 succeeded, release preflight and preview deployment PASS. https://ae19509d-10-99.10-99.workers.dev. Owner acceptance open.
+- Add intermediate stair lateral candidates and bounded alternate flight search rather than abandoning a complete storey stack after the first greedy placement fails. Preserve original footprint, envelope, all clearance and headroom requirements and all-or-none connected floor construction. No surveyed layouts or hotel/elevator completion.
+- Remove deliberate additional canal-mask width beyond resolved wet ribbon. Avoid unnecessary terrain fragment discard at bank/road openings; no terrain datum changes, no masking actual water. Raster and actual street hole evidence remain open.
+- 58 regression suites registered, exact Cloudflare validation pending. No new source data, no parcel or building-road overlap closure. Performance and owner traversal remain open.
+
 ## [0.1.47-alpha] — Street-facing entrances and median openings
 - Exact v0.1.46 Cloudflare build 23f8eb1f-2b73-43ad-b74b-e0fb389c6bd9 succeeded and deployed; owner recording 142401 (419 seconds) FAIL visual fidelity. Retain all prior defects, no owner acceptance.
 - Rank ordinary inferred entrances by finite road segment and outward facade normal; prioritize street-facing alternates where evidence exists, preserve reviewed hotel/Albert policy. No relocated building or surveyed entrance.

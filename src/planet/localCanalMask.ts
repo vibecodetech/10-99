@@ -8,12 +8,14 @@
  * Non-responsibilities: hydraulic simulation, actual surveyed bank outlines.
  * v0.1.36: use the same local chart as terrain vertices; far segments clipped
  * by canvas, local finite ribbon approximation remains.
+ * v0.1.48 canalMaskFootprint.ts removes the extra bank margin; tests/storey-mask-repair.ts.
  * Tests: tests/local-terrain-scale.ts chart mapping; visual mask parity pending.
  * Knowledge: planetary-continuity.md; CHANGELOG.md. Status: CI pending.
  * Invariants: no mask for unrendered canals, no whole-cell removal, no external calls.
  * Limitations: local patch only; texture resolution ~0.30 m at 620 m extent.
  */
 import * as THREE from 'three';
+import {canalMaskFootprint} from './canalMaskFootprint.ts';
 import type {ResolvedWaterwaySegment} from './chunkCorridorTypes.ts';
 import type {LocalTerrainFrame} from './localTerrainFrame.ts';
 export class LocalCanalMask{
@@ -35,12 +37,11 @@ export class LocalCanalMask{
    // physical plane as the terrain grid, not a second degrees-to-metres chart.
    frame.point(s.a.lat,s.a.lon,0,a);frame.point(s.b.lat,s.b.lon,0,b);
    const ax=a.x,az=a.z,bx=b.x,bz=b.z;
-   const len=Math.hypot(bx-ax,bz-az);if(len<.05)continue;
-   // Exact finite ribbon footprint shared with channel renderer. Slightly extend
-   // into the concrete walls to suppress green hairlines at raster pixel edges.
-   const w=s.halfW+Math.min(.12,s.halfW*.15),nx=-(bz-az)/len*w,nz=(bx-ax)/len*w;
+   // Do not discard extra terrain under absent coping at crossing/bank breaks.
+   // The mask uses the finite wet width rather than an expanded bank margin.
+   const ring=canalMaskFootprint(ax,az,bx,bz,s.halfW);if(!ring)continue;
    c.beginPath();
-   [[ax-nx,az-nz],[ax+nx,az+nz],[bx+nx,bz+nz],[bx-nx,bz-nz]].forEach(([x,z],i)=>{
+   ring.forEach(([x,z],i)=>{
     const px=(x+half)*scale,py=(z+half)*scale;
     if(i===0)c.moveTo(px,py);else c.lineTo(px,py);
    });

@@ -8,6 +8,8 @@
  * adjacent reserved flight/landing rectangles must be disjoint. Preserve envelope,
  * grade-adjusted first floor and supplied represented levels (2–12). No partial
  * stack or unconnected upper floors. Reject unsupported/unsafe plans explicitly.
+ * v0.1.48 bounded backtracking (48 planner calls, 6 distinct candidates per level)
+ * retries an earlier viable flight if a later landing cannot fit. Tests storey-mask-repair.ts.
  * Non-responsibilities: surveyed architecture, elevators, rooms, cross-chunk
  * building reconciliation, building code certification or actual source level inference.
  * Tests building-multi-storeys.ts, building-two-storeys.ts; Issue #1; CHANGELOG v0.1.25-alpha.
@@ -43,7 +45,13 @@ export function planBuildingMultiStoreys(c:Input):MultiStoreyPlan|null{
  const firstTop=c.shell.ceilingY,spacing=(c.wallTopY-firstTop)/(c.levels-1);
  if(!Number.isFinite(spacing)||spacing<2.40)return null;
  const flights:TwoStoreyPlan[]=[];
- for(let i=0;i<c.levels-1;i++){
+ let calls=0;
+ // First try the existing preferred layout. If a later flight fails, revisit
+ // earlier choices rather than immediately discarding all usable storeys.
+ // The search is bounded per building; no incomplete stack is emitted.
+ const solve=(i:number):boolean=>{
+  if(i===c.levels-1)return true;
+  if(calls>=48)return false;
   const floorY=i===0?c.shell.floorY:firstTop+(i-1)*spacing;
   const nextY=firstTop+i*spacing;
   const final=i===c.levels-2;
@@ -52,10 +60,21 @@ export function planBuildingMultiStoreys(c:Input):MultiStoreyPlan|null{
   const previous=flights.at(-1);
   // Keep a fixed original ground entry reservation as a conservative vertical
   // circulation constraint. Adjacent flights must not occupy each other's voids.
-  const plan=planTwoStoreys({ring:c.ring,shell:lower,door:c.door,wallTopY:upperCeiling,
-   sourceLevels:2,source:c.source,clear:c.clear,reserve:p=>!previous||disjoint(previous,p)});
-  if(!plan)return null;
-  flights.push(plan);
- }
+  // Reject equivalent reservations (including reversed flight direction);
+  // the same hole cannot become a distinct solution by rotating its direction.
+  const rejected=new Set<string>();
+  const key=(p:TwoStoreyPlan)=>{const b=reservation(p);return [b.e0,b.e1,b.s0,b.s1].map(v=>Math.round(v*1000)).join(':');};
+  for(let attempt=0;attempt<6&&calls<48;attempt++){
+   calls++;
+   const plan=planTwoStoreys({ring:c.ring,shell:lower,door:c.door,wallTopY:upperCeiling,
+    sourceLevels:2,source:c.source,clear:c.clear,reserve:p=>(!previous||disjoint(previous,p))&&!rejected.has(key(p))});
+   if(!plan)return false;
+   flights.push(plan);
+   if(solve(i+1))return true;
+   flights.pop();rejected.add(key(plan));
+  }
+  return false;
+ };
+ if(!solve(0))return null;
  return {ground:flights[0].ground,upper:flights.map(p=>p.upper),flights};
 }

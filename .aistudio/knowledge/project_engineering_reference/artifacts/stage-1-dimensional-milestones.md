@@ -39,3 +39,6 @@ v0.1.45 exact Cloudflare 55/55 geometry and preview PASS. Shared building/compou
 
 ### v0.1.47 owner smoke
 v0.1.46 Cloudflare build 23f8eb1f-2b73-43ad-b74b-e0fb389c6bd9 succeeded, owner recording MS1424 FAIL visual and source fidelity. v0.1.47 finite street frontage and median crossing cuts improve 9/12/13 but do not close milestone gates. 57 suites registered, exact validation pending; 6/15 scoped PASS remains 40%. No owner acceptance or source pack update.
+
+### v0.1.48 candidate
+v0.1.47 exact Cloudflare success and preview https://ae19509d-10-99.10-99.workers.dev. v0.1.48 bounded connected-storey search and wet mask edge correction advance 7/12/13; 58 suites registered, validation pending. 6/15 scoped PASS remains unchanged; no new survey, actual owner acceptance or complete overlap/holes closure.
