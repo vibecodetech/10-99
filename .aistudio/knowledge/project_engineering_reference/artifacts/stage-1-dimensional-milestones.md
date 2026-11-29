@@ -1,0 +1,23 @@
+# Stage 1 — world scaling and dimensional accuracy
+
+Status at 2026-11-29 Belize time. Equal-weight engineering checklist, **6/15 = 40%**; PASS refers to scoped engineering fixtures, not owner acceptance or worldwide survey. Production main `01661844ff4c6bcd1c0f06455bcd06f8f3cc5e6f` v0.1.36, 47/47 geometry; all three local browser suites failed. Earlier candidate `f4ddac11ae43cf2335802bcca0eff2afc8a6aa29` 48/48 geometry, startup latency issue #13. Remediation `7fdba89ff10d0d90167c9e8851e7f0c40b665c8e` full CI blocked by ci_quota_exceeded; MR !1 draft. New candidate v0.1.38 adds local settlement ground/occupancy; 49 geometry suites registered, not run. Separate MR !2 `d9882a505254e889d262d95614e9ce3f4b849df6` handoff guard remains unmerged and quota-blocked. Repair timer observed disabled; no schedule change.
+
+| # | Milestone | Status / evidence and remaining gate |
+|---|---|---|
+| 1 | WGS84 local measurement | PASS scoped differential fixtures v0.1.34 |
+| 2 | Detailed construction scaling | PASS scoped projection/width fixtures v0.1.34 |
+| 3 | Collision measurement | PASS scoped geometry fixtures v0.1.34; gameplay outstanding |
+| 4 | Camera obstruction | PASS scoped finite contact fixtures v0.1.34 |
+| 5 | Character spawn/slope | PASS scoped physical offset fixtures v0.1.35 |
+| 6 | Vehicle positioning/probes | PASS scoped physical offset fixtures v0.1.35 |
+| 7 | Terrain dimensional accuracy | Partial; 47/47 prior geometry PASS; DEM datum, support and actual terrain fidelity open |
+| 8 | Hydrology and waterways | Partial/blocked; 48/48 prior candidate PASS, startup latency and latest candidate CI quota unresolved |
+| 9 | Legacy settlement scaling | Partial implementation; physical ground/occupancy chart wired, new fixture registered. Full validation, fallback mesh support, provisional layouts and shared atlas/minimap context open |
+| 10 | Remaining projections | Open; atlas/minimap/overview and other consumers |
+| 11 | Vertical datum reconciliation | Open; source-specific DEM/geoid provenance and conversion |
+| 12 | Independent building dimensions | Open; measured reference assets and actual mesh comparison |
+| 13 | Independent civil dimensions | Open; measured roads, crossings, bridge/channel geometry |
+| 14 | Polar/antimeridian topology | Partial local chart and hydrology fixtures; global topology open |
+| 15 | Physical/gameplay acceptance | Open; exact deployment, player/developer traversal and owner acceptance |
+
+No scope deletion. Startup issue #13 remains a production integration blocker; do not bypass CI or merge candidate without appropriate validation. Independent bounded source work can continue on the existing engineering branch while quota is unavailable, with explicit NOT RUN status, no production change and no invented survey or test results. Next restore authorized validation capacity; run exact candidate engineering, startup traces and browser tests; address underlying latency and regressions. Atlas projection and other remaining work follow dependency order. See [geodesy-physics](geodesy-physics.md), [continuous repair](continuous-repair-loop.md), [unified construction](unified-construction.md), [validation](validation.md).

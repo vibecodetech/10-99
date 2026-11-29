@@ -9,6 +9,7 @@
  * v0.1.35 also runs tests/local-physical-offsets.ts.
  * v0.1.36 also runs tests/local-terrain-scale.ts.
  * v0.1.37 also runs tests/hydrology-metric-scale.ts.
+ * v0.1.38 also runs tests/settlement-ground-scale.ts.
  * State: process exit status; deterministic test order; child process execution only.
  * Public: CLI; units: suite counts. Fail any nonzero or failed spawn; no silent skips.
  * Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/validation.md; CHANGELOG.md.
@@ -23,7 +24,7 @@
  * Status: implemented, new suite CI pending.
  */
 import {spawnSync} from 'node:child_process';
-const tests=['chunk-traversal','road-ownership','road-geometry-ownership','north-front-traversal','bridge-parity','search-dedup','corridor-reconstruction','physical-corridor-surfaces','geodetic-bridge-traversal','terrain-coverage','camera-clearance','dump-truck','north-front-truck','road-surface-parity','waterway-precedence','swing-bridge-assembly','channel-road-continuity','north-front-real-crossing','north-front-landing','median-drain-parity','urban-engine-continuity','downtown-scale','albert-street-evidence','albert-frontage-repair','urban-detail-repair','hotel-crossings','reality-first','coastal-building-ground','building-openings','building-roof-parity','horizontal-contact-evidence','building-two-storeys','compound-building-massing','building-foundation-skirt','building-multi-storeys','building-room-partitions','building-footprint-index','building-ridge-roofs','building-concave-stairs','building-construction-policy','waterway-rail-policy','road-dimension-policy','construction-elevation-dependencies','world-metric-scale','local-physical-offsets','local-terrain-scale','hydrology-metric-scale'];
+const tests=['chunk-traversal','road-ownership','road-geometry-ownership','north-front-traversal','bridge-parity','search-dedup','corridor-reconstruction','physical-corridor-surfaces','geodetic-bridge-traversal','terrain-coverage','camera-clearance','dump-truck','north-front-truck','road-surface-parity','waterway-precedence','swing-bridge-assembly','channel-road-continuity','north-front-real-crossing','north-front-landing','median-drain-parity','urban-engine-continuity','downtown-scale','albert-street-evidence','albert-frontage-repair','urban-detail-repair','hotel-crossings','reality-first','coastal-building-ground','building-openings','building-roof-parity','horizontal-contact-evidence','building-two-storeys','compound-building-massing','building-foundation-skirt','building-multi-storeys','building-room-partitions','building-footprint-index','building-ridge-roofs','building-concave-stairs','building-construction-policy','waterway-rail-policy','road-dimension-policy','construction-elevation-dependencies','world-metric-scale','local-physical-offsets','local-terrain-scale','hydrology-metric-scale','settlement-ground-scale'];
 let failed=0;
 for(const test of tests){
   console.log('=== '+test+' ===');

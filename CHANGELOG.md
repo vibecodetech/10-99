@@ -6,6 +6,11 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.38-alpha] — 2026-11-29
+### World scale — provisional settlement terrain sampling
+- Reuse the physical local ellipsoid chart for legacy settlement road/plot ground samples and inverse occupancy. Preserve authored layout metre offsets and source heights; reject far-side occupancy aliases. Extract settlementGroundFrame.ts and add tests/settlement-ground-scale.ts.
+- This is an unmerged candidate stacked on v0.1.37 startup remediation. GitLab compute quota exhausted; full CI NOT RUN. No claim of surveyed layouts, complete legacy construction, map labels, collision, datum or gameplay acceptance.
+
 ## [0.1.37-alpha] — 2026-11-28
 ### Candidate startup remediation (not deployed)
 - Reuse bounded immutable hydrology candidate envelopes; invalidate on ingestion, preserve complete candidate coverage. Avoid empty-query frame construction and per-segment result allocations. Add cache reuse/invalidation/oversized coverage tests.

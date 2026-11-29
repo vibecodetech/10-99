@@ -20,6 +20,7 @@ Canonical repository: [10-99-group/10-99](https://gitlab.com/10-99-group/10-99),
 | Owner architectural and civil reference standard | [architectural-reference-standard.md](artifacts/architectural-reference-standard.md) |
 | Unified world construction contracts | [unified-construction.md](artifacts/unified-construction.md) |
 | Geodesy, movement and collision contracts | [geodesy-physics.md](artifacts/geodesy-physics.md) |
+| Stage 1 dimensional milestones | [stage-1-dimensional-milestones.md](artifacts/stage-1-dimensional-milestones.md) |
 | Actual local data models, storage, ERD and residency | [persistence.md](artifacts/persistence.md) |
 | Future backend, networking and security (planned) | [backend.md](artifacts/backend.md) |
 | Full scoped file/import/export snapshot and graphs | [source-inventory.md](artifacts/source-inventory.md) |

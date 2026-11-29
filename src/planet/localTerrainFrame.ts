@@ -8,7 +8,8 @@
  * Layer/state: L3 geometry math; immutable anchor and orthonormal basis.
  * Depends on: src/geodesy/wgs84.ts, src/types.ts, src/constants.ts.
  * Consumers: localEnvironment.ts, microTerrainGeometry.ts, localCanalMask.ts,
- * biomeFoliageLayer.ts; tests/local-terrain-scale.ts.
+ * biomeFoliageLayer.ts, settlementBuilder.ts via settlementGroundFrame.ts;
+ * tests/local-terrain-scale.ts, tests/settlement-ground-scale.ts.
  * Public: LocalTerrainFrame.coordinate, point. Units: degrees, ECEF/ENU metres.
  * Contract: finite local offsets within 1000 m of anchor; coordinate returns
  * reference ellipsoid height zero, point uses supplied height without bias.

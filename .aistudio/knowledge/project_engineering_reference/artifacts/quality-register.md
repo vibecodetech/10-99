@@ -101,3 +101,6 @@ Manager previously checked active IDs plus elevation revision, with asset signat
 
 ## v0.1.35 bounded responsibility extraction
 src/character/characterSpawnLocation.ts now owns spawn candidate search formerly embedded in characterController.ts; src/geodesy/localEnuOffset.ts owns local ECEF tangent offsets used by character slope/search and dumpTruckWorld.ts. New tests/local-physical-offsets.ts. Character controller remains an oversized pre-existing refactor candidate; extraction reduces one cohesive concern, not a complete governed-LOC closure. Remaining camera/input/locomotion/state decomposition and source-wide header audit stay open. No new large module introduced. New generated map CI pending.
+
+## v0.1.38 legacy ground concern
+settlementBuilder.ts pre-existing oversized module receives truthful header and delegates terrain sampling/inverse occupancy to settlementGroundFrame.ts; chart reused from localTerrainFrame.ts. No arbitrary splitting or claim of full SRP closure; rendering, signage, regional procedural layouts and legacy landmark construction remain decomposition candidates. tests/settlement-ground-scale.ts registered. Generated maps require CI (quota blocked).
