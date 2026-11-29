@@ -1,6 +1,20 @@
-# Current deployment continuity — GitLab (2026-11-28)
+# Current deployment continuity — GitLab and Cloudflare Workers (2026-11-29)
 
-Existing Worker: `10-99`, public URL https://10-99.10-99.workers.dev. Keep existing live deployment until validation succeeds. Source: private GitLab `10-99-group/10-99`, protected main, root repository. Owner must authorize Cloudflare GitLab connection in Workers & Pages → 10-99 → Settings → Builds; disconnect former source connection and select GitLab, without accessing the former provider. Build: `npm run build:pages`; Node `22.23.5`, skip redundant automatic dependency install where supported. Deploy: `npx wrangler deploy --assets ./dist --name 10-99`; choose production branch main; disable preview builds unless needed. Cloudflare native builds run independent validation; no assumption they consume GitLab artifact. Verify exact SHA via /release.json and run deployed GitLab browser suites before owner acceptance. No Cloudflare credential or dashboard access established; cutover NOT VERIFIED. Reference: https://developers.cloudflare.com/workers/ci-cd/builds/ . Historical procedures below are not current instructions; never query GitHub.
+Existing Worker: `10-99`, production URL https://10-99.10-99.workers.dev. Canonical private source: GitLab `10-99-group/10-99` (89599650), protected `main`. No GitHub access. Keep production unchanged until acceptance gates are met.
+
+## Native Cloudflare preview validation
+
+Owner enabled and saved preview builds on 2026-11-29; connected Cloudflare API confirmed:
+- GitLab production branch main and automatic builds enabled; previews enabled.
+- Production and Previews Base build command: `npm run build:pages`, root `/`, NODE_VERSION=22.23.5, SKIP_DEPENDENCY_INSTALL=1.
+- Production deploy command remains `npx wrangler deploy --assets ./dist --name 10-99`.
+- Preview command: `npx wrangler preview`. Verify actual static-asset compatibility and preview result, not production deploy.
+- Production build for 01661844ff4c6bcd1c0f06455bcd06f8f3cc5e6f (v0.1.36) succeeded. Candidate 0bc31cf1b65727450cbb77249d5f1ac3366cb7c5 (v0.1.38) remains draft MR !1, 49 registered geometry suites; GitLab CI blocked by exhausted quota.
+- At verification, Cloudflare listed no existing previews. This documentation-only commit on engineering/smoke-remediation requests the native branch-push preview workflow; version unchanged. Record actual resulting build UUID, commit and preview URL after verification. Never invoke the production-build endpoint to test a candidate.
+
+Cloudflare builds independently install pinned dependencies, run typecheck/unit/world/geometry/build and release preflight. GitLab migration byte-audit, knowledge regeneration, browser smoke and repair handoff are separate gates; Cloudflare build success alone does not establish them. Inspect actual build logs, compare preview /release.json to exact SHA and test gameplay. Browser Run compatibility and cost not verified. Issue #13 remains open; no automatic promotion or test weakening. No billing or runner changes. Repair timer remains disabled pending verified workflow/owner direction.
+
+References: https://developers.cloudflare.com/workers/ci-cd/builds/ and https://developers.cloudflare.com/workers/previews/ . Historical procedures below are retained for provenance only and are not instructions to execute.
 
 ---
 
