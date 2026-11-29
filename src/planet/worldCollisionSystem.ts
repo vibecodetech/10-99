@@ -33,6 +33,8 @@
  * Public camera query uses radius/altitude, not player body extents.
  * Tests: camera-clearance.ts, geodetic-bridge-traversal.ts, road-surface-parity.ts.
  * Spatial indexing includes actual triangle bounds; terrain drape excludes elevated decks.
+ * v0.1.44 junction fan triangles from junctionPadGeometry.ts govern player/spawn
+ * and terrain support; legacy analytic disks remain for roundabouts and fixtures.
  * Interior shell walls use finite barriers; floor triangles use the same support registry.
  * Tests: tests/hotel-crossings.ts; CHANGELOG.md (0.1.13-alpha).
  * buildingRoofSupport.ts uses actual roof triangles; legacy scalar fixtures remain supported.
@@ -91,6 +93,8 @@ export interface SurfaceDiskCollider {
   elevM: number;
   kind: 'junction' | 'roundabout' | 'sidewalk';
   name: string;
+  /** Actual emitted top fan; legacy roundabout/fixture disks retain analytic support. */
+  triangles?:readonly DeckTriangle[];
 }
 
 export interface BarrierSegmentCollider {
@@ -223,10 +227,13 @@ function buildSpatialIndex(bundle: ChunkCollisionBundle): IndexedChunk {
     const d = bundle.disks[i];
     const padLat = (d.outerRadiusM + 0.5) / mPerLat;
     const padLon = (d.outerRadiusM + 0.5) / mPerLon;
-    const r0 = Math.floor((d.centerLat - padLat) / CELL_LAT);
-    const r1 = Math.floor((d.centerLat + padLat) / CELL_LAT);
-    const c0 = Math.floor((d.centerLon - padLon) / CELL_LON);
-    const c1 = Math.floor((d.centerLon + padLon) / CELL_LON);
+    let minLat=d.centerLat-padLat,maxLat=d.centerLat+padLat,minLon=d.centerLon-padLon,maxLon=d.centerLon+padLon;
+    // Exact fan vertices can extend beyond an approximate local radius at distant anchors.
+    for(const tri of d.triangles??[])for(const [lat,lon] of tri){minLat=Math.min(minLat,lat);maxLat=Math.max(maxLat,lat);minLon=Math.min(minLon,lon);maxLon=Math.max(maxLon,lon);}
+    const r0 = Math.floor(minLat / CELL_LAT);
+    const r1 = Math.floor(maxLat / CELL_LAT);
+    const c0 = Math.floor(minLon / CELL_LON);
+    const c1 = Math.floor(maxLon / CELL_LON);
     for (let r = r0; r <= r1; r++) {
       for (let c = c0; c <= c1; c++) {
         getOrCreateCell(cells, r, c).disks.push(d);
@@ -402,6 +409,11 @@ export class WorldCollisionSystem {
 
       for (let i = 0; i < cell.disks.length; i++) {
         const d = cell.disks[i];
+        if(d.triangles){
+          const elev=deckTriangleElevation(d.triangles,latDeg,lonDeg);
+          if(elev!==null&&(best===null||elev<best))best=elev;
+          continue;
+        }
         const dist = Math.hypot((lonDeg - d.centerLon) * mPerLon, (latDeg - d.centerLat) * mPerLat);
         if (dist <= d.outerRadiusM + 0.4 && dist >= d.innerRadiusM) {
           if (best === null || d.elevM < best) best = d.elevM;
@@ -530,14 +542,22 @@ export class WorldCollisionSystem {
       // 1. Check circular junction & roundabout ring colliders
       for (let i = 0; i < cell.disks.length; i++) {
         const d = cell.disks[i];
-        const dx = (lonDeg - d.centerLon) * mPerLon;
-        const dy = (latDeg - d.centerLat) * mPerLat;
-        const dist = Math.hypot(dx, dy);
-        if (dist > d.outerRadiusM || dist < d.innerRadiusM) continue;
+        let elev:number;
+        if(d.triangles){
+          const hit=deckTriangleElevation(d.triangles,latDeg,lonDeg);
+          if(hit===null)continue;
+          elev=hit;
+        }else{
+          const dx = (lonDeg - d.centerLon) * mPerLon;
+          const dy = (latDeg - d.centerLat) * mPerLat;
+          const dist = Math.hypot(dx, dy);
+          if (dist > d.outerRadiusM || dist < d.innerRadiusM) continue;
+          elev=d.elevM;
+        }
         // Junctions obey the same upward reach as strips.
-        if (!forSpawn && d.elevM > currentAltM + 0.32) continue;
-        if (!hasCollider || d.elevM > bestColliderElev) {
-          bestColliderElev = d.elevM;
+        if (!forSpawn && elev > currentAltM + 0.32) continue;
+        if (!hasCollider || elev > bestColliderElev) {
+          bestColliderElev = elev;
           bestKind = d.kind;
           bestName = d.name;
           bestWidth = (d.outerRadiusM - d.innerRadiusM) * (d.innerRadiusM > 0 ? 1 : 2);

@@ -6,6 +6,12 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.44-alpha] — Junction physical footprint and grade-following road paint
+- Exact v0.1.43 Cloudflare build c0f311a7-aee1-4a1f-a0e9-284a7824df5c: 53/53 geometry, compilation, release preflight and preview deployment PASS. Owner acceptance remains open.
+- Register actual 16-sided junction fan triangles for spawn/player/terrain support; remove invisible ideal-circle exterior support on these pads, preserve legacy roundabout disks. No source coordinate or radius change.
+- Clip generated lane and zebra paint to the two actual mitered carriageway top triangles and interpolate each triangle's grade with 18 mm lift. No added collision; prior bridge/apron paint unaffected.
+- Add independent mesh-ray and negative support fixtures; 54 suites registered, exact Cloudflare validation pending. Surveyed junction/marking design and owner acceptance remain open.
+
 ## [0.1.43-alpha] — Dimensional inspection, building datum, sidewalks and mileposts
 - Fix v0.1.42 release-preflight mismatch: package, root lock and displayed release version synchronized. Previous exact Cloudflare build passed 52/52 geometry and compilation, failed release preflight, not deployed.
 - Display miles, feet, mph, square feet and acres while preserving SI simulation; add sampled route and local boundary measurement in F2. No legal survey or automatic routing.

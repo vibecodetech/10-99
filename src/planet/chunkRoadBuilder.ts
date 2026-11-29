@@ -26,6 +26,8 @@
  * Edge paint uses roadMarkingPolicy.ts; width uses shared corridor resolver.
  * v0.1.42 roadSurfaceAppearance.ts routes tagged unpaved vehicle ribbons to a
  * separate shared material; same exact support, no invented longitudinal paint.
+ * v0.1.44 junctionPadGeometry.ts registers emitted fan triangles; roadPaintDrape.ts
+ * clips newly generated carriageway paint to actual mitered top triangles.
  * v0.1.43 all-explicit-unpaved junctions use rough finish; mixed/unknown junctions,
  * bridges and independent paths retain prior finish. Resolved sidewalk sides govern ribbons.
  * File: src/planet/chunkRoadBuilder.ts; layer L3, owns emitted geometry and support records.
@@ -56,6 +58,8 @@ import type {WalkableBridgeDeck} from '../types.ts';
 import type {NarcoChunkData} from '../world/worldRegistryTypes.ts';
 import {emitCulvertStructures} from './chunkCulvertStructures.ts';
 import {buildContinuousBridge} from './chunkBridgeBuilder.ts';
+import {drapeRoadPaintTail} from './roadPaintDrape.ts';
+import {emitJunctionPad} from './junctionPadGeometry.ts';
 import {createRoadSurfaceProjector} from './roadSurfaceTriangles.ts';
 import {northFrontLandingSections,isNorthFrontLandingSegment,NORTH_FRONT_BEFORE,NORTH_FRONT_AFTER} from './northFrontLanding.ts';
 import {emitOpenFootway} from './roadFootwaySpans.ts';
@@ -72,7 +76,6 @@ import {
   createPosNormUvBuf,
   createPosNormUvColBuf,
   pushBox,
-  pushDisk,
   pushQuadUV,
   toBufferGeometry,
   toColoredBufferGeometry,
@@ -189,19 +192,7 @@ export function buildChunkRoadsGeometry(
   // Pass 2: Junction pads and identical disk colliders
   for (const node of corridor.junctions.values()) {
     if (node.count < 2 || node.maxHalfW < 2.0 || node.insideRoundabout || !ownsJunction(node.key)) continue;
-    const padR = node.maxHalfW * 1.1;
-    const padY = node.y + node.maxLayer - 0.004;
-    const padAsl = node.rawElev + node.maxLayer;
-    pushDisk(junctionFinishes.get(node.key)===true?unpaved:asphalt, node.e, padY, node.s, padR, 16, 0.16, 0);
-    disks.push({
-      centerLat: node.lat,
-      centerLon: node.lon,
-      outerRadiusM: padR,
-      innerRadiusM: 0,
-      elevM: padAsl,
-      kind: 'junction',
-      name: 'Road Intersection',
-    });
+    disks.push(emitJunctionPad(junctionFinishes.get(node.key)===true?unpaved:asphalt,node,anchorLat,anchorLon,metersPerLat,metersPerLon));
   }
 
   // Pass 3: Mitered road ribbons, continuous outer sidewalks, markings & roundabouts
@@ -400,6 +391,9 @@ export function buildChunkRoadsGeometry(
         const markStart = trimStart + (startIsJunction ? 0.5 : 0);
         const markEnd = segLen - trimEnd - (endIsJunction ? 0.5 : 0);
         if (markEnd > markStart + 1.2) {
+          // Only the new lane/crosswalk triangles are clipped to this actual road top;
+          // previously emitted bridge/apron paint stays in its own geometry contract.
+          const whiteStart=laneWhite.pos.length,yellowStart=laneYellow.pos.length;
           const yMark = (a.y + b.y) * 0.5 + layerY + 0.018;
           if (isRoundabout) {
             emitDashedLine(laneWhite, a, b, segLen, markStart, markEnd, nx, nz, yMark, 0.13, 3.2, 2.8);
@@ -425,6 +419,8 @@ export function buildChunkRoadsGeometry(
           } else if (width >= 5.8 && usableLen > 5.5 && shouldDrawOpposingCenterline(road)) {
             emitDashedLine(laneWhite, a, b, segLen, markStart, markEnd, nx, nz, yMark, 0.1, 3.0, 4.0);
           }
+          drapeRoadPaintTail(laneWhite,whiteStart,[ta,tb,tc,td]);
+          drapeRoadPaintTail(laneYellow,yellowStart,[ta,tb,tc,td]);
         }
       }
     }
