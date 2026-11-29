@@ -253,7 +253,8 @@ export type LocomotionState =
   | 'crouch'
   | 'jump'
   | 'fall'
-  | 'swim';
+  | 'swim'
+  | 'fly';
 
 export type CameraPerspective = 'third-person' | 'first-person';
 

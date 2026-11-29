@@ -192,7 +192,7 @@ export class HudController {
     const titleFooter = document.createElement('div');
     titleFooter.className = 'title-footer';
     titleFooter.innerHTML = `
-      <span>WASD Move · Mouse Look · Shift Sprint · Space Jump · V Camera · M Atlas · F2 Dev Mode</span>
+      <span>WASD Move · Mouse Look · Shift Sprint · Space Jump · Q Character Flight · V Camera · M Atlas · F2 Dev Mode</span>
       <span>© OpenStreetMap contributors (ODbL) · SRTM/GEBCO DEM</span>
     `;
 
@@ -327,9 +327,10 @@ export class HudController {
       <div class="controls-table">
         <span class="key-label">W A S D</span><span>Walk / Swim / Free-Flight Move</span>
         <span class="key-label">Mouse</span><span>Click canvas or drag to look around</span>
-        <span class="key-label">Shift</span><span>Sprint (6.8 m/s) / 5x Free-Flight Boost</span>
-        <span class="key-label">Space</span><span>Jump / Swim Up / Fly Up</span>
-        <span class="key-label">Ctrl / C</span><span>Crouch / Dive / Fly Down</span>
+        <span class="key-label">Shift</span><span>Sprint / Character Flight Boost / Developer Free-Flight Boost</span>
+        <span class="key-label">Space</span><span>Jump / Swim Up / Character Flight Up</span>
+        <span class="key-label">Q</span><span>Toggle Character Flight (independent of F2); press again to restore gravity</span>
+        <span class="key-label">Ctrl / C</span><span>Crouch / Dive / Character Flight Down</span>
         <span class="key-label">V</span><span>Toggle 3rd-Person / 1st-Person Camera</span>
         <span class="key-label">Scroll Wheel</span><span>Camera Distance / Flight Speed</span>
         <span class="key-label">M</span><span>Open / Close Full-Screen World Map</span>

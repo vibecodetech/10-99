@@ -24,11 +24,15 @@ import {
   SurfaceCollisionSample,
 } from '../types.ts';
 import type {WorldCollisionSystem} from '../planet/worldCollisionSystem.ts';
+import {PLAYER_FLIGHT,playerFlightVelocity} from './characterFlight.ts';
 import {HumanRig} from './humanRig.ts';
 import {clearCameraFraction} from './cameraArm.ts';
 import {cameraSurfaceFloor} from './cameraSurfaceFloor.ts';
 
 /**
+ * v0.1.54: characterFlight.ts provides independent Q player flight velocity.
+ * Shared ECEF integration, collision and camera remain in this controller;
+ * tests/character-flight.ts. No developer-camera coupling or collision bypass.
  * v0.1.22-alpha: rising head uses WorldCollisionSystem.queryInteriorCeiling;
  * physical slab/ceiling query clamps upward player velocity before horizontal contact.
  * Tests building-two-storeys.ts; Issue #1; no full swept capsule/owner acceptance.
@@ -75,6 +79,7 @@ export class CharacterController {
   private locomotion: LocomotionState = 'idle';
 
   private grounded = true;
+  private playerFlight=false;
   private coyoteTimer = 0;
   private jumpBufferTimer = 0;
   private isSubmerged = false;
@@ -150,6 +155,19 @@ export class CharacterController {
     this.isDraggingLook = false;
   }
 
+  /** Toggle only the playable body; scene owns modal/vehicle input gating. */
+  togglePlayerFlight():boolean {
+    if(!this.enabled)return this.playerFlight;
+    this.playerFlight=!this.playerFlight;
+    this.grounded=false;
+    this.coyoteTimer=0;this.jumpBufferTimer=0;
+    // Brief takeoff impulse; releasing all flight controls damps to hover.
+    this.vUp=this.playerFlight?PLAYER_FLIGHT.takeoffSpeed:0;
+    return this.playerFlight;
+  }
+
+  isPlayerFlying():boolean{return this.playerFlight;}
+
   getPerspective(): CameraPerspective {
     return this.perspective;
   }
@@ -194,6 +212,7 @@ export class CharacterController {
     this.geodetic.altMeters = spawnAlt;
     geodeticToEcef(targetLat, targetLon, spawnAlt, this.positionEcef);
 
+    this.playerFlight=false;
     this.vEast = 0;
     this.vNorth = 0;
     this.vUp = 0;
@@ -214,7 +233,7 @@ export class CharacterController {
   regroundIfSettling(): void {
     const horizSpeed = Math.hypot(this.vEast, this.vNorth);
     // Do not snap a descending/jumping/swimming player to a distant surface when an unrelated chunk hydrates.
-    if (!this.grounded || horizSpeed > 0.15 || this.keys.size > 0 || Math.abs(this.vUp) > 0.3) return;
+    if (this.playerFlight || !this.grounded || horizSpeed > 0.15 || this.keys.size > 0 || Math.abs(this.vUp) > 0.3) return;
     const rawElev = this.pipeline.sampleElevation(this.geodetic.latDeg, this.geodetic.lonDeg);
     const hit = this.queryEffectiveSurface(
       this.geodetic.latDeg,
@@ -259,7 +278,7 @@ export class CharacterController {
     const onKeyDown = (e: KeyboardEvent): void => {
       if (!this.enabled || isTypingTarget(e.target)) return;
       const code = e.code;
-      if (code === 'Space' && !e.repeat) {
+      if (code === 'Space' && !e.repeat && !this.playerFlight) {
         this.jumpBufferTimer = CHARACTER_CONSTANTS.jumpBufferSec;
         e.preventDefault();
       }
@@ -435,7 +454,7 @@ export class CharacterController {
     const waterSurface=sample.waterSurfaceElevM??0;
     const waterDepth = waterSurface-groundElev;
     const waterPresent = sample.isInlandWaterway === true || !sample.isLand;
-    const inWater = waterPresent &&
+    const inWater = !this.playerFlight && waterPresent &&
       this.geodetic.altMeters <= waterSurface+0.15 &&
       waterDepth >= Math.abs(CHARACTER_CONSTANTS.waterEntryDepth);
     this.isSubmerged = waterPresent && this.geodetic.altMeters + CHARACTER_CONSTANTS.eyeHeightStanding < waterSurface;
@@ -465,7 +484,7 @@ export class CharacterController {
     }
 
     // Slope resistance calculation when walking on land
-    if (inputLen > 0 && !inWater && this.grounded) {
+    if (!this.playerFlight && inputLen > 0 && !inWater && this.grounded) {
       const probeStep = 1.5;
       // Probe along the same ENU metre direction used by actual locomotion;
       // no latitude-dependent artificial compression of the sample distance.
@@ -485,6 +504,14 @@ export class CharacterController {
       }
     }
 
+    if(this.playerFlight){
+      // Flight uses the same ENU body movement and collision path as walking.
+      const vertical=(this.enabled&&this.keys.has('Space')?1:0)-(crouching?1:0);
+      const boost=this.enabled&&(this.keys.has('ShiftLeft')||this.keys.has('ShiftRight'));
+      const v=playerFlightVelocity({east:this.vEast,north:this.vNorth,up:this.vUp},wishEast,wishNorth,vertical,boost,dt);
+      this.vEast=v.east;this.vNorth=v.north;this.vUp=v.up;
+      this.grounded=false;this.coyoteTimer=0;this.jumpBufferTimer=0;
+    }else{
     const accel = this.grounded || inWater ? 14.0 : 4.2;
     this.vEast = THREE.MathUtils.damp(this.vEast, wishEast * targetSpeed, accel, dt);
     this.vNorth = THREE.MathUtils.damp(
@@ -518,6 +545,7 @@ export class CharacterController {
       }
       this.vUp -= EARTH_GRAVITY_MS2 * dt;
     }
+    } // Walking/swimming gravity path; flight uses bounded velocity above.
 
     // 3. Integrate 64-bit ECEF position along local WGS84 ENU vectors
     const previousAlt = this.geodetic.altMeters;
@@ -598,7 +626,7 @@ export class CharacterController {
     if (this.geodetic.altMeters <= newElev + (this.grounded ? 0.28 : 0.06)) {
       this.geodetic.altMeters = newElev;
       if (this.vUp < 0) this.vUp = 0;
-      this.grounded = !inWater;
+      this.grounded = !this.playerFlight&&!inWater;
       geodeticToEcef(
         this.geodetic.latDeg,
         this.geodetic.lonDeg,
@@ -611,7 +639,9 @@ export class CharacterController {
 
     // 5. Determine locomotion state & animate 1.8m human rig
     const horizSpeed = Math.hypot(this.vEast, this.vNorth);
-    if (inWater) {
+    if(this.playerFlight){
+      this.locomotion='fly';
+    }else if (inWater) {
       this.locomotion = 'swim';
     } else if (!this.grounded) {
       this.locomotion = this.vUp > 0.2 ? 'jump' : 'fall';
@@ -743,7 +773,7 @@ export class CharacterController {
       geodetic: {...this.geodetic},
       terrainElevationMeters: this.lastTerrainElev,
       altitudeAglMeters: Math.max(0, this.geodetic.altMeters - this.lastTerrainElev),
-      speedMetersPerSec: Math.hypot(this.vEast, this.vNorth),
+      speedMetersPerSec: this.playerFlight?Math.hypot(this.vEast,this.vNorth,this.vUp):Math.hypot(this.vEast, this.vNorth),
       locomotion: this.locomotion,
       perspective: this.perspective,
       biome: this.lastBiome,

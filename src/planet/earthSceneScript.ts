@@ -275,6 +275,11 @@ export class EarthSceneScript extends xb.Script {
       // Vehicle ownership and interaction are exclusive with player/free-flight input.
       if(!e.repeat&&!isTyping(e.target)&&this.appMode==='playing'&&!this.freeFlight.isActive()&&!this.hud?.fullMap.isOpen()&&!this.hud?.devDrawer.isOpen()){
         // Physical door input is ordinary player-only, never vehicle or developer flight.
+        // Q belongs to the playable character, never the F2 camera or truck.
+        if(e.code==='KeyQ'&&!this.truck.isDriving()){
+          e.preventDefault();const flying=this.character.togglePlayerFlight();
+          this.hud?.showToast(flying?'Character flight ON — Space up, Ctrl/C down, Shift boost. Q to land.':'Character flight OFF — gravity restored.');return;
+        }
         if(e.code==='KeyE'&&!this.truck.isDriving()){
           e.preventDefault();this.hud?.showToast(this.localEnv.interactDoor(this.character.geodetic));return;
         }
@@ -290,6 +295,7 @@ export class EarthSceneScript extends xb.Script {
         }
         if(e.code==='KeyG'){
           e.preventDefault();
+          if(this.character.isPlayerFlying()&&!this.truck.isDriving()){this.hud?.showToast('Switch off character flight and land before entering a truck.');return;}
           if(this.truck.isDriving()){
             const exit=this.truck.exit();
             if(!exit){this.hud?.showToast('Stop the truck and find a clear exit beside the cab.');return;}

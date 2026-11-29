@@ -107,3 +107,6 @@ settlementBuilder.ts pre-existing oversized module receives truthful header and 
 
 ### v0.1.40 responsibility extraction
 geospatialPipeline.ts delegates height/hydrology to terrainSampleCore.ts; fullMapView.ts uses atlasDrawPolicy.ts; internalMapRenderer.ts uses mercatorViewport.ts. Consumer/import/test mapping and headers updated at touched boundaries; full generated map refresh and historical oversized module refactors remain open (GitLab quota). No generated or vendor source edited.
+
+### v0.1.54 audit
+Legacy characterController.ts and earthSceneScript.ts remain oversized, narrow flight velocity policy extracted to sibling characterFlight.ts. Existing full decomposition and map inventory gates outstanding. Measured clipping optimization preserves sample union; actual browser responsiveness not verified. No complete acceptance claim.

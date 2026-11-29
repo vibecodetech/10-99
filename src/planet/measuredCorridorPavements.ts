@@ -9,7 +9,8 @@
  * pointInMeasuredPavement. Deterministic. Preserve actual wet intervals,
  * do not alter raw centerlines; finite scope and approximate georegistration.
  * Tests measured-princess-margaret.ts; recording-audit-register.md;
- * CHANGELOG v0.1.52–0.1.53. v0.1.53 corrects Local chart coordinate fields
+ * v0.1.54 conservative segment bounds and merged contiguous pedestrian cut samples.
+ * CHANGELOG v0.1.52–0.1.54. v0.1.53 corrects Local chart coordinate fields
  * after exact Cloudflare typecheck failure. Candidate, survey and owner acceptance open.
  */
 import {PM_MEASURED,PM_PAIR} from '../world/princessMargaretMeasuredEvidence.ts';
@@ -131,15 +132,27 @@ export function pointInMeasuredPavement(p:MeasuredPavement,x:number,z:number,rad
  * resolution. Only finite overlaps are removed; no whole-way deletion. */
 export function cutMeasuredPedestrianSpans(roads:ResolvedRoadCorridor[],pavements:MeasuredPavement[]){
  if(!pavements.length)return;
+ // Reject remote road segments before expensive sub-metre polygon sampling.
+ // Conservative bounds include full sidewalk/footway width and tolerance.
+ const bounds=pavements.map(p=>({p,minX:Math.min(...p.ring.map(v=>v.x)),maxX:Math.max(...p.ring.map(v=>v.x)),minZ:Math.min(...p.ring.map(v=>v.z)),maxZ:Math.max(...p.ring.map(v=>v.z))}));
  for(const r of roads)for(let i=1;i<r.pts.length;i++){
   const a=r.pts[i-1],b=r.pts[i],len=Math.hypot(b.e-a.e,b.s-a.s);if(len<.05)continue;
+  const pad=r.halfW+1.56;
+  const candidates=bounds.filter(q=>q.maxX>=Math.min(a.e,b.e)-pad&&q.minX<=Math.max(a.e,b.e)+pad&&q.maxZ>=Math.min(a.s,b.s)-pad&&q.minZ<=Math.max(a.s,b.s)+pad);
+  if(!candidates.length)continue;
   const nx=-(b.s-a.s)/len,nz=(b.e-a.e)/len,k=i-1;
   const n=Math.ceil(len/.25);
   const cut=(offset:number,half:number,output:[number,number][])=>{
+   // Merge adjacent hit cells as they are found; exact same sample union,
+   // fewer interval objects and less downstream sorting/serialization work.
+   let start=-1;
    for(let j=0;j<n;j++){
     const t=(j+.5)/n,x=mix(a.e,b.e,t)+nx*offset,z=mix(a.s,b.s,t)+nz*offset;
-    if(pavements.some(p=>pointInMeasuredPavement(p,x,z,half)))output.push([j/n,(j+1)/n]);
+    const hit=candidates.some(q=>pointInMeasuredPavement(q.p,x,z,half));
+    if(hit&&start<0)start=j;
+    if(!hit&&start>=0){output.push([start/n,j/n]);start=-1;}
    }
+   if(start>=0)output.push([start/n,1]);
   };
   if(r.isFootway){if(r.footwayVehicleCuts)cut(0,r.halfW,r.footwayVehicleCuts[k]);continue;}
   const sw=r.isMajor?1.55:1.15;

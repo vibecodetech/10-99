@@ -437,3 +437,6 @@ Historical contractor four-lane evidence corroborates paired mapped carriageways
 
 ### MS1532 build follow-up v0.1.53
 Owner screenshot 20261129-215516 shows served v0.1.51. v0.1.52 exact Cloudflare failed before geometry tests (two TS2339 local chart field errors). v0.1.53 corrects fields, retains all measured geometry/negative controls. Exact validation pending. No visual acceptance.
+
+### MS1615 owner recording 2026-11-29
+Screen Recording 2026-11-29 161511.mp4, 345.5 s, 69 frames sampled at 5 s. HUD v0.1.53; exact Cloudflare 62/62 PASS. 00:00–00:20 patchy junction/curbs; 00:25–00:50 visible blue water between buildings, support not independently probed; 00:55–01:35 blank facades/drainage; 02:05–02:25 atlas Page Unresponsive; 03:15–03:30 second loading freeze; 03:35–04:40 broader dry carriageway, green median reduced, canals/sidewalks incomplete; 04:45–05:15 SSB broad apron with incomplete edges; 05:20–05:45 generic building walls and grounds. Visual acceptance FAIL. v0.1.54 optimizes measured pedestrian clipping broad-phase and interval allocations; runtime freeze root cause unverified. Q flight owner-requested, tests pending. All previous issues remain tracked.

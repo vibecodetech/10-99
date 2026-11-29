@@ -268,6 +268,14 @@ export class HumanRig extends THREE.Group {
 
     this.headGroup.rotation.x = -this.crouchBlend * 0.18;
 
+    // Upright controlled flight pose; no running gait or footstep events.
+    if(state==='fly'){
+      this.leftLeg.rotation.x=-.12;this.rightLeg.rotation.x=.12;
+      this.leftShin.rotation.x=.12;this.rightShin.rotation.x=.12;
+      this.leftArm.rotation.x=-.24;this.rightArm.rotation.x=-.24;
+      this.leftForearm.rotation.x=-.2;this.rightForearm.rotation.x=-.2;
+      return;
+    }
     if (state === 'jump' || state === 'fall') {
       this.leftLeg.rotation.x = -0.45;
       this.rightLeg.rotation.x = 0.32;
