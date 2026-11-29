@@ -6,6 +6,12 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.35-alpha] — 2026-11-28
+### World scale — physical character and vehicle probes
+- Share local ECEF tangent displacement for character spawn/slope probes and existing truck wheel/body offsets. No fixed angular distance clamp for these probes. Extract character spawn candidate search into a dedicated module; preserve explicit altitude, existing thresholds and sampled radius order, fix building escape candidate-center drift and prefer registered support within the first eligible ring.
+- Use shared WGS84 differential metric for truck road-heading and spawn-distance ranking. Existing global road topology limits remain; reject undefined exact-pole truck chart explicitly.
+- Add local physical displacement and stable spawn-ring tests at high latitude, both poles and antimeridian, retaining all 45 prior geometry suites. New CI and live validation pending; no survey or global stage-1 completion claim.
+
 ## [0.1.34-alpha] — 2026-11-28
 ### World scale — shared ellipsoidal local metric
 - Correct the detailed chunk construction latitude/longitude metre scale using WGS84 radii of curvature, shared with indexed collision and finite camera contacts. Retain exact source coordinates and existing physical dimensions; no arbitrary global scale. The metre offset chart remains local and does not resolve polar/antimeridian topology or the vertical datum.

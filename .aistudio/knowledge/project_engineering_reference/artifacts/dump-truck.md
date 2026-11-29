@@ -92,3 +92,6 @@ Baseline 7f5a74f2861255121db34e54ed45361aff189b64; deployed SHA not visible. T r
 ### v0.1.2-alpha infrastructure repair
 
 Owner v0.1.1-alpha footage shows concrete crossing North Front road and actual player fall/swim. Finite bank clearance and retained-bank terrain profile implemented; no claim of truck route acceptance. See recording-audit-register.md and root CHANGELOG.md. Existing road/canal widths retained. CI pending.
+
+## v0.1.35 dimensional probe continuity
+src/vehicle/dumpTruckWorld.ts offsetTruck now delegates to src/geodesy/localEnuOffset.ts, preserving its ENU rotation and ECEF tangent displacement; spawnNear uses src/geodesy/localWgs84Metric.ts for local heading/distance ranking. Exact-pole planar road spawn explicitly unsupported. No drivetrain, chassis, suspension, wheel specification or collision threshold change. tests/local-physical-offsets.ts plus existing tests/dump-truck.ts and tests/north-front-truck.ts; CI pending. Browser truck case failed on baseline f0aa2303214ad7b9c3196148ccf8dc3fae931954; no traversal acceptance claim.

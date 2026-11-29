@@ -4,19 +4,23 @@
  * Responsibilities: WGS84 offsets, six-wheel ground samples, body obstruction, safe spawn/exit candidates.
  * Non-responsibilities: Rigid-body dynamics and render mesh validation.
  * Layer/state ownership: local gameplay/engineering; no authoritative backend.
- * Depends on: dumpTruckSupportPlane.ts, dumpTruckSpec.ts, geodesy/wgs84.ts, types.ts, planet/worldCollisionSystem.ts, geospatial/geospatialPipeline.ts
+ * Depends on: dumpTruckSupportPlane.ts, dumpTruckSpec.ts, src/geodesy/localEnuOffset.ts,
+ * src/geodesy/localWgs84Metric.ts, src/types.ts, src/planet/worldCollisionSystem.ts,
+ * src/geospatial/geospatialPipeline.ts. v0.1.35 shares displacement and local
+ * spawn-ranking metric; global polar/antimeridian road topology remains open.
  * Depended on by: dumpTruckController.ts, tests/dump-truck.ts
  * Public surface/contracts: offsetTruck, TruckPose, TruckWorld
  * Units: degrees, ECEF metres, radians
  * Determinism/lifecycle: deterministic for fixed inputs; caller owns state and disposal.
  * Failure modes/limitations: Analytical registered support only; conservative rejection of unsupported terrain, no fall/crash response. No exact swept OBB.
- * Tests: tests/dump-truck.ts, tests/north-front-truck.ts
+ * Tests: tests/dump-truck.ts, tests/north-front-truck.ts, tests/local-physical-offsets.ts
  * Knowledge/decision/changelog: .aistudio/knowledge/project_engineering_reference/artifacts/dump-truck.md.
  * Status: implemented source; exact-build validation pending.
  */
 import {DUMP_TRUCK as S} from './dumpTruckSpec.ts';
 import {fitTruckSupport,wheelContactHeight} from './dumpTruckSupportPlane.ts';
-import {geodeticToEcef,ecefToGeodetic,getEnuBasis} from '../geodesy/wgs84.ts';
+import {offsetLocalEnu} from '../geodesy/localEnuOffset.ts';
+import {localWgs84Metric} from '../geodesy/localWgs84Metric.ts';
 import type {GeodeticCoord,SurfaceCollisionSample} from '../types.ts';
 import type {WorldCollisionSystem,BarrierSegmentCollider} from '../planet/worldCollisionSystem.ts';
 import type {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
@@ -24,8 +28,7 @@ export interface TruckPose{geo:GeodeticCoord;heading:number;pitch:number;roll:nu
 export function offsetTruck(geo:GeodeticCoord,heading:number,right:number,forward:number):GeodeticCoord{
  // Convert actual local metre displacement through ECEF, preserving Earth scale.
  const e=right*Math.cos(heading)+forward*Math.sin(heading),n=-right*Math.sin(heading)+forward*Math.cos(heading);
- const p=geodeticToEcef(geo.latDeg,geo.lonDeg,geo.altMeters),b=getEnuBasis(geo.latDeg,geo.lonDeg);
- return ecefToGeodetic(p.x+b.east.x*e+b.north.x*n,p.y+b.east.y*e+b.north.y*n,p.z+b.east.z*e+b.north.z*n);
+ return offsetLocalEnu(geo,e,n);
 }
 const drivable=new Set(['road','junction','roundabout','culvert','bridge']);
 export class TruckWorld{
@@ -90,19 +93,22 @@ export class TruckWorld{
   // Search existing active road strips only, oriented along the actual road.
   // Never fabricate a road or spawn within the player's occupied space.
   const candidates:{geo:GeodeticCoord;heading:number;distance:number}[]=[];
-  const mLon=111320*Math.cos(player.latDeg*Math.PI/180);
+  // Planar road strips do not define a polar chart; reject explicitly rather
+  // than rank candidates using an undefined longitude axis.
+  if(Math.abs(player.latDeg)===90)return this.reject('Truck spawn requires a nonpolar road chart');
+  const {metersPerLat:mLat,metersPerLon:mLon}=localWgs84Metric(player.latDeg);
   for(const b of this.collision.getActiveBundles())for(const s of b.strips){
    if(!drivable.has(s.kind)||s.halfWidthM<1.55)continue;
-   const dE=(s.lon2-s.lon1)*mLon,dN=(s.lat2-s.lat1)*111132;
+   const dE=(s.lon2-s.lon1)*mLon,dN=(s.lat2-s.lat1)*mLat;
    const len=Math.hypot(dE,dN);if(len<.25)continue;
    const heading=Math.atan2(dE,dN);
    for(const t of [.25,.5,.75]){
     const center={latDeg:s.lat1+(s.lat2-s.lat1)*t,lonDeg:s.lon1+(s.lon2-s.lon1)*t,altMeters:s.startElevM+(s.endElevM-s.startElevM)*t};
-    const distance=Math.hypot((center.lonDeg-player.lonDeg)*mLon,(center.latDeg-player.latDeg)*111132);
+    const distance=Math.hypot((center.lonDeg-player.lonDeg)*mLon,(center.latDeg-player.latDeg)*mLat);
     if(distance<5||distance>38||Math.abs(center.altMeters-player.altMeters)>1.5)continue;
     for(const side of [Math.max(0,s.halfWidthM/2),0]){
      const geo=offsetTruck(center,heading,side,0);
-     const dist=Math.hypot((geo.lonDeg-player.lonDeg)*mLon,(geo.latDeg-player.latDeg)*111132);
+     const dist=Math.hypot((geo.lonDeg-player.lonDeg)*mLon,(geo.latDeg-player.latDeg)*mLat);
      if(dist>5.5)candidates.push({geo,heading,distance:dist});
     }
    }

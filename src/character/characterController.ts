@@ -6,6 +6,8 @@ import {
   EARTH_GRAVITY_MS2,
 } from '../constants.ts';
 import {FloatingOrigin} from '../geodesy/floatingOrigin.ts';
+import {offsetLocalEnu} from '../geodesy/localEnuOffset.ts';
+import {resolveCharacterSpawnLocation} from './characterSpawnLocation.ts';
 import {
   ecefToGeodetic,
   geodeticToEcef,
@@ -35,6 +37,12 @@ import {cameraSurfaceFloor} from './cameraSurfaceFloor.ts';
  * Depends on cameraArm.ts, cameraSurfaceFloor.ts and worldCollisionSystem.ts for third-person clearance.
  * Dry-player chase endpoints stay above sampled water; submerged gameplay remains permitted.
  * Consumers: earthSceneScript.ts, HUD via telemetry. Owns player motion/camera state.
+ * v0.1.35: spawn search delegated to src/character/characterSpawnLocation.ts;
+ * slope probe uses src/geodesy/localEnuOffset.ts (metres, ECEF tangent frame).
+ * Tests: tests/local-physical-offsets.ts; physical terrain datum remains unresolved.
+ * Non-responsibilities: world construction, persistence and network authority.
+ * Oversized legacy controller: spawn policy extracted; remaining camera/input/
+ * locomotion decomposition tracked in quality-register.md.
  * Camera sweep is presentation only; no player mutation. Solid registered envelopes
  * only, not all render geometry. Tests: camera-clearance.ts, browser smoke.
  * Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/planetary-continuity.md.
@@ -171,68 +179,9 @@ export class CharacterController {
    * safely onto valid terrain surface (or sea surface if over open ocean).
    */
   spawnAt(latDeg: number, lonDeg: number, explicitAltMeters?: number): void {
-    let targetLat = latDeg;
-    let targetLon = lonDeg;
-    let sample = this.pipeline.sampleTerrain(targetLat, targetLon, true);
-    // An authorized spawn surface is independent of the previous player's altitude.
-    let surfaceElev = explicitAltMeters ?? this.collisionSystem?.querySpawnSurface(targetLat, targetLon, sample.elevationMeters).elevM ?? sample.elevationMeters;
-
-    // If teleporting to character mode near a coastline or canal and the exact
-    // coordinate lands in water without a bridge deck, step onto nearest dry land (<= 48 m).
-    if (explicitAltMeters === undefined && surfaceElev < 0.15) {
-      const mLat = 111_132.0;
-      const mLon = Math.max(12_000, 111_320.0 * Math.cos(THREE.MathUtils.degToRad(latDeg)));
-      let foundDry = false;
-      for (const r of [6, 12, 20, 32, 48]) {
-        for (let k = 0; k < 12; k++) {
-          const ang = (k / 12) * Math.PI * 2;
-          const candLat = latDeg + (Math.sin(ang) * r) / mLat;
-          const candLon = lonDeg + (Math.cos(ang) * r) / mLon;
-          const candSample = this.pipeline.sampleTerrain(candLat, candLon, true);
-          const candElev = this.collisionSystem?.querySpawnSurface(candLat, candLon, candSample.elevationMeters).elevM ?? candSample.elevationMeters;
-          if (candElev >= 0.25) {
-            targetLat = candLat;
-            targetLon = candLon;
-            sample = candSample;
-            surfaceElev = candElev;
-            foundDry = true;
-            break;
-          }
-        }
-        if (foundDry) break;
-      }
-    }
-
-    // If spawning/teleporting inside a solid building footprint, step cleanly onto nearest open road/sidewalk
-    if (
-      explicitAltMeters === undefined &&
-      this.collisionSystem?.isPointInsideBuilding(targetLat, targetLon, surfaceElev, 0.55)
-    ) {
-      const mLat = 111_132.0;
-      const mLon = Math.max(12_000, 111_320.0 * Math.cos(THREE.MathUtils.degToRad(targetLat)));
-      let foundOpen = false;
-      for (const r of [4, 8, 12, 18, 26, 36]) {
-        for (let k = 0; k < 16; k++) {
-          const ang = (k / 16) * Math.PI * 2;
-          const candLat = targetLat + (Math.sin(ang) * r) / mLat;
-          const candLon = targetLon + (Math.cos(ang) * r) / mLon;
-          const candSample = this.pipeline.sampleTerrain(candLat, candLon, true);
-          const candHit = this.collisionSystem.querySpawnSurface(candLat, candLon, candSample.elevationMeters);
-          if (
-            candHit.elevM >= 0.25 &&
-            !this.collisionSystem.isPointInsideBuilding(candLat, candLon, candHit.elevM, 0.55)
-          ) {
-            targetLat = candLat;
-            targetLon = candLon;
-            sample = candSample;
-            surfaceElev = candHit.elevM;
-            foundOpen = true;
-            if (candHit.hasCollider) break;
-          }
-        }
-        if (foundOpen) break;
-      }
-    }
+    // Candidate geometry and ring policy are isolated from player mutation.
+    const {latDeg:targetLat,lonDeg:targetLon,sample,surfaceElev}=
+      resolveCharacterSpawnLocation(latDeg,lonDeg,this.pipeline,this.collisionSystem??undefined,explicitAltMeters);
 
     const spawnAlt =
       explicitAltMeters !== undefined
@@ -515,15 +464,10 @@ export class CharacterController {
     // Slope resistance calculation when walking on land
     if (inputLen > 0 && !inWater && this.grounded) {
       const probeStep = 1.5;
-      const probeLat =
-        this.geodetic.latDeg + (wishNorth * probeStep) / 111_132.0;
-      const probeLon =
-        this.geodetic.lonDeg +
-        (wishEast * probeStep) /
-          Math.max(
-            12_000,
-            111_320.0 * Math.cos(THREE.MathUtils.degToRad(this.geodetic.latDeg)),
-          );
+      // Probe along the same ENU metre direction used by actual locomotion;
+      // no latitude-dependent artificial compression of the sample distance.
+      const {latDeg:probeLat,lonDeg:probeLon}=offsetLocalEnu(
+        this.geodetic,wishEast*probeStep,wishNorth*probeStep);
       const aheadElev = this.getEffectiveGroundHeight(
         probeLat,
         probeLon,
