@@ -17,6 +17,7 @@
  * Invariants:
  *   - Pure functions & immutable data structures; zero side effects or network calls.
  * Limitations:
+ * v0.1.56 reject paired medians on either roundabout approach.
  *   - Dual-carriageway pairing operates within the supplied chunk road array.
  */
 
@@ -272,6 +273,8 @@ export function resolveDualCarriagewayMedians(
         if (ai === bi) continue;
         const rB = majorRoads[bi];
         for (let sj = 0; sj < rB.pts.length - 1; sj++) {
+          // Neither side of a paired median may occupy a roundabout approach.
+          if(rB.segInRoundaboutZone[sj])continue;
           const b0 = rB.pts[sj];
           const b1 = rB.pts[sj + 1];
           const bdx = b1.e - b0.e;

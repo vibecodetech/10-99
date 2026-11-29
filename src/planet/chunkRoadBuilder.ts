@@ -24,6 +24,7 @@
  *   - Road/sidewalk support uses emitted top quads; median top parity delegated to chunkMedianGeometry.ts; disk parity remains separate.
  * Tests: tests/road-surface-parity.ts, tests/north-front-real-crossing.ts, tests/downtown-scale.ts.
  * Edge paint uses roadMarkingPolicy.ts; width uses shared corridor resolver.
+ * v0.1.56 path finish/overlap and tangent-arc paint, no redundant circular-core junction disks.
  * v0.1.55 roundaboutSurface.ts emits adaptive circular cores and exact island support;
  * irregular ribbons retained; circular core paint unresolved.
  * v0.1.51 princessMargaretCorridorEvidence.ts retains divided marking semantics at median gaps.
@@ -208,6 +209,9 @@ export function buildChunkRoadsGeometry(
   // Pass 2: Junction pads and identical disk colliders
   for (const node of corridor.junctions.values()) {
     if (node.count < 2 || node.maxHalfW < 2.0 || node.insideRoundabout || !ownsJunction(node.key)) continue;
+    // Circular cores own circulating pavement. Do not superimpose a generic
+    // junction disk at a mapped ring connection, creating a bulging lobe.
+    if(corridor.roundabouts.some(rb=>{const d=Math.hypot(node.e-rb.info.cx,node.s-rb.info.cz);return rb.curve?.circular&&d>rb.innerRadiusM+.3&&d<rb.outerRadiusM-.3;}))continue;
     disks.push(emitJunctionPad(surfaceBuffer(junctionFinishes.get(node.key)??'asphalt'),node,anchorLat,anchorLon,metersPerLat,metersPerLon));
   }
 
@@ -319,8 +323,10 @@ export function buildChunkRoadsGeometry(
     // the mitered top or support geometry. Culvert/bridge construction remains separate.
     // Surface selection changes only the material batch, not physical dimensions.
     const finish=roadSurfaceFinish(road),roughRoad=!isFootway&&finish==='unpaved';
-    const targetRoadBuf=isFootway?curb:surfaceBuffer(finish);
-    const roadName = road.name || (isFootway ? 'Pedestrian Path' : 'Urban Street');
+    // Mapped cycleways are non-vehicle paths with their actual surface finish.
+    const cycleway=road.highway==='cycleway';
+    const targetRoadBuf=isFootway&&!cycleway?curb:surfaceBuffer(finish);
+    const roadName = road.name || (cycleway?'Bike Path':isFootway ? 'Pedestrian Path' : 'Urban Street');
 
     // Circular cores share radial geometry with their island; irregular loops retain source ribbons.
     if(roundabout?.curve?.circular)emitCircularCarriageway(targetRoadBuf,strips,roundabout,roadName,anchorLat,anchorLon,metersPerLat,metersPerLon);
@@ -350,7 +356,7 @@ export function buildChunkRoadsGeometry(
       // A pedestrian line across asphalt is not a second physical sidewalk.
       const footCuts=rc.footwayVehicleCuts?.[i];
       if(isFootway&&footCuts?.length){
-        emitOpenFootway({buf:curb,strips,support:supportTriangles,quad:[lA,rA,rB,lB],cuts:footCuts,v0,v1,drop:skirtDrop,
+        emitOpenFootway({buf:targetRoadBuf,strips,support:supportTriangles,quad:[lA,rA,rB,lB],cuts:footCuts,v0,v1,drop:skirtDrop,
           strip:{lat1:a.lat,lon1:a.lon,lat2:b.lat,lon2:b.lon,halfWidthM:halfW+.12,startElevM:a.rawElev+layerY,endElevM:b.rawElev+layerY,kind:'sidewalk',roadName,roadWidthM:width}});
         continue;
       }
@@ -406,10 +412,11 @@ export function buildChunkRoadsGeometry(
       }
 
       // Clean post-junction lane markings & zebra crosswalks (NEVER inside roundabout approaches!)
-      if (!roughRoad && usableLen > 2.2 && !rc.segInRoundaboutZone[i]) {
+      // Small tangent-arc sectors retain continuous whole-way paint phase.
+      if (!roughRoad && usableLen > .05 && !rc.segInRoundaboutZone[i]) {
         const markStart = trimStart + (startIsJunction ? 0.5 : 0);
         const markEnd = segLen - trimEnd - (endIsJunction ? 0.5 : 0);
-        if (markEnd > markStart + 1.2) {
+        if (markEnd > markStart + .05) {
           // Only the new lane/crosswalk triangles are clipped to this actual road top;
           // previously emitted bridge/apron paint stays in its own geometry contract.
           const whiteStart=laneWhite.pos.length,yellowStart=laneYellow.pos.length;

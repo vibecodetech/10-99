@@ -8,6 +8,7 @@
  * Units metres; deterministic, no IO, no source mutation. Named bridge sections
  * remain evidence constraints; generic road and vehicle bridge use same rule.
  * Explicit source width/lane estimates are not enlarged by class minima.
+ * v0.1.56 legacy mapped cycleways retain path-scale widths rather than 4m vehicle minimum.
  * v0.1.50 shared Belize/owner provisional defaults apply to missing widths,
  * type estimates and tagged narrow service ways; positive unclassified legacy
  * widths retain earlier behavior pending location evidence.
@@ -60,7 +61,7 @@ export function resolveRoadDimensions(road:NarcoRoad):RoadDimensionResult{
   case 'primary':case 'trunk':case 'motorway':width=Math.max(8.4,base);break;
   case 'secondary':width=Math.max(7.4,base);break;
   case 'tertiary':width=Math.max(6.4,base);break;
-  case 'footway':case 'path':case 'steps':width=Math.min(2.6,Math.max(1.8,base));break;
+  case 'footway':case 'path':case 'steps':case 'cycleway':width=Math.min(2.6,Math.max(1.8,base));break;
   default:width=Math.max(4,base);
  }
  return result(width,known?'legacy-estimate':'class-default');

@@ -6,6 +6,12 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.56-alpha] — Shared tangent bends and mapped path precedence
+- v0.1.55 exact Cloudflare build 65009a3e-1430-491c-b183-56b5f68a8dca succeeded; owner recording 172542 (208.73s, 42 frames) shows continued visual failure of approach geometry, overlapping sidewalks and water gaps.
+- Bounded tangent arcs for eligible dry open-road bends (10–40 degrees, 0.50m maximum departure, minimum radius half carriageway +2.1m, preserve shared source nodes and endpoints). Shared topology feeds road/curb/paint/support. Sharp intentional corners and wet geometry unchanged.
+- Explicit cycleways/pedestrian ways are non-vehicle paths, preserve mapped surfaces; suppress only inferred sidewalk intervals overlapping mapped parallel paths. Parallel path/vehicle cuts now evaluated. No blanket bike-path inference; partial-width union and grade continuity unresolved.
+- Suppress generic junction disks on circular core connections and median pairing on either roundabout approach. Preserve paint on short arc sectors. 65 suites registered, exact validation pending. No full surveyed entry flares, road/parcel or architectural closure.
+
 ## [0.1.55-alpha] — Shared roundabout curves and measured cores
 - v0.1.54 exact Cloudflare 63/63 PASS https://1c345951-10-99.10-99.workers.dev.
 - Flag 50.19m island and 9.74m sampled band; Coney 16.72m island and 6.23m sampled band. Source-derived centers, provisional circular cores. Flag 4503.94m²/336.01m outline and Coney 12.59m approach are not constant radial dimensions.

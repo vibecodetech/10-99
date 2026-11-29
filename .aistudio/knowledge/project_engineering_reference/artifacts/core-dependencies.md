@@ -128,3 +128,6 @@ src/character/characterFlight.ts (pure ENU velocity) → src/character/character
 
 ### v0.1.55 roundabout dependencies
 roundaboutMeasuredEvidence.ts → roundaboutCurvePlan.ts → chunkCorridorTopology.ts/chunkCorridorTypes.ts → chunkRoadBuilder.ts → roundaboutSurface.ts + chunkRoundaboutBuilder.ts → SurfaceStripCollider and SurfaceDiskCollider exact triangles. tests/roundabout-curves.ts → validateGeometry.mjs. Full inventory and oversized modules outstanding.
+
+### v0.1.56 curve/path dependencies
+roadCurveFillets.ts, roadPathOwnership.ts → chunkCorridorTopology.ts → chunkCorridorTypes.ts/chunkRoadBuilder.ts → roadSidewalkSpans.ts/roadFootwaySpans.ts/roadPaintDrape.ts and shared mesh support; roadDimensionPolicy.ts legacy cycleway dimension. tests/path-curve-continuity.ts → validateGeometry.mjs. Full generated dependency inventory remains outstanding.

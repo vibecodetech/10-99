@@ -28,6 +28,8 @@
  * Invariants:
  *   - Pure deterministic computation from Layer 2 chunk data + elevation grid.
  *   - Both `chunkRoadBuilder` and `chunkUrbanPropsBuilder` consume this output.
+ * v0.1.56 roadCurveFillets.ts / roadPathOwnership.ts: bounded dry tangent arcs,
+ * mapped path precedence and non-vehicle cycling semantics; tests/path-curve-continuity.ts.
  * v0.1.55 roundaboutCurvePlan.ts shares core radii with road/island emitters.
  * v0.1.43 roadSidewalkPolicy.ts controls sidewalk sides and explicit unpaved defaults.
  * v0.1.47 medianVehicleOpenings.ts clips solid medians at mapped transverse road crossings;
@@ -46,6 +48,8 @@
 
 import {cutMedianVehicleOpenings} from './medianVehicleOpenings.ts';
 import {roadGradeSubdivisionCount} from './roadGradeSubdivision.ts';
+import {tangentFillet} from './roadCurveFillets.ts';
+import {isNonVehiclePath,cutInferredSidewalkOverlaps} from './roadPathOwnership.ts';
 import {roadSidewalkSides} from './roadSidewalkPolicy.ts';
 import {footwayVehicleCut,sidewalkVehicleCut} from './roadCrossingIntervals.ts';
 import {isIntegratedSwingWalkway} from './swingBridgeAssembly.ts';
@@ -251,6 +255,9 @@ export function resolveChunkCorridorTopology(
 
   // 2. Build subdivided road polylines, grade culvert crossings, and register crossing breaks
   const junctions = new Map<string, JunctionNodeInfo>();
+  // All source way intersections and shared endpoints remain fixed during fitting.
+  const sourceUses=new Map<string,number>();
+  for(const r of chunk.roads)for(const k of new Set(r.coords.map(([lat,lon])=>quantizeCoordKey(lat,lon))))sourceUses.set(k,(sourceUses.get(k)??0)+1);
   const bridgeEndSpecs: Array<{
     bridgeId: string;
     key: string;
@@ -332,6 +339,22 @@ export function resolveChunkCorridorTopology(
       });
     }
     if (basePts.length < 2) continue;
+
+    // Fit bounded tangent arcs before shared topology and mesh construction.
+    // Keep actual junctions, source endpoints, closed loops and water crossings fixed.
+    if(basePts[0].key!==basePts.at(-1)!.key&&!isNonVehiclePath(road)){
+      const fitted:CorridorVertex[]=[basePts[0]];
+      for(let i=1;i<basePts.length-1;i++){
+        const a=basePts[i-1],b=basePts[i],c=basePts[i+1];
+        const arc=(sourceUses.get(b.key)??0)>1||[a,b,c].some(p=>p.overCanal||findNearestWaterway(p.e,p.s))?null:tangentFillet(a,b,c,halfW+2.1);
+        if(!arc||arc.some(p=>findNearestWaterway(p.e,p.s))){fitted.push(b);continue;}
+        for(const [j,p] of arc.entries()){
+          const lat=anchorLat-p.s/metersPerLat,lon=anchorLon+p.e/metersPerLon,loc=toLocalRaw(lat,lon),rawElev=Math.max(.32,loc.rawElev);
+          fitted.push({e:p.e,s:p.s,lat,lon,rawElev,y:rawElev-loc.curveDrop,curveDrop:loc.curveDrop,key:`__sub_curve_${road.id}_${i}_${j}`,overCanal:false});
+        }
+      }
+      fitted.push(basePts.at(-1)!);basePts.splice(0,basePts.length,...fitted);
+    }
 
     // Subdivide long source segments at physical spacing; synthetic grade
     // samples never become junctions or replace original way endpoints.
@@ -480,8 +503,7 @@ export function resolveChunkCorridorTopology(
 
   for (const r of rawRoads) {
     const rbSelf = roundaboutByRoad.get(r.road.id) ?? null;
-    const isFootway =
-      r.road.highway === 'footway' || r.road.highway === 'path' || r.road.highway === 'steps';
+    const isFootway=isNonVehiclePath(r.road);
     const isMajor =
       r.road.highway === 'motorway' ||
       r.road.highway === 'trunk' ||
@@ -601,6 +623,7 @@ export function resolveChunkCorridorTopology(
   // 6. Mid-segment road crossing & T-junction sidewalk break resolution
   //    Ensures sidewalks and curbs NEVER obstruct intersecting streets!
   resolveSidewalkCrossingBreaks(resolvedRoads, junctions);
+  cutInferredSidewalkOverlaps(resolvedRoads);
   cutMeasuredPedestrianSpans(resolvedRoads,measuredPavements);
 
   return {
@@ -723,12 +746,14 @@ function resolveSidewalkCrossingBreaks(
 
           // A sidewalk can intersect an incoming road even when the current
           // densified centreline segment does not. Check finite vehicle rectangles.
-          if(dot>=0.92)continue;
+          // Parallel paths can lie inside vehicle pavement too. Their finite
+          // overlap must be cut, even when no transverse crossing exists.
           if(rA.footwayVehicleCuts){
             const cut=footwayVehicleCut(sA,sB);
             if(cut)rA.footwayVehicleCuts[sA.sIdx].push(cut);
             continue;
           }
+          if(dot>=0.92)continue;
           const swWidth=rA.isMajor?1.55:1.15;
           const left=hasLeft?sidewalkVehicleCut(sA,sB,-1,swWidth):null;
           const right=hasRight?sidewalkVehicleCut(sA,sB,1,swWidth):null;

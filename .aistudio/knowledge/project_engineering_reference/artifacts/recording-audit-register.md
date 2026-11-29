@@ -443,3 +443,6 @@ Screen Recording 2026-11-29 161511.mp4, 345.5 s, 69 frames sampled at 5 s. HUD v
 
 ### MS1633 roundabout follow-up
 Owner reports angular road joins and roundabouts; screenshots establish measured cores and outline as above. v0.1.55 candidate shared adaptive curves, exact support. Entry flares, splitter islands, general bends, complete outline, landmarks open. 163343/163915 recordings not reviewed this revision. No owner acceptance.
+
+### MS1725 — owner recording 2026-11-29
+Screen Recording 2026-11-29 172542.mp4, 208.733s, 42 regularly sampled frames; v0.1.55. 00:00–00:20 generic Flag island, 00:25–00:40 overpass path overlap, 00:45–01:15 canal edge gaps, 01:20–01:40 overlapping/fragmented sidewalks, 01:45–02:15 angular Coney approach and median fragments, 02:20–03:29 aerial reference discrepancy. Owner identifies roadside bike paths on street side and sidewalks landward. Source pack contains footway tags but no confirmed bike classification for those particular paths. v0.1.56 shared bounded tangent arcs, mapped path overlap ownership, explicit cycling semantics, ring pad and median exclusions candidate. Exact local bike path locations, blended grades, full approach flares, water gaps and architecture OPEN. Visual FAIL; 65 suites pending.
