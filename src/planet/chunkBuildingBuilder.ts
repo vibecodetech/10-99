@@ -66,6 +66,9 @@
  * roof eaves share wall ring; physical ground slab per buildingInteriorShell.ts.
  * Tests building-room-partitions.ts; source-specific facade detail reconstruction remains open.
  * Door heights inferred; constrained entries retain unresolved envelopes.
+ * v0.1.46 buildingGroundDatum.ts shares compound datum; buildingAlternateEntry.ts retries
+ * failed ordinary entries; buildingGradeSampling.ts bounds denser floor probes.
+ * Tests building-ground-access.ts; reviewed compound interiors remain unresolved.
  * v0.1.43 independent storeys, horizontal footprint area and coastal ASL before curvature.
  * Tests dimensional-inspection.ts. No cadastral or survey claims.
  * v0.1.27: buildingFootprintConflictIndex.ts preprojects and indexes source rings;
@@ -85,6 +88,8 @@
 
 import * as THREE from 'three';
 
+import {buildingGroundDatum} from './buildingGroundDatum.ts';
+import {resolveAlternateBuildingEntry} from './buildingAlternateEntry.ts';
 import {reportedBuildingLevels} from '../world/reportedBuildingLevels.ts';
 import {resolvePrincessHotelEvidence} from '../world/princessHotelEvidence.ts';
 import {resolvePrincessHotelMassing} from '../world/princessHotelMassing.ts';
@@ -184,13 +189,8 @@ export function buildChunkBuildingsGeometry(
   // Only the complete, exact archived compound may use inferred vertical
   // ownership. Use the same parent datum as its ordinary building pass.
   const compound=resolvePrincessHotelMassing(chunk.buildings);
-  const compoundDatum=compound?(()=>{
-    const p=compound.parent,n=p.footprint.length;
-    const e=p.footprint.reduce((v,q)=>v+(q[1]-anchorLon)*metersPerLon,0)/n;
-    const z=p.footprint.reduce((v,q)=>v-(q[0]-anchorLat)*metersPerLat,0)/n;
-    const y=pipeline.sampleElevation(p.center[0],p.center[1])-(e*e+z*z)/(2*WGS84_MEAN_RADIUS);
-    return Number.isFinite(y)&&y>=-.5?Math.max(.26,y):null;
-  })():null;
+  // Compound parts and parent use the same ASL-first datum.
+  const compoundDatum=compound?buildingGroundDatum(compound.parent,anchorLat,anchorLon,metersPerLat,metersPerLon,pipeline)?.localY??null:null;
   const activeCompound=compoundDatum===null?null:compound;
   const raisedParts=new Map(activeCompound?.parts.map(p=>[p.id,p])??[]);
   const entryClearance=buildFacadeClearance(chunk.roads,anchorLat,anchorLon,metersPerLat,metersPerLon,true);
@@ -269,13 +269,9 @@ export function buildChunkBuildingsGeometry(
     ) {
       ring.pop();
     }
-    const cxPre = sumE / b.footprint.length;
-    const czPre = sumS / b.footprint.length;
-    const cCurveDrop = (cxPre * cxPre + czPre * czPre) / (2.0 * WGS84_MEAN_RADIUS);
-    // Water eligibility is source ASL, not curvature-depressed local Y.
-    const groundAsl = pipeline.sampleElevation(b.center[0], b.center[1]);
-    if(!Number.isFinite(groundAsl))throw Error('Invalid building ground: '+b.id);
-    if (ring.length < 3 || groundAsl < -0.5) continue;
+    // Use the same source ASL datum as the compound construction pass.
+    const datum=buildingGroundDatum(b,anchorLat,anchorLon,metersPerLat,metersPerLon,pipeline);
+    if(ring.length<3||!datum)continue;
 
     const area = computeSignedArea(ring);
     const absArea = Math.abs(area);
@@ -301,7 +297,7 @@ export function buildChunkBuildingsGeometry(
     const [rr, rg, rb] = spec.roofRgb;
 
     // Apply existing coastal floor in ASL, then convert to local Y.
-    const groundY = Math.max(0.26, groundAsl)-cCurveDrop;
+    const groundY = datum.localY;
     const foundationY = groundY - 0.6;
     const reportedHeight = b.heightEvidence?.source === 'osm_height' && Number.isFinite(b.height) && b.height > 0 ? b.height : null;
     const desiredRoofRise = spec.isFlatParapet ? 0.58 : Math.min(
@@ -378,6 +374,16 @@ export function buildChunkBuildingsGeometry(
     };
     if(!entry.shell&&opening&&approachFor(createEntryDoor(b.id,ring,opening))){
       entry.shell=opening;entry.note='provisional physical threshold steps; surveyed access/layout unresolved';
+    }
+    // Retry only failed ordinary inferred entrances; reviewed frontage retains its policy.
+    if(!entry.shell&&!hotel&&!corrected){
+      const fallback=resolveAlternateBuildingEntry({id:b.id,ring,preferred:primaryEdgeIdx,
+        floorY:plinthTopY,ceilingY:plinthTopY+spec.floorHeightM,lat:anchorLat,lon:anchorLon,my:metersPerLat,mx:metersPerLon,
+        name:b.name,doorWidth:spec.doorWidthM,doorHeight:spec.doorHeightM,sampleElevation,
+        clear:(e,z)=>buildingClearance(e,z,.025,b.id),
+        externalClearance:d=>entryClearance(d.hinge.e+d.ux*d.width/2,d.hinge.s+d.uz*d.width/2,d.ux,d.uz,d.width/2),
+        approachFor});
+      if(fallback){entry.shell=fallback.shell;entry.note=fallback.note;primaryEdgeIdx=fallback.shell.entryEdge;}
     }
     // Check actual terrain inside eligible shells, not only the entrance/center.
     // Never bury or fill real water or compromise the current access to hide a conflict.

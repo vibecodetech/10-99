@@ -5,7 +5,7 @@
  * v0.1.24: optional caller-owned physical approach validator permits a dry
  * bounded adjustment up to .80 m only when the same doorway and ceiling fit.
  * No approval of a larger raise from direct threshold samples alone.
- * Layer L3 construction; owns no terrain or source data. Depends on three,
+ * Layer L3 construction; owns no terrain or source data. Depends on buildingGradeSampling.ts,
  * buildingInteriorShell.ts, buildingEntryPolicy.ts, ../constants.ts.
  * Consumer chunkBuildingBuilder.ts. Public resolveInteriorGrade.
  * Units east/up/south metres, WGS84 degrees, ASL. Deterministic sample callback.
@@ -13,11 +13,12 @@
  * no terrain edits, wet-area fill, fabricated foundations or unsafe access.
  * A bounded sampled grid is not proof of every terrain triangle; larger conflicts
  * remain unresolved and retain prior shell until a measured reconstruction.
- * Tests tests/reality-first.ts, tests/coastal-building-ground.ts; owner issue #1.
+ * Tests tests/reality-first.ts, tests/coastal-building-ground.ts, tests/building-ground-access.ts; owner issue #1.
+ * v0.1.46 denser bounded footprint probes and explicit limited-coverage outcome.
  * Knowledge world-reconstruction.md; CHANGELOG.md v0.1.16-alpha.
  * Status experimental; independent live terrain/owner acceptance pending.
  */
-import {ShapeUtils,Vector2} from 'three';
+import {sampleBuildingGrade} from './buildingGradeSampling.ts';
 import {resolveGroundInterior} from './buildingEntryPolicy.ts';
 import {createInteriorShell,type InteriorPoint,type InteriorShell} from './buildingInteriorShell.ts';
 import {WGS84_MEAN_RADIUS} from '../constants.ts';
@@ -26,40 +27,29 @@ type Result={shell:InteriorShell;note:string;sampleCount:number;wetCount:number;
 const CLEARANCE_M=.025,MAX_ADJUSTMENT_M=.25,MAX_CHECKED_ADJUSTMENT_M=.80;
 
 /** Probe only points on/in the real polygon, including its concave boundaries.
- * Deduplicate at centimetre resolution. Bounded subdivision limits construction
- * work; the 8-step cap explicitly makes large triangles a coarse audit. */
+ * Delegate bounded, denser 4 m target probes to buildingGradeSampling.ts.
+ * A budget-limited grid cannot certify a clear or safely adjustable floor. */
 export function resolveInteriorGrade(ring:readonly InteriorPoint[],shell:InteriorShell,
  sampleElevation:(lat:number,lon:number)=>number,
  hasPhysicalApproach?:(candidate:InteriorShell)=>boolean):Result{
- const triangles=ShapeUtils.triangulateShape(ring.map(p=>new Vector2(p.e,p.s)),[]);
  let highest=-Infinity,wetCount=0,invalidCount=0;
- const seen=new Set<string>();
  const sample=(e:number,z:number)=>{
-  const key=Math.round(e*100)+','+Math.round(z*100);
-  if(seen.has(key))return;
-  seen.add(key);
   const asl=sampleElevation(shell.lat-z/shell.my,shell.lon+e/shell.mx);
   if(!Number.isFinite(asl)){invalidCount++;return;}
   if(asl<0)wetCount++;
   const local=asl-(e*e+z*z)/(2*WGS84_MEAN_RADIUS);
   highest=Math.max(highest,local);
  };
- // Barycentric grid remains inside every valid triangulated footprint.
- for(const [i,j,k] of triangles){
-  const a=ring[i],b=ring[j],c=ring[k];
-  const length=Math.max(Math.hypot(a.e-b.e,a.s-b.s),Math.hypot(a.e-c.e,a.s-c.s),Math.hypot(b.e-c.e,b.s-c.s));
-  const n=Math.max(2,Math.min(8,Math.ceil(length/4)));
-  for(let u=0;u<=n;u++)for(let v=0;v<=n-u;v++){
-   const x=u/n,y=v/n;
-   sample(a.e+(b.e-a.e)*x+(c.e-a.e)*y,a.s+(b.s-a.s)*x+(c.s-a.s)*y);
-  }
- }
+ // Sample the real polygon at bounded physical spacing, reporting shortfalls.
+ const coverage=sampleBuildingGrade(ring,sample);
  const maxPenetrationM=Number.isFinite(highest)?Math.max(0,highest-shell.floorY):null;
- const base={shell,sampleCount:seen.size,wetCount,maxPenetrationM};
- const metrics=seen.size+' samples, '+wetCount+' wet';
+ const base={shell,sampleCount:coverage.sampleCount,wetCount,maxPenetrationM};
+ const metrics=coverage.sampleCount+' samples, '+wetCount+' wet';
  // Never use a terrain raise to conceal a hydrology or bad source problem.
- if(!triangles.length||invalidCount||wetCount||maxPenetrationM===null)
+ if(!coverage.triangleCount||invalidCount||wetCount||maxPenetrationM===null)
   return {...base,note:'floor grade unresolved ('+metrics+', '+invalidCount+' invalid)'};
+ // A coarse grid cannot authorize new occupied levels or a floor raise.
+ if(coverage.limited)return {...base,note:'floor grade unresolved; sampling budget limited ('+metrics+')'};
  const delta=highest+CLEARANCE_M-shell.floorY;
  if(delta<=0)return {...base,note:'sampled floor grade clear ('+metrics+'; not surveyed)'};
  if(delta>(hasPhysicalApproach?MAX_CHECKED_ADJUSTMENT_M:MAX_ADJUSTMENT_M))

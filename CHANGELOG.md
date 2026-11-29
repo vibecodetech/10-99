@@ -6,6 +6,13 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.46-alpha] — Grounded building access and compound foundation continuity
+- Exact v0.1.45 SHA 827d284b0c22eb2db676d3f817b297e0c77fdd7b Cloudflare build ceb5c3e2-b690-42b3-90b4-536608e8908e: 55/55 geometry, compilation, release preflight and preview deployment PASS. https://fd30b9aa-10-99.10-99.workers.dev. Owner acceptance open.
+- Use shared ASL-first building datum for ordinary envelopes and compound raised masses. Preserve source dimensions and existing provisional coastal threshold.
+- Retry failed ordinary inferred doorways on up to 12 alternate edges with checked dry threshold or real approach steps, road/neighbor clearance and inward swing. Keep reviewed Albert and hotel access unchanged. Do not admit wet threshold on ordinary entry.
+- Increase interior footprint terrain sampling from eight to 24 maximum steps per triangle; total 8192 probes, report budget-limited grade as unresolved, no new upper-floor approval from coarse samples.
+- Add dimensional, dry access and grade coverage fixtures; 56 geometry suites registered. Exact Cloudflare validation pending. Surveyed entrances, actual hotel upper rooms/elevator, source data acquisition, route/parcel fidelity and runtime performance remain open.
+
 ## [0.1.45-alpha] — Long road terrain grade and continuous markings
 - Exact v0.1.44 Cloudflare build 0291d4fe-bcf4-41a5-8d84-f80fa3ae8154, SHA 54b5a66e91c1bf92e68c339cd858351ecb7f6c06: 54/54 geometry, compilation, release preflight and preview deployment PASS. https://7e6e84d8-10-99.10-99.workers.dev. Owner acceptance open.
 - Replace eight-step limit for long source road segments with physical grade sample spacing (target <=9 m on spans >10 m, maximum 128 steps per source segment). Preserve original endpoints and junction identity, explicitly report budget-limited spans. No new terrain or surveyed grades.

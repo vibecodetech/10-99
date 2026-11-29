@@ -33,3 +33,6 @@ Source candidate adds explicit customary source length normalization and a dedic
 
 ### v0.1.45 candidate
 v0.1.43 and v0.1.44 Cloudflare exact previews validated (53/53 and 54/54 geometry); v0.1.44 immutable https://7e6e84d8-10-99.10-99.workers.dev. v0.1.45 long road grade spacing and continuous paint phase improve physical road/terrain continuity, 55 suites registered, exact validation pending. No new survey, cadastral/milepost import or owner acceptance; 6/15 scoped PASS remains 40%. All 15 milestone gates retained.
+
+### v0.1.46 candidate
+v0.1.45 exact Cloudflare 55/55 geometry and preview PASS. Shared building/compound ground datum, checked alternate ordinary doorway and denser bounded interior terrain probes improve milestones 7 and 12 without closing survey or gameplay gates. 56 suites registered, exact validation pending. 6/15 scoped PASS unchanged; no source data import or owner acceptance.

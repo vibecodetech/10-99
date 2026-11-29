@@ -6,7 +6,8 @@
  * Consumer chunkBuildingBuilder.ts. Public resolveGroundInterior.
  * Units: local metres, WGS84 degrees, ASL estimate. Deterministic sample callback; no IO.
  * Invariant: no name/region gate. Failure: explicit reason, solid proxy remains.
- * Tests: tests/reality-first.ts; knowledge world-reconstruction.md; CHANGELOG.md.
+ * Tests: tests/reality-first.ts, tests/building-ground-access.ts; alternate entry consumer
+ * buildingAlternateEntry.ts. v0.1.46 reject wet threshold samples. Knowledge world-reconstruction.md; CHANGELOG.md.
  * Status: experimental; no owner acceptance.
  */
 import {createInteriorShell,type InteriorPoint,type InteriorShell} from './buildingInteriorShell.ts';
@@ -21,7 +22,10 @@ export function resolveGroundInterior(c:Input):{shell:InteriorShell|null;note:st
  for(const t of [-.4,0,.4]){
    const e=(a.e+b.e)/2+dx/len*c.doorWidth*t-dz/len*.35;
    const z=(a.s+b.s)/2+dz/len*c.doorWidth*t+dx/len*.35;
-   const terrain=c.sampleElevation(c.lat-z/c.my,c.lon+e/c.mx)-(e*e+z*z)/(2*WGS84_MEAN_RADIUS);
+   const asl=c.sampleElevation(c.lat-z/c.my,c.lon+e/c.mx);
+   // A low sill is not safe access if its exterior sample is submerged.
+   if(!Number.isFinite(asl)||asl<0)return {shell:null,note:'wet/invalid threshold; solid proxy retained'};
+   const terrain=asl-(e*e+z*z)/(2*WGS84_MEAN_RADIUS);
    const rise=c.floorY-terrain;
    if(!Number.isFinite(rise)||rise<-.1||rise>.25)return {shell:null,note:'threshold/vertical approach unresolved; solid proxy retained'};
  }
