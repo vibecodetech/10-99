@@ -19,8 +19,12 @@
  *   - Zero external geographical URLs; 100% Layer 2 persistent + embedded assets.
  *   - Vegetation never spawns on top of persistent chunk roads or buildings.
  * Limitations:
- *   - Micro-terrain patch radius up to 290 m; projected via ChunkGeodeticProjection.
- *     Canal-mask and drape UVs remain in immutable construction coordinates.
+ *   - Micro-terrain patch radius up to 290 m; v0.1.36 uses localTerrainFrame.ts
+ *     and microTerrainGeometry.ts for an ellipsoid tangent chart, shared with
+ *     localCanalMask.ts and biomeFoliageLayer.ts. Baked regional drape remains
+ *     a local differential UV approximation, not a surveyed orthoimage.
+ * Non-responsibilities: source datum conversion, global collision topology.
+ * Tests: tests/local-terrain-scale.ts (actual vertices and sampled coordinates).
  * File: src/planet/localEnvironment.ts; consumers: earthSceneScript.ts.
  * State: owns local render patch, foliage, settlement and chunk manager lifecycles.
  * Units: WGS84 degrees, local metres; no persistent source mutations.
@@ -36,7 +40,7 @@
 
 import * as THREE from 'three';
 
-import {WGS84_MEAN_RADIUS} from '../constants.ts';
+import {localWgs84Metric} from '../geodesy/localWgs84Metric.ts';
 import {FloatingOrigin} from '../geodesy/floatingOrigin.ts';
 import {
   geodesicDistanceMeters,
@@ -59,7 +63,8 @@ import {BiomeFoliageLayer} from './biomeFoliageLayer.ts';
 import {createGroundDetailTexture} from './biomeGeometryFactory.ts';
 import {NarcoChunk3dManager} from './narcoChunk3dManager.ts';
 import {LocalCanalMask} from './localCanalMask.ts';
-import {ChunkGeodeticProjection} from './chunkGeodeticProjection.ts';
+import {LocalTerrainFrame} from './localTerrainFrame.ts';
+import {rebuildMicroTerrainGeometry} from './microTerrainGeometry.ts';
 import {SettlementBuilder} from './settlementBuilder.ts';
 
 const PATCH_CUTOUT_RADIUS_M = 289.2;
@@ -322,8 +327,9 @@ export class LocalEnvironment extends THREE.Group {
       return;
     }
     const b = reg.geographicalCoverage.bounds;
-    const mPerLat = 111_132.0;
-    const mPerLon = Math.max(12_000, 111_320.0 * Math.cos((centerLat * Math.PI) / 180));
+    // The regional raster is confined to Belize; match the physical local
+    // differential scale rather than the former clamped degree chart.
+    const {metersPerLat:mPerLat,metersPerLon:mPerLon}=localWgs84Metric(centerLat);
     const dLat = PATCH_HALF_SIZE_M / mPerLat;
     const dLon = PATCH_HALF_SIZE_M / mPerLon;
 
@@ -356,51 +362,18 @@ export class LocalEnvironment extends THREE.Group {
     geodeticToEcef(centerLat, centerLon, 0, this.patchOriginEcef);
     setEnuQuaternion(centerLat, centerLon, this.patchQuat);
 
-    const metersPerLat = 111_132.0;
-    const metersPerLon = Math.max(
-      12_000,
-      111_320.0 * Math.cos(THREE.MathUtils.degToRad(centerLat))
-    );
-
-    const posAttr = this.microTerrainGeo.getAttribute('position') as THREE.BufferAttribute;
-    const colAttr = this.microTerrainGeo.getAttribute('color') as THREE.BufferAttribute;
-    const grid=this.microTerrainGeo.getAttribute('aMicroXZ');
-    const projection=new ChunkGeodeticProjection(centerLat,centerLon,metersPerLat,metersPerLon);
-    const projected={x:0,y:0,z:0};
-    const hasInfra = this.chunk3d.hasActiveGeometry();
-    this.canalMask.rebuild(this.chunk3d.getVisibleCanalSegments(),centerLat,centerLon,metersPerLat,metersPerLon,PATCH_HALF_SIZE_M);
-
-    for (let i = 0; i < posAttr.count; i++) {
-      // Never use previously projected mesh positions as construction input.
-      const lx=grid.getX(i),lz=grid.getY(i);
-      const lat = centerLat - lz / metersPerLat;
-      const lon = centerLon + lx / metersPerLon;
-      const sample = this.pipeline.sampleTerrain(lat, lon, true);
-      let elevM = sample.elevationMeters;
-      if (hasInfra && elevM > -0.25) {
-        const infraElev = this.chunk3d.collision.queryInfrastructureSupportElev(lat, lon);
-        if (infraElev !== null) {
-          // Seat micro-terrain cleanly beneath active roads/sidewalks so earth supports
-          // infrastructure without poking through asphalt or curbs.
-          elevM = Math.min(elevM, infraElev - 0.08);
-        }
-      }
-      const curveDrop = (lx * lx + lz * lz) / (2.0 * WGS84_MEAN_RADIUS);
-      projection.point(lx,elevM-curveDrop,lz,projected);
-      posAttr.setXYZ(i,projected.x,projected.y,projected.z);
-      colAttr.setXYZ(i, sample.colorR, sample.colorG, sample.colorB);
-    }
-    posAttr.needsUpdate = true;
-    colAttr.needsUpdate = true;
-    this.microTerrainGeo.computeVertexNormals();
-    this.microTerrainGeo.computeBoundingSphere();
+    // Rebuild the immutable metre grid, canal mask and foliage in one
+    // orthographic ellipsoid chart. No longitude clamp or pole overflow.
+    const frame=new LocalTerrainFrame(centerLat,centerLon);
+    const hasInfra=this.chunk3d.hasActiveGeometry();
+    this.canalMask.rebuild(this.chunk3d.getVisibleCanalSegments(),frame,PATCH_HALF_SIZE_M);
+    rebuildMicroTerrainGeometry(this.microTerrainGeo,frame,
+      (lat,lon)=>this.pipeline.sampleTerrain(lat,lon,true),
+      hasInfra?(lat,lon)=>this.chunk3d.collision.queryInfrastructureSupportElev(lat,lon):undefined);
 
     this.foliage.populate(
       this.pipeline,
-      centerLat,
-      centerLon,
-      metersPerLat,
-      metersPerLon,
+      frame,
       (lat, lon) =>
         this.chunk3d.isPointOccupied(lat, lon) ||
         (!this.chunk3d.hasActiveGeometry() && this.settlements.isPointOnRoadOrPlot(lat, lon))

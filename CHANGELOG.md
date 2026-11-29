@@ -6,6 +6,12 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.36-alpha] — 2026-11-28
+### World scale — local physical terrain chart
+- Replace local terrain's clamped degree conversion and mean-radius curvature approximation with a WGS84 orthographic ellipsoid frame. Share terrain sampling and rendered positions with local canal-mask endpoints and procedural foliage. Preserve 620 m grid, existing clip radii, support seating, source DEM and physical infrastructure.
+- Extract mesh writing into microTerrainGeometry.ts. Preserve regional raster drape as a local differential approximation; foliage seeds remain procedural, not a surveyed identity grid.
+- Register tests/local-terrain-scale.ts: actual mesh width at equator, Belize, mid/high latitudes, poles and antimeridian; repeatability, support seating and legacy negative control. No claim of global DEM datum, full terrain/road parity or browser acceptance. CI pending.
+
 ## [0.1.35-alpha] — 2026-11-28
 ### World scale — physical character and vehicle probes
 - Share local ECEF tangent displacement for character spawn/slope probes and existing truck wheel/body offsets. No fixed angular distance clamp for these probes. Extract character spawn candidate search into a dedicated module; preserve explicit altitude, existing thresholds and sampled radius order, fix building escape candidate-center drift and prefer registered support within the first eligible ring.
