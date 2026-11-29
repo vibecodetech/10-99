@@ -24,6 +24,8 @@
  *   - Road/sidewalk support uses emitted top quads; median top parity delegated to chunkMedianGeometry.ts; disk parity remains separate.
  * Tests: tests/road-surface-parity.ts, tests/north-front-real-crossing.ts, tests/downtown-scale.ts.
  * Edge paint uses roadMarkingPolicy.ts; width uses shared corridor resolver.
+ * v0.1.49 explicit concrete road/junction batch; same emitted support triangles.
+ * Tests tests/library-concrete-frontage.ts. Bridge materials remain unchanged.
  * v0.1.42 roadSurfaceAppearance.ts routes tagged unpaved vehicle ribbons to a
  * separate shared material; same exact support, no invented longitudinal paint.
  * v0.1.45 passes whole-way arc distance to dash emitter; grade subdivisions
@@ -67,7 +69,7 @@ import {northFrontLandingSections,isNorthFrontLandingSegment,NORTH_FRONT_BEFORE,
 import {emitOpenFootway} from './roadFootwaySpans.ts';
 import {emitRoadSidewalkSpans} from './roadSidewalkSpans.ts';
 import {isAlbertContinuousApron} from '../world/albertStreetEvidence.ts';
-import {isExplicitUnpavedRoad} from './roadSurfaceAppearance.ts';
+import {roadSurfaceFinish} from './roadSurfaceAppearance.ts';
 import {emitMedianGeometry} from './chunkMedianGeometry.ts';
 import {shouldDrawOpposingCenterline,shouldDrawProvisionalEdgeLines} from './roadMarkingPolicy.ts';
 import {
@@ -103,6 +105,7 @@ export type {RoundaboutIslandSpec};
 export interface ChunkRoadGeometries {
   asphalt: THREE.BufferGeometry | null;
   unpaved: THREE.BufferGeometry | null;
+  concreteRoad: THREE.BufferGeometry | null;
   curb: THREE.BufferGeometry | null;
   redCurb: THREE.BufferGeometry | null;
   laneWhite: THREE.BufferGeometry | null;
@@ -143,6 +146,7 @@ export function buildChunkRoadsGeometry(
   const supportTriangles = createRoadSurfaceProjector(anchorLat,anchorLon,metersPerLat,metersPerLon);
   const asphalt = createPosNormUvBuf();
   const unpaved = createPosNormUvBuf();
+  const concreteRoad=createPosNormUvBuf();
   const curb = createPosNormUvBuf();
   const redCurb = createPosNormUvBuf();
   const laneWhite = createPosNormUvBuf();
@@ -186,15 +190,19 @@ export function buildChunkRoadsGeometry(
     });
   }
 
-  // All-explicit-unpaved junctions retain their rough finish; mixed/unknown stay provisional asphalt.
-  const junctionFinishes=new Map<string,boolean>();
+  // Homogeneous junctions retain the mapped surface. Mixed or unknown
+  // surfaces keep the previous provisional asphalt transition.
+  const junctionFinishes=new Map<string,ReturnType<typeof roadSurfaceFinish>>();
+  const surfaceBuffer=(finish:ReturnType<typeof roadSurfaceFinish>)=>finish==='concrete'?concreteRoad:finish==='unpaved'?unpaved:asphalt;
   for(const rc of corridor.roads)if(!rc.isFootway)for(const p of rc.pts){
-    if(corridor.junctions.has(p.key))junctionFinishes.set(p.key,(junctionFinishes.get(p.key)??true)&&isExplicitUnpavedRoad(rc.road));
+    if(!corridor.junctions.has(p.key))continue;
+    const finish=roadSurfaceFinish(rc.road),previous=junctionFinishes.get(p.key);
+    junctionFinishes.set(p.key,previous===undefined||previous===finish?finish:'asphalt');
   }
   // Pass 2: Junction pads and identical disk colliders
   for (const node of corridor.junctions.values()) {
     if (node.count < 2 || node.maxHalfW < 2.0 || node.insideRoundabout || !ownsJunction(node.key)) continue;
-    disks.push(emitJunctionPad(junctionFinishes.get(node.key)===true?unpaved:asphalt,node,anchorLat,anchorLon,metersPerLat,metersPerLon));
+    disks.push(emitJunctionPad(surfaceBuffer(junctionFinishes.get(node.key)??'asphalt'),node,anchorLat,anchorLon,metersPerLat,metersPerLon));
   }
 
   // Pass 3: Mitered road ribbons, continuous outer sidewalks, markings & roundabouts
@@ -303,8 +311,9 @@ export function buildChunkRoadsGeometry(
 
     // Select the road finish from explicit source evidence without changing
     // the mitered top or support geometry. Culvert/bridge construction remains separate.
-    const roughRoad=!isFootway&&isExplicitUnpavedRoad(road);
-    const targetRoadBuf = isFootway ? curb : roughRoad ? unpaved : asphalt;
+    // Surface selection changes only the material batch, not physical dimensions.
+    const finish=roadSurfaceFinish(road),roughRoad=!isFootway&&finish==='unpaved';
+    const targetRoadBuf=isFootway?curb:surfaceBuffer(finish);
     const roadName = road.name || (isFootway ? 'Pedestrian Path' : 'Urban Street');
 
     for (let i = 0; i < nPts - 1; i++) {
@@ -482,6 +491,7 @@ export function buildChunkRoadsGeometry(
   return {
     asphalt: toBufferGeometry(asphalt),
     unpaved: toBufferGeometry(unpaved),
+    concreteRoad: toBufferGeometry(concreteRoad),
     curb: toBufferGeometry(curb),
     redCurb: toBufferGeometry(redCurb),
     laneWhite: toBufferGeometry(laneWhite),

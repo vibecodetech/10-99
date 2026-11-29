@@ -42,3 +42,6 @@ v0.1.46 Cloudflare build 23f8eb1f-2b73-43ad-b74b-e0fb389c6bd9 succeeded, owner r
 
 ### v0.1.48 candidate
 v0.1.47 exact Cloudflare success and preview https://ae19509d-10-99.10-99.workers.dev. v0.1.48 bounded connected-storey search and wet mask edge correction advance 7/12/13; 58 suites registered, validation pending. 6/15 scoped PASS remains unchanged; no new survey, actual owner acceptance or complete overlap/holes closure.
+
+### v0.1.49 comparison candidate
+v0.1.48 exact Cloudflare PASS 58/58, preview https://72b06510-10-99.10-99.workers.dev. Owner comparison of v0.1.47 FAIL; MS1453 retained. v0.1.49 explicit concrete road material and reviewed library frontage only. 59 suites registered, exact validation pending. Stage 1 scoped 6/15 remains 40%; no survey, full code-map or owner acceptance.

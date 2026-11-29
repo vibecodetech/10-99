@@ -66,6 +66,8 @@
  * roof eaves share wall ring; physical ground slab per buildingInteriorShell.ts.
  * Tests building-room-partitions.ts; source-specific facade detail reconstruction remains open.
  * Door heights inferred; constrained entries retain unresolved envelopes.
+ * v0.1.49 leoBradleyFrontageEvidence.ts overrides service-road preference on exact archived library;
+ * tests library-concrete-frontage.ts. Actual architecture/entrance survey remains unresolved.
  * v0.1.47 buildingStreetFrontage.ts ranks finite outward-facing street edges;
  * ordinary alternate entrances respect available frontage ranking. Tests street-frontage-median.ts.
  * v0.1.46 buildingGroundDatum.ts shares compound datum; buildingAlternateEntry.ts retries
@@ -90,6 +92,7 @@
 
 import * as THREE from 'three';
 
+import {leoBradleyPublicFrontage} from '../world/leoBradleyFrontageEvidence.ts';
 import {buildStreetFrontageRanker} from './buildingStreetFrontage.ts';
 import {buildingGroundDatum} from './buildingGroundDatum.ts';
 import {resolveAlternateBuildingEntry} from './buildingAlternateEntry.ts';
@@ -361,7 +364,10 @@ export function buildChunkBuildingsGeometry(
 
     // Ordinary facades use actual finite road segments and outward-facing normals.
     // Preserve reviewed special-location heuristics until their source survey.
-    const rankedEdges=!hotel&&!corrected?rankStreetFrontage(ring,Math.max(2.6,spec.doorWidthM+1.2)):[];
+    // A reviewed public facade must outrank a nearby service road. Do not
+    // invent a rear entrance when this exact frontage cannot be constructed.
+    const libraryEdge=leoBradleyPublicFrontage(source,ring);
+    const rankedEdges=libraryEdge!==null?[libraryEdge]:!hotel&&!corrected?rankStreetFrontage(ring,Math.max(2.6,spec.doorWidthM+1.2)):[];
     if(rankedEdges.length)primaryEdgeIdx=rankedEdges[0];
     // Exact Albert frontage chooses a wall facing the finite street segments.
     if(corrected)primaryEdgeIdx=findAlbertFrontageEdge(ring,chunk.roads,anchorLat,anchorLon,metersPerLat,metersPerLon)??primaryEdgeIdx;
@@ -556,7 +562,7 @@ export function buildChunkBuildingsGeometry(
           : b.heightEvidence.source === 'osm_levels_estimate'
             ? `Estimated from ${b.heightEvidence.value} OSM levels`
             : `Estimated from OSM building type: ${b.heightEvidence.value}`
-        : 'height provenance unavailable'} · WGS84 source-derived extents (not surveyed) · ${roof.note} · procedural facade${identity?' · name from '+identity.source+' '+identity.sourceId:''}${albertSourceConflictNote(b.id)}${resolved.note}${podium?' · '+podium.note+' · six levels reported for hotel overall, not podium':hotel?.note??''}${' · '+entry.note}${approachNote}${foundationNote}${' · '+partitionedLevels+' levels with provisional physical room divider; detailed layout unverified'}${storeyStack?' · '+(storeyStack.upper.length+1)+' connected provisional storeys; '+(reportedLevels===null?'inferred count':'OSM reported count')+'; stairs/glazing, layout not surveyed':interior?' · physical ground entry/door and fixed glazing; unconstructed upper volumes have no simulated openings':' · unresolved solid envelope; no simulated doors/windows/steps'}${grade?' · '+grade.note:''} · construction outcome: ${outcome.reason}${spec.floorHeightM<2.65?' · incompatible headroom; needs reconstruction':''}`,
+        : 'height provenance unavailable'} · WGS84 source-derived extents (not surveyed) · ${roof.note} · procedural facade${identity?' · name from '+identity.source+' '+identity.sourceId:''}${albertSourceConflictNote(b.id)}${resolved.note}${libraryEdge!==null?' · public east frontage inferred from May 2024 Street View and archived ring; actual architecture unresolved':''}${podium?' · '+podium.note+' · six levels reported for hotel overall, not podium':hotel?.note??''}${' · '+entry.note}${approachNote}${foundationNote}${' · '+partitionedLevels+' levels with provisional physical room divider; detailed layout unverified'}${storeyStack?' · '+(storeyStack.upper.length+1)+' connected provisional storeys; '+(reportedLevels===null?'inferred count':'OSM reported count')+'; stairs/glazing, layout not surveyed':interior?' · physical ground entry/door and fixed glazing; unconstructed upper volumes have no simulated openings':' · unresolved solid envelope; no simulated doors/windows/steps'}${grade?' · '+grade.note:''} · construction outcome: ${outcome.reason}${spec.floorHeightM<2.65?' · incompatible headroom; needs reconstruction':''}`,
       lat: b.center[0],
       lon: b.center[1],
       // Measure source-coordinate extents on the WGS84 ellipsoid, not the

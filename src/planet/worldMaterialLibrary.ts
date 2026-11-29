@@ -16,6 +16,7 @@
  *   - Zero external image or CDN texture fetches (100% deterministic canvas).
  *   - All created textures and materials are cleanly released in `dispose()`.
  * File src/planet/worldMaterialLibrary.ts; owns shared render materials; consumer narcoChunk3dManager.ts.
+ * v0.1.49 concreteRoadMat shares concrete texture ownership, distinct wireframe state.
  * unpavedRoadMaterial.ts supplies a separate shared rough-road finish; owns its disposal.
  * Physical ground glazing separate from opaque facade proxies. Tests building-openings.ts;
  * knowledge world-reconstruction.md, CHANGELOG.md v0.1.17-alpha; visual acceptance pending.
@@ -30,6 +31,7 @@ import {createUnpavedRoadMaterial} from './unpavedRoadMaterial.ts';
 export interface WorldMaterialSet {
   asphaltMat: THREE.MeshStandardMaterial;
   unpavedMat: THREE.MeshStandardMaterial;
+  concreteRoadMat: THREE.MeshStandardMaterial;
   curbMat: THREE.MeshStandardMaterial;
   redCurbMat: THREE.MeshStandardMaterial;
   laneWhiteMat: THREE.MeshStandardMaterial;
@@ -410,6 +412,8 @@ export function createWorldMaterialSet(): WorldMaterialSet {
   // Actual fixed panes use transparent, double-sided glazing in wall openings;
   // opaque proxy facade texture remains separate for unconstructed storeys.
   const interiorGlassMat=new THREE.MeshStandardMaterial({color:0xb3d9e4,roughness:.14,metalness:0,transparent:true,opacity:.24,depthWrite:false,side:THREE.DoubleSide});
+  // Road concrete uses the shared concrete textures but independent debug and finish state.
+  const concreteRoadMat=new THREE.MeshStandardMaterial({map:concrete.map,bumpMap:concrete.bump,bumpScale:.018,color:0xbcb8aa,roughness:.9,metalness:0});
   const concreteStructMat = new THREE.MeshStandardMaterial({
     map: concrete.map, bumpMap: concrete.bump, bumpScale: 0.035, color: 0xc2beb4, roughness: 0.84, metalness: 0.04,
   });
@@ -433,12 +437,12 @@ export function createWorldMaterialSet(): WorldMaterialSet {
     vertexColors: true, bumpMap: stucco.bump, bumpScale: 0.02, roughness: 0.54, metalness: 0.06,
   });
   const materials: THREE.Material[] = [
-    asphaltMat, unpavedMat, curbMat, redCurbMat, laneWhiteMat, laneYellowMat, buildingWallMat, buildingRoofMat,
+    asphaltMat, unpavedMat, concreteRoadMat, curbMat, redCurbMat, laneWhiteMat, laneYellowMat, buildingWallMat, buildingRoofMat,
     buildingWindowMat, interiorGlassMat, concreteStructMat, steelTrussMat, pedestrianRailMat, pedestrianFenceMat, guardrailYellowMat, roundaboutTurfMat,
     canalWaterMat, flagClothMat, doorTrimMat, accentPaintedMat,
   ];
   return {
-    asphaltMat, unpavedMat, curbMat, redCurbMat, laneWhiteMat, laneYellowMat, buildingWallMat, buildingRoofMat,
+    asphaltMat, unpavedMat, concreteRoadMat, curbMat, redCurbMat, laneWhiteMat, laneYellowMat, buildingWallMat, buildingRoofMat,
     buildingWindowMat, interiorGlassMat, concreteStructMat, steelTrussMat, pedestrianRailMat, pedestrianFenceMat, guardrailYellowMat, roundaboutTurfMat,
     canalWaterMat, flagClothMat, doorTrimMat, accentPaintedMat,
     dispose: () => {

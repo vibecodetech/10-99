@@ -6,6 +6,12 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.49-alpha] — Source concrete carriageways and library public frontage
+- Owner recordings 144846 (v0.1.47, 387.867 s) and 145300 (May 2024 Street View, 81.9 s) compared; visual fidelity FAIL. v0.1.48 exact Cloudflare 58/58 geometry and deployment PASS https://72b06510-10-99.10-99.workers.dev, not tested in recordings.
+- Route explicitly concrete ordinary roads and homogeneous junctions through concrete pavement geometry/material; identical source dimensions and physical support, no traction/paint or bridge change.
+- Exact archived Leo Bradley Library frontage orientation inferred from Street View and public road position, restrict inferred entrance to east facade rather than service lane. No height/roof/forecourt/interior survey or architectural completion.
+- 59 suites registered, exact validation pending. Intersection width and canal termination, street holes, overlapping buildings, floors, camera and atlas freezes remain open.
+
 ## [0.1.48-alpha] — Narrow physical floor stacks and canal edge mask repair
 - Exact v0.1.47 SHA a314dd5357d5ffab29bf1a9ceceee1e4585e60a7 Cloudflare build c1213754-447a-44d0-933d-f870adff0331 succeeded, release preflight and preview deployment PASS. https://ae19509d-10-99.10-99.workers.dev. Owner acceptance open.
 - Add intermediate stair lateral candidates and bounded alternate flight search rather than abandoning a complete storey stack after the first greedy placement fails. Preserve original footprint, envelope, all clearance and headroom requirements and all-or-none connected floor construction. No surveyed layouts or hotel/elevator completion.
