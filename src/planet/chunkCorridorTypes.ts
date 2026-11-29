@@ -56,6 +56,8 @@ export interface JunctionNodeInfo {
 export interface RoundaboutEnvelope {
   roadId: string;
   info: DetectedRoundabout;
+  /** Shared circular-core plan; legacy fixtures may omit it. */
+  curve?:import('./roundaboutCurvePlan.ts').RoundaboutCurvePlan;
   halfW: number;
   layerY: number;
   innerRadiusM: number;

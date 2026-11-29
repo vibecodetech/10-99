@@ -24,6 +24,8 @@
  *   - Road/sidewalk support uses emitted top quads; median top parity delegated to chunkMedianGeometry.ts; disk parity remains separate.
  * Tests: tests/road-surface-parity.ts, tests/north-front-real-crossing.ts, tests/downtown-scale.ts.
  * Edge paint uses roadMarkingPolicy.ts; width uses shared corridor resolver.
+ * v0.1.55 roundaboutSurface.ts emits adaptive circular cores and exact island support;
+ * irregular ribbons retained; circular core paint unresolved.
  * v0.1.51 princessMargaretCorridorEvidence.ts retains divided marking semantics at median gaps.
  * v0.1.49 explicit concrete road/junction batch; same emitted support triangles.
  * Tests tests/library-concrete-frontage.ts. Bridge materials remain unchanged.
@@ -71,6 +73,7 @@ import {emitOpenFootway} from './roadFootwaySpans.ts';
 import {emitRoadSidewalkSpans} from './roadSidewalkSpans.ts';
 import {isAlbertContinuousApron} from '../world/albertStreetEvidence.ts';
 import {roadSurfaceFinish} from './roadSurfaceAppearance.ts';
+import {emitCircularCarriageway,islandSupportTriangles} from './roundaboutSurface.ts';
 import {emitMeasuredPavement} from './measuredPavementGeometry.ts';
 import {emitMedianGeometry} from './chunkMedianGeometry.ts';
 import {princessMargaretDividedCarriageway} from '../world/princessMargaretCorridorEvidence.ts';
@@ -319,7 +322,9 @@ export function buildChunkRoadsGeometry(
     const targetRoadBuf=isFootway?curb:surfaceBuffer(finish);
     const roadName = road.name || (isFootway ? 'Pedestrian Path' : 'Urban Street');
 
-    for (let i = 0; i < nPts - 1; i++) {
+    // Circular cores share radial geometry with their island; irregular loops retain source ribbons.
+    if(roundabout?.curve?.circular)emitCircularCarriageway(targetRoadBuf,strips,roundabout,roadName,anchorLat,anchorLon,metersPerLat,metersPerLon);
+    for (let i = 0; i < nPts - 1 && !roundabout?.curve?.circular; i++) {
       const a = pts[i];
       const b = pts[i + 1];
       const segLen = Math.hypot(b.e - a.e, b.s - a.s);
@@ -442,6 +447,7 @@ export function buildChunkRoadsGeometry(
     }
 
     if (roundabout) {
+      const islandParts=[curb,redCurb,turf].map(buf=>({buf,start:buf.pos.length}));
       const island = buildRoundaboutIsland(
         road,
         roundabout.info,
@@ -449,7 +455,7 @@ export function buildChunkRoadsGeometry(
         layerY,
         chunk.pois,
         corridor.toLocalRaw,
-        {curb, redCurb, turf, concrete, steel, flagCloth}
+        {curb, redCurb, turf, concrete, steel, flagCloth},roundabout.curve
       );
       roundabouts.push(island);
       // Reuse solid-footprint collision, using the exact masonry cap extents.
@@ -463,16 +469,8 @@ export function buildChunkRoadsGeometry(
           ring:[[minLat,minLon],[minLat,maxLon],[maxLat,maxLon],[maxLat,minLon]],
           minLat,maxLat,minLon,maxLon,baseElevM:solid.bottomY+drop,roofElevM:solid.topY+drop});
       }
-      // Full circulating roundabout carriageway + walkable central island disk colliders
-      disks.push({
-        centerLat: roundabout.info.lat,
-        centerLon: roundabout.info.lon,
-        outerRadiusM: roundabout.outerRadiusM + 0.65,
-        innerRadiusM: Math.max(0, roundabout.innerRadiusM - 0.25),
-        elevM: roundabout.ringAslM,
-        kind: 'roundabout',
-        name: island.name,
-      });
+      // Road strips already own actual circulating support. The island
+      // disk indexes actual upward mesh triangles, not phantom flat support.
       disks.push({
         centerLat: roundabout.info.lat,
         centerLon: roundabout.info.lon,
@@ -481,6 +479,7 @@ export function buildChunkRoadsGeometry(
         elevM: roundabout.ringAslM + 0.26,
         kind: 'sidewalk',
         name: `${island.name} Island`,
+        triangles:islandSupportTriangles(islandParts,anchorLat,anchorLon,metersPerLat,metersPerLon),
       });
     }
   }

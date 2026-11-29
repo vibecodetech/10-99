@@ -194,3 +194,6 @@ princessMargaretMeasuredEvidence.ts (owner screenshots 20261129-213757, -213844,
 
 ### v0.1.53 build remediation
 v0.1.52 exact Cloudflare d027ef77-defc-4f94-883d-566fe62fbd54 FAIL at tsc TS2339 (measuredCorridorPavements.ts Local anchor e/s). Correct to east/south, existing chart contract; no dimension/fixture changes. Other gates NOT RUN in v0.1.52. v0.1.53 exact validation pending; 62 suites registered. No measured reconstruction acceptance.
+
+### v0.1.55 roundabout reconstruction
+Owner imagery measurements Flag 50.19m island, 9.74m sample band, 4503.94m²/336.01m outline; Coney 16.72m island, 6.23m sample band, 12.59m approach. roundaboutMeasuredEvidence.ts guards archived identity and closure signature; roundaboutCurvePlan.ts uses measured or bounded circular fit, adaptive 25mm chord error, 32–128 segments. roundaboutSurface.ts emits actual road and island support. Irregular ribbons retained. No surveyed dimensions, full outer outline, entry flares or global bend reconstruction yet. 64 suites pending; prior 63/63 PASS.

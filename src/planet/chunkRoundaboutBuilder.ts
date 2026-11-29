@@ -18,11 +18,13 @@
  * Dependencies:
  *   - `../world/worldRegistryTypes.ts`, `./chunkGeometryUtils.ts`.
  * Invariants:
- *   - 100% data-driven from Layer 2 OSM features; zero hardcoded coordinates.
+ *   - v0.1.55 shared measured/inferred core radii, adaptive curves; source-derived centers.
+ *   - Consumers chunkRoadBuilder.ts, chunkCorridorTopology.ts; tests/roundabout-curves.ts.
  * Limitations:
  *   - Uses standard circular island approximation around the loop centroid.
  */
 
+import {circularSegments,type RoundaboutCurvePlan} from './roundaboutCurvePlan.ts';
 import {emitNationalFlagsMonument,NATIONAL_FLAGS_POI,NATIONAL_FLAGS_ROAD,type MonumentSolid} from './nationalFlagsMonument.ts';
 import type {NarcoPoi, NarcoRoad} from '../world/worldRegistryTypes.ts';
 import {
@@ -149,18 +151,22 @@ export function buildRoundaboutIsland(
     concrete: PosNormUvBuf;
     steel: PosNormUvBuf;
     flagCloth: PosNormUvColBuf;
-  }
+  },
+  curve?:RoundaboutCurvePlan
 ): RoundaboutIslandSpec {
-  const innerR = Math.max(3.2, info.avgR - halfW - 0.35);
-  const outerR = info.avgR + halfW;
+  const innerR = curve?.innerRadiusM??Math.max(3.2, info.avgR - halfW - 0.35);
+  const outerR = curve?.outerRadiusM??info.avgR + halfW;
+  const segments=curve?.segments??circularSegments(outerR);
+  // The outer lip lies inside the circular island envelope.
+  const curbR=curve?.circular?innerR-.12:innerR;
   const baseY = info.elev + layerY;
 
   // Preserve the original island footprint and top elevation, but color only
   // its outer road-facing 12 cm lip. The inner 55 cm remains concrete.
-  pushRingBand(buffers.curb, info.cx, baseY - 0.02, info.cz, innerR - 0.55, innerR, 0.24, 32);
-  pushRingBand(buffers.redCurb, info.cx, baseY - 0.02, info.cz, innerR, innerR + 0.12, 0.24, 32);
-  pushRingBand(buffers.curb, info.cx, baseY - 0.02, info.cz, innerR - 1.05, innerR - 0.55, 0.3, 32);
-  pushDisk(buffers.turf, info.cx, baseY + 0.24, info.cz, Math.max(2.0, innerR - 0.98), 32, 0.08, 0.52);
+  pushRingBand(buffers.curb, info.cx, baseY - 0.02, info.cz, curbR - 0.55, curbR, 0.24, segments);
+  pushRingBand(buffers.redCurb, info.cx, baseY - 0.02, info.cz, curbR, curbR + 0.12, 0.24, segments);
+  pushRingBand(buffers.curb, info.cx, baseY - 0.02, info.cz, curbR - 1.05, curbR - 0.55, 0.3, segments);
+  pushDisk(buffers.turf, info.cx, baseY + 0.24, info.cz, Math.max(2.0, curbR - 0.98), segments, 0.08, 0.52);
 
   const monumentPoi = pois.find((poi) => {
     if (poi.kind !== 'monument' && !/flag|monument|memorial/i.test(poi.name)) return false;

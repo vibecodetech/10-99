@@ -6,6 +6,12 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.55-alpha] — Shared roundabout curves and measured cores
+- v0.1.54 exact Cloudflare 63/63 PASS https://1c345951-10-99.10-99.workers.dev.
+- Flag 50.19m island and 9.74m sampled band; Coney 16.72m island and 6.23m sampled band. Source-derived centers, provisional circular cores. Flag 4503.94m²/336.01m outline and Coney 12.59m approach are not constant radial dimensions.
+- Adaptive 25mm chord-error policy, shared island/road curvature and actual support triangles; irregular ribbons retained. Remove phantom analytic annulus. Circular paint omitted pending lane evidence.
+- 64 suites registered; exact Cloudflare validation pending. Entry flares, tangent curb returns, general road bends, splitter islands, full traced polygon and navigation open.
+
 ## [0.1.54-alpha] — Independent character flight and pavement cut optimization
 - v0.1.53 exact Cloudflare 62/62 PASS, preview https://fdb7824b-10-99.10-99.workers.dev. Owner recording 161511 (345.5s, 69 sampled frames) confirms wider open pavement, remaining water gaps, library/SSB incomplete architecture and two browser unresponsive episodes.
 - Q toggles playable body flight independently of F2, Space ascends, Ctrl/C descends, Shift boosts, WASD moves, V camera retained. Shared fixed-step ENU/ECEF integration and existing collision/ceiling checks; gravity returns on disable, spawn clears flight, truck entry blocked while flying. 12/24 m/s horizontal, 5 m/s vertical, bounded acceleration. Explicit non-realistic exploration mechanic; no full swept capsule or owner acceptance.

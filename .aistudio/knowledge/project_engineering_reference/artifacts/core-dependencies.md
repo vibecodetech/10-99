@@ -125,3 +125,6 @@ Graded sill contact: worldCollisionSystem.ts uses finiteBarrierContact.ts; tests
 
 ### v0.1.54 player flight and measured pavement
 src/character/characterFlight.ts (pure ENU velocity) → src/character/characterController.ts (state/input velocity and collision integration) → src/planet/earthSceneScript.ts (Q gating, truck guard); src/types.ts LocomotionState fly → src/character/humanRig.ts and src/ui/hudController.ts. tests/character-flight.ts → scripts/validateGeometry.mjs. src/planet/measuredCorridorPavements.ts cutMeasuredPedestrianSpans → chunkCorridorTopology.ts → roadSidewalkSpans/footway emitters; conservative bounds and same union. Full generated dependency inventory remains outstanding.
+
+### v0.1.55 roundabout dependencies
+roundaboutMeasuredEvidence.ts → roundaboutCurvePlan.ts → chunkCorridorTopology.ts/chunkCorridorTypes.ts → chunkRoadBuilder.ts → roundaboutSurface.ts + chunkRoundaboutBuilder.ts → SurfaceStripCollider and SurfaceDiskCollider exact triangles. tests/roundabout-curves.ts → validateGeometry.mjs. Full inventory and oversized modules outstanding.

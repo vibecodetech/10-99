@@ -7,4 +7,4 @@
  * Tests release preflight and browser smoke; knowledge operations.md.
  * Status: v0.1.44-alpha candidate; deployment validation pending.
  */
-export const GAME_VERSION = '0.1.54-alpha';
+export const GAME_VERSION = '0.1.55-alpha';

@@ -28,6 +28,7 @@
  * Invariants:
  *   - Pure deterministic computation from Layer 2 chunk data + elevation grid.
  *   - Both `chunkRoadBuilder` and `chunkUrbanPropsBuilder` consume this output.
+ * v0.1.55 roundaboutCurvePlan.ts shares core radii with road/island emitters.
  * v0.1.43 roadSidewalkPolicy.ts controls sidewalk sides and explicit unpaved defaults.
  * v0.1.47 medianVehicleOpenings.ts clips solid medians at mapped transverse road crossings;
  * tests/street-frontage-median.ts. No invented junction source coordinates.
@@ -58,6 +59,7 @@ import {resolveChannelConflicts} from './channelCorridorConflicts.ts';
 import {WGS84_MEAN_RADIUS} from '../constants.ts';
 import type {ElevationSampler} from './constructionElevationMemo.ts';
 import type {NarcoChunkData, NarcoRoad} from '../world/worldRegistryTypes.ts';
+import {planRoundaboutCurve} from './roundaboutCurvePlan.ts';
 import {detectRoundabout} from './chunkRoundaboutBuilder.ts';
 import {
   classifyWaterway,
@@ -434,8 +436,8 @@ export function resolveChunkCorridorTopology(
     for (const p of r.pts) sumAsl += p.rawElev;
     const avgAsl = Math.max(1.38, sumAsl / r.pts.length);
     const curveDrop = (detected.cx * detected.cx + detected.cz * detected.cz) / (2.0 * WGS84_MEAN_RADIUS);
-    const innerRadiusM = Math.max(3.2, detected.avgR - r.halfW - 0.35);
-    const outerRadiusM = detected.avgR + r.halfW;
+    const curve=planRoundaboutCurve(r.road,r.pts,detected,r.halfW);
+    const {innerRadiusM,outerRadiusM}=curve;
     const exclusionRadiusM = outerRadiusM + 1.5;
 
     // Flatten roundabout ring vertices to one unified smooth ring plane (zero ripples or cracks)
@@ -447,6 +449,7 @@ export function resolveChunkCorridorTopology(
     const env: RoundaboutEnvelope = {
       roadId: r.road.id,
       info: {...detected, elev: avgAsl - curveDrop},
+      curve,
       halfW: r.halfW,
       layerY: r.layerY,
       innerRadiusM,
