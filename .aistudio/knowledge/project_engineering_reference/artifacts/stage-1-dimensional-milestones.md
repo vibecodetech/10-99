@@ -27,3 +27,6 @@ Cloudflare preview 9338004e-8216-4cc0-a87f-365735706b75 exact 85931506e54dc86541
 
 ### Latest validated engineering baseline
 v0.1.39 SHA cd582c978f0addb2fabdb88fecdfe6f3b3e69338: Cloudflare 50/50 geometry PASS and preview deploy; national DEM cache, actual Macal shared provisional stage fixture pass. v0.1.38 settlement fixture included in successful gate. Milestones 7–9 and 11 remain partial (source resolution, survey, datum, physical parity and latency). 1–6 scoped PASS unchanged, 6/15 = 40%; 10,12,13,15 open, 14 partial. v0.1.40 height/atlas equivalence fixture registered; validation pending. No change to geographic accuracy or owner acceptance claims.
+
+### v0.1.42 owner scale and road appearance
+Source candidate adds explicit customary source length normalization and a dedicated unpaved-road render path with identical physical support. 52 geometry suites registered; exact Cloudflare validation pending. Existing source packs remain immutable. Official historical 92.1-mile Belize City–Santa Elena distance and Mile 92 chainage, BNSDI map and acre contract recorded in world-reconstruction.md. No route graph distance, surveyed parcel, marker placement, global geometry or owner acceptance established. 6/15 scoped checklist remains unchanged.

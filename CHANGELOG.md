@@ -6,6 +6,11 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.42-alpha] — Explicit road surface and customary dimensional inputs
+- Render explicitly unpaved vehicle-road ribbons with a separate provisional aggregate/earth finish and suppress invented lane paint; reuse identical top geometry and physical support, register debug probes and resource disposal. Junction pads and bridge finishes unchanged. Add actual builder parity fixture (52 geometry suites registered).
+- Normalize explicit feet/inches/yards/miles and metric lengths at construction for roads, buildings and waterways; preserve raw evidence and reject ambiguous strings. Existing persisted packs unchanged; new imports required. Remove centimetre rounding of explicit building height.
+- Record official Belize milepost/route distance references and parcel-area acceptance requirements. No sign placement, parcel import or route-distance acceptance claimed. Cloudflare exact-build validation pending.
+
 ## [0.1.41-alpha] — Release identity and building engine optimization
 - Short-circuit building footprint conflict queries during chunk construction; retain exact overlap checks and run footprint-index regressions.
 - Reject Cloudflare commit metadata that differs from the checked-out Git revision; add identity regression tests. No gameplay acceptance claimed.

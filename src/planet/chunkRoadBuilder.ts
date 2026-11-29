@@ -24,6 +24,9 @@
  *   - Road/sidewalk support uses emitted top quads; median top parity delegated to chunkMedianGeometry.ts; disk parity remains separate.
  * Tests: tests/road-surface-parity.ts, tests/north-front-real-crossing.ts, tests/downtown-scale.ts.
  * Edge paint uses roadMarkingPolicy.ts; width uses shared corridor resolver.
+ * v0.1.42 roadSurfaceAppearance.ts routes tagged unpaved vehicle ribbons to a
+ * separate shared material; same exact support, no invented longitudinal paint.
+ * Junction pads, bridges and independent pedestrian paths retain prior finish.
  * File: src/planet/chunkRoadBuilder.ts; layer L3, owns emitted geometry and support records.
  * Consumer: src/planet/narcoChunk3dManager.ts. Public: buildChunkRoadsGeometry, ChunkRoadGeometries, RoundaboutIslandSpec.
  * Non-responsibilities: surveyed street widths, source relocation, runtime asset persistence.
@@ -57,6 +60,7 @@ import {northFrontLandingSections,isNorthFrontLandingSegment,NORTH_FRONT_BEFORE,
 import {emitOpenFootway} from './roadFootwaySpans.ts';
 import {emitRoadSidewalkSpans} from './roadSidewalkSpans.ts';
 import {isAlbertContinuousApron} from '../world/albertStreetEvidence.ts';
+import {isExplicitUnpavedRoad} from './roadSurfaceAppearance.ts';
 import {emitMedianGeometry} from './chunkMedianGeometry.ts';
 import {shouldDrawOpposingCenterline,shouldDrawProvisionalEdgeLines} from './roadMarkingPolicy.ts';
 import {
@@ -92,6 +96,7 @@ export type {RoundaboutIslandSpec};
 
 export interface ChunkRoadGeometries {
   asphalt: THREE.BufferGeometry | null;
+  unpaved: THREE.BufferGeometry | null;
   curb: THREE.BufferGeometry | null;
   redCurb: THREE.BufferGeometry | null;
   laneWhite: THREE.BufferGeometry | null;
@@ -131,6 +136,7 @@ export function buildChunkRoadsGeometry(
   const landingSections=northFrontLandingSections(chunk.roads,metersPerLat,metersPerLon);
   const supportTriangles = createRoadSurfaceProjector(anchorLat,anchorLon,metersPerLat,metersPerLon);
   const asphalt = createPosNormUvBuf();
+  const unpaved = createPosNormUvBuf();
   const curb = createPosNormUvBuf();
   const redCurb = createPosNormUvBuf();
   const laneWhite = createPosNormUvBuf();
@@ -296,7 +302,10 @@ export function buildChunkRoadsGeometry(
       });
     }
 
-    const targetRoadBuf = isFootway ? curb : asphalt;
+    // Select the road finish from explicit source evidence without changing
+    // the mitered top or support geometry. Culvert/bridge construction remains separate.
+    const roughRoad=!isFootway&&isExplicitUnpavedRoad(road);
+    const targetRoadBuf = isFootway ? curb : roughRoad ? unpaved : asphalt;
     const roadName = road.name || (isFootway ? 'Pedestrian Path' : 'Urban Street');
 
     for (let i = 0; i < nPts - 1; i++) {
@@ -381,7 +390,7 @@ export function buildChunkRoadsGeometry(
       }
 
       // Clean post-junction lane markings & zebra crosswalks (NEVER inside roundabout approaches!)
-      if (usableLen > 2.2 && !rc.segInRoundaboutZone[i]) {
+      if (!roughRoad && usableLen > 2.2 && !rc.segInRoundaboutZone[i]) {
         const markStart = trimStart + (startIsJunction ? 0.5 : 0);
         const markEnd = segLen - trimEnd - (endIsJunction ? 0.5 : 0);
         if (markEnd > markStart + 1.2) {
@@ -468,6 +477,7 @@ export function buildChunkRoadsGeometry(
 
   return {
     asphalt: toBufferGeometry(asphalt),
+    unpaved: toBufferGeometry(unpaved),
     curb: toBufferGeometry(curb),
     redCurb: toBufferGeometry(redCurb),
     laneWhite: toBufferGeometry(laneWhite),

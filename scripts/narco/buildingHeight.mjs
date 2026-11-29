@@ -1,12 +1,20 @@
-/** Preserve the evidence behind the height used by the world builder. */
+/**
+ * File: scripts/narco/buildingHeight.mjs — source height evidence and estimates.
+ * L1→L2 pure construction policy; no IO, geometry, survey or persistent writes.
+ * Depends on sourceLength.mjs; consumer belizeOsmExtractor.mjs.
+ * Public buildingHeight; SI metres, original evidence retained. Explicit valid
+ * height wins, then levels estimate, then category estimate; no unit rounding.
+ * Failure: ambiguous/out-of-range source uses identified estimate.
+ * Tests tests/building-height.mjs; knowledge world-reconstruction.md;
+ * CHANGELOG v0.1.42-alpha. Existing packs unchanged; validation pending.
+ */
+import {parseSourceLengthMeters} from './sourceLength.mjs';
 export function buildingHeight(tags) {
   const rawHeight = String(tags.height ?? '').trim();
-  const match = rawHeight.match(/^(\d+(?:\.\d+)?)\s*(m|metres?|meters?|ft|feet|')?$/i);
-  if (match) {
-    const value = Number(match[1]) * (/^(ft|feet|')$/i.test(match[2] ?? '') ? 0.3048 : 1);
-    if (Number.isFinite(value) && value > 0 && value <= 2000) {
-      return {height: Number(value.toFixed(2)), heightEvidence: {source: 'osm_height', value: rawHeight}};
-    }
+  const value = parseSourceLengthMeters(rawHeight);
+  // Retain full conversion precision; source accuracy is not implied by digits.
+  if (value !== null && value <= 2000) {
+    return {height: value, heightEvidence: {source: 'osm_height', value: rawHeight}};
   }
   const rawLevels = String(tags['building:levels'] ?? '').trim();
   const levels = /^\d+(?:\.\d+)?$/.test(rawLevels) ? Number(rawLevels) : NaN;

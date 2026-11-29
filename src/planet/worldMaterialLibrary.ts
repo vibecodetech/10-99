@@ -16,6 +16,7 @@
  *   - Zero external image or CDN texture fetches (100% deterministic canvas).
  *   - All created textures and materials are cleanly released in `dispose()`.
  * File src/planet/worldMaterialLibrary.ts; owns shared render materials; consumer narcoChunk3dManager.ts.
+ * unpavedRoadMaterial.ts supplies a separate shared rough-road finish; owns its disposal.
  * Physical ground glazing separate from opaque facade proxies. Tests building-openings.ts;
  * knowledge world-reconstruction.md, CHANGELOG.md v0.1.17-alpha; visual acceptance pending.
  * Limitations:
@@ -24,9 +25,11 @@
  */
 
 import * as THREE from 'three';
+import {createUnpavedRoadMaterial} from './unpavedRoadMaterial.ts';
 
 export interface WorldMaterialSet {
   asphaltMat: THREE.MeshStandardMaterial;
+  unpavedMat: THREE.MeshStandardMaterial;
   curbMat: THREE.MeshStandardMaterial;
   redCurbMat: THREE.MeshStandardMaterial;
   laneWhiteMat: THREE.MeshStandardMaterial;
@@ -353,6 +356,8 @@ function buildCanalWaterBump(): THREE.CanvasTexture {
 
 export function createWorldMaterialSet(): WorldMaterialSet {
   const asphalt = buildAsphaltTextures();
+  const unpaved=createUnpavedRoadMaterial();
+  const unpavedMat=unpaved.material;
   const concrete = buildConcreteTextures();
   const stucco = buildStuccoWallTextures();
   const roof = buildCorrugatedRoofTextures();
@@ -373,7 +378,7 @@ export function createWorldMaterialSet(): WorldMaterialSet {
   const fenceAlpha=new THREE.CanvasTexture(fenceCanvas);
   fenceAlpha.wrapS=fenceAlpha.wrapT=THREE.RepeatWrapping;
   const textures: THREE.Texture[] = [
-    fenceAlpha,
+    fenceAlpha, unpaved.texture,
     asphalt.map, asphalt.bump, concrete.map, concrete.bump, stucco.map, stucco.bump,
     roof.map, roof.bump, winTex, turf.map, turf.bump, waterBump,
   ];
@@ -428,12 +433,12 @@ export function createWorldMaterialSet(): WorldMaterialSet {
     vertexColors: true, bumpMap: stucco.bump, bumpScale: 0.02, roughness: 0.54, metalness: 0.06,
   });
   const materials: THREE.Material[] = [
-    asphaltMat, curbMat, redCurbMat, laneWhiteMat, laneYellowMat, buildingWallMat, buildingRoofMat,
+    asphaltMat, unpavedMat, curbMat, redCurbMat, laneWhiteMat, laneYellowMat, buildingWallMat, buildingRoofMat,
     buildingWindowMat, interiorGlassMat, concreteStructMat, steelTrussMat, pedestrianRailMat, pedestrianFenceMat, guardrailYellowMat, roundaboutTurfMat,
     canalWaterMat, flagClothMat, doorTrimMat, accentPaintedMat,
   ];
   return {
-    asphaltMat, curbMat, redCurbMat, laneWhiteMat, laneYellowMat, buildingWallMat, buildingRoofMat,
+    asphaltMat, unpavedMat, curbMat, redCurbMat, laneWhiteMat, laneYellowMat, buildingWallMat, buildingRoofMat,
     buildingWindowMat, interiorGlassMat, concreteStructMat, steelTrussMat, pedestrianRailMat, pedestrianFenceMat, guardrailYellowMat, roundaboutTurfMat,
     canalWaterMat, flagClothMat, doorTrimMat, accentPaintedMat,
     dispose: () => {
