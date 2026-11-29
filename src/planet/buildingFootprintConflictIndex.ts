@@ -58,11 +58,23 @@ export function buildFootprintConflictIndex(buildings:readonly NarcoBuilding[],l
  return (ring:readonly InteriorPoint[],ownId:string):boolean=>{
   if(ring.length<3)return false;
   const box=bounds(ring),c=cells(box);
-  const candidates=new Set<Record>(c.count>MAX_BUCKETS?all:large);
-  if(c.count<=MAX_BUCKETS)for(let e=c.e0;e<=c.e1;e++)for(let s=c.s0;s<=c.s1;s++)
-   for(const r of grid.get(e+':'+s)??[])candidates.add(r);
-  // Inclusive bounding-box filter preserves contacts along cell boundaries.
-  for(const r of candidates)if(r.id!==ownId&&overlaps(box,r.bounds)&&hasStoreyFootprintConflict(ring,[r.ring]))return true;
+  // Short-circuit exact conflicts as buckets are visited instead of materializing
+  // every candidate first. Deduplicate records spanning multiple grid cells.
+  const seen=new Set<Record>();
+  const conflict=(r:Record):boolean=>{
+   if(seen.has(r))return false;
+   seen.add(r);
+   return r.id!==ownId&&overlaps(box,r.bounds)&&hasStoreyFootprintConflict(ring,[r.ring]);
+  };
+  if(c.count>MAX_BUCKETS){
+   for(const r of all)if(conflict(r))return true;
+  }else{
+   for(const r of large)if(conflict(r))return true;
+   for(let e=c.e0;e<=c.e1;e++)for(let s=c.s0;s<=c.s1;s++){
+    const bucket=grid.get(e+':'+s);
+    if(bucket)for(const r of bucket)if(conflict(r))return true;
+   }
+  }
   return false;
  };
 }
