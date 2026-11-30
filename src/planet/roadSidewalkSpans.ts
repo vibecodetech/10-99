@@ -17,6 +17,8 @@
  * Tests junction-gap-surfaces.ts. Limits: provisional 0.6 m ramp transitions; not surveyed accessibility or
  * driveway elevation; actual approach acceptance requires real-data regression.
  * Tests: tests/north-front-landing.ts, tests/north-front-real-crossing.ts, tests/albert-frontage-repair.ts.
+ * v0.1.86 sidePaint selects a finish independently on each physical side;
+ * no paint on lowered crossings or extra support. Tests curb-finish-policy.ts.
  * Knowledge: recording-audit-register.md, CHANGELOG.md. Status: CI pending.
  */
 import {emitCrossingPaint} from './roadCrossingPaint.ts';
@@ -35,7 +37,7 @@ type Span={u0:number;u1:number;step0:number;step1:number};
 type Inputs={rc:ResolvedRoadCorridor;i:number;segLen:number;trimStart:number;trimEnd:number;
   step:number;width:number;v0:number;v1:number;left:Side;right:Side;landing:boolean;
   sideTrimStart?:readonly [number,number];sideTrimEnd?:readonly [number,number];
-  curb:PosNormUvBuf;edgePaint?:PosNormUvBuf;crossingAsphalt?:PosNormUvBuf;crossingPaint?:PosNormUvBuf;strips:SurfaceStripCollider[];supportTriangles:ReturnType<typeof createRoadSurfaceProjector>};
+  curb:PosNormUvBuf;edgePaint?:PosNormUvBuf;sidePaint?:(left:boolean)=>PosNormUvBuf|undefined;crossingAsphalt?:PosNormUvBuf;crossingPaint?:PosNormUvBuf;strips:SurfaceStripCollider[];supportTriangles:ReturnType<typeof createRoadSurfaceProjector>};
 
 /** Cover the whole normalized landing, using zero curb height inside actual cut
  * intervals and short transitions outside. No fabricated invisible support. */
@@ -63,6 +65,8 @@ export function emitRoadSidewalkSpans(c:Inputs):void{
     if((isLeft?rc.leftEdgeMode[i]:rc.rightEdgeMode[i])!=='sidewalk')continue;
     const cuts=isLeft?rc.leftSidewalkBreaks[i]:rc.rightSidewalkBreaks[i];
     const [inA,inB,outA,outB]=isLeft?c.left:c.right;
+    // A selected neutral/unknown side must not fall back to another side's paint.
+    const paint=c.sidePaint?c.sidePaint(isLeft):c.edgePaint;
     const spans=landing?landingSidewalkSpans([...cuts,[0,start],[end,1]],segLen,step):
       sidewalkOpenSpans(start,end,cuts).map(([u0,u1])=>({u0,u1,step0:step,step1:step}));
     for(const {u0,u1,step0,step1} of spans){
@@ -77,7 +81,7 @@ export function emitRoadSidewalkSpans(c:Inputs):void{
       // Mark actual detected vehicle cuts only, not numerical trim intervals.
       if(asphalt&&c.crossingPaint&&cuts.some(([a,b])=>(u0+u1)/2>=a&&(u0+u1)/2<=b))emitCrossingPaint(c.crossingPaint,ia,ib,ob,oa,isLeft);
       // Paint only this road-facing curb, never mapped standalone pedestrian paths.
-      if(c.edgePaint)emitCurbEdgePaint(c.edgePaint,ia,ib,oa,ob,step0,step1,isLeft);
+      if(paint)emitCurbEdgePaint(paint,ia,ib,oa,ob,step0,step1,isLeft);
       const lerp=(a:number,b:number,t:number)=>a+(b-a)*t;
       c.strips.push({lat1:lerp(outA.lat,outB.lat,u0),lon1:lerp(outA.lon,outB.lon,u0),
         lat2:lerp(outA.lat,outB.lat,u1),lon2:lerp(outA.lon,outB.lon,u1),halfWidthM:width*.55,

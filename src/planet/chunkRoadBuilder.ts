@@ -69,6 +69,8 @@
  * v0.1.71 roadMiterSection.ts shares exact section math with measured
  * roundabout approach finite sidewalk cuts; tests roundabout-approach-sidewalks.ts.
  * v0.1.82 guarded archived Belcan approach paint policy; civil-corridor-integration.ts.
+ * v0.1.86 curbFinishPolicy.ts resolves each road side and median; roundabout
+ * material selection includes yellow island support triangles. Unknown remains neutral.
  * v0.1.84 belcanMedianFinishEvidence.ts routes only eligible western approach
  * median concrete to the yellowCurb batch; identical turf and support.
  * Existing oversized builder remains decomposition debt; no new geometry algorithm here.
@@ -100,7 +102,7 @@ import {isAlbertContinuousApron} from '../world/albertStreetEvidence.ts';
 import {roadSurfaceFinish} from './roadSurfaceAppearance.ts';
 import {emitCircularCarriageway,islandSupportTriangles} from './roundaboutSurface.ts';
 import {emitMeasuredPavement} from './measuredPavementGeometry.ts';
-import {belcanYellowMedian} from '../world/belcanMedianFinishEvidence.ts';
+import {resolveCurbFinish,resolveMedianFinish} from '../world/curbFinishPolicy.ts';
 import {emitMedianGeometry} from './chunkMedianGeometry.ts';
 import {archivedBelcanCarriageway} from '../world/belcanCarriagewayEvidence.ts';
 import {princessMargaretDividedCarriageway} from '../world/princessMargaretCorridorEvidence.ts';
@@ -403,7 +405,7 @@ export function buildChunkRoadsGeometry(
           // Paint is a narrow road-facing curb overlay, not a second pavement.
           // Collider triangles originate from the concrete top quads.
           landing:albertApron||isNorthFrontLandingSegment(road.id,i,nPts-1,landingSections),
-          curb,edgePaint:albertApron?redCurb:undefined,crossingAsphalt:albertApron?asphalt:undefined,crossingPaint:albertApron?laneWhite:undefined,strips,supportTriangles});
+          curb,sidePaint:(left)=>{const finish=resolveCurbFinish(road,left?'left':'right',[a,b]).finish;return finish==='red'?redCurb:finish==='yellow'?yellowCurb:undefined;},crossingAsphalt:albertApron?asphalt:undefined,crossingPaint:albertApron?laneWhite:undefined,strips,supportTriangles});
       }
 
       // Clean post-junction lane markings & zebra crosswalks (NEVER inside roundabout approaches!)
@@ -451,7 +453,7 @@ export function buildChunkRoadsGeometry(
     }
 
     if (roundabout) {
-      const islandParts=[curb,redCurb,turf].map(buf=>({buf,start:buf.pos.length}));
+      const islandParts=[curb,redCurb,yellowCurb,turf].map(buf=>({buf,start:buf.pos.length}));
       const island = buildRoundaboutIsland(
         road,
         roundabout.info,
@@ -459,7 +461,7 @@ export function buildChunkRoadsGeometry(
         layerY,
         chunk.pois,
         corridor.toLocalRaw,
-        {curb, redCurb, turf, concrete, steel, flagCloth},roundabout.curve
+        {curb, redCurb, yellowCurb, turf, concrete, steel, flagCloth},roundabout.curve
       );
       roundabouts.push(island);
       // Reuse solid-footprint collision, using the exact masonry cap extents.
@@ -512,7 +514,10 @@ export function buildChunkRoadsGeometry(
   const medianRoads=new Map(chunk.roads.map(r=>[r.id,r]));
   for(const med of corridor.medians){
     // Route the same physical solid to its selected finish; no extra overlay or collider.
-    if(ownsRoad(med.roadId))emitMedianGeometry(med,belcanYellowMedian(med,medianRoads.get(med.roadId))?yellowCurb:curb,turf,strips,supportTriangles);
+    if(ownsRoad(med.roadId)){
+      const finish=resolveMedianFinish(med,medianRoads.get(med.roadId)).finish;
+      emitMedianGeometry(med,finish==='red'?redCurb:finish==='yellow'?yellowCurb:curb,turf,strips,supportTriangles);
+    }
   }
 
   // One physical owner for the measured local patches, regardless of duplicated

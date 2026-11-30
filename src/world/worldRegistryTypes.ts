@@ -1,5 +1,7 @@
 /**
  * File: src/world/worldRegistryTypes.ts — persistent world registry & chunk schema types
+ * v0.1.86 optional whole-way curb finish evidence; consumer curbFinishPolicy.ts.
+ * Legacy records remain readable; missing evidence is unknown. No acquisition migration.
  *
  * Purpose:
  *   Defines canonical TypeScript interfaces for NARCO's Layer 2 Persistent
@@ -149,6 +151,14 @@ export interface NarcoWorldManifest {
   regions: NarcoRegionRegistryEntry[];
 }
 
+/** Whole-way finish evidence, scoped to the named physical curb role. */
+export type CurbFinish='red'|'yellow'|'concrete';
+export type CurbFinishTarget='left'|'right'|'median'|'roundaboutIsland';
+export interface CurbFinishEvidence {
+  finish:CurbFinish;
+  /** Nonempty construction-time observation or survey reference, not traffic rules. */
+  source:string;
+}
 export interface NarcoRoad {
   id: string;
   name: string;
@@ -166,6 +176,8 @@ export interface NarcoRoad {
   sidewalk?:string;
   sidewalkLeft?:string;
   sidewalkRight?:string;
+  /** Optional L2 observation; absence means unknown, never observed concrete. */
+  curbFinishes?:Partial<Record<CurbFinishTarget,CurbFinishEvidence>>;
   bridge: boolean;
   surface: string;
   coords: [number, number][];

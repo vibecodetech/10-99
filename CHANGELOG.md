@@ -6,6 +6,11 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.86-alpha] — Global evidence-based curb finish selection
+- Optional whole-way L2 curb finish evidence per left/right/median/roundabout island role, with source reference. Explicit concrete overrides historical paint; unknown uses neutral rendering, not an observed finish. No generic red roundabout curbs.
+- Retain provisional Albert red and Belcan yellow; add guarded right-side red western Belcan approach from owner reference, approximate geographic extent. Road-side paint remains a narrow lip/riser; roundabout lip and median material routing preserve geometry/support.
+- Global red/yellow/concrete palette only. No comprehensive evidence acquisition, partial-way source schema, other colors, alternating patterns, corner/bridge paint or surveyed median face coating. New regression uses independent roundabout mesh/support and archived outer paint emission. Cloudflare/owner pending.
+
 ## [0.1.85-alpha] — Global inferred sidewalk fragment connectivity candidate
 - Resolve short internally disconnected inferred sidewalk components across consecutive road subdivisions after final vehicle, median, measured pavement and mapped path cuts; before drain cover inference. Suppress identical intervals in mesh and support. No global deletion of mapped paths, explicit sidewalks, possible junction connections, protected bridge/culvert/landing or source-end/closed routes.
 - Provisional 8m upper review bound; no claim of globally complete pedestrian network or survey. Add independent before/after mesh and support fixtures and archive diagnostic coordinates. Remaining isolated slabs require visual and physical acceptance; no arbitrary gap filling. Cloudflare pending.

@@ -1,17 +1,19 @@
 /**
- * NARCO System B — Data-Driven Roundabout Island & Monument Builder
+ * 10-99 System B — Data-Driven Roundabout Island & Monument Builder
  *
  * Purpose:
  *   Detects closed circular road loops in Layer 2 OSM chunks (e.g., Belcan
  *   Flag Roundabout, Rotary Roundabout, Eva Middleton Roundabout) and builds
- *   raised concrete curb rings, red/white Belizean aprons, domed lush green
+ *   raised concrete curb rings, evidence-selected curb finishes, domed lush green
  *   landscaped central islands, and tiered ceremonial flagpole monuments when
  *   an OSM monument POI sits inside the island.
  * Responsibilities:
  *   - Classify circular roundabout loops from real OSM road geometry.
  *   - Emit curb rings, turf disks, and monument plinth/flagpole meshes.
  * File: src/planet/chunkRoundaboutBuilder.ts; L3 geometry; local metres.
- * Red curb only on outer 12 cm lip, original island envelope preserved.
+ * v0.1.86 curbFinishPolicy.ts selects the outer 12cm lip; unknown is neutral.
+ * No default red for generic roundabouts. Geometry/support unchanged;
+ * tests curb-finish-policy.ts. Yellow batch included by chunkRoadBuilder.ts.
  * Tests: urban-detail-repair.ts; CHANGELOG.md (0.1.11-alpha).
  *   - Route the mapped National Flags Monument to its photo-informed asset.
  *   - Output `RoundaboutIslandSpec` metadata for urban palm/shrub/lamp placement.
@@ -24,6 +26,7 @@
  *   - Uses standard circular island approximation around the loop centroid.
  */
 
+import {resolveCurbFinish} from '../world/curbFinishPolicy.ts';
 import {circularSegments,type RoundaboutCurvePlan} from './roundaboutCurvePlan.ts';
 import {emitNationalFlagsMonument,NATIONAL_FLAGS_POI,NATIONAL_FLAGS_ROAD,type MonumentSolid} from './nationalFlagsMonument.ts';
 import type {NarcoPoi, NarcoRoad} from '../world/worldRegistryTypes.ts';
@@ -147,6 +150,7 @@ export function buildRoundaboutIsland(
   buffers: {
     curb: PosNormUvBuf;
     redCurb: PosNormUvBuf;
+    yellowCurb?: PosNormUvBuf;
     turf: PosNormUvBuf;
     concrete: PosNormUvBuf;
     steel: PosNormUvBuf;
@@ -164,7 +168,11 @@ export function buildRoundaboutIsland(
   // Preserve the original island footprint and top elevation, but color only
   // its outer road-facing 12 cm lip. The inner 55 cm remains concrete.
   pushRingBand(buffers.curb, info.cx, baseY - 0.02, info.cz, curbR - 0.55, curbR, 0.24, segments);
-  pushRingBand(buffers.redCurb, info.cx, baseY - 0.02, info.cz, curbR, curbR + 0.12, 0.24, segments);
+  // Unknown paint stays neutral, rather than inventing red for every island.
+  const finish=resolveCurbFinish(road,'roundaboutIsland').finish;
+  const lip=finish==='red'?buffers.redCurb:finish==='yellow'?buffers.yellowCurb:buffers.curb;
+  if(!lip)throw Error('Missing yellow roundabout curb buffer: '+road.id);
+  pushRingBand(lip, info.cx, baseY - 0.02, info.cz, curbR, curbR + 0.12, 0.24, segments);
   pushRingBand(buffers.curb, info.cx, baseY - 0.02, info.cz, curbR - 1.05, curbR - 0.55, 0.3, segments);
   pushDisk(buffers.turf, info.cx, baseY + 0.24, info.cz, Math.max(2.0, curbR - 0.98), segments, 0.08, 0.52);
 
