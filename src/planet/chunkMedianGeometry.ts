@@ -8,6 +8,8 @@
  * Units: local metres, WGS84 degrees, ASL metres. Deterministic append only.
  * Contract: grass support is higher only inside visible inset; v0.1.58 exposed ends use exact rounded top triangles.
  * v0.1.60 medianEndCaps.ts shares exact boundary vertices at compatible joins.
+ * v0.1.61 adaptive rounded caps and independent grass termination at narrow joins.
+ * Tests: tests/adaptive-median-caps.ts; CHANGELOG.md v0.1.61-alpha.
  * Failure: degenerate segments emit nothing. Limits: no complete polygon union;
  * unresolved/noncoincident joins remain finite; width/placement estimated.
  * Tests: tests/median-drain-parity.ts. Knowledge: recording-audit-register.md.

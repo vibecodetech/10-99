@@ -6,6 +6,11 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.61-alpha] — Adaptive physical median caps
+- Reusable metric arc tessellation bounds horizontal cap chord deviation to 5mm, replacing fixed 12-piece semicaps for wider medians. Exact emitted triangle support and source dimensions retained.
+- Grass insets terminate independently when a connected concrete median becomes too narrow for grass; retain finite rounded end and exposed wall. Adaptive ring indexing preserves internal wall omission only on actual joined edges.
+- 68 geometry suites registered; exact Cloudflare validation pending. No survey, global polygon union, preview acceptance or production promotion.
+
 ## [0.1.60-alpha] — Shared continuous ribbon cross-sections
 - v0.1.59 exact Cloudflare 66/66 geometry and release PASS, preview https://e3de59a3-10-99.10-99.workers.dev.
 - Owner direction: retain current Three.js/custom engine and graphics; prioritize natural physical shape, not rendering migration. Add reusable finite ribbon boundary join for compatible coincident same-owner median segments. Curb and grass inset share boundary vertices, no independent rectangular seam, no expanded miter or bridging a clipped gap.

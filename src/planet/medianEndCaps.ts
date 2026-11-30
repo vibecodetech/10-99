@@ -2,14 +2,17 @@
  * File: src/planet/medianEndCaps.ts — exposed median ends and rounded solid mesh.
  * L3 geometry; owns no data/terrain, caller owns buffer and collider list.
  * Depends on chunkCorridorTypes.ts, chunkGeometryUtils.ts, roadSurfaceTriangles.ts,
- * pedestrianDeckSupport.ts. Consumers chunkCorridorTopology.ts/chunkMedianGeometry.ts.
+ * pedestrianDeckSupport.ts, ribbonBoundaryJoin.ts, arcTessellation.ts. Consumers chunkCorridorTopology.ts/chunkMedianGeometry.ts.
  * Local metres; deterministic. Rounded caps remain inside original strip extent,
  * follow grade, and emit exact top triangles. v0.1.60 ribbonBoundaryJoin.ts
  * supplies shared cross-sections at unambiguous coincident same-owner joins.
  * No survey or full curved island union. Tests median-boundary-continuity.ts,
  * ribbon-boundary-join.ts.
- * Knowledge world-reconstruction.md; CHANGELOG v0.1.58. Candidate.
+ * v0.1.61: adaptive 5mm horizontal cap chord error; grass terminates inside its
+ * own extent when the neighboring median has no grass. Tests adaptive-median-caps.ts.
+ * Knowledge world-reconstruction.md; CHANGELOG v0.1.61. Candidate.
  */
+import {arcSegmentCount} from './arcTessellation.ts';
 import {planRibbonBoundaryJoin,ribbonJoinEdge,type RibbonBoundaryJoin} from './ribbonBoundaryJoin.ts';
 import {pushQuadUV,type PosNormUvBuf} from './chunkGeometryUtils.ts';
 import type {MedianStripSpec} from './chunkCorridorTypes.ts';
@@ -46,15 +49,22 @@ export function markExposedMedianEnds(medians:MedianStripSpec[]):MedianStripSpec
 export function emitRoundedMedian(buf:PosNormUvBuf,m:MedianStripSpec,width:number,offset:number,height:number,project:ReturnType<typeof createRoadSurfaceProjector>):DeckTriangle[]{
  const len=Math.hypot(m.bx-m.ax,m.bz-m.az),ux=(m.bx-m.ax)/len,uz=(m.bz-m.az)/len,nx=-uz,nz=ux;
  const r=width/2,inset=(m.widthM-width)/2;
- const start=m.roundStart?inset:0,end=m.roundEnd?len-inset:len;
+ // A narrower neighboring median may share concrete but have no grass.
+ // Terminate the inset independently rather than omitting its exposed wall.
+ const roundStart=!!m.roundStart||(inset>0&&!!m.startJoin&&m.startJoin.widthM<1.65);
+ const roundEnd=!!m.roundEnd||(inset>0&&!!m.endJoin&&m.endJoin.widthM<1.65);
+ const start=roundStart?inset:0,end=roundEnd?len-inset:len;
  const cap=Math.min(r,(end-start)/2);
+ const pieces=arcSegmentCount(Math.max(r,cap),Math.PI,.005,12,128);
  const p=(t:number,l:number):RoadSurfacePoint=>({x:m.ax+ux*t+nx*l,z:m.az+uz*t+nz*l,y:m.yStart+(m.yEnd-m.yStart)*t/len+offset+height/2});
  const ring:RoadSurfacePoint[]=[];
  // Inward half-ellipses; no end extends outside the original finite strip.
- if(m.roundStart){for(let i=0;i<=12;i++){const a=Math.PI*i/12;ring.push(p(start+cap-cap*Math.sin(a),r*Math.cos(a)));}}
+ if(roundStart){for(let i=0;i<=pieces;i++){const a=Math.PI*i/pieces;ring.push(p(start+cap-cap*Math.sin(a),r*Math.cos(a)));}}
  else if(m.startJoin)ring.push(ribbonJoinEdge(m.startJoin,1,inset,offset+height/2),ribbonJoinEdge(m.startJoin,-1,inset,offset+height/2));
  else ring.push(p(start,r),p(start,-r));
- if(m.roundEnd){for(let i=0;i<=12;i++){const a=Math.PI*i/12;ring.push(p(end-cap+cap*Math.sin(a),-r*Math.cos(a)));}}
+ // Store the actual edge index: an adaptive start cap changes ring length.
+ const endEdge=ring.length;
+ if(roundEnd){for(let i=0;i<=pieces;i++){const a=Math.PI*i/pieces;ring.push(p(end-cap+cap*Math.sin(a),-r*Math.cos(a)));}}
  else if(m.endJoin)ring.push(ribbonJoinEdge(m.endJoin,-1,inset,offset+height/2),ribbonJoinEdge(m.endJoin,1,inset,offset+height/2));
  else ring.push(p(end,-r),p(end,r));
  const center=p((start+end)/2,0),triangles:DeckTriangle[]=[];
@@ -70,7 +80,7 @@ export function emitRoundedMedian(buf:PosNormUvBuf,m:MedianStripSpec,width:numbe
   for(const q of [center,a,b]){buf.pos.push(q.x,q.y,q.z);buf.norm.push(nx/n,ny/n,nz/n);buf.uv.push(q.x/8,q.z/8);}
   triangles.push(project(center,a,b,b)[0]);
   // Omit buried internal end walls where the two visible ribbons meet.
-  const internal=(i===0&&!!m.startJoin)||(i===(m.roundStart?13:2)&&!!m.endJoin);
+  const internal=(i===0&&!roundStart&&!!m.startJoin)||(i===endEdge&&!roundEnd&&!!m.endJoin);
   if(!internal)pushQuadUV(buf,a.x,a.y-height,a.z,a.x,a.y,a.z,b.x,b.y,b.z,b.x,b.y-height,b.z);
  }
  return triangles;

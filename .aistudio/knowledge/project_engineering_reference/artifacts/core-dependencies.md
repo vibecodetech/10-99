@@ -137,3 +137,6 @@ medianPairPolicy.ts → chunkCorridorTypes.ts → chunkCorridorTopology.ts → m
 
 ### v0.1.60
 ribbonBoundaryJoin.ts pure cross-section → medianEndCaps.ts ownership and emission → chunkMedianGeometry.ts → chunkRoadBuilder.ts. MedianStripSpec carries optional startJoin/endJoin, existing residency signature includes medians. tests/ribbon-boundary-join.ts → validateGeometry.mjs. Full map regeneration outstanding.
+
+### v0.1.61
+arcTessellation.ts (pure metric chord budget) → medianEndCaps.ts (adaptive ring, grass layer termination) → chunkMedianGeometry.ts → chunkRoadBuilder.ts → exact projected physical top triangles. tests/adaptive-median-caps.ts → scripts/validateGeometry.mjs. No new persistent state. Full generated inventory outstanding.
