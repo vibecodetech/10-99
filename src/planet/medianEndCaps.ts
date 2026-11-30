@@ -68,7 +68,7 @@ export function markExposedMedianEnds(medians:MedianStripSpec[]):MedianStripSpec
 export function emitRoundedMedian(buf:PosNormUvBuf,m:MedianStripSpec,width:number,offset:number,height:number,project:ReturnType<typeof createRoadSurfaceProjector>):DeckTriangle[]{
  const len=Math.hypot(m.bx-m.ax,m.bz-m.az),ux=(m.bx-m.ax)/len,uz=(m.bz-m.az)/len,nx=-uz,nz=ux;
  const r=width/2,inset=(m.widthM-width)/2;
- // Tapered islands are bare concrete only. The owner station normal differs
+ // Tapered concrete and turf share the same owner frame. Its normal differs
  // from the skewed centerline normal; retain its exact lateral frame.
  const lateralNx=m.taper?.nx??nx,lateralNz=m.taper?.nz??nz;
  const radiusAt=(t:number)=>Math.max(0,medianWidthAt(m,t/len)/2-inset);

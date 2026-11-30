@@ -51,7 +51,8 @@
  * before crossing cuts; preserves median classification. Tests roundabout-approach-sidewalks.ts.
  * v0.1.79 drainCoverPlan.ts runs after final pedestrian cuts with shared
  * road sections; channelCorridorConflicts.ts is pure median filtering.
- * v0.1.80 medianRoadFootprint.ts uses actual road cross-sections and grades
+ * v0.1.82 measured circular approach candidates clip the entire core via
+ * medianVehicleOpenings.ts before shared joins. v0.1.80 medianRoadFootprint.ts uses actual road cross-sections and grades
  * before final caps/joins; tests median-road-footprints.ts.
  * Oversized existing topology remains refactor debt.
  */
@@ -634,14 +635,14 @@ export function resolveChunkCorridorTopology(
   }
 
   // 5. Dual-carriageway central median detection (Freetown Rd / Central American Blvd)
-  const candidateMedians = resolveDualCarriagewayMedians(resolvedRoads, metersPerLat, metersPerLon);
+  const candidateMedians = resolveDualCarriagewayMedians(resolvedRoads, metersPerLat, metersPerLon, roundabouts);
   const dryMedians=resolveChannelConflicts(candidateMedians, waterwaySegments);
   // Cut actual vehicle connections through inferred islands before emission.
   const measuredPavements=resolveMeasuredPavements(chunk,resolvedRoads,toLocalRaw,metersPerLat,metersPerLon);
   // Share the exact ordinary road section context across both finite conflict
   // passes. No median is exempt solely due to way identity or direction.
   const landings=northFrontLandingSections(chunk.roads,metersPerLat,metersPerLon);
-  const medians=markExposedMedianEnds(cutMedianVehicleOpenings(measuredPavements.length?suppressMeasuredMedians(dryMedians):dryMedians,resolvedRoads,{junctions,landings}));
+  const medians=markExposedMedianEnds(cutMedianVehicleOpenings(measuredPavements.length?suppressMeasuredMedians(dryMedians):dryMedians,resolvedRoads,{junctions,landings},roundabouts));
 
   // 6. Mid-segment road crossing & T-junction sidewalk break resolution
   //    Ensures sidewalks and curbs NEVER obstruct intersecting streets!

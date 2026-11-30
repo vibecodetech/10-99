@@ -11,7 +11,8 @@
  * v0.1.61 adaptive rounded caps and independent grass termination at narrow joins.
  * Tests: tests/adaptive-median-caps.ts; CHANGELOG.md v0.1.61-alpha.
  * v0.1.67 medianSpanLengthPolicy.ts permits short validated joins; tests short-median-continuity.ts.
- * v0.1.68 narrow taper uses rounded polygon emitter even with no cap flags;
+ * v0.1.82 narrow and landscaped tapers use rounded polygon emitter;
+ * turf requires both endpoint widths >=1.65m;
  * maximum width is conservative collider metadata, exact triangles own support.
  * Failure: degenerate segments emit nothing. Limits: no complete polygon union;
  * unresolved/noncoincident joins remain finite; width/placement estimated.
@@ -43,5 +44,6 @@ export function emitMedianGeometry(m:MedianStripSpec,curb:PosNormUvBuf,turf:PosN
       kind:'median',roadName:m.roadName,roadWidthM:width,triangles});
   };
   emit(curb,m.widthM,-.02,.24);
-  if(m.widthM>=1.65)emit(turf,m.widthM-.42,.11,.08);
+  // Maximum width alone cannot authorize turf at a narrow endpoint.
+  if(Math.min(m.taper?.startWidthM??m.widthM,m.taper?.endWidthM??m.widthM)>=1.65)emit(turf,m.widthM-.42,.11,.08);
 }

@@ -15,7 +15,9 @@
  * incidents retain existing vehicle-junction treatment. No survey claim.
  * Tests tests/sidewalk-continuation.ts; knowledge world-reconstruction.md,
  * core-dependencies.md; CHANGELOG v0.1.65-alpha; tests/curved-road-continuation.ts.
- * Depends additionally on roadContinuationSection.ts, roadSurfaceAppearance.ts. Candidate.
+ * Depends additionally on roadContinuationSection.ts, roadSurfaceAppearance.ts.
+ * v0.1.82 equal-width compatible paved finishes share geometry, not material.
+ * Tests curved-road-continuation.ts; candidate.
  */
 import type {CorridorVertex,JunctionNodeInfo} from './chunkCorridorTypes.ts';
 import type {NarcoRoad} from '../world/worldRegistryTypes.ts';
@@ -28,13 +30,15 @@ type Incident={r:Road;p:CorridorVertex;neighbor?:CorridorVertex;end:boolean};
 const identity=(s:string|undefined)=>(s??'').trim().toLowerCase().replace(/\s+/g,' ');
 
 /** Match two exact endpoint rays before constructing a common miter.
- * A mixed finish, water crossing or closed/roundabout way stays independent. */
+ * Paved finish changes may share a seam; unpaved changes, water crossings
+ * and closed/roundabout ways remain independent. */
 function continuation(a:Incident,b:Incident):RoadContinuation|null{
   if(a.r.road.id===b.r.road.id||!a.neighbor||!b.neighbor)return null;
   const ar=a.r.road,br=b.r.road;
   const an=identity(ar.name),bn=identity(br.name),af=identity(ar.ref),bf=identity(br.ref);
-  if(!((an&&an===bn)||(af&&af===bf))||ar.highway!==br.highway||
-     roadSurfaceFinish(ar)!==roadSurfaceFinish(br))return null;
+  if(!((an&&an===bn)||(af&&af===bf))||ar.highway!==br.highway)return null;
+  const finishA=roadSurfaceFinish(ar),finishB=roadSurfaceFinish(br);
+  if(finishA!==finishB&&(finishA==='unpaved'||finishB==='unpaved'))return null;
   if([a.p,b.p,a.neighbor,b.neighbor].some(p=>p.overCanal)||[ar,br].some(r=>r.junction==='roundabout'))return null;
   if(Math.abs(a.r.halfW-b.r.halfW)>1e-6||Math.abs(a.r.layerY-b.r.layerY)>1e-6||
     Math.hypot(a.p.e-b.p.e,a.p.s-b.p.s)>1e-6||Math.abs(a.p.y-b.p.y)>1e-6)return null;

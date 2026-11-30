@@ -68,6 +68,7 @@
  * residual junction index; tests junction-corner-apron.ts.
  * v0.1.71 roadMiterSection.ts shares exact section math with measured
  * roundabout approach finite sidewalk cuts; tests roundabout-approach-sidewalks.ts.
+ * v0.1.82 guarded archived Belcan approach paint policy; civil-corridor-integration.ts.
  */
 
 import * as THREE from 'three';
@@ -94,6 +95,7 @@ import {roadSurfaceFinish} from './roadSurfaceAppearance.ts';
 import {emitCircularCarriageway,islandSupportTriangles} from './roundaboutSurface.ts';
 import {emitMeasuredPavement} from './measuredPavementGeometry.ts';
 import {emitMedianGeometry} from './chunkMedianGeometry.ts';
+import {archivedBelcanCarriageway} from '../world/belcanCarriagewayEvidence.ts';
 import {princessMargaretDividedCarriageway} from '../world/princessMargaretCorridorEvidence.ts';
 import {shouldDrawOpposingCenterline,shouldDrawProvisionalEdgeLines} from './roadMarkingPolicy.ts';
 import {
@@ -405,10 +407,12 @@ export function buildChunkRoadsGeometry(
           } else if (isMajor) {
             // A mapped divided road remains divided even where its island
             // opens for a junction; use the exact historical pair evidence.
-            const isDualCarriageway = princessMargaretDividedCarriageway(road)||
+            const archivedApproach=archivedBelcanCarriageway(road);
+            const isDualCarriageway = archivedApproach||princessMargaretDividedCarriageway(road)||
               rc.leftEdgeMode[i] === 'median' || rc.rightEdgeMode[i] === 'median';
             if (isDualCarriageway) {
-              emitDashedLine(laneWhite, a, b, segLen, markStart, markEnd, nx, nz, yMark, 0.11, 3.8, 3.4, arcDist[i]);
+              // Separate ways do not establish a lane count or observed paint.
+              if(!archivedApproach||(road.lanes!==undefined&&road.lanes>1))emitDashedLine(laneWhite, a, b, segLen, markStart, markEnd, nx, nz, yMark, 0.11, 3.8, 3.4, arcDist[i]);
             } else if(shouldDrawOpposingCenterline(road)) {
               emitDashedLine(laneYellow, a, b, segLen, markStart, markEnd, nx, nz, yMark, 0.12, 4.5, 3.2, arcDist[i]);
             }
@@ -417,10 +421,10 @@ export function buildChunkRoadsGeometry(
               emitEdgeLine(laneWhite, a, b, segLen, markStart, markEnd, nx, nz, halfW - 0.36, yMark, 0.11);
               emitEdgeLine(laneWhite, a, b, segLen, markStart, markEnd, nx, nz, -(halfW - 0.36), yMark, 0.11);
             }
-            if (startIsJunction && usableLen > 6.8) {
+            if (!archivedApproach && startIsJunction && usableLen > 6.8) {
               emitCrosswalk(laneWhite, a, b, segLen, trimStart + 1.6, nx, nz, halfW - 0.6, yMark + 0.004);
             }
-            if (endIsJunction && usableLen > 6.8) {
+            if (!archivedApproach && endIsJunction && usableLen > 6.8) {
               emitCrosswalk(laneWhite, a, b, segLen, segLen - trimEnd - 1.6, nx, nz, halfW - 0.6, yMark + 0.004);
             }
           } else if (width >= 5.8 && usableLen > 5.5 && shouldDrawOpposingCenterline(road)) {

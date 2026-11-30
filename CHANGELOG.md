@@ -6,6 +6,14 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.82-alpha] — Integrated civil corridor geometry and evidence policy
+- Owner rejects fragmented defect acceptance. Retain finite variable-width landscaped medians and grass inset; mixed thresholds remain conservative.
+- Allow measured circular approach candidates only with full core clipping, preserving vehicle and channel conflict checks.
+- Equal-width compatible paved material transitions use a common seam rather than a false junction pad.
+- Positive mapped path overlap required for inferred sidewalk removal; no proximity clearance.
+- Exact archived Belcan approaches avoid unsupported opposing, edge and junction paint. Lane counts and curb paint are not surveyed.
+- Added archived approach integration, landscaped mesh/support and mixed paved seam regression. Cloudflare/owner pending. No full road/path polygon union, surveyed curb colors, or full closure. Production unchanged.
+
 ## [0.1.81-alpha] — Finite inner sidewalk ownership at roundabout boundaries
 - Owner 2026-11-30 video and annotated v0.1.63 screenshots: detached interior slabs, median discontinuity, and grass between road and curb remain visually open.
 - Resolve grade-compatible finite inner sidewalk exclusions even when either paired segment enters a roundabout zone. Retain existing solid-island exclusion and exterior sidewalk restoration; do not fabricate splitter geometry or change road widths.

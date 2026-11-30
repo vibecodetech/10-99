@@ -3,7 +3,8 @@
  * L3 topology; no meshes, terrain alteration, fabricated roads or persistence.
  * Depends on chunkCorridorTypes.ts, roadCrossingIntervals.ts, medianRoadFootprint.ts,
  * medianTaperProfile.ts, medianSpanLengthPolicy.ts.
- * Consumer chunkCorridorTopology.ts; tests street-frontage-median.ts.
+ * v0.1.82 complete measured circular core exclusion via roundaboutApproachSidewalks.ts.
+ * Consumer chunkCorridorTopology.ts; tests civil-corridor-integration.ts.
  * Public cutMedianVehicleOpenings; local metres, WGS84 endpoints, ASL.
  * Preserve original median grade and width on remaining spans; remove sections
  * across finite grade-compatible vehicle top triangles, including parallel
@@ -16,13 +17,14 @@
  * v0.1.80 median-road-footprints.ts covers AUD-05/09/12. Tests short-median-continuity.ts,
  * narrow-median-taper.ts; CHANGELOG v0.1.80-alpha. Candidate.
  */
-import type {MedianStripSpec,ResolvedRoadCorridor} from './chunkCorridorTypes.ts';
+import {roundaboutRibbonCut} from './roundaboutApproachSidewalks.ts';
+import type {MedianStripSpec,ResolvedRoadCorridor,RoundaboutEnvelope} from './chunkCorridorTypes.ts';
 import {sliceMedianTaper} from './medianTaperProfile.ts';
 import {canRetainMedianCandidate} from './medianSpanLengthPolicy.ts';
 import {pedestrianOpenSpans} from './roadCrossingIntervals.ts';
 import {roadTopFootprints,medianRoadCut,type RoadTopFootprint,type FootprintContext} from './medianRoadFootprint.ts';
 const CELL=24;
-export function cutMedianVehicleOpenings(medians:readonly MedianStripSpec[],roads:readonly ResolvedRoadCorridor[],context?:FootprintContext):MedianStripSpec[]{
+export function cutMedianVehicleOpenings(medians:readonly MedianStripSpec[],roads:readonly ResolvedRoadCorridor[],context?:FootprintContext,roundabouts:readonly RoundaboutEnvelope[]=[]):MedianStripSpec[]{
  if(!medians.length)return [];
  const grid=new Map<string,RoadTopFootprint[]>();
  // Index the finite rendered road triangles with transverse clearance bounds.
@@ -39,6 +41,12 @@ export function cutMedianVehicleOpenings(medians:readonly MedianStripSpec[],road
   const len=Math.hypot(m.bx-m.ax,m.bz-m.az);
   if(len<.05)continue;
   const pad=m.widthM/2+.2,seen=new Set<RoadTopFootprint>(),cuts:[number,number][]=[];
+  // Bound the full median ribbon outside both the circulating road and island.
+  for(const rb of roundabouts){
+   if(!rb.curve?.measured||!rb.curve.circular)continue;
+   const cut=roundaboutRibbonCut({x:m.ax,z:m.az},{x:m.bx,z:m.bz},{x:rb.info.cx,z:rb.info.cz},rb.outerRadiusM+m.widthM/2+.06);
+   if(cut)cuts.push(cut);
+  }
   // The max width is broad-phase only; the narrow-phase uses actual profile.
   for(let x=Math.floor((Math.min(m.ax,m.bx)-pad)/CELL);x<=Math.floor((Math.max(m.ax,m.bx)+pad)/CELL);x++)
   for(let z=Math.floor((Math.min(m.az,m.bz)-pad)/CELL);z<=Math.floor((Math.max(m.az,m.bz)+pad)/CELL);z++)

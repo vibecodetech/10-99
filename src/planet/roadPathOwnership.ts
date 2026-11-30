@@ -10,6 +10,7 @@
  * v0.1.57 index only physical path spans surviving vehicle/apron cuts.
  * Grid bounds limit work; no IO. Whole-width suppression may leave partial
  * uncovered sidewalk width; exact polygon union and shared grade remain open.
+ * v0.1.82 require positive overlap rather than expanded proximity clearance.
  * Knowledge world-reconstruction.md; CHANGELOG v0.1.56-alpha. Candidate.
  */
 import type {NarcoRoad} from '../world/worldRegistryTypes.ts';
@@ -64,7 +65,8 @@ export function cutInferredSidewalkOverlaps(roads:ResolvedRoadCorridor[]):void{
     // longitudinal interval. A physically separated bike path remains intact.
     for(const side of [-1,1] as const){
      if((side<0?r.leftEdgeMode[i]:r.rightEdgeMode[i])!=='sidewalk')continue;
-     const cut=sidewalkVehicleCut(s,p,side,width);
+     // Adjacent but disjoint pedestrian surfaces must not erase one another.
+     const cut=sidewalkVehicleCut(s,p,side,width,-.001);
      if(cut)(side<0?r.leftSidewalkBreaks[i]:r.rightSidewalkBreaks[i]).push(cut);
     }
    }

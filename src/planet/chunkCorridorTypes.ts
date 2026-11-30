@@ -23,7 +23,9 @@
  * v0.1.81 finite inner sidewalk exclusion remains active across the approach
  * boundary; solid island inference still excludes the roundabout zone.
  * Owns caller-provided edge modes and breaks; tests short-median-continuity.ts.
- * No source movement, survey, or IO. Status: candidate; Cloudflare pending.
+ * v0.1.82 allow finite candidates near measured circular cores; the topology
+ * caller clips the complete core before caps/joins. Without ring evidence,
+ * retain old exclusion. No source movement, survey or IO. Candidate.
  *   - Dual-carriageway pairing operates within the supplied chunk road array.
  * v0.1.63 medianStationJoin.ts: retain exact owner/opponent station identity for
  * finite median seams; clipping removes station metadata at new cut endpoints.
@@ -280,7 +282,8 @@ export function segmentIntersect2D(
 export function resolveDualCarriagewayMedians(
   resolvedRoads: ResolvedRoadCorridor[],
   metersPerLat: number,
-  metersPerLon: number
+  metersPerLon: number,
+  roundabouts:readonly RoundaboutEnvelope[]=[]
 ): MedianStripSpec[] {
   const medians:MedianStripSpec[]=[];
   const major=resolvedRoads.filter(r=>r.isMajor&&!r.roundabout&&!r.isFootway);
@@ -307,12 +310,19 @@ export function resolveDualCarriagewayMedians(
         // still recover legitimate unpaired tails using the same finite cuts.
         if(!a.segInRoundaboutZone[i]&&hi-lo>=.995)mode[i]='median';
         else breaks[i].push([lo,hi]);
-        // Do not invent new solid splitter geometry inside the ring envelope.
-        if(a.segInRoundaboutZone[i]||b.segInRoundaboutZone[j]||ai>=bi||width<.45)continue;
+        if(ai>=bi||width<.45)continue;
+        // Only measured circular core context permits a finite approach candidate.
+        if(a.segInRoundaboutZone[i]||b.segInRoundaboutZone[j]){
+          const near=roundabouts.filter(rb=>Math.min(
+            pointToSegmentDist2D(rb.info.cx,rb.info.cz,p.e,p.s,q.e,q.s).dist,
+            pointToSegmentDist2D(rb.info.cx,rb.info.cz,u.e,u.s,v.e,v.s).dist
+          )<=rb.exclusionRadiusM+Math.max(a.halfW,b.halfW));
+          if(!near.length||near.some(rb=>!rb.curve?.circular||!rb.curve.measured))continue;
+        }
         const len=Math.hypot(q.e-p.e,q.s-p.s);
         // Preserve finite source subdivisions until the shared station join pass.
         if(!canRetainMedianCandidate((hi-lo)*len,true))continue;
-        // Only narrow admitted tapers move the inferred median center, not roads.
+        // Admitted finite tapers move the inferred median center, not roads.
         const at=(t:number,offset:number)=>({e:mix(p.e,q.e,t)+nx*offset,s:mix(p.s,q.s,t)+nz*offset,
          lat:mix(p.lat,q.lat,t)-nz*offset/metersPerLat,lon:mix(p.lon,q.lon,t)+nx*offset/metersPerLon,
          y:mix(p.y,q.y,t)+a.layerY+.12,asl:mix(p.rawElev,q.rawElev,t)+a.layerY+.12});

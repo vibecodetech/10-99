@@ -11,6 +11,7 @@
  * v0.1.74 grade-separated and diverging-grade negative controls, including
  * absence of generated median mesh/support and unchanged sidewalk ownership.
  * Includes shallow 8cm divergence with independent mesh/support probes.
+ * v0.1.82 landscaped taper with independent turf mesh/support.
  */
 import assert from 'node:assert/strict';
 import * as T from 'three';
@@ -66,7 +67,22 @@ for(const q of cut){
  assert.ok(Math.abs(q.taper.endWidthM-medianWidthAt(m,q.bx/20))<1e-8);
 }
 const wide=finiteMedianSpan({e:0,s:0},{e:20,s:0},{e:20,s:10},{e:0,s:9},3,3);
-assert.ok(wide);assert.equal(wide.taper,undefined);assert.ok(Math.abs(wide.width-2.88)<1e-9);
+assert.ok(wide?.taper);assert.ok(Math.abs(wide.width-2.88)<1e-9);
+assert.ok(wide.taper.profile.endWidthM-wide.taper.profile.startWidthM>.99);
+const landscaped=resolveDualCarriagewayMedians([road('wa',[[0,0],[20,0]]),road('wb',[[20,10],[0,9]])],my,mx);
+assert.equal(landscaped.length,1);assert.ok(landscaped[0].taper);
+const lc=createPosNormUvBuf(),lt=createPosNormUvBuf(),ls:SurfaceStripCollider[]=[];
+emitMedianGeometry(markExposedMedianEnds(landscaped)[0],lc,lt,ls,createRoadSurfaceProjector(0,0,my,mx));
+assert.equal(ls.length,2);assert.ok(lt.pos.length>0);
+const lm=new T.Mesh(toBufferGeometry(lt)!,material);
+// Actual inset widens toward the broad end, never intrudes into the road.
+for(const [x,z,inside] of [[5,4.5,true],[5,6.7,false],[15,6.4,true],[15,6.9,false]] as const){
+ const hit=new T.Raycaster(new T.Vector3(x,10,z),new T.Vector3(0,-1,0)).intersectObject(lm).find(h=>h.face&&h.face.normal.y>.5);
+ const h=deckTriangleElevation(ls[1].triangles!,-z/my,x/mx);
+ assert.equal(!!hit,inside);assert.equal(h!==null,inside);
+ if(hit&&h!==null)assert.ok(Math.abs(h-hit.point.y)<.001);
+}
+lm.geometry.dispose();
 const parallel=finiteMedianSpan({e:0,s:0},{e:20,s:0},{e:20,s:7.3},{e:0,s:7.3},3,3);
 assert.ok(parallel);assert.equal(parallel.taper,undefined);
 // Shallow divergence previously failed the 10cm eligibility threshold.
