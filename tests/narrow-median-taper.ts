@@ -7,7 +7,8 @@
  * Consumer scripts/validateGeometry.mjs. Local metres/WGS84; deterministic,
  * no IO, survey or browser. Actual upward mesh/support probes plus independent
  * analytic straight carriageway clearance; clipped and wide negative controls.
- * Knowledge world-reconstruction.md; CHANGELOG v0.1.68. Candidate.
+ * Knowledge world-reconstruction.md; CHANGELOG v0.1.73. Candidate.
+ * Includes shallow 8cm divergence with independent mesh/support probes.
  */
 import assert from 'node:assert/strict';
 import * as T from 'three';
@@ -66,5 +67,22 @@ const wide=finiteMedianSpan({e:0,s:0},{e:20,s:0},{e:20,s:10},{e:0,s:9},3,3);
 assert.ok(wide);assert.equal(wide.taper,undefined);assert.ok(Math.abs(wide.width-2.88)<1e-9);
 const parallel=finiteMedianSpan({e:0,s:0},{e:20,s:0},{e:20,s:7.3},{e:0,s:7.3},3,3);
 assert.ok(parallel);assert.equal(parallel.taper,undefined);
+// Shallow divergence previously failed the 10cm eligibility threshold.
+// Ground-level curb remains continuous, overhead fill follows both roads,
+// and physical support must match the actual top mesh without road intrusion.
+const shallow=resolveDualCarriagewayMedians([road('sa',[[0,0],[20,0]]),road('sb',[[20,6.98],[0,6.9]])],my,mx);
+assert.equal(shallow.length,1);assert.ok(shallow[0].taper);
+assert.ok(Math.abs(shallow[0].taper.endWidthM-shallow[0].taper.startWidthM-.08)<1e-6);
+const sc=createPosNormUvBuf(),st=createPosNormUvBuf(),ss:SurfaceStripCollider[]=[];
+emitMedianGeometry(markExposedMedianEnds(shallow)[0],sc,st,ss,createRoadSurfaceProjector(0,0,my,mx));
+assert.equal(ss.length,1);
+const sm=new T.Mesh(toBufferGeometry(sc)!,material);
+for(const [x,z,inside] of [[18,3.89,true],[18,3.94,false],[18,3.04,false]] as const){
+ const hit=new T.Raycaster(new T.Vector3(x,10,z),new T.Vector3(0,-1,0)).intersectObject(sm).find(h=>h.face&&h.face.normal.y>.5);
+ const h=deckTriangleElevation(ss[0].triangles!,-z/my,x/mx);
+ assert.equal(!!hit,inside);assert.equal(h!==null,inside);
+ if(hit&&h!==null)assert.ok(Math.abs(hit.point.y-h)<.001);
+}
+sm.geometry.dispose();
 mesh.geometry.dispose();material.dispose();
 console.log('Finite narrow median taper, independent road clearance, mesh/support and clipped-width controls PASS');

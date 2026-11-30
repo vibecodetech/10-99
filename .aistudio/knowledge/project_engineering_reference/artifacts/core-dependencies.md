@@ -173,3 +173,6 @@ roadMiterSection.ts (chunkCorridorTypes.ts, northFrontLanding.ts) -> chunkRoadBu
 
 ### v0.1.72
 corridorObstacleIndex.ts -> roundaboutApproachSidewalks.ts; tests/roundabout-approach-sidewalks.ts -> geometry runner. Chunk-local AABB broad phase, no L1/L2 mutation. Full generated map outstanding.
+
+### v0.1.73
+medianTaperProfile.ts -> medianPairPolicy.ts and existing median geometry/cut consumers; tests/narrow-median-taper.ts -> geometry runner. No new dependency or L1/L2 mutation. Full generated map regeneration outstanding.

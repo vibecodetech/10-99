@@ -248,3 +248,6 @@ Baseline .70 cbf8c6f89659c6fa43a8cc236a6cf8acc17d40e6 Cloudflare 716d21ab-e17a-4
 
 ### v0.1.72 G08/G09
 Before: full obstacle scan for every recovered sidewalk side. After: 32m chunk-local broad phase with exact inclusive overlap and oversized fallback. Ground/overhead boundary, finite widths, grades, crossings, water clearance and player support must remain identical. Linear oracle plus archived mesh/ray/support tests; exact Cloudflare pending. No FPS or owner acceptance; visual defects remain open.
+
+### v0.1.73 G02 shallow median taper
+Before: width changes below .10m rejected, leaving rectangular underfill. Candidate: >=.001m variation profiles eligible within existing .45–1.65m narrow limits and .99 alignment. Ground curb follows finite widths; overhead both edges retain .06m reserve; collision follows emitted top triangles. Grade, crossings, clipping and broad owner-approved median unchanged. Constant/sub-mm negative remains rectangular; no new allocation beyond existing taper profile. 8cm synthetic mesh/ray/support controls added; Cloudflare pending, actual MS212549 activation and visual acceptance open. Splitters, wet-channel and general union remain open.

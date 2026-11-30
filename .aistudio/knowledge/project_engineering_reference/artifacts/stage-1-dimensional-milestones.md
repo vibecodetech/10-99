@@ -75,3 +75,6 @@ v0.1.69 exact 7857816559406e0d55014bd74b6f123270e32120 Cloudflare 26a4d68e-1fec-
 
 ### v0.1.72 handoff
 Predecessor 104875848103f55c5cdf9baef6472852c86111c9 Cloudflare 13881357-48ae-4e7c-acf8-5b3a03cb3be3 PASS 78/78, https://8690c9fa-10-99.10-99.workers.dev. G08/G09 obstacle index candidate; exact validation pending. 6/15 unchanged, all stages and defects retained. Next verify exact build, then actual splitter/median and terrain repairs. Owner visual acceptance open.
+
+### v0.1.73 G02 candidate
+Predecessor 49f2746807e101165fbbc5a0dfba38408c9b01df, Cloudflare dab0cae3-09da-418f-87ec-56cadb1e6bb6 PASS 78/78, https://135847e5-10-99.10-99.workers.dev. Shallow narrow median taper candidate; exact build pending. 6/15 unchanged, all stages/gates/recording requirements retained. Next verify exact SHA, then actual recorded-route splitter/median geometry and owner smoke. No production change.

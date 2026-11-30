@@ -13,7 +13,8 @@
  * Interpolate endpoint widths on a cut; never extrapolate or bridge openings.
  * No measured curb survey, mitered road polygon union or general taper closure.
  * Tests tests/narrow-median-taper.ts; knowledge world-reconstruction.md,
- * core-dependencies.md; CHANGELOG v0.1.68. Candidate.
+ * core-dependencies.md; CHANGELOG v0.1.73. Candidate.
+ * Shallow width changes >=1mm retain the finite taper; sub-mm noise stays rectangular.
  */
 import type {MedianStripSpec} from './chunkCorridorTypes.ts';
 export type MedianTaper={startWidthM:number;endWidthM:number;nx:number;nz:number};
@@ -27,7 +28,7 @@ export function planNarrowMedianTaper(v0:number,v1:number,ha:number,hb:number,al
  const gap=(v:number)=>Math.abs(v)-ha-hb/alignment;
  const a=gap(v0),b=gap(v1),startWidthM=a-.12,endWidthM=b-.12;
  if(Math.min(startWidthM,endWidthM)<.45||Math.max(startWidthM,endWidthM)>=1.65||
-    Math.abs(startWidthM-endWidthM)<.10)return;
+    Math.abs(startWidthM-endWidthM)<.001)return;
  return {startOffset:side*(ha+a/2),endOffset:side*(ha+b/2),profile:{startWidthM,endWidthM,nx,nz}};
 }
 /** Use actual endpoint width when constructing a common cross-section. */
