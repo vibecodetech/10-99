@@ -4,6 +4,7 @@
  * Depends on chunkCorridorTypes.ts, roadCrossingIntervals.ts, medianRoadFootprint.ts,
  * medianTaperProfile.ts, medianSpanLengthPolicy.ts.
  * v0.1.82 complete measured circular core exclusion via roundaboutApproachSidewalks.ts.
+ * v0.1.83 road footprint context carries measured core residual geometry.
  * Consumer chunkCorridorTopology.ts; tests civil-corridor-integration.ts.
  * Public cutMedianVehicleOpenings; local metres, WGS84 endpoints, ASL.
  * Preserve original median grade and width on remaining spans; remove sections

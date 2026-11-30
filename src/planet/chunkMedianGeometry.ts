@@ -12,13 +12,14 @@
  * Tests: tests/adaptive-median-caps.ts; CHANGELOG.md v0.1.61-alpha.
  * v0.1.67 medianSpanLengthPolicy.ts permits short validated joins; tests short-median-continuity.ts.
  * v0.1.82 narrow and landscaped tapers use rounded polygon emitter;
- * turf requires both endpoint widths >=1.65m;
+ * v0.1.83 turf uses finite wide interval from medianTaperProfile.ts;
  * maximum width is conservative collider metadata, exact triangles own support.
  * Failure: degenerate segments emit nothing. Limits: no complete polygon union;
  * unresolved/noncoincident joins remain finite; width/placement estimated.
  * Tests: tests/median-drain-parity.ts. Knowledge: recording-audit-register.md.
  * Status: implemented, CI and visual acceptance pending.
  */
+import {medianTurfSpan} from './medianTaperProfile.ts';
 import {canEmitMedianSpan} from './medianSpanLengthPolicy.ts';
 import {emitRoundedMedian} from './medianEndCaps.ts';
 import {emitSlopedBeam} from './chunkSlopedBeam.ts';
@@ -30,7 +31,7 @@ export function emitMedianGeometry(m:MedianStripSpec,curb:PosNormUvBuf,turf:PosN
   // Use the same final length gate as topology; no independent 1m rejection.
   if(!canEmitMedianSpan(m))return;
   // Preserve original section dimensions, but follow the two actual endpoint grades.
-  const emit=(buf:PosNormUvBuf,width:number,centerOffset:number,height:number)=>{
+  const emit=(m:MedianStripSpec,buf:PosNormUvBuf,width:number,centerOffset:number,height:number)=>{
     // Use the common cross-section for both connected curb and inset layers;
     // legacy standalone fixtures retain their rectangular beam contract.
     const triangles=m.taper||m.roundStart||m.roundEnd||m.startJoin||m.endJoin?emitRoundedMedian(buf,m,width,centerOffset,height,project):(()=>{
@@ -43,7 +44,8 @@ export function emitMedianGeometry(m:MedianStripSpec,curb:PosNormUvBuf,turf:PosN
       halfWidthM:width/2,startElevM:m.aslStart+offset,endElevM:m.aslEnd+offset,
       kind:'median',roadName:m.roadName,roadWidthM:width,triangles});
   };
-  emit(curb,m.widthM,-.02,.24);
-  // Maximum width alone cannot authorize turf at a narrow endpoint.
-  if(Math.min(m.taper?.startWidthM??m.widthM,m.taper?.endWidthM??m.widthM)>=1.65)emit(turf,m.widthM-.42,.11,.08);
+  emit(m,curb,m.widthM,-.02,.24);
+  // A mixed-width island remains one solid; only the landscaped inset is clipped.
+  const green=medianTurfSpan(m);
+  if(green)emit(green,turf,green.widthM-.42,.11,.08);
 }

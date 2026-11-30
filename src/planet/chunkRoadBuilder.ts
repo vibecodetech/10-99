@@ -69,6 +69,8 @@
  * v0.1.71 roadMiterSection.ts shares exact section math with measured
  * roundabout approach finite sidewalk cuts; tests roundabout-approach-sidewalks.ts.
  * v0.1.82 guarded archived Belcan approach paint policy; civil-corridor-integration.ts.
+ * v0.1.83 roundaboutApproachTop.ts removes duplicate same-grade approach
+ * pavement over measured cores; support uses identical residual triangles.
  */
 
 import * as THREE from 'three';
@@ -79,6 +81,7 @@ import type {WalkableBridgeDeck} from '../types.ts';
 import type {NarcoChunkData} from '../world/worldRegistryTypes.ts';
 import {emitCulvertStructures} from './chunkCulvertStructures.ts';
 import {buildContinuousBridge} from './chunkBridgeBuilder.ts';
+import {clipApproachTop,emitClippedApproachTop} from './roundaboutApproachTop.ts';
 import {drapeRoadPaintTail} from './roadPaintDrape.ts';
 import {createJunctionGapIndex,emitJunctionGap} from './junctionGapGeometry.ts';
 import {uncutThroughSide} from './throughSidewalkContinuity.ts';
@@ -336,12 +339,17 @@ export function buildChunkRoadsGeometry(
           strip:{lat1:a.lat,lon1:a.lon,lat2:b.lat,lon2:b.lon,halfWidthM:halfW+.12,startElevM:a.rawElev+layerY,endElevM:b.rawElev+layerY,kind:'sidewalk',roadName,roadWidthM:width}});
         continue;
       }
+      // The measured ring owns its entire core; do not stack approach asphalt on it.
+      const residual=!isFootway&&!isRoundabout&&rc.segInRoundaboutZone[i]?clipApproachTop([ta,tb,tc,td],corridor.roundabouts):null;
+      if(residual)emitClippedApproachTop(targetRoadBuf,residual,[ta,tb,tc,td],v0,v1,skirtDrop);
+      else{
       pushQuadUV(targetRoadBuf, ta.x, ta.y, ta.z, tb.x, tb.y, tb.z, tc.x, tc.y, tc.z, td.x, td.y, td.z, 0, v0, 1, v1);
       pushQuadUV(targetRoadBuf, ta.x, ta.y - skirtDrop, ta.z, ta.x, ta.y, ta.z, td.x, td.y, td.z, td.x, td.y - skirtDrop, td.z, 0, v0, 0.15, v1);
       pushQuadUV(targetRoadBuf, tc.x, tc.y - skirtDrop, tc.z, tc.x, tc.y, tc.z, tb.x, tb.y, tb.z, tb.x, tb.y - skirtDrop, tb.z, 0, v0, 0.15, v1);
 
-      // Use the actual mitered top, including endpoint extensions, for support.
-      strips.push({
+      }
+      // Use actual emitted top triangles; an entirely clipped approach has no support.
+      if(residual===null||residual.length)strips.push({
         lat1: a.lat,
         lon1: a.lon,
         lat2: b.lat,
@@ -352,7 +360,7 @@ export function buildChunkRoadsGeometry(
         kind: isRoundabout ? 'roundabout' : rc.segIsCulvert[i] ? 'culvert' : isFootway ? 'sidewalk' : 'road',
         roadName,
         roadWidthM: width,
-        triangles: supportTriangles(ta,tb,tc,td),
+        triangles: residual?residual.map(([p,q,r])=>supportTriangles(p,q,r,r)[0]):supportTriangles(ta,tb,tc,td),
       });
 
       if (isFootway) continue;

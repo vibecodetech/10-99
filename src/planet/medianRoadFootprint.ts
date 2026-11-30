@@ -4,6 +4,7 @@
  * Depends on chunkCorridorTypes.ts, roadMiterSection.ts, northFrontLanding.ts,
  * roadSurfaceTriangles.ts (types), medianTaperProfile.ts.
  * Consumer medianVehicleOpenings.ts; topology supplies actual junction/landing context.
+ * v0.1.83 roundaboutApproachTop.ts supplies the same residual approach triangles.
  * Public roadTopFootprints, medianRoadCut, FootprintContext, RoadTopFootprint.
  * Local east/up/south metres; station fraction and lateral metres for clipping.
  * Road triangles match ordinary builder cross-sections/diagonal/end extensions,
@@ -18,12 +19,13 @@
  * Knowledge world-reconstruction.md/core-dependencies.md; CHANGELOG v0.1.80.
  * Candidate; Cloudflare/owner validation pending.
  */
-import type {MedianStripSpec,ResolvedRoadCorridor,JunctionNodeInfo} from './chunkCorridorTypes.ts';
+import {clipApproachTop} from './roundaboutApproachTop.ts';
+import type {MedianStripSpec,ResolvedRoadCorridor,JunctionNodeInfo,RoundaboutEnvelope} from './chunkCorridorTypes.ts';
 import {roadMiterSection} from './roadMiterSection.ts';
 import type {LandingSections} from './northFrontLanding.ts';
 import type {RoadSurfacePoint as P} from './roadSurfaceTriangles.ts';
 import {medianWidthAt} from './medianTaperProfile.ts';
-export type FootprintContext={junctions:ReadonlyMap<string,JunctionNodeInfo>;landings:LandingSections};
+export type FootprintContext={junctions:ReadonlyMap<string,JunctionNodeInfo>;landings:LandingSections;roundabouts?:readonly RoundaboutEnvelope[]};
 type Tri=readonly[P,P,P];
 export type RoadTopFootprint={tri:Tri;ux:number;uz:number;minX:number;maxX:number;minZ:number;maxZ:number};
 type Param={t:number;l:number};
@@ -34,8 +36,9 @@ const EPS=1e-9;
 export function roadTopFootprints(r:ResolvedRoadCorridor,c:FootprintContext=EMPTY):RoadTopFootprint[]{
  if(r.isFootway||r.road.bridge)return [];
  const out:RoadTopFootprint[]=[];
- const append=(q:readonly[P,P,P,P],ux:number,uz:number)=>{
-  for(const tri of [[q[0],q[1],q[2]],[q[0],q[2],q[3]]] as const){
+ const append=(q:readonly[P,P,P,P],ux:number,uz:number,clipCore=false)=>{
+  const residual=clipCore?clipApproachTop(q,c.roundabouts??[]):null;
+  for(const tri of residual??[[q[0],q[1],q[2]],[q[0],q[2],q[3]]] as const){
    if(!tri.every(p=>[p.x,p.y,p.z].every(Number.isFinite)))throw Error('Nonfinite road footprint '+r.road.id);
    if(Math.abs(cross(...tri))<=EPS)continue;
    out.push({tri,ux,uz,minX:Math.min(...tri.map(p=>p.x)),maxX:Math.max(...tri.map(p=>p.x)),
@@ -68,7 +71,7 @@ export function roadTopFootprints(r:ResolvedRoadCorridor,c:FootprintContext=EMPT
   // Match the ordinary builder's continuation/endpoint extension rules.
   const end=!closed&&i===n-2&&!c.junctions.get(b.key)?.continuation? .12:0;
   const shift=(p:P,m:number):P=>({x:p.x+ux*m,z:p.z+uz*m,y:p.y});
-  append([shift(sections[i][0],first),shift(sections[i][1],first),shift(sections[i+1][1],end),shift(sections[i+1][0],end)],ux,uz);
+  append([shift(sections[i][0],first),shift(sections[i][1],first),shift(sections[i+1][1],end),shift(sections[i+1][0],end)],ux,uz,Boolean(r.segInRoundaboutZone[i]));
  }
  return out;
 }

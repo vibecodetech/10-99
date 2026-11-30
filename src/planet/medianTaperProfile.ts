@@ -9,7 +9,8 @@
  * 0.06m lateral reserve on each road-facing side; account for the projection
  * of opposing road half-width onto the owner normal. Both widths >=0.45m
  * and <1.65m for narrow profiles; v0.1.82 also admits profiles with both
- * widths >=1.65m and <=6.2m. Mixed thresholds remain conservative.
+ * widths >=1.65m and <=6.2m. v0.1.83 mixed threshold concrete profiles
+ * retain finite width; turf is independently clipped to its wide interval.
  * widthM is the maximum profile width for conservative downstream bounds.
  * Interpolate endpoint widths on a cut; never extrapolate or bridge openings.
  * No measured curb survey, mitered road polygon union or general taper closure.
@@ -32,7 +33,7 @@ export function planNarrowMedianTaper(v0:number,v1:number,ha:number,hb:number,al
     Math.abs(startWidthM-endWidthM)<.001)return;
  return {startOffset:side*(ha+a/2),endOffset:side*(ha+b/2),profile:{startWidthM,endWidthM,nx,nz}};
 }
-/** Preserve finite broad-island width without extrapolation or threshold mixing. */
+/** Preserve finite broad or mixed-island width without extrapolation. */
 export function planMedianTaper(v0:number,v1:number,ha:number,hb:number,alignment:number,side:-1|1,nx:number,nz:number):TaperPlan|undefined{
  const narrow=planNarrowMedianTaper(v0,v1,ha,hb,alignment,side,nx,nz);
  if(narrow)return narrow;
@@ -40,7 +41,7 @@ export function planMedianTaper(v0:number,v1:number,ha:number,hb:number,alignmen
  // Width is projected onto the actual owner normal at both finite stations.
  const gap=(v:number)=>Math.abs(v)-ha-hb/alignment;
  const a=gap(v0),b=gap(v1),startWidthM=a-.12,endWidthM=b-.12;
- if(Math.min(startWidthM,endWidthM)<1.65||Math.max(startWidthM,endWidthM)>6.2||Math.abs(startWidthM-endWidthM)<.001)return;
+ if(Math.min(startWidthM,endWidthM)<.45||Math.max(startWidthM,endWidthM)>6.2||Math.abs(startWidthM-endWidthM)<.001)return;
  return {startOffset:side*(ha+a/2),endOffset:side*(ha+b/2),profile:{startWidthM,endWidthM,nx,nz}};
 }
 /** Use actual endpoint width when constructing a common cross-section. */
@@ -53,4 +54,23 @@ export function sliceMedianTaper(m:MedianStripSpec,a:number,b:number):Partial<Pi
  if(!Number.isFinite(a)||!Number.isFinite(b)||a<0||b>1||a>=b)throw RangeError('Invalid median taper slice');
  const startWidthM=medianWidthAt(m,a),endWidthM=medianWidthAt(m,b);
  return {widthM:Math.max(startWidthM,endWidthM),taper:{...m.taper,startWidthM,endWidthM}};
+}
+
+/** Turf only occupies the finite interval where the profile supports its inset. */
+export function medianTurfSpan(m:MedianStripSpec):MedianStripSpec|null{
+ const a=medianWidthAt(m,0),b=medianWidthAt(m,1),threshold=1.65;
+ if(Math.max(a,b)<threshold)return null;
+ if(Math.min(a,b)>=threshold)return m;
+ const t=(threshold-a)/(b-a),lo=a<threshold?t:0,hi=b<threshold?t:1;
+ if(hi-lo<=1e-9)return null;
+ // Preserve the uncut boundary only; the internal threshold gets its own cap.
+ return {...m,...sliceMedianTaper(m,lo,hi),ax:mix(m.ax,m.bx,lo),az:mix(m.az,m.bz,lo),
+  bx:mix(m.ax,m.bx,hi),bz:mix(m.az,m.bz,hi),
+  lat1:mix(m.lat1,m.lat2,lo),lon1:mix(m.lon1,m.lon2,lo),
+  lat2:mix(m.lat1,m.lat2,hi),lon2:mix(m.lon1,m.lon2,hi),
+  yStart:mix(m.yStart,m.yEnd,lo),yEnd:mix(m.yStart,m.yEnd,hi),
+  aslStart:mix(m.aslStart,m.aslEnd,lo),aslEnd:mix(m.aslStart,m.aslEnd,hi),
+  startStation:lo===0?m.startStation:undefined,endStation:hi===1?m.endStation:undefined,
+  startJoin:lo===0?m.startJoin:undefined,endJoin:hi===1?m.endJoin:undefined,
+  roundStart:lo>0||m.roundStart,roundEnd:hi<1||m.roundEnd};
 }

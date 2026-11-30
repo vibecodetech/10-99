@@ -51,6 +51,8 @@
  * before crossing cuts; preserves median classification. Tests roundabout-approach-sidewalks.ts.
  * v0.1.79 drainCoverPlan.ts runs after final pedestrian cuts with shared
  * road sections; channelCorridorConflicts.ts is pure median filtering.
+ * v0.1.83 reject disjoint surface grades and proximity-only endpoint cuts;
+ * measured core approach top ownership shared with road footprint index.
  * v0.1.82 measured circular approach candidates clip the entire core via
  * medianVehicleOpenings.ts before shared joins. v0.1.80 medianRoadFootprint.ts uses actual road cross-sections and grades
  * before final caps/joins; tests median-road-footprints.ts.
@@ -65,6 +67,7 @@ import {tangentFillet} from './roadCurveFillets.ts';
 import {isNonVehiclePath,cutInferredSidewalkOverlaps} from './roadPathOwnership.ts';
 import {roadSidewalkSides} from './roadSidewalkPolicy.ts';
 import {restoreRoundaboutApproachSidewalks} from './roundaboutApproachSidewalks.ts';
+import {surfaceGradesMayMeet} from './corridorGradeOverlap.ts';
 import {footwayVehicleCut,sidewalkVehicleCut} from './roadCrossingIntervals.ts';
 import {isIntegratedSwingWalkway} from './swingBridgeAssembly.ts';
 import {corridorBankRoadBreaks} from './channelRoadClearance.ts';
@@ -642,7 +645,7 @@ export function resolveChunkCorridorTopology(
   // Share the exact ordinary road section context across both finite conflict
   // passes. No median is exempt solely due to way identity or direction.
   const landings=northFrontLandingSections(chunk.roads,metersPerLat,metersPerLon);
-  const medians=markExposedMedianEnds(cutMedianVehicleOpenings(measuredPavements.length?suppressMeasuredMedians(dryMedians):dryMedians,resolvedRoads,{junctions,landings},roundabouts));
+  const medians=markExposedMedianEnds(cutMedianVehicleOpenings(measuredPavements.length?suppressMeasuredMedians(dryMedians):dryMedians,resolvedRoads,{junctions,landings,roundabouts},roundabouts));
 
   // 6. Mid-segment road crossing & T-junction sidewalk break resolution
   //    Ensures sidewalks and curbs NEVER obstruct intersecting streets!
@@ -775,6 +778,9 @@ function resolveSidewalkCrossingBreaks(
           // their mitered cross-section. Independent rectangle clipping would
           // cut a false sidewalk gap at that exact seam. Other pairs still clip.
           const rB=roads[sB.rIdx];
+          // A separated elevation band cannot own a ground pedestrian cut.
+          if(!surfaceGradesMayMeet(rA.pts[sA.sIdx].y+rA.layerY,rA.pts[sA.sIdx+1].y+rA.layerY,
+            rB.pts[sB.sIdx].y+rB.layerY,rB.pts[sB.sIdx+1].y+rB.layerY))continue;
           const shared=[rA.pts[sA.sIdx],rA.pts[sA.sIdx+1]].some(p=>{
             const c=junctions.get(p.key)?.continuation;
             if(!c||!((c.aId===rA.road.id&&c.bId===rB.road.id)||(c.bId===rA.road.id&&c.aId===rB.road.id)))return false;
@@ -820,12 +826,10 @@ function resolveSidewalkCrossingBreaks(
             const projZ = sA.az + (sA.bz - sA.az) * t;
             // Side toward the incoming road's other endpoint
             const sideVal = (ox - projX) * nx + (oz - projZ) * nz;
-            const clearance = (sB.halfW + 1.35) / sA.len;
-            const b0 = Math.max(0, t - clearance);
-            const b1 = Math.min(1, t + clearance);
+            // A nearby endpoint does not establish a physical intersection.
+            // The exact finite rectangle cuts above already own the opening.
+            if (!(sideVal<=0.4&&left)&&!(sideVal>=-0.4&&right))return;
             if (dist < sA.halfW * 0.65) {
-              if (hasLeft && sideVal <= 0.4) rA.leftSidewalkBreaks[sA.sIdx].push([b0, b1]);
-              if (hasRight && sideVal >= -0.4) rA.rightSidewalkBreaks[sA.sIdx].push([b0, b1]);
               // Ensure an asphalt junction pad exists at mid-segment T-intersections
               if (t > 0.08 && t < 0.92) {
                 const aPt = rA.pts[sA.sIdx];
@@ -849,9 +853,6 @@ function resolveSidewalkCrossingBreaks(
                   });
                 }
               }
-            } else {
-              if (sideVal < 0 && hasLeft) rA.leftSidewalkBreaks[sA.sIdx].push([b0, b1]);
-              if (sideVal >= 0 && hasRight) rA.rightSidewalkBreaks[sA.sIdx].push([b0, b1]);
             }
           };
 

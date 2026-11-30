@@ -16,7 +16,7 @@
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import {finiteMedianSpan} from '../src/planet/medianPairPolicy.ts';
-import {medianWidthAt} from '../src/planet/medianTaperProfile.ts';
+import {medianTurfSpan,medianWidthAt} from '../src/planet/medianTaperProfile.ts';
 import {resolveDualCarriagewayMedians,type ResolvedRoadCorridor} from '../src/planet/chunkCorridorTypes.ts';
 import {markExposedMedianEnds} from '../src/planet/medianEndCaps.ts';
 import {emitMedianGeometry} from '../src/planet/chunkMedianGeometry.ts';
@@ -113,6 +113,22 @@ for(const heights of [[2,2],[1.5,1]] as const){
  for(const m of rejected)emitMedianGeometry(m,gc,gt,gs,createRoadSurfaceProjector(0,0,my,mx));
  assert.equal(toBufferGeometry(gc),null);assert.equal(gs.length,0);
 }
+// Mixed concrete/landscaped profile retains the whole solid and a finite inset.
+const mixed=resolveDualCarriagewayMedians([road('ma',[[0,0],[20,0]]),road('mb',[[20,8.5],[0,7.2]])],my,mx);
+assert.equal(mixed.length,1);assert.ok(mixed[0].taper);
+const mm=markExposedMedianEnds(mixed)[0],green=medianTurfSpan(mm);assert.ok(green);
+assert.ok(green.ax>mm.ax&&green.bx===mm.bx&&green.roundStart);
+const mc=createPosNormUvBuf(),mt=createPosNormUvBuf(),ms:SurfaceStripCollider[]=[];
+emitMedianGeometry(mm,mc,mt,ms,createRoadSurfaceProjector(0,0,my,mx));
+assert.equal(ms.length,2);
+const gm=new T.Mesh(toBufferGeometry(mt)!,material);
+for(const [x,z,inside] of [[2,3.7,false],[18,4,true]] as const){
+ const hit=new T.Raycaster(new T.Vector3(x,10,z),new T.Vector3(0,-1,0)).intersectObject(gm).find(h=>h.face&&h.face.normal.y>.5);
+ const h=deckTriangleElevation(ms[1].triangles!,-z/my,x/mx);
+ assert.equal(!!hit,inside);assert.equal(h!==null,inside);
+ if(hit&&h!==null)assert.ok(Math.abs(h-hit.point.y)<.001);
+}
+gm.geometry.dispose();
 sm.geometry.dispose();
 mesh.geometry.dispose();material.dispose();
 console.log('Finite narrow median taper, independent road clearance, mesh/support and clipped-width controls PASS');

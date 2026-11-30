@@ -11,18 +11,20 @@
  * Grid bounds limit work; no IO. Whole-width suppression may leave partial
  * uncovered sidewalk width; exact polygon union and shared grade remain open.
  * v0.1.82 require positive overlap rather than expanded proximity clearance.
+ * v0.1.83 grade-separated paths cannot remove an inferred sidewalk.
  * Knowledge world-reconstruction.md; CHANGELOG v0.1.56-alpha. Candidate.
  */
+import {surfaceGradesMayMeet} from './corridorGradeOverlap.ts';
 import type {NarcoRoad} from '../world/worldRegistryTypes.ts';
 import type {ResolvedRoadCorridor} from './chunkCorridorTypes.ts';
 import {pedestrianOpenSpans,sidewalkVehicleCut} from './roadCrossingIntervals.ts';
 export function isNonVehiclePath(road:NarcoRoad):boolean{
  return ['footway','path','steps','cycleway','pedestrian'].includes(road.highway);
 }
-type Segment={ax:number;az:number;bx:number;bz:number;len:number;halfW:number};
+type Segment={ax:number;az:number;bx:number;bz:number;len:number;halfW:number;ya:number;yb:number};
 function segment(r:ResolvedRoadCorridor,i:number):Segment{
  const a=r.pts[i],b=r.pts[i+1];
- return {ax:a.e,az:a.s,bx:b.e,bz:b.s,len:Math.hypot(b.e-a.e,b.s-a.s),halfW:r.halfW};
+ return {ax:a.e,az:a.s,bx:b.e,bz:b.s,len:Math.hypot(b.e-a.e,b.s-a.s),halfW:r.halfW,ya:a.y+r.layerY,yb:b.y+r.layerY};
 }
 const CELL=24;
 function cells(s:Segment,pad:number):string[]{
@@ -42,7 +44,7 @@ export function cutInferredSidewalkOverlaps(roads:ResolvedRoadCorridor[]):void{
    // A path clipped by a carriageway/apron must not leave a second hole.
    for(const [a,b] of pedestrianOpenSpans(r.footwayVehicleCuts?.[i]??[])){
     if((b-a)*s.len<.05)continue;
-    const p={ax:s.ax+(s.bx-s.ax)*a,az:s.az+(s.bz-s.az)*a,bx:s.ax+(s.bx-s.ax)*b,bz:s.az+(s.bz-s.az)*b,len:(b-a)*s.len,halfW:s.halfW};
+    const p={ax:s.ax+(s.bx-s.ax)*a,az:s.az+(s.bz-s.az)*a,bx:s.ax+(s.bx-s.ax)*b,bz:s.az+(s.bz-s.az)*b,len:(b-a)*s.len,halfW:s.halfW,ya:s.ya+(s.yb-s.ya)*a,yb:s.ya+(s.yb-s.ya)*b};
     for(const k of cells(p,p.halfW)){const bucket=grid.get(k)??[];bucket.push(p);grid.set(k,bucket);}
    }
   }
@@ -60,7 +62,7 @@ export function cutInferredSidewalkOverlaps(roads:ResolvedRoadCorridor[]):void{
    for(const k of cells(s,s.halfW+width+.2))for(const p of grid.get(k)??[]){
     if(seen.has(p))continue;seen.add(p);
     const dot=Math.abs(((s.bx-s.ax)*(p.bx-p.ax)+(s.bz-s.az)*(p.bz-p.az))/(s.len*p.len));
-    if(dot<.85)continue;
+    if(dot<.85||!surfaceGradesMayMeet(s.ya,s.yb,p.ya,p.yb))continue;
     // A coincident adjacent path replaces just the inferred overlapping
     // longitudinal interval. A physically separated bike path remains intact.
     for(const side of [-1,1] as const){

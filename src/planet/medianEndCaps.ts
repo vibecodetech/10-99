@@ -17,6 +17,7 @@
  * reject consumed grass inset. Tests short-median-continuity.ts.
  * v0.1.68 medianTaperProfile.ts provides owner-frame variable lateral width;
  * tests narrow-median-taper.ts; CHANGELOG v0.1.68.
+ * v0.1.83 cap lengths follow each local endpoint width, not maximum profile width.
  */
 import {medianWidthAt} from './medianTaperProfile.ts';
 import {canEmitMedianSpan} from './medianSpanLengthPolicy.ts';
@@ -79,8 +80,9 @@ export function emitRoundedMedian(buf:PosNormUvBuf,m:MedianStripSpec,width:numbe
  const start=roundStart?inset:0,end=roundEnd?len-inset:len;
  // A short grass remnant may be fully consumed by its two end insets.
  if(end-start<=1e-6)return [];
- const cap=Math.min(r,(end-start)/2);
- const pieces=arcSegmentCount(Math.max(r,cap),Math.PI,.005,12,128);
+ // A narrow nose must not inherit the broad end's longitudinal radius.
+ const capStart=Math.min(radiusAt(start),(end-start)/2),capEnd=Math.min(radiusAt(end),(end-start)/2);
+ const pieces=arcSegmentCount(Math.max(r,capStart,capEnd),Math.PI,.005,12,128);
  // Parametric half-ellipse scales lateral width inside the finite taper.
  const p=(t:number,l:number):RoadSurfacePoint=>{
   const lateral=m.taper?l/r*radiusAt(t):l;
@@ -88,12 +90,12 @@ export function emitRoundedMedian(buf:PosNormUvBuf,m:MedianStripSpec,width:numbe
  };
  const ring:RoadSurfacePoint[]=[];
  // Inward half-ellipses; no end extends outside the original finite strip.
- if(roundStart){for(let i=0;i<=pieces;i++){const a=Math.PI*i/pieces;ring.push(p(start+cap-cap*Math.sin(a),r*Math.cos(a)));}}
+ if(roundStart){for(let i=0;i<=pieces;i++){const a=Math.PI*i/pieces;ring.push(p(start+capStart-capStart*Math.sin(a),r*Math.cos(a)));}}
  else if(m.startJoin)ring.push(ribbonJoinEdge(m.startJoin,1,inset,offset+height/2),ribbonJoinEdge(m.startJoin,-1,inset,offset+height/2));
  else ring.push(p(start,r),p(start,-r));
  // Store the actual edge index: an adaptive start cap changes ring length.
  const endEdge=ring.length;
- if(roundEnd){for(let i=0;i<=pieces;i++){const a=Math.PI*i/pieces;ring.push(p(end-cap+cap*Math.sin(a),-r*Math.cos(a)));}}
+ if(roundEnd){for(let i=0;i<=pieces;i++){const a=Math.PI*i/pieces;ring.push(p(end-capEnd+capEnd*Math.sin(a),-r*Math.cos(a)));}}
  else if(m.endJoin)ring.push(ribbonJoinEdge(m.endJoin,-1,inset,offset+height/2),ribbonJoinEdge(m.endJoin,1,inset,offset+height/2));
  else ring.push(p(end,-r),p(end,r));
  const center=p((start+end)/2,0),triangles:DeckTriangle[]=[];
