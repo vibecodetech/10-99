@@ -6,6 +6,9 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.72-alpha] — Indexed roundabout obstacle clearance
+- Chunk-local 32m broad phase replaces repeated building/water scans, preserving inclusive overlap and oversized fallback. Linear oracle and existing archived mesh/ray/support regression; Cloudflare pending. No measured FPS or visual acceptance.
+
 ## [0.1.71-alpha] — Recover finite measured-roundabout approach sidewalks
 - Owner recording MS212549 v0.1.69 visual acceptance FAIL: visible median, sidewalk, roundabout and channel transitions remain. v0.1.70 Cloudflare 77/77 and preview PASS, not owner tested.
 - Replace whole-segment suppression for qualifying measured circular approaches with finite per-side miter-aware exclusion intervals. Shared roadMiterSection.ts preserves builder geometry; restored sides reject wet/building bounds and paired inner spans. Existing crossing/path/measured cuts still win; drain/median classification unchanged.

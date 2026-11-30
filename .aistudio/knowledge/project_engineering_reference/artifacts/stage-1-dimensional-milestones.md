@@ -72,3 +72,6 @@ v0.1.69 exact 7857816559406e0d55014bd74b6f123270e32120 Cloudflare 26a4d68e-1fec-
 
 ### v0.1.71 handoff
 .70 cbf8c6f89659c6fa43a8cc236a6cf8acc17d40e6 Cloudflare 716d21ab-e17a-4d0c-a2d9-6784a8fd0437 PASS 77/77, https://65ef6018-10-99.10-99.workers.dev. Owner .69 MS212549 visual FAIL; issue #14 note 4351679324, audit in recording register. .71 candidate finite measured-ring approach sidewalk recovery plus actual archived route regression; 78 registered pending. 6/15 scoped PASS unchanged. All 10 stages/15 gates remain. Next verify exact .71 Cloudflare; failures first; actual route median/splitter gaps and roundabout perimeter connections, then terrain/drainage/canal integration and combined regression/performance. .73 playtest target provisional, no claim of visual acceptance. No survey/full generated mapping/production change. Cloudflare only validation.
+
+### v0.1.72 handoff
+Predecessor 104875848103f55c5cdf9baef6472852c86111c9 Cloudflare 13881357-48ae-4e7c-acf8-5b3a03cb3be3 PASS 78/78, https://8690c9fa-10-99.10-99.workers.dev. G08/G09 obstacle index candidate; exact validation pending. 6/15 unchanged, all stages and defects retained. Next verify exact build, then actual splitter/median and terrain repairs. Owner visual acceptance open.

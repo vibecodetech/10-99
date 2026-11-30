@@ -3,7 +3,7 @@
  * L3 topology; mutates only caller-owned resolved edge modes and interval cuts.
  * Depends on chunkCorridorTypes.ts, roadMiterSection.ts, northFrontLanding.ts,
  * roadSidewalkPolicy.ts, medianPairPolicy.ts, roadCrossingIntervals.ts,
- * albertStreetEvidence.ts, worldRegistryTypes.ts. Consumer chunkCorridorTopology.ts;
+ * albertStreetEvidence.ts, worldRegistryTypes.ts, corridorObstacleIndex.ts. Consumer chunkCorridorTopology.ts;
  * chunkRoadBuilder.ts reads roundaboutSidewalkIntervals. Local east/south metres,
  * normalized segment fractions and WGS84 input. Deterministic; no IO.
  * Contract: measured circular cores only (Belcan and northern PM/Coney),
@@ -26,9 +26,8 @@ import {pedestrianOpenSpans} from './roadCrossingIntervals.ts';
 import {isAlbertContinuousApron} from '../world/albertStreetEvidence.ts';
 import type {NarcoChunkData} from '../world/worldRegistryTypes.ts';
 type P={x:number;z:number};
-type Bounds={minX:number;maxX:number;minZ:number;maxZ:number};
+import {CorridorObstacleIndex,type Bounds} from './corridorObstacleIndex.ts';
 const bounds=(p:readonly P[],pad=0):Bounds=>({minX:Math.min(...p.map(q=>q.x))-pad,maxX:Math.max(...p.map(q=>q.x))+pad,minZ:Math.min(...p.map(q=>q.z))-pad,maxZ:Math.max(...p.map(q=>q.z))+pad});
-const overlaps=(a:Bounds,b:Bounds)=>a.minX<=b.maxX&&a.maxX>=b.minX&&a.minZ<=b.maxZ&&a.maxZ>=b.minZ;
 /** Finite interval where a line enters a conservative expanded disk. An
  * entirely outside line yields no cut; endpoints are never extrapolated. */
 export function roundaboutRibbonCut(a:P,b:P,c:P,radius:number):[number,number]|null{
@@ -49,6 +48,7 @@ export function restoreRoundaboutApproachSidewalks(roads:ResolvedRoadCorridor[],
  // from becoming an unsupported channel deck or entering an archived building.
  const obstacles:Bounds[]=water.map(w=>bounds([{x:w.a.e,z:w.a.s},{x:w.b.e,z:w.b.s}],w.halfW+.5));
  for(const b of chunk.buildings)if(b.footprint.length>=3)obstacles.push(bounds(b.footprint.map(([a,o])=>({x:(o-lon)*mx,z:(lat-a)*my})),.05));
+ const obstacleIndex=new CorridorObstacleIndex(obstacles);
  for(const r of roads){
   if(r.isFootway||r.roundabout||r.road.bridge||isAlbertContinuousApron(r.road)||[NORTH_FRONT_BEFORE,NORTH_FRONT_AFTER].includes(r.road.id))continue;
   if(!r.segInRoundaboutZone.some(Boolean))continue;
@@ -74,7 +74,7 @@ export function restoreRoundaboutApproachSidewalks(roads:ResolvedRoadCorridor[],
     const at=(j:number,offset:number):P=>({x:r.pts[j].e+side*sections[j].nx*sections[j].scale*offset,z:r.pts[j].s+side*sections[j].nz*sections[j].scale*offset});
     const ia=at(i,r.halfW),ib=at(i+1,r.halfW),oa=at(i,r.halfW+width),ob=at(i+1,r.halfW+width);
     const box=bounds([ia,ib,oa,ob]);
-    if(obstacles.some(o=>overlaps(box,o)))continue;
+    if(obstacleIndex.intersects(box))continue;
     const ma=at(i,r.halfW+width/2),mb=at(i+1,r.halfW+width/2);
     const pad=Math.max(Math.hypot(oa.x-ia.x,oa.z-ia.z),Math.hypot(ob.x-ib.x,ob.z-ib.z))/2;
     const cuts:[number,number][]=[];

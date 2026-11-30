@@ -1,6 +1,6 @@
 /**
  * File: tests/roundabout-approach-sidewalks.ts — owner route MS212549 regression.
- * Depends on fs/assert, three, roundaboutApproachSidewalks.ts,
+ * Depends on fs/assert, three, corridorObstacleIndex.ts, roundaboutApproachSidewalks.ts,
  * chunkCorridorTopology.ts, chunkRoadBuilder.ts, localWgs84Metric.ts,
  * pedestrianDeckSupport.ts, worldRegistryTypes.ts, constants.ts.
  * Consumer scripts/validateGeometry.mjs. Actual archived bz_r90_c57 roads,
@@ -11,6 +11,7 @@
  * acceptance. Knowledge recording-audit-register.md; CHANGELOG v0.1.71.
  */
 import assert from 'node:assert/strict';
+import {CorridorObstacleIndex} from '../src/planet/corridorObstacleIndex.ts';
 import fs from 'node:fs';
 import * as T from 'three';
 import {roundaboutRibbonCut} from '../src/planet/roundaboutApproachSidewalks.ts';
@@ -20,6 +21,14 @@ import {localWgs84Metric} from '../src/geodesy/localWgs84Metric.ts';
 import {deckTriangleElevation} from '../src/planet/pedestrianDeckSupport.ts';
 import {WGS84_MEAN_RADIUS} from '../src/constants.ts';
 import type {NarcoChunkData} from '../src/world/worldRegistryTypes.ts';
+// Independent inclusive linear oracle for indexed obstacle clearance.
+const boxes=Array.from({length:600},(_,i)=>({minX:i%30*41-600,maxX:i%30*41-591,minZ:Math.floor(i/30)*43-400,maxZ:Math.floor(i/30)*43-389}));
+boxes.push({minX:-5000,maxX:5000,minZ:800,maxZ:801});
+const index=new CorridorObstacleIndex(boxes);
+for(let i=0;i<1200;i++){const x=i*97%1600-800,z=i*71%1200-500,q={minX:x,maxX:x+i%7,minZ:z,maxZ:z+i%13};assert.equal(index.intersects(q),boxes.some(a=>a.minX<=q.maxX&&a.maxX>=q.minX&&a.minZ<=q.maxZ&&a.maxZ>=q.minZ));}
+assert.equal(index.intersects({minX:-591,maxX:-591,minZ:-389,maxZ:-389}),true);
+assert.equal(index.intersects({minX:-10000,maxX:10000,minZ:-10000,maxZ:10000}),true);
+assert.throws(()=>index.intersects({minX:NaN,maxX:1,minZ:0,maxZ:1}),RangeError);
 const cut=roundaboutRibbonCut({x:-10,z:0},{x:10,z:0},{x:0,z:0},5);
 assert.deepEqual(cut,[.25,.75]);
 assert.equal(roundaboutRibbonCut({x:-10,z:6},{x:10,z:6},{x:0,z:0},5),null);

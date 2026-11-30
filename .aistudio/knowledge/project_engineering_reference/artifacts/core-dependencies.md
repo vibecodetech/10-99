@@ -170,3 +170,6 @@ sidewalkCornerPlan.ts -> optional CornerApron -> chunkRoadBuilder.ts -> junction
 
 ### v0.1.71
 roadMiterSection.ts (chunkCorridorTypes.ts, northFrontLanding.ts) -> chunkRoadBuilder.ts and roundaboutApproachSidewalks.ts. latter consumes roadSidewalkPolicy.ts, medianPairPolicy.ts, roadCrossingIntervals.ts, albertStreetEvidence.ts and archive obstacles; chunkCorridorTopology.ts calls after median/drain classification and before crossing/path cuts. ResolvedRoadCorridor.roundaboutSidewalkIntervals -> builder finite emission gate, existing residency plan spread serializes fields (full inventory not verified). tests/roundabout-approach-sidewalks.ts -> validateGeometry.mjs; archived bz_r90_c57. Full regenerated inventory outstanding.
+
+### v0.1.72
+corridorObstacleIndex.ts -> roundaboutApproachSidewalks.ts; tests/roundabout-approach-sidewalks.ts -> geometry runner. Chunk-local AABB broad phase, no L1/L2 mutation. Full generated map outstanding.
