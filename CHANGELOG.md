@@ -6,6 +6,11 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.62-alpha] — Preserve sidewalks at non-intersection source nodes
+- Owner reports discontinuous sidewalks and fragmented, underfilled curved medians; both recordings unavailable in this session, no frame review claimed.
+- Distinguish actual vehicle junctions from pedestrian attachments and exact collinear matching same-street source splits, preventing false asphalt pads and sidewalk trims. Preserve true branches and mapped bridge handling.
+- 69 geometry suites registered; Cloudflare validation pending. Curved cross-way joins, continuous median polygons and all recording defects remain open.
+
 ## [0.1.61-alpha] — Adaptive physical median caps
 - Reusable metric arc tessellation bounds horizontal cap chord deviation to 5mm, replacing fixed 12-piece semicaps for wider medians. Exact emitted triangle support and source dimensions retained.
 - Grass insets terminate independently when a connected concrete median becomes too narrow for grass; retain finite rounded end and exposed wall. Adaptive ring indexing preserves internal wall omission only on actual joined edges.

@@ -140,3 +140,6 @@ ribbonBoundaryJoin.ts pure cross-section → medianEndCaps.ts ownership and emis
 
 ### v0.1.61
 arcTessellation.ts (pure metric chord budget) → medianEndCaps.ts (adaptive ring, grass layer termination) → chunkMedianGeometry.ts → chunkRoadBuilder.ts → exact projected physical top triangles. tests/adaptive-median-caps.ts → scripts/validateGeometry.mjs. No new persistent state. Full generated inventory outstanding.
+
+### v0.1.62
+roadPathOwnership.ts isNonVehiclePath → roadContinuationNodes.ts (temporary incident lists, caller-owned junction node update) → chunkCorridorTopology.ts → chunkRoadBuilder.ts junction/sidewalk trim. tests/sidewalk-continuation.ts → scripts/validateGeometry.mjs. Full generated inventory outstanding.

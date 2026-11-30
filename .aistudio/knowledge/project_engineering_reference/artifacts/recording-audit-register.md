@@ -455,3 +455,6 @@ v0.1.57 gameplay 00:00–02:40 shows raised interior sidewalk fragments, angular
 
 ### v0.1.60 owner geometry clarification
 No engine migration desired; existing graphics acceptable, natural continuous geometry is primary. Connected median seam root cause (independent normals and widths) addressed with shared finite boundary join. Other features not yet wired. v0.1.59 exact Cloudflare 66/66 PASS; v0.1.60 candidate 67 registered. Visual acceptance open.
+
+### Owner follow-up after v0.1.61
+Owner reports discontinuous sidewalks and segmented curved medians that do not fill their space; two recordings referenced but inaccessible to this session. No new timestamps or other video defects verified. Exact Cloudflare v0.1.60 and v0.1.61 build outcome success. Source confirms false vehicle junction counts from path attachments/way splits and finite per-pair median widths and disconnected offset endpoints. v0.1.62 addresses the narrow false-junction cause only. Complete continuous corridor polygons, curved sidewalk joins, median underfill/fragmentation, legitimate openings and other recorded defects remain OPEN. 69 suites registered pending. No owner acceptance.

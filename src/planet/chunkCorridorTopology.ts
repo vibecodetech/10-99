@@ -43,9 +43,12 @@
   * v0.1.33: structural ElevationSampler supports exact revision memo and dependency tracing;
  * tests/construction-elevation-dependencies.ts. No change to terrain coordinates or units.
  * v0.1.39: inlandRiverDatum.ts shares river stage with terrain; test inland-terrain-continuity.ts.
+ * v0.1.62 roadContinuationNodes.ts excludes pedestrian-only junctions and exact
+ * straight same-street splits from vehicle trims; tests/sidewalk-continuation.ts.
  * Oversized existing topology remains refactor debt.
  */
 
+import {normalizeVehicleJunctions} from './roadContinuationNodes.ts';
 import {markExposedMedianEnds} from './medianEndCaps.ts';
 import {cutMedianVehicleOpenings} from './medianVehicleOpenings.ts';
 import {roadGradeSubdivisionCount} from './roadGradeSubdivision.ts';
@@ -448,6 +451,10 @@ export function resolveChunkCorridorTopology(
     }
     bridgeAbutments.set(ab.key, bestAsl);
   }
+
+  // Pedestrian attachments and exact same-road straight splits are not vehicle
+  // intersections. Preserve all mapped bridge abutment behavior and node keys.
+  normalizeVehicleJunctions(junctions,rawRoads,new Set(bridgeEndSpecs.map(ab=>ab.key)));
 
   // 3. Detect roundabouts FIRST and unify their ring elevation & exclusion zones
   const roundabouts: RoundaboutEnvelope[] = [];
