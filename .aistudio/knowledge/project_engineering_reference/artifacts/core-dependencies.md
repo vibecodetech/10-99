@@ -209,3 +209,7 @@ chunkCorridorTopology.ts passes shared junctions/landings -> medianVehicleOpenin
 ### v0.1.86 curb finish policy
 
 worldRegistryTypes.ts optional CurbFinishEvidence/CurbFinishTarget -> [curbFinishPolicy.ts](../../../../src/world/curbFinishPolicy.ts) (belcanCarriagewayEvidence.ts, belcanMedianFinishEvidence.ts, albertStreetEvidence.ts, type-only MedianStripSpec) -> chunkRoadBuilder.ts (sidePaint callback to roadSidewalkSpans.ts -> curbEdgePaint.ts; median batch selection -> chunkMedianGeometry.ts) and chunkRoundaboutBuilder.ts (existing outer lip batch, yellow included in islandSupportTriangles). Existing worldMaterialLibrary.ts / narcoChunk3dManager.ts neutral/red/yellow GPU ownership unchanged. tests/curb-finish-policy.ts -> validateGeometry.mjs. Existing chunk signatures include raw road record. No acquisition change; generated full inventory outstanding.
+
+### v0.1.87 widening divider topology
+
+[medianWideningPolicy.ts](../../../../src/planet/medianWideningPolicy.ts) -> medianPairPolicy.ts, consumer chunkCorridorTypes.ts; selects exact adjoining same-pair source station candidates with finite projected width. MedianStripSpec.wideningDivider -> medianEndCaps.ts terminal rounding, existing medianVehicleOpenings.ts/channelCorridorConflicts.ts and chunkMedianGeometry.ts still own clipping and physical emission. tests/widening-dividers.ts -> validateGeometry.mjs. No new persistent assets; existing oversized types/resolver file and generated dependency inventory outstanding.

@@ -6,6 +6,11 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.87-alpha] — Corroborated widening divider profiles
+- Owner clarification: preserve grass/dirt/shrub landscaping but fill the entire divider shape, not disconnected capsules. Extend legacy finite opposing-way inference into bounded widening sections with connected narrow evidence. Keep actual projected endpoint width, suppress qualifying inner sidewalk intervals and shorten broad terminal rounding.
+- Existing vehicle, channel, measured roundabout and grade exclusion retained. No global polygon union, surveyed end boundaries or universal terrain infill claim. 18m width and 0.75 alignment are provisional; explicit sidewalk tags retain legacy policy.
+- New widening-dividers.ts regression exercises actual emitted wedge and support, connected stations and real crossing openings; actual archive diagnostics. Cloudflare and owner acceptance pending.
+
 ## [0.1.86-alpha] — Global evidence-based curb finish selection
 - Optional whole-way L2 curb finish evidence per left/right/median/roundabout island role, with source reference. Explicit concrete overrides historical paint; unknown uses neutral rendering, not an observed finish. No generic red roundabout curbs.
 - Retain provisional Albert red and Belcan yellow; add guarded right-side red western Belcan approach from owner reference, approximate geographic extent. Road-side paint remains a narrow lip/riser; roundabout lip and median material routing preserve geometry/support.

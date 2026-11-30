@@ -26,6 +26,8 @@
  * v0.1.82 allow finite candidates near measured circular cores; the topology
  * caller clips the complete core before caps/joins. Without ring evidence,
  * retain old exclusion. No source movement, survey or IO. Candidate.
+ * v0.1.87 medianWideningPolicy.ts extends finite corroborated widening profiles;
+ * source station graph rejects unanchored wide gaps. Tests widening-dividers.ts.
  *   - Dual-carriageway pairing operates within the supplied chunk road array.
  * v0.1.63 medianStationJoin.ts: retain exact owner/opponent station identity for
  * finite median seams; clipping removes station metadata at new cut endpoints.
@@ -40,6 +42,7 @@
 // Compatibility export for existing topology, clearance and diagnostic callers.
 export {getEffectiveRoadWidth} from './roadDimensionPolicy.ts';
 import {canPairCarriageways,finiteMedianSpan,medianGradesCompatible} from './medianPairPolicy.ts';
+import {planWideningSpan,selectWideningSpans,WIDENING_GAP_LIMIT_M,type WideningCandidate} from './medianWideningPolicy.ts';
 import {canRetainMedianCandidate} from './medianSpanLengthPolicy.ts';
 import {resolveWaterwayDimensions} from '../world/waterwayDimensions.ts';
 import type {NarcoRoad, NarcoWaterway} from '../world/worldRegistryTypes.ts';
@@ -110,6 +113,8 @@ export interface MedianStripSpec {
   /** Maximum width for conservative bounds; optional finite varying profile. */
   widthM: number;
   taper?:import('./medianTaperProfile.ts').MedianTaper;
+  /** Finite corroborated widening profile; shorter terminal rounding. */
+  wideningDivider?:boolean;
   yStart: number;
   yEnd: number;
   aslStart: number;
@@ -295,14 +300,24 @@ export function resolveDualCarriagewayMedians(
   for(let ai=0;ai<major.length;ai++)for(let bi=0;bi<major.length;bi++){
     const a=major[ai],b=major[bi];
     if(!canPairCarriageways(a.road,b.road))continue;
+    const candidates:WideningCandidate[]=[];
     for(let i=0;i<a.pts.length-1;i++){
       const p=a.pts[i],q=a.pts[i+1];
       for(let j=0;j<b.pts.length-1;j++){
-        const u=b.pts[j],v=b.pts[j+1],pad=a.halfW+b.halfW+7.5;
+        const u=b.pts[j],v=b.pts[j+1],pad=a.halfW+b.halfW+WIDENING_GAP_LIMIT_M+1;
         if(Math.max(p.e,q.e)+pad<Math.min(u.e,v.e)||Math.min(p.e,q.e)-pad>Math.max(u.e,v.e)||
           Math.max(p.s,q.s)+pad<Math.min(u.s,v.s)||Math.min(p.s,q.s)-pad>Math.max(u.s,v.s))continue;
-        const span=finiteMedianSpan(p,q,u,v,a.halfW,b.halfW,a.road.oneway==='-1',b.road.oneway==='-1');
-        if(!span||!medianGradesCompatible(p,q,u,v,a.layerY,b.layerY,span.lo,span.hi))continue;
+        // Explicit pedestrian-side evidence retains the legacy pairing policy.
+        const tagged=Boolean(a.road.sidewalk||a.road.sidewalkLeft||a.road.sidewalkRight||b.road.sidewalk||b.road.sidewalkLeft||b.road.sidewalkRight);
+        const legacy=tagged?finiteMedianSpan(p,q,u,v,a.halfW,b.halfW,a.road.oneway==='-1',b.road.oneway==='-1'):null;
+        const plan=tagged?(legacy?{span:legacy,seed:true,expanded:false}:null):planWideningSpan(p,q,u,v,a.halfW,b.halfW,a.road.oneway==='-1',b.road.oneway==='-1');
+        if(!plan||!medianGradesCompatible(p,q,u,v,a.layerY,b.layerY,plan.span.lo,plan.span.hi))continue;
+        candidates.push({i,j,...plan});
+      }
+    }
+    // Establish same-pair finite continuity before changing sidewalk ownership.
+    for(const {i,j,span,expanded} of selectWideningSpans(candidates)){
+        const p=a.pts[i],q=a.pts[i+1],u=b.pts[j],v=b.pts[j+1];
         const {lo,hi,side,width,offset,nx,nz}=span;
         const mode=side<0?a.leftEdgeMode:a.rightEdgeMode,breaks=side<0?a.leftSidewalkBreaks:a.rightSidewalkBreaks;
         // Inner pedestrian exclusion and solid island admission are different
@@ -334,8 +349,7 @@ export function resolveDualCarriagewayMedians(
         const station=(t:number)=>({opponentId:b.road.id,station:i+t,e:mix(p.e,q.e,t),s:mix(p.s,q.s,t),side,nx,nz});
         medians.push({roadId:a.road.id,startStation:station(lo),endStation:station(hi),ax:x.e,az:x.s,bx:y.e,bz:y.s,lat1:x.lat,lon1:x.lon,lat2:y.lat,lon2:y.lon,
          widthM:span.taper?Math.max(span.taper.profile.startWidthM,span.taper.profile.endWidthM):width,
-         ...(span.taper?{taper:span.taper.profile}:{}),yStart:x.y,yEnd:y.y,aslStart:x.asl,aslEnd:y.asl,roadName:`${a.road.name||'Boulevard'} Median`});
-      }
+         ...(span.taper?{taper:span.taper.profile}:{}),...(expanded?{wideningDivider:true}:{}),yStart:x.y,yEnd:y.y,aslStart:x.asl,aslEnd:y.asl,roadName:`${a.road.name||'Boulevard'} Median`});
     }
   }
   return medians;

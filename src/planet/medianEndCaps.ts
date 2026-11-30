@@ -18,6 +18,8 @@
  * v0.1.68 medianTaperProfile.ts provides owner-frame variable lateral width;
  * tests narrow-median-taper.ts; CHANGELOG v0.1.68.
  * v0.1.83 cap lengths follow each local endpoint width, not maximum profile width.
+ * v0.1.87 corroborated widening divider ends use at most 0.45m longitudinal
+ * rounding rather than shrinking broad terminals into long elliptical wedges.
  */
 import {medianWidthAt} from './medianTaperProfile.ts';
 import {canEmitMedianSpan} from './medianSpanLengthPolicy.ts';
@@ -81,7 +83,8 @@ export function emitRoundedMedian(buf:PosNormUvBuf,m:MedianStripSpec,width:numbe
  // A short grass remnant may be fully consumed by its two end insets.
  if(end-start<=1e-6)return [];
  // A narrow nose must not inherit the broad end's longitudinal radius.
- const capStart=Math.min(radiusAt(start),(end-start)/2),capEnd=Math.min(radiusAt(end),(end-start)/2);
+ const capLimit=m.wideningDivider ? .45 : Infinity;
+ const capStart=Math.min(radiusAt(start),(end-start)/2,capLimit),capEnd=Math.min(radiusAt(end),(end-start)/2,capLimit);
  const pieces=arcSegmentCount(Math.max(r,capStart,capEnd),Math.PI,.005,12,128);
  // Parametric half-ellipse scales lateral width inside the finite taper.
  const p=(t:number,l:number):RoadSurfacePoint=>{
