@@ -6,6 +6,12 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.69-alpha] — Finite tangent sidewalk corner returns
+- v0.1.68 exact Cloudflare 75/75 geometry and preview PASS.
+- Qualifying locally owned near-right-angle ordinary junctions receive provisional 2m tangent curb arcs connected to existing straight sidewalk sections. Exact mesh/support, preserve vehicle openings and reject incompatible grades, source/ownership ambiguity and conservative nearby obstacle bounds.
+- 76 geometry suites registered, validation pending. Full curved junction roadway union, accessibility ramps, procedural prop clearance, surveyed geometry and other outstanding defects remain open.
+- Owner combined playtest target v0.1.73, subject to validation; no production change.
+
 ## [0.1.68-alpha] — Bounded narrow variable-width median profiles
 - v0.1.67 Cloudflare 74/74 geometry and exact preview PASS.
 - Near-parallel finite straight paired chords admit narrow concrete tapered profiles (0.45–<1.65m), accounting for projected opposing half-width and 0.06m lateral reserve on both sides. Preserve legacy broad/grass profiles; source road coordinates unchanged.

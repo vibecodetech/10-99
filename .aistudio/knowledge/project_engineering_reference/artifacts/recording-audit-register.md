@@ -473,3 +473,6 @@ Screen Recording 200716.mp4 225.17s, 23 samples at 10s; seven supplied screensho
 
 ### v0.1.67 manual continuation
 No new footage reviewed. MS200716/MS201514/MS201918 narrow median fragments remain open. Candidate repairs sub-metre finite span discard, preserves approved wide median direction. v0.1.66 exact Cloudflare 73/73 PASS; 74 suites pending. All prior requirements retained.
+
+### v0.1.69 manual continuation
+No new footage reviewed; MS201514/MS201918 and MS200716 remain open, with abrupt sidewalk termini addressed only for eligible tangent returns. v0.1.68 Cloudflare 75/75 PASS. Candidate 76 suites pending, no owner acceptance. Combined playtest planned v0.1.73 conditional on exact Cloudflare success; all original and subsequent defects retained.

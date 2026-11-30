@@ -161,3 +161,6 @@ medianSpanLengthPolicy.ts (type-only MedianStripSpec) -> chunkCorridorTypes.ts, 
 
 ### v0.1.68
 medianTaperProfile.ts -> medianPairPolicy.ts -> chunkCorridorTypes.ts (optional taper, conservative max width) -> medianStationJoin.ts / medianEndCaps.ts / chunkMedianGeometry.ts (actual endpoint profiles and exact support). medianVehicleOpenings.ts -> roadCrossingIntervals.ts optional owner lateral frame; medianVehicleOpenings.ts and measuredCorridorPavements.ts interpolate cut widths via sliceMedianTaper. channelCorridorConflicts.ts retains conservative maximum width radius. chunkResidencyPlan.ts serializes medians incl. profile. tests/narrow-median-taper.ts -> scripts/validateGeometry.mjs. Full generated inventory outstanding.
+
+### v0.1.69
+sidewalkCornerPlan.ts (corridor types/math, arcTessellation.ts, roadSurfaceAppearance.ts, northFrontLanding.ts, albertStreetEvidence.ts, archived chunk obstacle bounds) -> chunkRoadBuilder.ts (side-specific trim passed to roadSidewalkSpans.ts) -> sidewalkCornerGeometry.ts (chunkRoadMarkings.ts ribbon emitter, roadSurfaceTriangles.ts exact projection) -> junctionGapGeometry.ts (subtract existing corner surfaces) and worldCollisionSystem.ts. tests/sidewalk-corner-returns.ts -> scripts/validateGeometry.mjs. No permanent source changes; full dependency inventory outstanding.

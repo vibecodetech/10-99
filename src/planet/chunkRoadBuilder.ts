@@ -60,7 +60,10 @@
  * tests/curved-road-continuation.ts. True junction corner reconstruction remains open.
  * v0.1.66 junctionGapGeometry.ts emits only residual junction footprint after
  * ordinary top construction; throughSidewalkContinuity.ts preserves uncut through side.
- * tests/junction-gap-surfaces.ts. Complete corner fillets and road-road union remain open.
+ * tests/junction-gap-surfaces.ts. Road-road union remains open.
+ * v0.1.69 sidewalkCornerPlan.ts/sidewalkCornerGeometry.ts: finite tangent returns
+ * for qualifying ordinary junctions; tests sidewalk-corner-returns.ts. Existing
+ * oversized builder remains decomposition debt; no corner algorithm embedded here.
  */
 
 import * as THREE from 'three';
@@ -74,7 +77,9 @@ import {buildContinuousBridge} from './chunkBridgeBuilder.ts';
 import {drapeRoadPaintTail} from './roadPaintDrape.ts';
 import {createJunctionGapIndex,emitJunctionGap} from './junctionGapGeometry.ts';
 import {uncutThroughSide} from './throughSidewalkContinuity.ts';
-import {createRoadSurfaceProjector} from './roadSurfaceTriangles.ts';
+import {createRoadSurfaceProjector,createRoadSurfaceVertexProjector} from './roadSurfaceTriangles.ts';
+import {planSidewalkCorners} from './sidewalkCornerPlan.ts';
+import {emitSidewalkCorners} from './sidewalkCornerGeometry.ts';
 import {northFrontLandingSections,isNorthFrontLandingSegment,NORTH_FRONT_BEFORE,NORTH_FRONT_AFTER} from './northFrontLanding.ts';
 import {emitOpenFootway} from './roadFootwaySpans.ts';
 import {emitRoadSidewalkSpans} from './roadSidewalkSpans.ts';
@@ -157,6 +162,9 @@ export function buildChunkRoadsGeometry(
 
   const landingSections=northFrontLandingSections(chunk.roads,metersPerLat,metersPerLon);
   const supportTriangles = createRoadSurfaceProjector(anchorLat,anchorLon,metersPerLat,metersPerLon);
+  // Plan whole returns before shortening either straight sidewalk. The plan
+  // admits only local, compatible, unobstructed finite corners.
+  const cornerPlans=planSidewalkCorners(corridor,chunk,anchorLat,anchorLon,metersPerLat,metersPerLon,ownsRoad,ownsJunction);
   const asphalt = createPosNormUvBuf();
   const unpaved = createPosNormUvBuf();
   const concreteRoad=createPosNormUvBuf();
@@ -421,8 +429,8 @@ export function buildChunkRoadsGeometry(
         // a side-street junction. Explicit crossing cuts retain precedence.
         const keep=(idx:number,left:boolean)=>!albertApron&&!corridor.bridgeAbutments.has(pts[idx].key)&&uncutThroughSide(rc,idx,left);
         emitRoadSidewalkSpans({rc,i,segLen,trimStart,trimEnd,step:swStepH,width:swW,v0,v1,
-          sideTrimStart:[keep(i,true)?0:trimStart,keep(i,false)?0:trimStart],
-          sideTrimEnd:[keep(i+1,true)?0:trimEnd,keep(i+1,false)?0:trimEnd],
+          sideTrimStart:[cornerPlans.trim(road.id,i,true,true,keep(i,true)?0:trimStart),cornerPlans.trim(road.id,i,true,false,keep(i,false)?0:trimStart)],
+          sideTrimEnd:[cornerPlans.trim(road.id,i,false,true,keep(i+1,true)?0:trimEnd),cornerPlans.trim(road.id,i,false,false,keep(i+1,false)?0:trimEnd)],
           left:[lA,lB,leftOuterSw[i],leftOuterSw[i+1]],right:[rA,rB,rightOuterSw[i],rightOuterSw[i+1]],
           // Fill sidewalk breaks with lowered, grade-following crossing aprons.
           // Paint is a narrow road-facing curb overlay, not a second pavement.
@@ -510,6 +518,10 @@ export function buildChunkRoadsGeometry(
       });
     }
   }
+
+  // The coordinated returns own their exact raised surface before residual
+  // junction pavement is evaluated; no duplicate asphalt over the curb.
+  emitSidewalkCorners(cornerPlans.corners,curb,strips,supportTriangles,createRoadSurfaceVertexProjector(anchorLat,anchorLon,metersPerLat,metersPerLon));
 
   // Fill only residual junction pavement not already supplied by the actual
   // local road/sidewalk tops. Avoid duplicate round patches and phantom support.
