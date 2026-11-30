@@ -2,11 +2,14 @@
  * File: src/planet/medianPairPolicy.ts — finite, evidence-bounded divided road pairing.
  * L3 pure metre-space topology; no mesh, IO, source mutation or surveyed island claim.
  * Depends on worldRegistryTypes.ts; consumer chunkCorridorTypes.ts.
- * Public canPairCarriageways, finiteMedianSpan. Local metres, normalized segment t.
+ * Public canPairCarriageways, finiteMedianSpan, medianGradesCompatible. Local metres, normalized segment t.
  * Require shared nonempty road identity and opposing direction (or explicit
  * direction metadata); retain estimated gaps only inside both finite segments.
  * Reject crossing, grade-separated bridge and unrelated roads. Deterministic.
  * v0.1.68 optional narrow taper from medianTaperProfile.ts; legacy width retained.
+ * v0.1.74: reject inferred islands where paired road surface elevations differ
+ * by more than a provisional 0.35m at either finite overlap endpoint. No IO;
+ * invalid/degenerate grades fail closed. No vertical datum reconciliation.
  * Tests median-boundary-continuity.ts, narrow-median-taper.ts; world-reconstruction.md.
  */
 import {planNarrowMedianTaper} from './medianTaperProfile.ts';
@@ -44,4 +47,23 @@ export function finiteMedianSpan(a:P,b:P,c:P,d:P,ha:number,hb:number,reverseA=fa
  const taper=planNarrowMedianTaper(v0,v1,ha,hb,Math.abs(ux*vx+uz*vz),side as -1|1,nx,nz);
  return {lo:lo/len,hi:hi/len,side:side as -1|1,taper,width:Math.min(6.2,minGap-.12),
   offset:side*(ha+Math.max(0,minGap)/2),nx,nz};
+}
+
+/** Compare actual road surface elevations at both finite owner stations.
+ * Linear chord projection matches finiteMedianSpan; affine differences attain
+ * their maximum absolute value at an endpoint. Heights are local metres.
+ * 0.35m is a conservative provisional inference limit, not a surveyed curb.
+ */
+export function medianGradesCompatible(a:P&{y:number},b:P&{y:number},c:P&{y:number},d:P&{y:number},layerA:number,layerB:number,lo:number,hi:number):boolean{
+ const dx=b.e-a.e,dz=b.s-a.s,len=Math.hypot(dx,dz);
+ if(![a.e,a.s,a.y,b.e,b.s,b.y,c.e,c.s,c.y,d.e,d.s,d.y,layerA,layerB,lo,hi].every(Number.isFinite)||len<.05||lo<0||hi>1||lo>=hi)return false;
+ const project=(p:P)=>((p.e-a.e)*dx+(p.s-a.s)*dz)/len;
+ const ca=project(c),da=project(d),den=da-ca;
+ if(Math.abs(den)<.05)return false;
+ return [lo,hi].every(t=>{
+  const u=(t*len-ca)/den;
+  if(u< -1e-6||u>1+1e-6)return false;
+  const ya=a.y+(b.y-a.y)*t+layerA,yb=c.y+(d.y-c.y)*u+layerB;
+  return Math.abs(ya-yb)<=.35;
+ });
 }

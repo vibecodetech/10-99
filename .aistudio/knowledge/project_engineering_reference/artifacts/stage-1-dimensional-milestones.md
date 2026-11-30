@@ -78,3 +78,6 @@ Predecessor 104875848103f55c5cdf9baef6472852c86111c9 Cloudflare 13881357-48ae-4e
 
 ### v0.1.73 G02 candidate
 Predecessor 49f2746807e101165fbbc5a0dfba38408c9b01df, Cloudflare dab0cae3-09da-418f-87ec-56cadb1e6bb6 PASS 78/78, https://135847e5-10-99.10-99.workers.dev. Shallow narrow median taper candidate; exact build pending. 6/15 unchanged, all stages/gates/recording requirements retained. Next verify exact SHA, then actual recorded-route splitter/median geometry and owner smoke. No production change.
+
+### v0.1.74 G02/G04 candidate
+Predecessor 49ca904f3ceb74f99d23aac8e830afb36d4e587c, Cloudflare 5d653f36-4baa-4a47-b31e-5db4565ce433 PASS, https://e1509afb-10-99.10-99.workers.dev. Reject vertically incompatible inferred medians before sidewalk mutation; candidate validation pending. 6/15 unchanged; all ten stages, 118 requirements and defects retained. Next exact build, then recorded-route splitter construction and owner smoke.

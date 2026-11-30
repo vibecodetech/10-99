@@ -25,13 +25,14 @@
  * v0.1.67 medianSpanLengthPolicy.ts retains short source candidates; tests short-median-continuity.ts.
  * v0.1.68 medianTaperProfile.ts defines narrow finite width profiles, maximum width bounds;
  * tests narrow-median-taper.ts. No change to source road coordinates.
+ * v0.1.74 medianPairPolicy.ts checks finite road surface grade before median or inner-sidewalk mutation; tests narrow-median-taper.ts. Existing combined type/resolver file remains decomposition debt.
  * v0.1.71 roundaboutSidewalkIntervals marks side-clipped exterior approaches;
  * roundaboutApproachSidewalks.ts writes, chunkRoadBuilder.ts reads.
  */
 
 // Compatibility export for existing topology, clearance and diagnostic callers.
 export {getEffectiveRoadWidth} from './roadDimensionPolicy.ts';
-import {canPairCarriageways,finiteMedianSpan} from './medianPairPolicy.ts';
+import {canPairCarriageways,finiteMedianSpan,medianGradesCompatible} from './medianPairPolicy.ts';
 import {canRetainMedianCandidate} from './medianSpanLengthPolicy.ts';
 import {resolveWaterwayDimensions} from '../world/waterwayDimensions.ts';
 import type {NarcoRoad, NarcoWaterway} from '../world/worldRegistryTypes.ts';
@@ -293,7 +294,7 @@ export function resolveDualCarriagewayMedians(
         if(Math.max(p.e,q.e)+pad<Math.min(u.e,v.e)||Math.min(p.e,q.e)-pad>Math.max(u.e,v.e)||
           Math.max(p.s,q.s)+pad<Math.min(u.s,v.s)||Math.min(p.s,q.s)-pad>Math.max(u.s,v.s))continue;
         const span=finiteMedianSpan(p,q,u,v,a.halfW,b.halfW,a.road.oneway==='-1',b.road.oneway==='-1');
-        if(!span)continue;
+        if(!span||!medianGradesCompatible(p,q,u,v,a.layerY,b.layerY,span.lo,span.hi))continue;
         const {lo,hi,side,width,offset,nx,nz}=span;
         const mode=side<0?a.leftEdgeMode:a.rightEdgeMode,breaks=side<0?a.leftSidewalkBreaks:a.rightSidewalkBreaks;
         // A paired inner edge is not a second pedestrian sidewalk. Preserve

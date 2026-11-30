@@ -8,6 +8,8 @@
  * no IO, survey or browser. Actual upward mesh/support probes plus independent
  * analytic straight carriageway clearance; clipped and wide negative controls.
  * Knowledge world-reconstruction.md; CHANGELOG v0.1.73. Candidate.
+ * v0.1.74 grade-separated and diverging-grade negative controls, including
+ * absence of generated median mesh/support and unchanged sidewalk ownership.
  * Includes shallow 8cm divergence with independent mesh/support probes.
  */
 import assert from 'node:assert/strict';
@@ -82,6 +84,18 @@ for(const [x,z,inside] of [[18,3.89,true],[18,3.94,false],[18,3.04,false]] as co
  const h=deckTriangleElevation(ss[0].triangles!,-z/my,x/mx);
  assert.equal(!!hit,inside);assert.equal(h!==null,inside);
  if(hit&&h!==null)assert.ok(Math.abs(hit.point.y-h)<.001);
+}
+// A nearby opposing road at a different elevation must not create a floating
+// island or suppress either road's legitimate inner pedestrian edge.
+for(const heights of [[2,2],[1.5,1]] as const){
+ const ga=road('ga',[[0,0],[20,0]]),gb=road('gb',[[20,7.55],[0,6.9]]);
+ gb.pts[0].y=heights[0];gb.pts[1].y=heights[1];
+ const rejected=resolveDualCarriagewayMedians([ga,gb],my,mx);
+ assert.equal(rejected.length,0);assert.equal(ga.rightEdgeMode[0],'sidewalk');
+ assert.equal(ga.rightSidewalkBreaks[0].length,0);
+ const gc=createPosNormUvBuf(),gt=createPosNormUvBuf(),gs:SurfaceStripCollider[]=[];
+ for(const m of rejected)emitMedianGeometry(m,gc,gt,gs,createRoadSurfaceProjector(0,0,my,mx));
+ assert.equal(toBufferGeometry(gc),null);assert.equal(gs.length,0);
 }
 sm.geometry.dispose();
 mesh.geometry.dispose();material.dispose();

@@ -176,3 +176,6 @@ corridorObstacleIndex.ts -> roundaboutApproachSidewalks.ts; tests/roundabout-app
 
 ### v0.1.73
 medianTaperProfile.ts -> medianPairPolicy.ts and existing median geometry/cut consumers; tests/narrow-median-taper.ts -> geometry runner. No new dependency or L1/L2 mutation. Full generated map regeneration outstanding.
+
+### v0.1.74
+medianPairPolicy.ts exports medianGradesCompatible -> chunkCorridorTypes.ts resolver before median/sidewalk mutation; tests/narrow-median-taper.ts -> existing geometry runner. Local surface elevations and finite projected stations; no L1/L2 changes. Full generated map pending Cloudflare tooling.
