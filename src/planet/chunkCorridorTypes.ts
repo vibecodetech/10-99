@@ -20,6 +20,8 @@
  * v0.1.58 medianPairPolicy.ts bounds pairing to same named/ref opposing finite segments.
  * v0.1.56 reject paired medians on either roundabout approach.
  *   - Dual-carriageway pairing operates within the supplied chunk road array.
+ * v0.1.63 medianStationJoin.ts: retain exact owner/opponent station identity for
+ * finite median seams; clipping removes station metadata at new cut endpoints.
  */
 
 // Compatibility export for existing topology, clearance and diagnostic callers.
@@ -72,6 +74,9 @@ export interface RoundaboutEnvelope {
 
 export interface MedianStripSpec {
   roadId: string;
+  /** Source station provenance, retained only on uncut endpoints. */
+  startStation?:import('./medianStationJoin.ts').MedianStation;
+  endStation?:import('./medianStationJoin.ts').MedianStation;
   /** Rounded exposed ends, assigned after all clipping. */
   roundStart?:boolean;
   roundEnd?:boolean;
@@ -288,7 +293,10 @@ export function resolveDualCarriagewayMedians(
          lat:mix(p.lat,q.lat,t)-nz*offset/metersPerLat,lon:mix(p.lon,q.lon,t)+nx*offset/metersPerLon,
          y:mix(p.y,q.y,t)+a.layerY+.12,asl:mix(p.rawElev,q.rawElev,t)+a.layerY+.12});
         const x=at(lo),y=at(hi);
-        medians.push({roadId:a.road.id,ax:x.e,az:x.s,bx:y.e,bz:y.s,lat1:x.lat,lon1:x.lon,lat2:y.lat,lon2:y.lon,
+        // Preserve the underlying carriageway station, even when the offset
+        // median center moves at the boundary between paired spans.
+        const station=(t:number)=>({opponentId:b.road.id,station:i+t,e:mix(p.e,q.e,t),s:mix(p.s,q.s,t),side,nx,nz});
+        medians.push({roadId:a.road.id,startStation:station(lo),endStation:station(hi),ax:x.e,az:x.s,bx:y.e,bz:y.s,lat1:x.lat,lon1:x.lon,lat2:y.lat,lon2:y.lon,
          widthM:width,yStart:x.y,yEnd:y.y,aslStart:x.asl,aslEnd:y.asl,roadName:`${a.road.name||'Boulevard'} Median`});
       }
     }

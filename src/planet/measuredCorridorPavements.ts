@@ -12,6 +12,7 @@
  * v0.1.54 conservative segment bounds and merged contiguous pedestrian cut samples.
  * CHANGELOG v0.1.52–0.1.54. v0.1.53 corrects Local chart coordinate fields
  * after exact Cloudflare typecheck failure. Candidate, survey and owner acceptance open.
+ * v0.1.63 measured median cuts discard station provenance on new endpoints.
  */
 import {PM_MEASURED,PM_PAIR} from '../world/princessMargaretMeasuredEvidence.ts';
 import {princessMargaretDividedCarriageway} from '../world/princessMargaretCorridorEvidence.ts';
@@ -113,6 +114,8 @@ export function suppressMeasuredMedians(medians:MedianStripSpec[]):MedianStripSp
    spans=spans.flatMap(([x,y])=>b<=x||a>=y?[[x,y]]: [[x,Math.max(x,a)],[Math.min(y,b),y]].filter(([u,v])=>v>u) as [number,number][]);
   }
   for(const [a,b] of spans)if((b-a)*Math.hypot(m.bx-m.ax,m.bz-m.az)>=1)result.push({...m,
+   // A clipped edge is not the original shared source station.
+   startStation:a===0?m.startStation:undefined,endStation:b===1?m.endStation:undefined,
    ax:mix(m.ax,m.bx,a),az:mix(m.az,m.bz,a),bx:mix(m.ax,m.bx,b),bz:mix(m.az,m.bz,b),
    lat1:mix(m.lat1,m.lat2,a),lon1:mix(m.lon1,m.lon2,a),lat2:mix(m.lat1,m.lat2,b),lon2:mix(m.lon1,m.lon2,b),
    yStart:mix(m.yStart,m.yEnd,a),yEnd:mix(m.yStart,m.yEnd,b),aslStart:mix(m.aslStart,m.aslEnd,a),aslEnd:mix(m.aslStart,m.aslEnd,b)});

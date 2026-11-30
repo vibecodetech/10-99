@@ -6,6 +6,11 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.63-alpha] — Continuous median source-station seams
+- Owner videos 184911 and 185528 reviewed at 5-second intervals: Street View continuous curbs and tapered dividers versus game capsule chains, discontinuous sidewalks, angular approaches, material seams and water gaps. Visual FAIL.
+- Match unambiguous finite median spans by the underlying owner/opponent road station and side, not displaced inferred centers. Intersect conservative lateral envelopes to create one shared concrete/turf section. Clipping clears station metadata at new ends; legacy geometry retains original exact endpoint gate.
+- 70 geometry suites registered; Cloudflare validation pending. Full variable-width corridor polygons, unpaired gaps, curved cross-way sidewalks, water and architectural fidelity remain open. No production change.
+
 ## [0.1.62-alpha] — Preserve sidewalks at non-intersection source nodes
 - Owner reports discontinuous sidewalks and fragmented, underfilled curved medians; both recordings unavailable in this session, no frame review claimed.
 - Distinguish actual vehicle junctions from pedestrian attachments and exact collinear matching same-street source splits, preventing false asphalt pads and sidewalk trims. Preserve true branches and mapped bridge handling.

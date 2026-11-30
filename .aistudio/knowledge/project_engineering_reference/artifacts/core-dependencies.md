@@ -143,3 +143,6 @@ arcTessellation.ts (pure metric chord budget) → medianEndCaps.ts (adaptive rin
 
 ### v0.1.62
 roadPathOwnership.ts isNonVehiclePath → roadContinuationNodes.ts (temporary incident lists, caller-owned junction node update) → chunkCorridorTopology.ts → chunkRoadBuilder.ts junction/sidewalk trim. tests/sidewalk-continuation.ts → scripts/validateGeometry.mjs. Full generated inventory outstanding.
+
+### v0.1.63
+medianStationJoin.ts exports pure station identity and seam solver; type-only dependency cycle with chunkCorridorTypes.ts. chunkCorridorTypes.ts creates source station metadata → channelCorridorConflicts.ts retains/removes whole spans → measuredCorridorPavements.ts and medianVehicleOpenings.ts clear cut endpoints → medianEndCaps.ts matches station and emits shared section → chunkMedianGeometry.ts / road support. tests/median-station-continuity.ts → scripts/validateGeometry.mjs. Existing chunkResidencyPlan.ts serializes medians, including new metadata. Full generated inventory outstanding.

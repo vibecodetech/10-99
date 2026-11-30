@@ -10,8 +10,12 @@
  * ribbon-boundary-join.ts.
  * v0.1.61: adaptive 5mm horizontal cap chord error; grass terminates inside its
  * own extent when the neighboring median has no grass. Tests adaptive-median-caps.ts.
- * Knowledge world-reconstruction.md; CHANGELOG v0.1.61. Candidate.
+ * v0.1.63 medianStationJoin.ts reconciles conservative envelopes at an exact
+ * source station; only uncut, unambiguous matching endpoints qualify.
+ * Tests median-station-continuity.ts. Knowledge world-reconstruction.md;
+ * CHANGELOG v0.1.63. Candidate.
  */
+import {medianStationKey,planMedianStationJoin} from './medianStationJoin.ts';
 import {arcSegmentCount} from './arcTessellation.ts';
 import {planRibbonBoundaryJoin,ribbonJoinEdge,type RibbonBoundaryJoin} from './ribbonBoundaryJoin.ts';
 import {pushQuadUV,type PosNormUvBuf} from './chunkGeometryUtils.ts';
@@ -21,17 +25,24 @@ import type {DeckTriangle} from './pedestrianDeckSupport.ts';
 export function markExposedMedianEnds(medians:MedianStripSpec[]):MedianStripSpec[]{
  type Endpoint={m:MedianStripSpec;x:number;z:number;end:boolean};
  const grid=new Map<string,Endpoint[]>();
+ const stations=new Map<string,Endpoint[]>();
  const key=(x:number,z:number)=>Math.floor(x/.5)+'_'+Math.floor(z/.5);
  const endpoints:Endpoint[]=[];
  for(const m of medians)for(const end of [false,true]){
   const x=end?m.bx:m.ax,z=end?m.bz:m.az,k=key(x,z),bucket=grid.get(k)??[],p={m,x,z,end};
   bucket.push(p);grid.set(k,bucket);endpoints.push(p);
+  const st=end?m.endStation:m.startStation;
+  if(st){const k=medianStationKey(m,st),list=stations.get(k)??[];list.push(p);stations.set(k,list);}
  }
  const eligible=(p:Endpoint):Endpoint[]=>{
+  // Provenanced spans must agree on the exact station, including the
+  // opposing way and lateral side. Legacy fixtures keep the old 2mm gate.
+  const st=p.end?p.m.endStation:p.m.startStation;
+  if(st)return (stations.get(medianStationKey(p.m,st))??[]).filter(q=>q.m!==p.m&&q.end!==p.end);
   const found:Endpoint[]=[];
   for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++)for(const q of grid.get(key(p.x+dx*.5,p.z+dz*.5))??[]){
    // Never connect across different road ownership or a finite clipped gap.
-   if(q.m!==p.m&&q.m.roadId===p.m.roadId&&q.m.roadName===p.m.roadName&&q.end!==p.end&&Math.hypot(q.x-p.x,q.z-p.z)<=.002)found.push(q);
+   if(!(q.end?q.m.endStation:q.m.startStation)&&q.m!==p.m&&q.m.roadId===p.m.roadId&&q.m.roadName===p.m.roadName&&q.end!==p.end&&Math.hypot(q.x-p.x,q.z-p.z)<=.002)found.push(q);
   }return [...new Set(found)];
  };
  const starts=new Map<MedianStripSpec,RibbonBoundaryJoin>(),ends=new Map<MedianStripSpec,RibbonBoundaryJoin>();
@@ -41,7 +52,7 @@ export function markExposedMedianEnds(medians:MedianStripSpec[]):MedianStripSpec
   const options=eligible(p);if(options.length!==1)continue;
   const q=options[0];if(eligible(q).length!==1)continue;
   // Both segments use the very same join object, regardless of emit order.
-  const join=planRibbonBoundaryJoin(asEnd(p),asEnd(q));
+  const join=p.m.endStation?planMedianStationJoin(p.m,q.m):planRibbonBoundaryJoin(asEnd(p),asEnd(q));
   if(join){ends.set(p.m,join);starts.set(q.m,join);}
  }
  return medians.map(m=>({...m,startJoin:starts.get(m),endJoin:ends.get(m),roundStart:!starts.has(m),roundEnd:!ends.has(m)}));
