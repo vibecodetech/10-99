@@ -12,11 +12,14 @@
  * v0.1.50 shared Belize/owner provisional defaults apply to missing widths,
  * type estimates and tagged narrow service ways; positive unclassified legacy
  * widths retain earlier behavior pending location evidence.
+ * v0.1.75 roundaboutApproachWidthEvidence.ts preserves the exact archived
+ * northern PM connectors' 4m legacy estimates; tests roundabout-approach-widths.ts.
  * Invalid explicit source width fails; missing legacy width uses a provisional
  * fallback. No surveyed road width, grade, lane geometry or L2 persistence claim.
  * Knowledge unified-construction.md; CHANGELOG v0.1.32-alpha. CI pending.
  */
 import {measuredSaintJosephConnectorWidth} from '../world/princessMargaretMeasuredEvidence.ts';
+import {archivedNorthernApproachWidth} from '../world/roundaboutApproachWidthEvidence.ts';
 import {fallbackRoadWidthM} from '../world/roadWidthDefaults.mjs';
 import type {NarcoRoad} from '../world/worldRegistryTypes.ts';
 import {correctedCarriagewayWidth,pedestrianDeckWidth} from '../world/reconstructionCorrections.ts';
@@ -44,6 +47,10 @@ export function resolveRoadDimensions(road:NarcoRoad):RoadDimensionResult{
  if(source==='osm_width'||source==='osm_lanes_estimate')return result(road.width,source);
  const measured=measuredSaintJosephConnectorWidth(road);
  if(measured!==null)return result(measured,'local-reconstruction');
+ // Four separate northern roundabout ribbons must not each inherit the
+ // generic two-lane minimum. Preserve their guarded legacy estimate only.
+ const approach=archivedNorthernApproachWidth(road);
+ if(approach!==null)return result(approach,'legacy-estimate');
  const reconciled=correctedCarriagewayWidth(road);
  if(reconciled!==null)return result(reconciled,'local-reconstruction');
  const known=Number.isFinite(road.width)&&road.width>0;

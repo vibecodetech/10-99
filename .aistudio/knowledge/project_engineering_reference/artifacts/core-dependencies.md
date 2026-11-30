@@ -179,3 +179,6 @@ medianTaperProfile.ts -> medianPairPolicy.ts and existing median geometry/cut co
 
 ### v0.1.74
 medianPairPolicy.ts exports medianGradesCompatible -> chunkCorridorTypes.ts resolver before median/sidewalk mutation; tests/narrow-median-taper.ts -> existing geometry runner. Local surface elevations and finite projected stations; no L1/L2 changes. Full generated map pending Cloudflare tooling.
+
+### v0.1.75
+roundaboutApproachWidthEvidence.ts (worldRegistryTypes.ts) -> roadDimensionPolicy.ts -> chunkCorridorTypes.ts/getEffectiveRoadWidth -> chunkCorridorTopology.ts -> chunkRoadBuilder.ts exact road/support, median and sidewalk eligibility. Other existing width consumers share the policy, no source pack mutation. tests/roundabout-approach-widths.ts -> scripts/validateGeometry.mjs. Full generated map outstanding.

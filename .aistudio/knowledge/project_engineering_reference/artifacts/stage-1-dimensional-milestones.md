@@ -81,3 +81,6 @@ Predecessor 49f2746807e101165fbbc5a0dfba38408c9b01df, Cloudflare dab0cae3-09da-4
 
 ### v0.1.74 G02/G04 candidate
 Predecessor 49ca904f3ceb74f99d23aac8e830afb36d4e587c, Cloudflare 5d653f36-4baa-4a47-b31e-5db4565ce433 PASS, https://e1509afb-10-99.10-99.workers.dev. Reject vertically incompatible inferred medians before sidewalk mutation; candidate validation pending. 6/15 unchanged; all ten stages, 118 requirements and defects retained. Next exact build, then recorded-route splitter construction and owner smoke.
+
+### v0.1.75 manual-to-hourly handoff (2026-11-30 04:10 America/Belize)
+.74 ae736a71bf9437b976851dc88bfec06aab5b2248 Cloudflare 70f5a4c8-0461-4d6a-9d9a-22da95887739 PASS 78/78, exact https://2f0137d0-10-99.10-99.workers.dev. Scheduled .72–.74 successful. Candidate .75 addresses M13/M03 and G02 via exact archived northern approach width precedence; 79 registered pending, 6/15 scoped PASS unchanged. .73 playtest target exceeded, .69 visual FAIL and newer owner acceptance NOT VERIFIED. Next exact .75 validation first; then actual finite exterior median/splitter recovery, including observed island/road boundary clearance, and terrain/drainage/canal defects. All ten stages, 15 gates, 118 requirements retained. No survey, full generated map, autonomous browser or production change. Cloudflare-only validation.

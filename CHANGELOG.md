@@ -6,6 +6,12 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.75-alpha] — Preserve narrow northern roundabout approach road widths
+- v0.1.74 Cloudflare 78/78 PASS and deployed. Scheduled execution confirmed. Owner .69 visual FAIL remains open.
+- Four exact archived northern Princess Margaret Drive approach ways carry a 4m legacy estimate. Generic secondary minimum inflated each to 7.4m. Preserve the guarded estimate, not a new survey, to avoid consuming land between the separate ribbons. Explicit or changed evidence retains standard precedence.
+- Shared road width affects topology, mitered mesh, collision, sidewalk and median eligibility; no raw pack edits, new splitter claim or measured 4m assertion. Full source old/new actual road mesh/support regression, 79 suites registered pending Cloudflare.
+- Continue finite exterior splitter recovery after width and actual route coverage validation; no production changes.
+
 ## [0.1.74-alpha] — Reject vertically incompatible inferred medians
 - Compare paired road surface elevations at both finite overlap endpoints before constructing a median or suppressing inner sidewalks. Provisional 0.35m limit; preserve compatible and broad median behavior.
 - Add grade-separated and diverging-grade negative construction/support fixtures. Cloudflare validation pending; no owner visual acceptance or datum closure.
