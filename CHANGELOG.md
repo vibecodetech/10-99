@@ -6,6 +6,11 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.71-alpha] — Recover finite measured-roundabout approach sidewalks
+- Owner recording MS212549 v0.1.69 visual acceptance FAIL: visible median, sidewalk, roundabout and channel transitions remain. v0.1.70 Cloudflare 77/77 and preview PASS, not owner tested.
+- Replace whole-segment suppression for qualifying measured circular approaches with finite per-side miter-aware exclusion intervals. Shared roadMiterSection.ts preserves builder geometry; restored sides reject wet/building bounds and paired inner spans. Existing crossing/path/measured cuts still win; drain/median classification unchanged.
+- Actual archived bz_r90_c57 regression requires new visible and physical sidewalk coverage relative to disabled-zone baseline, outside measured circular carriageway. 78 suites registered, validation pending. No survey, full splitter/roundabout sidewalk ring, general junction union, performance or owner acceptance; no production change.
+
 ## [0.1.70-alpha] — Coordinated road-facing corner aprons
 - v0.1.69 exact Cloudflare 76/76 geometry and preview PASS.
 - Admitted tangent sidewalk corners now optionally construct the road wedge between the original sharp intersection of road edges and the exact curved curb. Same emitted triangles supply physical support; existing ordinary surfaces subtract, residual junction index sees new road triangles. Mixed finishes transition locally at the closest arc sample to midpoint, no universal asphalt fallback for the wedge.

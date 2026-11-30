@@ -47,6 +47,8 @@
  * straight same-street splits from vehicle trims; tests/sidewalk-continuation.ts.
  * v0.1.65 bounded cross-way seam from roadContinuationSection.ts; skip only
  * matching adjacent continuation rectangles in sidewalk cut pass.
+ * v0.1.71 roundaboutApproachSidewalks.ts restores finite measured-ring sides
+ * before crossing cuts; preserves median and drain classification. Tests roundabout-approach-sidewalks.ts.
  * Oversized existing topology remains refactor debt.
  */
 
@@ -57,6 +59,7 @@ import {roadGradeSubdivisionCount} from './roadGradeSubdivision.ts';
 import {tangentFillet} from './roadCurveFillets.ts';
 import {isNonVehiclePath,cutInferredSidewalkOverlaps} from './roadPathOwnership.ts';
 import {roadSidewalkSides} from './roadSidewalkPolicy.ts';
+import {restoreRoundaboutApproachSidewalks} from './roundaboutApproachSidewalks.ts';
 import {footwayVehicleCut,sidewalkVehicleCut} from './roadCrossingIntervals.ts';
 import {isIntegratedSwingWalkway} from './swingBridgeAssembly.ts';
 import {corridorBankRoadBreaks} from './channelRoadClearance.ts';
@@ -633,6 +636,11 @@ export function resolveChunkCorridorTopology(
 
   // 6. Mid-segment road crossing & T-junction sidewalk break resolution
   //    Ensures sidewalks and curbs NEVER obstruct intersecting streets!
+  // Recover only measured-ring approach sidewalk intervals outside the
+  // actual circulating pavement. Run after drain inference and median pairing
+  // so those existing ownership decisions are unchanged, before all vehicle,
+  // measured pavement and mapped path cuts which still take precedence.
+  restoreRoundaboutApproachSidewalks(resolvedRoads,roundabouts,junctions,waterwaySegments,chunk,anchorLat,anchorLon,metersPerLat,metersPerLon);
   resolveSidewalkCrossingBreaks(resolvedRoads, junctions);
   cutMeasuredPedestrianSpans(resolvedRoads,measuredPavements);
   // Resolve ownership only after all vehicle and measured pavement cuts.

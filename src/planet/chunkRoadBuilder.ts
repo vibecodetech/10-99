@@ -66,6 +66,8 @@
  * oversized builder remains decomposition debt; no corner algorithm embedded here.
  * v0.1.70 junctionCornerApron.ts constructs finite road-facing wedge before
  * residual junction index; tests junction-corner-apron.ts.
+ * v0.1.71 roadMiterSection.ts shares exact section math with measured
+ * roundabout approach finite sidewalk cuts; tests roundabout-approach-sidewalks.ts.
  */
 
 import * as THREE from 'three';
@@ -86,6 +88,7 @@ import {emitJunctionCornerAprons} from './junctionCornerApron.ts';
 import {northFrontLandingSections,isNorthFrontLandingSegment,NORTH_FRONT_BEFORE,NORTH_FRONT_AFTER} from './northFrontLanding.ts';
 import {emitOpenFootway} from './roadFootwaySpans.ts';
 import {emitRoadSidewalkSpans} from './roadSidewalkSpans.ts';
+import {roadMiterSection} from './roadMiterSection.ts';
 import {isAlbertContinuousApron} from '../world/albertStreetEvidence.ts';
 import {roadSurfaceFinish} from './roadSurfaceAppearance.ts';
 import {emitCircularCarriageway,islandSupportTriangles} from './roundaboutSurface.ts';
@@ -261,64 +264,9 @@ export function buildChunkRoadsGeometry(
 
     for (let i = 0; i < nPts; i++) {
       const p = pts[i];
-      const prevIdx = i > 0 ? i - 1 : isClosedLoop ? nPts - 2 : -1;
-      const nextIdx = i < nPts - 1 ? i + 1 : isClosedLoop ? 1 : -1;
+      // Shared cross-section keeps topology clipping and emitted geometry identical.
+      const {nx:mx,nz:mz,scale:miterFactor}=roadMiterSection(pts,i,road.id,corridor.junctions,landingSections);
 
-      let n1x = 0;
-      let n1z = 0;
-      let hasPrev = false;
-      if (prevIdx >= 0) {
-        const dx = p.e - pts[prevIdx].e;
-        const dz = p.s - pts[prevIdx].s;
-        const l = Math.hypot(dx, dz);
-        if (l > 0.05) {
-          n1x = -dz / l;
-          n1z = dx / l;
-          hasPrev = true;
-        }
-      }
-
-      let n2x = 0;
-      let n2z = 0;
-      let hasNext = false;
-      if (nextIdx >= 0) {
-        const dx = pts[nextIdx].e - p.e;
-        const dz = pts[nextIdx].s - p.s;
-        const l = Math.hypot(dx, dz);
-        if (l > 0.05) {
-          n2x = -dz / l;
-          n2z = dx / l;
-          hasNext = true;
-        }
-      }
-
-      let mx = hasNext ? n2x : n1x;
-      let mz = hasNext ? n2z : n1z;
-      let miterFactor = 1.0;
-      if (hasPrev && hasNext) {
-        mx = n1x + n2x;
-        mz = n1z + n2z;
-        const ml = Math.hypot(mx, mz);
-        if (ml < 0.15) {
-          mx = n2x;
-          mz = n2z;
-        } else {
-          mx /= ml;
-          mz /= ml;
-          const dot = Math.max(0.48, mx * n2x + mz * n2z);
-          miterFactor = Math.min(1.75, 1.0 / dot);
-        }
-      }
-
-      // At a validated cross-way seam both owners use exactly the same road
-      // and sidewalk section (with orientation adjusted to their own way).
-      const continuation=corridor.junctions.get(p.key)?.continuation;
-      const common=continuation&&(i===0||i===nPts-1)?
-        continuation.aId===road.id?continuation.a:continuation.bId===road.id?continuation.b:undefined:undefined;
-      if(common){mx=common.nx;mz=common.nz;miterFactor=common.scale;}
-      // At the two mapped bridge seams both builders use the same miter.
-      const landing=(road.id===NORTH_FRONT_BEFORE&&i===nPts-1||road.id===NORTH_FRONT_AFTER&&i===0)?landingSections.get(p.key):undefined;
-      if(landing){mx=landing.nx;mz=landing.nz;miterFactor=landing.scale;}
       const ry = p.y + layerY;
       const asl = p.rawElev + layerY;
       const roadScale = halfW * miterFactor;
@@ -427,7 +375,7 @@ export function buildChunkRoadsGeometry(
 
       // The same emitter owns ordinary interrupted sidewalks and continuous
       // lowered landing aprons, including the exact visible support triangles.
-      if(!isRoundabout&&!rc.segInRoundaboutZone[i]&&(rc.leftEdgeMode[i]==='sidewalk'||rc.rightEdgeMode[i]==='sidewalk')){
+      if(!isRoundabout&&(!rc.segInRoundaboutZone[i]||rc.roundaboutSidewalkIntervals?.[i])&&(rc.leftEdgeMode[i]==='sidewalk'||rc.rightEdgeMode[i]==='sidewalk')){
         // A through street's uncut opposite sidewalk does not terminate at
         // a side-street junction. Explicit crossing cuts retain precedence.
         const keep=(idx:number,left:boolean)=>!albertApron&&!corridor.bridgeAbutments.has(pts[idx].key)&&uncutThroughSide(rc,idx,left);

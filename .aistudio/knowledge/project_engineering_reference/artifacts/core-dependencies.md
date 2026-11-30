@@ -167,3 +167,6 @@ sidewalkCornerPlan.ts (corridor types/math, arcTessellation.ts, roadSurfaceAppea
 
 ### v0.1.70
 sidewalkCornerPlan.ts -> optional CornerApron -> chunkRoadBuilder.ts -> junctionCornerApron.ts (finitePolygonDifference.ts, roadSurfaceTriangles.ts, exact SurfaceStripCollider triangles, junctionGapGeometry.ts radius-aware index). Subsequent residual index includes new apron. tests/junction-corner-apron.ts -> scripts/validateGeometry.mjs. Full generated inventory outstanding; oversized builder debt unchanged.
+
+### v0.1.71
+roadMiterSection.ts (chunkCorridorTypes.ts, northFrontLanding.ts) -> chunkRoadBuilder.ts and roundaboutApproachSidewalks.ts. latter consumes roadSidewalkPolicy.ts, medianPairPolicy.ts, roadCrossingIntervals.ts, albertStreetEvidence.ts and archive obstacles; chunkCorridorTopology.ts calls after median/drain classification and before crossing/path cuts. ResolvedRoadCorridor.roundaboutSidewalkIntervals -> builder finite emission gate, existing residency plan spread serializes fields (full inventory not verified). tests/roundabout-approach-sidewalks.ts -> validateGeometry.mjs; archived bz_r90_c57. Full regenerated inventory outstanding.

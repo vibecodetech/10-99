@@ -25,6 +25,8 @@
  * v0.1.67 medianSpanLengthPolicy.ts retains short source candidates; tests short-median-continuity.ts.
  * v0.1.68 medianTaperProfile.ts defines narrow finite width profiles, maximum width bounds;
  * tests narrow-median-taper.ts. No change to source road coordinates.
+ * v0.1.71 roundaboutSidewalkIntervals marks side-clipped exterior approaches;
+ * roundaboutApproachSidewalks.ts writes, chunkRoadBuilder.ts reads.
  */
 
 // Compatibility export for existing topology, clearance and diagnostic callers.
@@ -178,6 +180,8 @@ export interface ResolvedRoadCorridor {
   rightSidewalkBreaks: Array<Array<[number, number]>>;
   segIsCulvert: boolean[];
   segInRoundaboutZone: boolean[];
+  /** Measured circular approach: finite side cuts permit exterior sidewalk emission. */
+  roundaboutSidewalkIntervals?:boolean[];
 }
 
 export interface ResolvedChunkCorridor {
