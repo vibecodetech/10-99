@@ -158,3 +158,6 @@ finitePolygonDifference.ts -> junctionGapGeometry.ts -> chunkRoadBuilder.ts (res
 
 ### v0.1.67
 medianSpanLengthPolicy.ts (type-only MedianStripSpec) -> chunkCorridorTypes.ts, medianVehicleOpenings.ts, measuredCorridorPavements.ts (candidate length), medianEndCaps.ts (final shared join gate before occupancy) -> chunkMedianGeometry.ts (same emission gate). tests/short-median-continuity.ts -> scripts/validateGeometry.mjs. Full generated inventory outstanding.
+
+### v0.1.68
+medianTaperProfile.ts -> medianPairPolicy.ts -> chunkCorridorTypes.ts (optional taper, conservative max width) -> medianStationJoin.ts / medianEndCaps.ts / chunkMedianGeometry.ts (actual endpoint profiles and exact support). medianVehicleOpenings.ts -> roadCrossingIntervals.ts optional owner lateral frame; medianVehicleOpenings.ts and measuredCorridorPavements.ts interpolate cut widths via sliceMedianTaper. channelCorridorConflicts.ts retains conservative maximum width radius. chunkResidencyPlan.ts serializes medians incl. profile. tests/narrow-median-taper.ts -> scripts/validateGeometry.mjs. Full generated inventory outstanding.

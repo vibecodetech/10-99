@@ -11,9 +11,11 @@
  * both finite strips' lateral half-planes on a common section. Reject absent,
  * ambiguous, nonoverlapping, grade-separated or inverted joins. No gap filling
  * across clipped spans, no survey or exact polygon union. Deterministic.
- * Tests tests/median-station-continuity.ts; world-reconstruction.md,
+ * v0.1.68 medianTaperProfile.ts supplies actual endpoint widths rather than bounds.
+ * Tests tests/median-station-continuity.ts, narrow-median-taper.ts; world-reconstruction.md,
  * core-dependencies.md; CHANGELOG v0.1.63-alpha. Candidate.
  */
+import {medianWidthAt} from './medianTaperProfile.ts';
 import type {MedianStripSpec} from './chunkCorridorTypes.ts';
 import type {RibbonBoundaryJoin} from './ribbonBoundaryJoin.ts';
 
@@ -38,16 +40,17 @@ export function planMedianStationJoin(a:MedianStripSpec,b:MedianStripSpec):Ribbo
   const dx=p.nx+q.nx,dz=p.nz+q.nz,n=Math.hypot(dx,dz);
   if(n<1e-8)return null;
   const nx=dx/n,nz=dz/n;
-  const interval=(m:MedianStripSpec,st:MedianStation,x:number,z:number)=>{
+  const interval=(m:MedianStripSpec,st:MedianStation,x:number,z:number,t:number)=>{
     const scale=nx*st.nx+nz*st.nz;
     const center=(x-p.e)*st.nx+(z-p.s)*st.nz;
-    return [(center-m.widthM/2)/scale,(center+m.widthM/2)/scale] as const;
+    const half=medianWidthAt(m,t)/2;
+    return [(center-half)/scale,(center+half)/scale] as const;
   };
-  const ia=interval(a,p,a.bx,a.bz),ib=interval(b,q,b.ax,b.az);
+  const ia=interval(a,p,a.bx,a.bz,1),ib=interval(b,q,b.ax,b.az,0);
   const lo=Math.max(ia[0],ib[0]),hi=Math.min(ia[1],ib[1]);
   if(!Number.isFinite(lo)||!Number.isFinite(hi)||hi-lo<.25)return null;
   // Keep the old conservative width budget; never enlarge a strip at its join.
-  const widthM=Math.min(hi-lo,a.widthM,b.widthM),mid=(lo+hi)/2;
+  const widthM=Math.min(hi-lo,medianWidthAt(a,1),medianWidthAt(b,0)),mid=(lo+hi)/2;
   const x=p.e+nx*mid,z=p.s+nz*mid;
   // Do not create a cross-section that folds through either short strip.
   // Both new vertices must remain on the endpoint side of its midpoint.

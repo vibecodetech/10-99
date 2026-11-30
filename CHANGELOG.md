@@ -6,6 +6,12 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.68-alpha] — Bounded narrow variable-width median profiles
+- v0.1.67 Cloudflare 74/74 geometry and exact preview PASS.
+- Near-parallel finite straight paired chords admit narrow concrete tapered profiles (0.45–<1.65m), accounting for projected opposing half-width and 0.06m lateral reserve on both sides. Preserve legacy broad/grass profiles; source road coordinates unchanged.
+- Rounded geometry and exact support share owner-frame width interpolation; endpoint joins use actual width and clipping carries interpolated widths with conservative maximum bounds. 75 suites registered pending Cloudflare.
+- No full mitered road polygon clearance/union, surveyed curb widths, owner acceptance or production change.
+
 ## [0.1.67-alpha] — Preserve connected short median spans
 - Prior v0.1.66 Cloudflare 73/73 geometry and preview PASS. Manual/scheduled continuation uses live HEAD.
 - Keep finite paired subdivisions >=0.25m through clipping if source-provenanced; only validated source-station joins admit solid sub-metre spans. Isolated short fragments and true openings remain open. Wide median profiles unchanged, consumed short grass inset rejected.

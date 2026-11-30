@@ -6,8 +6,10 @@
  * Require shared nonempty road identity and opposing direction (or explicit
  * direction metadata); retain estimated gaps only inside both finite segments.
  * Reject crossing, grade-separated bridge and unrelated roads. Deterministic.
- * Tests tests/median-boundary-continuity.ts; world-reconstruction.md; v0.1.58.
+ * v0.1.68 optional narrow taper from medianTaperProfile.ts; legacy width retained.
+ * Tests median-boundary-continuity.ts, narrow-median-taper.ts; world-reconstruction.md.
  */
+import {planNarrowMedianTaper} from './medianTaperProfile.ts';
 import type {NarcoRoad} from '../world/worldRegistryTypes.ts';
 type P={e:number;s:number};
 const normalize=(s:string|undefined)=>(s??'').trim().toLowerCase().replace(/\s+/g,' ');
@@ -38,6 +40,8 @@ export function finiteMedianSpan(a:P,b:P,c:P,d:P,ha:number,hb:number,reverseA=fa
  const minGap=Math.min(Math.abs(v0),Math.abs(v1))-ha-hb;
  const maxGap=Math.max(Math.abs(v0),Math.abs(v1))-ha-hb;
  if(minGap< -1||maxGap>7.5)return null;
- return {lo:lo/len,hi:hi/len,side:side as -1|1,width:Math.min(6.2,minGap-.12),
+ // Preserve broad/legacy widths; only admit bounded narrow varying profiles.
+ const taper=planNarrowMedianTaper(v0,v1,ha,hb,Math.abs(ux*vx+uz*vz),side as -1|1,nx,nz);
+ return {lo:lo/len,hi:hi/len,side:side as -1|1,taper,width:Math.min(6.2,minGap-.12),
   offset:side*(ha+Math.max(0,minGap)/2),nx,nz};
 }

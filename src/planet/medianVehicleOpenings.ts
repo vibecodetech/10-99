@@ -11,9 +11,11 @@
  * Deterministic spatial grid, no IO. Knowledge recording-audit-register.md;
  * v0.1.63 retain source station identity only at unchanged endpoints.
  * v0.1.67 medianSpanLengthPolicy.ts retains source-provenanced short candidates;
- * tests short-median-continuity.ts; CHANGELOG v0.1.67-alpha. Candidate.
+ * v0.1.68 medianTaperProfile.ts preserves clipped endpoint widths and original lateral frame.
+ * tests short-median-continuity.ts, narrow-median-taper.ts; CHANGELOG v0.1.68-alpha. Candidate.
  */
 import type {MedianStripSpec,ResolvedRoadCorridor} from './chunkCorridorTypes.ts';
+import {sliceMedianTaper} from './medianTaperProfile.ts';
 import {canRetainMedianCandidate} from './medianSpanLengthPolicy.ts';
 import {footwayVehicleCut,pedestrianOpenSpans} from './roadCrossingIntervals.ts';
 type Segment={ax:number;az:number;bx:number;bz:number;len:number;halfW:number;roadId:string};
@@ -46,7 +48,7 @@ export function cutMedianVehicleOpenings(medians:readonly MedianStripSpec[],road
    if(seen.has(s)||s.roadId===m.roadId)continue;seen.add(s);
    const parallel=Math.abs(((m.bx-m.ax)*(s.bx-s.ax)+(m.bz-m.az)*(s.bz-s.az))/(len*s.len));
    if(parallel>=.92)continue;
-   const cut=footwayVehicleCut(segment,s);
+   const cut=footwayVehicleCut(segment,s,m.taper);
    if(cut)cuts.push(cut);
   }
   if(!cuts.length){result.push(m);continue;}
@@ -56,7 +58,7 @@ export function cutMedianVehicleOpenings(medians:readonly MedianStripSpec[],road
   for(const [a,b] of pedestrianOpenSpans(cuts)){
    // Only surviving source endpoints qualify short remnants for the join pass.
    if(!canRetainMedianCandidate((b-a)*len,Boolean((a===0&&m.startStation)||(b===1&&m.endStation))))continue;
-   result.push({...m,startStation:a===0?m.startStation:undefined,endStation:b===1?m.endStation:undefined,ax:at(m.ax,m.bx,a),az:at(m.az,m.bz,a),bx:at(m.ax,m.bx,b),bz:at(m.az,m.bz,b),
+   result.push({...m,...sliceMedianTaper(m,a,b),startStation:a===0?m.startStation:undefined,endStation:b===1?m.endStation:undefined,ax:at(m.ax,m.bx,a),az:at(m.az,m.bz,a),bx:at(m.ax,m.bx,b),bz:at(m.az,m.bz,b),
     lat1:at(m.lat1,m.lat2,a),lon1:at(m.lon1,m.lon2,a),lat2:at(m.lat1,m.lat2,b),lon2:at(m.lon1,m.lon2,b),
     yStart:at(m.yStart,m.yEnd,a),yEnd:at(m.yStart,m.yEnd,b),aslStart:at(m.aslStart,m.aslEnd,a),aslEnd:at(m.aslStart,m.aslEnd,b)});
   }

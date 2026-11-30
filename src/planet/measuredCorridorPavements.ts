@@ -14,7 +14,9 @@
  * after exact Cloudflare typecheck failure. Candidate, survey and owner acceptance open.
  * v0.1.63 measured median cuts discard station provenance on new endpoints.
  * v0.1.67 medianSpanLengthPolicy.ts and short-median-continuity.ts preserve qualifying short remnants.
+ * v0.1.68 medianTaperProfile.ts interpolates finite clipped widths; tests narrow-median-taper.ts.
  */
+import {sliceMedianTaper} from './medianTaperProfile.ts';
 import {canRetainMedianCandidate} from './medianSpanLengthPolicy.ts';
 import {PM_MEASURED,PM_PAIR} from '../world/princessMargaretMeasuredEvidence.ts';
 import {princessMargaretDividedCarriageway} from '../world/princessMargaretCorridorEvidence.ts';
@@ -116,7 +118,7 @@ export function suppressMeasuredMedians(medians:MedianStripSpec[]):MedianStripSp
    spans=spans.flatMap(([x,y])=>b<=x||a>=y?[[x,y]]: [[x,Math.max(x,a)],[Math.min(y,b),y]].filter(([u,v])=>v>u) as [number,number][]);
   }
   // Preserve only source-provenanced short remnants for final seam validation.
-  for(const [a,b] of spans)if(canRetainMedianCandidate((b-a)*Math.hypot(m.bx-m.ax,m.bz-m.az),Boolean((a===0&&m.startStation)||(b===1&&m.endStation))))result.push({...m,
+  for(const [a,b] of spans)if(canRetainMedianCandidate((b-a)*Math.hypot(m.bx-m.ax,m.bz-m.az),Boolean((a===0&&m.startStation)||(b===1&&m.endStation))))result.push({...m,...sliceMedianTaper(m,a,b),
    // A clipped edge is not the original shared source station.
    startStation:a===0?m.startStation:undefined,endStation:b===1?m.endStation:undefined,
    ax:mix(m.ax,m.bx,a),az:mix(m.az,m.bz,a),bx:mix(m.ax,m.bx,b),bz:mix(m.az,m.bz,b),

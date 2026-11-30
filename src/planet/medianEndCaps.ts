@@ -14,8 +14,11 @@
  * source station; only uncut, unambiguous matching endpoints qualify.
  * Tests median-station-continuity.ts. Knowledge world-reconstruction.md;
  * v0.1.67 medianSpanLengthPolicy.ts culls isolated short spans after joins;
- * reject consumed grass inset. Tests short-median-continuity.ts; CHANGELOG v0.1.67.
+ * reject consumed grass inset. Tests short-median-continuity.ts.
+ * v0.1.68 medianTaperProfile.ts provides owner-frame variable lateral width;
+ * tests narrow-median-taper.ts; CHANGELOG v0.1.68.
  */
+import {medianWidthAt} from './medianTaperProfile.ts';
 import {canEmitMedianSpan} from './medianSpanLengthPolicy.ts';
 import {medianStationKey,planMedianStationJoin} from './medianStationJoin.ts';
 import {arcSegmentCount} from './arcTessellation.ts';
@@ -41,10 +44,12 @@ export function markExposedMedianEnds(medians:MedianStripSpec[]):MedianStripSpec
   // opposing way and lateral side. Legacy fixtures keep the old 2mm gate.
   const st=p.end?p.m.endStation:p.m.startStation;
   if(st)return (stations.get(medianStationKey(p.m,st))??[]).filter(q=>q.m!==p.m&&q.end!==p.end);
+  // A clipped tapered endpoint is not an archival legacy seam.
+  if(p.m.taper)return [];
   const found:Endpoint[]=[];
   for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++)for(const q of grid.get(key(p.x+dx*.5,p.z+dz*.5))??[]){
    // Never connect across different road ownership or a finite clipped gap.
-   if(!(q.end?q.m.endStation:q.m.startStation)&&q.m!==p.m&&q.m.roadId===p.m.roadId&&q.m.roadName===p.m.roadName&&q.end!==p.end&&Math.hypot(q.x-p.x,q.z-p.z)<=.002)found.push(q);
+   if(!q.m.taper&&!(q.end?q.m.endStation:q.m.startStation)&&q.m!==p.m&&q.m.roadId===p.m.roadId&&q.m.roadName===p.m.roadName&&q.end!==p.end&&Math.hypot(q.x-p.x,q.z-p.z)<=.002)found.push(q);
   }return [...new Set(found)];
  };
  const starts=new Map<MedianStripSpec,RibbonBoundaryJoin>(),ends=new Map<MedianStripSpec,RibbonBoundaryJoin>();
@@ -63,6 +68,10 @@ export function markExposedMedianEnds(medians:MedianStripSpec[]):MedianStripSpec
 export function emitRoundedMedian(buf:PosNormUvBuf,m:MedianStripSpec,width:number,offset:number,height:number,project:ReturnType<typeof createRoadSurfaceProjector>):DeckTriangle[]{
  const len=Math.hypot(m.bx-m.ax,m.bz-m.az),ux=(m.bx-m.ax)/len,uz=(m.bz-m.az)/len,nx=-uz,nz=ux;
  const r=width/2,inset=(m.widthM-width)/2;
+ // Tapered islands are bare concrete only. The owner station normal differs
+ // from the skewed centerline normal; retain its exact lateral frame.
+ const lateralNx=m.taper?.nx??nx,lateralNz=m.taper?.nz??nz;
+ const radiusAt=(t:number)=>Math.max(0,medianWidthAt(m,t/len)/2-inset);
  // A narrower neighboring median may share concrete but have no grass.
  // Terminate the inset independently rather than omitting its exposed wall.
  const roundStart=!!m.roundStart||(inset>0&&!!m.startJoin&&m.startJoin.widthM<1.65);
@@ -72,7 +81,11 @@ export function emitRoundedMedian(buf:PosNormUvBuf,m:MedianStripSpec,width:numbe
  if(end-start<=1e-6)return [];
  const cap=Math.min(r,(end-start)/2);
  const pieces=arcSegmentCount(Math.max(r,cap),Math.PI,.005,12,128);
- const p=(t:number,l:number):RoadSurfacePoint=>({x:m.ax+ux*t+nx*l,z:m.az+uz*t+nz*l,y:m.yStart+(m.yEnd-m.yStart)*t/len+offset+height/2});
+ // Parametric half-ellipse scales lateral width inside the finite taper.
+ const p=(t:number,l:number):RoadSurfacePoint=>{
+  const lateral=m.taper?l/r*radiusAt(t):l;
+  return {x:m.ax+ux*t+lateralNx*lateral,z:m.az+uz*t+lateralNz*lateral,y:m.yStart+(m.yEnd-m.yStart)*t/len+offset+height/2};
+ };
  const ring:RoadSurfacePoint[]=[];
  // Inward half-ellipses; no end extends outside the original finite strip.
  if(roundStart){for(let i=0;i<=pieces;i++){const a=Math.PI*i/pieces;ring.push(p(start+cap-cap*Math.sin(a),r*Math.cos(a)));}}

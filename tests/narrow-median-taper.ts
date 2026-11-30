@@ -1,0 +1,70 @@
+/**
+ * File: tests/narrow-median-taper.ts — finite varying-width median regression.
+ * Depends on node assert, three, medianPairPolicy.ts, medianTaperProfile.ts,
+ * chunkCorridorTypes.ts, medianEndCaps.ts, chunkMedianGeometry.ts,
+ * medianVehicleOpenings.ts, roadSurfaceTriangles.ts, chunkGeometryUtils.ts,
+ * pedestrianDeckSupport.ts, worldCollisionSystem.ts (type).
+ * Consumer scripts/validateGeometry.mjs. Local metres/WGS84; deterministic,
+ * no IO, survey or browser. Actual upward mesh/support probes plus independent
+ * analytic straight carriageway clearance; clipped and wide negative controls.
+ * Knowledge world-reconstruction.md; CHANGELOG v0.1.68. Candidate.
+ */
+import assert from 'node:assert/strict';
+import * as T from 'three';
+import {finiteMedianSpan} from '../src/planet/medianPairPolicy.ts';
+import {medianWidthAt} from '../src/planet/medianTaperProfile.ts';
+import {resolveDualCarriagewayMedians,type ResolvedRoadCorridor} from '../src/planet/chunkCorridorTypes.ts';
+import {markExposedMedianEnds} from '../src/planet/medianEndCaps.ts';
+import {emitMedianGeometry} from '../src/planet/chunkMedianGeometry.ts';
+import {cutMedianVehicleOpenings} from '../src/planet/medianVehicleOpenings.ts';
+import {createRoadSurfaceProjector} from '../src/planet/roadSurfaceTriangles.ts';
+import {createPosNormUvBuf,toBufferGeometry} from '../src/planet/chunkGeometryUtils.ts';
+import {deckTriangleElevation} from '../src/planet/pedestrianDeckSupport.ts';
+import type {SurfaceStripCollider} from '../src/planet/worldCollisionSystem.ts';
+const my=111132,mx=111320;
+const road=(id:string,points:[number,number][],name='Fixture Boulevard',width=6):ResolvedRoadCorridor=>{
+ const coords=points.map(([x,z]):[number,number]=>[-z/my,x/mx]),n=points.length-1;
+ return {road:{id,name,highway:'primary',surface:'asphalt',bridge:false,width,ref:'',oneway:'yes',coords},
+  pts:points.map(([e,s],i)=>({e,s,y:1,rawElev:1,curveDrop:0,lat:coords[i][0],lon:coords[i][1],key:id+i,overCanal:false})),
+  width,halfW:width/2,layerY:.14,isFootway:false,isMajor:true,isResidential:false,roundabout:null,
+  leftEdgeMode:Array(n).fill('sidewalk'),rightEdgeMode:Array(n).fill('sidewalk'),
+  leftSidewalkBreaks:Array.from({length:n},()=>[]),rightSidewalkBreaks:Array.from({length:n},()=>[]),
+  segIsCulvert:Array(n).fill(false),segInRoundaboutZone:Array(n).fill(false)};
+};
+const a=road('a',[[0,0],[20,0]]),b=road('b',[[20,7.55],[0,6.9]]);
+const candidates=resolveDualCarriagewayMedians([a,b],my,mx);assert.equal(candidates.length,1);
+const m=markExposedMedianEnds(candidates)[0];assert.ok(m.taper);
+assert.ok(m.taper.endWidthM-m.taper.startWidthM>.64);
+assert.equal(m.widthM,m.taper.endWidthM);
+const curb=createPosNormUvBuf(),turf=createPosNormUvBuf(),strips:SurfaceStripCollider[]=[];
+emitMedianGeometry(m,curb,turf,strips,createRoadSurfaceProjector(0,0,my,mx));
+assert.equal(turf.pos.length,0);assert.equal(strips.length,1);
+const material=new T.MeshBasicMaterial({side:T.DoubleSide}),mesh=new T.Mesh(toBufferGeometry(curb)!,material);
+// Every actual top vertex must remain between both infinite straight edge
+// half-planes; analytic distance is independent of the width planner.
+const pos=mesh.geometry.getAttribute('position'),normal=mesh.geometry.getAttribute('normal');
+for(let i=0;i<pos.count;i++)if(normal.getY(i)>.5){
+ const x=pos.getX(i),z=pos.getZ(i);
+ assert.ok(z>=3.059,'owner clearance');
+ assert.ok((6.9+.0325*x-z)/Math.hypot(1,.0325)>=3.059,'opposing clearance');
+}
+// A wider location is now occupied where the old narrow rectangle left a gap.
+for(const [x,z,inside] of [[5,3.5,true],[5,4.1,false],[15,4.1,true],[15,4.5,false],[10,2.95,false],[10,3.15,true]] as const){
+ const hit=new T.Raycaster(new T.Vector3(x,10,z),new T.Vector3(0,-1,0)).intersectObject(mesh).find(h=>h.face&&h.face.normal.y>.5);
+ const h=deckTriangleElevation(strips[0].triangles!,-z/my,x/mx);
+ assert.equal(!!hit,inside);assert.equal(h!==null,inside);if(hit&&h!==null)assert.ok(Math.abs(h-hit.point.y)<.001);
+}
+// Preserve transverse road openings and interpolate actual clipped widths.
+const cross=road('cross',[[10,-5],[10,12]],'Cross Street',3);
+const cut=cutMedianVehicleOpenings(candidates,[cross]);assert.equal(cut.length,2);
+for(const q of cut){
+ assert.ok(q.taper);assert.ok(Math.max(q.ax,q.bx)<10||Math.min(q.ax,q.bx)>10);
+ assert.ok(Math.abs(q.taper.startWidthM-medianWidthAt(m,q.ax/20))<1e-8);
+ assert.ok(Math.abs(q.taper.endWidthM-medianWidthAt(m,q.bx/20))<1e-8);
+}
+const wide=finiteMedianSpan({e:0,s:0},{e:20,s:0},{e:20,s:10},{e:0,s:9},3,3);
+assert.ok(wide);assert.equal(wide.taper,undefined);assert.ok(Math.abs(wide.width-2.88)<1e-9);
+const parallel=finiteMedianSpan({e:0,s:0},{e:20,s:0},{e:20,s:7.3},{e:0,s:7.3},3,3);
+assert.ok(parallel);assert.equal(parallel.taper,undefined);
+mesh.geometry.dispose();material.dispose();
+console.log('Finite narrow median taper, independent road clearance, mesh/support and clipped-width controls PASS');

@@ -23,6 +23,8 @@
  * v0.1.63 medianStationJoin.ts: retain exact owner/opponent station identity for
  * finite median seams; clipping removes station metadata at new cut endpoints.
  * v0.1.67 medianSpanLengthPolicy.ts retains short source candidates; tests short-median-continuity.ts.
+ * v0.1.68 medianTaperProfile.ts defines narrow finite width profiles, maximum width bounds;
+ * tests narrow-median-taper.ts. No change to source road coordinates.
  */
 
 // Compatibility export for existing topology, clearance and diagnostic callers.
@@ -95,7 +97,9 @@ export interface MedianStripSpec {
   lon1: number;
   lat2: number;
   lon2: number;
+  /** Maximum width for conservative bounds; optional finite varying profile. */
   widthM: number;
+  taper?:import('./medianTaperProfile.ts').MedianTaper;
   yStart: number;
   yEnd: number;
   aslStart: number;
@@ -296,15 +300,17 @@ export function resolveDualCarriagewayMedians(
         const len=Math.hypot(q.e-p.e,q.s-p.s);
         // Preserve finite source subdivisions until the shared station join pass.
         if(!canRetainMedianCandidate((hi-lo)*len,true))continue;
-        const at=(t:number)=>({e:mix(p.e,q.e,t)+nx*offset,s:mix(p.s,q.s,t)+nz*offset,
+        // Only narrow admitted tapers move the inferred median center, not roads.
+        const at=(t:number,offset:number)=>({e:mix(p.e,q.e,t)+nx*offset,s:mix(p.s,q.s,t)+nz*offset,
          lat:mix(p.lat,q.lat,t)-nz*offset/metersPerLat,lon:mix(p.lon,q.lon,t)+nx*offset/metersPerLon,
          y:mix(p.y,q.y,t)+a.layerY+.12,asl:mix(p.rawElev,q.rawElev,t)+a.layerY+.12});
-        const x=at(lo),y=at(hi);
+        const x=at(lo,span.taper?.startOffset??offset),y=at(hi,span.taper?.endOffset??offset);
         // Preserve the underlying carriageway station, even when the offset
         // median center moves at the boundary between paired spans.
         const station=(t:number)=>({opponentId:b.road.id,station:i+t,e:mix(p.e,q.e,t),s:mix(p.s,q.s,t),side,nx,nz});
         medians.push({roadId:a.road.id,startStation:station(lo),endStation:station(hi),ax:x.e,az:x.s,bx:y.e,bz:y.s,lat1:x.lat,lon1:x.lon,lat2:y.lat,lon2:y.lon,
-         widthM:width,yStart:x.y,yEnd:y.y,aslStart:x.asl,aslEnd:y.asl,roadName:`${a.road.name||'Boulevard'} Median`});
+         widthM:span.taper?Math.max(span.taper.profile.startWidthM,span.taper.profile.endWidthM):width,
+         ...(span.taper?{taper:span.taper.profile}:{}),yStart:x.y,yEnd:y.y,aslStart:x.asl,aslEnd:y.asl,roadName:`${a.road.name||'Boulevard'} Median`});
       }
     }
   }

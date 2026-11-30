@@ -11,6 +11,8 @@
  * v0.1.61 adaptive rounded caps and independent grass termination at narrow joins.
  * Tests: tests/adaptive-median-caps.ts; CHANGELOG.md v0.1.61-alpha.
  * v0.1.67 medianSpanLengthPolicy.ts permits short validated joins; tests short-median-continuity.ts.
+ * v0.1.68 narrow taper uses rounded polygon emitter even with no cap flags;
+ * maximum width is conservative collider metadata, exact triangles own support.
  * Failure: degenerate segments emit nothing. Limits: no complete polygon union;
  * unresolved/noncoincident joins remain finite; width/placement estimated.
  * Tests: tests/median-drain-parity.ts. Knowledge: recording-audit-register.md.
@@ -30,7 +32,7 @@ export function emitMedianGeometry(m:MedianStripSpec,curb:PosNormUvBuf,turf:PosN
   const emit=(buf:PosNormUvBuf,width:number,centerOffset:number,height:number)=>{
     // Use the common cross-section for both connected curb and inset layers;
     // legacy standalone fixtures retain their rectangular beam contract.
-    const triangles=m.roundStart||m.roundEnd||m.startJoin||m.endJoin?emitRoundedMedian(buf,m,width,centerOffset,height,project):(()=>{
+    const triangles=m.taper||m.roundStart||m.roundEnd||m.startJoin||m.endJoin?emitRoundedMedian(buf,m,width,centerOffset,height,project):(()=>{
       const top=emitSlopedBeam(buf,{x:m.ax,y:m.yStart+centerOffset,z:m.az},{x:m.bx,y:m.yEnd+centerOffset,z:m.bz},width,height);
       return top?project(...top):[];
     })();
