@@ -6,6 +6,11 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.80-alpha] — Finite grade-aware median road conflicts
+- v0.1.79 exact Cloudflare 79/79 and preview PASS. AUD-04 automated validated.
+- AUD-05/09/12: index finite road top triangles using shared miter sections, endpoint extension and circular ring chords; remove blanket owner/parallel exemption. Clip median variable-width envelope against vehicle footprint and compatible local grades; retain zero reserve for near-parallel roads and 0.2m transverse reserve. Maximum width only broad-phase.
+- New independent finite taper, parallel/same-owner, grade-separation and actual median mesh/support regression. 80 suites registered pending. Post-join rounded boundaries, full surveyed grades, terrain and actual owner acceptance remain open. Production unchanged.
+
 ## [0.1.79-alpha] — Require full finite pavement containment for inferred drain covers
 - v0.1.78 exact Cloudflare 79/79 geometry and preview PASS; AUD-01–03 verified automated.
 - AUD-04: replace expanded overlap tests with complete slab-width containment (including shared 0.24m bearing on each side) in finite straight pavement ribbons. Unknown covers use final road/path/sidewalk cuts, compatible linear grades and clear stale metadata. Explicit covered fallback and explicit open precedence retained. Conservative rejection of uncertain miter/corner/roundabout/landing/rough road and inferred bend joins.

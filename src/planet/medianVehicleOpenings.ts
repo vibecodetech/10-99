@@ -1,54 +1,52 @@
 /**
  * File: src/planet/medianVehicleOpenings.ts — finite median/vehicle crossing cuts.
  * L3 topology; no meshes, terrain alteration, fabricated roads or persistence.
- * Depends on chunkCorridorTypes.ts types, roadCrossingIntervals.ts.
+ * Depends on chunkCorridorTypes.ts, roadCrossingIntervals.ts, medianRoadFootprint.ts,
+ * medianTaperProfile.ts, medianSpanLengthPolicy.ts.
  * Consumer chunkCorridorTopology.ts; tests street-frontage-median.ts.
  * Public cutMedianVehicleOpenings; local metres, WGS84 endpoints, ASL.
  * Preserve original median grade and width on remaining spans; remove sections
- * across actual transverse same-level resolved nonbridge vehicle rectangles.
- * Exclude median owner and near-parallel carriageways. Exact visual/physical
+ * across finite grade-compatible vehicle top triangles, including parallel
+ * and same-owner conflict. Maximum width is broad-phase only. Exact visual/physical
  * top follows downstream emitter. No guarantee of surveyed island geometry.
  * Deterministic spatial grid, no IO. Knowledge recording-audit-register.md;
  * v0.1.63 retain source station identity only at unchanged endpoints.
  * v0.1.67 medianSpanLengthPolicy.ts retains source-provenanced short candidates;
  * v0.1.68 medianTaperProfile.ts preserves clipped endpoint widths and original lateral frame.
- * tests short-median-continuity.ts, narrow-median-taper.ts; CHANGELOG v0.1.68-alpha. Candidate.
+ * v0.1.80 median-road-footprints.ts covers AUD-05/09/12. Tests short-median-continuity.ts,
+ * narrow-median-taper.ts; CHANGELOG v0.1.80-alpha. Candidate.
  */
 import type {MedianStripSpec,ResolvedRoadCorridor} from './chunkCorridorTypes.ts';
 import {sliceMedianTaper} from './medianTaperProfile.ts';
 import {canRetainMedianCandidate} from './medianSpanLengthPolicy.ts';
-import {footwayVehicleCut,pedestrianOpenSpans} from './roadCrossingIntervals.ts';
-type Segment={ax:number;az:number;bx:number;bz:number;len:number;halfW:number;roadId:string};
+import {pedestrianOpenSpans} from './roadCrossingIntervals.ts';
+import {roadTopFootprints,medianRoadCut,type RoadTopFootprint,type FootprintContext} from './medianRoadFootprint.ts';
 const CELL=24;
-export function cutMedianVehicleOpenings(medians:readonly MedianStripSpec[],roads:readonly ResolvedRoadCorridor[]):MedianStripSpec[]{
- const grid=new Map<string,Segment[]>();
- // Use the resolved vehicle centreline and width, never a pedestrian path or
- // bridge (bridge ways are not in ordinary road corridors).
- for(const r of roads){
-  if(r.isFootway||r.road.bridge)continue;
-  for(let i=1;i<r.pts.length;i++){
-   const a=r.pts[i-1],b=r.pts[i],len=Math.hypot(b.e-a.e,b.s-a.s);
-   if(len<.05)continue;
-   const s={ax:a.e,az:a.s,bx:b.e,bz:b.s,len,halfW:r.halfW,roadId:r.road.id},pad=r.halfW+.2;
-   for(let x=Math.floor((Math.min(s.ax,s.bx)-pad)/CELL);x<=Math.floor((Math.max(s.ax,s.bx)+pad)/CELL);x++)
-   for(let z=Math.floor((Math.min(s.az,s.bz)-pad)/CELL);z<=Math.floor((Math.max(s.az,s.bz)+pad)/CELL);z++){
-    const key=x+'_'+z,list=grid.get(key)??[];list.push(s);grid.set(key,list);
-   }
+export function cutMedianVehicleOpenings(medians:readonly MedianStripSpec[],roads:readonly ResolvedRoadCorridor[],context?:FootprintContext):MedianStripSpec[]{
+ if(!medians.length)return [];
+ const grid=new Map<string,RoadTopFootprint[]>();
+ // Index the finite rendered road triangles with transverse clearance bounds.
+ // Owner identity and direction cannot exempt an overlapping vehicle surface.
+ for(const r of roads)for(const s of roadTopFootprints(r,context)){
+  const pad=.2;
+  for(let x=Math.floor((s.minX-pad)/CELL);x<=Math.floor((s.maxX+pad)/CELL);x++)
+  for(let z=Math.floor((s.minZ-pad)/CELL);z<=Math.floor((s.maxZ+pad)/CELL);z++){
+   const key=x+'_'+z,list=grid.get(key)??[];list.push(s);grid.set(key,list);
   }
  }
  const result:MedianStripSpec[]=[];
  for(const m of medians){
   const len=Math.hypot(m.bx-m.ax,m.bz-m.az);
   if(len<.05)continue;
-  const segment={ax:m.ax,az:m.az,bx:m.bx,bz:m.bz,len,halfW:m.widthM/2};
-  const pad=m.widthM/2+.2,seen=new Set<Segment>(),cuts:[number,number][]=[];
+  const pad=m.widthM/2+.2,seen=new Set<RoadTopFootprint>(),cuts:[number,number][]=[];
+  // The max width is broad-phase only; the narrow-phase uses actual profile.
   for(let x=Math.floor((Math.min(m.ax,m.bx)-pad)/CELL);x<=Math.floor((Math.max(m.ax,m.bx)+pad)/CELL);x++)
   for(let z=Math.floor((Math.min(m.az,m.bz)-pad)/CELL);z<=Math.floor((Math.max(m.az,m.bz)+pad)/CELL);z++)
   for(const s of grid.get(x+'_'+z)??[]){
-   if(seen.has(s)||s.roadId===m.roadId)continue;seen.add(s);
-   const parallel=Math.abs(((m.bx-m.ax)*(s.bx-s.ax)+(m.bz-m.az)*(s.bz-s.az))/(len*s.len));
-   if(parallel>=.92)continue;
-   const cut=footwayVehicleCut(segment,s,m.taper);
+   if(seen.has(s))continue;seen.add(s);
+   if(s.maxX<Math.min(m.ax,m.bx)-pad||s.minX>Math.max(m.ax,m.bx)+pad||
+      s.maxZ<Math.min(m.az,m.bz)-pad||s.minZ>Math.max(m.az,m.bz)+pad)continue;
+   const cut=medianRoadCut(m,s);
    if(cut)cuts.push(cut);
   }
   if(!cuts.length){result.push(m);continue;}

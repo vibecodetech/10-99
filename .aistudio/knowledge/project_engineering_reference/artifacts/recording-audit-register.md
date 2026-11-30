@@ -491,3 +491,6 @@ No new footage reviewed. MS212549 and earlier drainage recordings remain open. R
 
 ### v0.1.79 AUD-04
 No new footage reviewed. .78 exact Cloudflare 79/79 PASS. Candidate rejects full-width/grade/ownership-unproven drain cover inference and stale metadata; 79 suites pending. Actual recorded drain enclosure rw_1297755939 remains unknown, no visual acceptance. All original MS212549 and earlier ground/drain defects retained.
+
+### v0.1.80 audit continuation
+No new footage reviewed. .79 79/79 PASS; AUD-05/09/12 candidate finite road conflict and grade-aware taper clipping; 80 suites registered pending. Follow-up #14 note 4355355618: AUD-10 unknown drain/median conflict, AUD-11 candidate choice false negative, AUD-13 local apron grade; four North Front raw-DEM approach checks remain unresolved. Actual MS212549 splitter/median appearance and owner .69 FAIL not closed. No survey or browser acceptance.

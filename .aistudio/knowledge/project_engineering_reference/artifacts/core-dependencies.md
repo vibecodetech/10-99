@@ -194,3 +194,6 @@ junctionGapGeometry.ts clips indexed RoadSurfacePoint triangles against local gr
 
 ### v0.1.79
 chunkCorridorTopology.ts -> channelCorridorConflicts.ts pure median subset (removed roads arg); after pedestrian cuts -> drainCoverPlan.ts -> drainPavementCoverage.ts (roadMiterSection.ts, northFrontLanding.ts, roadCrossingIntervals.ts, roadSurfaceAppearance.ts, albertStreetEvidence.ts), same drainCoverHalfWidth -> chunkDrainCoverGeometry.ts; chunkChannelGeometry.ts consumes cover joins and metadata, exact top triangles. tests/drain-cover-continuity.ts and corridor-reconstruction.ts updated. Full regenerated map outstanding; existing topology oversized, new coverage logic isolated.
+
+### v0.1.80
+chunkCorridorTopology.ts passes shared junctions/landings -> medianVehicleOpenings.ts spatial index -> medianRoadFootprint.ts (roadMiterSection.ts, northFrontLanding.ts types, roadSurfaceTriangles.ts types, medianTaperProfile.ts) -> finite station cuts -> medianEndCaps.ts/chunkMedianGeometry.ts -> actual support triangles. Same context used for drainCoverPlan.ts. tests/median-road-footprints.ts -> validateGeometry.mjs. Full generated inventory outstanding.
