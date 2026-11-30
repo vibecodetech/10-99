@@ -5,7 +5,9 @@
  * roundaboutApproachSidewalks.ts, finitePolygonDifference.ts and corridor types.
  * Consumer medianVehicleOpenings.ts; downstream medianPolygonMesh.ts.
  * Public planMedianPolygonClips. Deterministic; no IO or source edits.
- * Applies to corroborated widening profiles with production metric context.
+ * Applies to corroborated widening profiles and v0.1.94 ordinary paired
+ * side-only conflicts surviving bounded edge fit, with metric context.
+ * Admission: medianPolygonEligibility.ts.
  * Use exact grade-compatible road overlap polygons, extended only for the
  * obstacle query (not the median footprint), and measured circular cores.
  * Null: no polygon path needed; retain legacy bounded interval policy.
@@ -16,6 +18,7 @@
  * returns null to the existing conservative vehicle-opening path.
  * Tests complex-divider-polygons.ts; recording-audit-register.md; v0.1.92.
  */
+import {isWideningPolygonCandidate,hasOnlyPairedSideConflicts} from './medianPolygonEligibility.ts';
 import {medianRoadOverlap,type RoadTopFootprint} from './medianRoadFootprint.ts';
 import {roundaboutRibbonCut} from './roundaboutApproachSidewalks.ts';
 import {signedPolygonArea,type XZ} from './finitePolygonDifference.ts';
@@ -25,10 +28,11 @@ export type MedianPolygonClip=ReadonlyArray<XZ>;
 /** Keep actual two-dimensional exclusion footprints instead of their
  * longitudinal projection. The latter discards otherwise usable land. */
 export function planMedianPolygonClips(m:MedianStripSpec,roads:readonly RoadTopFootprint[],roundabouts:readonly RoundaboutEnvelope[]):MedianPolygonClip[]|null{
- if(!m.wideningDivider||!m.taper||(!m.startStation&&!m.endStation))return null;
+ if(!isWideningPolygonCandidate(m)&&!hasOnlyPairedSideConflicts(m,roads))return null;
  const len=Math.hypot(m.bx-m.ax,m.bz-m.az);
  if(len<.05)return null;
- const dx=m.bx-m.ax,dz=m.bz-m.az,{nx,nz}=m.taper;
+ // Untapered dividers use the same centerline normal as medianRoadOverlap.
+ const dx=m.bx-m.ax,dz=m.bz-m.az,nx=m.taper?.nx??-dz/len,nz=m.taper?.nz??dx/len;
  const clips:MedianPolygonClip[]=[];let vertices=0;
  // Bound persisted topology and subsequent mesh preparation before work grows.
  const add=(polygon:MedianPolygonClip)=>{vertices+=polygon.length;clips.push(polygon);return clips.length<=96&&vertices<=2048;};

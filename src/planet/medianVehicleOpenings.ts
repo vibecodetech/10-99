@@ -12,6 +12,8 @@
  * widening profiles with production context; legacy intervals otherwise.
  * v0.1.92 align polygon broad-phase with expanded obstacle query chart;
  * bounded plan overflow uses the existing conservative interval path.
+ * v0.1.94 medianPolygonEligibility.ts admits unresolved ordinary paired
+ * side conflicts after bounded fit; unrelated/center/transverse cuts retained.
  * Consumer chunkCorridorTopology.ts; tests civil-corridor-integration.ts.
  * Public cutMedianVehicleOpenings; local metres, WGS84 endpoints, ASL.
  * Preserve original median grade and width on remaining spans; remove sections
@@ -25,6 +27,7 @@
  * v0.1.80 median-road-footprints.ts covers AUD-05/09/12. Tests short-median-continuity.ts,
  * narrow-median-taper.ts; CHANGELOG v0.1.80-alpha. Candidate.
  */
+import {canQueryMedianPolygon,isWideningPolygonCandidate} from './medianPolygonEligibility.ts';
 import {planMedianPolygonClips} from './medianPolygonPlan.ts';
 import {fitPairedMedianEdges} from './medianPairedEdgeFit.ts';
 import {roundaboutRibbonCut} from './roundaboutApproachSidewalks.ts';
@@ -53,8 +56,10 @@ export function cutMedianVehicleOpenings(medians:readonly MedianStripSpec[],road
   if(len<.05)continue;
   // The polygon query reaches beyond the original envelope to cover the
   // final rotated shared section. Include those road triangles in the index query.
-  const complex=Boolean(context?.metric&&m.wideningDivider&&m.taper&&(m.startStation||m.endStation));
-  const pad=complex?m.widthM+.5:m.widthM/2+.2,seen=new Set<RoadTopFootprint>(),cuts:[number,number][]=[];
+  const widening=isWideningPolygonCandidate(m);
+  const complex=Boolean(context?.metric&&canQueryMedianPolygon(m));
+  // Bound both chart margins, including 0.2m transverse road reserve.
+  const pad=complex?1.5*m.widthM+.7:m.widthM/2+.2,seen=new Set<RoadTopFootprint>(),cuts:[number,number][]=[];
   // Collect original broad-phase candidates once. The fitted shape is a
   // subset, so the same candidates remain sufficient for exact rechecking.
   for(let x=Math.floor((Math.min(m.ax,m.bx)-pad)/CELL);x<=Math.floor((Math.max(m.ax,m.bx)+pad)/CELL);x++)
@@ -68,9 +73,13 @@ export function cutMedianVehicleOpenings(medians:readonly MedianStripSpec[],road
   // Complex widening dividers retain actual polygon conflicts, not their
   // entire longitudinal projections. The final emitter subtracts the same
   // polygons from its visual and physical top, including real openings.
-  const polygonClips=context?.metric?planMedianPolygonClips(original,[...seen],roundabouts):null;
-  if(polygonClips){result.push({...original,polygonClips});continue;}
-  m=fitPairedMedianEdges(original,[...seen],context?.metric);
+  const candidates=[...seen];
+  // Preserve the inexpensive ordinary fit. Use 2D subtraction only for
+  // unresolved, provenanced ordinary side conflicts or widening profiles.
+  if(!widening)m=fitPairedMedianEdges(original,candidates,context?.metric);
+  const polygonClips=complex&&m===original?planMedianPolygonClips(m,candidates,roundabouts):null;
+  if(polygonClips){result.push({...m,polygonClips});continue;}
+  if(widening)m=fitPairedMedianEdges(original,candidates,context?.metric);
   // Preserve the ORIGINAL conservative measured core exclusion even if a
   // lateral edge was fitted; fitting must not introduce new core occupancy.
   for(const rb of roundabouts){

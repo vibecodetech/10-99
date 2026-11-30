@@ -5,6 +5,6 @@
  * scripts/validateReleaseVersion.mjs. Exact equality with package/lock and
  * latest changelog. No network or mutation. Preflight rejects mismatches.
  * Tests release preflight and browser smoke; knowledge operations.md.
- * Status: v0.1.93-alpha candidate; deployment validation pending.
+ * Status: v0.1.94-alpha candidate; deployment validation pending.
  */
-export const GAME_VERSION = '0.1.93-alpha';
+export const GAME_VERSION = '0.1.94-alpha';

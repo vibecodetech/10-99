@@ -6,6 +6,11 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.94-alpha] — Preserve ordinary divider area beside deep paired-road overlaps
+- Reconciled baseline 4dcdca59 passed Cloudflare 88/88; source parity verified.
+- Ordinary source-provenanced concrete and grass dividers with unresolved defining-road side-only overlap use finite polygon subtraction, retaining safe center/shoulder and full-width tails. Existing bounded fit first; unrelated/center/transverse cuts, widening path, memory budgets and collision parity retained.
+- Broaden obstacle query to cover both chart margins. New both-side mesh/support regression and negative controls. No complete footprint union or survey claim. Cloudflare and owner pending. Update active repository governance to GitHub primary, GitLab mirror, Cloudflare-only execution.
+
 ## [0.1.93-alpha] — Repair small polygon triangle physical support
 - Cloudflare v0.1.91 and v0.1.92 both finished 87/88; heap failures absent in v0.1.92; complex divider residual suite PASS (34/34 nonempty archive candidates). Remaining blocker: civil-corridor-integration.ts:64 rejects an emitted triangle at its own centroid.
 - Replace fixed degree-squared determinant cutoff in deckTriangleElevation with scale-relative singularity detection. Project actual Float32 polygon top vertices; skip triangles collapsed by GPU quantization. Add independent small triangle and collapsed triangle controls, preserve existing archive assertions.

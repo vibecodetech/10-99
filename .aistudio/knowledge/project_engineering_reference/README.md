@@ -1,6 +1,10 @@
 # 10-99 — Permanent engineering knowledge base
 
-## Active execution policy — Cloudflare only (2026-11-29)
+## Active execution policy — GitHub primary / GitLab mirror / Cloudflare only (2026-11-30)
+
+Owner authorized both repositories public and GitHub vibecodetech/10-99 as sole engineering writer; GitLab 10-99-group/10-99 (89599650) is native pull mirror for engineering/smoke-remediation. Original histories reconciled at 4dcdca598ff8a3c6e5f4766ca6a6d23033004317, exact v0.1.93 tree 0ca9b4f5c32f1c03ba190a56664c43b0aa62af0c. Both heads independently equal at baseline; Cloudflare build c6888cdb-4e3b-42db-a4f7-2b8994c23060 success, 88/88 geometry, 5382 world records, 0 failures, preview https://7518c48c-10-99.10-99.workers.dev. Owner UI showed Disable actions selected; Actions administration endpoint unavailable to connector. Owner confirmed temporary push removed; permanent pull enabled, overwrite=false, trigger pipelines=false verified via GitLab. No GitHub Actions or GitLab CI execution. Cloudflare exclusive build/test/deploy authority via existing GitLab preview integration. Before each write verify exact source parity, prior Cloudflare result and no concurrent writer; use GitHub non-force expected-head ref update. Verify GitLab pull and exact Cloudflare SHA. No independent GitLab commits, force pushes, billing/credential changes or production promotion. Both main branches untouched and separately divergent. Historical instructions below are provenance only where conflicting; all game and owner acceptance gates remain in force.
+
+## Historical execution policy — Cloudflare only (2026-11-29; repository authority superseded)
 
 Owner directed Cloudflare-only development execution. GitLab project 89599650 remains the private source repository, knowledge and defect tracker, not a CI runner. All future engineering builds, validation and deployment evidence must come from Cloudflare. Branch pushes trigger Workers Previews; protected main remains production, do not promote without applicable acceptance. Never launch, retry or depend on GitLab pipelines, or access GitHub. Historical GitLab CI definitions and evidence remain retained for provenance and possible migration; the engineering branch workflow rejects pipeline creation. Project-wide CI/CD toggle is still enabled at inspection and requires owner UI action (Settings > General > Visibility, project features, permissions > Repository > CI/CD off); the connector cannot edit project settings. No merge or production changes.
 
@@ -10,7 +14,7 @@ Exact prior candidate 1dc57e12f97b198323eb2ecc01438c88e8844bf5 v0.1.40-alpha: Cl
 
 ## GitLab migration — 2026-11-28
 
-Canonical repository: [10-99-group/10-99](https://gitlab.com/10-99-group/10-99), protected `main`. Imported v0.1.33-alpha at `c31c79408fb3aa932f2a5ab765d87886aa620478` (418 source files plus two bootstrap files). GitLab CI entry: [`.gitlab-ci.yml`](../../../.gitlab-ci.yml); modular jobs in `.gitlab/ci/`. Historical GitHub links and workflows are retained as provenance only and must not be accessed or executed. See [operations](artifacts/operations.md) for migration/validation state.
+Historical migration repository: [10-99-group/10-99](https://gitlab.com/10-99-group/10-99), protected `main`. Imported v0.1.33-alpha at `c31c79408fb3aa932f2a5ab765d87886aa620478` (418 source files plus two bootstrap files). GitLab CI entry: [`.gitlab-ci.yml`](../../../.gitlab-ci.yml); modular jobs in `.gitlab/ci/`. Historical GitHub links and workflows are retained as provenance only and must not be accessed or executed. See [operations](artifacts/operations.md) for migration/validation state.
 
 ## Navigate the encyclopedia
 

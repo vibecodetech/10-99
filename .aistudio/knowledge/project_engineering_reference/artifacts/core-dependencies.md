@@ -237,3 +237,7 @@ finitePolygonDifference.ts exports cleanPolygonRing and avoids zero-length edges
 ### v0.1.93 polygon support precision
 
 pedestrianDeckSupport.ts (pure geographic barycentric query, consumers worldCollisionSystem.ts/buildingRoofSupport.ts/buildingSlabCollision.ts) now rejects numerically singular determinants relative to their operands, not fixed area. medianPolygonMesh.ts projects Float32 top vertices into the existing roadSurfaceTriangles.ts contract; collapsed triangles are not registered. tests/complex-divider-polygons.ts adds small and collapsed controls; civil-corridor-integration.ts remains unchanged. Full inventory regeneration outstanding.
+
+### v0.1.94 ordinary divider polygons
+
+[medianPolygonEligibility.ts](../../../../src/planet/medianPolygonEligibility.ts) consumes medianRoadFootprint.ts and corridor types; medianVehicleOpenings.ts uses cheap query admission and preserves bounded edge fit first. medianPolygonPlan.ts uses side-only checks and untapered centerline normals, retains widening path. Existing medianEndCaps.ts / medianPolygonMesh.ts / chunkMedianGeometry.ts emit concrete, turf and support unchanged. tests/ordinary-divider-polygons.ts -> validateGeometry.mjs. Full generated inventory outstanding.
