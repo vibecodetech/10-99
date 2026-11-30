@@ -1,0 +1,47 @@
+/**
+ * File: tests/drain-cover-continuity.ts — finite enclosure and support regression.
+ * Engineering fixture; depends on node assert, three, drainCoverPlan.ts,
+ * chunkChannelGeometry.ts, worldCollisionSystem.ts, chunkGeometryUtils.ts,
+ * chunkCorridorTypes.ts and worldRegistryTypes.ts. Consumer validateGeometry.mjs.
+ * SI metres/WGS84, deterministic; no survey, browser or persistent changes.
+ * Contract: covered bends share both top edges; exact mesh/support, recovery
+ * below non-enterable covers only; explicit open and unrelated canal remain open.
+ * Knowledge world-reconstruction.md; CHANGELOG v0.1.64-alpha. Candidate.
+ */
+import assert from 'node:assert/strict';
+import * as T from 'three';
+import {resolveDrainCovers,planDrainCoverJoins} from '../src/planet/drainCoverPlan.ts';
+import {emitChannelGeometry} from '../src/planet/chunkChannelGeometry.ts';
+import {createPosNormUvBuf,toBufferGeometry} from '../src/planet/chunkGeometryUtils.ts';
+import {WorldCollisionSystem,type SurfaceStripCollider,type BarrierSegmentCollider} from '../src/planet/worldCollisionSystem.ts';
+import type {ResolvedWaterwaySegment,ResolvedRoadCorridor} from '../src/planet/chunkCorridorTypes.ts';
+const lat=17.5,lon=-88.2,my=111132,mx=106000;
+const p=(e:number,s:number)=>({e,s,lat:lat-s/my,lon:lon+e/mx,elev:1});
+const make=(a:ReturnType<typeof p>,b:ReturnType<typeof p>):ResolvedWaterwaySegment=>{
+ const len=Math.hypot(b.e-a.e,b.s-a.s),ux=(b.e-a.e)/len,uz=(b.s-a.s)/len;
+ return {waterwayId:'d',kind:'drain',a,b,len,ux,uz,nx:-uz,nz:ux,halfW:.45,waterY:-.18,bankTopY:1,bankTopAsl:1,curveDrop:0,crossingBreaks:[]};
+};
+const a={...make(p(0,0),p(0,5)),drainEnclosure:'covered' as const},b={...make(p(0,5),p(2,10)),drainEnclosure:'covered' as const};
+const open={...make(p(8,0),p(8,5)),drainEnclosure:'open' as const},canal={...make(p(20,0),p(20,5)),kind:'canal' as const};
+const unknown=make(p(30,0),p(30,5));
+resolveDrainCovers([a,b,open,canal,unknown],[]);
+assert.ok(a.drainCover&&b.drainCover);assert.equal(open.drainCover,undefined);assert.equal(canal.drainCover,undefined);assert.equal(unknown.drainCover,undefined);
+const vertex=(e:number,s:number)=>({...p(e,s),y:1,rawElev:1,curveDrop:0,key:'fixture',overCanal:false});
+const road:ResolvedRoadCorridor={road:{id:'r',name:'Fixture',ref:'',highway:'residential',width:4,surface:'asphalt',bridge:false,coords:[[lat,lon],[lat,lon+.001]]},pts:[vertex(28,2.5),vertex(32,2.5)],width:4,halfW:2,layerY:.14,isFootway:false,isMajor:false,isResidential:true,roundabout:null,leftEdgeMode:['none'],rightEdgeMode:['none'],leftSidewalkBreaks:[[]],rightSidewalkBreaks:[[]],segIsCulvert:[false],segInRoundaboutZone:[false]};
+const long=make(p(30,-3),p(30,8));resolveDrainCovers([long],[road]);assert.equal(long.drainCover,undefined,'partial overlap cannot enclose entire drain');
+const full=make(p(30,1),p(30,4));resolveDrainCovers([full],[road]);assert.ok(full.drainCover);
+resolveDrainCovers([open],[{...road,pts:[vertex(6,2.5),vertex(10,2.5)]}]);assert.equal(open.drainCover,undefined);
+const joins=planDrainCoverJoins([a,b]);assert.ok(joins.get(a)?.end);assert.equal(joins.get(a)?.end,joins.get(b)?.start);
+const ctx={waterBuf:createPosNormUvBuf(),bankBuf:createPosNormUvBuf(),coverBuf:createPosNormUvBuf(),railBuf:createPosNormUvBuf(),promenadeStrips:[] as SurfaceStripCollider[],barriers:[] as BarrierSegmentCollider[],metersPerLat:my,metersPerLon:mx,ownsWaterway:()=>true};
+emitChannelGeometry([a,b,open],ctx);assert.equal(ctx.promenadeStrips.length,2);assert.ok(ctx.waterBuf.pos.length);
+const sys=new WorldCollisionSystem();sys.registerChunk({chunkId:'fixture',minLat:lat-.01,maxLat:lat+.01,minLon:lon-.01,maxLon:lon+.01,strips:ctx.promenadeStrips,disks:[],barriers:[],buildings:[],culvertCount:0});
+const mesh=new T.Mesh(toBufferGeometry(ctx.coverBuf)!,new T.MeshBasicMaterial({side:T.DoubleSide}));
+for(const z of [4.9,4.99,5,5.01,5.1])for(const x of [-.4,0,.4]){
+ const hit=new T.Raycaster(new T.Vector3(x,10,z),new T.Vector3(0,-1,0)).intersectObject(mesh).find(h=>h.face&&h.face.normal.y>.5);
+ const q=p(x,z),support=sys.querySurface(q.lat,q.lon,-.7,-.75);
+ assert.ok(hit&&support.hasCollider);assert.ok(Math.abs(hit.point.y-support.elevM)<.003);
+}
+const outside=p(8,2);assert.equal(sys.querySurface(outside.lat,outside.lon,-.7,-.75).hasCollider,false);
+assert.ok(ctx.promenadeStrips.every(s=>s.solidThicknessM===.18&&s.nonEnterableCover));
+mesh.geometry.dispose();mesh.material.dispose();
+console.log('Finite drainage enclosure, continuous bent slabs, 15 mesh and below-cover recovery probes, open-water controls PASS');

@@ -18,6 +18,8 @@
  * v0.1.51 canalTerminalGeometry.ts emits exact observed endpoint with clearance guard,
  * retaining wall, coping and rail collision. Tests princess-margaret-terminal.ts.
  * v0.1.39: elevated natural river ribbons, no unverified concrete bank.
+ * v0.1.64 drainCoverPlan.ts and chunkDrainCoverGeometry.ts share mitered
+ * finite slab boundaries, thickness and recovery support; tests drain-cover-continuity.ts.
  * Tests inland-terrain-continuity.ts. Channel stages and bank geometry provisional.
  */
 import {emitObservedCanalTerminal} from './canalTerminalGeometry.ts';
@@ -26,7 +28,8 @@ import {emitPhysicalMetalRailing} from './physicalMetalRailing.ts';
 import {channelBedAsl} from '../world/channelTerrainProfile.ts';
 import {bankWallWidth} from './channelRoadClearance.ts';
 import {pedestrianOpenSpans} from './roadCrossingIntervals.ts';
-import {createRoadSurfaceProjector} from './roadSurfaceTriangles.ts';
+import {planDrainCoverJoins} from './drainCoverPlan.ts';
+import {emitDrainCover} from './chunkDrainCoverGeometry.ts';
 import type {ResolvedWaterwaySegment} from './chunkCorridorTypes.ts';
 import {pushBox,pushQuadUV,type PosNormUvBuf} from './chunkGeometryUtils.ts';
 import type {BarrierSegmentCollider,SurfaceStripCollider} from './worldCollisionSystem.ts';
@@ -42,6 +45,7 @@ interface Context {
 // Shared interval union retains short physical coping and rail spans.
 export function emitChannelGeometry(waterSegs:readonly ResolvedWaterwaySegment[],ctx:Context):void {
  const {waterBuf,bankBuf,coverBuf,railBuf,promenadeStrips,barriers,metersPerLat,metersPerLon,ownsWaterway}=ctx;
+  const coverJoins=planDrainCoverJoins(waterSegs);
   let arc = 0;
   for (const seg of waterSegs) {
     // Full corridor stays available for occupancy; only the owner emits geometry.
@@ -51,17 +55,7 @@ export function emitChannelGeometry(waterSegs:readonly ResolvedWaterwaySegment[]
     // Covered roadside drainage: top slab and support share the same endpoints.
     // Do not render water, raised bank walls or rails across a walkable cover.
     if (seg.kind === 'drain' && seg.drainCover) {
-      const cover=seg.drainCover, h=seg.halfW+0.24;
-      // Exact finite cover footprint: preserve real open drainage beyond slab ends.
-      const a={x:seg.a.e-seg.nx*h,y:cover.startY,z:seg.a.s-seg.nz*h};
-      const b={x:seg.a.e+seg.nx*h,y:cover.startY,z:seg.a.s+seg.nz*h};
-      const c={x:seg.b.e+seg.nx*h,y:cover.endY,z:seg.b.s+seg.nz*h};
-      const d={x:seg.b.e-seg.nx*h,y:cover.endY,z:seg.b.s-seg.nz*h};
-      pushQuadUV(coverBuf,a.x,a.y,a.z,b.x,b.y,b.z,c.x,c.y,c.z,d.x,d.y,d.z);
-      const project=createRoadSurfaceProjector(seg.a.lat+seg.a.s/metersPerLat,seg.a.lon-seg.a.e/metersPerLon,metersPerLat,metersPerLon);
-      promenadeStrips.push({lat1:seg.a.lat,lon1:seg.a.lon,lat2:seg.b.lat,lon2:seg.b.lon,
-        halfWidthM:h,startElevM:cover.startAsl,endElevM:cover.endAsl,
-        kind:'sidewalk',roadName:'Covered roadside drainage',roadWidthM:h*2,triangles:project(a,b,c,d)});
+      emitDrainCover(seg,coverBuf,promenadeStrips,metersPerLat,metersPerLon,coverJoins.get(seg));
       continue;
     }
     const v0 = arc * 0.1;

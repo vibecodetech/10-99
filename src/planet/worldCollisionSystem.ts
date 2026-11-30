@@ -33,6 +33,7 @@
  * Public camera query uses radius/altitude, not player body extents.
  * Tests: camera-clearance.ts, geodetic-bridge-traversal.ts, road-surface-parity.ts.
  * Spatial indexing includes actual triangle bounds; terrain drape excludes elevated decks.
+ * v0.1.64 non-enterable drainage covers recover bodies below exact slab footprints.
  * v0.1.44 junction fan triangles from junctionPadGeometry.ts govern player/spawn
  * and terrain support; legacy analytic disks remain for roundabouts and fixtures.
  * Interior shell walls use finite barriers; floor triangles use the same support registry.
@@ -79,6 +80,8 @@ export interface SurfaceStripCollider {
   isElevated?: boolean;
   /** Interior treads and upper slabs are not spawn destinations. */
   excludeFromSpawn?:boolean;
+  /** Non-enterable drainage cover: recover below its actual top, not an underpass. */
+  nonEnterableCover?:boolean;
   /** Actual slab thickness below triangle tops; finite overhead collision. */
   solidThicknessM?:number;
   /** Exact triangle footprint for switchback decks; legacy road strips omit this. */
@@ -585,8 +588,9 @@ export class WorldCollisionSystem {
           elev=s.startElevM+(s.endElevM-s.startElevM)*tc;
         }
 
-        // A surface beyond upward step reach cannot provide ground support.
-        if (!forSpawn && elev > currentAltM + 0.32) continue;
+        // Only explicitly non-enterable, triangle-backed drainage covers recover
+        // a body trapped underneath. Real bridges/interior slabs keep step reach.
+        if (!forSpawn && elev > currentAltM + 0.32 && !(s.nonEnterableCover&&s.triangles)) continue;
 
         if (!hasCollider || elev > bestColliderElev) {
           bestColliderElev = elev;

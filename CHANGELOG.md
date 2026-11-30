@@ -6,6 +6,12 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.64-alpha] — Drainage enclosure, physical slab continuity and recovery
+- Preserve explicit source covered/open and tunnel=culvert tags for future extraction; existing archived packs unchanged. Exact mapped Princess Margaret drain enclosure still unknown.
+- Require full finite pavement overlap rather than a midpoint hit for inferred covers; explicit open remains open; explicit covered drain may use provisional bank grade.
+- Shared mitered cover seams, structural slab faces, exact top/underside support and recovery from beneath non-enterable covers. Real open channels and grade-separated structures retain their existing behavior.
+- 71 registered geometry suites, Cloudflare validation pending. No sanitary network, interactive manholes, traversable underground space, complete curved sidewalks/medians or all terrain failures claimed.
+
 ## [0.1.63-alpha] — Continuous median source-station seams
 - Owner videos 184911 and 185528 reviewed at 5-second intervals: Street View continuous curbs and tapered dividers versus game capsule chains, discontinuous sidewalks, angular approaches, material seams and water gaps. Visual FAIL.
 - Match unambiguous finite median spans by the underlying owner/opponent road station and side, not displaced inferred centers. Intersect conservative lateral envelopes to create one shared concrete/turf section. Clipping clears station metadata at new ends; legacy geometry retains original exact endpoint gate.

@@ -202,6 +202,7 @@ export function resolveChunkCorridorTopology(
       waterwaySegments.push({
         waterwayId: ww.id,
         kind,
+        drainEnclosure:kind==='drain'?ww.enclosure?.kind:undefined,
         a: {e: va.loc.east, s: va.loc.south, lat: va.lat, lon: va.lon, elev: va.loc.elev},
         b: {e: vb.loc.east, s: vb.loc.south, lat: vb.lat, lon: vb.lon, elev: vb.loc.elev},
         len,

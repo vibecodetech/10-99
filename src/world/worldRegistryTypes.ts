@@ -198,6 +198,8 @@ export interface WaterwayRailEvidence {
 }
 
 export interface NarcoWaterway {
+  /** Explicit mapped enclosure only; absent in legacy packs (unknown). */
+  enclosure?: {kind:'open'|'covered';source:'osm_covered'|'osm_tunnel';value:string};
   id: string;
   name: string;
   kind: string;

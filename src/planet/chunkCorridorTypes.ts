@@ -143,6 +143,8 @@ export interface ResolvedWaterwaySegment {
   bankBreaks?:{left:Array<[number,number]>;right:Array<[number,number]>};
   /** Normalized evidence profile; null is explicitly unresolved. */
   rail?:WaterwayRailProfile|null;
+  /** Explicit source evidence; undefined is unknown, not open. */
+  drainEnclosure?:'open'|'covered';
   /** Covered roadside drainage span, at the adjacent walkable surface elevation. */
   drainCover?: {startY:number;endY:number;startAsl:number;endAsl:number};
 }

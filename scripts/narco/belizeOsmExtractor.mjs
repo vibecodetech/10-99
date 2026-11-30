@@ -352,6 +352,8 @@ export function extractBelizeOsm(pbfPath) {
           name,
           kind: waterway,
           ...waterwayWidth(tags),
+          // Preserve explicit enclosure evidence; unknown is not an open/closed assertion.
+          ...(tags.covered==='yes'||tags.covered==='no'?{enclosure:{kind:tags.covered==='yes'?'covered':'open',source:'osm_covered',value:tags.covered}}:tags.tunnel==='culvert'?{enclosure:{kind:'covered',source:'osm_tunnel',value:tags.tunnel}}:{}),
           coords: pts,
         };
         const touched = new Set();

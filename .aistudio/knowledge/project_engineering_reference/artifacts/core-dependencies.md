@@ -146,3 +146,6 @@ roadPathOwnership.ts isNonVehiclePath → roadContinuationNodes.ts (temporary in
 
 ### v0.1.63
 medianStationJoin.ts exports pure station identity and seam solver; type-only dependency cycle with chunkCorridorTypes.ts. chunkCorridorTypes.ts creates source station metadata → channelCorridorConflicts.ts retains/removes whole spans → measuredCorridorPavements.ts and medianVehicleOpenings.ts clear cut endpoints → medianEndCaps.ts matches station and emits shared section → chunkMedianGeometry.ts / road support. tests/median-station-continuity.ts → scripts/validateGeometry.mjs. Existing chunkResidencyPlan.ts serializes medians, including new metadata. Full generated inventory outstanding.
+
+### v0.1.64
+belizeOsmExtractor.mjs → worldRegistryTypes.ts enclosure → chunkCorridorTopology.ts drainEnclosure → channelCorridorConflicts.ts → drainCoverPlan.ts (finite overlap and miter planning) → chunkChannelGeometry.ts → chunkDrainCoverGeometry.ts → exact SurfaceStripCollider triangles and nonEnterableCover/solidThicknessM in worldCollisionSystem.ts. Existing buildingSlabCollision.ts consumes thickness, characterController.ts consumes querySurface. tests/drain-cover-continuity.ts → scripts/validateGeometry.mjs. No authored source pack mutation. Full generated inventory outstanding.
