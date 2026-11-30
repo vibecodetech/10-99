@@ -1,0 +1,49 @@
+/**
+ * File: src/planet/medianPolygonPlan.ts — finite complex divider obstacle polygons.
+ * L3 topology; owns immutable convex exclusion rings in chunk-local metres.
+ * Depends on medianRoadFootprint.ts, medianTaperProfile.ts,
+ * roundaboutApproachSidewalks.ts, finitePolygonDifference.ts and corridor types.
+ * Consumer medianVehicleOpenings.ts; downstream medianPolygonMesh.ts.
+ * Public planMedianPolygonClips. Deterministic; no IO or source edits.
+ * Applies to corroborated widening profiles with production metric context.
+ * Use exact grade-compatible road overlap polygons, extended only for the
+ * obstacle query (not the median footprint), and measured circular cores.
+ * Null: no polygon path needed; retain legacy bounded interval policy.
+ * Empty residuals are omitted by the mesh emitter. Existing water/bridge
+ * policies precede this plan. No arbitrary infill beyond admitted footprint,
+ * no surveyed divider outline or general union of unrelated source ways.
+ * Tests complex-divider-polygons.ts; recording-audit-register.md; v0.1.90.
+ */
+import {medianRoadOverlap,type RoadTopFootprint} from './medianRoadFootprint.ts';
+import {roundaboutRibbonCut} from './roundaboutApproachSidewalks.ts';
+import {signedPolygonArea,type XZ} from './finitePolygonDifference.ts';
+import type {MedianStripSpec,RoundaboutEnvelope} from './chunkCorridorTypes.ts';
+
+export type MedianPolygonClip=ReadonlyArray<XZ>;
+/** Keep actual two-dimensional exclusion footprints instead of their
+ * longitudinal projection. The latter discards otherwise usable land. */
+export function planMedianPolygonClips(m:MedianStripSpec,roads:readonly RoadTopFootprint[],roundabouts:readonly RoundaboutEnvelope[]):MedianPolygonClip[]|null{
+ if(!m.wideningDivider||!m.taper||(!m.startStation&&!m.endStation))return null;
+ const len=Math.hypot(m.bx-m.ax,m.bz-m.az);
+ if(len<.05)return null;
+ const dx=m.bx-m.ax,dz=m.bz-m.az,{nx,nz}=m.taper;
+ const clips:MedianPolygonClip[]=[];
+ for(const road of roads){
+  // Expand only the query chart so the same actual road boundary can be
+  // clipped against the final joined/rounded surface. No median expansion.
+  const overlap=medianRoadOverlap(m,road,m.widthM/2+.25);
+  if(!overlap)continue;
+  const polygon=overlap.map(v=>({x:m.ax+dx*v.t+nx*v.l,z:m.az+dz*v.t+nz*v.l}));
+  if(Math.abs(signedPolygonArea(polygon))>1e-8)clips.push(polygon);
+ }
+ for(const rb of roundabouts){
+  if(!rb.curve?.measured||!rb.curve.circular)continue;
+  const radius=rb.outerRadiusM+.06;
+  if(!roundaboutRibbonCut({x:m.ax,z:m.az},{x:m.bx,z:m.bz},{x:rb.info.cx,z:rb.info.cz},radius+m.widthM/2))continue;
+  // Circumscribed regular polygon covers the complete measured core plus
+  // the existing 6cm reserve; it cannot leave a sliver inside the ring.
+  const n=Math.max(16,rb.curve.segments),r=radius/Math.cos(Math.PI/n);
+  clips.push(Array.from({length:n},(_,i)=>{const a=2*Math.PI*i/n;return {x:rb.info.cx+r*Math.cos(a),z:rb.info.cz+r*Math.sin(a)};}));
+ }
+ return clips.length?clips:null;
+}

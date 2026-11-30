@@ -14,6 +14,8 @@
  * v0.1.82 narrow and landscaped tapers use rounded polygon emitter;
  * v0.1.83 turf uses finite wide interval from medianTaperProfile.ts;
  * maximum width is conservative collider metadata, exact triangles own support.
+ * v0.1.90 complex widening medians use polygon exclusions through medianEndCaps.ts;
+ * exact residual tops own support, including empty and concave residuals.
  * Failure: degenerate segments emit nothing. Limits: no complete polygon union;
  * unresolved/noncoincident joins remain finite; width/placement estimated.
  * Tests: tests/median-drain-parity.ts. Knowledge: recording-audit-register.md.
@@ -34,7 +36,7 @@ export function emitMedianGeometry(m:MedianStripSpec,curb:PosNormUvBuf,turf:PosN
   const emit=(m:MedianStripSpec,buf:PosNormUvBuf,width:number,centerOffset:number,height:number)=>{
     // Use the common cross-section for both connected curb and inset layers;
     // legacy standalone fixtures retain their rectangular beam contract.
-    const triangles=m.taper||m.roundStart||m.roundEnd||m.startJoin||m.endJoin?emitRoundedMedian(buf,m,width,centerOffset,height,project):(()=>{
+    const triangles=m.polygonClips?.length||m.taper||m.roundStart||m.roundEnd||m.startJoin||m.endJoin?emitRoundedMedian(buf,m,width,centerOffset,height,project):(()=>{
       const top=emitSlopedBeam(buf,{x:m.ax,y:m.yStart+centerOffset,z:m.az},{x:m.bx,y:m.yEnd+centerOffset,z:m.bz},width,height);
       return top?project(...top):[];
     })();

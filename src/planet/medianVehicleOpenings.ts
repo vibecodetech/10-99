@@ -8,6 +8,8 @@
  * v0.1.88 medianPairedEdgeFit.ts fits small defining-road side overlaps before
  * full-width cuts; all remaining road and ring conflicts retain precedence.
  * v0.1.89 broad-phase set contains only AABB-qualified footprints.
+ * v0.1.90 medianPolygonPlan.ts preserves 2D residuals for corroborated
+ * widening profiles with production context; legacy intervals otherwise.
  * Consumer chunkCorridorTopology.ts; tests civil-corridor-integration.ts.
  * Public cutMedianVehicleOpenings; local metres, WGS84 endpoints, ASL.
  * Preserve original median grade and width on remaining spans; remove sections
@@ -21,6 +23,7 @@
  * v0.1.80 median-road-footprints.ts covers AUD-05/09/12. Tests short-median-continuity.ts,
  * narrow-median-taper.ts; CHANGELOG v0.1.80-alpha. Candidate.
  */
+import {planMedianPolygonClips} from './medianPolygonPlan.ts';
 import {fitPairedMedianEdges} from './medianPairedEdgeFit.ts';
 import {roundaboutRibbonCut} from './roundaboutApproachSidewalks.ts';
 import type {MedianStripSpec,ResolvedRoadCorridor,RoundaboutEnvelope} from './chunkCorridorTypes.ts';
@@ -57,6 +60,11 @@ export function cutMedianVehicleOpenings(medians:readonly MedianStripSpec[],road
       s.maxZ<Math.min(m.az,m.bz)-pad||s.minZ>Math.max(m.az,m.bz)+pad)continue;
    seen.add(s);
   }
+  // Complex widening dividers retain actual polygon conflicts, not their
+  // entire longitudinal projections. The final emitter subtracts the same
+  // polygons from its visual and physical top, including real openings.
+  const polygonClips=context?.metric?planMedianPolygonClips(original,[...seen],roundabouts):null;
+  if(polygonClips){result.push({...original,polygonClips});continue;}
   m=fitPairedMedianEdges(original,[...seen],context?.metric);
   // Preserve the ORIGINAL conservative measured core exclusion even if a
   // lateral edge was fitted; fitting must not introduce new core occupancy.

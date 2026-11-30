@@ -1,0 +1,98 @@
+/**
+ * File: tests/complex-divider-polygons.ts — finite nonconvex divider residual.
+ * Engineering fixture; node fs/assert, three, medianVehicleOpenings.ts,
+ * medianEndCaps.ts, chunkMedianGeometry.ts, polygonResidualBoundary.ts,
+ * medianPolygonMesh.ts, roadSurfaceTriangles.ts, chunkGeometryUtils.ts,
+ * pedestrianDeckSupport.ts, chunkCorridorTopology.ts, localWgs84Metric.ts.
+ * Consumer validateGeometry.mjs. Metres/WGS84, controlled flat grade.
+ * Positive/negative actual mesh and support probes for deep side notch,
+ * retained shoulder, true transverse opening and landscaped curb inset.
+ * Explicit boundary T-junction cancellation and archived production diagnostics.
+ * No survey, browser acceptance, or persistent source modification.
+ * Knowledge recording-audit-register.md; CHANGELOG v0.1.90 candidate.
+ */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import * as T from 'three';
+import {cutMedianVehicleOpenings} from '../src/planet/medianVehicleOpenings.ts';
+import {markExposedMedianEnds} from '../src/planet/medianEndCaps.ts';
+import {emitMedianGeometry} from '../src/planet/chunkMedianGeometry.ts';
+import {residualBoundaryEdges} from '../src/planet/polygonResidualBoundary.ts';
+import {createRoadSurfaceProjector} from '../src/planet/roadSurfaceTriangles.ts';
+import {createPosNormUvBuf,toBufferGeometry} from '../src/planet/chunkGeometryUtils.ts';
+import {deckTriangleElevation} from '../src/planet/pedestrianDeckSupport.ts';
+import {resolveChunkCorridorTopology} from '../src/planet/chunkCorridorTopology.ts';
+import {localWgs84Metric} from '../src/geodesy/localWgs84Metric.ts';
+import type {MedianStripSpec,ResolvedRoadCorridor} from '../src/planet/chunkCorridorTypes.ts';
+import type {SurfaceStripCollider} from '../src/planet/worldCollisionSystem.ts';
+import type {NarcoChunkData} from '../src/world/worldRegistryTypes.ts';
+
+const my=111132,mx=111320,metric={metersPerLat:my,metersPerLon:mx},context={junctions:new Map(),landings:new Map(),metric};
+function road(id:string,points:[number,number][],width:number):ResolvedRoadCorridor{
+ const coords=points.map(([x,z]):[number,number]=>[-z/my,x/mx]),n=points.length-1;
+ return {road:{id,name:id,highway:'primary',surface:'concrete',width,bridge:false,coords},
+  pts:points.map(([e,s],i)=>({e,s,y:1,rawElev:1,curveDrop:0,lat:coords[i][0],lon:coords[i][1],key:id+i,overCanal:false})),
+  width,halfW:width/2,layerY:.14,isFootway:false,isMajor:true,isResidential:false,roundabout:null,
+  leftEdgeMode:Array(n).fill('none'),rightEdgeMode:Array(n).fill('none'),leftSidewalkBreaks:Array.from({length:n},()=>[]),rightSidewalkBreaks:Array.from({length:n},()=>[]),
+  segIsCulvert:Array(n).fill(false),segInRoundaboutZone:Array(n).fill(false)};
+}
+const station=(t:number)=>({opponentId:'paired',station:t,e:t*40,s:-5,side:1 as const,nx:0,nz:1});
+const m:MedianStripSpec={roadId:'owner',roadName:'Fixture Median',ax:0,az:0,bx:40,bz:0,lat1:0,lon1:0,lat2:0,lon2:40/mx,
+ widthM:8,taper:{startWidthM:4,endWidthM:8,nx:0,nz:1},wideningDivider:true,yStart:1.26,yEnd:1.26,aslStart:1.26,aslEnd:1.26,startStation:station(0),endStation:station(1)};
+const side=road('paired',[[10,3],[20,3]],3);
+const legacy=cutMedianVehicleOpenings([m],[side]);
+assert.ok(legacy.length>=2);
+const planned=cutMedianVehicleOpenings([m],[side],context);
+assert.equal(planned.length,1);assert.ok(planned[0].polygonClips?.length);
+const mat=new T.MeshBasicMaterial({side:T.DoubleSide});
+function built(ms:MedianStripSpec[]){
+ const curb=createPosNormUvBuf(),turf=createPosNormUvBuf(),strips:SurfaceStripCollider[]=[];
+ for(const v of markExposedMedianEnds(ms))emitMedianGeometry(v,curb,turf,strips,createRoadSurfaceProjector(0,0,my,mx));
+ const meshes=[curb,turf].filter(v=>v.pos.length).map(v=>new T.Mesh(toBufferGeometry(v)!,mat));
+ return {meshes,strips};
+}
+const v=built(planned),old=built(legacy);
+const probe=(v:ReturnType<typeof built>,x:number,z:number,expected:boolean)=>{
+ const hit=new T.Raycaster(new T.Vector3(x,20,z),new T.Vector3(0,-1,0)).intersectObjects(v.meshes).find(h=>h.face&&h.face.normal.y>.5);
+ const h=Math.max(...v.strips.map(s=>deckTriangleElevation(s.triangles??[],-z/my,x/mx)??-Infinity));
+ assert.equal(!!hit,expected,'mesh '+x+','+z);assert.equal(Number.isFinite(h),expected,'support '+x+','+z);
+ if(hit)assert.ok(Math.abs(hit.point.y-h)<.001);
+};
+// Deep nonconvex notch: keep the safe opposite shoulder and center even
+// though the old full-width cut removed the whole longitudinal section.
+for(const x of [11,15,19]){
+ probe(old,x,0,false);probe(v,x,0,true);probe(v,x,-1.5,true);
+ probe(v,x,2,false);probe(v,x,1.4,true);probe(v,x,5,false);
+}
+probe(v,8,2,true);probe(v,24,2.5,true);
+// Turf remains inset beside the new road-facing perimeter, not over it.
+assert.equal(deckTriangleElevation(v.strips[1].triangles!,-1.4/my,15/mx),null);
+assert.ok(deckTriangleElevation(v.strips[1].triangles!,0,15/mx)!==null);
+// An actual transverse street must cut the entire divider, not fill it.
+const cross=road('cross',[[28,-10],[28,10]],3);
+const opened=built(cutMedianVehicleOpenings([m],[side,cross],context));
+for(const z of [-2,0,2])probe(opened,28,z,false);
+probe(opened,24,0,true);probe(opened,34,0,true);
+// Internal edge cancellation must handle a T-junction, not leave an
+// artificial vertical curb wall across the middle of a continuous island.
+const p=(x:number,z:number)=>({x,z,y:1});
+const edges=residualBoundaryEdges([[p(0,0),p(0,2),p(2,2),p(2,0)],[p(2,0),p(2,1),p(4,1),p(4,0)],[p(2,1),p(2,2),p(4,2),p(4,1)]]);
+assert.ok(edges.every(([a,b])=>!(Math.abs(a.x-2)<1e-8&&Math.abs(b.x-2)<1e-8)));
+assert.ok(Math.abs(edges.reduce((s,[a,b])=>s+Math.hypot(b.x-a.x,b.z-a.z),0)-12)<1e-6);
+for(const q of [v,old,opened])for(const mesh of q.meshes)mesh.geometry.dispose();
+// Production topology using the actual owner-route archive. Log locations
+// and count nonempty emitted residuals; never call these surveyed shapes.
+const pack=JSON.parse(fs.readFileSync('public/narco-world/regions/belize/chunk_packs/pack_r9_c5.json','utf8')) as Record<string,NarcoChunkData>;
+const lat=17.5077,lon=-88.1972,q=localWgs84Metric(lat);
+const top=resolveChunkCorridorTopology(pack.bz_r90_c57,lat,lon,q.metersPerLat,q.metersPerLon,{sampleElevation:()=>2});
+const complex=top.medians.filter(m=>m.polygonClips?.length);
+const records:object[]=[];
+for(const m of complex){
+ const curb=createPosNormUvBuf(),turf=createPosNormUvBuf(),strips:SurfaceStripCollider[]=[];
+ emitMedianGeometry(m,curb,turf,strips,createRoadSurfaceProjector(lat,lon,q.metersPerLat,q.metersPerLon));
+ if(curb.pos.length)records.push({roadId:m.roadId,lat:m.lat1,lon:m.lon1,clips:m.polygonClips!.length,topTriangles:strips.reduce((s,v)=>s+(v.triangles?.length??0),0)});
+}
+assert.ok(records.length>0,'actual archive must exercise nonempty complex divider polygon emission');
+console.log('Archived complex divider residuals '+JSON.stringify({candidates:complex.length,nonempty:records.length,inspection:records.slice(0,12)}));
+mat.dispose();
+console.log('Complex divider polygon difference: independent mesh/support notch and crossing probes, curb inset, T-junction boundary PASS');

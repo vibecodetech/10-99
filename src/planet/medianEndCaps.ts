@@ -18,11 +18,14 @@
  * v0.1.68 medianTaperProfile.ts provides owner-frame variable lateral width;
  * tests narrow-median-taper.ts; CHANGELOG v0.1.68.
  * v0.1.83 cap lengths follow each local endpoint width, not maximum profile width.
+ * v0.1.90 medianPolygonMesh.ts subtracts actual road/core polygons after
+ * constructing the finite outline, sharing concrete and turf topology.
  * v0.1.89 medianWayContinuation.ts verifies opposing source-ID seams using
  * existing vehicle continuation nodes; cut endpoints remain excluded.
  * v0.1.87 corroborated widening divider ends use at most 0.45m longitudinal
  * rounding rather than shrinking broad terminals into long elliptical wedges.
  */
+import {emitClippedMedianPolygon} from './medianPolygonMesh.ts';
 import {medianOwnerStationKey,medianContinuationVerifier} from './medianWayContinuation.ts';
 import {medianWidthAt} from './medianTaperProfile.ts';
 import {canEmitMedianSpan} from './medianSpanLengthPolicy.ts';
@@ -109,6 +112,13 @@ export function emitRoundedMedian(buf:PosNormUvBuf,m:MedianStripSpec,width:numbe
  else if(m.endJoin)ring.push(ribbonJoinEdge(m.endJoin,-1,inset,offset+height/2),ribbonJoinEdge(m.endJoin,1,inset,offset+height/2));
  else ring.push(p(end,-r),p(end,r));
  const center=p((start+end)/2,0),triangles:DeckTriangle[]=[];
+ if(m.polygonClips?.length){
+  // The actual joined edges are exempt from perimeter walls, not clipping.
+  const internal:(readonly[RoadSurfacePoint,RoadSurfacePoint])[]=[];
+  if(!roundStart&&m.startJoin)internal.push([ring[0],ring[1]]);
+  if(!roundEnd&&m.endJoin)internal.push([ring[endEdge],ring[endEdge+1]]);
+  return emitClippedMedianPolygon(buf,ring,center,m.polygonClips,inset,height,internal,project);
+ }
  for(let i=0;i<ring.length;i++){
   let a=ring[i],b=ring[(i+1)%ring.length];
   if(Math.hypot(a.x-b.x,a.z-b.z)<1e-8)continue;

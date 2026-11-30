@@ -6,6 +6,11 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.90-alpha] — Constructive complex divider polygon residuals
+- Corroborated widening median profiles now retain finite grade-compatible road and measured roundabout exclusion polygons, rather than projecting every overlap to a full-width longitudinal cut. Apply difference to final grade-following concrete and turf tops; retain actual residual areas and holes, emit exact support and exposed boundary walls only. Turf inset around new boundaries is conservative.
+- Existing candidate admission, water/bridge policy, source station joins and non-widening legacy path preserved. No full arbitrary polygon union, surveyed divider boundaries, or dirt/shrub acquisition. Conservative envelope metadata remains for sidewalk clearance.
+- New complex-divider-polygons.ts tests nonconvex side notches, true crossing, actual mesh/support, inset and internal T-junction cancellation, with nonempty actual archive emission gate. Cloudflare and visual acceptance pending.
+
 ## [0.1.89-alpha] — Audit median continuity across verified opposing source-way splits
 - Shared production median pipeline already applies v0.1.88 to all eligible inferred paired major roads independent of coordinates or finish. Audit found source ID changes prevent otherwise valid station joins.
 - Permit exact same-owner stations to join across verified opposing vehicle continuation nodes; no cut endpoint recovery, unrelated road joins, owner-ID changes or extrapolation. Correct road footprint broad-phase candidate set.

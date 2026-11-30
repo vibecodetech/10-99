@@ -26,6 +26,7 @@
  * v0.1.82 allow finite candidates near measured circular cores; the topology
  * caller clips the complete core before caps/joins. Without ring evidence,
  * retain old exclusion. No source movement, survey or IO. Candidate.
+ * v0.1.90 MedianStripSpec.polygonClips carries finite L3 obstacle polygons.
  * v0.1.87 medianWideningPolicy.ts extends finite corroborated widening profiles;
  * source station graph rejects unanchored wide gaps. Tests widening-dividers.ts.
  *   - Dual-carriageway pairing operates within the supplied chunk road array.
@@ -115,6 +116,8 @@ export interface MedianStripSpec {
   taper?:import('./medianTaperProfile.ts').MedianTaper;
   /** Finite corroborated widening profile; shorter terminal rounding. */
   wideningDivider?:boolean;
+  /** v0.1.90 actual finite exclusion polygons for complex divider emission. */
+  polygonClips?:readonly import('./medianPolygonPlan.ts').MedianPolygonClip[];
   yStart: number;
   yEnd: number;
   aslStart: number;
