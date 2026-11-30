@@ -15,10 +15,15 @@
  * Dependencies:
  *   - `../world/worldRegistryTypes.ts`, `./chunkRoundaboutBuilder.ts`.
  * Invariants:
- *   - Pure functions & immutable data structures; zero side effects or network calls.
+ *   - Math helpers are pure; median resolution mutates caller-owned edge modes
+ *     and normalized break arrays, never archived source data; no network calls.
  * Limitations:
  * v0.1.58 medianPairPolicy.ts bounds pairing to same named/ref opposing finite segments.
- * v0.1.56 reject paired medians on either roundabout approach.
+ * v0.1.56 reject solid paired medians on either roundabout approach.
+ * v0.1.81 finite inner sidewalk exclusion remains active across the approach
+ * boundary; solid island inference still excludes the roundabout zone.
+ * Owns caller-provided edge modes and breaks; tests short-median-continuity.ts.
+ * No source movement, survey, or IO. Status: candidate; Cloudflare pending.
  *   - Dual-carriageway pairing operates within the supplied chunk road array.
  * v0.1.63 medianStationJoin.ts: retain exact owner/opponent station identity for
  * finite median seams; clipping removes station metadata at new cut endpoints.
@@ -286,10 +291,8 @@ export function resolveDualCarriagewayMedians(
     const a=major[ai],b=major[bi];
     if(!canPairCarriageways(a.road,b.road))continue;
     for(let i=0;i<a.pts.length-1;i++){
-      if(a.segInRoundaboutZone[i])continue;
       const p=a.pts[i],q=a.pts[i+1];
       for(let j=0;j<b.pts.length-1;j++){
-        if(b.segInRoundaboutZone[j])continue;
         const u=b.pts[j],v=b.pts[j+1],pad=a.halfW+b.halfW+7.5;
         if(Math.max(p.e,q.e)+pad<Math.min(u.e,v.e)||Math.min(p.e,q.e)-pad>Math.max(u.e,v.e)||
           Math.max(p.s,q.s)+pad<Math.min(u.s,v.s)||Math.min(p.s,q.s)-pad>Math.max(u.s,v.s))continue;
@@ -297,11 +300,15 @@ export function resolveDualCarriagewayMedians(
         if(!span||!medianGradesCompatible(p,q,u,v,a.layerY,b.layerY,span.lo,span.hi))continue;
         const {lo,hi,side,width,offset,nx,nz}=span;
         const mode=side<0?a.leftEdgeMode:a.rightEdgeMode,breaks=side<0?a.leftSidewalkBreaks:a.rightSidewalkBreaks;
-        // A paired inner edge is not a second pedestrian sidewalk. Preserve
-        // unpaired tails; only complete finite coverage changes edge mode.
-        if(hi-lo>=.995)mode[i]='median';
+        // Inner pedestrian exclusion and solid island admission are different
+        // decisions. A finite compatible opposing way can enter the ring zone
+        // before its partner; skipping that pair leaked ordinary sidewalk slabs.
+        // Keep zone modes untouched so measured-ring exterior restoration can
+        // still recover legitimate unpaired tails using the same finite cuts.
+        if(!a.segInRoundaboutZone[i]&&hi-lo>=.995)mode[i]='median';
         else breaks[i].push([lo,hi]);
-        if(ai>=bi||width<.45)continue;
+        // Do not invent new solid splitter geometry inside the ring envelope.
+        if(a.segInRoundaboutZone[i]||b.segInRoundaboutZone[j]||ai>=bi||width<.45)continue;
         const len=Math.hypot(q.e-p.e,q.s-p.s);
         // Preserve finite source subdivisions until the shared station join pass.
         if(!canRetainMedianCandidate((hi-lo)*len,true))continue;

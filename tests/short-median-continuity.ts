@@ -7,7 +7,9 @@
  * Local metres/WGS84, deterministic, no persistent mutation/browser/survey.
  * Contract: retain 0.6m source subdivision with exact shared boundary,
  * independent mesh/support and true vehicle opening negatives.
- * Knowledge world-reconstruction.md; CHANGELOG v0.1.67. Candidate.
+ * v0.1.81 asymmetric roundabout-zone boundaries: finite inner sidewalk
+ * exclusions survive, outer sides and grade-separated controls stay intact.
+ * Knowledge recording-audit-register.md; CHANGELOG v0.1.81. Candidate.
  */
 import assert from 'node:assert/strict';
 import * as T from 'three';
@@ -58,5 +60,30 @@ const cross=road('cross',[[10.3,-5],[10.3,12]],'Cross Street',3);
 const cut=markExposedMedianEnds(cutMedianVehicleOpenings(candidates,[cross]));
 assert.ok(cut.length>=2);assert.ok(cut.every(m=>Math.max(m.ax,m.bx)<10.3||Math.min(m.ax,m.bx)>10.3));
 assert.ok(cut.every(m=>Math.hypot(m.bx-m.ax,m.bz-m.az)>=1));
+// One approach enters the ring exclusion earlier than its opposite way.
+// Only the paired interval is non-pedestrian; no solid is inferred in the ring.
+const approach=road('approach',[[0,0],[20,0]]),opposite=road('opposite',[[15,8],[5,8]]);
+opposite.segInRoundaboutZone[0]=true;
+opposite.leftEdgeMode[0]='none';opposite.rightEdgeMode[0]='none';
+assert.equal(resolveDualCarriagewayMedians([approach,opposite],my,mx).length,0);
+assert.deepEqual(approach.rightSidewalkBreaks[0],[[.25,.75]]);
+assert.equal(approach.rightEdgeMode[0],'sidewalk');
+assert.deepEqual(approach.leftSidewalkBreaks[0],[]);
+assert.deepEqual(opposite.rightSidewalkBreaks[0],[[0,1]]);
+assert.equal(opposite.rightEdgeMode[0],'none');
+assert.deepEqual(opposite.leftSidewalkBreaks[0],[]);
+// Complete overlap suppresses only the ordinary inner sidewalk.
+const full=road('full',[[0,0],[20,0]]),ring=road('ring',[[20,8],[0,8]]);
+ring.segInRoundaboutZone[0]=true;
+assert.equal(resolveDualCarriagewayMedians([full,ring],my,mx).length,0);
+assert.equal(full.rightEdgeMode[0],'median');
+assert.equal(full.leftEdgeMode[0],'sidewalk');
+// A grade-separated opponent must not remove either real pedestrian side.
+const high=road('high',[[20,8],[0,8]]),low=road('low',[[0,0],[20,0]]);
+high.segInRoundaboutZone[0]=true;
+for(const q of high.pts)q.y+=3;
+assert.equal(resolveDualCarriagewayMedians([low,high],my,mx).length,0);
+assert.equal(low.rightEdgeMode[0],'sidewalk');
+assert.deepEqual(low.rightSidewalkBreaks[0],[]);
 mesh.geometry.dispose();material.dispose();
 console.log('Short paired median subdivision, 20 exact mesh/support probes, isolated fragment and true vehicle opening PASS');

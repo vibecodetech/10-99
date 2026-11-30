@@ -6,6 +6,11 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.81-alpha] — Finite inner sidewalk ownership at roundabout boundaries
+- Owner 2026-11-30 video and annotated v0.1.63 screenshots: detached interior slabs, median discontinuity, and grass between road and curb remain visually open.
+- Resolve grade-compatible finite inner sidewalk exclusions even when either paired segment enters a roundabout zone. Retain existing solid-island exclusion and exterior sidewalk restoration; do not fabricate splitter geometry or change road widths.
+- Extend short-median-continuity regression with asymmetric/complete pairing, outer-side and grade-separated controls. Cloudflare and owner acceptance pending. Production unchanged.
+
 ## [0.1.80-alpha] — Finite grade-aware median road conflicts
 - v0.1.79 exact Cloudflare 79/79 and preview PASS. AUD-04 automated validated.
 - AUD-05/09/12: index finite road top triangles using shared miter sections, endpoint extension and circular ring chords; remove blanket owner/parallel exemption. Clip median variable-width envelope against vehicle footprint and compatible local grades; retain zero reserve for near-parallel roads and 0.2m transverse reserve. Maximum width only broad-phase.
