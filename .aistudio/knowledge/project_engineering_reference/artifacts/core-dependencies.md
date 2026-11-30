@@ -188,3 +188,6 @@ channelCorridorConflicts.ts consumes ResolvedWaterwaySegment.drainEnclosure (chu
 
 ### v0.1.77
 roundaboutApproachSidewalks.ts consumes medianPairPolicy.ts medianGradesCompatible + finiteMedianSpan, including resolved layerY; chunkCorridorTopology.ts -> chunkRoadBuilder.ts shared sidewalk mesh/support. tests/roundabout-approach-sidewalks.ts grade controls and archived route probes. Full generated map outstanding.
+
+### v0.1.78 AUD-03
+junctionGapGeometry.ts clips indexed RoadSurfacePoint triangles against local grade bounds and fan-triangulates compatible convex footprints; chunkRoadBuilder.ts and junctionCornerApron.ts consume the unchanged triangle index interface. tests/junction-gap-surfaces.ts adds sloped residual mesh/ray/collision controls. Full generated map remains outstanding.

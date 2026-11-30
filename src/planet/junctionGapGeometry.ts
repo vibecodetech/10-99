@@ -12,6 +12,7 @@
  * piece. Legacy analytic strips cannot subtract. Do not alter median or islands.
  * Full surveyed intersection outlines, cross-chunk ownership and road-road
  * union remain open. v0.1.70 optional finite radius for junctionCornerApron.ts.
+ * v0.1.78 clips indexed triangles to the junction grade slab before subtraction.
  * Tests junction-gap-surfaces.ts, junction-corner-apron.ts.
  */
 import {WGS84_MEAN_RADIUS} from '../constants.ts';
@@ -25,6 +26,24 @@ import type {DeckTriangle} from './pedestrianDeckSupport.ts';
 type Triangle=readonly [RoadSurfacePoint,RoadSurfacePoint,RoadSurfacePoint];
 type Indexed={tri:Triangle;minX:number;maxX:number;minZ:number;maxZ:number};
 const CELL=24;
+// Clip a planar surface polygon against one horizontal grade boundary.
+// Interpolate all local coordinates so the resulting footprint remains exact.
+function clipGrade(poly:readonly RoadSurfacePoint[],height:number,above:boolean):RoadSurfacePoint[]{
+ const out:RoadSurfacePoint[]=[];
+ for(let i=0;i<poly.length;i++){
+  const a=poly[i],b=poly[(i+1)%poly.length],da=above?a.y-height:height-a.y,db=above?b.y-height:height-b.y;
+  if(da>=0)out.push(a);
+  if((da>=0)!==(db>=0)){const t=da/(da-db);out.push({x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t,y:height});}
+ }
+ return out;
+}
+// A triangle intersected with a grade slab is convex; fan triangulation
+// preserves its footprint for existing triangle-only subtraction consumers.
+function compatibleTriangles(tri:Triangle,y:number):Triangle[]{
+ const poly=clipGrade(clipGrade(tri,y-.35,true),y+.35,false),out:Triangle[]=[];
+ for(let i=1;i+1<poly.length;i++){const t:Triangle=[poly[0],poly[i],poly[i+1]];if(Math.abs(signedPolygonArea(t))>1e-9)out.push(t);}
+ return out;
+}
 function cells(minX:number,maxX:number,minZ:number,maxZ:number):string[]{
  const out:string[]=[];
  for(let x=Math.floor(minX/CELL);x<=Math.floor(maxX/CELL);x++)for(let z=Math.floor(minZ/CELL);z<=Math.floor(maxZ/CELL);z++)out.push(x+'_'+z);
@@ -51,8 +70,7 @@ export function createJunctionGapIndex(strips:readonly SurfaceStripCollider[],la
    if(seen.has(t))continue;seen.add(t);
    if(t.maxX<node.e-r||t.minX>node.e+r||t.maxZ<node.s-r||t.minZ>node.s+r)continue;
    // Preserve grade separation; sidewalk tops may be 16 cm above road datum.
-   if(t.tri.some(p=>Math.abs(p.y-y)>.35))continue;
-   out.push(t.tri);
+   out.push(...compatibleTriangles(t.tri,y));
   }
   return out;
  };

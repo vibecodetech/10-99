@@ -6,7 +6,8 @@
  * roadSurfaceTriangles.ts, throughSidewalkContinuity.ts, registry types.
  * Consumer scripts/validateGeometry.mjs. SI metres/WGS84; deterministic, no IO.
  * Independent area, ray and collision probes; preserves true crossing opening.
- * No survey/browser acceptance. Knowledge world-reconstruction.md; v0.1.66.
+ * v0.1.78 independently probes clipped sloping-road mesh and support ownership.
+ * No survey/browser acceptance. Knowledge world-reconstruction.md.
  */
 import assert from 'node:assert/strict';
 import * as T from 'three';
@@ -37,6 +38,18 @@ for(const [x,z,expected] of [[0,0,false],[2,2,false],[0,3.5,true],[0,-3.5,true],
  const hit=new T.Raycaster(new T.Vector3(x,10,z),new T.Vector3(0,-1,0)).intersectObject(mesh)[0],g=coord(x,z),s=sys.querySpawnSurface(g[0],g[1],-1);
  assert.equal(!!hit,expected);assert.equal(s.hasCollider,expected);if(hit)assert.ok(Math.abs(s.elevM-hit.point.y)<.003);
 }
+// A sloping road meets the junction locally but its remote vertices exceed
+// the grade tolerance. Only the compatible footprint may subtract pavement.
+const slope=(x:number,z:number)=>({x,z,y:2.196+.2*x});
+const sloped:SurfaceStripCollider={...roadStrip,triangles:project(slope(-8,1),slope(8,1),slope(8,-1),slope(-8,-1))};
+const sb=createPosNormUvBuf(),si=createJunctionGapIndex([sloped],lat,lon,my,mx),sd=emitJunctionGap(sb,node,lat,lon,my,mx,si(node));assert.ok(sd);
+const sm=new T.Mesh(toBufferGeometry(sb)!,mat),ss=new WorldCollisionSystem();
+ss.registerChunk({chunkId:'slope',minLat:lat-.01,maxLat:lat+.01,minLon:lon-.01,maxLon:lon+.01,strips:[],disks:[sd],barriers:[],buildings:[],culvertCount:0});
+for(const [x,z,expected] of [[0,.3,false],[1,.3,false],[2.5,.3,true],[-2.5,.3,true],[0,2,true]] as const){
+ const hit=new T.Raycaster(new T.Vector3(x,10,z),new T.Vector3(0,-1,0)).intersectObject(sm)[0],g=coord(x,z);
+ assert.equal(!!hit,expected,'sloped junction mesh');assert.equal(ss.querySpawnSurface(g[0],g[1],-1).hasCollider,expected,'sloped junction support');
+}
+sm.geometry.dispose();
 // Actual road build: a side street joins a straight through road. Its
 // opposite sidewalk must remain continuous, the branch-side opening remains.
 const road=(id:string,name:string,width:number,coords:[number,number][]):NarcoRoad=>({id,name,highway:'residential',ref:'',surface:'concrete',width,widthEvidence:{source:'osm_width',value:String(width)},bridge:false,coords});

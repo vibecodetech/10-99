@@ -6,6 +6,10 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.78-alpha] — AUD-03 slope-aware junction pavement
+- Clip indexed road/sidewalk triangles to the provisional junction grade slab before finite pavement subtraction; preserve grade-separated portions.
+- Extend junction-gap-surfaces regression with independent positive/negative mesh-ray and collision probes. Exact Cloudflare validation pending; no owner acceptance or survey.
+
 ## [0.1.77-alpha] — Grade-aware roundabout approach sidewalks
 - AUD-02: preserve sidewalks beside grade-incompatible opposing carriageways; retain same-grade median exclusions and existing ring, crossing and obstacle checks.
 - Extend grade controls; archived Belize City mesh/ray/support tests retained. Exact Cloudflare validation pending.
