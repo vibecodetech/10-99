@@ -10,16 +10,18 @@
  * Non-enterable cover is a surface recovery boundary, not an underground room.
  * Deterministic; missing cover metadata is an explicit error.
  * Tests tests/drain-cover-continuity.ts; knowledge world-reconstruction.md;
- * CHANGELOG v0.1.64-alpha. Candidate.
+ * v0.1.79 drainPavementCoverage.ts shares exact bearing width. CHANGELOG v0.1.79-alpha. Candidate.
  */
 import {pushQuadUV,type PosNormUvBuf} from './chunkGeometryUtils.ts';
 import {createRoadSurfaceProjector,type RoadSurfacePoint} from './roadSurfaceTriangles.ts';
 import type {ResolvedWaterwaySegment} from './chunkCorridorTypes.ts';
 import type {DrainCoverJoin} from './drainCoverPlan.ts';
+import {drainCoverHalfWidth} from './drainPavementCoverage.ts';
 import type {SurfaceStripCollider} from './worldCollisionSystem.ts';
 export function emitDrainCover(seg:ResolvedWaterwaySegment,buf:PosNormUvBuf,strips:SurfaceStripCollider[],my:number,mx:number,joins?:{start?:DrainCoverJoin;end?:DrainCoverJoin}):void{
  const c=seg.drainCover;if(!c)throw Error('Missing drain cover plan '+seg.waterwayId);
- const h=seg.halfW+.24,thickness=.18;
+ // Match the same slab bearing width used by the containment planner.
+ const h=drainCoverHalfWidth(seg.halfW),thickness=.18;
  const edge=(end:boolean,side:-1|1):RoadSurfacePoint=>{
   const p=end?seg.b:seg.a,j=end?joins?.end:joins?.start;
   return {x:p.e+side*h*(j?.nx??seg.nx)*(j?.scale??1),z:p.s+side*h*(j?.nz??seg.nz)*(j?.scale??1),y:j?.y??(end?c.endY:c.startY)};

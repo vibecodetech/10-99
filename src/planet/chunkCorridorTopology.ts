@@ -48,7 +48,9 @@
  * v0.1.65 bounded cross-way seam from roadContinuationSection.ts; skip only
  * matching adjacent continuation rectangles in sidewalk cut pass.
  * v0.1.71 roundaboutApproachSidewalks.ts restores finite measured-ring sides
- * before crossing cuts; preserves median and drain classification. Tests roundabout-approach-sidewalks.ts.
+ * before crossing cuts; preserves median classification. Tests roundabout-approach-sidewalks.ts.
+ * v0.1.79 drainCoverPlan.ts runs after final pedestrian cuts with shared
+ * road sections; channelCorridorConflicts.ts is pure median filtering.
  * Oversized existing topology remains refactor debt.
  */
 
@@ -69,6 +71,8 @@ import {inlandRiverOffset} from '../world/inlandRiverDatum.ts';
 import {resolveMeasuredPavements,suppressMeasuredMedians,cutMeasuredPedestrianSpans} from './measuredCorridorPavements.ts';
 import {hasObservedYellowCanalRail,reconstructWaterway} from '../world/reconstructionCorrections.ts';
 import {resolveChannelConflicts} from './channelCorridorConflicts.ts';
+import {resolveDrainCovers} from './drainCoverPlan.ts';
+import {northFrontLandingSections} from './northFrontLanding.ts';
 import {WGS84_MEAN_RADIUS} from '../constants.ts';
 import type {ElevationSampler} from './constructionElevationMemo.ts';
 import type {NarcoChunkData, NarcoRoad} from '../world/worldRegistryTypes.ts';
@@ -629,7 +633,7 @@ export function resolveChunkCorridorTopology(
 
   // 5. Dual-carriageway central median detection (Freetown Rd / Central American Blvd)
   const candidateMedians = resolveDualCarriagewayMedians(resolvedRoads, metersPerLat, metersPerLon);
-  const dryMedians=resolveChannelConflicts(candidateMedians, resolvedRoads, waterwaySegments);
+  const dryMedians=resolveChannelConflicts(candidateMedians, waterwaySegments);
   // Cut actual vehicle connections through inferred islands before emission.
   const measuredPavements=resolveMeasuredPavements(chunk,resolvedRoads,toLocalRaw,metersPerLat,metersPerLon);
   const medians=markExposedMedianEnds(cutMedianVehicleOpenings(measuredPavements.length?suppressMeasuredMedians(dryMedians):dryMedians,resolvedRoads));
@@ -637,14 +641,16 @@ export function resolveChunkCorridorTopology(
   // 6. Mid-segment road crossing & T-junction sidewalk break resolution
   //    Ensures sidewalks and curbs NEVER obstruct intersecting streets!
   // Recover only measured-ring approach sidewalk intervals outside the
-  // actual circulating pavement. Run after drain inference and median pairing
-  // so those existing ownership decisions are unchanged, before all vehicle,
+  // actual circulating pavement. Run after median pairing and before drain
+  // inference, so final pedestrian ownership is available for enclosure. Before all vehicle,
   // measured pavement and mapped path cuts which still take precedence.
   restoreRoundaboutApproachSidewalks(resolvedRoads,roundabouts,junctions,waterwaySegments,chunk,anchorLat,anchorLon,metersPerLat,metersPerLon);
   resolveSidewalkCrossingBreaks(resolvedRoads, junctions);
   cutMeasuredPedestrianSpans(resolvedRoads,measuredPavements);
   // Resolve ownership only after all vehicle and measured pavement cuts.
   cutInferredSidewalkOverlaps(resolvedRoads);
+  // Infer drainage covers only from the final finite pedestrian intervals.
+  resolveDrainCovers(waterwaySegments,resolvedRoads,{junctions,landings:northFrontLandingSections(chunk.roads,metersPerLat,metersPerLon)});
 
   return {
     roads: resolvedRoads,

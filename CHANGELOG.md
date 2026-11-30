@@ -6,6 +6,12 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.79-alpha] — Require full finite pavement containment for inferred drain covers
+- v0.1.78 exact Cloudflare 79/79 geometry and preview PASS; AUD-01–03 verified automated.
+- AUD-04: replace expanded overlap tests with complete slab-width containment (including shared 0.24m bearing on each side) in finite straight pavement ribbons. Unknown covers use final road/path/sidewalk cuts, compatible linear grades and clear stale metadata. Explicit covered fallback and explicit open precedence retained. Conservative rejection of uncertain miter/corner/roundabout/landing/rough road and inferred bend joins.
+- Separate pure channel/median filtering from final drainage enclosure planning. Extend existing drain-cover-continuity with containment, finite end, path/sidewalk cut, grade and stale-plan controls; 79 suites pending Cloudflare.
+- No surveyed enclosure, full polygon union, actual recorded drain acceptance or production change.
+
 ## [0.1.78-alpha] — AUD-03 slope-aware junction pavement
 - Clip indexed road/sidewalk triangles to the provisional junction grade slab before finite pavement subtraction; preserve grade-separated portions.
 - Extend junction-gap-surfaces regression with independent positive/negative mesh-ray and collision probes. Exact Cloudflare validation pending; no owner acceptance or survey.

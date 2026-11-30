@@ -4,73 +4,46 @@
  * reconcile contiguous slab endpoints at bends without covering open waterways.
  * Layer L3, mutates caller-owned drainCover metadata only. No mesh, IO,
  * sanitary sewer inference, manhole placement, survey or hydraulic simulation.
- * Depends on chunkCorridorTypes.ts (types/math) and roadCrossingIntervals.ts.
- * Consumers channelCorridorConflicts.ts and chunkDrainCoverGeometry.ts.
+ * Depends on chunkCorridorTypes.ts, roadCrossingIntervals.ts, drainPavementCoverage.ts.
+ * Consumers chunkCorridorTopology.ts, chunkChannelGeometry.ts, chunkDrainCoverGeometry.ts.
  * Local metres, ASL metres, WGS84 degrees. Deterministic, finite source spans.
  * Contract: explicitly open drains remain open; explicitly covered drains
  * receive a provisional bank-grade cover when no pavement grade is available.
- * Unknown drains require full longitudinal coverage by finite pavement
- * corridors; partial overlap does not cover the rest of a segment.
+ * v0.1.79 unknown drains require full slab-width containment, final path
+ * cuts and compatible linear grade via drainPavementCoverage.ts. Recompute
+ * clears stale cover metadata. Inferred bends cannot extend past proven width.
  * Ambiguous or incompatible seams remain separate. No underground access.
  * Tests tests/drain-cover-continuity.ts; knowledge world-reconstruction.md,
- * core-dependencies.md; CHANGELOG v0.1.64-alpha. Candidate.
+ * core-dependencies.md; CHANGELOG v0.1.79-alpha. Candidate.
  */
-import {pointToSegmentDist2D,type ResolvedRoadCorridor,type ResolvedWaterwaySegment} from './chunkCorridorTypes.ts';
-import {footwayVehicleCut,pedestrianOpenSpans} from './roadCrossingIntervals.ts';
+import type {ResolvedRoadCorridor,ResolvedWaterwaySegment} from './chunkCorridorTypes.ts';
+import {pedestrianOpenSpans} from './roadCrossingIntervals.ts';
+import {drainPavementCandidates,drainCoverHalfWidth,type DrainPavementContext} from './drainPavementCoverage.ts';
 
-type Segment={ax:number;az:number;bx:number;bz:number;len:number;halfW:number};
-type Candidate={span:[number,number];distance:number;level:(e:number,s:number)=>{y:number;asl:number}};
-
-function candidates(w:ResolvedWaterwaySegment,roads:readonly ResolvedRoadCorridor[]):Candidate[]{
- const result:Candidate[]=[];
- const seg:Segment={ax:w.a.e,az:w.a.s,bx:w.b.e,bz:w.b.s,len:w.len,halfW:w.halfW};
- for(const road of roads){
-  if(road.roundabout||road.road.bridge||road.road.highway==='steps')continue;
-  for(let i=0;i<road.pts.length-1;i++){
-   const a=road.pts[i],b=road.pts[i+1],len=Math.hypot(b.e-a.e,b.s-a.s);
-   if(len<.2)continue;
-   const x=(w.a.e+w.b.e)/2,z=(w.a.s+w.b.s)/2,sw=road.isMajor?1.55:1.15;
-   const max=road.halfW+sw+w.halfW+.2+w.len/2;
-   if(x<Math.min(a.e,b.e)-max||x>Math.max(a.e,b.e)+max||z<Math.min(a.s,b.s)-max||z>Math.max(a.s,b.s)+max)continue;
-   const q=pointToSegmentDist2D(x,z,a.e,a.s,b.e,b.s);
-   const side=(x-a.e)*(-(b.s-a.s)/len)+(z-a.s)*(b.e-a.e)/len;
-   const edge=side<0?road.leftEdgeMode[i]:road.rightEdgeMode[i];
-   const onRoad=q.dist<=road.halfW+w.halfW;
-   if(!road.isFootway&&!onRoad&&edge!=='sidewalk')continue;
-   // Use finite vehicle/path or eligible sidewalk envelope, never an infinite
-   // extension. The same interval clip used for crossings bounds the overlap.
-   const target={ax:a.e,az:a.s,bx:b.e,bz:b.s,len,halfW:road.halfW+(!onRoad&&!road.isFootway?sw:0)};
-   const span=footwayVehicleCut(seg,target);
-   if(!span)continue;
-   const offset=road.layerY+(!onRoad&&!road.isFootway?.16:0)-.015;
-   const level=(e:number,s:number)=>{
-    const t=pointToSegmentDist2D(e,s,a.e,a.s,b.e,b.s).t;
-    return {y:a.y+(b.y-a.y)*t+offset,asl:a.rawElev+(b.rawElev-a.rawElev)*t+offset};
-   };
-   result.push({span,distance:q.dist,level});
-  }
- }
- return result;
-}
-
-export function resolveDrainCovers(water:readonly ResolvedWaterwaySegment[],roads:readonly ResolvedRoadCorridor[]):void{
+export function resolveDrainCovers(water:readonly ResolvedWaterwaySegment[],roads:readonly ResolvedRoadCorridor[],context?:DrainPavementContext):void{
  for(const w of water){
+  // Recomputing after source/ownership changes must not retain stale covers.
+  delete w.drainCover;
   if(w.kind!=='drain'||w.drainEnclosure==='open')continue;
-  const options=candidates(w,roads);
-  // A midpoint hit is insufficient: the entire finite source segment must
-  // have pavement overlap. Keep any unresolved tails open, not fictitious.
-  const uncovered=pedestrianOpenSpans(options.map(c=>c.span));
-  if(options.length&&!uncovered.some(([a,b])=>(b-a)*w.len>.001)){
-   const at=(t:0|1)=>{
-    const c=options.filter(c=>c.span[0]<=t+1e-9&&c.span[1]>=t-1e-9).sort((a,b)=>a.distance-b.distance)[0];
-    if(!c)return null;
-    const p=t===0?w.a:w.b;return c.level(p.e,p.s);
-   };
-   const a=at(0),b=at(1);
-   if(a&&b){w.drainCover={startY:a.y,endY:b.y,startAsl:a.asl,endAsl:b.asl};continue;}
+  const options=drainPavementCandidates(w,roads,context);
+  // All longitudinal stations need a contained full-width section. The
+  // proposed linear cover grade must agree with those same candidate grades,
+  // preventing unrelated vertically separated pavement from filling a gap.
+  const at=(t:0|1)=>options.filter(c=>c.span[0]<=t+1e-9&&c.span[1]>=t-1e-9).sort((a,b)=>a.distance-b.distance)[0]?.level(t);
+  const a=at(0),b=at(1);
+  if(a&&b){
+   const compatible=options.filter(c=>c.span.every(t=>{
+    const v=c.level(t),y=a.y+(b.y-a.y)*t,asl=a.asl+(b.asl-a.asl)*t;
+    // 1cm numerical/grade tolerance is provisional, smaller than the
+    // 1.5cm setback beneath the pavement. Both affine endpoints suffice.
+    return Math.abs(v.y-y)<=.01&&Math.abs(v.asl-asl)<=.01;
+   }));
+   if(compatible.length&&!pedestrianOpenSpans(compatible.map(c=>c.span)).some(([u,v])=>(v-u)*w.len>1e-6)){
+    w.drainCover={startY:a.y,endY:b.y,startAsl:a.asl,endAsl:b.asl};continue;
+   }
   }
-  // Explicit source enclosure is separate from estimated road overlap.
-  // Without a surveyed slab datum use the retained bank grade provisionally.
+  // Explicit enclosure evidence does not depend on an inferred pavement
+  // footprint; retain the existing provisional bank-grade fallback.
   if(w.drainEnclosure==='covered')w.drainCover={startY:w.bankTopY,endY:w.bankTopY,startAsl:w.bankTopAsl,endAsl:w.bankTopAsl};
  }
 }
@@ -94,9 +67,13 @@ export function planDrainCoverJoins(water:readonly ResolvedWaterwaySegment[]):Ma
   const a=list.find(p=>p.end)!.w,b=list.find(p=>!p.end)!.w,ac=a.drainCover!,bc=b.drainCover!;
   if(a===b||Math.abs(a.halfW-b.halfW)>.001||Math.hypot(a.b.e-b.a.e,a.b.s-b.a.s)>.001||
      Math.abs(ac.endAsl-bc.startAsl)>.12||a.nx*b.nx+a.nz*b.nz<.5)continue;
+  // An inferred straight footprint does not prove an expanded bend miter.
+  // Only two explicit covered records retain the legacy curved seam.
+  if((a.drainEnclosure!=='covered'||b.drainEnclosure!=='covered')&&
+     (a.nx*b.nx+a.nz*b.nz<1-1e-10||Math.abs(ac.endY-bc.startY)>.002||Math.abs(ac.endAsl-bc.startAsl)>.002))continue;
   const x=a.nx+b.nx,z=a.nz+b.nz,n=Math.hypot(x,z),nx=x/n,nz=z/n,scale=1/(nx*b.nx+nz*b.nz);
   // Bound the miter relative to each segment length to avoid inverted quads.
-  if((a.halfW+.24)*Math.sqrt(Math.max(0,scale*scale-1))>=Math.min(a.len,b.len)*.45)continue;
+  if(drainCoverHalfWidth(a.halfW)*Math.sqrt(Math.max(0,scale*scale-1))>=Math.min(a.len,b.len)*.45)continue;
   const join={nx,nz,scale,y:(ac.endY+bc.startY)/2,asl:(ac.endAsl+bc.startAsl)/2};
   result.get(a)!.end=join;result.get(b)!.start=join;
  }

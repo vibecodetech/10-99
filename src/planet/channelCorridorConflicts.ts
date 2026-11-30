@@ -1,8 +1,8 @@
 /**
  * File: src/planet/channelCorridorConflicts.ts — median versus channel conflicts.
- * L3 resolved topology; owns returned median subset, delegates drainCover
- * mutation to drainCoverPlan.ts. Depends on chunkCorridorTypes.ts and
- * drainCoverPlan.ts; consumer chunkCorridorTopology.ts. Public resolveChannelConflicts.
+ * L3 resolved topology; owns returned median subset, no drainCover mutation.
+ * Depends on chunkCorridorTypes.ts; consumer chunkCorridorTopology.ts.
+ * Public resolveChannelConflicts. v0.1.79 separates late drain enclosure inference.
  * Local east/south metres, WGS84/ASL metadata preserved. Deterministic, no IO.
  * Contract: canal/river and explicitly open drains reject overlapping inferred
  * median strips including provisional 0.5m bank reserve. Covered or unknown
@@ -13,10 +13,9 @@
  * core-dependencies.md, recording-audit-register.md; CHANGELOG v0.1.76.
  * Status candidate; exact Cloudflare and owner acceptance pending.
  */
-import {resolveDrainCovers} from './drainCoverPlan.ts';
-import {pointToSegmentDist2D,segmentIntersect2D,type MedianStripSpec,type ResolvedRoadCorridor,type ResolvedWaterwaySegment} from './chunkCorridorTypes.ts';
+import {pointToSegmentDist2D,segmentIntersect2D,type MedianStripSpec,type ResolvedWaterwaySegment} from './chunkCorridorTypes.ts';
 
-export function resolveChannelConflicts(medians: MedianStripSpec[], roads: ResolvedRoadCorridor[], water: ResolvedWaterwaySegment[]): MedianStripSpec[] {
+export function resolveChannelConflicts(medians: MedianStripSpec[], water: ResolvedWaterwaySegment[]): MedianStripSpec[] {
   // Determine whether a median strip overlaps open water, including its concrete banks.
   // Test both segment endpoints as well as the exact crossing; long parallels are not missed.
   const dry = medians.filter(m=>!water.some(w=>{
@@ -32,7 +31,5 @@ export function resolveChannelConflicts(medians: MedianStripSpec[], roads: Resol
         pointToSegmentDist2D(w.a.e,w.a.s,m.ax,m.az,m.bx,m.bz).dist,
         pointToSegmentDist2D(w.b.e,w.b.s,m.ax,m.az,m.bx,m.bz).dist)<radius;
   }));
-  // Full-span drainage cover classification is independent of median conflicts.
-  resolveDrainCovers(water,roads);
   return dry;
 }

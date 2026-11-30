@@ -191,3 +191,6 @@ roundaboutApproachSidewalks.ts consumes medianPairPolicy.ts medianGradesCompatib
 
 ### v0.1.78 AUD-03
 junctionGapGeometry.ts clips indexed RoadSurfacePoint triangles against local grade bounds and fan-triangulates compatible convex footprints; chunkRoadBuilder.ts and junctionCornerApron.ts consume the unchanged triangle index interface. tests/junction-gap-surfaces.ts adds sloped residual mesh/ray/collision controls. Full generated map remains outstanding.
+
+### v0.1.79
+chunkCorridorTopology.ts -> channelCorridorConflicts.ts pure median subset (removed roads arg); after pedestrian cuts -> drainCoverPlan.ts -> drainPavementCoverage.ts (roadMiterSection.ts, northFrontLanding.ts, roadCrossingIntervals.ts, roadSurfaceAppearance.ts, albertStreetEvidence.ts), same drainCoverHalfWidth -> chunkDrainCoverGeometry.ts; chunkChannelGeometry.ts consumes cover joins and metadata, exact top triangles. tests/drain-cover-continuity.ts and corridor-reconstruction.ts updated. Full regenerated map outstanding; existing topology oversized, new coverage logic isolated.
