@@ -45,6 +45,8 @@
  * v0.1.39: inlandRiverDatum.ts shares river stage with terrain; test inland-terrain-continuity.ts.
  * v0.1.62 roadContinuationNodes.ts excludes pedestrian-only junctions and exact
  * straight same-street splits from vehicle trims; tests/sidewalk-continuation.ts.
+ * v0.1.65 bounded cross-way seam from roadContinuationSection.ts; skip only
+ * matching adjacent continuation rectangles in sidewalk cut pass.
  * Oversized existing topology remains refactor debt.
  */
 
@@ -749,6 +751,16 @@ function resolveSidewalkCrossingBreaks(
             continue;
           }
 
+          // Adjacent sections of the same verified continuation already share
+          // their mitered cross-section. Independent rectangle clipping would
+          // cut a false sidewalk gap at that exact seam. Other pairs still clip.
+          const rB=roads[sB.rIdx];
+          const shared=[rA.pts[sA.sIdx],rA.pts[sA.sIdx+1]].some(p=>{
+            const c=junctions.get(p.key)?.continuation;
+            if(!c||!((c.aId===rA.road.id&&c.bId===rB.road.id)||(c.bId===rA.road.id&&c.aId===rB.road.id)))return false;
+            return rB.pts[sB.sIdx].key===p.key||rB.pts[sB.sIdx+1].key===p.key;
+          });
+          if(shared)continue;
           // Skip nearly parallel non-crossing roads (dual carriageways handled separately)
           const bux = (sB.bx - sB.ax) / sB.len;
           const buz = (sB.bz - sB.az) / sB.len;

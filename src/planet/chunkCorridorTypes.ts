@@ -45,6 +45,8 @@ export interface CorridorVertex {
 }
 
 export interface JunctionNodeInfo {
+  /** Unambiguous same-street endpoint seam, not a vehicle intersection. */
+  continuation?:import('./roadContinuationSection.ts').RoadContinuation;
   key: string;
   count: number;
   maxHalfW: number;

@@ -53,7 +53,10 @@ for(const x of [-.25,-.02,.02,.25])for(const z of [-3.6,3.6]){
 // The true transverse vehicle branch retains a junction and physical opening.
 const tee=resolve([a,b,crossing]);assert.equal(atNode(tee.topology).count,3);
 const other=resolve([a,{...b,name:'Different Street'}]);assert.equal(atNode(other.topology).count,2);
-const bend=resolve([a,{...b,coords:[coord(0,0),coord(16,2)]}]);assert.equal(atNode(bend.topology).count,2);
+// A gentle bend now has a physical common section (v0.1.65); a sharp
+// turn remains a negative junction control, not an unconditional bypass.
+const bend=resolve([a,{...b,coords:[coord(0,0),coord(16,2)]}]);assert.equal(atNode(bend.topology).count,1);assert.ok(atNode(bend.topology).continuation);
+const sharp=resolve([a,{...b,coords:[coord(0,0),coord(0,16)]}]);assert.equal(atNode(sharp.topology).count,2);
 for(const value of Object.values(built))if(value instanceof T.BufferGeometry)value.dispose();
 material.dispose();
 console.log('Straight named way split and pedestrian attachment sidewalk mesh/support; actual junction negative controls PASS');

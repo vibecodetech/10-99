@@ -6,6 +6,11 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.65-alpha] — Shared curved road and sidewalk cross-way sections
+- Owner MS200716 video (225.17s, 23 samples) and seven screenshots approve the continuous median direction, not entire geometry. Preserve median implementation unchanged.
+- Bounded same-street gentle bends across exact mapped way splits use one shared mitered road/sidewalk cross-section; remove duplicate road endpoint extension and false adjacent sidewalk cuts only at that verified seam. Genuine branches, mixed finishes, sharp/short bends and water crossings retain existing handling.
+- 72 registered geometry suites; Cloudflare pending. True junction fillets, narrow median underfill, terrain/water seams and mixed material transitions remain open.
+
 ## [0.1.64-alpha] — Drainage enclosure, physical slab continuity and recovery
 - Preserve explicit source covered/open and tunnel=culvert tags for future extraction; existing archived packs unchanged. Exact mapped Princess Margaret drain enclosure still unknown.
 - Require full finite pavement overlap rather than a midpoint hit for inferred covers; explicit open remains open; explicit covered drain may use provisional bank grade.

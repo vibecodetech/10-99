@@ -56,6 +56,8 @@
  *   - Multi-level stacked motorway interchanges use standard grade decks.
   * v0.1.33: structural ElevationSampler supports exact revision memo and dependency tracing;
  * tests/construction-elevation-dependencies.ts. No change to terrain coordinates or units.
+ * v0.1.65 shared cross-way road/sidewalk miter from roadContinuationSection.ts;
+ * tests/curved-road-continuation.ts. True junction corner reconstruction remains open.
  */
 
 import * as THREE from 'three';
@@ -291,6 +293,12 @@ export function buildChunkRoadsGeometry(
         }
       }
 
+      // At a validated cross-way seam both owners use exactly the same road
+      // and sidewalk section (with orientation adjusted to their own way).
+      const continuation=corridor.junctions.get(p.key)?.continuation;
+      const common=continuation&&(i===0||i===nPts-1)?
+        continuation.aId===road.id?continuation.a:continuation.bId===road.id?continuation.b:undefined:undefined;
+      if(common){mx=common.nx;mz=common.nz;miterFactor=common.scale;}
       // At the two mapped bridge seams both builders use the same miter.
       const landing=(road.id===NORTH_FRONT_BEFORE&&i===nPts-1||road.id===NORTH_FRONT_AFTER&&i===0)?landingSections.get(p.key):undefined;
       if(landing){mx=landing.nx;mz=landing.nz;miterFactor=landing.scale;}
@@ -345,8 +353,9 @@ export function buildChunkRoadsGeometry(
       // on an ambiguous raster/triangle edge. Stay within collider end slack.
       const ux = (b.e - a.e) / segLen, uz = (b.s - a.s) / segLen;
       const shift = (v: {x:number;y:number;z:number}, m:number) => ({x:v.x+ux*m,y:v.y,z:v.z+uz*m});
-      const first = !isClosedLoop && i === 0 ? -0.12 : 0;
-      const last = !isClosedLoop && i === nPts-2 ? 0.12 : 0;
+      // Exact joined cross-sections need no independent endpoint overhang.
+      const first = !isClosedLoop && i === 0 && !corridor.junctions.get(a.key)?.continuation ? -0.12 : 0;
+      const last = !isClosedLoop && i === nPts-2 && !corridor.junctions.get(b.key)?.continuation ? 0.12 : 0;
       const ta=shift(lA,first), tb=shift(rA,first), tc=shift(rB,last), td=shift(lB,last);
       const v0 = arcDist[i] / 8.0;
       const v1 = arcDist[i + 1] / 8.0;

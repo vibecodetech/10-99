@@ -1,44 +1,45 @@
 /**
  * File: src/planet/roadContinuationNodes.ts — vehicle junction classification.
  * Purpose: distinguish actual vehicle intersections from pedestrian attachments
- * and collinear same-street archival way splits.
+ * and bounded same-street archival way splits.
  * Responsibilities: classify existing mapped node counts; preserve vehicle dimensions.
  * Non-responsibilities: road/sidewalk geometry, source modification, bridge grades,
- * inferred path precedence, curved cross-way joins or intersection reconstruction.
+ * inferred path precedence, true intersection reconstruction.
  * Layer: L3 topology. Owns temporary incident lists; mutates caller-owned node map.
  * Depends on chunkCorridorTypes.ts, worldRegistryTypes.ts, roadPathOwnership.ts.
  * Consumer chunkCorridorTopology.ts; downstream chunkRoadBuilder.ts uses count.
  * Public normalizeVehicleJunctions. Local east/south metres; deterministic, no IO.
  * Contract: bridge nodes are untouched, nonvehicle paths do not make a vehicle
- * junction, and only unambiguous collinear matching vehicle endpoints qualify.
- * Unknown road identity, bends, mismatched widths/grades and third vehicle
+ * junction, and only unambiguous matching vehicle endpoints with a safe shared section qualify.
+ * Unknown road identity, sharp bends, mismatched widths/grades and third vehicle
  * incidents retain existing vehicle-junction treatment. No survey claim.
  * Tests tests/sidewalk-continuation.ts; knowledge world-reconstruction.md,
- * core-dependencies.md; CHANGELOG v0.1.62-alpha. Candidate.
+ * core-dependencies.md; CHANGELOG v0.1.65-alpha; tests/curved-road-continuation.ts.
+ * Depends additionally on roadContinuationSection.ts, roadSurfaceAppearance.ts. Candidate.
  */
 import type {CorridorVertex,JunctionNodeInfo} from './chunkCorridorTypes.ts';
 import type {NarcoRoad} from '../world/worldRegistryTypes.ts';
 import {isNonVehiclePath} from './roadPathOwnership.ts';
+import {planRoadContinuationSection,type RoadContinuation} from './roadContinuationSection.ts';
+import {roadSurfaceFinish} from './roadSurfaceAppearance.ts';
 
 type Road={road:NarcoRoad;pts:CorridorVertex[];halfW:number;layerY:number};
-type Incident={r:Road;p:CorridorVertex;neighbor?:CorridorVertex};
+type Incident={r:Road;p:CorridorVertex;neighbor?:CorridorVertex;end:boolean};
 const identity=(s:string|undefined)=>(s??'').trim().toLowerCase().replace(/\s+/g,' ');
 
-/** A straight continuation has precisely two matching outward endpoint rays.
- * Require coincident coordinates, equal width/class/grade and matching nonempty
- * source identity; never assume a similarly oriented unnamed road is the same. */
-function isStraightContinuation(a:Incident,b:Incident):boolean{
-  if(a.r.road.id===b.r.road.id||!a.neighbor||!b.neighbor)return false;
+/** Match two exact endpoint rays before constructing a common miter.
+ * A mixed finish, water crossing or closed/roundabout way stays independent. */
+function continuation(a:Incident,b:Incident):RoadContinuation|null{
+  if(a.r.road.id===b.r.road.id||!a.neighbor||!b.neighbor)return null;
   const ar=a.r.road,br=b.r.road;
   const an=identity(ar.name),bn=identity(br.name),af=identity(ar.ref),bf=identity(br.ref);
-  if(!((an&&an===bn)||(af&&af===bf))||ar.highway!==br.highway)return false;
+  if(!((an&&an===bn)||(af&&af===bf))||ar.highway!==br.highway||
+     roadSurfaceFinish(ar)!==roadSurfaceFinish(br))return null;
+  if([a.p,b.p,a.neighbor,b.neighbor].some(p=>p.overCanal)||[ar,br].some(r=>r.junction==='roundabout'))return null;
   if(Math.abs(a.r.halfW-b.r.halfW)>1e-6||Math.abs(a.r.layerY-b.r.layerY)>1e-6||
-    Math.hypot(a.p.e-b.p.e,a.p.s-b.p.s)>1e-6||Math.abs(a.p.y-b.p.y)>1e-6)return false;
-  // A true collinear split uses the same offset boundary in both builders;
-  // do not pretend that two independently mitered curved endpoints already join.
-  const ax=a.neighbor.e-a.p.e,az=a.neighbor.s-a.p.s,bx=b.neighbor.e-b.p.e,bz=b.neighbor.s-b.p.s;
-  const la=Math.hypot(ax,az),lb=Math.hypot(bx,bz);
-  return la>.05&&lb>.05&&(ax*bx+az*bz)/(la*lb)<-1+1e-12&&Math.abs(ax*bz-az*bx)/(la*lb)<1e-6;
+    Math.hypot(a.p.e-b.p.e,a.p.s-b.p.s)>1e-6||Math.abs(a.p.y-b.p.y)>1e-6)return null;
+  const leg=(i:Incident)=>({id:i.r.road.id,end:i.end,dx:i.neighbor!.e-i.p.e,dz:i.neighbor!.s-i.p.s});
+  return planRoadContinuationSection(leg(a),leg(b),a.r.halfW+1.55);
 }
 
 export function normalizeVehicleJunctions(nodes:Map<string,JunctionNodeInfo>,roads:readonly Road[],bridgeKeys:ReadonlySet<string>):void{
@@ -51,7 +52,7 @@ export function normalizeVehicleJunctions(nodes:Map<string,JunctionNodeInfo>,roa
       if(p.key.startsWith('__sub_')||!nodes.has(p.key))continue;
       const neighbor=i===0?r.pts[1]:i===r.pts.length-1?r.pts[i-1]:undefined;
       const list=incidents.get(p.key)??[];
-      list.push({r,p,neighbor});incidents.set(p.key,list);
+      list.push({r,p,neighbor,end:i===r.pts.length-1});incidents.set(p.key,list);
     }
   }
   for(const [key,node] of nodes){
@@ -66,6 +67,9 @@ export function normalizeVehicleJunctions(nodes:Map<string,JunctionNodeInfo>,roa
     node.maxLayer=Math.max(...list.map(i=>i.r.layerY));
     const highest=list.reduce((a,b)=>b.p.y>a.p.y?b:a);
     node.y=highest.p.y;node.rawElev=highest.p.rawElev;
-    if(list.length===2&&isStraightContinuation(list[0],list[1]))node.count=1;
+    // Both owners receive the same physical section; the count alone would
+    // leave independently oriented road/sidewalk edges disconnected.
+    const joined=list.length===2?continuation(list[0],list[1]):null;
+    if(joined){node.count=1;node.continuation=joined;}
   }
 }

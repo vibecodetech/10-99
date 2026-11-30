@@ -149,3 +149,6 @@ medianStationJoin.ts exports pure station identity and seam solver; type-only de
 
 ### v0.1.64
 belizeOsmExtractor.mjs → worldRegistryTypes.ts enclosure → chunkCorridorTopology.ts drainEnclosure → channelCorridorConflicts.ts → drainCoverPlan.ts (finite overlap and miter planning) → chunkChannelGeometry.ts → chunkDrainCoverGeometry.ts → exact SurfaceStripCollider triangles and nonEnterableCover/solidThicknessM in worldCollisionSystem.ts. Existing buildingSlabCollision.ts consumes thickness, characterController.ts consumes querySurface. tests/drain-cover-continuity.ts → scripts/validateGeometry.mjs. No authored source pack mutation. Full generated inventory outstanding.
+
+### v0.1.65
+roadContinuationSection.ts (pure finite miter) → roadContinuationNodes.ts (identity/grade/finish admission via roadSurfaceAppearance.ts) → JunctionNodeInfo.continuation (chunkCorridorTypes.ts) → chunkRoadBuilder.ts (mesh and exact support) and chunkCorridorTopology.ts (adjacent rectangle exclusion). Existing chunkResidencyPlan.ts serializes junction records. tests/curved-road-continuation.ts and tests/sidewalk-continuation.ts → scripts/validateGeometry.mjs. Full generated inventory outstanding.
