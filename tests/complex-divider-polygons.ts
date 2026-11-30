@@ -8,6 +8,7 @@
  * Positive/negative actual mesh and support probes for deep side notch,
  * retained shoulder, true transverse opening and landscaped curb inset.
  * Explicit boundary T-junction cancellation and archived production diagnostics.
+ * v0.1.91 independent concave outline/duplicate clip area and ray controls.
  * No survey, browser acceptance, or persistent source modification.
  * Knowledge recording-audit-register.md; CHANGELOG v0.1.90 candidate.
  */
@@ -17,6 +18,8 @@ import * as T from 'three';
 import {cutMedianVehicleOpenings} from '../src/planet/medianVehicleOpenings.ts';
 import {markExposedMedianEnds} from '../src/planet/medianEndCaps.ts';
 import {emitMedianGeometry} from '../src/planet/chunkMedianGeometry.ts';
+import {emitClippedMedianPolygon} from '../src/planet/medianPolygonMesh.ts';
+import {subtractConvexPolygon,signedPolygonArea} from '../src/planet/finitePolygonDifference.ts';
 import {residualBoundaryEdges} from '../src/planet/polygonResidualBoundary.ts';
 import {createRoadSurfaceProjector} from '../src/planet/roadSurfaceTriangles.ts';
 import {createPosNormUvBuf,toBufferGeometry} from '../src/planet/chunkGeometryUtils.ts';
@@ -79,6 +82,29 @@ const p=(x:number,z:number)=>({x,z,y:1});
 const edges=residualBoundaryEdges([[p(0,0),p(0,2),p(2,2),p(2,0)],[p(2,0),p(2,1),p(4,1),p(4,0)],[p(2,1),p(2,2),p(4,2),p(4,1)]]);
 assert.ok(edges.every(([a,b])=>!(Math.abs(a.x-2)<1e-8&&Math.abs(b.x-2)<1e-8)));
 assert.ok(Math.abs(edges.reduce((s,[a,b])=>s+Math.hypot(b.x-a.x,b.z-a.z),0)-12)<1e-6);
+// A concave L outline cannot be filled by a center fan. A repeated clip
+// vertex must not duplicate faces. Independent analytical residual area: 12-1=11m².
+const outline=[p(0,0),p(4,0),p(4,2),p(2,2),p(2,4),p(0,4)];
+const duplicateClip=[p(.5,.5),p(1.5,.5),p(1.5,.5),p(1.5,1.5),p(.5,1.5),p(.5,.5)];
+const square=[p(0,0),p(4,0),p(4,4),p(0,4)];
+const residual=subtractConvexPolygon(square,duplicateClip);
+assert.ok(Math.abs(residual.reduce((s,v)=>s+Math.abs(signedPolygonArea(v)),0)-15)<1e-8);
+assert.deepEqual(subtractConvexPolygon(square,[p(4,1),p(5,1),p(5,3),p(4,3)]),[square]);
+const concaveBuf=createPosNormUvBuf();
+const concaveTriangles=emitClippedMedianPolygon(concaveBuf,outline,[duplicateClip],0,.24,[],createRoadSurfaceProjector(0,0,my,mx));
+const concaveGeometry=toBufferGeometry(concaveBuf)!;
+const pos=concaveGeometry.getAttribute('position'),norm=concaveGeometry.getAttribute('normal');
+let area=0;
+for(let i=0;i<pos.count;i+=3){if(norm.getY(i)>.5)area+=Math.abs((pos.getX(i+1)-pos.getX(i))*(pos.getZ(i+2)-pos.getZ(i))-(pos.getZ(i+1)-pos.getZ(i))*(pos.getX(i+2)-pos.getX(i)))/2;}
+assert.ok(Math.abs(area-11)<1e-5,'concave residual area '+area);
+const concaveMesh=new T.Mesh(concaveGeometry,mat);
+for(const [x,z,expected] of [[1,1,false],[3,3,false],[3,1,true],[1,3,true],[1.8,1.8,true]] as const){
+ const hit=new T.Raycaster(new T.Vector3(x,10,z),new T.Vector3(0,-1,0)).intersectObject(concaveMesh).find(h=>h.face&&h.face.normal.y>.5);
+ const support=deckTriangleElevation(concaveTriangles,-z/my,x/mx);
+ assert.equal(!!hit,expected);assert.equal(support!==null,expected);
+ if(hit&&support!==null)assert.ok(Math.abs(hit.point.y-support)<.001);
+}
+concaveGeometry.dispose();
 for(const q of [v,old,opened])for(const mesh of q.meshes)mesh.geometry.dispose();
 // Production topology using the actual owner-route archive. Log locations
 // and count nonempty emitted residuals; never call these surveyed shapes.

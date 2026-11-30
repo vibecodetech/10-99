@@ -1,7 +1,9 @@
 /**
  * File: src/planet/finitePolygonDifference.ts — convex horizontal difference.
  * L3 pure geometry, caller owns inputs and outputs; no rendering, IO, or
- * terrain/source mutation. Depends on no modules; consumer junctionGapGeometry.ts.
+ * terrain/source mutation. Depends on no modules; consumers junctionGapGeometry.ts,
+ * medianPolygonMesh.ts. v0.1.91 removes repeated vertices and preserves an
+ * untouched subject when intersection has no positive area.
  * Public subtractConvexPolygon, signedPolygonArea. Local east/south metres.
  * Contract: subtract a convex clip ring from a convex subject, producing
  * disjoint convex pieces. Boundary-only contact retains subject area; reject
@@ -18,6 +20,17 @@ export function signedPolygonArea(p:readonly XZ[]):number{
  // Relative origin avoids cancellation for distant chunk-local coordinates.
  return p.slice(1,-1).reduce((area,v,i)=>area+cross(p[0],v,p[i+2])/2,0);
 }
+/** Consecutive and closing duplicates are numerical artifacts, not edges. */
+export function cleanPolygonRing<P extends XZ>(poly:readonly P[]):P[]{
+ const out:P[]=[];
+ for(const p of poly){
+  if(!Number.isFinite(p.x)||!Number.isFinite(p.z))throw RangeError('Nonfinite polygon vertex');
+  const q=out.at(-1);
+  if(!q||Math.hypot(p.x-q.x,p.z-q.z)>EPS)out.push(p);
+ }
+ if(out.length>1&&Math.hypot(out[0].x-out[out.length-1].x,out[0].z-out[out.length-1].z)<=EPS)out.pop();
+ return out;
+}
 function halfPlane(poly:readonly XZ[],a:XZ,b:XZ,sign:number):XZ[]{
  if(!poly.length)return [];
  const out:XZ[]=[];
@@ -29,17 +42,25 @@ function halfPlane(poly:readonly XZ[],a:XZ,b:XZ,sign:number):XZ[]{
   if(n>=0)out.push(next);
   prev=next;d=n;
  }
- return Math.abs(signedPolygonArea(out))>EPS?out:[];
+ const clean=cleanPolygonRing(out);
+ return Math.abs(signedPolygonArea(clean))>EPS?clean:[];
 }
 export function subtractConvexPolygon(subject:readonly XZ[],clip:readonly XZ[]):XZ[][]{
- const area=signedPolygonArea(clip);
+ const subjectRing=cleanPolygonRing(subject),clipRing=cleanPolygonRing(clip);
+ const area=signedPolygonArea(clipRing);
  if(Math.abs(area)<=EPS)throw Error('Degenerate convex difference clip');
- if(Math.abs(signedPolygonArea(subject))<=EPS)return [];
- let remainder=[...subject];const outside:XZ[][]=[],sign=Math.sign(area);
+ if(Math.abs(signedPolygonArea(subjectRing))<=EPS)return [];
+ const sign=Math.sign(area);
+ // A disjoint or boundary-only clip must not subdivide a safe face. This
+ // avoids geometric growth from irrelevant neighboring road triangles.
+ let overlap=[...subjectRing];
+ for(let i=0;i<clipRing.length&&overlap.length;i++)overlap=halfPlane(overlap,clipRing[i],clipRing[(i+1)%clipRing.length],sign);
+ if(!overlap.length)return [subjectRing];
+ let remainder=[...subjectRing];const outside:XZ[][]=[];
  // Every piece outside the next clip edge is final. Only the still-inside
  // remainder continues, so output pieces do not overlap in area.
- for(let i=0;i<clip.length&&remainder.length;i++){
-  const a=clip[i],b=clip[(i+1)%clip.length],piece=halfPlane(remainder,a,b,-sign);
+ for(let i=0;i<clipRing.length&&remainder.length;i++){
+  const a=clipRing[i],b=clipRing[(i+1)%clipRing.length],piece=halfPlane(remainder,a,b,-sign);
   if(piece.length)outside.push(piece);
   remainder=halfPlane(remainder,a,b,sign);
  }

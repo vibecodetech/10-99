@@ -18,6 +18,7 @@
  * v0.1.68 medianTaperProfile.ts provides owner-frame variable lateral width;
  * tests narrow-median-taper.ts; CHANGELOG v0.1.68.
  * v0.1.83 cap lengths follow each local endpoint width, not maximum profile width.
+ * v0.1.91 polygon emitter triangulates the full outline rather than a center fan.
  * v0.1.90 medianPolygonMesh.ts subtracts actual road/core polygons after
  * constructing the finite outline, sharing concrete and turf topology.
  * v0.1.89 medianWayContinuation.ts verifies opposing source-ID seams using
@@ -117,7 +118,7 @@ export function emitRoundedMedian(buf:PosNormUvBuf,m:MedianStripSpec,width:numbe
   const internal:(readonly[RoadSurfacePoint,RoadSurfacePoint])[]=[];
   if(!roundStart&&m.startJoin)internal.push([ring[0],ring[1]]);
   if(!roundEnd&&m.endJoin)internal.push([ring[endEdge],ring[endEdge+1]]);
-  return emitClippedMedianPolygon(buf,ring,center,m.polygonClips,inset,height,internal,project);
+  return emitClippedMedianPolygon(buf,ring,m.polygonClips,inset,height,internal,project);
  }
  for(let i=0;i<ring.length;i++){
   let a=ring[i],b=ring[(i+1)%ring.length];

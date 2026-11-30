@@ -6,6 +6,10 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.91-alpha] — Harden complex divider polygon triangulation
+- Remove duplicate polygon vertices, reject nonfinite geometry, and preserve unsplit faces for boundary-only/disjoint clips. Triangulate the actual simple outline using existing Three.js ShapeUtils rather than assuming a center fan. Exact visible top/support parity remains.
+- Add independent L-outline area and hole mesh/support tests and duplicate clip control. No new dependencies. Cloudflare and owner validation pending.
+
 ## [0.1.90-alpha] — Constructive complex divider polygon residuals
 - Corroborated widening median profiles now retain finite grade-compatible road and measured roundabout exclusion polygons, rather than projecting every overlap to a full-width longitudinal cut. Apply difference to final grade-following concrete and turf tops; retain actual residual areas and holes, emit exact support and exposed boundary walls only. Turf inset around new boundaries is conservative.
 - Existing candidate admission, water/bridge policy, source station joins and non-widening legacy path preserved. No full arbitrary polygon union, surveyed divider boundaries, or dirt/shrub acquisition. Conservative envelope metadata remains for sidewalk clearance.

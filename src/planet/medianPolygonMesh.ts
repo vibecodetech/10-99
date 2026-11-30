@@ -1,12 +1,13 @@
 /**
  * File: src/planet/medianPolygonMesh.ts — constructive divider polygon mesh.
  * L3 mesh/support emitter; caller owns buffers and exact physical triangles.
- * Depends on finitePolygonDifference.ts, polygonResidualBoundary.ts,
+ * Depends on Three.js ShapeUtils/Vector2, finitePolygonDifference.ts, polygonResidualBoundary.ts,
  * chunkGeometryUtils.ts, roadSurfaceTriangles.ts, pedestrianDeckSupport.ts.
  * Consumer medianEndCaps.ts. Public emitClippedMedianPolygon.
  * Local east/up/south metres; deterministic; no terrain, IO or source edits.
- * Subtract convex obstacle rings from each original grade-following top
- * triangle. Preserve every residual convex face (including nonconvex
+ * v0.1.91 triangulate the actual simple outline, including concavities,
+ * before subtracting obstacle rings; preserve boundary vertex elevations.
+ * Subtract convex obstacle rings from each grade-following top triangle. Preserve every residual convex face (including nonconvex
  * aggregate outlines/holes), triangulate it, cancel internal edges, and
  * emit walls only along exposed perimeter. Grass uses conservative 0.21m
  * square clearance around clip edges; concrete remains full residual fill.
@@ -14,7 +15,8 @@
  * Tests complex-divider-polygons.ts; knowledge recording-audit-register.md;
  * v0.1.90 candidate.
  */
-import {subtractConvexPolygon,signedPolygonArea,type XZ} from './finitePolygonDifference.ts';
+import {ShapeUtils,Vector2} from 'three';
+import {subtractConvexPolygon,signedPolygonArea,cleanPolygonRing,type XZ} from './finitePolygonDifference.ts';
 import {residualBoundaryEdges,edgeOnSegment} from './polygonResidualBoundary.ts';
 import {pushQuadUV,type PosNormUvBuf} from './chunkGeometryUtils.ts';
 import type {RoadSurfacePoint as P,createRoadSurfaceProjector} from './roadSurfaceTriangles.ts';
@@ -32,11 +34,16 @@ function expandedClip(poly:MedianPolygonClip,inset:number):XZ[]{
 }
 /** Emit the residual of the existing finite top. Both material and
  * physical support derive from exactly the same upward triangles. */
-export function emitClippedMedianPolygon(buf:PosNormUvBuf,ring:readonly P[],center:P,clips:readonly MedianPolygonClip[],inset:number,height:number,internal:readonly (readonly[P,P])[],project:ReturnType<typeof createRoadSurfaceProjector>):DeckTriangle[]{
+export function emitClippedMedianPolygon(buf:PosNormUvBuf,ring:readonly P[],clips:readonly MedianPolygonClip[],inset:number,height:number,internal:readonly (readonly[P,P])[],project:ReturnType<typeof createRoadSurfaceProjector>):DeckTriangle[]{
  const obstacles=clips.map(p=>expandedClip(p,inset)).filter(p=>Math.abs(signedPolygonArea(p))>1e-9);
  const faces:P[][]=[],triangles:DeckTriangle[]=[];
- for(let i=0;i<ring.length;i++){
-  let a=ring[i],b=ring[(i+1)%ring.length];
+ const outline=cleanPolygonRing(ring);
+ if(Math.abs(signedPolygonArea(outline))<=1e-9)return triangles;
+ // Earcut triangulates the full simple outline without assuming that an
+ // arbitrary center sees every edge. Vertex grade is retained exactly.
+ const indices=ShapeUtils.triangulateShape(outline.map(p=>new Vector2(p.x,p.z)),[]);
+ for(const [i,j,k] of indices){
+  const center=outline[i];let a=outline[j],b=outline[k];
   if(cross(center,a,b)>0)[a,b]=[b,a];
   const det=cross(center,a,b);if(Math.abs(det)<1e-9)continue;
   let pieces:XZ[][]=[[center,a,b]];

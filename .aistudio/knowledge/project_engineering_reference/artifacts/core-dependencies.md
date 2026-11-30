@@ -225,3 +225,7 @@ worldRegistryTypes.ts optional CurbFinishEvidence/CurbFinishTarget -> [curbFinis
 ### v0.1.90 constructive complex divider polygons
 
 [medianPolygonPlan.ts](../../../../src/planet/medianPolygonPlan.ts) consumes medianRoadFootprint.ts (optional padded obstacle chart) and roundaboutApproachSidewalks.ts. medianVehicleOpenings.ts stores actual finite exclusion rings on corroborated widening MedianStripSpec; medianEndCaps.ts constructs the existing joined top then delegates to [medianPolygonMesh.ts](../../../../src/planet/medianPolygonMesh.ts), finitePolygonDifference.ts and [polygonResidualBoundary.ts](../../../../src/planet/polygonResidualBoundary.ts). chunkMedianGeometry.ts registers residual support triangles and existing curb/turf finish routing. chunkResidencyPlan.ts includes specs in signature; sidewalkCornerPlan.ts retains conservative bounds. tests/complex-divider-polygons.ts -> validateGeometry.mjs. No new dependency packages or persisted source assets; full generated inventory outstanding.
+
+### v0.1.91 polygon residual hardening
+
+finitePolygonDifference.ts exports cleanPolygonRing and avoids zero-length edges/disjoint subdivision; medianPolygonMesh.ts uses existing Three.js ShapeUtils/Vector2 to triangulate the actual simple outline. medianEndCaps.ts supplies the ring (not a presumed center); complex-divider-polygons.ts independently checks 11m² residual area, hole exclusion and duplicate clip behavior. Full dependency inventory outstanding.
