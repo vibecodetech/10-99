@@ -6,15 +6,17 @@
  * SI metres/WGS84, deterministic; no survey, browser or persistent changes.
  * Contract: covered bends share both top edges; exact mesh/support, recovery
  * below non-enterable covers only; explicit open and unrelated canal remain open.
- * Knowledge world-reconstruction.md; CHANGELOG v0.1.64-alpha. Candidate.
+ * v0.1.76 channelCorridorConflicts.ts explicit open-drain median precedence.
+ * Knowledge world-reconstruction.md; CHANGELOG v0.1.76-alpha. Candidate.
  */
 import assert from 'node:assert/strict';
 import * as T from 'three';
+import {resolveChannelConflicts} from '../src/planet/channelCorridorConflicts.ts';
 import {resolveDrainCovers,planDrainCoverJoins} from '../src/planet/drainCoverPlan.ts';
 import {emitChannelGeometry} from '../src/planet/chunkChannelGeometry.ts';
 import {createPosNormUvBuf,toBufferGeometry} from '../src/planet/chunkGeometryUtils.ts';
 import {WorldCollisionSystem,type SurfaceStripCollider,type BarrierSegmentCollider} from '../src/planet/worldCollisionSystem.ts';
-import type {ResolvedWaterwaySegment,ResolvedRoadCorridor} from '../src/planet/chunkCorridorTypes.ts';
+import type {MedianStripSpec,ResolvedWaterwaySegment,ResolvedRoadCorridor} from '../src/planet/chunkCorridorTypes.ts';
 const lat=17.5,lon=-88.2,my=111132,mx=106000;
 const p=(e:number,s:number)=>({e,s,lat:lat-s/my,lon:lon+e/mx,elev:1});
 const make=(a:ReturnType<typeof p>,b:ReturnType<typeof p>):ResolvedWaterwaySegment=>{
@@ -31,6 +33,16 @@ const road:ResolvedRoadCorridor={road:{id:'r',name:'Fixture',ref:'',highway:'res
 const long=make(p(30,-3),p(30,8));resolveDrainCovers([long],[road]);assert.equal(long.drainCover,undefined,'partial overlap cannot enclose entire drain');
 const full=make(p(30,1),p(30,4));resolveDrainCovers([full],[road]);assert.ok(full.drainCover);
 resolveDrainCovers([open],[{...road,pts:[vertex(6,2.5),vertex(10,2.5)]}]);assert.equal(open.drainCover,undefined);
+// Independent conflict fixture: identical geometry with different source
+// enclosure evidence. The open channel cannot acquire a solid median;
+// a nearby disjoint median and the covered/unknown legacy cases survive.
+const median=(id:string,x:number):MedianStripSpec=>({roadId:id,roadName:id,ax:x,az:0,bx:x,bz:5,lat1:lat,lon1:lon+x/mx,lat2:lat-5/my,lon2:lon+x/mx,widthM:1,yStart:1,yEnd:1,aslStart:1,aslEnd:1});
+const crossing=median('crossing',8),bank=median('bank',9),clear=median('clear',10);
+assert.deepEqual(resolveChannelConflicts([crossing,bank,clear],[],[open]).map(m=>m.roadId),['clear']);
+assert.equal(open.drainCover,undefined);
+assert.deepEqual(resolveChannelConflicts([crossing,bank,clear],[],[{...open,drainEnclosure:'covered'}]).map(m=>m.roadId),['crossing','bank','clear']);
+assert.deepEqual(resolveChannelConflicts([crossing,bank,clear],[],[{...open,drainEnclosure:undefined}]).map(m=>m.roadId),['crossing','bank','clear']);
+assert.deepEqual(resolveChannelConflicts([crossing,bank,clear],[],[{...open,kind:'canal'}]).map(m=>m.roadId),['clear']);
 const joins=planDrainCoverJoins([a,b]);assert.ok(joins.get(a)?.end);assert.equal(joins.get(a)?.end,joins.get(b)?.start);
 const ctx={waterBuf:createPosNormUvBuf(),bankBuf:createPosNormUvBuf(),coverBuf:createPosNormUvBuf(),railBuf:createPosNormUvBuf(),promenadeStrips:[] as SurfaceStripCollider[],barriers:[] as BarrierSegmentCollider[],metersPerLat:my,metersPerLon:mx,ownsWaterway:()=>true};
 emitChannelGeometry([a,b,open],ctx);assert.equal(ctx.promenadeStrips.length,2);assert.ok(ctx.waterBuf.pos.length);

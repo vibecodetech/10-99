@@ -182,3 +182,6 @@ medianPairPolicy.ts exports medianGradesCompatible -> chunkCorridorTypes.ts reso
 
 ### v0.1.75
 roundaboutApproachWidthEvidence.ts (worldRegistryTypes.ts) -> roadDimensionPolicy.ts -> chunkCorridorTypes.ts/getEffectiveRoadWidth -> chunkCorridorTopology.ts -> chunkRoadBuilder.ts exact road/support, median and sidewalk eligibility. Other existing width consumers share the policy, no source pack mutation. tests/roundabout-approach-widths.ts -> scripts/validateGeometry.mjs. Full generated map outstanding.
+
+### v0.1.76
+channelCorridorConflicts.ts consumes ResolvedWaterwaySegment.drainEnclosure (chunkCorridorTypes.ts), existing finite segment distance/intersection, delegates resolveDrainCovers unchanged. chunkCorridorTopology.ts receives filtered median list -> median cuts/joins -> chunkRoadBuilder.ts -> chunkMedianGeometry.ts. tests/drain-cover-continuity.ts extends existing registered suite. Full generated inventory remains outstanding.

@@ -6,6 +6,11 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.76-alpha] — Respect explicit open-drain evidence in median ownership
+- v0.1.75 exact Cloudflare build/deploy PASS. Retrospective audit v0.1.61–.75 identified conflicting channel/median ownership and additional repair candidates.
+- Explicitly open drains now reject inferred overlapping solid medians using existing finite channel conflict checks and bank reserve. Covered/unknown drain behavior unchanged, pending full enclosure audit.
+- Extend existing drain-cover-continuity regression with overlap, bank, disjoint, covered, unknown and canal controls. 79 registered suites; exact validation pending. No new survey, terrain fix, owner acceptance or production change.
+
 ## [0.1.75-alpha] — Preserve narrow northern roundabout approach road widths
 - v0.1.74 Cloudflare 78/78 PASS and deployed. Scheduled execution confirmed. Owner .69 visual FAIL remains open.
 - Four exact archived northern Princess Margaret Drive approach ways carry a 4m legacy estimate. Generic secondary minimum inflated each to 7.4m. Preserve the guarded estimate, not a new survey, to avoid consuming land between the separate ribbons. Explicit or changed evidence retains standard precedence.
