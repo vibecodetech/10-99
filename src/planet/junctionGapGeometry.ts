@@ -11,7 +11,8 @@
  * fan. Render and register identical residual pieces; no support under a removed
  * piece. Legacy analytic strips cannot subtract. Do not alter median or islands.
  * Full surveyed intersection outlines, cross-chunk ownership and road-road
- * union remain open. Tests tests/junction-gap-surfaces.ts; v0.1.66-alpha.
+ * union remain open. v0.1.70 optional finite radius for junctionCornerApron.ts.
+ * Tests junction-gap-surfaces.ts, junction-corner-apron.ts.
  */
 import {WGS84_MEAN_RADIUS} from '../constants.ts';
 import {subtractConvexPolygon,signedPolygonArea,type XZ} from './finitePolygonDifference.ts';
@@ -42,8 +43,10 @@ export function createJunctionGapIndex(strips:readonly SurfaceStripCollider[],la
    for(const key of cells(entry.minX,entry.maxX,entry.minZ,entry.maxZ)){const list=grid.get(key)??[];list.push(entry);grid.set(key,list);}
   }
  }
- return (node:JunctionNodeInfo):Triangle[]=>{
-  const r=node.maxHalfW*1.1,y=node.y+node.maxLayer-.004,seen=new Set<Indexed>(),out:Triangle[]=[];
+ return (node:JunctionNodeInfo,radiusOverride?:number):Triangle[]=>{
+  // An admitted curved corner may extend beyond the legacy junction disk.
+  const r=radiusOverride??node.maxHalfW*1.1,y=node.y+node.maxLayer-.004,seen=new Set<Indexed>(),out:Triangle[]=[];
+  if(!Number.isFinite(r)||r<=0)throw RangeError('Invalid junction query radius');
   for(const k of cells(node.e-r,node.e+r,node.s-r,node.s+r))for(const t of grid.get(k)??[]){
    if(seen.has(t))continue;seen.add(t);
    if(t.maxX<node.e-r||t.minX>node.e+r||t.maxZ<node.s-r||t.minZ>node.s+r)continue;

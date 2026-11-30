@@ -476,3 +476,6 @@ No new footage reviewed. MS200716/MS201514/MS201918 narrow median fragments rema
 
 ### v0.1.69 manual continuation
 No new footage reviewed; MS201514/MS201918 and MS200716 remain open, with abrupt sidewalk termini addressed only for eligible tangent returns. v0.1.68 Cloudflare 75/75 PASS. Candidate 76 suites pending, no owner acceptance. Combined playtest planned v0.1.73 conditional on exact Cloudflare success; all original and subsequent defects retained.
+
+### v0.1.70 manual continuation
+No new footage reviewed. MS201514/MS201918 angular road/sidewalk transitions and bare corner gaps remain open overall; eligible curved corner pavement now addressed as candidate. .69 76/76 PASS; .70 77 registered pending. All recording requirements retained, owner combined playtest target .73 conditional on validation.

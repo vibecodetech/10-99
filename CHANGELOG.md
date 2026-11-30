@@ -6,6 +6,11 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.70-alpha] — Coordinated road-facing corner aprons
+- v0.1.69 exact Cloudflare 76/76 geometry and preview PASS.
+- Admitted tangent sidewalk corners now optionally construct the road wedge between the original sharp intersection of road edges and the exact curved curb. Same emitted triangles supply physical support; existing ordinary surfaces subtract, residual junction index sees new road triangles. Mixed finishes transition locally at the closest arc sample to midpoint, no universal asphalt fallback for the wedge.
+- Additional <=1cm edge grade agreement and expanded obstacle envelope. 77 suites registered pending Cloudflare. General junction union, ramps, terrain foundation, survey, prop clearance and indexed corner optimization remain open. No production change.
+
 ## [0.1.69-alpha] — Finite tangent sidewalk corner returns
 - v0.1.68 exact Cloudflare 75/75 geometry and preview PASS.
 - Qualifying locally owned near-right-angle ordinary junctions receive provisional 2m tangent curb arcs connected to existing straight sidewalk sections. Exact mesh/support, preserve vehicle openings and reject incompatible grades, source/ownership ambiguity and conservative nearby obstacle bounds.

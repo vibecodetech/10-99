@@ -164,3 +164,6 @@ medianTaperProfile.ts -> medianPairPolicy.ts -> chunkCorridorTypes.ts (optional 
 
 ### v0.1.69
 sidewalkCornerPlan.ts (corridor types/math, arcTessellation.ts, roadSurfaceAppearance.ts, northFrontLanding.ts, albertStreetEvidence.ts, archived chunk obstacle bounds) -> chunkRoadBuilder.ts (side-specific trim passed to roadSidewalkSpans.ts) -> sidewalkCornerGeometry.ts (chunkRoadMarkings.ts ribbon emitter, roadSurfaceTriangles.ts exact projection) -> junctionGapGeometry.ts (subtract existing corner surfaces) and worldCollisionSystem.ts. tests/sidewalk-corner-returns.ts -> scripts/validateGeometry.mjs. No permanent source changes; full dependency inventory outstanding.
+
+### v0.1.70
+sidewalkCornerPlan.ts -> optional CornerApron -> chunkRoadBuilder.ts -> junctionCornerApron.ts (finitePolygonDifference.ts, roadSurfaceTriangles.ts, exact SurfaceStripCollider triangles, junctionGapGeometry.ts radius-aware index). Subsequent residual index includes new apron. tests/junction-corner-apron.ts -> scripts/validateGeometry.mjs. Full generated inventory outstanding; oversized builder debt unchanged.

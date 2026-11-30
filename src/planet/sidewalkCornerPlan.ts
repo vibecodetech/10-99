@@ -13,7 +13,9 @@
  * Reject water, bridge, measured apron, roundabout, other road, median and
  * building bounds in the conservative envelope. No general polygon union,
  * surveyed corner radius, curb ramps, terrain foundation or prop clearance.
- * Tests tests/sidewalk-corner-returns.ts; world-reconstruction.md;
+ * v0.1.70 optional road-facing apron from actual sharp edge intersection;
+ * <=1cm grade disagreement and expanded obstacle envelope. Consumer junctionCornerApron.ts.
+ * Tests sidewalk-corner-returns.ts, junction-corner-apron.ts; world-reconstruction.md;
  * CHANGELOG v0.1.69. Candidate, Cloudflare/owner validation pending.
  */
 import {pointToSegmentDist2D,type ResolvedChunkCorridor,type ResolvedRoadCorridor,type CorridorVertex} from './chunkCorridorTypes.ts';
@@ -25,7 +27,8 @@ import type {NarcoChunkData} from '../world/worldRegistryTypes.ts';
 import type {RoadSurfacePoint} from './roadSurfaceTriangles.ts';
 type Leg={r:ResolvedRoadCorridor;index:number;start:boolean;p:CorridorVertex;q:CorridorVertex;ux:number;uz:number;len:number;angle:number};
 type Section={inner:RoadSurfacePoint;outer:RoadSurfacePoint};
-export type CornerPlan={key:string;sections:Section[];left:boolean;width:number};
+export type CornerApron={nodeKey:string;sharp:RoadSurfacePoint;finishes:readonly [ReturnType<typeof roadSurfaceFinish>,ReturnType<typeof roadSurfaceFinish>];radiusM:number};
+export type CornerPlan={key:string;sections:Section[];left:boolean;width:number;apron?:CornerApron};
 export type CornerPlans={corners:CornerPlan[];trim:(roadId:string,index:number,start:boolean,left:boolean,fallback:number)=>number};
 const R=2,STEP=.16;
 const key=(id:string,i:number,start:boolean,left:boolean)=>JSON.stringify([id,i,start,left]);
@@ -110,6 +113,14 @@ export function planSidewalkCorners(c:ResolvedChunkCorridor,chunk:NarcoChunkData
    const ya=mix(a.p.y,a.q.y,ta/a.len)+a.r.layerY,yb=mix(b.p.y,b.q.y,tb/b.len)+b.r.layerY;
    if(Math.abs(ya-yb)>.08||Math.abs(a.p.y+a.r.layerY-b.p.y-b.r.layerY)>.02)continue;
    const cx=node.e+x,cz=node.s+z,pad=R+.05;
+   // Intersection of the two actual road-edge lines, before the radius
+   // offset. The small road apron lies between this point and the inner arc.
+   const sx=(a.r.halfW*nb.z-b.r.halfW*na.z)/d,sz=(na.x*b.r.halfW-nb.x*a.r.halfW)/d;
+   const sa=sx*a.ux+sz*a.uz,sb=sx*b.ux+sz*b.uz;
+   const syA=mix(a.p.y,a.q.y,sa/a.len)+a.r.layerY,syB=mix(b.p.y,b.q.y,sb/b.len)+b.r.layerY;
+   // Larger obstacle envelope covers both the curb arc and its road-facing
+   // wedge. Do not change existing curb admission when the apron is unsafe.
+   const apronPad=Math.max(pad,Math.hypot(x-sx,z-sz)+.05);
    // Conservative finite envelope rejection: no unknown obstacles can be
    // covered by a return. Existing participating ribbons alone are exempt.
    if(segments.some(s=>!((s.r===a.r&&s.index===a.index)||(s.r===b.r&&s.index===b.index))&&
@@ -130,7 +141,18 @@ export function planSidewalkCorners(c:ResolvedChunkCorridor,chunk:NarcoChunkData
    // Use exact algebraic tangent endpoints, not rounded angle reconstruction.
    sections[0]={inner:{x:a.p.e+a.ux*ta+na.x*a.r.halfW,y:ya,z:a.p.s+a.uz*ta+na.z*a.r.halfW},outer:{x:a.p.e+a.ux*ta+na.x*(a.r.halfW+width),y:ya+STEP,z:a.p.s+a.uz*ta+na.z*(a.r.halfW+width)}};
    sections[count]={inner:{x:b.p.e+b.ux*tb+nb.x*b.r.halfW,y:yb,z:b.p.s+b.uz*tb+nb.z*b.r.halfW},outer:{x:b.p.e+b.ux*tb+nb.x*(b.r.halfW+width),y:yb+STEP,z:b.p.s+b.uz*tb+nb.z*(b.r.halfW+width)}};
-   trims.set(ka,ta);trims.set(kb,tb);corners.push({key:nodeKey+'_'+i,sections,left:true,width});
+   // Additional conservative apron guard. Existing emitted road and sidewalk
+   // triangles are clipped separately by the mesh emitter; other features
+   // must clear the full sector envelope, not merely the original arc.
+   const apronSafe=sa>=0&&sa<=ta&&sb>=0&&sb<=tb&&Math.abs(syA-syB)<=.01&&
+    !c.waterwaySegments.some(w=>pointToSegmentDist2D(cx,cz,w.a.e,w.a.s,w.b.e,w.b.s).dist<apronPad+w.halfW+1)&&
+    !c.medians.some(m=>pointToSegmentDist2D(cx,cz,m.ax,m.az,m.bx,m.bz).dist<apronPad+m.widthM/2)&&
+    !c.roundabouts.some(r=>Math.hypot(cx-r.info.cx,cz-r.info.cz)<apronPad+r.outerRadiusM)&&
+    !c.measuredPavements?.some(p=>Math.min(...p.ring.map(v=>v.x))<=cx+apronPad&&Math.max(...p.ring.map(v=>v.x))>=cx-apronPad&&Math.min(...p.ring.map(v=>v.z))<=cz+apronPad&&Math.max(...p.ring.map(v=>v.z))>=cz-apronPad)&&
+    !boxes.some(q=>q.minX<=cx+apronPad&&q.maxX>=cx-apronPad&&q.minZ<=cz+apronPad&&q.maxZ>=cz-apronPad)&&
+    !chunk.roads.some(r=>r.bridge&&r.coords.some((p,j)=>j>0&&pointToSegmentDist2D(cx,cz,(r.coords[j-1][1]-lon)*mx,(lat-r.coords[j-1][0])*my,(p[1]-lon)*mx,(lat-p[0])*my).dist<apronPad+r.width/2+2));
+   const apron:CornerApron|undefined=apronSafe?{nodeKey,sharp:{x:node.e+sx,y:(syA+syB)/2,z:node.s+sz},finishes:[roadSurfaceFinish(a.r.road),roadSurfaceFinish(b.r.road)],radiusM:Math.hypot(x,z)+apronPad}:undefined;
+   trims.set(ka,ta);trims.set(kb,tb);corners.push({key:nodeKey+'_'+i,sections,left:true,width,apron});
   }
  }
  return {corners,trim:(id,i,start,left,fallback)=>trims.get(key(id,i,start,left))??fallback};

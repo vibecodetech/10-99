@@ -64,6 +64,8 @@
  * v0.1.69 sidewalkCornerPlan.ts/sidewalkCornerGeometry.ts: finite tangent returns
  * for qualifying ordinary junctions; tests sidewalk-corner-returns.ts. Existing
  * oversized builder remains decomposition debt; no corner algorithm embedded here.
+ * v0.1.70 junctionCornerApron.ts constructs finite road-facing wedge before
+ * residual junction index; tests junction-corner-apron.ts.
  */
 
 import * as THREE from 'three';
@@ -80,6 +82,7 @@ import {uncutThroughSide} from './throughSidewalkContinuity.ts';
 import {createRoadSurfaceProjector,createRoadSurfaceVertexProjector} from './roadSurfaceTriangles.ts';
 import {planSidewalkCorners} from './sidewalkCornerPlan.ts';
 import {emitSidewalkCorners} from './sidewalkCornerGeometry.ts';
+import {emitJunctionCornerAprons} from './junctionCornerApron.ts';
 import {northFrontLandingSections,isNorthFrontLandingSegment,NORTH_FRONT_BEFORE,NORTH_FRONT_AFTER} from './northFrontLanding.ts';
 import {emitOpenFootway} from './roadFootwaySpans.ts';
 import {emitRoadSidewalkSpans} from './roadSidewalkSpans.ts';
@@ -522,6 +525,12 @@ export function buildChunkRoadsGeometry(
   // The coordinated returns own their exact raised surface before residual
   // junction pavement is evaluated; no duplicate asphalt over the curb.
   emitSidewalkCorners(cornerPlans.corners,curb,strips,supportTriangles,createRoadSurfaceVertexProjector(anchorLat,anchorLon,metersPerLat,metersPerLon));
+
+  // The road-facing wedge shares the curb's exact boundary and material
+  // transitions. Emit before indexing residual disk pavement.
+  if(cornerPlans.corners.some(c=>c.apron))emitJunctionCornerAprons(cornerPlans.corners,corridor.junctions,
+    createJunctionGapIndex(strips,anchorLat,anchorLon,metersPerLat,metersPerLon),surfaceBuffer,strips,
+    createRoadSurfaceVertexProjector(anchorLat,anchorLon,metersPerLat,metersPerLon));
 
   // Fill only residual junction pavement not already supplied by the actual
   // local road/sidewalk tops. Avoid duplicate round patches and phantom support.
