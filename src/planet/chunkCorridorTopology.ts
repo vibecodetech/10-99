@@ -56,9 +56,12 @@
  * v0.1.82 measured circular approach candidates clip the entire core via
  * medianVehicleOpenings.ts before shared joins. v0.1.80 medianRoadFootprint.ts uses actual road cross-sections and grades
  * before final caps/joins; tests median-road-footprints.ts.
- * Oversized existing topology remains refactor debt.
+ * v0.1.85 inferredSidewalkFragments.ts runs after ownership cuts and before
+ * drain covers; suppress only short internally disconnected inferred components.
+ * Tests inferred-sidewalk-fragments.ts. Oversized existing topology remains refactor debt.
  */
 
+import {pruneIsolatedInferredSidewalks} from './inferredSidewalkFragments.ts';
 import {normalizeVehicleJunctions} from './roadContinuationNodes.ts';
 import {markExposedMedianEnds} from './medianEndCaps.ts';
 import {cutMedianVehicleOpenings} from './medianVehicleOpenings.ts';
@@ -658,6 +661,7 @@ export function resolveChunkCorridorTopology(
   cutMeasuredPedestrianSpans(resolvedRoads,measuredPavements);
   // Resolve ownership only after all vehicle and measured pavement cuts.
   cutInferredSidewalkOverlaps(resolvedRoads);
+  const inferredSidewalkRemovals=pruneIsolatedInferredSidewalks(resolvedRoads,junctions,landings);
   // Infer drainage covers only from the final finite pedestrian intervals.
   resolveDrainCovers(waterwaySegments,resolvedRoads,{junctions,landings});
 
@@ -668,6 +672,7 @@ export function resolveChunkCorridorTopology(
     waterwaySegments,
     medians,
     measuredPavements,
+    inferredSidewalkRemovals,
     culverts,
     bridgeAbutments,
     toLocalRaw,

@@ -200,6 +200,8 @@ export interface ResolvedChunkCorridor {
   medians: MedianStripSpec[];
   /** Finite imagery-derived paved surfaces; absent in legacy fixtures. */
   measuredPavements?:import('./measuredCorridorPavements.ts').MeasuredPavement[];
+  /** v0.1.85 diagnostic record of exclusions already applied to road-side cuts. */
+  inferredSidewalkRemovals?:import('./inferredSidewalkFragments.ts').InferredSidewalkRemoval[];
   culverts: CulvertCrossingSpec[];
   /** Exact connecting road surface ASL elevation keyed by quantized bridge abutment endpoint. */
   bridgeAbutments: Map<string, number>;
