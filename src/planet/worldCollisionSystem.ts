@@ -33,6 +33,9 @@
  * Public camera query uses radius/altitude, not player body extents.
  * Tests: camera-clearance.ts, geodetic-bridge-traversal.ts, road-surface-parity.ts.
  * Spatial indexing includes actual triangle bounds; terrain drape excludes elevated decks.
+ * v0.1.64 non-enterable drainage covers recover bodies below exact slab footprints.
+ * v0.1.44 junction fan triangles from junctionPadGeometry.ts govern player/spawn
+ * and terrain support; legacy analytic disks remain for roundabouts and fixtures.
  * Interior shell walls use finite barriers; floor triangles use the same support registry.
  * Tests: tests/hotel-crossings.ts; CHANGELOG.md (0.1.13-alpha).
  * buildingRoofSupport.ts uses actual roof triangles; legacy scalar fixtures remain supported.
@@ -42,10 +45,14 @@
  * buildingSlabCollision.ts adds finite interior slab/head and camera contacts;
  * upper interior support is excluded from auto-spawn and terrain drape.
  * Tests building-two-storeys.ts, Issue #1; CHANGELOG.md v0.1.22-alpha.
+ * v0.1.34: localWgs84Metric.ts shared with detailed geometry and camera contact;
+ * conservative latitude-bound padding; local planar contact remains approximate.
+ * Tests: tests/world-metric-scale.ts; polar and antimeridian indexing not implemented.
  * Status: implemented, browser camera acceptance pending.
  */
 
 import {narcoHydrology} from '../world/narcoHydrology.ts';
+import {localWgs84Metric} from '../geodesy/localWgs84Metric.ts';
 import type {SurfaceCollisionSample, SurfaceKind} from '../types.ts';
 
 import {finiteBarrierContact} from './finiteBarrierContact.ts';
@@ -55,7 +62,6 @@ import {roofSupportAt,roofVolumeTopAt} from './buildingRoofSupport.ts';
 import {ceilingCrossing,slabBlocksCamera} from './buildingSlabCollision.ts';
 import {deckTriangleElevation,type DeckTriangle} from './pedestrianDeckSupport.ts';
 
-const M_PER_LAT = 111_132.0;
 const CELL_LAT = 0.00036; // ~40 m spatial hash cell height
 const CELL_LON = 0.00038; // ~40 m spatial hash cell width at Belize latitude
 
@@ -74,6 +80,8 @@ export interface SurfaceStripCollider {
   isElevated?: boolean;
   /** Interior treads and upper slabs are not spawn destinations. */
   excludeFromSpawn?:boolean;
+  /** Non-enterable drainage cover: recover below its actual top, not an underpass. */
+  nonEnterableCover?:boolean;
   /** Actual slab thickness below triangle tops; finite overhead collision. */
   solidThicknessM?:number;
   /** Exact triangle footprint for switchback decks; legacy road strips omit this. */
@@ -88,6 +96,8 @@ export interface SurfaceDiskCollider {
   elevM: number;
   kind: 'junction' | 'roundabout' | 'sidewalk';
   name: string;
+  /** Actual emitted top fan; legacy roundabout/fixture disks retain analytic support. */
+  triangles?:readonly DeckTriangle[];
 }
 
 export interface BarrierSegmentCollider {
@@ -184,14 +194,17 @@ function getOrCreateCell(cells: Map<number, SpatialCell>, row: number, col: numb
 
 function buildSpatialIndex(bundle: ChunkCollisionBundle): IndexedChunk {
   const cells = new Map<number, SpatialCell>();
-  const mPerLon = Math.max(
-    12_000,
-    111_320.0 * Math.cos((((bundle.minLat + bundle.maxLat) * 0.5) * Math.PI) / 180)
-  );
+  // Use conservative metric minima over chunk latitude bounds so finite
+  // metre padding is not reduced at the edges of the local spatial index.
+  const nearEquator=bundle.minLat<=0&&bundle.maxLat>=0?0:
+    Math.abs(bundle.minLat)<Math.abs(bundle.maxLat)?bundle.minLat:bundle.maxLat;
+  const farEquator=Math.abs(bundle.minLat)>Math.abs(bundle.maxLat)?bundle.minLat:bundle.maxLat;
+  const mPerLat=localWgs84Metric(nearEquator).metersPerLat;
+  const mPerLon=localWgs84Metric(farEquator).metersPerLon;
 
   for (let i = 0; i < bundle.strips.length; i++) {
     const s = bundle.strips[i];
-    const padLat = (s.halfWidthM + 1.0) / M_PER_LAT;
+    const padLat = (s.halfWidthM + 1.0) / mPerLat;
     const padLon = (s.halfWidthM + 1.0) / mPerLon;
     // Index triangle tips as well as legacy centreline envelopes: acute miters
     // may extend beyond the nominal strip and even into the next spatial cell.
@@ -215,12 +228,15 @@ function buildSpatialIndex(bundle: ChunkCollisionBundle): IndexedChunk {
 
   for (let i = 0; i < bundle.disks.length; i++) {
     const d = bundle.disks[i];
-    const padLat = (d.outerRadiusM + 0.5) / M_PER_LAT;
+    const padLat = (d.outerRadiusM + 0.5) / mPerLat;
     const padLon = (d.outerRadiusM + 0.5) / mPerLon;
-    const r0 = Math.floor((d.centerLat - padLat) / CELL_LAT);
-    const r1 = Math.floor((d.centerLat + padLat) / CELL_LAT);
-    const c0 = Math.floor((d.centerLon - padLon) / CELL_LON);
-    const c1 = Math.floor((d.centerLon + padLon) / CELL_LON);
+    let minLat=d.centerLat-padLat,maxLat=d.centerLat+padLat,minLon=d.centerLon-padLon,maxLon=d.centerLon+padLon;
+    // Exact fan vertices can extend beyond an approximate local radius at distant anchors.
+    for(const tri of d.triangles??[])for(const [lat,lon] of tri){minLat=Math.min(minLat,lat);maxLat=Math.max(maxLat,lat);minLon=Math.min(minLon,lon);maxLon=Math.max(maxLon,lon);}
+    const r0 = Math.floor(minLat / CELL_LAT);
+    const r1 = Math.floor(maxLat / CELL_LAT);
+    const c0 = Math.floor(minLon / CELL_LON);
+    const c1 = Math.floor(maxLon / CELL_LON);
     for (let r = r0; r <= r1; r++) {
       for (let c = c0; c <= c1; c++) {
         getOrCreateCell(cells, r, c).disks.push(d);
@@ -230,7 +246,7 @@ function buildSpatialIndex(bundle: ChunkCollisionBundle): IndexedChunk {
 
   for (let i = 0; i < bundle.barriers.length; i++) {
     const bar = bundle.barriers[i];
-    const padLat = (bar.thicknessM + 1.2) / M_PER_LAT;
+    const padLat = (bar.thicknessM + 1.2) / mPerLat;
     const padLon = (bar.thicknessM + 1.2) / mPerLon;
     const r0 = Math.floor((Math.min(bar.lat1, bar.lat2) - padLat) / CELL_LAT);
     const r1 = Math.floor((Math.max(bar.lat1, bar.lat2) + padLat) / CELL_LAT);
@@ -245,7 +261,7 @@ function buildSpatialIndex(bundle: ChunkCollisionBundle): IndexedChunk {
 
   for (let i = 0; i < bundle.buildings.length; i++) {
     const b = bundle.buildings[i];
-    const padLat = 1.2 / M_PER_LAT;
+    const padLat = 1.2 / mPerLat;
     const padLon = 1.2 / mPerLon;
     // Include physical eaves in support indexing without expanding wall footprint.
     let minLat=b.minLat,maxLat=b.maxLat,minLon=b.minLon,maxLon=b.maxLon;
@@ -381,7 +397,10 @@ export class WorldCollisionSystem {
    * poking through constructed asphalt or curbing.
    */
   queryInfrastructureSupportElev(latDeg: number, lonDeg: number): number | null {
-    const mPerLon = Math.max(12_000, 111_320.0 * Math.cos((latDeg * Math.PI) / 180));
+    // No active detailed colliders at an exact pole; use a neutral metric
+    // only when no geometry can be queried. A real polar chart is separate.
+    const {metersPerLat:mPerLat,metersPerLon:mPerLon}=this.activeChunkIds.size===0?
+      {metersPerLat:1,metersPerLon:1}:localWgs84Metric(latDeg);
     const cellKey = packCellKey(Math.floor(latDeg / CELL_LAT), Math.floor(lonDeg / CELL_LON));
     let best: number | null = null;
 
@@ -393,7 +412,12 @@ export class WorldCollisionSystem {
 
       for (let i = 0; i < cell.disks.length; i++) {
         const d = cell.disks[i];
-        const dist = Math.hypot((lonDeg - d.centerLon) * mPerLon, (latDeg - d.centerLat) * M_PER_LAT);
+        if(d.triangles){
+          const elev=deckTriangleElevation(d.triangles,latDeg,lonDeg);
+          if(elev!==null&&(best===null||elev<best))best=elev;
+          continue;
+        }
+        const dist = Math.hypot((lonDeg - d.centerLon) * mPerLon, (latDeg - d.centerLat) * mPerLat);
         if (dist <= d.outerRadiusM + 0.4 && dist >= d.innerRadiusM) {
           if (best === null || d.elevM < best) best = d.elevM;
         }
@@ -408,9 +432,9 @@ export class WorldCollisionSystem {
           continue;
         }
         const px = (lonDeg - s.lon1) * mPerLon;
-        const py = (latDeg - s.lat1) * M_PER_LAT;
+        const py = (latDeg - s.lat1) * mPerLat;
         const dx = (s.lon2 - s.lon1) * mPerLon;
-        const dy = (s.lat2 - s.lat1) * M_PER_LAT;
+        const dy = (s.lat2 - s.lat1) * mPerLat;
         const lenSq = dx * dx + dy * dy;
         if (lenSq < 0.04) continue;
         const t = Math.max(0, Math.min(1, (px * dx + py * dy) / lenSq));
@@ -428,9 +452,12 @@ export class WorldCollisionSystem {
    * active solid building footprint at `altM`.
    */
   isPointInsideBuilding(latDeg: number, lonDeg: number, altM: number, marginM = 0.35): boolean {
-    const mPerLon = Math.max(12_000, 111_320.0 * Math.cos((latDeg * Math.PI) / 180));
+    // No active detailed colliders at an exact pole; use a neutral metric
+    // only when no geometry can be queried. A real polar chart is separate.
+    const {metersPerLat:mPerLat,metersPerLon:mPerLon}=this.activeChunkIds.size===0?
+      {metersPerLat:1,metersPerLon:1}:localWgs84Metric(latDeg);
     const cellKey = packCellKey(Math.floor(latDeg / CELL_LAT), Math.floor(lonDeg / CELL_LON));
-    const padLat = (marginM + 0.5) / M_PER_LAT;
+    const padLat = (marginM + 0.5) / mPerLat;
     const padLon = (marginM + 0.5) / mPerLon;
     const charFootY = altM + 0.14;
     const charHeadY = altM + 1.68;
@@ -460,9 +487,9 @@ export class WorldCollisionSystem {
             const p0 = ring[e];
             const p1 = ring[(e + 1) % ring.length];
             const ax = (p0[1] - lonDeg) * mPerLon;
-            const ay = (p0[0] - latDeg) * M_PER_LAT;
+            const ay = (p0[0] - latDeg) * mPerLat;
             const dx = (p1[1] - p0[1]) * mPerLon;
-            const dy = (p1[0] - p0[0]) * M_PER_LAT;
+            const dy = (p1[0] - p0[0]) * mPerLat;
             const lenSq = dx * dx + dy * dy;
             if (lenSq < 0.04) continue;
             const t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / lenSq));
@@ -490,7 +517,10 @@ export class WorldCollisionSystem {
     rawTerrainElevM: number,
     forSpawn = false
   ): SurfaceCollisionSample {
-    const mPerLon = Math.max(12_000, 111_320.0 * Math.cos((latDeg * Math.PI) / 180));
+    // No active detailed colliders at an exact pole; use a neutral metric
+    // only when no geometry can be queried. A real polar chart is separate.
+    const {metersPerLat:mPerLat,metersPerLon:mPerLon}=this.activeChunkIds.size===0?
+      {metersPerLat:1,metersPerLon:1}:localWgs84Metric(latDeg);
     const cellKey = packCellKey(Math.floor(latDeg / CELL_LAT), Math.floor(lonDeg / CELL_LON));
 
     let bestColliderElev = -Infinity;
@@ -515,14 +545,22 @@ export class WorldCollisionSystem {
       // 1. Check circular junction & roundabout ring colliders
       for (let i = 0; i < cell.disks.length; i++) {
         const d = cell.disks[i];
-        const dx = (lonDeg - d.centerLon) * mPerLon;
-        const dy = (latDeg - d.centerLat) * M_PER_LAT;
-        const dist = Math.hypot(dx, dy);
-        if (dist > d.outerRadiusM || dist < d.innerRadiusM) continue;
+        let elev:number;
+        if(d.triangles){
+          const hit=deckTriangleElevation(d.triangles,latDeg,lonDeg);
+          if(hit===null)continue;
+          elev=hit;
+        }else{
+          const dx = (lonDeg - d.centerLon) * mPerLon;
+          const dy = (latDeg - d.centerLat) * mPerLat;
+          const dist = Math.hypot(dx, dy);
+          if (dist > d.outerRadiusM || dist < d.innerRadiusM) continue;
+          elev=d.elevM;
+        }
         // Junctions obey the same upward reach as strips.
-        if (!forSpawn && d.elevM > currentAltM + 0.32) continue;
-        if (!hasCollider || d.elevM > bestColliderElev) {
-          bestColliderElev = d.elevM;
+        if (!forSpawn && elev > currentAltM + 0.32) continue;
+        if (!hasCollider || elev > bestColliderElev) {
+          bestColliderElev = elev;
           bestKind = d.kind;
           bestName = d.name;
           bestWidth = (d.outerRadiusM - d.innerRadiusM) * (d.innerRadiusM > 0 ? 1 : 2);
@@ -540,8 +578,8 @@ export class WorldCollisionSystem {
           if(y===null)continue;
           elev=y;
         }else{
-          const px=(lonDeg-s.lon1)*mPerLon,py=(latDeg-s.lat1)*M_PER_LAT;
-          const dx=(s.lon2-s.lon1)*mPerLon,dy=(s.lat2-s.lat1)*M_PER_LAT;
+          const px=(lonDeg-s.lon1)*mPerLon,py=(latDeg-s.lat1)*mPerLat;
+          const dx=(s.lon2-s.lon1)*mPerLon,dy=(s.lat2-s.lat1)*mPerLat;
           const lenSq=dx*dx+dy*dy;if(lenSq<0.04)continue;
           const len=Math.sqrt(lenSq),tRaw=(px*dx+py*dy)/lenSq,endSlack=0.28/len;
           if(tRaw< -endSlack||tRaw>1+endSlack)continue;
@@ -550,8 +588,9 @@ export class WorldCollisionSystem {
           elev=s.startElevM+(s.endElevM-s.startElevM)*tc;
         }
 
-        // A surface beyond upward step reach cannot provide ground support.
-        if (!forSpawn && elev > currentAltM + 0.32) continue;
+        // Only explicitly non-enterable, triangle-backed drainage covers recover
+        // a body trapped underneath. Real bridges/interior slabs keep step reach.
+        if (!forSpawn && elev > currentAltM + 0.32 && !(s.nonEnterableCover&&s.triangles)) continue;
 
         if (!hasCollider || elev > bestColliderElev) {
           bestColliderElev = elev;
@@ -606,7 +645,8 @@ export class WorldCollisionSystem {
     altM: number,
     radiusM = 0.34
   ): HorizontalResolveResult {
-    const mPerLon = Math.max(12_000, 111_320.0 * Math.cos((toLat * Math.PI) / 180));
+    const {metersPerLat:mPerLat,metersPerLon:mPerLon}=this.activeChunkIds.size===0?
+      {metersPerLat:1,metersPerLon:1}:localWgs84Metric(toLat);
     let curLat = toLat;
     let curLon = toLon;
     let blocked = false;
@@ -633,13 +673,13 @@ export class WorldCollisionSystem {
           if(charHeadY<Math.min(bar.baseElevM,bar.endBaseElevM??bar.baseElevM)||charFootY>Math.max(bar.topElevM,bar.endTopElevM??bar.topElevM))continue;
 
           const ax = (bar.lon1 - curLon) * mPerLon;
-          const ay = (bar.lat1 - curLat) * M_PER_LAT;
+          const ay = (bar.lat1 - curLat) * mPerLat;
           const bx = (bar.lon2 - curLon) * mPerLon;
-          const by = (bar.lat2 - curLat) * M_PER_LAT;
+          const by = (bar.lat2 - curLat) * mPerLat;
           // Resolve finite contacts in metres. The original projected-endpoint
           // plane test could use a different intersection than the actual step.
-          const fromX=(fromLon-curLon)*mPerLon,fromY=(fromLat-curLat)*M_PER_LAT;
-          const stepDist=Math.hypot((toLon-fromLon)*mPerLon,(toLat-fromLat)*M_PER_LAT);
+          const fromX=(fromLon-curLon)*mPerLon,fromY=(fromLat-curLat)*mPerLat;
+          const stepDist=Math.hypot((toLon-fromLon)*mPerLon,(toLat-fromLat)*mPerLat);
           const contact=finiteBarrierContact(ax,ay,bx,by,fromX,fromY,
             radiusM+bar.thicknessM*.5,pass===0&&stepDist<4.5);
           if(!contact)continue;
@@ -654,12 +694,12 @@ export class WorldCollisionSystem {
           this.contactEvidence.record({chunkId:id,kind:bar.kind,source:'barrier segment',lat:curLat,lon:curLon,altM,baseM:base,topM:top});
           blocked=true;passHit=true;hitKind=bar.kind;
           curLon+=contact.nx*contact.push/mPerLon;
-          curLat+=contact.ny*contact.push/M_PER_LAT;
+          curLat+=contact.ny*contact.push/mPerLat;
           lastNx=contact.nx;lastNy=contact.ny;
         }
 
         // B. Solid 3D building polygon footprints (prevent wall penetration & interior entry)
-        const bPadLat = (radiusM + 0.5) / M_PER_LAT;
+        const bPadLat = (radiusM + 0.5) / mPerLat;
         const bPadLon = (radiusM + 0.5) / mPerLon;
         for (let i = 0; i < cell.buildings.length; i++) {
           const b = cell.buildings[i];
@@ -683,9 +723,9 @@ export class WorldCollisionSystem {
             const p0 = ring[e];
             const p1 = ring[(e + 1) % ring.length];
             const ax = (p0[1] - curLon) * mPerLon;
-            const ay = (p0[0] - curLat) * M_PER_LAT;
+            const ay = (p0[0] - curLat) * mPerLat;
             const dx = (p1[1] - p0[1]) * mPerLon;
-            const dy = (p1[0] - p0[0]) * M_PER_LAT;
+            const dy = (p1[0] - p0[0]) * mPerLat;
             const lenSq = dx * dx + dy * dy;
             if (lenSq < 0.04) continue;
 
@@ -725,7 +765,7 @@ export class WorldCollisionSystem {
               }
               const push = radiusM - dist + 0.015;
               curLon += (nx * push) / mPerLon;
-              curLat += (ny * push) / M_PER_LAT;
+              curLat += (ny * push) / mPerLat;
               lastNx = nx;
               lastNy = ny;
             }
@@ -737,7 +777,7 @@ export class WorldCollisionSystem {
             hitKind = 'building';
             this.contactEvidence.record({chunkId:id,kind:'building',source:b.id+' '+b.name,lat:curLat,lon:curLon,altM,baseM:b.baseElevM,topM:roofVolumeTopAt(b,curLat,curLon)});
             curLon += bestPushX / mPerLon;
-            curLat += bestPushY / M_PER_LAT;
+            curLat += bestPushY / mPerLat;
             const pl = Math.hypot(bestPushX, bestPushY) || 1;
             lastNx = bestPushX / pl;
             lastNy = bestPushY / pl;

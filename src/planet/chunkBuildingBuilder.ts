@@ -66,6 +66,15 @@
  * roof eaves share wall ring; physical ground slab per buildingInteriorShell.ts.
  * Tests building-room-partitions.ts; source-specific facade detail reconstruction remains open.
  * Door heights inferred; constrained entries retain unresolved envelopes.
+ * v0.1.49 leoBradleyFrontageEvidence.ts overrides service-road preference on exact archived library;
+ * tests library-concrete-frontage.ts. Actual architecture/entrance survey remains unresolved.
+ * v0.1.47 buildingStreetFrontage.ts ranks finite outward-facing street edges;
+ * ordinary alternate entrances respect available frontage ranking. Tests street-frontage-median.ts.
+ * v0.1.46 buildingGroundDatum.ts shares compound datum; buildingAlternateEntry.ts retries
+ * failed ordinary entries; buildingGradeSampling.ts bounds denser floor probes.
+ * Tests building-ground-access.ts; reviewed compound interiors remain unresolved.
+ * v0.1.43 independent storeys, horizontal footprint area and coastal ASL before curvature.
+ * Tests dimensional-inspection.ts. No cadastral or survey claims.
  * v0.1.27: buildingFootprintConflictIndex.ts preprojects and indexes source rings;
  * nameplate tangent uses existing normalized edge vector. Tests building-footprint-index.ts,
  * urban-detail-repair.ts; CHANGELOG.md. CI/owner acceptance pending.
@@ -83,6 +92,11 @@
 
 import * as THREE from 'three';
 
+import {leoBradleyPublicFrontage} from '../world/leoBradleyFrontageEvidence.ts';
+import {buildStreetFrontageRanker} from './buildingStreetFrontage.ts';
+import {buildingGroundDatum} from './buildingGroundDatum.ts';
+import {resolveAlternateBuildingEntry} from './buildingAlternateEntry.ts';
+import {reportedBuildingLevels} from '../world/reportedBuildingLevels.ts';
 import {resolvePrincessHotelEvidence} from '../world/princessHotelEvidence.ts';
 import {resolvePrincessHotelMassing} from '../world/princessHotelMassing.ts';
 import {emitRaisedBuildingMass} from './raisedBuildingMass.ts';
@@ -181,13 +195,8 @@ export function buildChunkBuildingsGeometry(
   // Only the complete, exact archived compound may use inferred vertical
   // ownership. Use the same parent datum as its ordinary building pass.
   const compound=resolvePrincessHotelMassing(chunk.buildings);
-  const compoundDatum=compound?(()=>{
-    const p=compound.parent,n=p.footprint.length;
-    const e=p.footprint.reduce((v,q)=>v+(q[1]-anchorLon)*metersPerLon,0)/n;
-    const z=p.footprint.reduce((v,q)=>v-(q[0]-anchorLat)*metersPerLat,0)/n;
-    const y=pipeline.sampleElevation(p.center[0],p.center[1])-(e*e+z*z)/(2*WGS84_MEAN_RADIUS);
-    return Number.isFinite(y)&&y>=-.5?Math.max(.26,y):null;
-  })():null;
+  // Compound parts and parent use the same ASL-first datum.
+  const compoundDatum=compound?buildingGroundDatum(compound.parent,anchorLat,anchorLon,metersPerLat,metersPerLon,pipeline)?.localY??null:null;
   const activeCompound=compoundDatum===null?null:compound;
   const raisedParts=new Map(activeCompound?.parts.map(p=>[p.id,p])??[]);
   const entryClearance=buildFacadeClearance(chunk.roads,anchorLat,anchorLon,metersPerLat,metersPerLon,true);
@@ -195,6 +204,7 @@ export function buildChunkBuildingsGeometry(
   // Project raw overlap candidates once per chunk, not once per eligible building.
   const footprintConflict=buildFootprintConflictIndex(chunk.buildings,anchorLat,anchorLon,metersPerLat,metersPerLon);
 
+  const rankStreetFrontage=buildStreetFrontageRanker(chunk.roads,anchorLat,anchorLon,metersPerLat,metersPerLon);
   // Spatial-hash local street midpoints (40 m cells) so primary-facade lookup is O(1)
   const ROAD_CELL = 40.0;
   const roadGrid = new Map<string, Array<{e: number; s: number}>>();
@@ -266,11 +276,9 @@ export function buildChunkBuildingsGeometry(
     ) {
       ring.pop();
     }
-    const cxPre = sumE / b.footprint.length;
-    const czPre = sumS / b.footprint.length;
-    const cCurveDrop = (cxPre * cxPre + czPre * czPre) / (2.0 * WGS84_MEAN_RADIUS);
-    const minElev = pipeline.sampleElevation(b.center[0], b.center[1]) - cCurveDrop;
-    if (ring.length < 3 || minElev < -0.5) continue;
+    // Use the same source ASL datum as the compound construction pass.
+    const datum=buildingGroundDatum(b,anchorLat,anchorLon,metersPerLat,metersPerLon,pipeline);
+    if(ring.length<3||!datum)continue;
 
     const area = computeSignedArea(ring);
     const absArea = Math.abs(area);
@@ -295,7 +303,8 @@ export function buildChunkBuildingsGeometry(
     const [baseR, baseG, baseB] = spec.wallRgb;
     const [rr, rg, rb] = spec.roofRgb;
 
-    const groundY = Math.max(0.26, minElev);
+    // Apply existing coastal floor in ASL, then convert to local Y.
+    const groundY = datum.localY;
     const foundationY = groundY - 0.6;
     const reportedHeight = b.heightEvidence?.source === 'osm_height' && Number.isFinite(b.height) && b.height > 0 ? b.height : null;
     const desiredRoofRise = spec.isFlatParapet ? 0.58 : Math.min(
@@ -305,7 +314,7 @@ export function buildChunkBuildingsGeometry(
     // OSM height is total above-ground height, not wall height plus a roof.
     // Source and category estimates are total envelopes, never wall height plus extra roof.
     const totalHeight = reportedHeight ?? spec.heightM;
-    const knownLevels=Boolean(hotel||clinic||b.heightEvidence?.source==='osm_levels_estimate');
+    const knownLevels=Boolean(hotel||clinic||reportedBuildingLevels(b)!==null);
     const envelope = fitBuildingEnvelope(totalHeight, spec.heightM, spec.plinthHeightM, desiredRoofRise,knownLevels?spec.levels*2.65:2.65);
     spec.plinthHeightM = envelope.plinthM;
     spec.heightM = envelope.wallM;
@@ -353,6 +362,13 @@ export function buildChunkBuildingsGeometry(
       }
     }
 
+    // Ordinary facades use actual finite road segments and outward-facing normals.
+    // Preserve reviewed special-location heuristics until their source survey.
+    // A reviewed public facade must outrank a nearby service road. Do not
+    // invent a rear entrance when this exact frontage cannot be constructed.
+    const libraryEdge=leoBradleyPublicFrontage(source,ring);
+    const rankedEdges=libraryEdge!==null?[libraryEdge]:!hotel&&!corrected?rankStreetFrontage(ring,Math.max(2.6,spec.doorWidthM+1.2)):[];
+    if(rankedEdges.length)primaryEdgeIdx=rankedEdges[0];
     // Exact Albert frontage chooses a wall facing the finite street segments.
     if(corrected)primaryEdgeIdx=findAlbertFrontageEdge(ring,chunk.roads,anchorLat,anchorLon,metersPerLat,metersPerLon)??primaryEdgeIdx;
 
@@ -373,6 +389,16 @@ export function buildChunkBuildingsGeometry(
     if(!entry.shell&&opening&&approachFor(createEntryDoor(b.id,ring,opening))){
       entry.shell=opening;entry.note='provisional physical threshold steps; surveyed access/layout unresolved';
     }
+    // Retry only failed ordinary inferred entrances; reviewed frontage retains its policy.
+    if(!entry.shell&&!hotel&&!corrected){
+      const fallback=resolveAlternateBuildingEntry({id:b.id,ring,preferred:primaryEdgeIdx,
+        floorY:plinthTopY,ceilingY:plinthTopY+spec.floorHeightM,lat:anchorLat,lon:anchorLon,my:metersPerLat,mx:metersPerLon,
+        name:b.name,doorWidth:spec.doorWidthM,doorHeight:spec.doorHeightM,sampleElevation,
+        clear:(e,z)=>buildingClearance(e,z,.025,b.id),
+        externalClearance:d=>entryClearance(d.hinge.e+d.ux*d.width/2,d.hinge.s+d.uz*d.width/2,d.ux,d.uz,d.width/2),
+        approachFor,rankedEdges});
+      if(fallback){entry.shell=fallback.shell;entry.note=fallback.note;primaryEdgeIdx=fallback.shell.entryEdge;}
+    }
     // Check actual terrain inside eligible shells, not only the entrance/center.
     // Never bury or fill real water or compromise the current access to hide a conflict.
     const grade=entry.shell?resolveInteriorGrade(ring,entry.shell,sampleElevation,
@@ -381,7 +407,7 @@ export function buildChunkBuildingsGeometry(
     // All ordinary buildings share one occupied-space decision. Named
     // compound evidence supplies an explicit unresolved constraint, never
     // a claim of finished upper spaces. Corrected Albert rings use the same gate.
-    const reportedLevels=source.heightEvidence?.source==='osm_levels_estimate'?Number(source.heightEvidence.value):null;
+    const reportedLevels=reportedBuildingLevels(source);
     const plan=planBuildingConstruction({id:b.id,ring,candidate,wallTopY,levels:spec.levels,reportedLevels,
       semantic:spec.semantic,gradeClear:Boolean(grade?.note.startsWith('sampled floor grade clear')||grade?.note.startsWith('sampled floor raised')),
       compoundUnresolved:Boolean(hotel),footprintConflict:()=>footprintConflict(ring,b.id),clear:p=>buildingClearance(p.e,p.s,.10,b.id)});
@@ -536,7 +562,7 @@ export function buildChunkBuildingsGeometry(
           : b.heightEvidence.source === 'osm_levels_estimate'
             ? `Estimated from ${b.heightEvidence.value} OSM levels`
             : `Estimated from OSM building type: ${b.heightEvidence.value}`
-        : 'height provenance unavailable'} · WGS84 source-derived extents (not surveyed) · ${roof.note} · procedural facade${identity?' · name from '+identity.source+' '+identity.sourceId:''}${albertSourceConflictNote(b.id)}${resolved.note}${podium?' · '+podium.note+' · six levels reported for hotel overall, not podium':hotel?.note??''}${' · '+entry.note}${approachNote}${foundationNote}${' · '+partitionedLevels+' levels with provisional physical room divider; detailed layout unverified'}${storeyStack?' · '+(storeyStack.upper.length+1)+' connected provisional storeys; '+(reportedLevels===null?'inferred count':'OSM reported count')+'; stairs/glazing, layout not surveyed':interior?' · physical ground entry/door and fixed glazing; unconstructed upper volumes have no simulated openings':' · unresolved solid envelope; no simulated doors/windows/steps'}${grade?' · '+grade.note:''} · construction outcome: ${outcome.reason}${spec.floorHeightM<2.65?' · incompatible headroom; needs reconstruction':''}`,
+        : 'height provenance unavailable'} · WGS84 source-derived extents (not surveyed) · ${roof.note} · procedural facade${identity?' · name from '+identity.source+' '+identity.sourceId:''}${albertSourceConflictNote(b.id)}${resolved.note}${libraryEdge!==null?' · public east frontage inferred from May 2024 Street View and archived ring; actual architecture unresolved':''}${podium?' · '+podium.note+' · six levels reported for hotel overall, not podium':hotel?.note??''}${' · '+entry.note}${approachNote}${foundationNote}${' · '+partitionedLevels+' levels with provisional physical room divider; detailed layout unverified'}${storeyStack?' · '+(storeyStack.upper.length+1)+' connected provisional storeys; '+(reportedLevels===null?'inferred count':'OSM reported count')+'; stairs/glazing, layout not surveyed':interior?' · physical ground entry/door and fixed glazing; unconstructed upper volumes have no simulated openings':' · unresolved solid envelope; no simulated doors/windows/steps'}${grade?' · '+grade.note:''} · construction outcome: ${outcome.reason}${spec.floorHeightM<2.65?' · incompatible headroom; needs reconstruction':''}`,
       lat: b.center[0],
       lon: b.center[1],
       // Measure source-coordinate extents on the WGS84 ellipsoid, not the
@@ -544,6 +570,7 @@ export function buildChunkBuildingsGeometry(
       widthM: geodesicDistanceMeters({latDeg:b.center[0],lonDeg:minLon},{latDeg:b.center[0],lonDeg:maxLon}),
       depthM: geodesicDistanceMeters({latDeg:minLat,lonDeg:b.center[1]},{latDeg:maxLat,lonDeg:b.center[1]}),
       heightM: envelope.plinthM + envelope.wallM + envelope.roofM,
+      footprintAreaM2:absArea,
       levels: spec.levels,
       constructedLevels:outcome.constructedLevels,
       construction:outcome,

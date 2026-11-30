@@ -91,13 +91,17 @@ const [lat,lon]=bishop.coords[0],my=111132,mx=111320*Math.cos(lat*Math.PI/180);
 const pipeline=new GeospatialPipeline();
 pipeline.sampleElevation=()=>1.5;
 const geometry=buildChunkRoadsGeometry(fixture,lat,lon,my,mx,pipeline);
-assert.ok(geometry.asphalt);
-new ChunkGeodeticProjection(lat,lon,my,mx).geometry(geometry.asphalt);
-const p=geometry.asphalt.getAttribute('position');
+// Measure the actual isolated carriageway material without weakening
+// the independent width measurement or the compressed negative control.
+const pavement=[geometry.asphalt,geometry.concreteRoad,geometry.unpaved].filter((g):g is T.BufferGeometry=>g!==null);
+assert.equal(pavement.length,1);
+const surface=pavement[0];
+new ChunkGeodeticProjection(lat,lon,my,mx).geometry(surface);
+const p=surface.getAttribute('position');
 const measured=new T.Vector3(p.getX(0),p.getY(0),p.getZ(0)).distanceTo(new T.Vector3(p.getX(1),p.getY(1),p.getZ(1)));
 assert.ok(Math.abs(measured-5.5)<.035,'actual projected road top width '+measured);
 assert.ok(geometry.strips.some(s=>s.roadWidthM===5.5&&s.kind==='road'&&s.triangles?.length===2));
-geometry.asphalt.scale(.5,.5,.5);
+surface.scale(.5,.5,.5);
 const compressed=new T.Vector3(p.getX(0),p.getY(0),p.getZ(0)).distanceTo(new T.Vector3(p.getX(1),p.getY(1),p.getZ(1)));
 assert.ok(Math.abs(compressed-5.5)>.035,'negative control must detect a compressed mesh');
 for(const g of Object.values(geometry))if(g instanceof T.BufferGeometry)g.dispose();

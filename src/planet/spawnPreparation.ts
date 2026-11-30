@@ -9,7 +9,9 @@
  * Yield an event-loop task before work and before synchronous infrastructure
  * publication; keep prior render demand during IO. Always release reservations.
  * Failure: first failed chunk terminates the gate immediately; timeout reports pending IDs.
- * Diagnostics are console-only, generation-scoped and never claim spawn.
+ * Diagnostics: SPAWN_PREPARATION_PHASE structured phase/count/timing records,
+ * consumed by tests/browser/spawn_diagnostics.py; no raw error strings in trace.
+ * Console diagnostics are generation-scoped and never claim actual player spawn.
  * Failure: timeout/load/construct failure explicitly reports, never claims spawn.
  * Limit: cannot preempt synchronous construction or abort shared source fetch.
  * Knowledge continuous-repair-loop.md, persistence.md; CHANGELOG.md v0.1.20-alpha.
@@ -45,13 +47,22 @@ export class SpawnPreparation{
   let cancelWait:()=>void=()=>{};
   const cancelled=new Promise<boolean>(resolve=>{cancelWait=()=>resolve(false);});
   const current=()=>generation===this.generation;
+  const start=performance.now();
+  let phase:'reserve'|'load'|'construct'='reserve';
+  // Emit bounded typed phase records around actual synchronous construction.
+  // Never include arbitrary exception messages, URLs or source contents.
+  const report=(event:'begin'|'load_ready'|'construct_begin'|'construct_end'|'failure'|'cancelled',reason:'none'|'deadline'|'chunk_unavailable'|'exception'|'superseded'='none')=>{
+   console.info('SPAWN_PREPARATION_PHASE',JSON.stringify({event,phase,reason,generation,chunkCount:input.ids.length,elapsedMs:Math.round(performance.now()-start)}));
+  };
+  report('begin');
   try{
    // A lease protects ready destination records while the old view still streams.
    release=input.reserve(input.ids);
    this.pending={generation,release,cancelWait};
    input.notify('Loading destination...',0);
    await yieldTask();
-   if(!current())return false;
+   if(!current()){report('cancelled','superseded');return false;}
+   phase='load';
    const pendingIds=new Set(input.ids);
    let failedId:string|undefined;
    let deadline=false;
@@ -71,8 +82,9 @@ export class SpawnPreparation{
     new Promise<boolean>(resolve=>{timer=setTimeout(()=>{deadline=true;resolve(false);},this.timeoutMs);}),
     cancelled,
    ]);
-   if(!current())return false;
+   if(!current()){report('cancelled','superseded');return false;}
    if(!ready){
+    report('failure',deadline?'deadline':'chunk_unavailable');
     console.warn('SPAWN_PREPARATION_FAILURE',JSON.stringify({
      reason:deadline?'deadline':'chunk_unavailable',failedId:failedId??null,
      pendingIds:[...pendingIds],timeoutMs:this.timeoutMs,
@@ -80,13 +92,16 @@ export class SpawnPreparation{
     input.notify('Destination infrastructure could not load. Retry when assets are available.',8000);
     return false;
    }
+   report('load_ready');
    // Let the original input event and loading feedback settle before CPU-heavy
    // construction. The lease protects data across the yield.
    await yieldTask();
-   if(!current())return false;
-   input.construct();return true;
+   if(!current()){report('cancelled','superseded');return false;}
+   phase='construct';report('construct_begin');
+   input.construct();report('construct_end');return true;
   }catch(error){
    if(current()){
+    report('failure','exception');
     console.error('Destination preparation failed',error);
     input.notify('Destination preparation failed. Retry or inspect developer diagnostics.',8000);
    }

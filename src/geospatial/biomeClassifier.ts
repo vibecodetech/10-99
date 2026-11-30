@@ -60,7 +60,8 @@ export function classifyBiome(
   const absLat = Math.abs(latDeg);
 
   // 0. Inland Rivers, Canals & Urban Drainage Channels (NEVER marine coral reef!)
-  if (elevationMeters < 0 && isInlandWaterway) {
+  // Caller identifies wet beds, which may be above mean sea level.
+  if (isInlandWaterway) {
     const silt = detailNoise * 0.04;
     return makeBiome(
       isUrbanBelize ? 'urban_coastal' : 'mangrove_wetland',

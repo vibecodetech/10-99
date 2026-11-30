@@ -19,7 +19,10 @@
  * Limitations:
  *   - Covers a 260 m radius around the local terrain anchor; procedural placement.
  * File: src/planet/biomeFoliageLayer.ts; consumer: localEnvironment.ts.
- * Depends also on chunkGeodeticProjection.ts; state owns GPU instance buffers.
+ * Depends also on localTerrainFrame.ts; state owns GPU instance buffers.
+ * v0.1.36: sample and place foliage via physical terrain chart; fixed-degree
+ * seed grid is retained only for procedural identity, not physical distances.
+ * Tests: tests/local-terrain-scale.ts chart mapping; visual foliage acceptance pending.
  * Contract: use allocation capacity (instanceMatrix.count), not last visible count.
  * Units: metres and WGS84 coordinates; deterministic placement per grid sample.
  * Tests: browser reconstruction/streaming; no exact species survey.
@@ -29,8 +32,7 @@
 
 import * as THREE from 'three';
 
-import {WGS84_MEAN_RADIUS} from '../constants.ts';
-import {ChunkGeodeticProjection} from './chunkGeodeticProjection.ts';
+import type {LocalTerrainFrame} from './localTerrainFrame.ts';
 import {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
 import {hash2D} from '../geospatial/noise.ts';
 import {
@@ -131,14 +133,11 @@ export class BiomeFoliageLayer extends THREE.Group {
 
   populate(
     pipeline: GeospatialPipeline,
-    centerLat: number,
-    centerLon: number,
-    metersPerLat: number,
-    metersPerLon: number,
+    frame: LocalTerrainFrame,
     isOccupied: (lat: number, lon: number) => boolean
   ): void {
     // Capacity is immutable GPU allocation, not last frame's visible count.
-    const projection=new ChunkGeodeticProjection(centerLat,centerLon,metersPerLat,metersPerLon);
+    const {latDeg:centerLat,lonDeg:centerLon}=frame;
     let palmIdx = 0;
     let treeIdx = 0;
     let coniferIdx = 0;
@@ -148,8 +147,12 @@ export class BiomeFoliageLayer extends THREE.Group {
 
     const cellSize = 14.0;
     const gridRadius = 18;
-    const baseCellX = Math.floor((centerLon * metersPerLon) / cellSize);
-    const baseCellZ = Math.floor((-centerLat * metersPerLat) / cellSize);
+    // Preserve the previous procedural seed coordinate convention only.
+    // These approximate values no longer define geographic sample positions.
+    const seedX=centerLon*Math.max(12000,111320*Math.cos(centerLat*Math.PI/180));
+    const seedZ=-centerLat*111132;
+    const baseCellX = Math.floor(seedX / cellSize);
+    const baseCellZ = Math.floor(seedZ / cellSize);
 
     for (let gz = -gridRadius; gz <= gridRadius; gz++) {
       for (let gx = -gridRadius; gx <= gridRadius; gx++) {
@@ -159,20 +162,18 @@ export class BiomeFoliageLayer extends THREE.Group {
         const h2 = hash2D(worldCellX, worldCellZ, 37);
         const h3 = hash2D(worldCellX, worldCellZ, 73);
 
-        const eastM = (worldCellX + 0.15 + h1 * 0.7) * cellSize - centerLon * metersPerLon;
-        const southM = (worldCellZ + 0.15 + h2 * 0.7) * cellSize + centerLat * metersPerLat;
+        const eastM = (worldCellX + 0.15 + h1 * 0.7) * cellSize - seedX;
+        const southM = (worldCellZ + 0.15 + h2 * 0.7) * cellSize - seedZ;
         if (Math.hypot(eastM, southM) > 260) continue;
 
-        const lat = centerLat - southM / metersPerLat;
-        const lon = centerLon + eastM / metersPerLon;
+        const {latDeg:lat,lonDeg:lon}=frame.coordinate(eastM,southM);
         if (isOccupied(lat, lon)) continue;
 
         const sample = pipeline.sampleTerrain(lat, lon, true);
         if (sample.biome === 'urban_coastal' && h3 > 0.64) continue;
 
         const scale = 0.8 + h3 * 0.48;
-        const curveDrop = (eastM * eastM + southM * southM) / (2.0 * WGS84_MEAN_RADIUS);
-        projection.point(eastM,sample.elevationMeters-curveDrop,southM,this.dummy.position);
+        frame.point(lat,lon,sample.elevationMeters,this.dummy.position);
         this.dummy.rotation.set((h1 - 0.5) * 0.12, h2 * Math.PI * 2, (h3 - 0.5) * 0.12);
         this.dummy.scale.setScalar(scale);
         this.dummy.updateMatrix();

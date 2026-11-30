@@ -1,6 +1,8 @@
+import {sourceMilepost} from './sourceMilepost.mjs';
 import {buildingHeight} from './buildingHeight.mjs';
 import {waterwayWidth} from './waterwayWidth.mjs';
 import {roadSemantics} from './roadSemantics.mjs';
+import {fallbackRoadWidthM} from '../../src/world/roadWidthDefaults.mjs';
 import {namedFacilityKind} from './namedFacilityKind.mjs';
 /**
  * NARCO System A — Belize OpenStreetMap Feature Extractor & Chunker
@@ -16,11 +18,13 @@ import {namedFacilityKind} from './namedFacilityKind.mjs';
  *   - Insert polylines into every touched chunk to eliminate chunk-boundary gaps.
  * Dependencies:
  *   - ./osmPbfDecoder.mjs, ./sourceArchive.mjs, ./roadSemantics.mjs.
- *   - Road widths retain provenance, lane count and direction when supplied.
+ *   - Road widths retain provenance, lane count, service subtype and direction.
+ *   - v0.1.50 uses src/world/roadWidthDefaults.mjs for missing source widths.
  *     Existing persisted packages require a reviewed reconstruction run.
  * File: scripts/narco/belizeOsmExtractor.mjs; L1 -> L2 data extraction.
  * Depends also on namedFacilityKind.mjs; consumer belizeWorldBuilder.mjs.
- * New named facility node/way metadata is preserved; no guessed identities.
+ * New named facility/milepost metadata is preserved; no guessed identities.
+ * Building footprints retain every source vertex in new imports.
  * Tests: urban-detail-repair.ts; CHANGELOG.md (0.1.11-alpha).
  * Invariants:
  *   - Build/import-time Node.js tool only; zero runtime browser dependency.
@@ -109,31 +113,6 @@ function simplifyPolyline(pts, minDistDeg) {
   return out;
 }
 
-function roadWidthMeters(highway, tags) {
-  const lanes = tags.lanes ? parseInt(tags.lanes, 10) : NaN;
-  if (Number.isFinite(lanes) && lanes >= 1 && lanes <= 8) return Math.max(4, lanes * 3.5);
-  switch (highway) {
-    case 'motorway':
-    case 'trunk':
-      return 11.5;
-    case 'primary':
-      return 9.5;
-    case 'secondary':
-      return 8.0;
-    case 'tertiary':
-      return 7.0;
-    case 'residential':
-    case 'unclassified':
-    case 'living_street':
-      return 6.0;
-    case 'service':
-      return 4.2;
-    case 'track':
-      return 3.5;
-    default:
-      return 2.2;
-  }
-}
 
 export function extractBelizeOsm(pbfPath) {
   const nodeCoords = new Map();
@@ -164,6 +143,15 @@ export function extractBelizeOsm(pbfPath) {
       const name = tags.name || tags['name:en'] || '';
       const {place, natural, aeroway, amenity, tourism, historic} = tags;
 
+      const milestone=sourceMilepost(tags);
+      if(milestone){
+        // Retain actual source point; never interpolate mileposts along a road.
+        const marker={id:`n_${id}`,name:`Mile ${milestone.mile}`,kind:'highway_milepost',lat:round6(lat),lon:round6(lon)};
+        ensureChunk(chunkMap,lat,lon).pois.push({...marker,milepost:milestone});
+        searchEntries.push({...marker,category:'road',region:'Belize'});
+        stats.pois++;
+        return;
+      }
       if (place && VALID_PLACES.has(place) && name) {
         stats.places++;
         const pop = tags.population ? parseInt(tags.population.replace(/[^0-9]/g, ''), 10) : 0;
@@ -274,7 +262,7 @@ export function extractBelizeOsm(pbfPath) {
           ref: tags.ref || '',
           highway: cls,
           // Preserve raw lane/direction evidence before runtime geometry generation.
-          ...roadSemantics(tags,aeroway === 'runway' ? 30 : roadWidthMeters(cls, {})),
+          ...roadSemantics(tags,fallbackRoadWidthM(cls,tags.service,tags.oneway)),
           bridge: isBridge,
           surface: tags.surface || '',
           coords: pts,
@@ -334,7 +322,8 @@ export function extractBelizeOsm(pbfPath) {
           ...buildingHeight(tags),
           roofShape: tags['roof:shape'] || '',
           center: [cLat, cLon],
-          footprint: pts.length > 24 ? simplifyPolyline(pts, 0.00003) : pts,
+          // Preserve mapped architecture vertices, not overview simplification.
+          footprint: pts,
         });
         stats.buildings++;
         // Named building ways participate in the internal Atlas immediately.
@@ -363,6 +352,8 @@ export function extractBelizeOsm(pbfPath) {
           name,
           kind: waterway,
           ...waterwayWidth(tags),
+          // Preserve explicit enclosure evidence; unknown is not an open/closed assertion.
+          ...(tags.covered==='yes'||tags.covered==='no'?{enclosure:{kind:tags.covered==='yes'?'covered':'open',source:'osm_covered',value:tags.covered}}:tags.tunnel==='culvert'?{enclosure:{kind:'covered',source:'osm_tunnel',value:tags.tunnel}}:{}),
           coords: pts,
         };
         const touched = new Set();

@@ -15,10 +15,13 @@
  *     `../world/narcoWorldRepo.ts`, `./mapVectorOverlay.ts`, `../types.ts`.
  * Invariants:
  *   - ZERO external map tile URLs; 100% immune to external provider blocks.
+ * v0.1.40: mercatorViewport.ts prepares shared per-frame projection; no geometry reduction.
+ * Test: tests/terrain-atlas-query-parity.ts; real frame-time acceptance pending.
  * Limitations:
  *   - Street-level building footprints cover constructed Belize chunks.
  */
 
+import {prepareMercatorViewport} from '../geospatial/mercatorViewport.ts';
 import {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
 import {
   latLonToWorldPixel,
@@ -80,13 +83,7 @@ export class InternalMapRenderer {
     h: number,
     dpr: number
   ): [number, number] {
-    const c = latLonToWorldPixel(centerLat, centerLon, zoom);
-    const p = latLonToWorldPixel(lat, lon, zoom);
-    const worldSpan = 256 * Math.pow(2, zoom);
-    let dx = p.x - c.x;
-    if (dx > worldSpan * 0.5) dx -= worldSpan;
-    if (dx < -worldSpan * 0.5) dx += worldSpan;
-    return [w * 0.5 + dx * dpr, h * 0.5 + (p.y - c.y) * dpr];
+    return prepareMercatorViewport(centerLat,centerLon,zoom,w,h,dpr)(lat,lon);
   }
 
   render(params: InternalMapRenderParams): void {
@@ -105,8 +102,8 @@ export class InternalMapRenderer {
       isMinimap = false,
     } = params;
 
-    const project = (lat: number, lon: number): [number, number] =>
-      this.projectToScreen(lat, lon, centerLat, centerLon, zoom, w, h, dpr);
+    // All vector/label vertices reuse invariant viewport math for this draw.
+    const project=prepareMercatorViewport(centerLat,centerLon,zoom,w,h,dpr);
 
     ctx.save();
     if (rotationRad !== 0) {

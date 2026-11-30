@@ -9,6 +9,9 @@
  * explicit or provisional storey provenance and optional adjacent-flight reservation.
  * Consumer buildingMultiStoreyPlan.ts assembles complete multi-storey plans;
  * simple polygon clearance, dry grade and no known overlap required by caller.
+ * v0.1.48 adds intermediate lateral candidates for narrow feasible floor plates;
+ * buildingMultiStoreyPlan.ts retries alternate non-overlapping flights.
+ * Tests: tests/storey-mask-repair.ts.
  * v0.1.29 buildingStairFootprint.ts allows bounded concave candidates with full
  * rectangle/edge clearance. Tests building-concave-stairs.ts.
  * Invariants: unchanged envelope, >=2.40 m clear height, >=1.45 m clear stair
@@ -84,7 +87,7 @@ export function planTwoStoreys(input:Input):TwoStoreyPlan|null{
  // triangulation-centroid anchors, with bounded full-footprint fit checks.
  for(const anchor of polygon?.anchors??[center])for(let i=0;i<ring.length;i++){
   const a=ring[i],b=ring[(i+1)%ring.length],len=Math.hypot(b.e-a.e,b.s-a.s);
-  for(const direction of [1,-1])for(const offset of [0,2,-2,4,-4]){
+  for(const direction of [1,-1])for(const offset of [0,2,-2,4,-4,1.2,-1.2,1.6,-1.6,3,-3]){
    const ux=(b.e-a.e)/len*direction,uz=(b.s-a.s)/len*direction;
    const start={e:anchor.e-ux*run/2-uz*offset,s:anchor.s-uz*run/2+ux*offset};
    const plan:TwoStoreyPlan={ground,upper,storeys,start,ux,uz,count,rise,width:WIDTH,tread:TREAD,run,slabThickness:SLAB};

@@ -1,3 +1,9 @@
+# GitLab execution (current, 2026-11-28)
+
+Use GitLab project 89599650 protected main. .gitlab/ci/browser.yml runs local core/flight/world matrix against exact `production_build` artifact; manual deployed jobs enforce `CI_COMMIT_SHA` via release.json, and remain NOT VERIFIED until run. scripts/ci/runBrowserSmoke.sh prepares physical fixture exports, starts loopback server, preserves original smoke exit status, generates triage and video index. Artifacts expire after 30 days; each path includes target/suite. GitHub issue publishing and notification scripts are historical only, not executed by GitLab CI. GitLab coordination issue #1 and case work items #2–12 seeded from exact-SHA triage. .gitlab/ci/handoff.yml and tests/browser/gitlab_handoff.py emit local work keys; scheduled connector publishes deduplicated issues and notes. First automated handoff run pending; read actual job logs and evidence. Historical text below is provenance, not an operational instruction. No player thresholds or required cases changed.
+
+---
+
 # 10-99 automated deployed browser smoke testing
 
 The existing engineering/smoke-remediation branch triggers a separate GitHub Actions workflow on pushes. No alternate branch, Cloudflare token or game modification is required. The workflow installs pinned Playwright and its Chromium, runs on Ubuntu 24.04 for compatibility with the pinned browser and uses SwiftShader software WebGL, waits up to ten minutes for the exact commit in the public /release.json, then drives the actual deployed application via visible UI. A new push cancels superseded runs.
@@ -32,3 +38,6 @@ The final repair-handoff job always runs after suite and repair-queue jobs unles
 
 ## Separate startup action and physical destination gates (v0.1.18-alpha)
 Run 46119580237: all six 30 s Enter World click cases FAIL, even though local world artifact 15253610442 screenshot shows actual player at Swing Bridge v0.1.17-alpha. Distinguish input responsiveness from physical arrival: 04b_startup_input_latency is independently required and retains the 30 s pointer click limit; 04_cold_swing_bridge_spawn separately requires actual playing mode, hidden title, exact engine telemetry player mode and within 1 m target. No duplicate click or synthetic player movement. If action fails but destination genuinely arrives, continue core/flight/world cases to gather evidence; the suite still fails the input gate. Missing/late spawn stays FAIL; required coverage never relaxed. New exact-SHA tests pending.
+
+### Candidate cold startup phase evidence
+For v0.1.37 issue #13, SPAWN_PREPARATION_PHASE records distinguish reserve/load, synchronous construction start/end, deadline/unavailable/exception and supersession. tests/browser/spawn_diagnostics.py allowlists enum and integer fields; evidence.py prints at most 64 SMOKE_SPAWN_PHASE records per job, never raw arbitrary console strings. Private full report artifacts remain unchanged. Tests/test_spawn_diagnostics.py (under tests/browser) runs before smoke; no input, playing-state or gameplay acceptance deadline changes. Phase timings indicate where preparation spends time, not proof of player entry or a complete profiler.

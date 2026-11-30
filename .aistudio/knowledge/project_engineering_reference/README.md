@@ -1,6 +1,16 @@
 # 10-99 — Permanent engineering knowledge base
 
+## Active execution policy — Cloudflare only (2026-11-29)
+
+Owner directed Cloudflare-only development execution. GitLab project 89599650 remains the private source repository, knowledge and defect tracker, not a CI runner. All future engineering builds, validation and deployment evidence must come from Cloudflare. Branch pushes trigger Workers Previews; protected main remains production, do not promote without applicable acceptance. Never launch, retry or depend on GitLab pipelines, or access GitHub. Historical GitLab CI definitions and evidence remain retained for provenance and possible migration; the engineering branch workflow rejects pipeline creation. Project-wide CI/CD toggle is still enabled at inspection and requires owner UI action (Settings > General > Visibility, project features, permissions > Repository > CI/CD off); the connector cannot edit project settings. No merge or production changes.
+
+Exact prior candidate 1dc57e12f97b198323eb2ecc01438c88e8844bf5 v0.1.40-alpha: Cloudflare build e43dac79-648d-40cf-8568-6b537ec97248 succeeded, 51/51 geometry and release preflight PASS, preview https://cd28e070-10-99.10-99.workers.dev. GitLab pipeline 3128520677 (cd582c97) had eight ci_quota_exceeded jobs, none started. These are infrastructure failures, not source test failures. Cloudflare npm run build:pages retains typecheck, unit, world, geometry, build and release preflight. Migration byte-audit, knowledge generation, browser smoke and handoff migration to Cloudflare remain outstanding; do not claim those gates passed or remove their acceptance requirements. Retain all ten stages and 15 Stage 1 milestones, all defect records, draft MR !1, issue #13/#14; production v0.1.36 unchanged. Cloudflare Browser Run compatibility and costs not verified. No billing changes or credentials. This policy supersedes conflicting historical execution instructions below.
+
 **Canonical unrestricted reference.** The short ChatGPT project instructions are an entry point; the full engineering constitution and detailed living encyclopedia reside here. Source snapshot [14d2871](https://github.com/vibecodetech/10-99/commit/14d287150e1a1f831e7986be0b46c70c928c9fed) before this expansion. 114 scoped source/test/tool files retrieved and verified against Git blob identities, 358 lexical import candidates, 328 named export candidates, 31,309 physical lines and 15 physical-LOC review candidates. 253 tracked blobs catalogued at that snapshot. Documentation status: expanded / partial semantic verification; no gameplay acceptance is claimed.
+
+## GitLab migration — 2026-11-28
+
+Canonical repository: [10-99-group/10-99](https://gitlab.com/10-99-group/10-99), protected `main`. Imported v0.1.33-alpha at `c31c79408fb3aa932f2a5ab765d87886aa620478` (418 source files plus two bootstrap files). GitLab CI entry: [`.gitlab-ci.yml`](../../../.gitlab-ci.yml); modular jobs in `.gitlab/ci/`. Historical GitHub links and workflows are retained as provenance only and must not be accessed or executed. See [operations](artifacts/operations.md) for migration/validation state.
 
 ## Navigate the encyclopedia
 
@@ -16,6 +26,7 @@
 | Owner architectural and civil reference standard | [architectural-reference-standard.md](artifacts/architectural-reference-standard.md) |
 | Unified world construction contracts | [unified-construction.md](artifacts/unified-construction.md) |
 | Geodesy, movement and collision contracts | [geodesy-physics.md](artifacts/geodesy-physics.md) |
+| Stage 1 dimensional milestones | [stage-1-dimensional-milestones.md](artifacts/stage-1-dimensional-milestones.md) |
 | Actual local data models, storage, ERD and residency | [persistence.md](artifacts/persistence.md) |
 | Future backend, networking and security (planned) | [backend.md](artifacts/backend.md) |
 | Full scoped file/import/export snapshot and graphs | [source-inventory.md](artifacts/source-inventory.md) |
@@ -38,7 +49,7 @@ Read [governance](artifacts/governance.md) before changes; choose the relevant s
 
 ## Automated regeneration
 
-The [generator](../../../scripts/generateKnowledgeMap.mjs) and [workflow](../../../.github/workflows/knowledge-map.yml) regenerate static module maps after branch pushes. Previous CI failed because TypeScript 7 no longer exposed the expected JS compiler API. The workflow now installs a pinned compatible TypeScript 5.9.3 parser in a separate temp directory; the application compiler and lockfile remain unchanged. First corrected run must be verified. Generated artifact is scoped to exact run revision, not automatically committed. Review and persist appropriate maps; source snapshot remains a durable reference.
+The [generator](../../../scripts/generateKnowledgeMap.mjs) and [GitLab workflow](../../../.gitlab/ci/knowledge.yml) regenerate static module maps after branch pushes. Previous CI failed because TypeScript 7 no longer exposed the expected JS compiler API. The workflow now installs a pinned compatible TypeScript 5.9.3 parser in a separate temp directory; the application compiler and lockfile remain unchanged. First corrected run must be verified. Generated artifact is scoped to exact run revision, not automatically committed. Review and persist appropriate maps; source snapshot remains a durable reference.
 
 Local example (POSIX shell):
 ```sh

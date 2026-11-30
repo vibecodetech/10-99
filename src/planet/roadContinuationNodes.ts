@@ -1,0 +1,79 @@
+/**
+ * File: src/planet/roadContinuationNodes.ts — vehicle junction classification.
+ * Purpose: distinguish actual vehicle intersections from pedestrian attachments
+ * and bounded same-street archival way splits.
+ * Responsibilities: classify existing mapped node counts; preserve vehicle dimensions.
+ * Non-responsibilities: road/sidewalk geometry, source modification, bridge grades,
+ * inferred path precedence, true intersection reconstruction.
+ * Layer: L3 topology. Owns temporary incident lists; mutates caller-owned node map.
+ * Depends on chunkCorridorTypes.ts, worldRegistryTypes.ts, roadPathOwnership.ts.
+ * Consumer chunkCorridorTopology.ts; downstream chunkRoadBuilder.ts uses count.
+ * Public normalizeVehicleJunctions. Local east/south metres; deterministic, no IO.
+ * Contract: bridge nodes are untouched, nonvehicle paths do not make a vehicle
+ * junction, and only unambiguous matching vehicle endpoints with a safe shared section qualify.
+ * Unknown road identity, sharp bends, mismatched widths/grades and third vehicle
+ * incidents retain existing vehicle-junction treatment. No survey claim.
+ * Tests tests/sidewalk-continuation.ts; knowledge world-reconstruction.md,
+ * core-dependencies.md; CHANGELOG v0.1.65-alpha; tests/curved-road-continuation.ts.
+ * Depends additionally on roadContinuationSection.ts, roadSurfaceAppearance.ts.
+ * v0.1.82 equal-width compatible paved finishes share geometry, not material.
+ * Tests curved-road-continuation.ts; candidate.
+ */
+import type {CorridorVertex,JunctionNodeInfo} from './chunkCorridorTypes.ts';
+import type {NarcoRoad} from '../world/worldRegistryTypes.ts';
+import {isNonVehiclePath} from './roadPathOwnership.ts';
+import {planRoadContinuationSection,type RoadContinuation} from './roadContinuationSection.ts';
+import {roadSurfaceFinish} from './roadSurfaceAppearance.ts';
+
+type Road={road:NarcoRoad;pts:CorridorVertex[];halfW:number;layerY:number};
+type Incident={r:Road;p:CorridorVertex;neighbor?:CorridorVertex;end:boolean};
+const identity=(s:string|undefined)=>(s??'').trim().toLowerCase().replace(/\s+/g,' ');
+
+/** Match two exact endpoint rays before constructing a common miter.
+ * Paved finish changes may share a seam; unpaved changes, water crossings
+ * and closed/roundabout ways remain independent. */
+function continuation(a:Incident,b:Incident):RoadContinuation|null{
+  if(a.r.road.id===b.r.road.id||!a.neighbor||!b.neighbor)return null;
+  const ar=a.r.road,br=b.r.road;
+  const an=identity(ar.name),bn=identity(br.name),af=identity(ar.ref),bf=identity(br.ref);
+  if(!((an&&an===bn)||(af&&af===bf))||ar.highway!==br.highway)return null;
+  const finishA=roadSurfaceFinish(ar),finishB=roadSurfaceFinish(br);
+  if(finishA!==finishB&&(finishA==='unpaved'||finishB==='unpaved'))return null;
+  if([a.p,b.p,a.neighbor,b.neighbor].some(p=>p.overCanal)||[ar,br].some(r=>r.junction==='roundabout'))return null;
+  if(Math.abs(a.r.halfW-b.r.halfW)>1e-6||Math.abs(a.r.layerY-b.r.layerY)>1e-6||
+    Math.hypot(a.p.e-b.p.e,a.p.s-b.p.s)>1e-6||Math.abs(a.p.y-b.p.y)>1e-6)return null;
+  const leg=(i:Incident)=>({id:i.r.road.id,end:i.end,dx:i.neighbor!.e-i.p.e,dz:i.neighbor!.s-i.p.s});
+  return planRoadContinuationSection(leg(a),leg(b),a.r.halfW+1.55);
+}
+
+export function normalizeVehicleJunctions(nodes:Map<string,JunctionNodeInfo>,roads:readonly Road[],bridgeKeys:ReadonlySet<string>):void{
+  const incidents=new Map<string,Incident[]>();
+  // Only vehicle ways participate in the junction-pad/trim decision.
+  // Keep original node records for abutment lookup and source identity.
+  for(const r of roads){
+    if(isNonVehiclePath(r.road))continue;
+    for(const [i,p] of r.pts.entries()){
+      if(p.key.startsWith('__sub_')||!nodes.has(p.key))continue;
+      const neighbor=i===0?r.pts[1]:i===r.pts.length-1?r.pts[i-1]:undefined;
+      const list=incidents.get(p.key)??[];
+      list.push({r,p,neighbor,end:i===r.pts.length-1});incidents.set(p.key,list);
+    }
+  }
+  for(const [key,node] of nodes){
+    if(bridgeKeys.has(key))continue;
+    const list=incidents.get(key)??[];
+    // A pedestrian-only node cannot create asphalt or trim raised sidewalks.
+    if(!list.length){node.count=1;continue;}
+    // Replace path-derived dimensions with actual incident vehicle dimensions.
+    // Retain the existing highest vehicle grade selection for true junctions.
+    node.count=list.length;
+    node.maxHalfW=Math.max(...list.map(i=>i.r.halfW));
+    node.maxLayer=Math.max(...list.map(i=>i.r.layerY));
+    const highest=list.reduce((a,b)=>b.p.y>a.p.y?b:a);
+    node.y=highest.p.y;node.rawElev=highest.p.rawElev;
+    // Both owners receive the same physical section; the count alone would
+    // leave independently oriented road/sidewalk edges disconnected.
+    const joined=list.length===2?continuation(list[0],list[1]):null;
+    if(joined){node.count=1;node.continuation=joined;}
+  }
+}

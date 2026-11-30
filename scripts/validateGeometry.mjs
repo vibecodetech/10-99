@@ -4,7 +4,24 @@
  * Responsibility: execute all registered tests, never alter test results or production assets.
  * Non-responsibilities: geometry, collision, survey and visual acceptance.
  * Depends on: node:child_process, tsx, tests listed below (including downtown-scale.ts, albert-street-evidence.ts albert-frontage-repair.ts urban-detail-repair.ts and hotel-crossings.ts).
- * Consumers: package.json test:geometry, .github/workflows/engineering-validation.yml.
+ * Consumers: package.json test:geometry, .gitlab/ci/engineering.yml; historical workflow inactive.
+ * v0.1.34 also runs tests/world-metric-scale.ts.
+ * v0.1.35 also runs tests/local-physical-offsets.ts.
+ * v0.1.36 also runs tests/local-terrain-scale.ts.
+ * v0.1.37 also runs tests/hydrology-metric-scale.ts.
+ * v0.1.38 also runs tests/settlement-ground-scale.ts.
+ * v0.1.39 also runs tests/inland-terrain-continuity.ts.
+ * v0.1.40 also runs tests/terrain-atlas-query-parity.ts.
+ * v0.1.42 adds road-surface-appearance.ts (actual geometry/support parity).
+ * v0.1.43 dimensional-inspection.ts: customary, acre/route, building datum and sign fixtures.
+ * v0.1.44 road-paint-junction-parity.ts: actual mesh rays and negative support.
+ * v0.1.45 road-grade-continuity.ts: hill crest, mesh/support and phase.
+ * v0.1.46 building-ground-access.ts: datum, grade coverage and alternate doorway.
+ * v0.1.47 street-frontage-median.ts: finite frontage, median cuts, actual library source.
+ * v0.1.51 princess-margaret-terminal.ts: exact pair and guarded terminal mesh.
+ * v0.1.50 road-width-defaults.ts: real-world reference fallback and physical width.
+ * v0.1.49 library-concrete-frontage.ts: source concrete, frontage, support parity.
+ * v0.1.48 storey-mask-repair.ts: narrow physical circulation and finite wet mask.
  * State: process exit status; deterministic test order; child process execution only.
  * Public: CLI; units: suite counts. Fail any nonzero or failed spawn; no silent skips.
  * Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/validation.md; CHANGELOG.md.
@@ -16,10 +33,24 @@
  * building-room-partitions.ts and building-footprint-index.ts.
  * v0.1.32 also runs waterway-rail-policy.ts and road-dimension-policy.ts.
  * v0.1.33 runs construction-elevation-dependencies.ts; exact sampling and invalidation.
- * Status: implemented, new suite CI pending.
+ * v0.1.61 registers adaptive-median-caps.ts; metric chord and layer seam probes.
+ * v0.1.62 sidewalk-continuation.ts: source split and nonvehicle junction mesh/support.
+ * v0.1.63 median-station-continuity.ts: exact source station, offset seam mesh/support.
+ * v0.1.64 drain-cover-continuity.ts: finite covers, bent seams and recovery.
+ * v0.1.65 curved-road-continuation.ts: shared bent cross-way road and sidewalk section.
+ * v0.1.66 junction-gap-surfaces.ts: finite area, residual ray/support and T-side continuity.
+ * v0.1.67 short-median-continuity.ts: mismatched finite paired subdivisions.
+ * v0.1.68 narrow-median-taper.ts: finite varying width and independent clearance.
+ * v0.1.69 sidewalk-corner-returns.ts: tangent corner and exact support.
+ * v0.1.70 junction-corner-apron.ts: mixed finish finite wedge area and physical support.
+ * v0.1.71 roundabout-approach-sidewalks.ts: actual MS212549 archived route positive/negative coverage.
+ * v0.1.75 roundabout-approach-widths.ts: exact archived northern approach road width and mesh/support footprint.
+ * v0.1.80 median-road-footprints.ts: finite profile/grade/vehicle overlap and mesh/support.
+ * v0.1.82 civil-corridor-integration.ts: actual Belcan archive, measured core cut and median parity.
+ * Status: implemented, new suite Cloudflare validation pending.
  */
 import {spawnSync} from 'node:child_process';
-const tests=['chunk-traversal','road-ownership','road-geometry-ownership','north-front-traversal','bridge-parity','search-dedup','corridor-reconstruction','physical-corridor-surfaces','geodetic-bridge-traversal','terrain-coverage','camera-clearance','dump-truck','north-front-truck','road-surface-parity','waterway-precedence','swing-bridge-assembly','channel-road-continuity','north-front-real-crossing','north-front-landing','median-drain-parity','urban-engine-continuity','downtown-scale','albert-street-evidence','albert-frontage-repair','urban-detail-repair','hotel-crossings','reality-first','coastal-building-ground','building-openings','building-roof-parity','horizontal-contact-evidence','building-two-storeys','compound-building-massing','building-foundation-skirt','building-multi-storeys','building-room-partitions','building-footprint-index','building-ridge-roofs','building-concave-stairs','building-construction-policy','waterway-rail-policy','road-dimension-policy','construction-elevation-dependencies'];
+const tests=['chunk-traversal','road-ownership','road-geometry-ownership','north-front-traversal','bridge-parity','search-dedup','corridor-reconstruction','physical-corridor-surfaces','geodetic-bridge-traversal','terrain-coverage','camera-clearance','dump-truck','north-front-truck','road-surface-parity','waterway-precedence','swing-bridge-assembly','channel-road-continuity','north-front-real-crossing','north-front-landing','median-drain-parity','urban-engine-continuity','downtown-scale','albert-street-evidence','albert-frontage-repair','urban-detail-repair','hotel-crossings','reality-first','coastal-building-ground','building-openings','building-roof-parity','horizontal-contact-evidence','building-two-storeys','compound-building-massing','building-foundation-skirt','building-multi-storeys','building-room-partitions','building-footprint-index','building-ridge-roofs','building-concave-stairs','building-construction-policy','waterway-rail-policy','road-dimension-policy','construction-elevation-dependencies','world-metric-scale','local-physical-offsets','local-terrain-scale','hydrology-metric-scale','settlement-ground-scale','inland-terrain-continuity','terrain-atlas-query-parity','road-surface-appearance','dimensional-inspection','road-paint-junction-parity','road-grade-continuity','building-ground-access','street-frontage-median','storey-mask-repair','library-concrete-frontage','road-width-defaults','princess-margaret-terminal','measured-princess-margaret','character-flight','roundabout-curves','path-curve-continuity','median-boundary-continuity','ribbon-boundary-join','adaptive-median-caps','sidewalk-continuation','median-station-continuity','drain-cover-continuity','curved-road-continuation','junction-gap-surfaces','short-median-continuity','narrow-median-taper','sidewalk-corner-returns','junction-corner-apron','roundabout-approach-sidewalks','roundabout-approach-widths','median-road-footprints','civil-corridor-integration','civil-ownership-repair','inferred-sidewalk-fragments','curb-finish-policy','widening-dividers','paired-median-edge-fit','median-way-continuation','complex-divider-polygons'];
 let failed=0;
 for(const test of tests){
   console.log('=== '+test+' ===');

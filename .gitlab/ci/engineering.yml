@@ -1,0 +1,60 @@
+# File: .gitlab/ci/engineering.yml | 10-99 engineering CI
+# Purpose/responsibility: Independently verify migration, locked world/type/unit/geometry gates and production release.
+# Non-responsibilities: game runtime, world mutation, credentials or deployment.
+# Layer/ownership: CI; exact checked-out revision and job-local artifacts.
+# Depends on: scripts/ci/verifyMigration.py; package-lock.json; .node-version; scripts/preparePagesRelease.mjs
+# Consumers: .gitlab-ci.yml; browser jobs consume dist/
+# Contract: Independent build preserves evidence if regression job fails; pipeline still fails.
+# Units: commit SHA, file bytes, seconds/minutes; no coordinates.
+# Lifecycle/determinism: scoped to pipeline SHA; no repository writes.
+# Failure: explicit failing job; preserve available evidence, never bypass gates.
+# Tests/evidence: Existing unit/geometry/world gates plus byte-for-byte archive verification.
+# Knowledge/ADR: .aistudio/knowledge/project_engineering_reference/artifacts/operations.md
+# Status: implemented; first GitLab execution not yet verified.
+
+migration_source_audit:
+  stage: audit
+  image: python:3.12-bookworm
+  timeout: 10m
+  variables:
+    GIT_DEPTH: "0"
+  script:
+    - python scripts/ci/verifyMigration.py
+  artifacts:
+    when: always
+    paths: [migration-audit.json]
+    expire_in: 30 days
+
+.node_locked:
+  image: node:22.23.5-bookworm
+  before_script:
+    # Refuse an image/runtime mismatch and install the committed dependency graph.
+    - test "$(node -p 'process.versions.node')" = "$(cat .node-version)"
+    - npm ci --no-audit --no-fund
+
+engineering_validation:
+  extends: .node_locked
+  stage: validate
+  timeout: 30m
+  script:
+    - node scripts/validateWorldArtifacts.mjs
+    - npm run lint
+    - npm run test:unit
+    - npm run test:geometry
+  artifacts:
+    when: always
+    paths: [package-lock.json]
+    expire_in: 30 days
+
+production_build:
+  extends: .node_locked
+  stage: build
+  # Independent production evidence is useful even if a validation gate fails.
+  needs: []
+  timeout: 30m
+  script:
+    - npm run build
+    - node scripts/preparePagesRelease.mjs
+  artifacts:
+    paths: [dist/]
+    expire_in: 30 days

@@ -1,5 +1,11 @@
 # 10-99 — permanent engineering constitution (unrestricted reference)
 
+## Active execution policy — Cloudflare only (2026-11-29)
+
+Owner directed Cloudflare-only development execution. GitLab project 89599650 remains the private source repository, knowledge and defect tracker, not a CI runner. All future engineering builds, validation and deployment evidence must come from Cloudflare. Branch pushes trigger Workers Previews; protected main remains production, do not promote without applicable acceptance. Never launch, retry or depend on GitLab pipelines, or access GitHub. Historical GitLab CI definitions and evidence remain retained for provenance and possible migration; the engineering branch workflow rejects pipeline creation. Project-wide CI/CD toggle is still enabled at inspection and requires owner UI action (Settings > General > Visibility, project features, permissions > Repository > CI/CD off); the connector cannot edit project settings. No merge or production changes.
+
+Exact prior candidate 1dc57e12f97b198323eb2ecc01438c88e8844bf5 v0.1.40-alpha: Cloudflare build e43dac79-648d-40cf-8568-6b537ec97248 succeeded, 51/51 geometry and release preflight PASS, preview https://cd28e070-10-99.10-99.workers.dev. GitLab pipeline 3128520677 (cd582c97) had eight ci_quota_exceeded jobs, none started. These are infrastructure failures, not source test failures. Cloudflare npm run build:pages retains typecheck, unit, world, geometry, build and release preflight. Migration byte-audit, knowledge generation, browser smoke and handoff migration to Cloudflare remain outstanding; do not claim those gates passed or remove their acceptance requirements. Retain all ten stages and 15 Stage 1 milestones, all defect records, draft MR !1, issue #13/#14; production v0.1.36 unchanged. Cloudflare Browser Run compatibility and costs not verified. No billing changes or credentials. This policy supersedes conflicting historical execution instructions below.
+
 [Knowledge hub](../README.md) · [Source inventory](source-inventory.md) · [Governance](governance.md)
 
 Source baseline: [14d2871](https://github.com/vibecodetech/10-99/commit/14d287150e1a1f831e7986be0b46c70c928c9fed). Requirements are normative; implementation and verification are separate.
@@ -12,7 +18,7 @@ Source baseline: [14d2871](https://github.com/vibecodetech/10-99/commit/14d28715
 
 - Product direction: owner decisions and the project instructions.
 - Implementation truth: exact repository revision, source, generated artifacts and reproducible evidence. A document cannot override actual behavior by assertion.
-- Canonical repository: vibecodetech/10-99; active branch engineering/smoke-remediation unless officially superseded.
+- Canonical repository: https://gitlab.com/10-99-group/10-99 (project 89599650), protected main is the migrated integration branch; engineering/smoke-remediation may be used for reviewed development. Former repository and workflows are historical only; no GitHub access authorized.
 - Canonical knowledge: .aistudio/knowledge/; hub .aistudio/knowledge/project_engineering_reference/README.md. Read relevant records before work and reconcile contradictions. Historical records remain attributable to the revision/date; superseding information must be explicit.
 - Store each new Knowledge Item by snake_case topic, metadata.json and artifacts/. The hub uses separate artifacts for cohesive subjects; do not duplicate an existing item. Stable identifiers for mechanics, defects, requirements, tests, decisions and evidence allow machine navigation.
 - Changes are authorized by scope: routine corrections may proceed without repeated approvals. Stop for destructive data migration, incompatible contract changes, major architectural decisions, credentials/access changes, conflicting directives or unapproved design. Preserve unrelated changes, stable history and rollback capability.

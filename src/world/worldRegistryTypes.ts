@@ -1,5 +1,7 @@
 /**
  * File: src/world/worldRegistryTypes.ts — persistent world registry & chunk schema types
+ * v0.1.86 optional whole-way curb finish evidence; consumer curbFinishPolicy.ts.
+ * Legacy records remain readable; missing evidence is unknown. No acquisition migration.
  *
  * Purpose:
  *   Defines canonical TypeScript interfaces for NARCO's Layer 2 Persistent
@@ -149,6 +151,14 @@ export interface NarcoWorldManifest {
   regions: NarcoRegionRegistryEntry[];
 }
 
+/** Whole-way finish evidence, scoped to the named physical curb role. */
+export type CurbFinish='red'|'yellow'|'concrete';
+export type CurbFinishTarget='left'|'right'|'median'|'roundaboutIsland';
+export interface CurbFinishEvidence {
+  finish:CurbFinish;
+  /** Nonempty construction-time observation or survey reference, not traffic rules. */
+  source:string;
+}
 export interface NarcoRoad {
   id: string;
   name: string;
@@ -158,8 +168,16 @@ export interface NarcoRoad {
   /** Optional provenance on newly constructed packs; legacy widths are unclassified estimates. */
   widthEvidence?:{source:'osm_width'|'osm_lanes_estimate'|'type_estimate';value:string};
   lanes?:number;
+  /** Source service subtype distinguishes an alley/driveway from a public street. */
+  service?:string;
   oneway?:string;
   junction?:string;
+  /** Explicit source sidewalk presence; absent values are not surveyed. */
+  sidewalk?:string;
+  sidewalkLeft?:string;
+  sidewalkRight?:string;
+  /** Optional L2 observation; absence means unknown, never observed concrete. */
+  curbFinishes?:Partial<Record<CurbFinishTarget,CurbFinishEvidence>>;
   bridge: boolean;
   surface: string;
   coords: [number, number][];
@@ -173,6 +191,8 @@ export interface NarcoBuilding {
   facilityKind?:string;
   height: number;
   heightEvidence?: {source: 'osm_height' | 'osm_levels_estimate' | 'type_estimate'; value: string};
+  /** Independent explicit whole storey count, even when height is tagged. */
+  reportedLevels?:number;
   roofShape: string;
   center: [number, number];
   footprint: [number, number][];
@@ -190,6 +210,8 @@ export interface WaterwayRailEvidence {
 }
 
 export interface NarcoWaterway {
+  /** Explicit mapped enclosure only; absent in legacy packs (unknown). */
+  enclosure?: {kind:'open'|'covered';source:'osm_covered'|'osm_tunnel';value:string};
   id: string;
   name: string;
   kind: string;
@@ -213,6 +235,8 @@ export interface NarcoPoi {
   lat: number;
   lon: number;
   eleMeters?: number;
+  /** Explicit mapped milestone; orientation may be unresolved. */
+  milepost?:{mile:number;source:string;facingDeg?:number};
 }
 
 export interface NarcoChunkData {

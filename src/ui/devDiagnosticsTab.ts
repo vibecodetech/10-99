@@ -9,7 +9,8 @@
  *   - Maintain real-time telemetry DOM elements for FPS, memory, tiles, LOD,
  *     floating-origin shifts, and Layer 2 data mode.
  *   - Display live 1:1 physical building measurements (name, semantic type,
- *     width × depth × height, floor count, door height, provenance, and scale
+ *     width × depth × height, footprint area, floor count, door height, provenance, and scale
+ *     using customaryUnits.ts; underlying telemetry stays SI.
  *     ratio against the 1.80 m human character) for the nearest structure.
  *   - Execute and render PASS / FAIL / NOT VERIFIED verification checks.
  * Dependencies:
@@ -24,6 +25,7 @@
  *   - Updated only when the developer drawer is open.
  */
 
+import {formatDistance,formatFeet,formatArea} from '../geodesy/customaryUnits.ts';
 import {CHARACTER_CONSTANTS, GEOSPATIAL_DATASETS} from '../constants.ts';
 import type {BuildingInspectRecord} from '../planet/chunkBuildingDetails.ts';
 import type {CollisionStats} from '../planet/worldCollisionSystem.ts';
@@ -105,7 +107,7 @@ export class DevDiagnosticsPanel {
     this.diagFrameEl.textContent=diag.frameMs===undefined?'N/A':diag.frameMs.toFixed(1)+' ms · session max '+(diag.maxFrameMs??0).toFixed(1)+' ms';
     this.diagCoverageEl.textContent=diag.terrainCoverageFailures===undefined?'N/A':diag.terrainCoverageFailures+' structural frontier failures';
     this.diagBuildEl.textContent=diag.terrainBuildMs===undefined?'N/A':diag.terrainBuildMs.toFixed(1)+' ms · '+(diag.terrainBuildCount??0)+' tiles built';
-    this.diagFlightDistanceEl.textContent=diag.flightDistanceM===undefined?'—':diag.flightDistanceM.toFixed(2)+' m integrated';
+    this.diagFlightDistanceEl.textContent=diag.flightDistanceM===undefined?'—':formatDistance(diag.flightDistanceM)+' integrated';
     this.diagMemEl.textContent =
       diag.memoryMb !== null ? `${diag.memoryMb.toFixed(1)} MB` : 'N/A';
     this.diagTilesEl.textContent = `${diag.activeTiles} active / ${diag.queuedBuilds} queued`;
@@ -124,7 +126,7 @@ export class DevDiagnosticsPanel {
       this.surfRoadEl.textContent = surfaceSample.roadName ?? 'Ground / Terrain';
       this.surfWidthEl.textContent =
         surfaceSample.roadWidthM !== null
-          ? `${surfaceSample.roadWidthM.toFixed(1)} m`
+          ? formatFeet(surfaceSample.roadWidthM)
           : '—';
       this.surfElevEl.textContent = `Support ${surfaceSample.elevM.toFixed(2)} m · run Verify for mesh probe`;
       this.surfStatusEl.textContent = surfaceSample.hasCollider
@@ -152,9 +154,9 @@ export class DevDiagnosticsPanel {
           : '';
       this.bldNameEl.textContent = `${nearestBuilding.name}${distStr}`;
       this.bldKindEl.textContent = `${nearestBuilding.semanticKind} (OSM: ${nearestBuilding.osmKind})`;
-      this.bldDimsEl.textContent = `${nearestBuilding.widthM.toFixed(1)} m × ${nearestBuilding.depthM.toFixed(1)} m × ${nearestBuilding.heightM.toFixed(1)} m`;
-      this.bldFloorsEl.textContent = `${nearestBuilding.constructedLevels??0}/${nearestBuilding.levels} constructed · ${nearestBuilding.floorHeightM.toFixed(2)} m nominal/fl`;
-      this.bldDoorEl.textContent = `${nearestBuilding.doorHeightM.toFixed(2)} m (Player ${CHARACTER_CONSTANTS.heightMeters.toFixed(2)} m)`;
+      this.bldDimsEl.textContent = [nearestBuilding.widthM,nearestBuilding.depthM,nearestBuilding.heightM].map(formatFeet).join(' × ')+(nearestBuilding.footprintAreaM2===undefined?'':' · footprint '+formatArea(nearestBuilding.footprintAreaM2));
+      this.bldFloorsEl.textContent = `${nearestBuilding.constructedLevels??0}/${nearestBuilding.levels} constructed · ${formatFeet(nearestBuilding.floorHeightM)} nominal/fl`;
+      this.bldDoorEl.textContent = `${formatFeet(nearestBuilding.doorHeightM)} (Player ${formatFeet(CHARACTER_CONSTANTS.heightMeters)})`;
       this.bldAslEl.textContent = `Base ${nearestBuilding.baseElevM.toFixed(2)} m · Roof ${nearestBuilding.roofElevM.toFixed(2)} m`;
       this.bldRatioEl.textContent = `${(nearestBuilding.heightM / CHARACTER_CONSTANTS.heightMeters).toFixed(2)}× human height (1:1)`;
       this.bldProvEl.textContent = nearestBuilding.provenance;
@@ -230,7 +232,7 @@ export class DevDiagnosticsPanel {
     bldSec.appendChild(this.makeTitle('1:1 Building & Physical Scale Inspector'));
     this.bldNameEl = this.createMetricRow(bldSec, 'Nearest Building', '—');
     this.bldKindEl = this.createMetricRow(bldSec, 'Semantic Class', '—');
-    this.bldDimsEl = this.createMetricRow(bldSec, 'W × D × H', '—');
+    this.bldDimsEl = this.createMetricRow(bldSec, 'W × D × H / footprint', '—');
     this.bldFloorsEl = this.createMetricRow(bldSec, 'Floors built / represented', '—');
     this.bldDoorEl = this.createMetricRow(bldSec, 'Door Clearance', '—');
     this.bldAslEl = this.createMetricRow(bldSec, 'Base / Roof ASL', '—');

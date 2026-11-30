@@ -1,0 +1,57 @@
+/**
+ * File: src/world/hydrologySegmentMetric.ts — physical finite-segment query.
+ * Purpose: evaluate source shoreline/channel chords in a WGS84 local frame.
+ * Responsibilities: cache source ECEF endpoints; local east/north projection,
+ * closest finite point and directed left/right side.
+ * Non-responsibilities: survey, hydraulic simulation, global long geodesics,
+ * elevation datum, source precedence, index coverage or rendering.
+ * Layer/state: derived L2 sampling math; immutable endpoints, query-local basis.
+ * Depends on: src/geodesy/wgs84.ts, src/types.ts.
+ * Consumer: src/world/narcoHydrology.ts; tests/hydrology-metric-scale.ts.
+ * Public: hydrologyMetricEndpoints, HydrologyMetricQuery.distance.
+ * Units: geodetic degrees, reference ellipsoid ECEF/ENU metres, squared metres.
+ * Contract: local finite source chord, no artificial longitudinal clamp,
+ * sub-0.1 m degenerate projected segments ignored (existing policy).
+ * Determinism: no IO, fixed arithmetic; no source mutation.
+ * Limits: tangent chord distances, not surveyed or full finite geodesic
+ * distances; angular index and long/pole-spanning source topology remain open.
+ * Tests: tests/hydrology-metric-scale.ts; geodesy-physics.md; CHANGELOG.md.
+ * v0.1.39: finite chord parameter t supports shared endpoint river stages.
+ * Optional caller-owned distance scratch prevents per-segment allocations in
+ * terrain sampling. Result is overwritten on each successful distance call.
+ * Status: implemented, candidate CI pending.
+ */
+import {geodeticToEcef,getEnuBasis} from '../geodesy/wgs84.ts';
+import type {EcefVec3} from '../types.ts';
+export interface HydrologyMetricEndpoints{readonly a:EcefVec3;readonly b:EcefVec3}
+export function hydrologyMetricEndpoints(lat1:number,lon1:number,lat2:number,lon2:number):HydrologyMetricEndpoints{
+ return {a:geodeticToEcef(lat1,lon1,0),b:geodeticToEcef(lat2,lon2,0)};
+}
+export class HydrologyMetricQuery{
+ private readonly anchor;
+ private readonly basis;
+ constructor(lat:number,lon:number){
+  // Exact-pole longitude selects a local frame; no division by cos(latitude).
+  this.anchor=geodeticToEcef(lat,lon,0);this.basis=getEnuBasis(lat,lon);
+ }
+ distance(segment:HydrologyMetricEndpoints,out={distSq:0,sign:0,t:0}):{distSq:number;sign:number;t:number}|null{
+  const {a,b}=segment,{east,north,up}=this.basis,o=this.anchor;
+  const ax0=a.x-o.x,ay0=a.y-o.y,az0=a.z-o.z;
+  const bx0=b.x-o.x,by0=b.y-o.y,bz0=b.z-o.z;
+  // A distant far-side endpoint is not a valid local tangent chord.
+  // Long source arcs require explicit segmentation, not a phantom nearby hit.
+  if(ax0*up.x+ay0*up.y+az0*up.z< -6000000||
+     bx0*up.x+by0*up.y+bz0*up.z< -6000000)return null;
+  const ax=ax0*east.x+ay0*east.y+az0*east.z;
+  const ay=ax0*north.x+ay0*north.y+az0*north.z;
+  const bx=bx0*east.x+by0*east.y+bz0*east.z;
+  const by=bx0*north.x+by0*north.y+bz0*north.z;
+  const dx=bx-ax,dy=by-ay,lenSq=dx*dx+dy*dy;
+  if(lenSq<.01)return null;
+  // Clamp to the finite segment, not the infinite supporting line.
+  const t=Math.max(0,Math.min(1,-(ax*dx+ay*dy)/lenSq));
+  const px=ax+t*dx,py=ay+t*dy;
+  out.distSq=px*px+py*py;out.sign=dy*ax-dx*ay>=0?1:-1;out.t=t;
+  return out;
+ }
+}

@@ -1,6 +1,33 @@
+/**
+ * File: src/planet/settlementBuilder.ts — provisional settlement visualization.
+ * Purpose: render legacy fallback layouts, local signs and distant aerial beacons.
+ * Responsibilities: fallback road/plot/landmark meshes, occupancy queries,
+ * resident resources, visibility, local chart lifecycle.
+ * Non-responsibilities: surveyed reconstruction, permanent L2 persistence,
+ * authoritative collision, universal interiors, actual atlas street topology.
+ * Layer/state: L3; owns settlementGroup, beacon group, active chart and GPU assets.
+ * Depends on: three, src/constants.ts, src/geodesy/floatingOrigin.ts,
+ * src/geodesy/wgs84.ts, src/geospatial/americasAtlas.ts,
+ * src/geospatial/geospatialPipeline.ts, src/types.ts, signageFactory.ts,
+ * localTerrainFrame.ts, settlementGroundFrame.ts.
+ * Consumer: localEnvironment.ts; public SettlementBuilder update, visibility,
+ * active layout/landmark getters, occupancy and disposal.
+ * Units: WGS84 degrees, ECEF and ENU metres; local Three axes east/up/south.
+ * Determinism: existing procedural layouts/seed order retained; GPU resource
+ * lifecycle depends on focus and detail ownership; no permanent source mutation.
+ * Failures/limits: estimated fallback layout is not real-world evidence;
+ * some structures retain legacy hardcoded heights and lack physical collision.
+ * Oversized pre-existing module: ground coordinate concern isolated in sibling;
+ * additional responsibility decomposition required in quality-register.md.
+ * Tests: tests/settlement-ground-scale.ts; knowledge geodesy-physics.md,
+ * unified-construction.md; CHANGELOG.md v0.1.38-alpha.
+ * Status: candidate implementation; full CI and browser acceptance outstanding.
+ */
 import * as THREE from 'three';
 
-import {DEFAULT_SPAWN_BELIZE, WGS84_MEAN_RADIUS} from '../constants.ts';
+import {DEFAULT_SPAWN_BELIZE} from '../constants.ts';
+import {LocalTerrainFrame} from './localTerrainFrame.ts';
+import {sampleSettlementGroundY,settlementOccupancyPoint} from './settlementGroundFrame.ts';
 import {FloatingOrigin} from '../geodesy/floatingOrigin.ts';
 import {
   geodesicDistanceMeters,
@@ -43,8 +70,6 @@ interface AerialBeaconEntry {
   baseScale: number;
 }
 
-const METERS_PER_LAT = 111_132.0;
-
 function hashString(str: string): number {
   let h = 2166136261;
   for (let i = 0; i < str.length; i++) {
@@ -58,14 +83,14 @@ function hashString(str: string): number {
  * Dynamic Offline Americas Settlement & Real-World Landmark Builder.
  *
  * Replaces static Belize-only geometry with a planetary settlement streaming system:
- * - Builds Belize City's surveyed coastal district (11 named streets, walkable Swing Bridge,
+ * - Builds Belize City's provisional legacy coastal district (named streets, bridge proxy,
  *   Baron Bliss Lighthouse, St. John's Cathedral, Supreme Court, Government House, Bliss Center,
  *   Battlefield Park, Fort George Tourism Village, piers, and physical 3D corner street signs).
  * - Dynamically generates realistic terrain-conforming street networks, regional buildings,
  *   physical 3D corner street signposts, and landmark plaques for EVERY capital, city, town,
  *   and village across the Americas in `AMERICAS_ATLAS` when the player approaches within 7.5 km.
- * - Uses subdivided terrain-conforming road ribbons with strict vertical tier clearances so
- *   intersections and ground surfaces have ZERO z-fighting or flickering.
+ * - Uses subdivided terrain-conforming road ribbons with legacy tier clearances;
+ *   intersection and ground physical/visual parity remain unverified.
  * - Displays subtle aerial 3D landmark beacons when flying between 80 m and 28 km ASL.
  */
 export class SettlementBuilder extends THREE.Group {
@@ -75,7 +100,7 @@ export class SettlementBuilder extends THREE.Group {
   private activeSettlement: SettlementRecord | null = null;
   private activeOriginEcef: EcefVec3 = {x: 0, y: 0, z: 0};
   private readonly activeQuat = new THREE.Quaternion();
-  private activeMetersPerLon = 106_180.0;
+  private activeGroundFrame:LocalTerrainFrame|null=null;
 
   private activeStreets: StreetSegmentSpec[] = [];
   private activeLandmarks: LandmarkSpec[] = [];
@@ -194,10 +219,11 @@ export class SettlementBuilder extends THREE.Group {
    * plaza, or building plot so LocalEnvironment avoids placing trees inside streets.
    */
   isPointOnRoadOrPlot(latDeg: number, lonDeg: number): boolean {
-    if (!this.activeSettlement || !this.settlementGroup.visible) return false;
-    const eastM = (lonDeg - this.activeSettlement.lonDeg) * this.activeMetersPerLon;
-    const northM = (latDeg - this.activeSettlement.latDeg) * METERS_PER_LAT;
-    if (Math.abs(eastM) > 420 || Math.abs(northM) > 420) return false;
+    if (!this.activeSettlement || !this.activeGroundFrame || !this.settlementGroup.visible) return false;
+    // Occupancy uses the same metre chart as the emitted fallback layout.
+    const point=settlementOccupancyPoint(this.activeGroundFrame,latDeg,lonDeg);
+    if(!point)return false;
+    const {eastM,northM}=point;
 
     for (let i = 0; i < this.activeStreets.length; i++) {
       const s = this.activeStreets[i];
@@ -354,18 +380,17 @@ export class SettlementBuilder extends THREE.Group {
     for (const t of this.settlementBag.textures) t.dispose();
     this.settlementBag = {geometries: [], materials: [], textures: []};
     this.activeSettlement = null;
+    this.activeGroundFrame=null;
     this.activeStreets = [];
     this.activeLandmarks = [];
     this.activePlots = [];
   }
 
   private sampleLocalGroundY(eastM: number, northM: number): number {
-    if (!this.activeSettlement) return 0;
-    const lat = this.activeSettlement.latDeg + northM / METERS_PER_LAT;
-    const lon = this.activeSettlement.lonDeg + eastM / this.activeMetersPerLon;
-    const elev = this.pipeline.sampleElevation(lat, lon);
-    const curveDrop = (eastM * eastM + northM * northM) / (2.0 * WGS84_MEAN_RADIUS);
-    return elev - curveDrop;
+    if(!this.activeGroundFrame)throw new Error('Settlement ground chart not initialized');
+    // Match the actual ENU geometry and preserve the source elevation datum.
+    return sampleSettlementGroundY(this.activeGroundFrame,eastM,northM,
+      (lat,lon)=>this.pipeline.sampleElevation(lat,lon));
   }
 
   private buildSettlement(settlement: SettlementRecord): void {
@@ -373,10 +398,9 @@ export class SettlementBuilder extends THREE.Group {
     this.activeSettlement = settlement;
     this.activeOriginEcef = geodeticToEcef(settlement.latDeg, settlement.lonDeg, 0);
     setEnuQuaternion(settlement.latDeg, settlement.lonDeg, this.activeQuat);
-    this.activeMetersPerLon = Math.max(
-      10_000,
-      111_320.0 * Math.cos(THREE.MathUtils.degToRad(settlement.latDeg)),
-    );
+    // Use the same physical ellipsoid chart as local terrain, including
+    // wrapped antimeridian coordinates and high-latitude metre offsets.
+    this.activeGroundFrame=new LocalTerrainFrame(settlement.latDeg,settlement.lonDeg);
 
     if (settlement.id === 'belize-city') {
       this.buildBelizeCitySurveyedDistrict(settlement);

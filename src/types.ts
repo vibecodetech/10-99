@@ -131,6 +131,8 @@ export interface TerrainSample {
   isLand: boolean;
   /** True when coordinate lies inside a mapped inland river, canal, or urban drain. */
   isInlandWaterway?: boolean;
+  /** Provisional elevated water surface in the terrain datum; absent means legacy sea level. */
+  waterSurfaceElevM?:number;
   /** Distance-like coastal indicator (positive inland, negative offshore). */
   landMask: number;
   /** Biome classification derived from climate, elevation, and geography. */
@@ -251,7 +253,8 @@ export type LocomotionState =
   | 'crouch'
   | 'jump'
   | 'fall'
-  | 'swim';
+  | 'swim'
+  | 'fly';
 
 export type CameraPerspective = 'third-person' | 'first-person';
 

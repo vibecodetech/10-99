@@ -11,6 +11,7 @@
  *   - Consumer roadSidewalkSpans.ts emits lowered bridge-landing aprons with exact support.
  *   - Emit lane markings strictly outside junction interiors and roundabouts.
  *   - Follow each segment's longitudinal grade instead of floating at midpoint height.
+ *   - v0.1.45 roadDashIntervals.ts preserves whole-way paint phase across subdivisions.
  * Dependencies:
  *   - `./chunkCorridorTypes.ts`, `./chunkGeometryUtils.ts`, `./roadSurfaceTriangles.ts` (type).
  * Consumer: chunkRoadBuilder.ts; sidewalk emitter returns the actual top quad.
@@ -21,6 +22,7 @@
  *   - Stateless pure geometry buffer helpers.
  */
 
+import {roadDashIntervals} from './roadDashIntervals.ts';
 import type {CorridorVertex} from './chunkCorridorTypes.ts';
 import type {RoadSurfaceQuad} from './roadSurfaceTriangles.ts';
 import {pushQuadUV, type PosNormUvBuf} from './chunkGeometryUtils.ts';
@@ -96,12 +98,13 @@ export function emitCrosswalk(
 export function emitDashedLine(
   buf: PosNormUvBuf, a: CorridorVertex, b: CorridorVertex, segLen: number,
   startM: number, endM: number, nx: number, nz: number, y: number,
-  halfLineW: number, dashLen: number, gapLen: number
+  halfLineW: number, dashLen: number, gapLen: number, arcStartM?:number
 ): void {
-  const step = dashLen + gapLen;
-  for (let d = startM; d < endM; d += step) {
-    const d1 = Math.min(endM, d + dashLen);
-    if (d1 - d < 0.6) continue;
+  // Preserve the legacy local origin for external callers; production road
+  // meshes supply whole-way arc distance so densification cannot reset dashes.
+  const phase=arcStartM??0;
+  const intervals=roadDashIntervals(startM,endM,phase,dashLen,gapLen);
+  for(const [d,d1] of intervals){
     const t0 = d / segLen;
     const t1 = d1 / segLen;
   // Input y is the pavement midpoint datum; follow the actual longitudinal grade.

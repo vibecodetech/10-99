@@ -122,3 +122,118 @@ Graded sill contact: worldCollisionSystem.ts uses finiteBarrierContact.ts; tests
 ### v0.1.33
 - constructionElevationMemo.ts -> structural revision/elevation source; manager owns instance, passes to chunkCorridorTopology.ts, chunkResidencyPlan.ts and constructionElevationTrace.ts. Structural ElevationSampler consumed by chunkRoadBuilder.ts, chunkBuildingBuilder.ts, chunkUrbanPropsBuilder.ts, chunkLandmarkBuilder.ts. Manager wraps corridor.toLocalRaw for actual bridge/roundabout projection dependency records; original corridor retained for diagnostics. Trace snapshot owned by LoadedChunkGpu, validated on elevation revision, discarded with resident entry. Flush clears memo/source references, not L2.
 - tests/construction-elevation-dependencies.ts -> actual building builder, signature, topology, memo and trace; validateGeometry.mjs registers it.
+
+### v0.1.54 player flight and measured pavement
+src/character/characterFlight.ts (pure ENU velocity) → src/character/characterController.ts (state/input velocity and collision integration) → src/planet/earthSceneScript.ts (Q gating, truck guard); src/types.ts LocomotionState fly → src/character/humanRig.ts and src/ui/hudController.ts. tests/character-flight.ts → scripts/validateGeometry.mjs. src/planet/measuredCorridorPavements.ts cutMeasuredPedestrianSpans → chunkCorridorTopology.ts → roadSidewalkSpans/footway emitters; conservative bounds and same union. Full generated dependency inventory remains outstanding.
+
+### v0.1.55 roundabout dependencies
+roundaboutMeasuredEvidence.ts → roundaboutCurvePlan.ts → chunkCorridorTopology.ts/chunkCorridorTypes.ts → chunkRoadBuilder.ts → roundaboutSurface.ts + chunkRoundaboutBuilder.ts → SurfaceStripCollider and SurfaceDiskCollider exact triangles. tests/roundabout-curves.ts → validateGeometry.mjs. Full inventory and oversized modules outstanding.
+
+### v0.1.56 curve/path dependencies
+roadCurveFillets.ts, roadPathOwnership.ts → chunkCorridorTopology.ts → chunkCorridorTypes.ts/chunkRoadBuilder.ts → roadSidewalkSpans.ts/roadFootwaySpans.ts/roadPaintDrape.ts and shared mesh support; roadDimensionPolicy.ts legacy cycleway dimension. tests/path-curve-continuity.ts → validateGeometry.mjs. Full generated dependency inventory remains outstanding.
+
+### v0.1.58
+medianPairPolicy.ts → chunkCorridorTypes.ts → chunkCorridorTopology.ts → medianEndCaps.ts → chunkMedianGeometry.ts → chunkRoadBuilder.ts and support triangles. roadCrossingIntervals.ts → chunkCorridorTopology.ts → roadSidewalkSpans.ts. roundaboutCurvePlan.ts → junctionPadGeometry.ts. tests/median-boundary-continuity.ts → validateGeometry.mjs. Full inventory outstanding.
+
+### v0.1.60
+ribbonBoundaryJoin.ts pure cross-section → medianEndCaps.ts ownership and emission → chunkMedianGeometry.ts → chunkRoadBuilder.ts. MedianStripSpec carries optional startJoin/endJoin, existing residency signature includes medians. tests/ribbon-boundary-join.ts → validateGeometry.mjs. Full map regeneration outstanding.
+
+### v0.1.61
+arcTessellation.ts (pure metric chord budget) → medianEndCaps.ts (adaptive ring, grass layer termination) → chunkMedianGeometry.ts → chunkRoadBuilder.ts → exact projected physical top triangles. tests/adaptive-median-caps.ts → scripts/validateGeometry.mjs. No new persistent state. Full generated inventory outstanding.
+
+### v0.1.62
+roadPathOwnership.ts isNonVehiclePath → roadContinuationNodes.ts (temporary incident lists, caller-owned junction node update) → chunkCorridorTopology.ts → chunkRoadBuilder.ts junction/sidewalk trim. tests/sidewalk-continuation.ts → scripts/validateGeometry.mjs. Full generated inventory outstanding.
+
+### v0.1.63
+medianStationJoin.ts exports pure station identity and seam solver; type-only dependency cycle with chunkCorridorTypes.ts. chunkCorridorTypes.ts creates source station metadata → channelCorridorConflicts.ts retains/removes whole spans → measuredCorridorPavements.ts and medianVehicleOpenings.ts clear cut endpoints → medianEndCaps.ts matches station and emits shared section → chunkMedianGeometry.ts / road support. tests/median-station-continuity.ts → scripts/validateGeometry.mjs. Existing chunkResidencyPlan.ts serializes medians, including new metadata. Full generated inventory outstanding.
+
+### v0.1.64
+belizeOsmExtractor.mjs → worldRegistryTypes.ts enclosure → chunkCorridorTopology.ts drainEnclosure → channelCorridorConflicts.ts → drainCoverPlan.ts (finite overlap and miter planning) → chunkChannelGeometry.ts → chunkDrainCoverGeometry.ts → exact SurfaceStripCollider triangles and nonEnterableCover/solidThicknessM in worldCollisionSystem.ts. Existing buildingSlabCollision.ts consumes thickness, characterController.ts consumes querySurface. tests/drain-cover-continuity.ts → scripts/validateGeometry.mjs. No authored source pack mutation. Full generated inventory outstanding.
+
+### v0.1.65
+roadContinuationSection.ts (pure finite miter) → roadContinuationNodes.ts (identity/grade/finish admission via roadSurfaceAppearance.ts) → JunctionNodeInfo.continuation (chunkCorridorTypes.ts) → chunkRoadBuilder.ts (mesh and exact support) and chunkCorridorTopology.ts (adjacent rectangle exclusion). Existing chunkResidencyPlan.ts serializes junction records. tests/curved-road-continuation.ts and tests/sidewalk-continuation.ts → scripts/validateGeometry.mjs. Full generated inventory outstanding.
+
+### v0.1.66
+finitePolygonDifference.ts -> junctionGapGeometry.ts -> chunkRoadBuilder.ts (residual surfaces only, exact disk triangles). Existing legacy junctionPadGeometry.ts retained for direct fixtures. throughSidewalkContinuity.ts -> chunkRoadBuilder.ts -> roadSidewalkSpans.ts (per-side finite trims). tests/junction-gap-surfaces.ts -> scripts/validateGeometry.mjs. No median or L2 changes. Full dependency inventory outstanding.
+
+### v0.1.67
+medianSpanLengthPolicy.ts (type-only MedianStripSpec) -> chunkCorridorTypes.ts, medianVehicleOpenings.ts, measuredCorridorPavements.ts (candidate length), medianEndCaps.ts (final shared join gate before occupancy) -> chunkMedianGeometry.ts (same emission gate). tests/short-median-continuity.ts -> scripts/validateGeometry.mjs. Full generated inventory outstanding.
+
+### v0.1.68
+medianTaperProfile.ts -> medianPairPolicy.ts -> chunkCorridorTypes.ts (optional taper, conservative max width) -> medianStationJoin.ts / medianEndCaps.ts / chunkMedianGeometry.ts (actual endpoint profiles and exact support). medianVehicleOpenings.ts -> roadCrossingIntervals.ts optional owner lateral frame; medianVehicleOpenings.ts and measuredCorridorPavements.ts interpolate cut widths via sliceMedianTaper. channelCorridorConflicts.ts retains conservative maximum width radius. chunkResidencyPlan.ts serializes medians incl. profile. tests/narrow-median-taper.ts -> scripts/validateGeometry.mjs. Full generated inventory outstanding.
+
+### v0.1.69
+sidewalkCornerPlan.ts (corridor types/math, arcTessellation.ts, roadSurfaceAppearance.ts, northFrontLanding.ts, albertStreetEvidence.ts, archived chunk obstacle bounds) -> chunkRoadBuilder.ts (side-specific trim passed to roadSidewalkSpans.ts) -> sidewalkCornerGeometry.ts (chunkRoadMarkings.ts ribbon emitter, roadSurfaceTriangles.ts exact projection) -> junctionGapGeometry.ts (subtract existing corner surfaces) and worldCollisionSystem.ts. tests/sidewalk-corner-returns.ts -> scripts/validateGeometry.mjs. No permanent source changes; full dependency inventory outstanding.
+
+### v0.1.70
+sidewalkCornerPlan.ts -> optional CornerApron -> chunkRoadBuilder.ts -> junctionCornerApron.ts (finitePolygonDifference.ts, roadSurfaceTriangles.ts, exact SurfaceStripCollider triangles, junctionGapGeometry.ts radius-aware index). Subsequent residual index includes new apron. tests/junction-corner-apron.ts -> scripts/validateGeometry.mjs. Full generated inventory outstanding; oversized builder debt unchanged.
+
+### v0.1.71
+roadMiterSection.ts (chunkCorridorTypes.ts, northFrontLanding.ts) -> chunkRoadBuilder.ts and roundaboutApproachSidewalks.ts. latter consumes roadSidewalkPolicy.ts, medianPairPolicy.ts, roadCrossingIntervals.ts, albertStreetEvidence.ts and archive obstacles; chunkCorridorTopology.ts calls after median/drain classification and before crossing/path cuts. ResolvedRoadCorridor.roundaboutSidewalkIntervals -> builder finite emission gate, existing residency plan spread serializes fields (full inventory not verified). tests/roundabout-approach-sidewalks.ts -> validateGeometry.mjs; archived bz_r90_c57. Full regenerated inventory outstanding.
+
+### v0.1.72
+corridorObstacleIndex.ts -> roundaboutApproachSidewalks.ts; tests/roundabout-approach-sidewalks.ts -> geometry runner. Chunk-local AABB broad phase, no L1/L2 mutation. Full generated map outstanding.
+
+### v0.1.73
+medianTaperProfile.ts -> medianPairPolicy.ts and existing median geometry/cut consumers; tests/narrow-median-taper.ts -> geometry runner. No new dependency or L1/L2 mutation. Full generated map regeneration outstanding.
+
+### v0.1.74
+medianPairPolicy.ts exports medianGradesCompatible -> chunkCorridorTypes.ts resolver before median/sidewalk mutation; tests/narrow-median-taper.ts -> existing geometry runner. Local surface elevations and finite projected stations; no L1/L2 changes. Full generated map pending Cloudflare tooling.
+
+### v0.1.75
+roundaboutApproachWidthEvidence.ts (worldRegistryTypes.ts) -> roadDimensionPolicy.ts -> chunkCorridorTypes.ts/getEffectiveRoadWidth -> chunkCorridorTopology.ts -> chunkRoadBuilder.ts exact road/support, median and sidewalk eligibility. Other existing width consumers share the policy, no source pack mutation. tests/roundabout-approach-widths.ts -> scripts/validateGeometry.mjs. Full generated map outstanding.
+
+### v0.1.76
+channelCorridorConflicts.ts consumes ResolvedWaterwaySegment.drainEnclosure (chunkCorridorTypes.ts), existing finite segment distance/intersection, delegates resolveDrainCovers unchanged. chunkCorridorTopology.ts receives filtered median list -> median cuts/joins -> chunkRoadBuilder.ts -> chunkMedianGeometry.ts. tests/drain-cover-continuity.ts extends existing registered suite. Full generated inventory remains outstanding.
+
+### v0.1.77
+roundaboutApproachSidewalks.ts consumes medianPairPolicy.ts medianGradesCompatible + finiteMedianSpan, including resolved layerY; chunkCorridorTopology.ts -> chunkRoadBuilder.ts shared sidewalk mesh/support. tests/roundabout-approach-sidewalks.ts grade controls and archived route probes. Full generated map outstanding.
+
+### v0.1.78 AUD-03
+junctionGapGeometry.ts clips indexed RoadSurfacePoint triangles against local grade bounds and fan-triangulates compatible convex footprints; chunkRoadBuilder.ts and junctionCornerApron.ts consume the unchanged triangle index interface. tests/junction-gap-surfaces.ts adds sloped residual mesh/ray/collision controls. Full generated map remains outstanding.
+
+### v0.1.79
+chunkCorridorTopology.ts -> channelCorridorConflicts.ts pure median subset (removed roads arg); after pedestrian cuts -> drainCoverPlan.ts -> drainPavementCoverage.ts (roadMiterSection.ts, northFrontLanding.ts, roadCrossingIntervals.ts, roadSurfaceAppearance.ts, albertStreetEvidence.ts), same drainCoverHalfWidth -> chunkDrainCoverGeometry.ts; chunkChannelGeometry.ts consumes cover joins and metadata, exact top triangles. tests/drain-cover-continuity.ts and corridor-reconstruction.ts updated. Full regenerated map outstanding; existing topology oversized, new coverage logic isolated.
+
+### v0.1.80
+chunkCorridorTopology.ts passes shared junctions/landings -> medianVehicleOpenings.ts spatial index -> medianRoadFootprint.ts (roadMiterSection.ts, northFrontLanding.ts types, roadSurfaceTriangles.ts types, medianTaperProfile.ts) -> finite station cuts -> medianEndCaps.ts/chunkMedianGeometry.ts -> actual support triangles. Same context used for drainCoverPlan.ts. tests/median-road-footprints.ts -> validateGeometry.mjs. Full generated inventory outstanding.
+
+### v0.1.84 narrow finish wiring
+
+[src/world/belcanMedianFinishEvidence.ts](../../../../src/world/belcanMedianFinishEvidence.ts) imports belcanCarriagewayEvidence.ts and type-only worldRegistryTypes.ts/chunkCorridorTypes.ts; consumer chunkRoadBuilder.ts routes existing chunkMedianGeometry.ts output to ChunkRoadGeometries.yellowCurb; narcoChunk3dManager.ts attaches that buffer via worldMaterialLibrary.ts yellowCurbMat (same physical probe, visibility, wireframe and disposal path as ordinary curb). tests/civil-corridor-integration.ts exercises actual archive and exact neutral geometry equality; scripts/validateGeometry.mjs runs it. Version invalidates existing chunkResidencyPlan.ts signature. No new L1/L2 data or support mutation. Full map regeneration and existing oversized builder/manager decomposition remain outstanding.
+
+### v0.1.85 inferred sidewalk components
+
+[inferredSidewalkFragments.ts](../../../../src/planet/inferredSidewalkFragments.ts) imports roadCrossingIntervals.ts, roadMiterSection.ts, corridorObstacleIndex.ts, northFrontLanding.ts, albertStreetEvidence.ts and corridor types. chunkCorridorTopology.ts invokes after final cuts before drainCoverPlan.ts; mutates existing sidewalk break arrays consumed by chunkRoadBuilder.ts/roadSidewalkSpans.ts and drainPavementCoverage.ts. Optional diagnostic records in ResolvedChunkCorridor, no persisted state; chunkResidencyPlan.ts serializes changed roads. tests/inferred-sidewalk-fragments.ts -> validateGeometry.mjs. Existing oversized topology debt and complete generated inventory outstanding.
+
+### v0.1.86 curb finish policy
+
+worldRegistryTypes.ts optional CurbFinishEvidence/CurbFinishTarget -> [curbFinishPolicy.ts](../../../../src/world/curbFinishPolicy.ts) (belcanCarriagewayEvidence.ts, belcanMedianFinishEvidence.ts, albertStreetEvidence.ts, type-only MedianStripSpec) -> chunkRoadBuilder.ts (sidePaint callback to roadSidewalkSpans.ts -> curbEdgePaint.ts; median batch selection -> chunkMedianGeometry.ts) and chunkRoundaboutBuilder.ts (existing outer lip batch, yellow included in islandSupportTriangles). Existing worldMaterialLibrary.ts / narcoChunk3dManager.ts neutral/red/yellow GPU ownership unchanged. tests/curb-finish-policy.ts -> validateGeometry.mjs. Existing chunk signatures include raw road record. No acquisition change; generated full inventory outstanding.
+
+### v0.1.87 widening divider topology
+
+[medianWideningPolicy.ts](../../../../src/planet/medianWideningPolicy.ts) -> medianPairPolicy.ts, consumer chunkCorridorTypes.ts; selects exact adjoining same-pair source station candidates with finite projected width. MedianStripSpec.wideningDivider -> medianEndCaps.ts terminal rounding, existing medianVehicleOpenings.ts/channelCorridorConflicts.ts and chunkMedianGeometry.ts still own clipping and physical emission. tests/widening-dividers.ts -> validateGeometry.mjs. No new persistent assets; existing oversized types/resolver file and generated dependency inventory outstanding.
+
+### v0.1.88 paired median edge fitting
+
+[medianPairedEdgeFit.ts](../../../../src/planet/medianPairedEdgeFit.ts) consumes medianRoadFootprint.ts overlap polygon/road identity and medianTaperProfile.ts; medianVehicleOpenings.ts calls with actual anchor metric from chunkCorridorTopology.ts, then performs existing full-width cuts. Same MedianStripSpec drives medianEndCaps.ts, chunkMedianGeometry.ts, occupancy and support. tests/paired-median-edge-fit.ts -> validateGeometry.mjs. Full dependency inventory and existing oversized topology refactor remain outstanding.
+
+### v0.1.89 median source-way seams
+
+[medianWayContinuation.ts](../../../../src/planet/medianWayContinuation.ts) consumes JunctionNodeInfo.continuation (roadContinuationNodes.ts) and MedianStation type. medianEndCaps.ts indexes exact owner stations and verifies opposing-way changes before medianStationJoin.ts fits the shared section. chunkCorridorTopology.ts supplies junctions. Both concrete and turf use unchanged shared section emitter; medianVehicleOpenings.ts fixes candidate set. tests/median-way-continuation.ts -> validateGeometry.mjs. Full generated inventory outstanding.
+
+### v0.1.90 constructive complex divider polygons
+
+[medianPolygonPlan.ts](../../../../src/planet/medianPolygonPlan.ts) consumes medianRoadFootprint.ts (optional padded obstacle chart) and roundaboutApproachSidewalks.ts. medianVehicleOpenings.ts stores actual finite exclusion rings on corroborated widening MedianStripSpec; medianEndCaps.ts constructs the existing joined top then delegates to [medianPolygonMesh.ts](../../../../src/planet/medianPolygonMesh.ts), finitePolygonDifference.ts and [polygonResidualBoundary.ts](../../../../src/planet/polygonResidualBoundary.ts). chunkMedianGeometry.ts registers residual support triangles and existing curb/turf finish routing. chunkResidencyPlan.ts includes specs in signature; sidewalkCornerPlan.ts retains conservative bounds. tests/complex-divider-polygons.ts -> validateGeometry.mjs. No new dependency packages or persisted source assets; full generated inventory outstanding.
+
+### v0.1.91 polygon residual hardening
+
+finitePolygonDifference.ts exports cleanPolygonRing and avoids zero-length edges/disjoint subdivision; medianPolygonMesh.ts uses existing Three.js ShapeUtils/Vector2 to triangulate the actual simple outline. medianEndCaps.ts supplies the ring (not a presumed center); complex-divider-polygons.ts independently checks 11m² residual area, hole exclusion and duplicate clip behavior. Full dependency inventory outstanding.
+
+### v0.1.92 bounded complex polygon audit
+
+[medianPolygonBudget.ts](../../../../src/planet/medianPolygonBudget.ts) depends on finitePolygonDifference.ts; consumer medianPolygonMesh.ts. Typed overflow handled atomically by chunkMedianGeometry.ts with [medianPolygonFallback.ts](../../../../src/planet/medianPolygonFallback.ts) (medianTaperProfile.ts, roadCrossingIntervals.ts, corridor types). medianPolygonPlan.ts caps stored obstacles; medianVehicleOpenings.ts expands relevant road query, polygonResidualBoundary.ts sweeps active edge intervals. tests/complex-divider-polygons.ts covers repeated/disjoint clips, overflow and safe fallback. Full generated inventory outstanding.
+
+### v0.1.93 polygon support precision
+
+pedestrianDeckSupport.ts (pure geographic barycentric query, consumers worldCollisionSystem.ts/buildingRoofSupport.ts/buildingSlabCollision.ts) now rejects numerically singular determinants relative to their operands, not fixed area. medianPolygonMesh.ts projects Float32 top vertices into the existing roadSurfaceTriangles.ts contract; collapsed triangles are not registered. tests/complex-divider-polygons.ts adds small and collapsed controls; civil-corridor-integration.ts remains unchanged. Full inventory regeneration outstanding.

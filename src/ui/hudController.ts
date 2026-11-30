@@ -8,11 +8,12 @@
  * Depends on: ../releaseVersion.ts, ../constants.ts, ../types.ts, ../geospatial/geospatialPipeline.ts,
  * ./devDrawerView.ts, ./fullMapView.ts, ./minimapView.ts, ../planet collision/building contracts.
  * Public surface: HudController, HudCallbacks; UI updates do not mutate physics directly.
- * Units: WGS84 degrees, metres ASL, SI telemetry; UI lifecycle follows app mode.
+ * Units: WGS84 degrees, SI telemetry; customaryUnits.ts formats player display. UI lifecycle follows app mode.
  * Failures: callbacks own action errors; no remote version lookup; baked release identity.
  * Tests: tests/browser/run_smoke.py. Knowledge: artifacts/operations.md, CHANGELOG.md.
  * Status: implemented; existing UI decomposition and runtime verification remain open.
  */
+import {formatDistance,formatMph} from '../geodesy/customaryUnits.ts';
 import {GAME_VERSION} from '../releaseVersion.ts';
 import {DEFAULT_SPAWN_BELIZE} from '../constants.ts';
 import {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
@@ -191,7 +192,7 @@ export class HudController {
     const titleFooter = document.createElement('div');
     titleFooter.className = 'title-footer';
     titleFooter.innerHTML = `
-      <span>WASD Move · Mouse Look · Shift Sprint · Space Jump · V Camera · M Atlas · F2 Dev Mode</span>
+      <span>WASD Move · Mouse Look · Shift Sprint · Space Jump · Q Character Flight · V Camera · M Atlas · F2 Dev Mode</span>
       <span>© OpenStreetMap contributors (ODbL) · SRTM/GEBCO DEM</span>
     `;
 
@@ -326,9 +327,10 @@ export class HudController {
       <div class="controls-table">
         <span class="key-label">W A S D</span><span>Walk / Swim / Free-Flight Move</span>
         <span class="key-label">Mouse</span><span>Click canvas or drag to look around</span>
-        <span class="key-label">Shift</span><span>Sprint (6.8 m/s) / 5x Free-Flight Boost</span>
-        <span class="key-label">Space</span><span>Jump / Swim Up / Fly Up</span>
-        <span class="key-label">Ctrl / C</span><span>Crouch / Dive / Fly Down</span>
+        <span class="key-label">Shift</span><span>Sprint / Character Flight Boost / Developer Free-Flight Boost</span>
+        <span class="key-label">Space</span><span>Jump / Swim Up / Character Flight Up</span>
+        <span class="key-label">Q</span><span>Toggle Character Flight (independent of F2); press again to restore gravity</span>
+        <span class="key-label">Ctrl / C</span><span>Crouch / Dive / Character Flight Down</span>
         <span class="key-label">V</span><span>Toggle 3rd-Person / 1st-Person Camera</span>
         <span class="key-label">Scroll Wheel</span><span>Camera Distance / Flight Speed</span>
         <span class="key-label">M</span><span>Open / Close Full-Screen World Map</span>
@@ -436,16 +438,14 @@ export class HudController {
   ): void {
     const latDir = activeCoord.latDeg >= 0 ? 'N' : 'S';
     const lonDir = activeCoord.lonDeg >= 0 ? 'E' : 'W';
-    const altStr =
-      Math.abs(activeCoord.altMeters) >= 1000
-        ? `${(activeCoord.altMeters / 1000).toFixed(2)} km`
-        : `${activeCoord.altMeters.toFixed(1)} m`;
+    // Display customary units without changing SI telemetry or physics.
+    const altStr = formatDistance(activeCoord.altMeters);
 
     const modeLabel = isFreeFlight
       ? activeCoord.altMeters >= 80_000
         ? 'Free-Flight · Space Altitude'
         : 'Free-Flight'
-      : telemetry.vehicleMode?'Dump Truck · '+(telemetry.speedMetersPerSec*3.6).toFixed(1)+' km/h':`${telemetry.locomotion} · ${telemetry.speedMetersPerSec.toFixed(1)} m/s`;
+      : telemetry.vehicleMode?'Dump Truck · '+formatMph(telemetry.speedMetersPerSec):`${telemetry.locomotion} · ${formatMph(telemetry.speedMetersPerSec)}`;
     const regimeLabel =
       activeCoord.altMeters >= 100_000
         ? 'Outer Space · Geodetic Altitude'

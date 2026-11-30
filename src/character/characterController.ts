@@ -6,6 +6,8 @@ import {
   EARTH_GRAVITY_MS2,
 } from '../constants.ts';
 import {FloatingOrigin} from '../geodesy/floatingOrigin.ts';
+import {offsetLocalEnu} from '../geodesy/localEnuOffset.ts';
+import {resolveCharacterSpawnLocation} from './characterSpawnLocation.ts';
 import {
   ecefToGeodetic,
   geodeticToEcef,
@@ -22,11 +24,15 @@ import {
   SurfaceCollisionSample,
 } from '../types.ts';
 import type {WorldCollisionSystem} from '../planet/worldCollisionSystem.ts';
+import {PLAYER_FLIGHT,playerFlightVelocity} from './characterFlight.ts';
 import {HumanRig} from './humanRig.ts';
 import {clearCameraFraction} from './cameraArm.ts';
 import {cameraSurfaceFloor} from './cameraSurfaceFloor.ts';
 
 /**
+ * v0.1.54: characterFlight.ts provides independent Q player flight velocity.
+ * Shared ECEF integration, collision and camera remain in this controller;
+ * tests/character-flight.ts. No developer-camera coupling or collision bypass.
  * v0.1.22-alpha: rising head uses WorldCollisionSystem.queryInteriorCeiling;
  * physical slab/ceiling query clamps upward player velocity before horizontal contact.
  * Tests building-two-storeys.ts; Issue #1; no full swept capsule/owner acceptance.
@@ -35,6 +41,13 @@ import {cameraSurfaceFloor} from './cameraSurfaceFloor.ts';
  * Depends on cameraArm.ts, cameraSurfaceFloor.ts and worldCollisionSystem.ts for third-person clearance.
  * Dry-player chase endpoints stay above sampled water; submerged gameplay remains permitted.
  * Consumers: earthSceneScript.ts, HUD via telemetry. Owns player motion/camera state.
+ * v0.1.39: water-state, buoyancy, spawn and camera use sampled local water stage.
+ * v0.1.35: spawn search delegated to src/character/characterSpawnLocation.ts;
+ * slope probe uses src/geodesy/localEnuOffset.ts (metres, ECEF tangent frame).
+ * Tests: tests/local-physical-offsets.ts; physical terrain datum remains unresolved.
+ * Non-responsibilities: world construction, persistence and network authority.
+ * Oversized legacy controller: spawn policy extracted; remaining camera/input/
+ * locomotion decomposition tracked in quality-register.md.
  * Camera sweep is presentation only; no player mutation. Solid registered envelopes
  * only, not all render geometry. Tests: camera-clearance.ts, browser smoke.
  * Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/planetary-continuity.md.
@@ -66,6 +79,7 @@ export class CharacterController {
   private locomotion: LocomotionState = 'idle';
 
   private grounded = true;
+  private playerFlight=false;
   private coyoteTimer = 0;
   private jumpBufferTimer = 0;
   private isSubmerged = false;
@@ -141,6 +155,19 @@ export class CharacterController {
     this.isDraggingLook = false;
   }
 
+  /** Toggle only the playable body; scene owns modal/vehicle input gating. */
+  togglePlayerFlight():boolean {
+    if(!this.enabled)return this.playerFlight;
+    this.playerFlight=!this.playerFlight;
+    this.grounded=false;
+    this.coyoteTimer=0;this.jumpBufferTimer=0;
+    // Brief takeoff impulse; releasing all flight controls damps to hover.
+    this.vUp=this.playerFlight?PLAYER_FLIGHT.takeoffSpeed:0;
+    return this.playerFlight;
+  }
+
+  isPlayerFlying():boolean{return this.playerFlight;}
+
   getPerspective(): CameraPerspective {
     return this.perspective;
   }
@@ -171,79 +198,21 @@ export class CharacterController {
    * safely onto valid terrain surface (or sea surface if over open ocean).
    */
   spawnAt(latDeg: number, lonDeg: number, explicitAltMeters?: number): void {
-    let targetLat = latDeg;
-    let targetLon = lonDeg;
-    let sample = this.pipeline.sampleTerrain(targetLat, targetLon, true);
-    // An authorized spawn surface is independent of the previous player's altitude.
-    let surfaceElev = explicitAltMeters ?? this.collisionSystem?.querySpawnSurface(targetLat, targetLon, sample.elevationMeters).elevM ?? sample.elevationMeters;
-
-    // If teleporting to character mode near a coastline or canal and the exact
-    // coordinate lands in water without a bridge deck, step onto nearest dry land (<= 48 m).
-    if (explicitAltMeters === undefined && surfaceElev < 0.15) {
-      const mLat = 111_132.0;
-      const mLon = Math.max(12_000, 111_320.0 * Math.cos(THREE.MathUtils.degToRad(latDeg)));
-      let foundDry = false;
-      for (const r of [6, 12, 20, 32, 48]) {
-        for (let k = 0; k < 12; k++) {
-          const ang = (k / 12) * Math.PI * 2;
-          const candLat = latDeg + (Math.sin(ang) * r) / mLat;
-          const candLon = lonDeg + (Math.cos(ang) * r) / mLon;
-          const candSample = this.pipeline.sampleTerrain(candLat, candLon, true);
-          const candElev = this.collisionSystem?.querySpawnSurface(candLat, candLon, candSample.elevationMeters).elevM ?? candSample.elevationMeters;
-          if (candElev >= 0.25) {
-            targetLat = candLat;
-            targetLon = candLon;
-            sample = candSample;
-            surfaceElev = candElev;
-            foundDry = true;
-            break;
-          }
-        }
-        if (foundDry) break;
-      }
-    }
-
-    // If spawning/teleporting inside a solid building footprint, step cleanly onto nearest open road/sidewalk
-    if (
-      explicitAltMeters === undefined &&
-      this.collisionSystem?.isPointInsideBuilding(targetLat, targetLon, surfaceElev, 0.55)
-    ) {
-      const mLat = 111_132.0;
-      const mLon = Math.max(12_000, 111_320.0 * Math.cos(THREE.MathUtils.degToRad(targetLat)));
-      let foundOpen = false;
-      for (const r of [4, 8, 12, 18, 26, 36]) {
-        for (let k = 0; k < 16; k++) {
-          const ang = (k / 16) * Math.PI * 2;
-          const candLat = targetLat + (Math.sin(ang) * r) / mLat;
-          const candLon = targetLon + (Math.cos(ang) * r) / mLon;
-          const candSample = this.pipeline.sampleTerrain(candLat, candLon, true);
-          const candHit = this.collisionSystem.querySpawnSurface(candLat, candLon, candSample.elevationMeters);
-          if (
-            candHit.elevM >= 0.25 &&
-            !this.collisionSystem.isPointInsideBuilding(candLat, candLon, candHit.elevM, 0.55)
-          ) {
-            targetLat = candLat;
-            targetLon = candLon;
-            sample = candSample;
-            surfaceElev = candHit.elevM;
-            foundOpen = true;
-            if (candHit.hasCollider) break;
-          }
-        }
-        if (foundOpen) break;
-      }
-    }
+    // Candidate geometry and ring policy are isolated from player mutation.
+    const {latDeg:targetLat,lonDeg:targetLon,sample,surfaceElev}=
+      resolveCharacterSpawnLocation(latDeg,lonDeg,this.pipeline,this.collisionSystem??undefined,explicitAltMeters);
 
     const spawnAlt =
       explicitAltMeters !== undefined
         ? Math.max(surfaceElev, explicitAltMeters)
-        : Math.max(surfaceElev, -1.08);
+        : Math.max(surfaceElev, (sample.waterSurfaceElevM??0)-1.08);
 
     this.geodetic.latDeg = targetLat;
     this.geodetic.lonDeg = targetLon;
     this.geodetic.altMeters = spawnAlt;
     geodeticToEcef(targetLat, targetLon, spawnAlt, this.positionEcef);
 
+    this.playerFlight=false;
     this.vEast = 0;
     this.vNorth = 0;
     this.vUp = 0;
@@ -264,7 +233,7 @@ export class CharacterController {
   regroundIfSettling(): void {
     const horizSpeed = Math.hypot(this.vEast, this.vNorth);
     // Do not snap a descending/jumping/swimming player to a distant surface when an unrelated chunk hydrates.
-    if (!this.grounded || horizSpeed > 0.15 || this.keys.size > 0 || Math.abs(this.vUp) > 0.3) return;
+    if (this.playerFlight || !this.grounded || horizSpeed > 0.15 || this.keys.size > 0 || Math.abs(this.vUp) > 0.3) return;
     const rawElev = this.pipeline.sampleElevation(this.geodetic.latDeg, this.geodetic.lonDeg);
     const hit = this.queryEffectiveSurface(
       this.geodetic.latDeg,
@@ -309,7 +278,7 @@ export class CharacterController {
     const onKeyDown = (e: KeyboardEvent): void => {
       if (!this.enabled || isTypingTarget(e.target)) return;
       const code = e.code;
-      if (code === 'Space' && !e.repeat) {
+      if (code === 'Space' && !e.repeat && !this.playerFlight) {
         this.jumpBufferTimer = CHARACTER_CONSTANTS.jumpBufferSec;
         e.preventDefault();
       }
@@ -481,12 +450,14 @@ export class CharacterController {
         this.keys.has('KeyC'));
 
     // Check swimming state (deep enough water to float/swim)
-    const waterDepth = -groundElev;
+    // Swimming and buoyancy share the rendered local river stage.
+    const waterSurface=sample.waterSurfaceElevM??0;
+    const waterDepth = waterSurface-groundElev;
     const waterPresent = sample.isInlandWaterway === true || !sample.isLand;
-    const inWater = waterPresent &&
-      this.geodetic.altMeters <= 0.15 &&
+    const inWater = !this.playerFlight && waterPresent &&
+      this.geodetic.altMeters <= waterSurface+0.15 &&
       waterDepth >= Math.abs(CHARACTER_CONSTANTS.waterEntryDepth);
-    this.isSubmerged = waterPresent && this.geodetic.altMeters + CHARACTER_CONSTANTS.eyeHeightStanding < 0;
+    this.isSubmerged = waterPresent && this.geodetic.altMeters + CHARACTER_CONSTANTS.eyeHeightStanding < waterSurface;
 
     // Local ENU horizontal wish vector
     const fwdEast = -Math.sin(this.yawRad);
@@ -513,17 +484,12 @@ export class CharacterController {
     }
 
     // Slope resistance calculation when walking on land
-    if (inputLen > 0 && !inWater && this.grounded) {
+    if (!this.playerFlight && inputLen > 0 && !inWater && this.grounded) {
       const probeStep = 1.5;
-      const probeLat =
-        this.geodetic.latDeg + (wishNorth * probeStep) / 111_132.0;
-      const probeLon =
-        this.geodetic.lonDeg +
-        (wishEast * probeStep) /
-          Math.max(
-            12_000,
-            111_320.0 * Math.cos(THREE.MathUtils.degToRad(this.geodetic.latDeg)),
-          );
+      // Probe along the same ENU metre direction used by actual locomotion;
+      // no latitude-dependent artificial compression of the sample distance.
+      const {latDeg:probeLat,lonDeg:probeLon}=offsetLocalEnu(
+        this.geodetic,wishEast*probeStep,wishNorth*probeStep);
       const aheadElev = this.getEffectiveGroundHeight(
         probeLat,
         probeLon,
@@ -538,6 +504,14 @@ export class CharacterController {
       }
     }
 
+    if(this.playerFlight){
+      // Flight uses the same ENU body movement and collision path as walking.
+      const vertical=(this.enabled&&this.keys.has('Space')?1:0)-(crouching?1:0);
+      const boost=this.enabled&&(this.keys.has('ShiftLeft')||this.keys.has('ShiftRight'));
+      const v=playerFlightVelocity({east:this.vEast,north:this.vNorth,up:this.vUp},wishEast,wishNorth,vertical,boost,dt);
+      this.vEast=v.east;this.vNorth=v.north;this.vUp=v.up;
+      this.grounded=false;this.coyoteTimer=0;this.jumpBufferTimer=0;
+    }else{
     const accel = this.grounded || inWater ? 14.0 : 4.2;
     this.vEast = THREE.MathUtils.damp(this.vEast, wishEast * targetSpeed, accel, dt);
     this.vNorth = THREE.MathUtils.damp(
@@ -560,7 +534,7 @@ export class CharacterController {
       if (crouching) swimVert -= 2.2;
       // Gentle buoyancy near sea surface (-1.08 m keeps 1.80 m player head/shoulders cleanly above waterline)
       const surfaceBuoyancy =
-        swimVert === 0 ? THREE.MathUtils.clamp((-1.08 - this.geodetic.altMeters) * 5.0, -2.6, 2.6) : 0;
+        swimVert === 0 ? THREE.MathUtils.clamp((waterSurface-1.08 - this.geodetic.altMeters) * 5.0, -2.6, 2.6) : 0;
       this.vUp = THREE.MathUtils.damp(this.vUp, swimVert + surfaceBuoyancy, 6.0, dt);
     } else {
       if (this.jumpBufferTimer > 0 && this.coyoteTimer > 0) {
@@ -571,6 +545,7 @@ export class CharacterController {
       }
       this.vUp -= EARTH_GRAVITY_MS2 * dt;
     }
+    } // Walking/swimming gravity path; flight uses bounded velocity above.
 
     // 3. Integrate 64-bit ECEF position along local WGS84 ENU vectors
     const previousAlt = this.geodetic.altMeters;
@@ -651,7 +626,7 @@ export class CharacterController {
     if (this.geodetic.altMeters <= newElev + (this.grounded ? 0.28 : 0.06)) {
       this.geodetic.altMeters = newElev;
       if (this.vUp < 0) this.vUp = 0;
-      this.grounded = !inWater;
+      this.grounded = !this.playerFlight&&!inWater;
       geodeticToEcef(
         this.geodetic.latDeg,
         this.geodetic.lonDeg,
@@ -664,7 +639,9 @@ export class CharacterController {
 
     // 5. Determine locomotion state & animate 1.8m human rig
     const horizSpeed = Math.hypot(this.vEast, this.vNorth);
-    if (inWater) {
+    if(this.playerFlight){
+      this.locomotion='fly';
+    }else if (inWater) {
       this.locomotion = 'swim';
     } else if (!this.grounded) {
       this.locomotion = this.vUp > 0.2 ? 'jump' : 'fall';
@@ -769,7 +746,7 @@ export class CharacterController {
     const geo=ecefToGeodetic(this.camCheckEcef.x,this.camCheckEcef.y,this.camCheckEcef.z,this.camCheckGeo);
     const sample=this.pipeline.sampleTerrain(geo.latDeg,geo.lonDeg,true);
     const ground=this.getEffectiveGroundHeight(geo.latDeg,geo.lonDeg,sample.elevationMeters);
-    const floor=cameraSurfaceFloor(ground,sample.isInlandWaterway===true||!sample.isLand,this.isSubmerged);
+    const floor=cameraSurfaceFloor(ground,sample.isInlandWaterway===true||!sample.isLand,this.isSubmerged,sample.waterSurfaceElevM??0);
     if(geo.altMeters<floor){
       geodeticToEcef(geo.latDeg,geo.lonDeg,floor,this.camCheckEcef);
       origin.ecefToLocal(this.camCheckEcef,point);
@@ -796,7 +773,7 @@ export class CharacterController {
       geodetic: {...this.geodetic},
       terrainElevationMeters: this.lastTerrainElev,
       altitudeAglMeters: Math.max(0, this.geodetic.altMeters - this.lastTerrainElev),
-      speedMetersPerSec: Math.hypot(this.vEast, this.vNorth),
+      speedMetersPerSec: this.playerFlight?Math.hypot(this.vEast,this.vNorth,this.vUp):Math.hypot(this.vEast, this.vNorth),
       locomotion: this.locomotion,
       perspective: this.perspective,
       biome: this.lastBiome,

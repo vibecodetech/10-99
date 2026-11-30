@@ -1,0 +1,35 @@
+"""File: tests/browser/test_spawn_diagnostics.py — sanitized trace fixtures.
+
+Purpose: prove exact event projection and rejection of arbitrary strings.
+Layer: engineering tests; depends on spawn_diagnostics.py, unittest, json.
+Consumer scripts/ci/runBrowserSmoke.sh; no browser, network or world writes.
+Units: integer ms and counts; deterministic positive/negative fixtures.
+Failure: nonzero unittest exit; knowledge docs/browser-smoke.md.
+Status: candidate CI pending.
+"""
+import json
+import unittest
+from spawn_diagnostics import PREFIX, parse_spawn_phase
+
+class SpawnDiagnosticsTest(unittest.TestCase):
+    def setUp(self):
+        self.record = dict(event="construct_end", phase="construct", reason="none",
+                           generation=1, chunkCount=9, elapsedMs=110000)
+
+    def test_projection(self):
+        # Extra fields may contain private data; never relay them.
+        self.assertEqual(parse_spawn_phase(PREFIX + json.dumps(
+            dict(self.record, secret="must not appear"))), self.record)
+
+    def test_invalid(self):
+        for message in ("unrelated", PREFIX+"{", PREFIX+"[]", PREFIX+"x"*2000,
+                        PREFIX+json.dumps(dict(self.record, event="unknown")),
+                        PREFIX+json.dumps(dict(self.record, reason=["exception"])),
+                        PREFIX+json.dumps(dict(self.record, elapsedMs=True)),
+                        PREFIX+json.dumps(dict(self.record, elapsedMs=-1)),
+                        PREFIX+json.dumps(dict(self.record, generation="1"))):
+            with self.subTest(message=message[:80]):
+                self.assertIsNone(parse_spawn_phase(message))
+
+if __name__ == "__main__":
+    unittest.main()

@@ -2,7 +2,7 @@
 
 File: tests/browser/run_smoke.py. Engineering orchestrator for core/flight/world suites.
 Depends on evidence.py, game_ui.py, smoke_suites.py, world_route_smoke.py,
-planetary_flight.py and dump_truck_smoke.py. Consumers: browser-smoke.yml.
+planetary_flight.py and dump_truck_smoke.py. Consumers: scripts/ci/runBrowserSmoke.sh; historical browser-smoke.yml.
 Units WGS84 degrees, metres ASL, seconds; owns run evidence, no production mutation.
 Tests: test_smoke_triage.py; docs/browser-smoke.md; status: validation pending.
 Separate required input latency and actual player spawn gates; failure stays visible.
@@ -35,7 +35,7 @@ def release():
     last=None
     while time.monotonic()<deadline:
         try:
-            req=Request(URL+"/release.json?smoke="+str(time.time_ns()),headers={"Cache-Control":"no-cache","User-Agent":"10-99-GitHub-Smoke/1.0 (repository vibecodetech/10-99)"})
+            req=Request(URL+"/release.json?smoke="+str(time.time_ns()),headers={"Cache-Control":"no-cache","User-Agent":"10-99-Browser-Smoke/1.0 (repository 10-99-group/10-99)"})
             with urlopen(req,timeout=15) as res:
                 last=json.load(res)
             if last.get("name")=="10-99" and last.get("commit") and (not EXPECTED or last["commit"]==EXPECTED):

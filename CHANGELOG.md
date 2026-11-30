@@ -6,6 +6,328 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.93-alpha] — Repair small polygon triangle physical support
+- Cloudflare v0.1.91 and v0.1.92 both finished 87/88; heap failures absent in v0.1.92; complex divider residual suite PASS (34/34 nonempty archive candidates). Remaining blocker: civil-corridor-integration.ts:64 rejects an emitted triangle at its own centroid.
+- Replace fixed degree-squared determinant cutoff in deckTriangleElevation with scale-relative singularity detection. Project actual Float32 polygon top vertices; skip triangles collapsed by GPU quantization. Add independent small triangle and collapsed triangle controls, preserve existing archive assertions.
+- Cloudflare validation pending; deployed preview remains v0.1.89 until a successful build. No complete visual acceptance claim.
+
+## [0.1.92-alpha] — Bound complex divider construction and repair obstacle search
+- Cloudflare v0.1.90 observed heap exhaustion in civil-corridor-integration and inferred-sidewalk-fragments; v0.1.91 unverified at audit. No heap increase.
+- Bound stored clip count/vertices, reject disjoint AABBs before convex difference, budget actual intermediate work and retained vertices, and replace quadratic perimeter rescans with event sweep.
+- Include neighboring road footprints within the polygon query margin; on budget exhaustion roll back both mesh layers and physical support, log explicit diagnostic, conservatively retain safe longitudinal tails only. No unchecked fallback pavement, but may leave missing median area.
+- New repeated/disjoint clip stress and fallback controls; existing real archive and geometry tests retained. Cloudflare and owner validation pending.
+
+## [0.1.91-alpha] — Harden complex divider polygon triangulation
+- Remove duplicate polygon vertices, reject nonfinite geometry, and preserve unsplit faces for boundary-only/disjoint clips. Triangulate the actual simple outline using existing Three.js ShapeUtils rather than assuming a center fan. Exact visible top/support parity remains.
+- Add independent L-outline area and hole mesh/support tests and duplicate clip control. No new dependencies. Cloudflare and owner validation pending.
+
+## [0.1.90-alpha] — Constructive complex divider polygon residuals
+- Corroborated widening median profiles now retain finite grade-compatible road and measured roundabout exclusion polygons, rather than projecting every overlap to a full-width longitudinal cut. Apply difference to final grade-following concrete and turf tops; retain actual residual areas and holes, emit exact support and exposed boundary walls only. Turf inset around new boundaries is conservative.
+- Existing candidate admission, water/bridge policy, source station joins and non-widening legacy path preserved. No full arbitrary polygon union, surveyed divider boundaries, or dirt/shrub acquisition. Conservative envelope metadata remains for sidewalk clearance.
+- New complex-divider-polygons.ts tests nonconvex side notches, true crossing, actual mesh/support, inset and internal T-junction cancellation, with nonempty actual archive emission gate. Cloudflare and visual acceptance pending.
+
+## [0.1.89-alpha] — Audit median continuity across verified opposing source-way splits
+- Shared production median pipeline already applies v0.1.88 to all eligible inferred paired major roads independent of coordinates or finish. Audit found source ID changes prevent otherwise valid station joins.
+- Permit exact same-owner stations to join across verified opposing vehicle continuation nodes; no cut endpoint recovery, unrelated road joins, owner-ID changes or extrapolation. Correct road footprint broad-phase candidate set.
+- Added before/after actual mesh/support fixtures for concrete and grass and archive diagnostics. No full polygon union or universal coverage claim. Cloudflare/owner pending.
+
+## [0.1.88-alpha] — Preserve median continuity at small paired-road edge overlaps
+- Owner v0.1.87 visual acceptance FAIL: both grass and concrete dividers remain fragmented. Previous width expansion is not a full polygon repair.
+- Expose actual finite road/median overlap polygon and road identity. For a provenanced pair only, fit bounded lateral encroachment rather than cut all median width. Preserve actual source stations and exact mesh/support; recheck remaining vehicle conflicts and original measured ring exclusion. No new footprint beyond original candidate.
+- Add independent narrow concrete and landscaped mesh/support coverage, unrelated-road and transverse crossing controls and archive diagnostics. Cloudflare and owner acceptance pending. No full polygon union, complete divider closure or surveyed dimensions.
+
+## [0.1.87-alpha] — Corroborated widening divider profiles
+- Owner clarification: preserve grass/dirt/shrub landscaping but fill the entire divider shape, not disconnected capsules. Extend legacy finite opposing-way inference into bounded widening sections with connected narrow evidence. Keep actual projected endpoint width, suppress qualifying inner sidewalk intervals and shorten broad terminal rounding.
+- Existing vehicle, channel, measured roundabout and grade exclusion retained. No global polygon union, surveyed end boundaries or universal terrain infill claim. 18m width and 0.75 alignment are provisional; explicit sidewalk tags retain legacy policy.
+- New widening-dividers.ts regression exercises actual emitted wedge and support, connected stations and real crossing openings; actual archive diagnostics. Cloudflare and owner acceptance pending.
+
+## [0.1.86-alpha] — Global evidence-based curb finish selection
+- Optional whole-way L2 curb finish evidence per left/right/median/roundabout island role, with source reference. Explicit concrete overrides historical paint; unknown uses neutral rendering, not an observed finish. No generic red roundabout curbs.
+- Retain provisional Albert red and Belcan yellow; add guarded right-side red western Belcan approach from owner reference, approximate geographic extent. Road-side paint remains a narrow lip/riser; roundabout lip and median material routing preserve geometry/support.
+- Global red/yellow/concrete palette only. No comprehensive evidence acquisition, partial-way source schema, other colors, alternating patterns, corner/bridge paint or surveyed median face coating. New regression uses independent roundabout mesh/support and archived outer paint emission. Cloudflare/owner pending.
+
+## [0.1.85-alpha] — Global inferred sidewalk fragment connectivity candidate
+- Resolve short internally disconnected inferred sidewalk components across consecutive road subdivisions after final vehicle, median, measured pavement and mapped path cuts; before drain cover inference. Suppress identical intervals in mesh and support. No global deletion of mapped paths, explicit sidewalks, possible junction connections, protected bridge/culvert/landing or source-end/closed routes.
+- Provisional 8m upper review bound; no claim of globally complete pedestrian network or survey. Add independent before/after mesh and support fixtures and archive diagnostic coordinates. Remaining isolated slabs require visual and physical acceptance; no arbitrary gap filling. Cloudflare pending.
+
+## [0.1.84-alpha] — One visible curb finish candidate
+- Owner requested exactly one inspectable correction following v0.1.83 visual FAIL. Route existing landscaped median concrete on the guarded Philip Goldson Highway western approach to a dedicated matte yellow painted concrete material, based on supplied May 2024 reference. Provisional paint extent/color, no claim of surveyed limits.
+- Same original solid geometry, turf, support and source coordinates. Other infrastructure defects remain open. Actual archived builder batch/neutral geometry equality assertion added to civil-corridor-integration.ts. Cloudflare and owner visual acceptance pending.
+
+## [0.1.83-alpha] — Grade-aware pedestrian ownership and measured core top clipping
+- Owner acceptance remains 0/8. v0.1.82 Cloudflare 81/81, 695 archived median mesh/support probes, preview 5ef7d95c; no owner visual acceptance.
+- Remove proximity-only extra sidewalk endpoint breaks; reject vertically disjoint vehicle/path ownership conflicts.
+- Clip compatible measured roundabout approach tops against actual circular chord envelope, register identical residual triangles and share footprint logic with median conflict index.
+- Retain mixed-width median solids, clip turf to finite wide interval and use local endpoint cap lengths.
+- Added synthetic independent mesh/support, grade and mixed-width controls. Cloudflare validation pending. No surveyed curb paint, complete road/path polygon union or runtime acceptance claim. Production unchanged.
+
+## [0.1.82-alpha] — Integrated civil corridor geometry and evidence policy
+- Owner rejects fragmented defect acceptance. Retain finite variable-width landscaped medians and grass inset; mixed thresholds remain conservative.
+- Allow measured circular approach candidates only with full core clipping, preserving vehicle and channel conflict checks.
+- Equal-width compatible paved material transitions use a common seam rather than a false junction pad.
+- Positive mapped path overlap required for inferred sidewalk removal; no proximity clearance.
+- Exact archived Belcan approaches avoid unsupported opposing, edge and junction paint. Lane counts and curb paint are not surveyed.
+- Added archived approach integration, landscaped mesh/support and mixed paved seam regression. Cloudflare/owner pending. No full road/path polygon union, surveyed curb colors, or full closure. Production unchanged.
+
+## [0.1.81-alpha] — Finite inner sidewalk ownership at roundabout boundaries
+- Owner 2026-11-30 video and annotated v0.1.63 screenshots: detached interior slabs, median discontinuity, and grass between road and curb remain visually open.
+- Resolve grade-compatible finite inner sidewalk exclusions even when either paired segment enters a roundabout zone. Retain existing solid-island exclusion and exterior sidewalk restoration; do not fabricate splitter geometry or change road widths.
+- Extend short-median-continuity regression with asymmetric/complete pairing, outer-side and grade-separated controls. Cloudflare and owner acceptance pending. Production unchanged.
+
+## [0.1.80-alpha] — Finite grade-aware median road conflicts
+- v0.1.79 exact Cloudflare 79/79 and preview PASS. AUD-04 automated validated.
+- AUD-05/09/12: index finite road top triangles using shared miter sections, endpoint extension and circular ring chords; remove blanket owner/parallel exemption. Clip median variable-width envelope against vehicle footprint and compatible local grades; retain zero reserve for near-parallel roads and 0.2m transverse reserve. Maximum width only broad-phase.
+- New independent finite taper, parallel/same-owner, grade-separation and actual median mesh/support regression. 80 suites registered pending. Post-join rounded boundaries, full surveyed grades, terrain and actual owner acceptance remain open. Production unchanged.
+
+## [0.1.79-alpha] — Require full finite pavement containment for inferred drain covers
+- v0.1.78 exact Cloudflare 79/79 geometry and preview PASS; AUD-01–03 verified automated.
+- AUD-04: replace expanded overlap tests with complete slab-width containment (including shared 0.24m bearing on each side) in finite straight pavement ribbons. Unknown covers use final road/path/sidewalk cuts, compatible linear grades and clear stale metadata. Explicit covered fallback and explicit open precedence retained. Conservative rejection of uncertain miter/corner/roundabout/landing/rough road and inferred bend joins.
+- Separate pure channel/median filtering from final drainage enclosure planning. Extend existing drain-cover-continuity with containment, finite end, path/sidewalk cut, grade and stale-plan controls; 79 suites pending Cloudflare.
+- No surveyed enclosure, full polygon union, actual recorded drain acceptance or production change.
+
+## [0.1.78-alpha] — AUD-03 slope-aware junction pavement
+- Clip indexed road/sidewalk triangles to the provisional junction grade slab before finite pavement subtraction; preserve grade-separated portions.
+- Extend junction-gap-surfaces regression with independent positive/negative mesh-ray and collision probes. Exact Cloudflare validation pending; no owner acceptance or survey.
+
+## [0.1.77-alpha] — Grade-aware roundabout approach sidewalks
+- AUD-02: preserve sidewalks beside grade-incompatible opposing carriageways; retain same-grade median exclusions and existing ring, crossing and obstacle checks.
+- Extend grade controls; archived Belize City mesh/ray/support tests retained. Exact Cloudflare validation pending.
+
+## [0.1.76-alpha] — Respect explicit open-drain evidence in median ownership
+- v0.1.75 exact Cloudflare build/deploy PASS. Retrospective audit v0.1.61–.75 identified conflicting channel/median ownership and additional repair candidates.
+- Explicitly open drains now reject inferred overlapping solid medians using existing finite channel conflict checks and bank reserve. Covered/unknown drain behavior unchanged, pending full enclosure audit.
+- Extend existing drain-cover-continuity regression with overlap, bank, disjoint, covered, unknown and canal controls. 79 registered suites; exact validation pending. No new survey, terrain fix, owner acceptance or production change.
+
+## [0.1.75-alpha] — Preserve narrow northern roundabout approach road widths
+- v0.1.74 Cloudflare 78/78 PASS and deployed. Scheduled execution confirmed. Owner .69 visual FAIL remains open.
+- Four exact archived northern Princess Margaret Drive approach ways carry a 4m legacy estimate. Generic secondary minimum inflated each to 7.4m. Preserve the guarded estimate, not a new survey, to avoid consuming land between the separate ribbons. Explicit or changed evidence retains standard precedence.
+- Shared road width affects topology, mitered mesh, collision, sidewalk and median eligibility; no raw pack edits, new splitter claim or measured 4m assertion. Full source old/new actual road mesh/support regression, 79 suites registered pending Cloudflare.
+- Continue finite exterior splitter recovery after width and actual route coverage validation; no production changes.
+
+## [0.1.74-alpha] — Reject vertically incompatible inferred medians
+- Compare paired road surface elevations at both finite overlap endpoints before constructing a median or suppressing inner sidewalks. Provisional 0.35m limit; preserve compatible and broad median behavior.
+- Add grade-separated and diverging-grade negative construction/support fixtures. Cloudflare validation pending; no owner visual acceptance or datum closure.
+
+## [0.1.73-alpha] — Shallow narrow median taper
+- G02: retain finite variable-width profiles for narrow carriageway gaps changing by at least 1mm instead of 10cm. Existing broad median, alignment, clearance, opening and support rules unchanged.
+- Independent 8cm divergence mesh/ray/support positive and negative fixture added to existing suite. Cloudflare validation pending; actual recorded-route activation and owner acceptance open.
+
+## [0.1.72-alpha] — Indexed roundabout obstacle clearance
+- Chunk-local 32m broad phase replaces repeated building/water scans, preserving inclusive overlap and oversized fallback. Linear oracle and existing archived mesh/ray/support regression; Cloudflare pending. No measured FPS or visual acceptance.
+
+## [0.1.71-alpha] — Recover finite measured-roundabout approach sidewalks
+- Owner recording MS212549 v0.1.69 visual acceptance FAIL: visible median, sidewalk, roundabout and channel transitions remain. v0.1.70 Cloudflare 77/77 and preview PASS, not owner tested.
+- Replace whole-segment suppression for qualifying measured circular approaches with finite per-side miter-aware exclusion intervals. Shared roadMiterSection.ts preserves builder geometry; restored sides reject wet/building bounds and paired inner spans. Existing crossing/path/measured cuts still win; drain/median classification unchanged.
+- Actual archived bz_r90_c57 regression requires new visible and physical sidewalk coverage relative to disabled-zone baseline, outside measured circular carriageway. 78 suites registered, validation pending. No survey, full splitter/roundabout sidewalk ring, general junction union, performance or owner acceptance; no production change.
+
+## [0.1.70-alpha] — Coordinated road-facing corner aprons
+- v0.1.69 exact Cloudflare 76/76 geometry and preview PASS.
+- Admitted tangent sidewalk corners now optionally construct the road wedge between the original sharp intersection of road edges and the exact curved curb. Same emitted triangles supply physical support; existing ordinary surfaces subtract, residual junction index sees new road triangles. Mixed finishes transition locally at the closest arc sample to midpoint, no universal asphalt fallback for the wedge.
+- Additional <=1cm edge grade agreement and expanded obstacle envelope. 77 suites registered pending Cloudflare. General junction union, ramps, terrain foundation, survey, prop clearance and indexed corner optimization remain open. No production change.
+
+## [0.1.69-alpha] — Finite tangent sidewalk corner returns
+- v0.1.68 exact Cloudflare 75/75 geometry and preview PASS.
+- Qualifying locally owned near-right-angle ordinary junctions receive provisional 2m tangent curb arcs connected to existing straight sidewalk sections. Exact mesh/support, preserve vehicle openings and reject incompatible grades, source/ownership ambiguity and conservative nearby obstacle bounds.
+- 76 geometry suites registered, validation pending. Full curved junction roadway union, accessibility ramps, procedural prop clearance, surveyed geometry and other outstanding defects remain open.
+- Owner combined playtest target v0.1.73, subject to validation; no production change.
+
+## [0.1.68-alpha] — Bounded narrow variable-width median profiles
+- v0.1.67 Cloudflare 74/74 geometry and exact preview PASS.
+- Near-parallel finite straight paired chords admit narrow concrete tapered profiles (0.45–<1.65m), accounting for projected opposing half-width and 0.06m lateral reserve on both sides. Preserve legacy broad/grass profiles; source road coordinates unchanged.
+- Rounded geometry and exact support share owner-frame width interpolation; endpoint joins use actual width and clipping carries interpolated widths with conservative maximum bounds. 75 suites registered pending Cloudflare.
+- No full mitered road polygon clearance/union, surveyed curb widths, owner acceptance or production change.
+
+## [0.1.67-alpha] — Preserve connected short median spans
+- Prior v0.1.66 Cloudflare 73/73 geometry and preview PASS. Manual/scheduled continuation uses live HEAD.
+- Keep finite paired subdivisions >=0.25m through clipping if source-provenanced; only validated source-station joins admit solid sub-metre spans. Isolated short fragments and true openings remain open. Wide median profiles unchanged, consumed short grass inset rejected.
+- 74 suites registered, validation pending. Variable width, unpaired gaps and remaining world defects open; no production change.
+
+## [0.1.66-alpha] — Finite residual junction surfaces and through-side sidewalks
+- Owner videos 201514 (25.4s) and 201918 (70.43s), v0.1.64: circular pavement patches/paint conflicts, incomplete sidewalk connections, narrow median fragments and exposed channels. Build v0.1.65 succeeded.
+- Replace unconditional production junction fan with finite convex difference against actual compatible-grade local road/sidewalk tops; emit/register only residual triangles. Preserve uncut opposite sidewalk on internal gently aligned through-road nodes, without blocking genuine side-street openings.
+- 73 geometry suites registered; Cloudflare pending. Full curved corner returns, road-road union, roundabout paint, median underfill, drainage enclosure evidence, general terrain penetration and underground infrastructure remain open. Median geometry unchanged.
+
+## [0.1.65-alpha] — Shared curved road and sidewalk cross-way sections
+- Owner MS200716 video (225.17s, 23 samples) and seven screenshots approve the continuous median direction, not entire geometry. Preserve median implementation unchanged.
+- Bounded same-street gentle bends across exact mapped way splits use one shared mitered road/sidewalk cross-section; remove duplicate road endpoint extension and false adjacent sidewalk cuts only at that verified seam. Genuine branches, mixed finishes, sharp/short bends and water crossings retain existing handling.
+- 72 registered geometry suites; Cloudflare pending. True junction fillets, narrow median underfill, terrain/water seams and mixed material transitions remain open.
+
+## [0.1.64-alpha] — Drainage enclosure, physical slab continuity and recovery
+- Preserve explicit source covered/open and tunnel=culvert tags for future extraction; existing archived packs unchanged. Exact mapped Princess Margaret drain enclosure still unknown.
+- Require full finite pavement overlap rather than a midpoint hit for inferred covers; explicit open remains open; explicit covered drain may use provisional bank grade.
+- Shared mitered cover seams, structural slab faces, exact top/underside support and recovery from beneath non-enterable covers. Real open channels and grade-separated structures retain their existing behavior.
+- 71 registered geometry suites, Cloudflare validation pending. No sanitary network, interactive manholes, traversable underground space, complete curved sidewalks/medians or all terrain failures claimed.
+
+## [0.1.63-alpha] — Continuous median source-station seams
+- Owner videos 184911 and 185528 reviewed at 5-second intervals: Street View continuous curbs and tapered dividers versus game capsule chains, discontinuous sidewalks, angular approaches, material seams and water gaps. Visual FAIL.
+- Match unambiguous finite median spans by the underlying owner/opponent road station and side, not displaced inferred centers. Intersect conservative lateral envelopes to create one shared concrete/turf section. Clipping clears station metadata at new ends; legacy geometry retains original exact endpoint gate.
+- 70 geometry suites registered; Cloudflare validation pending. Full variable-width corridor polygons, unpaired gaps, curved cross-way sidewalks, water and architectural fidelity remain open. No production change.
+
+## [0.1.62-alpha] — Preserve sidewalks at non-intersection source nodes
+- Owner reports discontinuous sidewalks and fragmented, underfilled curved medians; both recordings unavailable in this session, no frame review claimed.
+- Distinguish actual vehicle junctions from pedestrian attachments and exact collinear matching same-street source splits, preventing false asphalt pads and sidewalk trims. Preserve true branches and mapped bridge handling.
+- 69 geometry suites registered; Cloudflare validation pending. Curved cross-way joins, continuous median polygons and all recording defects remain open.
+
+## [0.1.61-alpha] — Adaptive physical median caps
+- Reusable metric arc tessellation bounds horizontal cap chord deviation to 5mm, replacing fixed 12-piece semicaps for wider medians. Exact emitted triangle support and source dimensions retained.
+- Grass insets terminate independently when a connected concrete median becomes too narrow for grass; retain finite rounded end and exposed wall. Adaptive ring indexing preserves internal wall omission only on actual joined edges.
+- 68 geometry suites registered; exact Cloudflare validation pending. No survey, global polygon union, preview acceptance or production promotion.
+
+## [0.1.60-alpha] — Shared continuous ribbon cross-sections
+- v0.1.59 exact Cloudflare 66/66 geometry and release PASS, preview https://e3de59a3-10-99.10-99.workers.dev.
+- Owner direction: retain current Three.js/custom engine and graphics; prioritize natural physical shape, not rendering migration. Add reusable finite ribbon boundary join for compatible coincident same-owner median segments. Curb and grass inset share boundary vertices, no independent rectangular seam, no expanded miter or bridging a clipped gap.
+- 67 suites registered, exact validation pending. No global adoption outside median consumer yet; complete road/path polygon union, tangent flares and surveyed boundaries remain open.
+
+## [0.1.59-alpha] — Adaptive junction regression and legacy identity compatibility
+- Retain the independent mesh/collider negative test inside the ideal radius but outside the actual fan chord. Compute the probe from the emitted vertex count instead of a stale fixed 16-sided assumption. Assert adaptive resolution.
+- Treat absent archival name/ref as empty (never sufficient identity), avoiding a legacy-data exception in median pairing. No geometry policy relaxed.
+- 66 suites registered, exact Cloudflare validation pending. v0.1.58 was initializing at preparation.
+
+## [0.1.58-alpha] — Finite median pairing and rounded exposed ends
+- v0.1.57 exact Cloudflare 65/65 PASS https://3ba32421-10-99.10-99.workers.dev. Owner 175142 recording visual FAIL, Street View confirms narrow yellow splitter curbs, red roadside curbs and flowing approach geometry.
+- Require shared road identity and opposing finite segments before inferring median. Bound width to minimum available gap and clip inner sidewalk only over paired extent. Parallel actual vehicle overlaps now cut inferred/explicit raised sidewalk spans, without cutting mere touching edges. Avoid unrelated-road pairing.
+- Rounded exposed median ends, exact mesh-derived support, adaptive junction fan resolution. No surveyed splitter dimensions, yellow/red curb evidence overlay, continuous curved entry flares, full path union or water-hole closure.
+- 66 suites registered, exact Cloudflare validation pending.
+
+## [0.1.57-alpha] — Surviving path ownership
+- Index only physically surviving mapped path spans after vehicle and measured pavement cuts, rather than allowing invisible clipped paths to suppress sidewalks.
+- Keep positive separate path fixture outside vehicle cut; add negative intruding path fixture. No removal of earlier geometric assertions.
+- v0.1.56 Cloudflare running at preparation; exact v0.1.57 validation pending. 65 suites registered. Partial-width clipping and actual local bike path verification remain open.
+
+## [0.1.56-alpha] — Shared tangent bends and mapped path precedence
+- v0.1.55 exact Cloudflare build 65009a3e-1430-491c-b183-56b5f68a8dca succeeded; owner recording 172542 (208.73s, 42 frames) shows continued visual failure of approach geometry, overlapping sidewalks and water gaps.
+- Bounded tangent arcs for eligible dry open-road bends (10–40 degrees, 0.50m maximum departure, minimum radius half carriageway +2.1m, preserve shared source nodes and endpoints). Shared topology feeds road/curb/paint/support. Sharp intentional corners and wet geometry unchanged.
+- Explicit cycleways/pedestrian ways are non-vehicle paths, preserve mapped surfaces; suppress only inferred sidewalk intervals overlapping mapped parallel paths. Parallel path/vehicle cuts now evaluated. No blanket bike-path inference; partial-width union and grade continuity unresolved.
+- Suppress generic junction disks on circular core connections and median pairing on either roundabout approach. Preserve paint on short arc sectors. 65 suites registered, exact validation pending. No full surveyed entry flares, road/parcel or architectural closure.
+
+## [0.1.55-alpha] — Shared roundabout curves and measured cores
+- v0.1.54 exact Cloudflare 63/63 PASS https://1c345951-10-99.10-99.workers.dev.
+- Flag 50.19m island and 9.74m sampled band; Coney 16.72m island and 6.23m sampled band. Source-derived centers, provisional circular cores. Flag 4503.94m²/336.01m outline and Coney 12.59m approach are not constant radial dimensions.
+- Adaptive 25mm chord-error policy, shared island/road curvature and actual support triangles; irregular ribbons retained. Remove phantom analytic annulus. Circular paint omitted pending lane evidence.
+- 64 suites registered; exact Cloudflare validation pending. Entry flares, tangent curb returns, general road bends, splitter islands, full traced polygon and navigation open.
+
+## [0.1.54-alpha] — Independent character flight and pavement cut optimization
+- v0.1.53 exact Cloudflare 62/62 PASS, preview https://fdb7824b-10-99.10-99.workers.dev. Owner recording 161511 (345.5s, 69 sampled frames) confirms wider open pavement, remaining water gaps, library/SSB incomplete architecture and two browser unresponsive episodes.
+- Q toggles playable body flight independently of F2, Space ascends, Ctrl/C descends, Shift boosts, WASD moves, V camera retained. Shared fixed-step ENU/ECEF integration and existing collision/ceiling checks; gravity returns on disable, spawn clears flight, truck entry blocked while flying. 12/24 m/s horizontal, 5 m/s vertical, bounded acceleration. Explicit non-realistic exploration mechanic; no full swept capsule or owner acceptance.
+- Conservative bounds reject remote measured pavement clipping samples; merge contiguous cuts without changing sample resolution or union. Reduces avoidable allocation/sampling work, no proven browser freeze closure.
+- 63 suites registered; exact validation pending. No new measured library geometry or complete street-hole repair.
+
+## [0.1.53-alpha] — Measured pavement coordinate contract repair
+- Exact v0.1.52 Cloudflare build d027ef77-defc-4f94-883d-566fe62fbd54 failed at tsc --noEmit: Local chart returns east/south, not e/s. Correct Social Security Board apron anchor accesses. No tests or geometry assertions removed. All measured dimensions and scope retained.
+- v0.1.52 unit/world/geometry/release checks NOT RUN because typecheck stopped the build. Owner screenshot confirms v0.1.51 remained served. v0.1.53 exact validation pending; 62 regression suites registered. No visual acceptance or production promotion.
+
+## [0.1.52-alpha] — Owner-measured road and access pavement
+- v0.1.51 exact Cloudflare 61/61 geometry and preview PASS https://bb634db7-10-99.10-99.workers.dev. New recordings v0.1.50 visual FAIL; owner measurements supersede generic geometry in local scope.
+- Build finite dry concrete infill between actual channel ends and measured 22.80 m total width at Saint Joseph station; widen exact short connector to 9.08 m, local approach patch. Remove false green median spans and cut raised pedestrian overlap. Keep actual canal openings.
+- Digitize SSB concave paved apron trace calibrated to 751.66 m²; provisional georegistration at archived lower service entrance, no surveyed coordinates. Same rendered triangles for support, exclude procedural props. Library measurements recorded; building and grounds reconstruction still open.
+- 62 regression suites registered, validation pending. No new parcel data, raw source mutation, global scale change or owner acceptance.
+
+## [0.1.51-alpha] — Princess Margaret four-lane evidence and protected canal end
+- Cisco Construction Main Street Works 9A (1996–98) records Princess Margaret Drive as four lanes. Preserve exact mapped paired carriageway dimensions; avoid opposing yellow centerlines at median gaps. Explicit contradictory source metadata wins.
+- Source-guarded main canal north terminal (rw_553113466, existing reconciled endpoint): transverse retaining concrete and coping support triangles plus yellow rail with shared finite collision. Honor crossing and bank-break clearance; no geometry if clearance unresolved. No survey, rounded island, trees or hydraulic design claim.
+- 61 geometry suites registered; exact validation pending. v0.1.50 build running when prepared; no previous failure waived. Actual intersection width, terminal activation/appearance, library architecture, floors, road-building overlaps, holes and freezes remain open.
+
+## [0.1.50-alpha] — Belize reference widths and material-independent physical probes
+- v0.1.49 exact Cloudflare build 8bd02b8c-12c9-44b1-ac9e-ecb7a020d83b FAILED 55/59 geometry. Four legacy probe suites queried asphalt only; concrete was emitted separately. Update all four to include actual pavement batches, preserving ray samples, support assertions, width measurement and compressed negative control. No production promotion.
+- Shared L2/L3 roadWidthDefaults.mjs uses Belize CDB 7.2 m highway carriageway, owner 18 ft residential / 10 ft alley defaults and class-aware lane estimates for new imports. Explicit source widths/lane estimates and reviewed local overlays retain priority. Missing/type-estimated widths and tagged alley/driveway use provisional fallback; positive unclassified legacy estimates remain until evidence reconciliation. Preserve source service tag.
+- 60 suites registered; Cloudflare exact validation pending. No source pack rebuild, surveyed library cross-section, parcel acquisition, shoulder construction or arbitrary global scale change.
+
+## [0.1.49-alpha] — Source concrete carriageways and library public frontage
+- Owner recordings 144846 (v0.1.47, 387.867 s) and 145300 (May 2024 Street View, 81.9 s) compared; visual fidelity FAIL. v0.1.48 exact Cloudflare 58/58 geometry and deployment PASS https://72b06510-10-99.10-99.workers.dev, not tested in recordings.
+- Route explicitly concrete ordinary roads and homogeneous junctions through concrete pavement geometry/material; identical source dimensions and physical support, no traction/paint or bridge change.
+- Exact archived Leo Bradley Library frontage orientation inferred from Street View and public road position, restrict inferred entrance to east facade rather than service lane. No height/roof/forecourt/interior survey or architectural completion.
+- 59 suites registered, exact validation pending. Intersection width and canal termination, street holes, overlapping buildings, floors, camera and atlas freezes remain open.
+
+## [0.1.48-alpha] — Narrow physical floor stacks and canal edge mask repair
+- Exact v0.1.47 SHA a314dd5357d5ffab29bf1a9ceceee1e4585e60a7 Cloudflare build c1213754-447a-44d0-933d-f870adff0331 succeeded, release preflight and preview deployment PASS. https://ae19509d-10-99.10-99.workers.dev. Owner acceptance open.
+- Add intermediate stair lateral candidates and bounded alternate flight search rather than abandoning a complete storey stack after the first greedy placement fails. Preserve original footprint, envelope, all clearance and headroom requirements and all-or-none connected floor construction. No surveyed layouts or hotel/elevator completion.
+- Remove deliberate additional canal-mask width beyond resolved wet ribbon. Avoid unnecessary terrain fragment discard at bank/road openings; no terrain datum changes, no masking actual water. Raster and actual street hole evidence remain open.
+- 58 regression suites registered, exact Cloudflare validation pending. No new source data, no parcel or building-road overlap closure. Performance and owner traversal remain open.
+
+## [0.1.47-alpha] — Street-facing entrances and median openings
+- Exact v0.1.46 Cloudflare build 23f8eb1f-2b73-43ad-b74b-e0fb389c6bd9 succeeded and deployed; owner recording 142401 (419 seconds) FAIL visual fidelity. Retain all prior defects, no owner acceptance.
+- Rank ordinary inferred entrances by finite road segment and outward facade normal; prioritize street-facing alternates where evidence exists, preserve reviewed hotel/Albert policy. No relocated building or surveyed entrance.
+- Clip generated solid median spans against actual transverse vehicle corridors, retaining width, grades and mesh/collider parity on remaining spans. Archived Leo Bradley Library b_295700590, Mercy Lane w_25981926, Saint Joseph Street w_113653030/w_1157344984 and Princess Margaret Drive w_376125506/w_25977641 already present. No fabricated junction. Actual intersection and road ownership traversal unverified.
+- 57 geometry suites registered; Cloudflare exact build pending. Road/parcel overlaps, terrain/water holes, real complete floors, camera clipping, high-detail architecture and owner smoke acceptance remain open.
+
+## [0.1.46-alpha] — Grounded building access and compound foundation continuity
+- Exact v0.1.45 SHA 827d284b0c22eb2db676d3f817b297e0c77fdd7b Cloudflare build ceb5c3e2-b690-42b3-90b4-536608e8908e: 55/55 geometry, compilation, release preflight and preview deployment PASS. https://fd30b9aa-10-99.10-99.workers.dev. Owner acceptance open.
+- Use shared ASL-first building datum for ordinary envelopes and compound raised masses. Preserve source dimensions and existing provisional coastal threshold.
+- Retry failed ordinary inferred doorways on up to 12 alternate edges with checked dry threshold or real approach steps, road/neighbor clearance and inward swing. Keep reviewed Albert and hotel access unchanged. Do not admit wet threshold on ordinary entry.
+- Increase interior footprint terrain sampling from eight to 24 maximum steps per triangle; total 8192 probes, report budget-limited grade as unresolved, no new upper-floor approval from coarse samples.
+- Add dimensional, dry access and grade coverage fixtures; 56 geometry suites registered. Exact Cloudflare validation pending. Surveyed entrances, actual hotel upper rooms/elevator, source data acquisition, route/parcel fidelity and runtime performance remain open.
+
+## [0.1.45-alpha] — Long road terrain grade and continuous markings
+- Exact v0.1.44 Cloudflare build 0291d4fe-bcf4-41a5-8d84-f80fa3ae8154, SHA 54b5a66e91c1bf92e68c339cd858351ecb7f6c06: 54/54 geometry, compilation, release preflight and preview deployment PASS. https://7e6e84d8-10-99.10-99.workers.dev. Owner acceptance open.
+- Replace eight-step limit for long source road segments with physical grade sample spacing (target <=9 m on spans >10 m, maximum 128 steps per source segment). Preserve original endpoints and junction identity, explicitly report budget-limited spans. No new terrain or surveyed grades.
+- Keep periodic dash phase across mesh subdivisions using cumulative whole-way distance, including short positive fragments. Actual grade-draped paint, intersections and physical support retained. No surveyed markings or phase across independent ways.
+- Add actual long-hill mesh ray, physical support, exterior negative and dash continuity fixture; 55 suites registered. Cloudflare exact-build validation pending. Long-span CPU cost, crossfall, cut/fill, actual DEM resolution and owner traversal remain open.
+
+## [0.1.44-alpha] — Junction physical footprint and grade-following road paint
+- Exact v0.1.43 Cloudflare build c0f311a7-aee1-4a1f-a0e9-284a7824df5c: 53/53 geometry, compilation, release preflight and preview deployment PASS. Owner acceptance remains open.
+- Register actual 16-sided junction fan triangles for spawn/player/terrain support; remove invisible ideal-circle exterior support on these pads, preserve legacy roundabout disks. No source coordinate or radius change.
+- Clip generated lane and zebra paint to the two actual mitered carriageway top triangles and interpolate each triangle's grade with 18 mm lift. No added collision; prior bridge/apron paint unaffected.
+- Add independent mesh-ray and negative support fixtures; 54 suites registered, exact Cloudflare validation pending. Surveyed junction/marking design and owner acceptance remain open.
+
+## [0.1.43-alpha] — Dimensional inspection, building datum, sidewalks and mileposts
+- Fix v0.1.42 release-preflight mismatch: package, root lock and displayed release version synchronized. Previous exact Cloudflare build passed 52/52 geometry and compilation, failed release preflight, not deployed.
+- Display miles, feet, mph, square feet and acres while preserving SI simulation; add sampled route and local boundary measurement in F2. No legal survey or automatic routing.
+- Preserve independent height and whole-storey tags and full source footprint vertices for future imports. Correct coastal ground ASL before local curvature; expose footprint area.
+- Respect explicit sidewalk sides/no/separate; unpaved default no synthetic concrete curb; rough junction pads if all known roads are unpaved. Road support unchanged, explicit sidewalk fixture retained.
+- Import explicit mapped milepost labels and optional facing; render provisional grounded signs with collision only for safe explicit source points. No invented sign locations. No new actual source packs imported.
+- 53 geometry suites registered; Cloudflare validation pending. No production promotion, complete visual repair or owner acceptance claimed.
+
+## [0.1.42-alpha] — Explicit road surface and customary dimensional inputs
+- Render explicitly unpaved vehicle-road ribbons with a separate provisional aggregate/earth finish and suppress invented lane paint; reuse identical top geometry and physical support, register debug probes and resource disposal. Junction pads and bridge finishes unchanged. Add actual builder parity fixture (52 geometry suites registered).
+- Normalize explicit feet/inches/yards/miles and metric lengths at construction for roads, buildings and waterways; preserve raw evidence and reject ambiguous strings. Existing persisted packs unchanged; new imports required. Remove centimetre rounding of explicit building height.
+- Record official Belize milepost/route distance references and parcel-area acceptance requirements. No sign placement, parcel import or route-distance acceptance claimed. Cloudflare exact-build validation pending.
+
+## [0.1.41-alpha] — Release identity and building engine optimization
+- Short-circuit building footprint conflict queries during chunk construction; retain exact overlap checks and run footprint-index regressions.
+- Reject Cloudflare commit metadata that differs from the checked-out Git revision; add identity regression tests. No gameplay acceptance claimed.
+
+## [0.1.40-alpha] — 2026-11-29
+### Shared physical sampling and atlas responsiveness
+- Extract terrainSampleCore.ts from the same elevation/hydrology algorithm. Height-only physics and construction queries skip presentation climate/biome classification; rendering continues to use the identical core.
+- Avoid redrawing the open atlas on unchanged marker telemetry. Source hydration, interactions and real marker movement continue to invalidate. Reuse the exact Mercator viewport centre and wrap span per draw.
+- Add cold/hydrated height and viewport parity, actual Macal and marker invalidation regression (51st geometry suite). No reduced geometry coverage or timeout weakening. Full browser responsiveness and construction stalls remain unverified.
+
+## [0.1.39-alpha] — 2026-11-29
+### Inland terrain hydration
+- Refresh national DEM-dependent cached terrain when the DEM hydrates, not only Belize City tiles. Preserve bounded streaming and old mesh until replacement. Add actual Mountain Pine Ridge source and cold/hydrated tile fixture (50th geometry suite). No source elevation changes or survey claims.
+- Register three owner recordings and remaining defects. Follow-up candidate adds provisional elevated natural-river stages from raw DEM source endpoints, shares terrain/water ribbon, character water plane and camera contract; inland bridge foundations seated relative to local terrain. Actual Macal source regression added to inland-terrain-continuity.ts. Coastal contract unchanged, survey and gameplay outstanding. Candidate Cloudflare validation pending.
+ 
+## [0.1.38-alpha] — 2026-11-29
+### World scale — provisional settlement terrain sampling
+- Reuse the physical local ellipsoid chart for legacy settlement road/plot ground samples and inverse occupancy. Preserve authored layout metre offsets and source heights; reject far-side occupancy aliases. Extract settlementGroundFrame.ts and add tests/settlement-ground-scale.ts.
+- This is an unmerged candidate stacked on v0.1.37 startup remediation. GitLab compute quota exhausted; full CI NOT RUN. No claim of surveyed layouts, complete legacy construction, map labels, collision, datum or gameplay acceptance.
+
+## [0.1.37-alpha] — 2026-11-28
+### Candidate startup remediation (not deployed)
+- Reuse bounded immutable hydrology candidate envelopes; invalidate on ingestion, preserve complete candidate coverage. Avoid empty-query frame construction and per-segment result allocations. Add cache reuse/invalidation/oversized coverage tests.
+- Add allowlisted, bounded destination-preparation phase timing in browser CI trace and parser fixtures. Issue #13 remains open; no startup deadline or physical measurement changes. New exact candidate validation pending.
+
+### World scale — physical hydrology queries
+- Replace fixed degree scales and fixed 3x3 candidate window with sparse physical-radius segment discovery and finite WGS84 tangent-chord distances. Preserve coast land-left direction, detailed-source precedence, mapped/estimated widths and bed values; handle local seam-crossing index bounds and wide-channel eligibility.
+- Extract hydrologySegmentGrid.ts and hydrologySegmentMetric.ts. Add tests/hydrology-metric-scale.ts for physical distances, finite endpoints, high latitudes, local seam and wide channels. No source geometry, survey, datum, long/polar arc or full rendered-water parity claim. Engineering branch validation pending.
+
+## [0.1.36-alpha] — 2026-11-28
+### World scale — local physical terrain chart
+- Replace local terrain's clamped degree conversion and mean-radius curvature approximation with a WGS84 orthographic ellipsoid frame. Share terrain sampling and rendered positions with local canal-mask endpoints and procedural foliage. Preserve 620 m grid, existing clip radii, support seating, source DEM and physical infrastructure.
+- Extract mesh writing into microTerrainGeometry.ts. Preserve regional raster drape as a local differential approximation; foliage seeds remain procedural, not a surveyed identity grid.
+- Register tests/local-terrain-scale.ts: actual mesh width at equator, Belize, mid/high latitudes, poles and antimeridian; repeatability, support seating and legacy negative control. No claim of global DEM datum, full terrain/road parity or browser acceptance. CI pending.
+
+## [0.1.35-alpha] — 2026-11-28
+### World scale — physical character and vehicle probes
+- Share local ECEF tangent displacement for character spawn/slope probes and existing truck wheel/body offsets. No fixed angular distance clamp for these probes. Extract character spawn candidate search into a dedicated module; preserve explicit altitude, existing thresholds and sampled radius order, fix building escape candidate-center drift and prefer registered support within the first eligible ring.
+- Use shared WGS84 differential metric for truck road-heading and spawn-distance ranking. Existing global road topology limits remain; reject undefined exact-pole truck chart explicitly.
+- Add local physical displacement and stable spawn-ring tests at high latitude, both poles and antimeridian, retaining all 45 prior geometry suites. New CI and live validation pending; no survey or global stage-1 completion claim.
+
+## [0.1.34-alpha] — 2026-11-28
+### World scale — shared ellipsoidal local metric
+- Correct the detailed chunk construction latitude/longitude metre scale using WGS84 radii of curvature, shared with indexed collision and finite camera contacts. Retain exact source coordinates and existing physical dimensions; no arbitrary global scale. The metre offset chart remains local and does not resolve polar/antimeridian topology or the vertical datum.
+- Add independent GeographicLib finite-distance references, projected 5 m width checks at six latitudes and positive/negative finite camera contact checks. Existing 44 geometry suites retained. Source changes not yet validated by CI or live player tests.
+
 ## [0.1.33-alpha] — 2026-11-28
 ### Construction sampling and residency validity
 - Share exact terrain elevation samples across detailed topology, signatures and builders through bounded revision-aware memoization. No coordinate quantization, interpolation, physical coverage reduction or permanent data changes.

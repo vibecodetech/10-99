@@ -24,6 +24,11 @@
  * Invariants:
  *   - ZERO external geographical network calls.
  *   - All geometries, overlays, sign atlas materials/textures and colliders are cleaned up on eviction/flush.
+ * v0.1.49 concrete carriageways join the physical probe, visibility, wireframe and disposal lifecycle.
+ * v0.1.84 yellowCurb uses the same physical mesh probe and disposal path as curb;
+ * shared material owned by worldMaterialLibrary.ts. Existing size debt unchanged.
+ * v0.1.42 registers explicit unpaved road geometry in the same physical probe and disposal lifecycle.
+ * v0.1.43 chunkMilepostBuilder.ts contributes source-backed signs and solid collision.
  * File: src/planet/narcoChunk3dManager.ts; L3 GPU and active collider ownership.
  * New dependencies: buildingNameSigns.ts, propBuildingClearance.ts; full resolved corridor passed to prop clearance.
  * Cached polygon clearance also protects generic biome foliage in visible resident chunks.
@@ -39,12 +44,16 @@
  * captures builder/projection dependencies and revalidates on DEM/hydrology revision.
  * Source object replacement also triggers reconciliation; no change to L2 storage.
  * Tests construction-elevation-dependencies.ts. Runtime timing not yet measured.
+ * v0.1.34: detailed topology, mesh construction and local inspection use
+ * localWgs84Metric.ts; preserves source coordinates, not surveyed dimensions.
+ * Tests: tests/world-metric-scale.ts; legacy fallback and polar charts remain open.
  */
 
 import * as THREE from 'three';
 
 import {FloatingOrigin} from '../geodesy/floatingOrigin.ts';
 import {geodeticToEcef, setEnuQuaternion} from '../geodesy/wgs84.ts';
+import {localWgs84Metric} from '../geodesy/localWgs84Metric.ts';
 import {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
 import type {
   EcefVec3,
@@ -69,6 +78,7 @@ import {
   type InfraDebugMaterials,
 } from './chunkDebugOverlayBuilder.ts';
 import {buildChunkLandmarks} from './chunkLandmarkBuilder.ts';
+import {buildChunkMileposts} from './chunkMilepostBuilder.ts';
 import {buildBuildingSignBatches,type BuildingSignBatch} from './buildingNameSigns.ts';
 import {buildPropBuildingClearance} from './propBuildingClearance.ts';
 import {buildChunkRoadsGeometry} from './chunkRoadBuilder.ts';
@@ -149,8 +159,9 @@ export class NarcoChunk3dManager extends THREE.Group {
 
   setInfraDebugOptions(next: Partial<InfrastructureDebugOptions>): void {
     this.debugOptions = {...this.debugOptions, ...next};
-    this.materials.asphaltMat.wireframe = this.debugOptions.roadWireframe;
+    this.materials.asphaltMat.wireframe = this.materials.unpavedMat.wireframe = this.materials.concreteRoadMat.wireframe = this.debugOptions.roadWireframe;
     this.materials.curbMat.wireframe = this.debugOptions.roadWireframe;
+    this.materials.yellowCurbMat.wireframe = this.debugOptions.roadWireframe;
     for (const entry of this.loaded.values()) {
       this.applyDebugOverlaysToEntry(entry);
     }
@@ -263,8 +274,9 @@ export class NarcoChunk3dManager extends THREE.Group {
       for (const chunk of ordered) {
         const lat = (chunk.bounds.minLat + chunk.bounds.maxLat) * 0.5;
         const lon = (chunk.bounds.minLon + chunk.bounds.maxLon) * 0.5;
-        const mLon = Math.max(10_000, 111_320.0 * Math.cos((lat * Math.PI) / 180));
-        const corridor = resolveChunkCorridorTopology(chunk, lat, lon, 111_132.0, mLon, this.constructionElevation);
+        // Use the identical local ellipsoid metric for topology and emission.
+        const {metersPerLat,metersPerLon}=localWgs84Metric(lat);
+        const corridor = resolveChunkCorridorTopology(chunk, lat, lon, metersPerLat, metersPerLon, this.constructionElevation);
         corridors.set(chunk.id, corridor);
         for (const node of corridor.junctions.values()) {
           if (node.count < 2 || node.maxHalfW < 2 || node.insideRoundabout) continue;
@@ -334,11 +346,8 @@ export class NarcoChunk3dManager extends THREE.Group {
     const anchorEcef: EcefVec3 = {x: 0, y: 0, z: 0};
     geodeticToEcef(anchorLat, anchorLon, 0, anchorEcef);
 
-    const metersPerLat = 111_132.0;
-    const metersPerLon = Math.max(
-      10_000,
-      111_320.0 * Math.cos((anchorLat * Math.PI) / 180)
-    );
+    // Authored offsets are physical metres; invert through the same local metric.
+    const {metersPerLat,metersPerLon}=localWgs84Metric(anchorLat);
 
     const group = new THREE.Group();
     group.name = `NarcoChunk_${chunk.id}`;
@@ -397,8 +406,12 @@ export class NarcoChunk3dManager extends THREE.Group {
       chunk, anchorLat, anchorLon, metersPerLat, metersPerLon, trace, tracedCorridor, ownsRoad, ownsJunction
     );
     addMesh(roads.asphalt, this.materials.asphaltMat, false, true, true);
+    addMesh(roads.unpaved, this.materials.unpavedMat, false, true, true);
+    addMesh(roads.concreteRoad,this.materials.concreteRoadMat,false,true,true);
     addMesh(roads.curb, this.materials.curbMat, false, true, true);
     addMesh(roads.redCurb, this.materials.redCurbMat, false, true, true);
+    // Painted median retains identical visible-support and residency ownership.
+    addMesh(roads.yellowCurb, this.materials.yellowCurbMat, false, true, true);
     addMesh(roads.laneWhite, this.materials.laneWhiteMat, false, true);
     addMesh(roads.laneYellow, this.materials.laneYellowMat, false, true);
     addMesh(roads.bridgeWalkways, this.materials.concreteStructMat, true, true, true);
@@ -424,7 +437,10 @@ export class NarcoChunk3dManager extends THREE.Group {
     addMesh(buildings.interiorFloors,this.materials.concreteStructMat,false,true,true);
     addMesh(buildings.interiorGlass,this.materials.interiorGlassMat,false,true);
     // Batched physical wall signs use the same geodetic projection as walls.
-    const signBatches=buildBuildingSignBatches(buildings.nameSigns);
+    const mileposts=buildChunkMileposts(chunk,anchorLat,anchorLon,metersPerLat,metersPerLon,trace,tracedCorridor);
+    addMesh(mileposts.geometry,this.materials.steelTrussMat,true,true);
+    if(mileposts.unresolved.length)console.warn('Unresolved mapped mileposts',chunk.id,mileposts.unresolved);
+    const signBatches=buildBuildingSignBatches([...buildings.nameSigns,...mileposts.signs]);
     for(const batch of signBatches)addMesh(batch.geometry,batch.material,false,false);
 
     // 4. Build coordinated canals, anchored railings (+ barriers), lamps & greenery
@@ -467,7 +483,7 @@ export class NarcoChunk3dManager extends THREE.Group {
       strips: [...roads.strips, ...props.promenadeStrips,...buildings.interiorStrips],
       disks: roads.disks,
       barriers: this.doorRuntime.barriers(chunk.id),
-      buildings: [...buildings.colliders, ...roads.monumentColliders],
+      buildings: [...buildings.colliders, ...roads.monumentColliders,...mileposts.colliders],
       culvertCount: corridor.culverts.length,
     };
     this.collision.registerChunk(collisionBundle);
@@ -540,10 +556,8 @@ export class NarcoChunk3dManager extends THREE.Group {
   }
 
   inspectNearestBuilding(lat: number, lon: number, maxRadiusM = 85): BuildingInspectRecord | null {
-    if(!this.visible)return null;
-    const cosLat = Math.max(0.1, Math.cos((lat * Math.PI) / 180));
-    const mLat = 111_132.0;
-    const mLon = 111_320.0 * cosLat;
+    if(!this.visible||this.loaded.size===0)return null;
+    const {metersPerLat:mLat,metersPerLon:mLon}=localWgs84Metric(lat);
     let best: BuildingInspectRecord | null = null;
     let bestDist = maxRadiusM;
     for (const entry of this.loaded.values()) {
@@ -560,10 +574,8 @@ export class NarcoChunk3dManager extends THREE.Group {
   }
 
   isPointOccupied(lat: number, lon: number): boolean {
-    if(!this.visible)return false;
-    const cosLat = Math.max(0.1, Math.cos((lat * Math.PI) / 180));
-    const mLat = 111_132.0;
-    const mLon = 111_320.0 * cosLat;
+    if(!this.visible||this.loaded.size===0)return false;
+    const {metersPerLat:mLat,metersPerLon:mLon}=localWgs84Metric(lat);
 
     for (const entry of this.loaded.values()) {
       if (!entry.group.visible) continue;

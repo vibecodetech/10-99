@@ -28,24 +28,67 @@
  * Invariants:
  *   - Pure deterministic computation from Layer 2 chunk data + elevation grid.
  *   - Both `chunkRoadBuilder` and `chunkUrbanPropsBuilder` consume this output.
+ * v0.1.56 roadCurveFillets.ts / roadPathOwnership.ts: bounded dry tangent arcs,
+ * mapped path precedence and non-vehicle cycling semantics; tests/path-curve-continuity.ts.
+ * v0.1.55 roundaboutCurvePlan.ts shares core radii with road/island emitters.
+ * v0.1.43 roadSidewalkPolicy.ts controls sidewalk sides and explicit unpaved defaults.
+ * v0.1.47 medianVehicleOpenings.ts clips solid medians at mapped transverse road crossings;
+ * tests/street-frontage-median.ts. No invented junction source coordinates.
+ * v0.1.45 roadGradeSubdivision.ts bounds long-span grade spacing and reports budget limits;
+ * tests/road-grade-continuity.ts. Original junction keys remain unchanged.
  * Limitations:
  *   - Parallel dual-carriageway pairing operates within the current chunk bounds.
   * v0.1.32: parallel road conflicts preserve per-bank intervals; width re-export
  * resolves via roadDimensionPolicy.ts. Tests road-dimension-policy.ts.
   * v0.1.33: structural ElevationSampler supports exact revision memo and dependency tracing;
  * tests/construction-elevation-dependencies.ts. No change to terrain coordinates or units.
+ * v0.1.39: inlandRiverDatum.ts shares river stage with terrain; test inland-terrain-continuity.ts.
+ * v0.1.62 roadContinuationNodes.ts excludes pedestrian-only junctions and exact
+ * straight same-street splits from vehicle trims; tests/sidewalk-continuation.ts.
+ * v0.1.65 bounded cross-way seam from roadContinuationSection.ts; skip only
+ * matching adjacent continuation rectangles in sidewalk cut pass.
+ * v0.1.71 roundaboutApproachSidewalks.ts restores finite measured-ring sides
+ * before crossing cuts; preserves median classification. Tests roundabout-approach-sidewalks.ts.
+ * v0.1.79 drainCoverPlan.ts runs after final pedestrian cuts with shared
+ * road sections; channelCorridorConflicts.ts is pure median filtering.
+ * v0.1.83 reject disjoint surface grades and proximity-only endpoint cuts;
+ * measured core approach top ownership shared with road footprint index.
+ * v0.1.82 measured circular approach candidates clip the entire core via
+ * medianVehicleOpenings.ts before shared joins. v0.1.80 medianRoadFootprint.ts uses actual road cross-sections and grades
+ * before final caps/joins; tests median-road-footprints.ts.
+ * v0.1.88 supplies the actual anchor metric for bounded paired edge fitting;
+ * tests paired-median-edge-fit.ts. v0.1.89 final median joins receive verified
+ * junction continuations; tests median-way-continuation.ts. Broader polygon union remains open.
+ * v0.1.85 inferredSidewalkFragments.ts runs after ownership cuts and before
+ * drain covers; suppress only short internally disconnected inferred components.
+ * Tests inferred-sidewalk-fragments.ts. Oversized existing topology remains refactor debt.
  */
 
+import {pruneIsolatedInferredSidewalks} from './inferredSidewalkFragments.ts';
+import {normalizeVehicleJunctions} from './roadContinuationNodes.ts';
+import {markExposedMedianEnds} from './medianEndCaps.ts';
+import {cutMedianVehicleOpenings} from './medianVehicleOpenings.ts';
+import {roadGradeSubdivisionCount} from './roadGradeSubdivision.ts';
+import {tangentFillet} from './roadCurveFillets.ts';
+import {isNonVehiclePath,cutInferredSidewalkOverlaps} from './roadPathOwnership.ts';
+import {roadSidewalkSides} from './roadSidewalkPolicy.ts';
+import {restoreRoundaboutApproachSidewalks} from './roundaboutApproachSidewalks.ts';
+import {surfaceGradesMayMeet} from './corridorGradeOverlap.ts';
 import {footwayVehicleCut,sidewalkVehicleCut} from './roadCrossingIntervals.ts';
 import {isIntegratedSwingWalkway} from './swingBridgeAssembly.ts';
 import {corridorBankRoadBreaks} from './channelRoadClearance.ts';
 import {clipRoadToChannel} from './channelCrossingSpan.ts';
 import {resolveWaterwayRail} from '../world/waterwayRailPolicy.ts';
+import {inlandRiverOffset} from '../world/inlandRiverDatum.ts';
+import {resolveMeasuredPavements,suppressMeasuredMedians,cutMeasuredPedestrianSpans} from './measuredCorridorPavements.ts';
 import {hasObservedYellowCanalRail,reconstructWaterway} from '../world/reconstructionCorrections.ts';
 import {resolveChannelConflicts} from './channelCorridorConflicts.ts';
+import {resolveDrainCovers} from './drainCoverPlan.ts';
+import {northFrontLandingSections} from './northFrontLanding.ts';
 import {WGS84_MEAN_RADIUS} from '../constants.ts';
 import type {ElevationSampler} from './constructionElevationMemo.ts';
 import type {NarcoChunkData, NarcoRoad} from '../world/worldRegistryTypes.ts';
+import {planRoundaboutCurve} from './roundaboutCurvePlan.ts';
 import {detectRoundabout} from './chunkRoundaboutBuilder.ts';
 import {
   classifyWaterway,
@@ -120,10 +163,12 @@ export function resolveChunkCorridorTopology(
       lon,
       loc: toLocalRaw(lat, lon),
     }));
+    // Use uncarved raw DEM stages at the original river source vertices.
+    const riverOffsets=wwVerts.map(v=>kind==='river'?inlandRiverOffset(v.lat,v.lon):0);
     const rawBankAsl: number[] = new Array(wwVerts.length).fill(1.40);
     for (let i = 0; i < wwVerts.length; i++) {
       if (kind === 'river') {
-        rawBankAsl[i] = 1.40;
+        rawBankAsl[i] = 1.40+riverOffsets[i];
         continue;
       }
       const prev = wwVerts[Math.max(0, i - 1)];
@@ -173,9 +218,12 @@ export function resolveChunkCorridorTopology(
       const curveDrop = (mx * mx + mz * mz) / (2.0 * WGS84_MEAN_RADIUS);
       const bankTopAsl = (smoothedBank[i] + smoothedBank[i + 1]) * 0.5;
 
+      const elevated=riverOffsets[i]>0||riverOffsets[i+1]>0;
+      const startAsl=waterAsl+riverOffsets[i],endAsl=waterAsl+riverOffsets[i+1];
       waterwaySegments.push({
         waterwayId: ww.id,
         kind,
+        drainEnclosure:kind==='drain'?ww.enclosure?.kind:undefined,
         a: {e: va.loc.east, s: va.loc.south, lat: va.lat, lon: va.lon, elev: va.loc.elev},
         b: {e: vb.loc.east, s: vb.loc.south, lat: vb.lat, lon: vb.lon, elev: vb.loc.elev},
         len,
@@ -184,7 +232,8 @@ export function resolveChunkCorridorTopology(
         nx,
         nz,
         halfW,
-        waterY: waterAsl - curveDrop,
+        waterY: (startAsl+endAsl)*.5 - curveDrop,
+        ...(elevated?{inlandRiver:{startAsl,endAsl,startWaterY:startAsl-va.loc.curveDrop,endWaterY:endAsl-vb.loc.curveDrop}}:{}),
         bankTopY: bankTopAsl - curveDrop,
         bankTopAsl,
         curveDrop,
@@ -232,6 +281,9 @@ export function resolveChunkCorridorTopology(
 
   // 2. Build subdivided road polylines, grade culvert crossings, and register crossing breaks
   const junctions = new Map<string, JunctionNodeInfo>();
+  // All source way intersections and shared endpoints remain fixed during fitting.
+  const sourceUses=new Map<string,number>();
+  for(const r of chunk.roads)for(const k of new Set(r.coords.map(([lat,lon])=>quantizeCoordKey(lat,lon))))sourceUses.set(k,(sourceUses.get(k)??0)+1);
   const bridgeEndSpecs: Array<{
     bridgeId: string;
     key: string;
@@ -295,7 +347,7 @@ export function resolveChunkCorridorTopology(
         if (Math.hypot(loc.east - prev.e, loc.south - prev.s) < 0.45) continue;
       }
       const ww = findNearestWaterway(loc.east, loc.south);
-      const overCanal = Boolean(ww && loc.rawElev < 1.15);
+      const overCanal = Boolean(ww && loc.rawElev < (ww.inlandRiver ? ww.waterY+ww.curveDrop+1.11 : 1.15));
       const baseAsl = overCanal
         ? Math.max(1.42, (ww?.bankTopAsl ?? 1.44) + 0.04)
         : Math.max(0.32, loc.rawElev);
@@ -314,20 +366,40 @@ export function resolveChunkCorridorTopology(
     }
     if (basePts.length < 2) continue;
 
-    // Subdivide segments > 10 m for clean terrain conformance & culvert grading
+    // Fit bounded tangent arcs before shared topology and mesh construction.
+    // Keep actual junctions, source endpoints, closed loops and water crossings fixed.
+    if(basePts[0].key!==basePts.at(-1)!.key&&!isNonVehiclePath(road)){
+      const fitted:CorridorVertex[]=[basePts[0]];
+      for(let i=1;i<basePts.length-1;i++){
+        const a=basePts[i-1],b=basePts[i],c=basePts[i+1];
+        const arc=(sourceUses.get(b.key)??0)>1||[a,b,c].some(p=>p.overCanal||findNearestWaterway(p.e,p.s))?null:tangentFillet(a,b,c,halfW+2.1);
+        if(!arc||arc.some(p=>findNearestWaterway(p.e,p.s))){fitted.push(b);continue;}
+        for(const [j,p] of arc.entries()){
+          const lat=anchorLat-p.s/metersPerLat,lon=anchorLon+p.e/metersPerLon,loc=toLocalRaw(lat,lon),rawElev=Math.max(.32,loc.rawElev);
+          fitted.push({e:p.e,s:p.s,lat,lon,rawElev,y:rawElev-loc.curveDrop,curveDrop:loc.curveDrop,key:`__sub_curve_${road.id}_${i}_${j}`,overCanal:false});
+        }
+      }
+      fitted.push(basePts.at(-1)!);basePts.splice(0,basePts.length,...fitted);
+    }
+
+    // Subdivide long source segments at physical spacing; synthetic grade
+    // samples never become junctions or replace original way endpoints.
     const pts: CorridorVertex[] = [basePts[0]];
     for (let i = 0; i < basePts.length - 1; i++) {
       const a = basePts[i];
       const b = basePts[i + 1];
       const segLen = Math.hypot(b.e - a.e, b.s - a.s);
-      const subSteps = segLen > 10.0 ? Math.min(8, Math.ceil(segLen / 9.0)) : 1;
+      const grade=roadGradeSubdivisionCount(segLen);
+      const subSteps=grade.count;
+      // Do not claim fine conformance on a pathological span exceeding budget.
+      if(grade.budgetLimited)console.warn('Road grade sampling budget limited',road.id,i,segLen,subSteps);
       for (let s = 1; s < subSteps; s++) {
         const t = s / subSteps;
         const lat = a.lat + (b.lat - a.lat) * t;
         const lon = a.lon + (b.lon - a.lon) * t;
         const loc = toLocalRaw(lat, lon);
         const ww = findNearestWaterway(loc.east, loc.south);
-        const overCanal = Boolean(ww && loc.rawElev < 1.15);
+        const overCanal = Boolean(ww && loc.rawElev < (ww.inlandRiver ? ww.waterY+ww.curveDrop+1.11 : 1.15));
         const baseAsl = overCanal
           ? Math.max(1.42, (ww?.bankTopAsl ?? 1.44) + 0.04)
           : Math.max(0.32, loc.rawElev);
@@ -402,6 +474,10 @@ export function resolveChunkCorridorTopology(
     bridgeAbutments.set(ab.key, bestAsl);
   }
 
+  // Pedestrian attachments and exact same-road straight splits are not vehicle
+  // intersections. Preserve all mapped bridge abutment behavior and node keys.
+  normalizeVehicleJunctions(junctions,rawRoads,new Set(bridgeEndSpecs.map(ab=>ab.key)));
+
   // 3. Detect roundabouts FIRST and unify their ring elevation & exclusion zones
   const roundabouts: RoundaboutEnvelope[] = [];
   const roundaboutByRoad = new Map<string, RoundaboutEnvelope>();
@@ -413,8 +489,8 @@ export function resolveChunkCorridorTopology(
     for (const p of r.pts) sumAsl += p.rawElev;
     const avgAsl = Math.max(1.38, sumAsl / r.pts.length);
     const curveDrop = (detected.cx * detected.cx + detected.cz * detected.cz) / (2.0 * WGS84_MEAN_RADIUS);
-    const innerRadiusM = Math.max(3.2, detected.avgR - r.halfW - 0.35);
-    const outerRadiusM = detected.avgR + r.halfW;
+    const curve=planRoundaboutCurve(r.road,r.pts,detected,r.halfW);
+    const {innerRadiusM,outerRadiusM}=curve;
     const exclusionRadiusM = outerRadiusM + 1.5;
 
     // Flatten roundabout ring vertices to one unified smooth ring plane (zero ripples or cracks)
@@ -426,6 +502,7 @@ export function resolveChunkCorridorTopology(
     const env: RoundaboutEnvelope = {
       roadId: r.road.id,
       info: {...detected, elev: avgAsl - curveDrop},
+      curve,
       halfW: r.halfW,
       layerY: r.layerY,
       innerRadiusM,
@@ -456,8 +533,7 @@ export function resolveChunkCorridorTopology(
 
   for (const r of rawRoads) {
     const rbSelf = roundaboutByRoad.get(r.road.id) ?? null;
-    const isFootway =
-      r.road.highway === 'footway' || r.road.highway === 'path' || r.road.highway === 'steps';
+    const isFootway=isNonVehiclePath(r.road);
     const isMajor =
       r.road.highway === 'motorway' ||
       r.road.highway === 'trunk' ||
@@ -469,12 +545,9 @@ export function resolveChunkCorridorTopology(
       r.road.highway === 'unclassified';
 
     const nSegs = r.pts.length - 1;
-    const leftEdgeMode: LateralEdgeMode[] = new Array(nSegs).fill(
-      (isMajor || isResidential) && !rbSelf ? 'sidewalk' : 'none'
-    );
-    const rightEdgeMode: LateralEdgeMode[] = new Array(nSegs).fill(
-      (isMajor || isResidential) && !rbSelf ? 'sidewalk' : 'none'
-    );
+    const sides=roadSidewalkSides(r.road,isMajor||isResidential);
+    const leftEdgeMode: LateralEdgeMode[] = new Array(nSegs).fill(!isFootway&&!rbSelf&&sides.left?'sidewalk':'none');
+    const rightEdgeMode: LateralEdgeMode[] = new Array(nSegs).fill(!isFootway&&!rbSelf&&sides.right?'sidewalk':'none');
     const leftSidewalkBreaks: Array<Array<[number, number]>> = Array.from({length: nSegs}, () => []);
     const rightSidewalkBreaks: Array<Array<[number, number]>> = Array.from({length: nSegs}, () => []);
     const segIsCulvert: boolean[] = new Array(nSegs).fill(false);
@@ -571,12 +644,29 @@ export function resolveChunkCorridorTopology(
   }
 
   // 5. Dual-carriageway central median detection (Freetown Rd / Central American Blvd)
-  const candidateMedians = resolveDualCarriagewayMedians(resolvedRoads, metersPerLat, metersPerLon);
-  const medians = resolveChannelConflicts(candidateMedians, resolvedRoads, waterwaySegments);
+  const candidateMedians = resolveDualCarriagewayMedians(resolvedRoads, metersPerLat, metersPerLon, roundabouts);
+  const dryMedians=resolveChannelConflicts(candidateMedians, waterwaySegments);
+  // Cut actual vehicle connections through inferred islands before emission.
+  const measuredPavements=resolveMeasuredPavements(chunk,resolvedRoads,toLocalRaw,metersPerLat,metersPerLon);
+  // Share the exact ordinary road section context across both finite conflict
+  // passes. No median is exempt solely due to way identity or direction.
+  const landings=northFrontLandingSections(chunk.roads,metersPerLat,metersPerLon);
+  const medians=markExposedMedianEnds(cutMedianVehicleOpenings(measuredPavements.length?suppressMeasuredMedians(dryMedians):dryMedians,resolvedRoads,{junctions,landings,roundabouts,metric:{metersPerLat,metersPerLon}},roundabouts),junctions);
 
   // 6. Mid-segment road crossing & T-junction sidewalk break resolution
   //    Ensures sidewalks and curbs NEVER obstruct intersecting streets!
+  // Recover only measured-ring approach sidewalk intervals outside the
+  // actual circulating pavement. Run after median pairing and before drain
+  // inference, so final pedestrian ownership is available for enclosure. Before all vehicle,
+  // measured pavement and mapped path cuts which still take precedence.
+  restoreRoundaboutApproachSidewalks(resolvedRoads,roundabouts,junctions,waterwaySegments,chunk,anchorLat,anchorLon,metersPerLat,metersPerLon);
   resolveSidewalkCrossingBreaks(resolvedRoads, junctions);
+  cutMeasuredPedestrianSpans(resolvedRoads,measuredPavements);
+  // Resolve ownership only after all vehicle and measured pavement cuts.
+  cutInferredSidewalkOverlaps(resolvedRoads);
+  const inferredSidewalkRemovals=pruneIsolatedInferredSidewalks(resolvedRoads,junctions,landings);
+  // Infer drainage covers only from the final finite pedestrian intervals.
+  resolveDrainCovers(waterwaySegments,resolvedRoads,{junctions,landings});
 
   return {
     roads: resolvedRoads,
@@ -584,6 +674,8 @@ export function resolveChunkCorridorTopology(
     roundabouts,
     waterwaySegments,
     medians,
+    measuredPavements,
+    inferredSidewalkRemovals,
     culverts,
     bridgeAbutments,
     toLocalRaw,
@@ -690,6 +782,19 @@ function resolveSidewalkCrossingBreaks(
             continue;
           }
 
+          // Adjacent sections of the same verified continuation already share
+          // their mitered cross-section. Independent rectangle clipping would
+          // cut a false sidewalk gap at that exact seam. Other pairs still clip.
+          const rB=roads[sB.rIdx];
+          // A separated elevation band cannot own a ground pedestrian cut.
+          if(!surfaceGradesMayMeet(rA.pts[sA.sIdx].y+rA.layerY,rA.pts[sA.sIdx+1].y+rA.layerY,
+            rB.pts[sB.sIdx].y+rB.layerY,rB.pts[sB.sIdx+1].y+rB.layerY))continue;
+          const shared=[rA.pts[sA.sIdx],rA.pts[sA.sIdx+1]].some(p=>{
+            const c=junctions.get(p.key)?.continuation;
+            if(!c||!((c.aId===rA.road.id&&c.bId===rB.road.id)||(c.bId===rA.road.id&&c.aId===rB.road.id)))return false;
+            return rB.pts[sB.sIdx].key===p.key||rB.pts[sB.sIdx+1].key===p.key;
+          });
+          if(shared)continue;
           // Skip nearly parallel non-crossing roads (dual carriageways handled separately)
           const bux = (sB.bx - sB.ax) / sB.len;
           const buz = (sB.bz - sB.az) / sB.len;
@@ -697,13 +802,23 @@ function resolveSidewalkCrossingBreaks(
 
           // A sidewalk can intersect an incoming road even when the current
           // densified centreline segment does not. Check finite vehicle rectangles.
-          if(dot>=0.92)continue;
+          // Parallel paths can lie inside vehicle pavement too. Their finite
+          // overlap must be cut, even when no transverse crossing exists.
           if(rA.footwayVehicleCuts){
             const cut=footwayVehicleCut(sA,sB);
             if(cut)rA.footwayVehicleCuts[sA.sIdx].push(cut);
             continue;
           }
+          // Parallel vehicle ribbons also own any actual overlapping raised
+          // sidewalk. Use a slight inset so mere edge contact is not a cut.
           const swWidth=rA.isMajor?1.55:1.15;
+          if(dot>=.92){
+            const left=hasLeft?sidewalkVehicleCut(sA,sB,-1,swWidth,-.025):null;
+            const right=hasRight?sidewalkVehicleCut(sA,sB,1,swWidth,-.025):null;
+            if(left)rA.leftSidewalkBreaks[sA.sIdx].push(left);
+            if(right)rA.rightSidewalkBreaks[sA.sIdx].push(right);
+            continue;
+          }
           const left=hasLeft?sidewalkVehicleCut(sA,sB,-1,swWidth):null;
           const right=hasRight?sidewalkVehicleCut(sA,sB,1,swWidth):null;
           if(left)rA.leftSidewalkBreaks[sA.sIdx].push(left);
@@ -719,12 +834,10 @@ function resolveSidewalkCrossingBreaks(
             const projZ = sA.az + (sA.bz - sA.az) * t;
             // Side toward the incoming road's other endpoint
             const sideVal = (ox - projX) * nx + (oz - projZ) * nz;
-            const clearance = (sB.halfW + 1.35) / sA.len;
-            const b0 = Math.max(0, t - clearance);
-            const b1 = Math.min(1, t + clearance);
+            // A nearby endpoint does not establish a physical intersection.
+            // The exact finite rectangle cuts above already own the opening.
+            if (!(sideVal<=0.4&&left)&&!(sideVal>=-0.4&&right))return;
             if (dist < sA.halfW * 0.65) {
-              if (hasLeft && sideVal <= 0.4) rA.leftSidewalkBreaks[sA.sIdx].push([b0, b1]);
-              if (hasRight && sideVal >= -0.4) rA.rightSidewalkBreaks[sA.sIdx].push([b0, b1]);
               // Ensure an asphalt junction pad exists at mid-segment T-intersections
               if (t > 0.08 && t < 0.92) {
                 const aPt = rA.pts[sA.sIdx];
@@ -748,9 +861,6 @@ function resolveSidewalkCrossingBreaks(
                   });
                 }
               }
-            } else {
-              if (sideVal < 0 && hasLeft) rA.leftSidewalkBreaks[sA.sIdx].push([b0, b1]);
-              if (sideVal >= 0 && hasRight) rA.rightSidewalkBreaks[sA.sIdx].push([b0, b1]);
             }
           };
 

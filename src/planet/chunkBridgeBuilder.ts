@@ -31,6 +31,7 @@
  *     named section evidence remains, tests road-dimension-policy.ts and bridge-parity.ts.
  * File: src/planet/chunkBridgeBuilder.ts; consumer chunkRoadBuilder.ts.
  * Tests: bridge-parity.ts, north-front-truck.ts; knowledge artifacts/dump-truck.md.
+ * v0.1.39: provisional inland foundation seating, not surveyed foundation design.
  * Limitations:
  *   - Spiral switchback staircases are approximated as continuous ramp/stair
  *     approaches aligned with the OSM footway centerline.
@@ -318,7 +319,8 @@ function buildVehicularBridge(
 
   for (const endArc of [0.5, Math.max(0.5, totalLen - 0.5)]) {
     const p = sampleSpanPoint(pts, endArc), dir = sampleSpanTangent(pts, endArc);
-    const abBase = Math.min(-2.8, p.groundY - 1.4), abH = Math.max(1.6, p.deckY - 0.45 - abBase);
+    // Inland foundations seat beneath local terrain, not ocean level.
+    const abBase = p.rawGroundAsl>8?p.groundY-1.4:Math.min(-2.8,p.groundY-1.4), abH = Math.max(1.6, p.deckY - 0.45 - abBase);
     pushBox(ctx.concrete, p.e, abBase + abH * 0.5, p.s, dir.dx, dir.dz, width + 2.4, abH, 2.2);
   }
 
@@ -330,7 +332,7 @@ function buildVehicularBridge(
     for (let k = 1; k <= pierCount; k++) {
       const p = sampleSpanPoint(pts, (totalLen * k) / (pierCount + 1));
       const dir = sampleSpanTangent(pts, (totalLen * k) / (pierCount + 1));
-      const baseElev = Math.min(-3.8, p.groundY - 1.5), pierH = Math.max(1.5, p.deckY - 0.55 - baseElev);
+      const baseElev = p.rawGroundAsl>8?p.groundY-1.5:Math.min(-3.8,p.groundY-1.5), pierH = Math.max(1.5, p.deckY - 0.55 - baseElev);
       for (const side of [-0.62, 0.62]) {
         pushCylinderPillar(ctx.concrete, p.e - dir.dz * halfW * side, baseElev, p.s + dir.dx * halfW * side, 0.52, pierH, 10);
       }

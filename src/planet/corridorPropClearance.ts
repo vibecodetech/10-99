@@ -14,9 +14,12 @@
  * Knowledge/decision/changelog: .aistudio/knowledge/project_engineering_reference/artifacts/dump-truck.md.
  * Status: implemented source; exact-build validation pending.
  */
+import {pointInMeasuredPavement} from './measuredCorridorPavements.ts';
 import {pointToSegmentDist2D,type ResolvedChunkCorridor} from './chunkCorridorTypes.ts';
 export function corridorPropClear(corridor:ResolvedChunkCorridor|undefined,x:number,z:number,radius:number):boolean{
  if(!corridor)return false;
+ // The observed apron and dry road gaps are vehicle space, not tree/lamp placement.
+ if(corridor.measuredPavements?.some(p=>pointInMeasuredPavement(p,x,z,radius)))return false;
  // All neighbouring road ribbons, including footpaths and roundabout arms,
  // reserve their surface plus conservative shoulder space.
  for(const r of corridor.roads)for(let i=0;i<r.pts.length-1;i++){

@@ -15,13 +15,36 @@
  * Dependencies:
  *   - `../world/worldRegistryTypes.ts`, `./chunkRoundaboutBuilder.ts`.
  * Invariants:
- *   - Pure functions & immutable data structures; zero side effects or network calls.
+ *   - Math helpers are pure; median resolution mutates caller-owned edge modes
+ *     and normalized break arrays, never archived source data; no network calls.
  * Limitations:
+ * v0.1.58 medianPairPolicy.ts bounds pairing to same named/ref opposing finite segments.
+ * v0.1.56 reject solid paired medians on either roundabout approach.
+ * v0.1.81 finite inner sidewalk exclusion remains active across the approach
+ * boundary; solid island inference still excludes the roundabout zone.
+ * Owns caller-provided edge modes and breaks; tests short-median-continuity.ts.
+ * v0.1.82 allow finite candidates near measured circular cores; the topology
+ * caller clips the complete core before caps/joins. Without ring evidence,
+ * retain old exclusion. No source movement, survey or IO. Candidate.
+ * v0.1.90 MedianStripSpec.polygonClips carries finite L3 obstacle polygons.
+ * v0.1.87 medianWideningPolicy.ts extends finite corroborated widening profiles;
+ * source station graph rejects unanchored wide gaps. Tests widening-dividers.ts.
  *   - Dual-carriageway pairing operates within the supplied chunk road array.
+ * v0.1.63 medianStationJoin.ts: retain exact owner/opponent station identity for
+ * finite median seams; clipping removes station metadata at new cut endpoints.
+ * v0.1.67 medianSpanLengthPolicy.ts retains short source candidates; tests short-median-continuity.ts.
+ * v0.1.68 medianTaperProfile.ts defines narrow finite width profiles, maximum width bounds;
+ * tests narrow-median-taper.ts. No change to source road coordinates.
+ * v0.1.74 medianPairPolicy.ts checks finite road surface grade before median or inner-sidewalk mutation; tests narrow-median-taper.ts. Existing combined type/resolver file remains decomposition debt.
+ * v0.1.71 roundaboutSidewalkIntervals marks side-clipped exterior approaches;
+ * roundaboutApproachSidewalks.ts writes, chunkRoadBuilder.ts reads.
  */
 
 // Compatibility export for existing topology, clearance and diagnostic callers.
 export {getEffectiveRoadWidth} from './roadDimensionPolicy.ts';
+import {canPairCarriageways,finiteMedianSpan,medianGradesCompatible} from './medianPairPolicy.ts';
+import {planWideningSpan,selectWideningSpans,WIDENING_GAP_LIMIT_M,type WideningCandidate} from './medianWideningPolicy.ts';
+import {canRetainMedianCandidate} from './medianSpanLengthPolicy.ts';
 import {resolveWaterwayDimensions} from '../world/waterwayDimensions.ts';
 import type {NarcoRoad, NarcoWaterway} from '../world/worldRegistryTypes.ts';
 import type {WaterwayRailProfile} from '../world/waterwayRailPolicy.ts';
@@ -40,6 +63,8 @@ export interface CorridorVertex {
 }
 
 export interface JunctionNodeInfo {
+  /** Unambiguous same-street endpoint seam, not a vehicle intersection. */
+  continuation?:import('./roadContinuationSection.ts').RoadContinuation;
   key: string;
   count: number;
   maxHalfW: number;
@@ -56,6 +81,8 @@ export interface JunctionNodeInfo {
 export interface RoundaboutEnvelope {
   roadId: string;
   info: DetectedRoundabout;
+  /** Shared circular-core plan; legacy fixtures may omit it. */
+  curve?:import('./roundaboutCurvePlan.ts').RoundaboutCurvePlan;
   halfW: number;
   layerY: number;
   innerRadiusM: number;
@@ -67,6 +94,15 @@ export interface RoundaboutEnvelope {
 
 export interface MedianStripSpec {
   roadId: string;
+  /** Source station provenance, retained only on uncut endpoints. */
+  startStation?:import('./medianStationJoin.ts').MedianStation;
+  endStation?:import('./medianStationJoin.ts').MedianStation;
+  /** Rounded exposed ends, assigned after all clipping. */
+  roundStart?:boolean;
+  roundEnd?:boolean;
+  /** Exact shared boundary cross-sections after final clipping. */
+  startJoin?:import('./ribbonBoundaryJoin.ts').RibbonBoundaryJoin;
+  endJoin?:import('./ribbonBoundaryJoin.ts').RibbonBoundaryJoin;
   ax: number;
   az: number;
   bx: number;
@@ -75,7 +111,13 @@ export interface MedianStripSpec {
   lon1: number;
   lat2: number;
   lon2: number;
+  /** Maximum width for conservative bounds; optional finite varying profile. */
   widthM: number;
+  taper?:import('./medianTaperProfile.ts').MedianTaper;
+  /** Finite corroborated widening profile; shorter terminal rounding. */
+  wideningDivider?:boolean;
+  /** v0.1.90 actual finite exclusion polygons for complex divider emission. */
+  polygonClips?:readonly import('./medianPolygonPlan.ts').MedianPolygonClip[];
   yStart: number;
   yEnd: number;
   aslStart: number;
@@ -116,6 +158,8 @@ export interface ResolvedWaterwaySegment {
   nz: number;
   halfW: number;
   waterY: number;
+  /** Elevated natural river endpoints; legacy coastal ribbon otherwise. */
+  inlandRiver?:{startWaterY:number;endWaterY:number;startAsl:number;endAsl:number};
   bankTopY: number;
   bankTopAsl: number;
   curveDrop: number;
@@ -125,6 +169,8 @@ export interface ResolvedWaterwaySegment {
   bankBreaks?:{left:Array<[number,number]>;right:Array<[number,number]>};
   /** Normalized evidence profile; null is explicitly unresolved. */
   rail?:WaterwayRailProfile|null;
+  /** Explicit source evidence; undefined is unknown, not open. */
+  drainEnclosure?:'open'|'covered';
   /** Covered roadside drainage span, at the adjacent walkable surface elevation. */
   drainCover?: {startY:number;endY:number;startAsl:number;endAsl:number};
 }
@@ -150,6 +196,8 @@ export interface ResolvedRoadCorridor {
   rightSidewalkBreaks: Array<Array<[number, number]>>;
   segIsCulvert: boolean[];
   segInRoundaboutZone: boolean[];
+  /** Measured circular approach: finite side cuts permit exterior sidewalk emission. */
+  roundaboutSidewalkIntervals?:boolean[];
 }
 
 export interface ResolvedChunkCorridor {
@@ -158,6 +206,10 @@ export interface ResolvedChunkCorridor {
   roundabouts: RoundaboutEnvelope[];
   waterwaySegments: ResolvedWaterwaySegment[];
   medians: MedianStripSpec[];
+  /** Finite imagery-derived paved surfaces; absent in legacy fixtures. */
+  measuredPavements?:import('./measuredCorridorPavements.ts').MeasuredPavement[];
+  /** v0.1.85 diagnostic record of exclusions already applied to road-side cuts. */
+  inferredSidewalkRemovals?:import('./inferredSidewalkFragments.ts').InferredSidewalkRemoval[];
   culverts: CulvertCrossingSpec[];
   /** Exact connecting road surface ASL elevation keyed by quantized bridge abutment endpoint. */
   bridgeAbutments: Map<string, number>;
@@ -240,73 +292,67 @@ export function segmentIntersect2D(
 export function resolveDualCarriagewayMedians(
   resolvedRoads: ResolvedRoadCorridor[],
   metersPerLat: number,
-  metersPerLon: number
+  metersPerLon: number,
+  roundabouts:readonly RoundaboutEnvelope[]=[]
 ): MedianStripSpec[] {
-  const medians: MedianStripSpec[] = [];
-  const majorRoads = resolvedRoads.filter((r) => r.isMajor && !r.roundabout);
-
-  for (let ai = 0; ai < majorRoads.length; ai++) {
-    const rA = majorRoads[ai];
-    for (let si = 0; si < rA.pts.length - 1; si++) {
-      if (rA.segInRoundaboutZone[si]) continue;
-      const a0 = rA.pts[si];
-      const a1 = rA.pts[si + 1];
-      const adx = a1.e - a0.e;
-      const adz = a1.s - a0.s;
-      const aLen = Math.hypot(adx, adz);
-      if (aLen < 2.2) continue;
-      const aux = adx / aLen;
-      const auz = adz / aLen;
-      const anx = -auz;
-      const anz = aux;
-      const amx = (a0.e + a1.e) * 0.5;
-      const amz = (a0.s + a1.s) * 0.5;
-
-      for (let bi = 0; bi < majorRoads.length; bi++) {
-        if (ai === bi) continue;
-        const rB = majorRoads[bi];
-        for (let sj = 0; sj < rB.pts.length - 1; sj++) {
-          const b0 = rB.pts[sj];
-          const b1 = rB.pts[sj + 1];
-          const bdx = b1.e - b0.e;
-          const bdz = b1.s - b0.s;
-          const bLen = Math.hypot(bdx, bdz);
-          if (bLen < 2.2) continue;
-          if (Math.abs((aux * bdx + auz * bdz) / bLen) < 0.84) continue;
-
-          const {dist, t} = pointToSegmentDist2D(amx, amz, b0.e, b0.s, b1.e, b1.s);
-          if (dist < rA.halfW + rB.halfW - 1.0 || dist > rA.halfW + rB.halfW + 7.5) continue;
-          if (t < 0.02 || t > 0.98) continue;
-
-          const signedLat = (b0.e + bdx * t - amx) * anx + (b0.s + bdz * t - amz) * anz;
-          const side: -1 | 1 = signedLat >= 0 ? 1 : -1;
-          if (side < 0) rA.leftEdgeMode[si] = 'median';
-          else rA.rightEdgeMode[si] = 'median';
-
-          const gapW = dist - rA.halfW - rB.halfW;
-          if (ai < bi && gapW >= 0.45 && gapW <= 6.2) {
-            const medOffset = rA.halfW + gapW * 0.5;
-            medians.push({
-              roadId: rA.road.id,
-              ax: a0.e + side * anx * medOffset,
-              az: a0.s + side * anz * medOffset,
-              bx: a1.e + side * anx * medOffset,
-              bz: a1.s + side * anz * medOffset,
-              lat1: a0.lat - (side * anz * medOffset) / metersPerLat,
-              lon1: a0.lon + (side * anx * medOffset) / metersPerLon,
-              lat2: a1.lat - (side * anz * medOffset) / metersPerLat,
-              lon2: a1.lon + (side * anx * medOffset) / metersPerLon,
-              widthM: Math.max(0.75, gapW + 0.18),
-              yStart: a0.y + rA.layerY + 0.12,
-              yEnd: a1.y + rA.layerY + 0.12,
-              aslStart: a0.rawElev + rA.layerY + 0.12,
-              aslEnd: a1.rawElev + rA.layerY + 0.12,
-              roadName: `${rA.road.name || 'Boulevard'} Median`,
-            });
-          }
-          break;
-        }
+  const medians:MedianStripSpec[]=[];
+  const major=resolvedRoads.filter(r=>r.isMajor&&!r.roundabout&&!r.isFootway);
+  const mix=(a:number,b:number,t:number)=>a+(b-a)*t;
+  // Each pair is processed once for solid construction; both sides still
+  // receive finite inner-sidewalk exclusions. No whole-segment overhang.
+  for(let ai=0;ai<major.length;ai++)for(let bi=0;bi<major.length;bi++){
+    const a=major[ai],b=major[bi];
+    if(!canPairCarriageways(a.road,b.road))continue;
+    const candidates:WideningCandidate[]=[];
+    for(let i=0;i<a.pts.length-1;i++){
+      const p=a.pts[i],q=a.pts[i+1];
+      for(let j=0;j<b.pts.length-1;j++){
+        const u=b.pts[j],v=b.pts[j+1],pad=a.halfW+b.halfW+WIDENING_GAP_LIMIT_M+1;
+        if(Math.max(p.e,q.e)+pad<Math.min(u.e,v.e)||Math.min(p.e,q.e)-pad>Math.max(u.e,v.e)||
+          Math.max(p.s,q.s)+pad<Math.min(u.s,v.s)||Math.min(p.s,q.s)-pad>Math.max(u.s,v.s))continue;
+        // Explicit pedestrian-side evidence retains the legacy pairing policy.
+        const tagged=Boolean(a.road.sidewalk||a.road.sidewalkLeft||a.road.sidewalkRight||b.road.sidewalk||b.road.sidewalkLeft||b.road.sidewalkRight);
+        const legacy=tagged?finiteMedianSpan(p,q,u,v,a.halfW,b.halfW,a.road.oneway==='-1',b.road.oneway==='-1'):null;
+        const plan=tagged?(legacy?{span:legacy,seed:true,expanded:false}:null):planWideningSpan(p,q,u,v,a.halfW,b.halfW,a.road.oneway==='-1',b.road.oneway==='-1');
+        if(!plan||!medianGradesCompatible(p,q,u,v,a.layerY,b.layerY,plan.span.lo,plan.span.hi))continue;
+        candidates.push({i,j,...plan});
       }
+    }
+    // Establish same-pair finite continuity before changing sidewalk ownership.
+    for(const {i,j,span,expanded} of selectWideningSpans(candidates)){
+        const p=a.pts[i],q=a.pts[i+1],u=b.pts[j],v=b.pts[j+1];
+        const {lo,hi,side,width,offset,nx,nz}=span;
+        const mode=side<0?a.leftEdgeMode:a.rightEdgeMode,breaks=side<0?a.leftSidewalkBreaks:a.rightSidewalkBreaks;
+        // Inner pedestrian exclusion and solid island admission are different
+        // decisions. A finite compatible opposing way can enter the ring zone
+        // before its partner; skipping that pair leaked ordinary sidewalk slabs.
+        // Keep zone modes untouched so measured-ring exterior restoration can
+        // still recover legitimate unpaired tails using the same finite cuts.
+        if(!a.segInRoundaboutZone[i]&&hi-lo>=.995)mode[i]='median';
+        else breaks[i].push([lo,hi]);
+        if(ai>=bi||width<.45)continue;
+        // Only measured circular core context permits a finite approach candidate.
+        if(a.segInRoundaboutZone[i]||b.segInRoundaboutZone[j]){
+          const near=roundabouts.filter(rb=>Math.min(
+            pointToSegmentDist2D(rb.info.cx,rb.info.cz,p.e,p.s,q.e,q.s).dist,
+            pointToSegmentDist2D(rb.info.cx,rb.info.cz,u.e,u.s,v.e,v.s).dist
+          )<=rb.exclusionRadiusM+Math.max(a.halfW,b.halfW));
+          if(!near.length||near.some(rb=>!rb.curve?.circular||!rb.curve.measured))continue;
+        }
+        const len=Math.hypot(q.e-p.e,q.s-p.s);
+        // Preserve finite source subdivisions until the shared station join pass.
+        if(!canRetainMedianCandidate((hi-lo)*len,true))continue;
+        // Admitted finite tapers move the inferred median center, not roads.
+        const at=(t:number,offset:number)=>({e:mix(p.e,q.e,t)+nx*offset,s:mix(p.s,q.s,t)+nz*offset,
+         lat:mix(p.lat,q.lat,t)-nz*offset/metersPerLat,lon:mix(p.lon,q.lon,t)+nx*offset/metersPerLon,
+         y:mix(p.y,q.y,t)+a.layerY+.12,asl:mix(p.rawElev,q.rawElev,t)+a.layerY+.12});
+        const x=at(lo,span.taper?.startOffset??offset),y=at(hi,span.taper?.endOffset??offset);
+        // Preserve the underlying carriageway station, even when the offset
+        // median center moves at the boundary between paired spans.
+        const station=(t:number)=>({opponentId:b.road.id,station:i+t,e:mix(p.e,q.e,t),s:mix(p.s,q.s,t),side,nx,nz});
+        medians.push({roadId:a.road.id,startStation:station(lo),endStation:station(hi),ax:x.e,az:x.s,bx:y.e,bz:y.s,lat1:x.lat,lon1:x.lon,lat2:y.lat,lon2:y.lon,
+         widthM:span.taper?Math.max(span.taper.profile.startWidthM,span.taper.profile.endWidthM):width,
+         ...(span.taper?{taper:span.taper.profile}:{}),...(expanded?{wideningDivider:true}:{}),yStart:x.y,yEnd:y.y,aslStart:x.asl,aslEnd:y.asl,roadName:`${a.road.name||'Boulevard'} Median`});
     }
   }
   return medians;
