@@ -213,3 +213,7 @@ worldRegistryTypes.ts optional CurbFinishEvidence/CurbFinishTarget -> [curbFinis
 ### v0.1.87 widening divider topology
 
 [medianWideningPolicy.ts](../../../../src/planet/medianWideningPolicy.ts) -> medianPairPolicy.ts, consumer chunkCorridorTypes.ts; selects exact adjoining same-pair source station candidates with finite projected width. MedianStripSpec.wideningDivider -> medianEndCaps.ts terminal rounding, existing medianVehicleOpenings.ts/channelCorridorConflicts.ts and chunkMedianGeometry.ts still own clipping and physical emission. tests/widening-dividers.ts -> validateGeometry.mjs. No new persistent assets; existing oversized types/resolver file and generated dependency inventory outstanding.
+
+### v0.1.88 paired median edge fitting
+
+[medianPairedEdgeFit.ts](../../../../src/planet/medianPairedEdgeFit.ts) consumes medianRoadFootprint.ts overlap polygon/road identity and medianTaperProfile.ts; medianVehicleOpenings.ts calls with actual anchor metric from chunkCorridorTopology.ts, then performs existing full-width cuts. Same MedianStripSpec drives medianEndCaps.ts, chunkMedianGeometry.ts, occupancy and support. tests/paired-median-edge-fit.ts -> validateGeometry.mjs. Full dependency inventory and existing oversized topology refactor remain outstanding.

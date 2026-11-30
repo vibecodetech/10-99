@@ -5,6 +5,8 @@
  * medianTaperProfile.ts, medianSpanLengthPolicy.ts.
  * v0.1.82 complete measured circular core exclusion via roundaboutApproachSidewalks.ts.
  * v0.1.83 road footprint context carries measured core residual geometry.
+ * v0.1.88 medianPairedEdgeFit.ts fits small defining-road side overlaps before
+ * full-width cuts; all remaining road and ring conflicts retain precedence.
  * Consumer chunkCorridorTopology.ts; tests civil-corridor-integration.ts.
  * Public cutMedianVehicleOpenings; local metres, WGS84 endpoints, ASL.
  * Preserve original median grade and width on remaining spans; remove sections
@@ -18,6 +20,7 @@
  * v0.1.80 median-road-footprints.ts covers AUD-05/09/12. Tests short-median-continuity.ts,
  * narrow-median-taper.ts; CHANGELOG v0.1.80-alpha. Candidate.
  */
+import {fitPairedMedianEdges} from './medianPairedEdgeFit.ts';
 import {roundaboutRibbonCut} from './roundaboutApproachSidewalks.ts';
 import type {MedianStripSpec,ResolvedRoadCorridor,RoundaboutEnvelope} from './chunkCorridorTypes.ts';
 import {sliceMedianTaper} from './medianTaperProfile.ts';
@@ -38,26 +41,29 @@ export function cutMedianVehicleOpenings(medians:readonly MedianStripSpec[],road
   }
  }
  const result:MedianStripSpec[]=[];
- for(const m of medians){
+ for(const original of medians){
+  let m=original;
   const len=Math.hypot(m.bx-m.ax,m.bz-m.az);
   if(len<.05)continue;
   const pad=m.widthM/2+.2,seen=new Set<RoadTopFootprint>(),cuts:[number,number][]=[];
-  // Bound the full median ribbon outside both the circulating road and island.
-  for(const rb of roundabouts){
-   if(!rb.curve?.measured||!rb.curve.circular)continue;
-   const cut=roundaboutRibbonCut({x:m.ax,z:m.az},{x:m.bx,z:m.bz},{x:rb.info.cx,z:rb.info.cz},rb.outerRadiusM+m.widthM/2+.06);
-   if(cut)cuts.push(cut);
-  }
-  // The max width is broad-phase only; the narrow-phase uses actual profile.
+  // Collect original broad-phase candidates once. The fitted shape is a
+  // subset, so the same candidates remain sufficient for exact rechecking.
   for(let x=Math.floor((Math.min(m.ax,m.bx)-pad)/CELL);x<=Math.floor((Math.max(m.ax,m.bx)+pad)/CELL);x++)
   for(let z=Math.floor((Math.min(m.az,m.bz)-pad)/CELL);z<=Math.floor((Math.max(m.az,m.bz)+pad)/CELL);z++)
   for(const s of grid.get(x+'_'+z)??[]){
    if(seen.has(s))continue;seen.add(s);
    if(s.maxX<Math.min(m.ax,m.bx)-pad||s.minX>Math.max(m.ax,m.bx)+pad||
       s.maxZ<Math.min(m.az,m.bz)-pad||s.minZ>Math.max(m.az,m.bz)+pad)continue;
-   const cut=medianRoadCut(m,s);
+  }
+  m=fitPairedMedianEdges(original,[...seen],context?.metric);
+  // Preserve the ORIGINAL conservative measured core exclusion even if a
+  // lateral edge was fitted; fitting must not introduce new core occupancy.
+  for(const rb of roundabouts){
+   if(!rb.curve?.measured||!rb.curve.circular)continue;
+   const cut=roundaboutRibbonCut({x:original.ax,z:original.az},{x:original.bx,z:original.bz},{x:rb.info.cx,z:rb.info.cz},rb.outerRadiusM+original.widthM/2+.06);
    if(cut)cuts.push(cut);
   }
+  for(const s of seen){const cut=medianRoadCut(m,s);if(cut)cuts.push(cut);}
   if(!cuts.length){result.push(m);continue;}
   // Both concrete and grass emitters consume these same cut spans; retain the
   // original longitudinal elevations, no unsupported phantom median collider.

@@ -5,7 +5,9 @@
  * roadSurfaceTriangles.ts (types), medianTaperProfile.ts.
  * Consumer medianVehicleOpenings.ts; topology supplies actual junction/landing context.
  * v0.1.83 roundaboutApproachTop.ts supplies the same residual approach triangles.
- * Public roadTopFootprints, medianRoadCut, FootprintContext, RoadTopFootprint.
+ * Public roadTopFootprints, medianRoadOverlap, medianRoadCut, FootprintContext, RoadTopFootprint.
+ * v0.1.88 retain the actual clipped parameter polygon and road identity;
+ * medianPairedEdgeFit.ts uses this to distinguish side encroachment.
  * Local east/up/south metres; station fraction and lateral metres for clipping.
  * Road triangles match ordinary builder cross-sections/diagonal/end extensions,
  * or circular ring chords. No whole-road ID or angle exemption. Median uses
@@ -25,9 +27,9 @@ import {roadMiterSection} from './roadMiterSection.ts';
 import type {LandingSections} from './northFrontLanding.ts';
 import type {RoadSurfacePoint as P} from './roadSurfaceTriangles.ts';
 import {medianWidthAt} from './medianTaperProfile.ts';
-export type FootprintContext={junctions:ReadonlyMap<string,JunctionNodeInfo>;landings:LandingSections;roundabouts?:readonly RoundaboutEnvelope[]};
+export type FootprintContext={junctions:ReadonlyMap<string,JunctionNodeInfo>;landings:LandingSections;roundabouts?:readonly RoundaboutEnvelope[];metric?:{metersPerLat:number;metersPerLon:number}};
 type Tri=readonly[P,P,P];
-export type RoadTopFootprint={tri:Tri;ux:number;uz:number;minX:number;maxX:number;minZ:number;maxZ:number};
+export type RoadTopFootprint={roadId?:string;tri:Tri;ux:number;uz:number;minX:number;maxX:number;minZ:number;maxZ:number};
 type Param={t:number;l:number};
 const EMPTY:FootprintContext={junctions:new Map(),landings:new Map()};
 const cross=(a:P,b:P,c:P)=>(b.x-a.x)*(c.z-a.z)-(b.z-a.z)*(c.x-a.x);
@@ -41,7 +43,7 @@ export function roadTopFootprints(r:ResolvedRoadCorridor,c:FootprintContext=EMPT
   for(const tri of residual??[[q[0],q[1],q[2]],[q[0],q[2],q[3]]] as const){
    if(!tri.every(p=>[p.x,p.y,p.z].every(Number.isFinite)))throw Error('Nonfinite road footprint '+r.road.id);
    if(Math.abs(cross(...tri))<=EPS)continue;
-   out.push({tri,ux,uz,minX:Math.min(...tri.map(p=>p.x)),maxX:Math.max(...tri.map(p=>p.x)),
+   out.push({roadId:r.road.id,tri,ux,uz,minX:Math.min(...tri.map(p=>p.x)),maxX:Math.max(...tri.map(p=>p.x)),
     minZ:Math.min(...tri.map(p=>p.z)),maxZ:Math.max(...tri.map(p=>p.z))});
   }
  };
@@ -91,7 +93,8 @@ function clip(poly:readonly Param[],distance:(p:Param)=>number):Param[]{
  }
  return out;
 }
-export function medianRoadCut(m:MedianStripSpec,road:RoadTopFootprint):[number,number]|null{
+/** Return the actual grade-compatible overlap in the finite owner frame. */
+export function medianRoadOverlap(m:MedianStripSpec,road:RoadTopFootprint):Param[]|null{
  const dx=m.bx-m.ax,dz=m.bz-m.az,len=Math.hypot(dx,dz);
  if(len<.05)return null;
  const nx=m.taper?.nx??-dz/len,nz=m.taper?.nz??dx/len;
@@ -124,6 +127,11 @@ export function medianRoadCut(m:MedianStripSpec,road:RoadTopFootprint):[number,n
  if(poly.length<3)return null;
  const area=poly.reduce((sum,p,i)=>{const q=poly[(i+1)%poly.length];return sum+p.t*q.l-q.t*p.l;},0)/2;
  if(Math.abs(area)*len<=EPS)return null;
+ return poly;
+}
+/** Legacy full cross-section cut for true openings or unresolved conflicts. */
+export function medianRoadCut(m:MedianStripSpec,road:RoadTopFootprint):[number,number]|null{
+ const poly=medianRoadOverlap(m,road);if(!poly)return null;
  const lo=Math.max(0,Math.min(...poly.map(p=>p.t))),hi=Math.min(1,Math.max(...poly.map(p=>p.t)));
  return hi-lo>EPS?[lo,hi]:null;
 }

@@ -6,6 +6,11 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.88-alpha] — Preserve median continuity at small paired-road edge overlaps
+- Owner v0.1.87 visual acceptance FAIL: both grass and concrete dividers remain fragmented. Previous width expansion is not a full polygon repair.
+- Expose actual finite road/median overlap polygon and road identity. For a provenanced pair only, fit bounded lateral encroachment rather than cut all median width. Preserve actual source stations and exact mesh/support; recheck remaining vehicle conflicts and original measured ring exclusion. No new footprint beyond original candidate.
+- Add independent narrow concrete and landscaped mesh/support coverage, unrelated-road and transverse crossing controls and archive diagnostics. Cloudflare and owner acceptance pending. No full polygon union, complete divider closure or surveyed dimensions.
+
 ## [0.1.87-alpha] — Corroborated widening divider profiles
 - Owner clarification: preserve grass/dirt/shrub landscaping but fill the entire divider shape, not disconnected capsules. Extend legacy finite opposing-way inference into bounded widening sections with connected narrow evidence. Keep actual projected endpoint width, suppress qualifying inner sidewalk intervals and shorten broad terminal rounding.
 - Existing vehicle, channel, measured roundabout and grade exclusion retained. No global polygon union, surveyed end boundaries or universal terrain infill claim. 18m width and 0.75 alignment are provisional; explicit sidewalk tags retain legacy policy.
