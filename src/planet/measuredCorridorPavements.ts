@@ -13,7 +13,9 @@
  * CHANGELOG v0.1.52–0.1.54. v0.1.53 corrects Local chart coordinate fields
  * after exact Cloudflare typecheck failure. Candidate, survey and owner acceptance open.
  * v0.1.63 measured median cuts discard station provenance on new endpoints.
+ * v0.1.67 medianSpanLengthPolicy.ts and short-median-continuity.ts preserve qualifying short remnants.
  */
+import {canRetainMedianCandidate} from './medianSpanLengthPolicy.ts';
 import {PM_MEASURED,PM_PAIR} from '../world/princessMargaretMeasuredEvidence.ts';
 import {princessMargaretDividedCarriageway} from '../world/princessMargaretCorridorEvidence.ts';
 import {pointToSegmentDist2D,type ResolvedRoadCorridor,type MedianStripSpec,type ResolvedChunkCorridor} from './chunkCorridorTypes.ts';
@@ -113,7 +115,8 @@ export function suppressMeasuredMedians(medians:MedianStripSpec[]):MedianStripSp
    const a=Math.min((lo-m.lat1)/d,(hi-m.lat1)/d),b=Math.max((lo-m.lat1)/d,(hi-m.lat1)/d);
    spans=spans.flatMap(([x,y])=>b<=x||a>=y?[[x,y]]: [[x,Math.max(x,a)],[Math.min(y,b),y]].filter(([u,v])=>v>u) as [number,number][]);
   }
-  for(const [a,b] of spans)if((b-a)*Math.hypot(m.bx-m.ax,m.bz-m.az)>=1)result.push({...m,
+  // Preserve only source-provenanced short remnants for final seam validation.
+  for(const [a,b] of spans)if(canRetainMedianCandidate((b-a)*Math.hypot(m.bx-m.ax,m.bz-m.az),Boolean((a===0&&m.startStation)||(b===1&&m.endStation))))result.push({...m,
    // A clipped edge is not the original shared source station.
    startStation:a===0?m.startStation:undefined,endStation:b===1?m.endStation:undefined,
    ax:mix(m.ax,m.bx,a),az:mix(m.az,m.bz,a),bx:mix(m.ax,m.bx,b),bz:mix(m.az,m.bz,b),

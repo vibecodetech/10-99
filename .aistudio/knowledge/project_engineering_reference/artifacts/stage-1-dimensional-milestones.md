@@ -57,3 +57,6 @@ v0.1.51 Cloudflare 61/61 PASS. Owner supplied imagery measurements; new finite p
 
 ### v0.1.53 candidate
 v0.1.52 exact Cloudflare FAIL (typecheck); other gates NOT RUN. v0.1.53 fixes apron coordinate contract. 62 suites pending; 6/15 scoped PASS unchanged.
+
+### v0.1.67 manual-to-hourly handoff (2026-11-29)
+Validated v0.1.66 8f4cae9a5057d6fbc13304ddbb5f54b59a619779 Cloudflare fb4df52a-8741-4574-a736-39db05df4a5d PASS 73/73. Candidate v0.1.67 advances M13 civil continuity and M03 physical support; M01–M06 scoped PASS unchanged, 6/15 (40%); 74 registered pending. All 15 gates, ten stages and recording requirements retained. Manual and scheduled sessions refresh live HEAD and exact Cloudflare result before new writes; hourly report read-only. Cloudflare-only validation; GitLab source storage and commits only, no GitLab CI. Next: repair failed build first, otherwise variable-width median sections with real edge clearance and independent mesh/support tests, then curved sidewalk returns, terrain/drainage and remaining queue. No survey, generated map or owner acceptance; no production change.

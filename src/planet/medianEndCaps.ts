@@ -13,8 +13,10 @@
  * v0.1.63 medianStationJoin.ts reconciles conservative envelopes at an exact
  * source station; only uncut, unambiguous matching endpoints qualify.
  * Tests median-station-continuity.ts. Knowledge world-reconstruction.md;
- * CHANGELOG v0.1.63. Candidate.
+ * v0.1.67 medianSpanLengthPolicy.ts culls isolated short spans after joins;
+ * reject consumed grass inset. Tests short-median-continuity.ts; CHANGELOG v0.1.67.
  */
+import {canEmitMedianSpan} from './medianSpanLengthPolicy.ts';
 import {medianStationKey,planMedianStationJoin} from './medianStationJoin.ts';
 import {arcSegmentCount} from './arcTessellation.ts';
 import {planRibbonBoundaryJoin,ribbonJoinEdge,type RibbonBoundaryJoin} from './ribbonBoundaryJoin.ts';
@@ -55,7 +57,8 @@ export function markExposedMedianEnds(medians:MedianStripSpec[]):MedianStripSpec
   const join=p.m.endStation?planMedianStationJoin(p.m,q.m):planRibbonBoundaryJoin(asEnd(p),asEnd(q));
   if(join){ends.set(p.m,join);starts.set(q.m,join);}
  }
- return medians.map(m=>({...m,startJoin:starts.get(m),endJoin:ends.get(m),roundStart:!starts.has(m),roundEnd:!ends.has(m)}));
+ // Remove isolated short fragments before mesh and occupancy consumers.
+ return medians.map(m=>({...m,startJoin:starts.get(m),endJoin:ends.get(m),roundStart:!starts.has(m),roundEnd:!ends.has(m)})).filter(canEmitMedianSpan);
 }
 export function emitRoundedMedian(buf:PosNormUvBuf,m:MedianStripSpec,width:number,offset:number,height:number,project:ReturnType<typeof createRoadSurfaceProjector>):DeckTriangle[]{
  const len=Math.hypot(m.bx-m.ax,m.bz-m.az),ux=(m.bx-m.ax)/len,uz=(m.bz-m.az)/len,nx=-uz,nz=ux;
@@ -65,6 +68,8 @@ export function emitRoundedMedian(buf:PosNormUvBuf,m:MedianStripSpec,width:numbe
  const roundStart=!!m.roundStart||(inset>0&&!!m.startJoin&&m.startJoin.widthM<1.65);
  const roundEnd=!!m.roundEnd||(inset>0&&!!m.endJoin&&m.endJoin.widthM<1.65);
  const start=roundStart?inset:0,end=roundEnd?len-inset:len;
+ // A short grass remnant may be fully consumed by its two end insets.
+ if(end-start<=1e-6)return [];
  const cap=Math.min(r,(end-start)/2);
  const pieces=arcSegmentCount(Math.max(r,cap),Math.PI,.005,12,128);
  const p=(t:number,l:number):RoadSurfacePoint=>({x:m.ax+ux*t+nx*l,z:m.az+uz*t+nz*l,y:m.yStart+(m.yEnd-m.yStart)*t/len+offset+height/2});

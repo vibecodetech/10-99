@@ -10,11 +10,13 @@
  * v0.1.60 medianEndCaps.ts shares exact boundary vertices at compatible joins.
  * v0.1.61 adaptive rounded caps and independent grass termination at narrow joins.
  * Tests: tests/adaptive-median-caps.ts; CHANGELOG.md v0.1.61-alpha.
+ * v0.1.67 medianSpanLengthPolicy.ts permits short validated joins; tests short-median-continuity.ts.
  * Failure: degenerate segments emit nothing. Limits: no complete polygon union;
  * unresolved/noncoincident joins remain finite; width/placement estimated.
  * Tests: tests/median-drain-parity.ts. Knowledge: recording-audit-register.md.
  * Status: implemented, CI and visual acceptance pending.
  */
+import {canEmitMedianSpan} from './medianSpanLengthPolicy.ts';
 import {emitRoundedMedian} from './medianEndCaps.ts';
 import {emitSlopedBeam} from './chunkSlopedBeam.ts';
 import type {MedianStripSpec} from './chunkCorridorTypes.ts';
@@ -22,8 +24,8 @@ import type {PosNormUvBuf} from './chunkGeometryUtils.ts';
 import type {createRoadSurfaceProjector} from './roadSurfaceTriangles.ts';
 import type {SurfaceStripCollider} from './worldCollisionSystem.ts';
 export function emitMedianGeometry(m:MedianStripSpec,curb:PosNormUvBuf,turf:PosNormUvBuf,strips:SurfaceStripCollider[],project:ReturnType<typeof createRoadSurfaceProjector>):void{
-  const len=Math.hypot(m.bx-m.ax,m.bz-m.az);
-  if(len<1)return;
+  // Use the same final length gate as topology; no independent 1m rejection.
+  if(!canEmitMedianSpan(m))return;
   // Preserve original section dimensions, but follow the two actual endpoint grades.
   const emit=(buf:PosNormUvBuf,width:number,centerOffset:number,height:number)=>{
     // Use the common cross-section for both connected curb and inset layers;

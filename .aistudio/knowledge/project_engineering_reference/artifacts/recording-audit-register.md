@@ -470,3 +470,6 @@ Screen Recording 200716.mp4 225.17s, 23 samples at 10s; seven supplied screensho
 
 ### MS201514 / MS201918 — v0.1.64, 2026-11-29
 201514 25.4s, three sampled frames at 10s: overlapping circular pavement and paint, sidewalk gaps and angular corners Queen Street/North Front. 201918 70.43s, seven sampled frames at 10s: narrow median fragments and sidewalk gaps early; approximately 20–35s player enters open drain; 40–60s Princess Margaret canal edges and narrow median gaps; final approach geometry and generic buildings. No survey of actual enclosure, no independent collision proof. Visual acceptance remains open. v0.1.65 Cloudflare success; v0.1.66 candidate residual junction mesh and uncut through-side sidewalk; 73 registered pending. All other issues remain open; approved median direction preserved.
+
+### v0.1.67 manual continuation
+No new footage reviewed. MS200716/MS201514/MS201918 narrow median fragments remain open. Candidate repairs sub-metre finite span discard, preserves approved wide median direction. v0.1.66 exact Cloudflare 73/73 PASS; 74 suites pending. All prior requirements retained.

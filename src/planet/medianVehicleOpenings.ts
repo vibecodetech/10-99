@@ -10,9 +10,11 @@
  * top follows downstream emitter. No guarantee of surveyed island geometry.
  * Deterministic spatial grid, no IO. Knowledge recording-audit-register.md;
  * v0.1.63 retain source station identity only at unchanged endpoints.
- * CHANGELOG v0.1.63-alpha. Candidate.
+ * v0.1.67 medianSpanLengthPolicy.ts retains source-provenanced short candidates;
+ * tests short-median-continuity.ts; CHANGELOG v0.1.67-alpha. Candidate.
  */
 import type {MedianStripSpec,ResolvedRoadCorridor} from './chunkCorridorTypes.ts';
+import {canRetainMedianCandidate} from './medianSpanLengthPolicy.ts';
 import {footwayVehicleCut,pedestrianOpenSpans} from './roadCrossingIntervals.ts';
 type Segment={ax:number;az:number;bx:number;bz:number;len:number;halfW:number;roadId:string};
 const CELL=24;
@@ -52,7 +54,8 @@ export function cutMedianVehicleOpenings(medians:readonly MedianStripSpec[],road
   // original longitudinal elevations, no unsupported phantom median collider.
   const at=(a:number,b:number,t:number)=>a+(b-a)*t;
   for(const [a,b] of pedestrianOpenSpans(cuts)){
-   if((b-a)*len<1)continue; // existing emitter minimum physical span
+   // Only surviving source endpoints qualify short remnants for the join pass.
+   if(!canRetainMedianCandidate((b-a)*len,Boolean((a===0&&m.startStation)||(b===1&&m.endStation))))continue;
    result.push({...m,startStation:a===0?m.startStation:undefined,endStation:b===1?m.endStation:undefined,ax:at(m.ax,m.bx,a),az:at(m.az,m.bz,a),bx:at(m.ax,m.bx,b),bz:at(m.az,m.bz,b),
     lat1:at(m.lat1,m.lat2,a),lon1:at(m.lon1,m.lon2,a),lat2:at(m.lat1,m.lat2,b),lon2:at(m.lon1,m.lon2,b),
     yStart:at(m.yStart,m.yEnd,a),yEnd:at(m.yStart,m.yEnd,b),aslStart:at(m.aslStart,m.aslEnd,a),aslEnd:at(m.aslStart,m.aslEnd,b)});

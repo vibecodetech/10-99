@@ -155,3 +155,6 @@ roadContinuationSection.ts (pure finite miter) → roadContinuationNodes.ts (ide
 
 ### v0.1.66
 finitePolygonDifference.ts -> junctionGapGeometry.ts -> chunkRoadBuilder.ts (residual surfaces only, exact disk triangles). Existing legacy junctionPadGeometry.ts retained for direct fixtures. throughSidewalkContinuity.ts -> chunkRoadBuilder.ts -> roadSidewalkSpans.ts (per-side finite trims). tests/junction-gap-surfaces.ts -> scripts/validateGeometry.mjs. No median or L2 changes. Full dependency inventory outstanding.
+
+### v0.1.67
+medianSpanLengthPolicy.ts (type-only MedianStripSpec) -> chunkCorridorTypes.ts, medianVehicleOpenings.ts, measuredCorridorPavements.ts (candidate length), medianEndCaps.ts (final shared join gate before occupancy) -> chunkMedianGeometry.ts (same emission gate). tests/short-median-continuity.ts -> scripts/validateGeometry.mjs. Full generated inventory outstanding.

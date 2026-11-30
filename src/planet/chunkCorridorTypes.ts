@@ -22,11 +22,13 @@
  *   - Dual-carriageway pairing operates within the supplied chunk road array.
  * v0.1.63 medianStationJoin.ts: retain exact owner/opponent station identity for
  * finite median seams; clipping removes station metadata at new cut endpoints.
+ * v0.1.67 medianSpanLengthPolicy.ts retains short source candidates; tests short-median-continuity.ts.
  */
 
 // Compatibility export for existing topology, clearance and diagnostic callers.
 export {getEffectiveRoadWidth} from './roadDimensionPolicy.ts';
 import {canPairCarriageways,finiteMedianSpan} from './medianPairPolicy.ts';
+import {canRetainMedianCandidate} from './medianSpanLengthPolicy.ts';
 import {resolveWaterwayDimensions} from '../world/waterwayDimensions.ts';
 import type {NarcoRoad, NarcoWaterway} from '../world/worldRegistryTypes.ts';
 import type {WaterwayRailProfile} from '../world/waterwayRailPolicy.ts';
@@ -292,7 +294,8 @@ export function resolveDualCarriagewayMedians(
         else breaks[i].push([lo,hi]);
         if(ai>=bi||width<.45)continue;
         const len=Math.hypot(q.e-p.e,q.s-p.s);
-        if((hi-lo)*len<1)continue;
+        // Preserve finite source subdivisions until the shared station join pass.
+        if(!canRetainMedianCandidate((hi-lo)*len,true))continue;
         const at=(t:number)=>({e:mix(p.e,q.e,t)+nx*offset,s:mix(p.s,q.s,t)+nz*offset,
          lat:mix(p.lat,q.lat,t)-nz*offset/metersPerLat,lon:mix(p.lon,q.lon,t)+nx*offset/metersPerLon,
          y:mix(p.y,q.y,t)+a.layerY+.12,asl:mix(p.rawElev,q.rawElev,t)+a.layerY+.12});

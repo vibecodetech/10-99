@@ -6,6 +6,11 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.67-alpha] — Preserve connected short median spans
+- Prior v0.1.66 Cloudflare 73/73 geometry and preview PASS. Manual/scheduled continuation uses live HEAD.
+- Keep finite paired subdivisions >=0.25m through clipping if source-provenanced; only validated source-station joins admit solid sub-metre spans. Isolated short fragments and true openings remain open. Wide median profiles unchanged, consumed short grass inset rejected.
+- 74 suites registered, validation pending. Variable width, unpaired gaps and remaining world defects open; no production change.
+
 ## [0.1.66-alpha] — Finite residual junction surfaces and through-side sidewalks
 - Owner videos 201514 (25.4s) and 201918 (70.43s), v0.1.64: circular pavement patches/paint conflicts, incomplete sidewalk connections, narrow median fragments and exposed channels. Build v0.1.65 succeeded.
 - Replace unconditional production junction fan with finite convex difference against actual compatible-grade local road/sidewalk tops; emit/register only residual triangles. Preserve uncut opposite sidewalk on internal gently aligned through-road nodes, without blocking genuine side-street openings.
