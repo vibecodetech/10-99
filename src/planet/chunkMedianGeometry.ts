@@ -16,11 +16,16 @@
  * maximum width is conservative collider metadata, exact triangles own support.
  * v0.1.90 complex widening medians use polygon exclusions through medianEndCaps.ts;
  * exact residual tops own support, including empty and concave residuals.
+ * v0.1.92 atomically rollback both material buffers and support on typed
+ * polygon budget exhaustion; conservativeMedianPolygonSpans removes the
+ * affected full cross-sections and emits safe tails with an explicit diagnostic.
  * Failure: degenerate segments emit nothing. Limits: no complete polygon union;
  * unresolved/noncoincident joins remain finite; width/placement estimated.
  * Tests: tests/median-drain-parity.ts. Knowledge: recording-audit-register.md.
  * Status: implemented, CI and visual acceptance pending.
  */
+import {PolygonBudgetExceeded} from './medianPolygonBudget.ts';
+import {conservativeMedianPolygonSpans} from './medianPolygonFallback.ts';
 import {medianTurfSpan} from './medianTaperProfile.ts';
 import {canEmitMedianSpan} from './medianSpanLengthPolicy.ts';
 import {emitRoundedMedian} from './medianEndCaps.ts';
@@ -46,8 +51,17 @@ export function emitMedianGeometry(m:MedianStripSpec,curb:PosNormUvBuf,turf:PosN
       halfWidthM:width/2,startElevM:m.aslStart+offset,endElevM:m.aslEnd+offset,
       kind:'median',roadName:m.roadName,roadWidthM:width,triangles});
   };
-  emit(m,curb,m.widthM,-.02,.24);
-  // A mixed-width island remains one solid; only the landscaped inset is clipped.
-  const green=medianTurfSpan(m);
-  if(green)emit(green,turf,green.widthM-.42,.11,.08);
+  // Both layers must succeed as one transaction; a turf-only fallback
+  // could otherwise leave floating landscaping over omitted concrete.
+  const snapshot=[curb.pos,curb.norm,curb.uv,turf.pos,turf.norm,turf.uv,strips].map(a=>({a,length:a.length}));
+  try{
+    emit(m,curb,m.widthM,-.02,.24);
+    const green=medianTurfSpan(m);
+    if(green)emit(green,turf,green.widthM-.42,.11,.08);
+  }catch(error){
+    if(!(error instanceof PolygonBudgetExceeded)||!m.polygonClips?.length)throw error;
+    for(const {a,length} of snapshot)a.length=length;
+    console.warn('MEDIAN_POLYGON_BUDGET_FALLBACK',m.roadId,m.lat1,m.lon1);
+    for(const span of conservativeMedianPolygonSpans(m))emitMedianGeometry(span,curb,turf,strips,project);
+  }
 }

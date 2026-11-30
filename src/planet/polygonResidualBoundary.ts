@@ -7,7 +7,8 @@
  * or invent surface area. 1e-6m tolerance for numerical grouping only.
  * Deterministic, no source mutation/IO. Assumes consistently oriented,
  * non-overlapping top faces and a continuous grade at shared edges.
- * Tests complex-divider-polygons.ts; knowledge core-dependencies.md; v0.1.90.
+ * v0.1.92 sweep sorted interval events rather than rescanning every edge
+ * for each station. Tests complex-divider-polygons.ts; knowledge core-dependencies.md.
  */
 import type {RoadSurfacePoint as P} from './roadSurfaceTriangles.ts';
 type Edge=readonly[P,P];
@@ -29,14 +30,17 @@ export function residualBoundaryEdges(faces:readonly (readonly P[])[]):Edge[]{
  }
  const result:Edge[]=[];
  for(const list of groups.values()){
-  const stations=list.flatMap(e=>[e.lo,e.hi]).sort((a,b)=>a-b).filter((v,i,a)=>i===0||v-a[i-1]>EPS);
-  for(let i=0;i+1<stations.length;i++){
-   const lo=stations[i],hi=stations[i+1],mid=(lo+hi)/2;
-   if(hi-lo<EPS)continue;
-   const active=list.filter(e=>mid>e.lo-EPS&&mid<e.hi+EPS);
-   const count=active.reduce((sum,e)=>sum+e.sign,0);
-   if(count===0)continue;
-   const e=active.find(e=>e.sign===Math.sign(count))!;
+  const events=list.flatMap(e=>[{t:e.lo,e,start:true},{t:e.hi,e,start:false}]).sort((a,b)=>a.t-b.t);
+  const plus=new Set<Entry>(),minus=new Set<Entry>();
+  for(let i=0;i<events.length;){
+   const lo=events[i].t;
+   // Process coincident stations as one event group. The active sets own
+   // the open interval until the next event, including subdivided seams.
+   do{const v=events[i++],set=v.e.sign>0?plus:minus;if(v.start)set.add(v.e);else set.delete(v.e);}while(i<events.length&&events[i].t-lo<=EPS);
+   if(i===events.length)break;
+   const hi=events[i].t,count=plus.size-minus.size;
+   if(hi-lo<EPS||count===0)continue;
+   const e=(count>0?plus:minus).values().next().value!;
    const at=(s:number):P=>{const t=Math.max(0,Math.min(1,(s-e.ta)/(e.tb-e.ta)));return {x:mix(e.a.x,e.b.x,t),y:mix(e.a.y,e.b.y,t),z:mix(e.a.z,e.b.z,t)};};
    result.push(count>0?[at(lo),at(hi)]:[at(hi),at(lo)]);
   }

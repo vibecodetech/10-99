@@ -6,6 +6,12 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.92-alpha] — Bound complex divider construction and repair obstacle search
+- Cloudflare v0.1.90 observed heap exhaustion in civil-corridor-integration and inferred-sidewalk-fragments; v0.1.91 unverified at audit. No heap increase.
+- Bound stored clip count/vertices, reject disjoint AABBs before convex difference, budget actual intermediate work and retained vertices, and replace quadratic perimeter rescans with event sweep.
+- Include neighboring road footprints within the polygon query margin; on budget exhaustion roll back both mesh layers and physical support, log explicit diagnostic, conservatively retain safe longitudinal tails only. No unchecked fallback pavement, but may leave missing median area.
+- New repeated/disjoint clip stress and fallback controls; existing real archive and geometry tests retained. Cloudflare and owner validation pending.
+
 ## [0.1.91-alpha] — Harden complex divider polygon triangulation
 - Remove duplicate polygon vertices, reject nonfinite geometry, and preserve unsplit faces for boundary-only/disjoint clips. Triangulate the actual simple outline using existing Three.js ShapeUtils rather than assuming a center fan. Exact visible top/support parity remains.
 - Add independent L-outline area and hole mesh/support tests and duplicate clip control. No new dependencies. Cloudflare and owner validation pending.

@@ -13,10 +13,12 @@
  * square clearance around clip edges; concrete remains full residual fill.
  * No general union between unjoined candidates, survey or new land area.
  * Tests complex-divider-polygons.ts; knowledge recording-audit-register.md;
- * v0.1.90 candidate.
+ * v0.1.92 bounded residual work via medianPolygonBudget.ts; caller rolls
+ * back both layers before conservative fallback. Cloudflare pending.
  */
 import {ShapeUtils,Vector2} from 'three';
-import {subtractConvexPolygon,signedPolygonArea,cleanPolygonRing,type XZ} from './finitePolygonDifference.ts';
+import {boundedResidualFaces,MedianPolygonBudget,polygonBounds} from './medianPolygonBudget.ts';
+import {signedPolygonArea,cleanPolygonRing,type XZ} from './finitePolygonDifference.ts';
 import {residualBoundaryEdges,edgeOnSegment} from './polygonResidualBoundary.ts';
 import {pushQuadUV,type PosNormUvBuf} from './chunkGeometryUtils.ts';
 import type {RoadSurfacePoint as P,createRoadSurfaceProjector} from './roadSurfaceTriangles.ts';
@@ -35,7 +37,8 @@ function expandedClip(poly:MedianPolygonClip,inset:number):XZ[]{
 /** Emit the residual of the existing finite top. Both material and
  * physical support derive from exactly the same upward triangles. */
 export function emitClippedMedianPolygon(buf:PosNormUvBuf,ring:readonly P[],clips:readonly MedianPolygonClip[],inset:number,height:number,internal:readonly (readonly[P,P])[],project:ReturnType<typeof createRoadSurfaceProjector>):DeckTriangle[]{
- const obstacles=clips.map(p=>expandedClip(p,inset)).filter(p=>Math.abs(signedPolygonArea(p))>1e-9);
+ const obstacles=clips.map(p=>expandedClip(p,inset)).filter(p=>Math.abs(signedPolygonArea(p))>1e-9).map(ring=>({ring,bounds:polygonBounds(ring)}));
+ const budget=new MedianPolygonBudget();
  const faces:P[][]=[],triangles:DeckTriangle[]=[];
  const outline=cleanPolygonRing(ring);
  if(Math.abs(signedPolygonArea(outline))<=1e-9)return triangles;
@@ -46,12 +49,9 @@ export function emitClippedMedianPolygon(buf:PosNormUvBuf,ring:readonly P[],clip
   const center=outline[i];let a=outline[j],b=outline[k];
   if(cross(center,a,b)>0)[a,b]=[b,a];
   const det=cross(center,a,b);if(Math.abs(det)<1e-9)continue;
-  let pieces:XZ[][]=[[center,a,b]];
-  // The residual pieces remain convex and mutually disjoint by construction.
-  for(const obstacle of obstacles){
-   if(!pieces.length)break;
-   pieces=pieces.flatMap(p=>subtractConvexPolygon(p,obstacle));
-  }
+  // Bound the total work across the whole layer, not merely one triangle.
+  // Overflow is explicit and the caller rolls back mesh and support together.
+  const pieces=boundedResidualFaces([center,a,b],obstacles,budget);
   const elevate=(v:XZ):P=>{const u=cross(center,v,b)/det,w=cross(center,a,v)/det;return {...v,y:center.y+u*(a.y-center.y)+w*(b.y-center.y)};};
   for(const piece of pieces){
    if(Math.abs(signedPolygonArea(piece))<=1e-9)continue;

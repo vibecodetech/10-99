@@ -10,6 +10,8 @@
  * v0.1.89 broad-phase set contains only AABB-qualified footprints.
  * v0.1.90 medianPolygonPlan.ts preserves 2D residuals for corroborated
  * widening profiles with production context; legacy intervals otherwise.
+ * v0.1.92 align polygon broad-phase with expanded obstacle query chart;
+ * bounded plan overflow uses the existing conservative interval path.
  * Consumer chunkCorridorTopology.ts; tests civil-corridor-integration.ts.
  * Public cutMedianVehicleOpenings; local metres, WGS84 endpoints, ASL.
  * Preserve original median grade and width on remaining spans; remove sections
@@ -49,7 +51,10 @@ export function cutMedianVehicleOpenings(medians:readonly MedianStripSpec[],road
   let m=original;
   const len=Math.hypot(m.bx-m.ax,m.bz-m.az);
   if(len<.05)continue;
-  const pad=m.widthM/2+.2,seen=new Set<RoadTopFootprint>(),cuts:[number,number][]=[];
+  // The polygon query reaches beyond the original envelope to cover the
+  // final rotated shared section. Include those road triangles in the index query.
+  const complex=Boolean(context?.metric&&m.wideningDivider&&m.taper&&(m.startStation||m.endStation));
+  const pad=complex?m.widthM+.5:m.widthM/2+.2,seen=new Set<RoadTopFootprint>(),cuts:[number,number][]=[];
   // Collect original broad-phase candidates once. The fitted shape is a
   // subset, so the same candidates remain sufficient for exact rechecking.
   for(let x=Math.floor((Math.min(m.ax,m.bx)-pad)/CELL);x<=Math.floor((Math.max(m.ax,m.bx)+pad)/CELL);x++)

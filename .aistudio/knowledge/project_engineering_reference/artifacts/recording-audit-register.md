@@ -536,3 +536,7 @@ Owner requested work on complex divider polygons after v0.1.89 audit. v0.1.88 ex
 ### v0.1.91 polygon robustness follow-up
 
 Post-commit review found zero-length clip edges can duplicate residual faces and a center fan is not valid for all concave outlines. Hardened shared difference and complex polygon triangulation; added analytical area and hole probes. No new surveyed footprint; Cloudflare and owner acceptance pending. No production promotion.
+
+### v0.1.92 complex polygon performance audit
+
+Cloudflare build 5a6ef84a-cb80-4979-a370-bbb0ac194923 (v0.1.90) logs show JavaScript heap exhaustion and FAIL civil-corridor-integration, FAIL inferred-sidewalk-fragments; v0.1.91 queued at inspection. Root risk: repeated convex subdivision without explicit work limits, expanded obstacle search mismatch and quadratic boundary scans. v0.1.92 introduces bounded residual processing, aligned search and atomic conservative fallback with explicit diagnostic. Provisional budgets 96 clip rings/2048 clip vertices; per-layer 2M work units/12k retained vertices; per-step 512 faces/8192 vertices. Fallback may sacrifice area and is not acceptable as proof of complete divider fill. No full polygon union or browser acceptance. Cloudflare only; exact build pending.

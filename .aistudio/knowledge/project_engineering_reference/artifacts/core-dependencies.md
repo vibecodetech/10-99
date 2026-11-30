@@ -229,3 +229,7 @@ worldRegistryTypes.ts optional CurbFinishEvidence/CurbFinishTarget -> [curbFinis
 ### v0.1.91 polygon residual hardening
 
 finitePolygonDifference.ts exports cleanPolygonRing and avoids zero-length edges/disjoint subdivision; medianPolygonMesh.ts uses existing Three.js ShapeUtils/Vector2 to triangulate the actual simple outline. medianEndCaps.ts supplies the ring (not a presumed center); complex-divider-polygons.ts independently checks 11m² residual area, hole exclusion and duplicate clip behavior. Full dependency inventory outstanding.
+
+### v0.1.92 bounded complex polygon audit
+
+[medianPolygonBudget.ts](../../../../src/planet/medianPolygonBudget.ts) depends on finitePolygonDifference.ts; consumer medianPolygonMesh.ts. Typed overflow handled atomically by chunkMedianGeometry.ts with [medianPolygonFallback.ts](../../../../src/planet/medianPolygonFallback.ts) (medianTaperProfile.ts, roadCrossingIntervals.ts, corridor types). medianPolygonPlan.ts caps stored obstacles; medianVehicleOpenings.ts expands relevant road query, polygonResidualBoundary.ts sweeps active edge intervals. tests/complex-divider-polygons.ts covers repeated/disjoint clips, overflow and safe fallback. Full generated inventory outstanding.

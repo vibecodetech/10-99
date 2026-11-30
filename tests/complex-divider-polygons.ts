@@ -9,6 +9,8 @@
  * retained shoulder, true transverse opening and landscaped curb inset.
  * Explicit boundary T-junction cancellation and archived production diagnostics.
  * v0.1.91 independent concave outline/duplicate clip area and ray controls.
+ * v0.1.92 bounded repeated/disjoint clip stress, explicit overflow and safe
+ * fallback mesh/support. Existing archive regression gate remains unchanged.
  * No survey, browser acceptance, or persistent source modification.
  * Knowledge recording-audit-register.md; CHANGELOG v0.1.90 candidate.
  */
@@ -20,6 +22,8 @@ import {markExposedMedianEnds} from '../src/planet/medianEndCaps.ts';
 import {emitMedianGeometry} from '../src/planet/chunkMedianGeometry.ts';
 import {emitClippedMedianPolygon} from '../src/planet/medianPolygonMesh.ts';
 import {subtractConvexPolygon,signedPolygonArea} from '../src/planet/finitePolygonDifference.ts';
+import {boundedResidualFaces,MedianPolygonBudget,PolygonBudgetExceeded,polygonBounds} from '../src/planet/medianPolygonBudget.ts';
+import {conservativeMedianPolygonSpans} from '../src/planet/medianPolygonFallback.ts';
 import {residualBoundaryEdges} from '../src/planet/polygonResidualBoundary.ts';
 import {createRoadSurfaceProjector} from '../src/planet/roadSurfaceTriangles.ts';
 import {createPosNormUvBuf,toBufferGeometry} from '../src/planet/chunkGeometryUtils.ts';
@@ -105,6 +109,21 @@ for(const [x,z,expected] of [[1,1,false],[3,3,false],[3,1,true],[1,3,true],[1.8,
  if(hit&&support!==null)assert.ok(Math.abs(hit.point.y-support)<.001);
 }
 concaveGeometry.dispose();
+// Repeated clips must not repeatedly subdivide safe faces. Hundreds of
+// irrelevant rings must not increase the residual area or face count.
+const obstacle={ring:duplicateClip,bounds:polygonBounds(duplicateClip)};
+const far=[p(100,100),p(101,100),p(101,101),p(100,101)];
+const many=Array.from({length:256},()=>[obstacle,{ring:far,bounds:polygonBounds(far)}]).flat();
+const bounded=boundedResidualFaces(square,many,new MedianPolygonBudget());
+assert.ok(bounded.length<=4);assert.ok(Math.abs(bounded.reduce((s,r)=>s+Math.abs(signedPolygonArea(r)),0)-15)<1e-8);
+assert.throws(()=>boundedResidualFaces(square,[obstacle],new MedianPolygonBudget(1)),PolygonBudgetExceeded);
+// Budget fallback remains inside the original footprint and never restores
+// the removed full-width crossing. Both material layers use those spans.
+const safe=conservativeMedianPolygonSpans(openedSource());
+function openedSource(){return cutMedianVehicleOpenings([m],[side,cross],context)[0];}
+assert.ok(safe.length>=2);assert.ok(safe.every(s=>!s.polygonClips&&!s.startJoin&&!s.endJoin));
+const fallbackBuilt=built(safe);probe(fallbackBuilt,28,0,false);probe(fallbackBuilt,2,0,true);probe(fallbackBuilt,38,0,true);
+for(const mesh of fallbackBuilt.meshes)mesh.geometry.dispose();
 for(const q of [v,old,opened])for(const mesh of q.meshes)mesh.geometry.dispose();
 // Production topology using the actual owner-route archive. Log locations
 // and count nonempty emitted residuals; never call these surveyed shapes.

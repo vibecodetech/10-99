@@ -12,7 +12,9 @@
  * Empty residuals are omitted by the mesh emitter. Existing water/bridge
  * policies precede this plan. No arbitrary infill beyond admitted footprint,
  * no surveyed divider outline or general union of unrelated source ways.
- * Tests complex-divider-polygons.ts; recording-audit-register.md; v0.1.90.
+ * v0.1.92 bound stored obstacle vertices and count; excessive complexity
+ * returns null to the existing conservative vehicle-opening path.
+ * Tests complex-divider-polygons.ts; recording-audit-register.md; v0.1.92.
  */
 import {medianRoadOverlap,type RoadTopFootprint} from './medianRoadFootprint.ts';
 import {roundaboutRibbonCut} from './roundaboutApproachSidewalks.ts';
@@ -27,14 +29,16 @@ export function planMedianPolygonClips(m:MedianStripSpec,roads:readonly RoadTopF
  const len=Math.hypot(m.bx-m.ax,m.bz-m.az);
  if(len<.05)return null;
  const dx=m.bx-m.ax,dz=m.bz-m.az,{nx,nz}=m.taper;
- const clips:MedianPolygonClip[]=[];
+ const clips:MedianPolygonClip[]=[];let vertices=0;
+ // Bound persisted topology and subsequent mesh preparation before work grows.
+ const add=(polygon:MedianPolygonClip)=>{vertices+=polygon.length;clips.push(polygon);return clips.length<=96&&vertices<=2048;};
  for(const road of roads){
   // Expand only the query chart so the same actual road boundary can be
   // clipped against the final joined/rounded surface. No median expansion.
   const overlap=medianRoadOverlap(m,road,m.widthM/2+.25);
   if(!overlap)continue;
   const polygon=overlap.map(v=>({x:m.ax+dx*v.t+nx*v.l,z:m.az+dz*v.t+nz*v.l}));
-  if(Math.abs(signedPolygonArea(polygon))>1e-8)clips.push(polygon);
+  if(Math.abs(signedPolygonArea(polygon))>1e-8&&!add(polygon))return null;
  }
  for(const rb of roundabouts){
   if(!rb.curve?.measured||!rb.curve.circular)continue;
@@ -43,7 +47,8 @@ export function planMedianPolygonClips(m:MedianStripSpec,roads:readonly RoadTopF
   // Circumscribed regular polygon covers the complete measured core plus
   // the existing 6cm reserve; it cannot leave a sliver inside the ring.
   const n=Math.max(16,rb.curve.segments),r=radius/Math.cos(Math.PI/n);
-  clips.push(Array.from({length:n},(_,i)=>{const a=2*Math.PI*i/n;return {x:rb.info.cx+r*Math.cos(a),z:rb.info.cz+r*Math.sin(a)};}));
+  if(n>2048-vertices)return null;
+  if(!add(Array.from({length:n},(_,i)=>{const a=2*Math.PI*i/n;return {x:rb.info.cx+r*Math.cos(a),z:rb.info.cz+r*Math.sin(a)};})))return null;
  }
  return clips.length?clips:null;
 }
