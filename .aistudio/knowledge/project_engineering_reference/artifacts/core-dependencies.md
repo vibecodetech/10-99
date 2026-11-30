@@ -197,3 +197,7 @@ chunkCorridorTopology.ts -> channelCorridorConflicts.ts pure median subset (remo
 
 ### v0.1.80
 chunkCorridorTopology.ts passes shared junctions/landings -> medianVehicleOpenings.ts spatial index -> medianRoadFootprint.ts (roadMiterSection.ts, northFrontLanding.ts types, roadSurfaceTriangles.ts types, medianTaperProfile.ts) -> finite station cuts -> medianEndCaps.ts/chunkMedianGeometry.ts -> actual support triangles. Same context used for drainCoverPlan.ts. tests/median-road-footprints.ts -> validateGeometry.mjs. Full generated inventory outstanding.
+
+### v0.1.84 narrow finish wiring
+
+[src/world/belcanMedianFinishEvidence.ts](../../../../src/world/belcanMedianFinishEvidence.ts) imports belcanCarriagewayEvidence.ts and type-only worldRegistryTypes.ts/chunkCorridorTypes.ts; consumer chunkRoadBuilder.ts routes existing chunkMedianGeometry.ts output to ChunkRoadGeometries.yellowCurb; narcoChunk3dManager.ts attaches that buffer via worldMaterialLibrary.ts yellowCurbMat (same physical probe, visibility, wireframe and disposal path as ordinary curb). tests/civil-corridor-integration.ts exercises actual archive and exact neutral geometry equality; scripts/validateGeometry.mjs runs it. Version invalidates existing chunkResidencyPlan.ts signature. No new L1/L2 data or support mutation. Full map regeneration and existing oversized builder/manager decomposition remain outstanding.

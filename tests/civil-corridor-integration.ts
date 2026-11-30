@@ -6,11 +6,18 @@
  * roadMarkingPolicy.ts, medianVehicleOpenings.ts and constants.ts.
  * Consumer validateGeometry.mjs. SI metres/WGS84/ASL. Real archive + synthetic
  * negative control; exact mesh/support rays. Knowledge recording-audit-register.md.
- * CHANGELOG v0.1.82 candidate; no browser acceptance.
+ * v0.1.84 actual archived yellow median batch and coordinate evidence;
+ * compare its emitted positions against the identical neutral curb emitter.
+ * CHANGELOG v0.1.84 candidate; no browser acceptance.
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as T from 'three';
+import {belcanYellowMedian} from '../src/world/belcanMedianFinishEvidence.ts';
+import {emitMedianGeometry} from '../src/planet/chunkMedianGeometry.ts';
+import {createPosNormUvBuf} from '../src/planet/chunkGeometryUtils.ts';
+import {createRoadSurfaceProjector} from '../src/planet/roadSurfaceTriangles.ts';
+import type {SurfaceStripCollider} from '../src/planet/worldCollisionSystem.ts';
 import {archivedBelcanCarriageway} from '../src/world/belcanCarriagewayEvidence.ts';
 import {shouldDrawOpposingCenterline,shouldDrawProvisionalEdgeLines} from '../src/planet/roadMarkingPolicy.ts';
 import {resolveChunkCorridorTopology} from '../src/planet/chunkCorridorTopology.ts';
@@ -46,7 +53,7 @@ assert.deepEqual(cutMedianVehicleOpenings([m],[]),[m]);
 // Independently raycast actual archived median triangles near Belcan.
 const built=buildChunkRoadsGeometry(chunk,lat,lon,my,mx,pipe,corridor);
 const mat=new T.MeshBasicMaterial({side:T.DoubleSide});
-const meshes=[built.curb,built.turf].filter((v):v is T.BufferGeometry=>v!==null).map(v=>new T.Mesh(v,mat));
+const meshes=[built.curb,built.yellowCurb,built.turf].filter((v):v is T.BufferGeometry=>v!==null).map(v=>new T.Mesh(v,mat));
 let probes=0;
 for(const s of built.strips.filter(s=>s.kind==='median'))for(const t of s.triangles??[]){
  const la=(t[0][0]+t[1][0]+t[2][0])/3,lo=(t[0][1]+t[1][1]+t[2][1])/3;
@@ -59,6 +66,20 @@ for(const s of built.strips.filter(s=>s.kind==='median'))for(const t of s.triang
  probes++;
 }
 assert.ok(probes>0,'archived fixture must exercise actual median surfaces');
+// Nonempty production-builder batch, exact original concrete geometry,
+// no color change for any unrelated road; log actual location for owner check.
+const sources=new Map(chunk.roads.map(r=>[r.id,r]));
+const selected=corridor.medians.filter(m=>belcanYellowMedian(m,sources.get(m.roadId)));
+assert.ok(selected.length>0,'western approach must actually generate yellow median geometry');
+assert.ok(built.yellowCurb,'yellow material batch missing from actual builder');
+const neutral=createPosNormUvBuf(),grass=createPosNormUvBuf(),support:SurfaceStripCollider[]=[];
+for(const m of selected){
+ assert.ok(!belcanYellowMedian(m,{...sources.get(m.roadId)!,id:'unrelated'}));
+ emitMedianGeometry(m,neutral,grass,support,createRoadSurfaceProjector(lat,lon,my,mx));
+}
+assert.deepEqual(Array.from(built.yellowCurb.getAttribute('position').array),Array.from(new Float32Array(neutral.pos)));
+const inspection=selected.reduce((best,m)=>Math.hypot(m.bx-m.ax,m.bz-m.az)>Math.hypot(best.bx-best.ax,best.bz-best.az)?m:best);
+console.log('Belcan yellow curb actual archive '+JSON.stringify({segments:selected.length,vertices:neutral.pos.length/3,roadId:inspection.roadId,lat:(inspection.lat1+inspection.lat2)/2,lon:(inspection.lon1+inspection.lon2)/2,extent:'provisional',geometryUnchanged:true}));
 for(const v of Object.values(built))if(v instanceof T.BufferGeometry)v.dispose();
 mat.dispose();
 console.log('Archived Belcan guards, measured core exclusion and '+probes+' median mesh/support probes PASS');

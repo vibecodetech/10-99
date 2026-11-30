@@ -6,6 +6,10 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.84-alpha] — One visible curb finish candidate
+- Owner requested exactly one inspectable correction following v0.1.83 visual FAIL. Route existing landscaped median concrete on the guarded Philip Goldson Highway western approach to a dedicated matte yellow painted concrete material, based on supplied May 2024 reference. Provisional paint extent/color, no claim of surveyed limits.
+- Same original solid geometry, turf, support and source coordinates. Other infrastructure defects remain open. Actual archived builder batch/neutral geometry equality assertion added to civil-corridor-integration.ts. Cloudflare and owner visual acceptance pending.
+
 ## [0.1.83-alpha] — Grade-aware pedestrian ownership and measured core top clipping
 - Owner acceptance remains 0/8. v0.1.82 Cloudflare 81/81, 695 archived median mesh/support probes, preview 5ef7d95c; no owner visual acceptance.
 - Remove proximity-only extra sidewalk endpoint breaks; reject vertically disjoint vehicle/path ownership conflicts.

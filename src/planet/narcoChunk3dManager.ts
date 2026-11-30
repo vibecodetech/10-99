@@ -25,6 +25,8 @@
  *   - ZERO external geographical network calls.
  *   - All geometries, overlays, sign atlas materials/textures and colliders are cleaned up on eviction/flush.
  * v0.1.49 concrete carriageways join the physical probe, visibility, wireframe and disposal lifecycle.
+ * v0.1.84 yellowCurb uses the same physical mesh probe and disposal path as curb;
+ * shared material owned by worldMaterialLibrary.ts. Existing size debt unchanged.
  * v0.1.42 registers explicit unpaved road geometry in the same physical probe and disposal lifecycle.
  * v0.1.43 chunkMilepostBuilder.ts contributes source-backed signs and solid collision.
  * File: src/planet/narcoChunk3dManager.ts; L3 GPU and active collider ownership.
@@ -159,6 +161,7 @@ export class NarcoChunk3dManager extends THREE.Group {
     this.debugOptions = {...this.debugOptions, ...next};
     this.materials.asphaltMat.wireframe = this.materials.unpavedMat.wireframe = this.materials.concreteRoadMat.wireframe = this.debugOptions.roadWireframe;
     this.materials.curbMat.wireframe = this.debugOptions.roadWireframe;
+    this.materials.yellowCurbMat.wireframe = this.debugOptions.roadWireframe;
     for (const entry of this.loaded.values()) {
       this.applyDebugOverlaysToEntry(entry);
     }
@@ -407,6 +410,8 @@ export class NarcoChunk3dManager extends THREE.Group {
     addMesh(roads.concreteRoad,this.materials.concreteRoadMat,false,true,true);
     addMesh(roads.curb, this.materials.curbMat, false, true, true);
     addMesh(roads.redCurb, this.materials.redCurbMat, false, true, true);
+    // Painted median retains identical visible-support and residency ownership.
+    addMesh(roads.yellowCurb, this.materials.yellowCurbMat, false, true, true);
     addMesh(roads.laneWhite, this.materials.laneWhiteMat, false, true);
     addMesh(roads.laneYellow, this.materials.laneYellowMat, false, true);
     addMesh(roads.bridgeWalkways, this.materials.concreteStructMat, true, true, true);
