@@ -6,6 +6,8 @@
  * Depends on chunkCorridorTypes.ts and ribbonBoundaryJoin.ts (types).
  * Consumers: chunkCorridorTypes.ts (station contract), medianEndCaps.ts.
  * Public MedianStation, medianStationKey, planMedianStationJoin; east/up/south
+ * v0.1.89 optional verified opponent continuation from medianWayContinuation.ts;
+ * otherwise exact prior ID contract retained.
  * metres, dimensionless owner vertex index + normalized segment fraction.
  * Contract: same owner/opponent, source station and lateral side; intersect
  * both finite strips' lateral half-planes on a common section. Reject absent,
@@ -15,6 +17,7 @@
  * Tests tests/median-station-continuity.ts, narrow-median-taper.ts; world-reconstruction.md,
  * core-dependencies.md; CHANGELOG v0.1.63-alpha. Candidate.
  */
+import {medianOwnerStationKey} from './medianWayContinuation.ts';
 import {medianWidthAt} from './medianTaperProfile.ts';
 import type {MedianStripSpec} from './chunkCorridorTypes.ts';
 import type {RibbonBoundaryJoin} from './ribbonBoundaryJoin.ts';
@@ -29,9 +32,12 @@ export function medianStationKey(m:MedianStripSpec,p:MedianStation):string{
 
 /** Intersect the two conservative lateral width envelopes at one shared
  * owner station. The shared section is not an extrapolated bridge over a gap. */
-export function planMedianStationJoin(a:MedianStripSpec,b:MedianStripSpec):RibbonBoundaryJoin|null{
+export function planMedianStationJoin(a:MedianStripSpec,b:MedianStripSpec,verifiedOpponentContinuation=false):RibbonBoundaryJoin|null{
   const p=a.endStation,q=b.startStation;
-  if(!p||!q||medianStationKey(a,p)!==medianStationKey(b,q))return null;
+  if(!p||!q)return null;
+  // The caller may authorize an ID change only after checking the actual
+  // road continuation node; the owner station and side still must match.
+  if(verifiedOpponentContinuation?medianOwnerStationKey(a,p)!==medianOwnerStationKey(b,q):medianStationKey(a,p)!==medianStationKey(b,q))return null;
   if(Math.hypot(p.e-q.e,p.s-q.s)>.00001||Math.abs(a.yEnd-b.yStart)>.002||
      Math.abs(a.aslEnd-b.aslStart)>.002)return null;
   // Use the owner's segment normals rather than the offset centers;

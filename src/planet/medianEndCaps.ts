@@ -18,19 +18,23 @@
  * v0.1.68 medianTaperProfile.ts provides owner-frame variable lateral width;
  * tests narrow-median-taper.ts; CHANGELOG v0.1.68.
  * v0.1.83 cap lengths follow each local endpoint width, not maximum profile width.
+ * v0.1.89 medianWayContinuation.ts verifies opposing source-ID seams using
+ * existing vehicle continuation nodes; cut endpoints remain excluded.
  * v0.1.87 corroborated widening divider ends use at most 0.45m longitudinal
  * rounding rather than shrinking broad terminals into long elliptical wedges.
  */
+import {medianOwnerStationKey,medianContinuationVerifier} from './medianWayContinuation.ts';
 import {medianWidthAt} from './medianTaperProfile.ts';
 import {canEmitMedianSpan} from './medianSpanLengthPolicy.ts';
 import {medianStationKey,planMedianStationJoin} from './medianStationJoin.ts';
 import {arcSegmentCount} from './arcTessellation.ts';
 import {planRibbonBoundaryJoin,ribbonJoinEdge,type RibbonBoundaryJoin} from './ribbonBoundaryJoin.ts';
 import {pushQuadUV,type PosNormUvBuf} from './chunkGeometryUtils.ts';
-import type {MedianStripSpec} from './chunkCorridorTypes.ts';
+import type {MedianStripSpec,JunctionNodeInfo} from './chunkCorridorTypes.ts';
 import type {RoadSurfacePoint,createRoadSurfaceProjector} from './roadSurfaceTriangles.ts';
 import type {DeckTriangle} from './pedestrianDeckSupport.ts';
-export function markExposedMedianEnds(medians:MedianStripSpec[]):MedianStripSpec[]{
+export function markExposedMedianEnds(medians:MedianStripSpec[],junctions?:ReadonlyMap<string,JunctionNodeInfo>):MedianStripSpec[]{
+ const verifies=junctions?medianContinuationVerifier(junctions):undefined;
  type Endpoint={m:MedianStripSpec;x:number;z:number;end:boolean};
  const grid=new Map<string,Endpoint[]>();
  const stations=new Map<string,Endpoint[]>();
@@ -40,13 +44,16 @@ export function markExposedMedianEnds(medians:MedianStripSpec[]):MedianStripSpec
   const x=end?m.bx:m.ax,z=end?m.bz:m.az,k=key(x,z),bucket=grid.get(k)??[],p={m,x,z,end};
   bucket.push(p);grid.set(k,bucket);endpoints.push(p);
   const st=end?m.endStation:m.startStation;
-  if(st){const k=medianStationKey(m,st),list=stations.get(k)??[];list.push(p);stations.set(k,list);}
+  if(st){const k=verifies?medianOwnerStationKey(m,st):medianStationKey(m,st),list=stations.get(k)??[];list.push(p);stations.set(k,list);}
  }
  const eligible=(p:Endpoint):Endpoint[]=>{
   // Provenanced spans must agree on the exact station, including the
   // opposing way and lateral side. Legacy fixtures keep the old 2mm gate.
   const st=p.end?p.m.endStation:p.m.startStation;
-  if(st)return (stations.get(medianStationKey(p.m,st))??[]).filter(q=>q.m!==p.m&&q.end!==p.end);
+  if(st)return (stations.get(verifies?medianOwnerStationKey(p.m,st):medianStationKey(p.m,st))??[]).filter(q=>{
+   const other=q.end?q.m.endStation:q.m.startStation;
+   return q.m!==p.m&&q.end!==p.end&&!!other&&(!verifies||verifies(p.m,st,q.m,other));
+  });
   // A clipped tapered endpoint is not an archival legacy seam.
   if(p.m.taper)return [];
   const found:Endpoint[]=[];
@@ -62,7 +69,7 @@ export function markExposedMedianEnds(medians:MedianStripSpec[]):MedianStripSpec
   const options=eligible(p);if(options.length!==1)continue;
   const q=options[0];if(eligible(q).length!==1)continue;
   // Both segments use the very same join object, regardless of emit order.
-  const join=p.m.endStation?planMedianStationJoin(p.m,q.m):planRibbonBoundaryJoin(asEnd(p),asEnd(q));
+  const join=p.m.endStation?planMedianStationJoin(p.m,q.m,Boolean(verifies&&q.m.startStation&&verifies(p.m,p.m.endStation,q.m,q.m.startStation))):planRibbonBoundaryJoin(asEnd(p),asEnd(q));
   if(join){ends.set(p.m,join);starts.set(q.m,join);}
  }
  // Remove isolated short fragments before mesh and occupancy consumers.

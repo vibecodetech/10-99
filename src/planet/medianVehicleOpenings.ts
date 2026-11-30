@@ -7,6 +7,7 @@
  * v0.1.83 road footprint context carries measured core residual geometry.
  * v0.1.88 medianPairedEdgeFit.ts fits small defining-road side overlaps before
  * full-width cuts; all remaining road and ring conflicts retain precedence.
+ * v0.1.89 broad-phase set contains only AABB-qualified footprints.
  * Consumer chunkCorridorTopology.ts; tests civil-corridor-integration.ts.
  * Public cutMedianVehicleOpenings; local metres, WGS84 endpoints, ASL.
  * Preserve original median grade and width on remaining spans; remove sections
@@ -51,9 +52,10 @@ export function cutMedianVehicleOpenings(medians:readonly MedianStripSpec[],road
   for(let x=Math.floor((Math.min(m.ax,m.bx)-pad)/CELL);x<=Math.floor((Math.max(m.ax,m.bx)+pad)/CELL);x++)
   for(let z=Math.floor((Math.min(m.az,m.bz)-pad)/CELL);z<=Math.floor((Math.max(m.az,m.bz)+pad)/CELL);z++)
   for(const s of grid.get(x+'_'+z)??[]){
-   if(seen.has(s))continue;seen.add(s);
+   if(seen.has(s))continue;
    if(s.maxX<Math.min(m.ax,m.bx)-pad||s.minX>Math.max(m.ax,m.bx)+pad||
       s.maxZ<Math.min(m.az,m.bz)-pad||s.minZ>Math.max(m.az,m.bz)+pad)continue;
+   seen.add(s);
   }
   m=fitPairedMedianEdges(original,[...seen],context?.metric);
   // Preserve the ORIGINAL conservative measured core exclusion even if a

@@ -57,7 +57,8 @@
  * medianVehicleOpenings.ts before shared joins. v0.1.80 medianRoadFootprint.ts uses actual road cross-sections and grades
  * before final caps/joins; tests median-road-footprints.ts.
  * v0.1.88 supplies the actual anchor metric for bounded paired edge fitting;
- * tests paired-median-edge-fit.ts. Existing broader polygon union remains open.
+ * tests paired-median-edge-fit.ts. v0.1.89 final median joins receive verified
+ * junction continuations; tests median-way-continuation.ts. Broader polygon union remains open.
  * v0.1.85 inferredSidewalkFragments.ts runs after ownership cuts and before
  * drain covers; suppress only short internally disconnected inferred components.
  * Tests inferred-sidewalk-fragments.ts. Oversized existing topology remains refactor debt.
@@ -650,7 +651,7 @@ export function resolveChunkCorridorTopology(
   // Share the exact ordinary road section context across both finite conflict
   // passes. No median is exempt solely due to way identity or direction.
   const landings=northFrontLandingSections(chunk.roads,metersPerLat,metersPerLon);
-  const medians=markExposedMedianEnds(cutMedianVehicleOpenings(measuredPavements.length?suppressMeasuredMedians(dryMedians):dryMedians,resolvedRoads,{junctions,landings,roundabouts,metric:{metersPerLat,metersPerLon}},roundabouts));
+  const medians=markExposedMedianEnds(cutMedianVehicleOpenings(measuredPavements.length?suppressMeasuredMedians(dryMedians):dryMedians,resolvedRoads,{junctions,landings,roundabouts,metric:{metersPerLat,metersPerLon}},roundabouts),junctions);
 
   // 6. Mid-segment road crossing & T-junction sidewalk break resolution
   //    Ensures sidewalks and curbs NEVER obstruct intersecting streets!

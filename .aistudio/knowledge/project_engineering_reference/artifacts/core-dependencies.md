@@ -217,3 +217,7 @@ worldRegistryTypes.ts optional CurbFinishEvidence/CurbFinishTarget -> [curbFinis
 ### v0.1.88 paired median edge fitting
 
 [medianPairedEdgeFit.ts](../../../../src/planet/medianPairedEdgeFit.ts) consumes medianRoadFootprint.ts overlap polygon/road identity and medianTaperProfile.ts; medianVehicleOpenings.ts calls with actual anchor metric from chunkCorridorTopology.ts, then performs existing full-width cuts. Same MedianStripSpec drives medianEndCaps.ts, chunkMedianGeometry.ts, occupancy and support. tests/paired-median-edge-fit.ts -> validateGeometry.mjs. Full dependency inventory and existing oversized topology refactor remain outstanding.
+
+### v0.1.89 median source-way seams
+
+[medianWayContinuation.ts](../../../../src/planet/medianWayContinuation.ts) consumes JunctionNodeInfo.continuation (roadContinuationNodes.ts) and MedianStation type. medianEndCaps.ts indexes exact owner stations and verifies opposing-way changes before medianStationJoin.ts fits the shared section. chunkCorridorTopology.ts supplies junctions. Both concrete and turf use unchanged shared section emitter; medianVehicleOpenings.ts fixes candidate set. tests/median-way-continuation.ts -> validateGeometry.mjs. Full generated inventory outstanding.

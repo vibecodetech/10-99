@@ -6,6 +6,11 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.89-alpha] — Audit median continuity across verified opposing source-way splits
+- Shared production median pipeline already applies v0.1.88 to all eligible inferred paired major roads independent of coordinates or finish. Audit found source ID changes prevent otherwise valid station joins.
+- Permit exact same-owner stations to join across verified opposing vehicle continuation nodes; no cut endpoint recovery, unrelated road joins, owner-ID changes or extrapolation. Correct road footprint broad-phase candidate set.
+- Added before/after actual mesh/support fixtures for concrete and grass and archive diagnostics. No full polygon union or universal coverage claim. Cloudflare/owner pending.
+
 ## [0.1.88-alpha] — Preserve median continuity at small paired-road edge overlaps
 - Owner v0.1.87 visual acceptance FAIL: both grass and concrete dividers remain fragmented. Previous width expansion is not a full polygon repair.
 - Expose actual finite road/median overlap polygon and road identity. For a provenanced pair only, fit bounded lateral encroachment rather than cut all median width. Preserve actual source stations and exact mesh/support; recheck remaining vehicle conflicts and original measured ring exclusion. No new footprint beyond original candidate.
