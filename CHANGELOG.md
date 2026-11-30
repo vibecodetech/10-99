@@ -6,6 +6,11 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.66-alpha] — Finite residual junction surfaces and through-side sidewalks
+- Owner videos 201514 (25.4s) and 201918 (70.43s), v0.1.64: circular pavement patches/paint conflicts, incomplete sidewalk connections, narrow median fragments and exposed channels. Build v0.1.65 succeeded.
+- Replace unconditional production junction fan with finite convex difference against actual compatible-grade local road/sidewalk tops; emit/register only residual triangles. Preserve uncut opposite sidewalk on internal gently aligned through-road nodes, without blocking genuine side-street openings.
+- 73 geometry suites registered; Cloudflare pending. Full curved corner returns, road-road union, roundabout paint, median underfill, drainage enclosure evidence, general terrain penetration and underground infrastructure remain open. Median geometry unchanged.
+
 ## [0.1.65-alpha] — Shared curved road and sidewalk cross-way sections
 - Owner MS200716 video (225.17s, 23 samples) and seven screenshots approve the continuous median direction, not entire geometry. Preserve median implementation unchanged.
 - Bounded same-street gentle bends across exact mapped way splits use one shared mitered road/sidewalk cross-section; remove duplicate road endpoint extension and false adjacent sidewalk cuts only at that verified seam. Genuine branches, mixed finishes, sharp/short bends and water crossings retain existing handling.

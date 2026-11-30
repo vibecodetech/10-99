@@ -13,7 +13,8 @@
  * Albert fully lowered cuts use asphalt plus optional provisional painted bands, not raised sidewalk; bridge landings unchanged.
  * Depends also on roadCrossingPaint.ts and roadCrossingIntervals.ts; tests/hotel-crossings.ts,
  * tests/reality-first.ts. v0.1.27 sidewalkOpenSpans preserves every positive crossing cut.
- * Limits: provisional 0.6 m ramp transitions; not surveyed accessibility or
+ * v0.1.66 optional per-side trim preserves independently uncut through-side sidewalks.
+ * Tests junction-gap-surfaces.ts. Limits: provisional 0.6 m ramp transitions; not surveyed accessibility or
  * driveway elevation; actual approach acceptance requires real-data regression.
  * Tests: tests/north-front-landing.ts, tests/north-front-real-crossing.ts, tests/albert-frontage-repair.ts.
  * Knowledge: recording-audit-register.md, CHANGELOG.md. Status: CI pending.
@@ -33,6 +34,7 @@ type Interval=readonly[number,number];
 type Span={u0:number;u1:number;step0:number;step1:number};
 type Inputs={rc:ResolvedRoadCorridor;i:number;segLen:number;trimStart:number;trimEnd:number;
   step:number;width:number;v0:number;v1:number;left:Side;right:Side;landing:boolean;
+  sideTrimStart?:readonly [number,number];sideTrimEnd?:readonly [number,number];
   curb:PosNormUvBuf;edgePaint?:PosNormUvBuf;crossingAsphalt?:PosNormUvBuf;crossingPaint?:PosNormUvBuf;strips:SurfaceStripCollider[];supportTriangles:ReturnType<typeof createRoadSurfaceProjector>};
 
 /** Cover the whole normalized landing, using zero curb height inside actual cut
@@ -51,10 +53,13 @@ export function landingSidewalkSpans(cuts:readonly Interval[],segLen:number,step
 
 export function emitRoadSidewalkSpans(c:Inputs):void{
   const {rc,i,segLen,trimStart,trimEnd,step,width,v0,v1,landing}=c;
-  const start=trimStart/segLen,end=1-trimEnd/segLen;
-  // Keep ordinary sidewalk exclusions unchanged outside explicitly identified continuous aprons.
-  if(!landing&&end-start<=.08/segLen)return;
   for(const isLeft of [true,false]){
+    // The two sides may have different real junction conflicts. Landing
+    // profiles continue to use the original common trim/ramp contract.
+    const side=isLeft?0:1;
+    const start=(landing?trimStart:c.sideTrimStart?.[side]??trimStart)/segLen;
+    const end=1-(landing?trimEnd:c.sideTrimEnd?.[side]??trimEnd)/segLen;
+    if(!landing&&end-start<=.08/segLen)continue;
     if((isLeft?rc.leftEdgeMode[i]:rc.rightEdgeMode[i])!=='sidewalk')continue;
     const cuts=isLeft?rc.leftSidewalkBreaks[i]:rc.rightSidewalkBreaks[i];
     const [inA,inB,outA,outB]=isLeft?c.left:c.right;

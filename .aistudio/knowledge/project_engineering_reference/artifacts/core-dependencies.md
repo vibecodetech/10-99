@@ -152,3 +152,6 @@ belizeOsmExtractor.mjs → worldRegistryTypes.ts enclosure → chunkCorridorTopo
 
 ### v0.1.65
 roadContinuationSection.ts (pure finite miter) → roadContinuationNodes.ts (identity/grade/finish admission via roadSurfaceAppearance.ts) → JunctionNodeInfo.continuation (chunkCorridorTypes.ts) → chunkRoadBuilder.ts (mesh and exact support) and chunkCorridorTopology.ts (adjacent rectangle exclusion). Existing chunkResidencyPlan.ts serializes junction records. tests/curved-road-continuation.ts and tests/sidewalk-continuation.ts → scripts/validateGeometry.mjs. Full generated inventory outstanding.
+
+### v0.1.66
+finitePolygonDifference.ts -> junctionGapGeometry.ts -> chunkRoadBuilder.ts (residual surfaces only, exact disk triangles). Existing legacy junctionPadGeometry.ts retained for direct fixtures. throughSidewalkContinuity.ts -> chunkRoadBuilder.ts -> roadSidewalkSpans.ts (per-side finite trims). tests/junction-gap-surfaces.ts -> scripts/validateGeometry.mjs. No median or L2 changes. Full dependency inventory outstanding.

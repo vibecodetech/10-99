@@ -58,6 +58,9 @@
  * tests/construction-elevation-dependencies.ts. No change to terrain coordinates or units.
  * v0.1.65 shared cross-way road/sidewalk miter from roadContinuationSection.ts;
  * tests/curved-road-continuation.ts. True junction corner reconstruction remains open.
+ * v0.1.66 junctionGapGeometry.ts emits only residual junction footprint after
+ * ordinary top construction; throughSidewalkContinuity.ts preserves uncut through side.
+ * tests/junction-gap-surfaces.ts. Complete corner fillets and road-road union remain open.
  */
 
 import * as THREE from 'three';
@@ -69,7 +72,8 @@ import type {NarcoChunkData} from '../world/worldRegistryTypes.ts';
 import {emitCulvertStructures} from './chunkCulvertStructures.ts';
 import {buildContinuousBridge} from './chunkBridgeBuilder.ts';
 import {drapeRoadPaintTail} from './roadPaintDrape.ts';
-import {emitJunctionPad} from './junctionPadGeometry.ts';
+import {createJunctionGapIndex,emitJunctionGap} from './junctionGapGeometry.ts';
+import {uncutThroughSide} from './throughSidewalkContinuity.ts';
 import {createRoadSurfaceProjector} from './roadSurfaceTriangles.ts';
 import {northFrontLandingSections,isNorthFrontLandingSegment,NORTH_FRONT_BEFORE,NORTH_FRONT_AFTER} from './northFrontLanding.ts';
 import {emitOpenFootway} from './roadFootwaySpans.ts';
@@ -208,13 +212,15 @@ export function buildChunkRoadsGeometry(
     const finish=roadSurfaceFinish(rc.road),previous=junctionFinishes.get(p.key);
     junctionFinishes.set(p.key,previous===undefined||previous===finish?finish:'asphalt');
   }
-  // Pass 2: Junction pads and identical disk colliders
+  // Junction surfaces are emitted after ordinary pavement so the gap mesh
+  // can subtract exact already-owned top triangles. Record candidates only.
+  const junctionCandidates:import('./chunkCorridorTypes.ts').JunctionNodeInfo[]=[];
   for (const node of corridor.junctions.values()) {
     if (node.count < 2 || node.maxHalfW < 2.0 || node.insideRoundabout || !ownsJunction(node.key)) continue;
     // Circular cores own circulating pavement. Do not superimpose a generic
     // junction disk at a mapped ring connection, creating a bulging lobe.
     if(corridor.roundabouts.some(rb=>{const d=Math.hypot(node.e-rb.info.cx,node.s-rb.info.cz);return rb.curve?.circular&&d>rb.innerRadiusM+.3&&d<rb.outerRadiusM-.3;}))continue;
-    disks.push(emitJunctionPad(surfaceBuffer(junctionFinishes.get(node.key)??'asphalt'),node,anchorLat,anchorLon,metersPerLat,metersPerLon));
+    junctionCandidates.push(node);
   }
 
   // Pass 3: Mitered road ribbons, continuous outer sidewalks, markings & roundabouts
@@ -411,7 +417,12 @@ export function buildChunkRoadsGeometry(
       // The same emitter owns ordinary interrupted sidewalks and continuous
       // lowered landing aprons, including the exact visible support triangles.
       if(!isRoundabout&&!rc.segInRoundaboutZone[i]&&(rc.leftEdgeMode[i]==='sidewalk'||rc.rightEdgeMode[i]==='sidewalk')){
+        // A through street's uncut opposite sidewalk does not terminate at
+        // a side-street junction. Explicit crossing cuts retain precedence.
+        const keep=(idx:number,left:boolean)=>!albertApron&&!corridor.bridgeAbutments.has(pts[idx].key)&&uncutThroughSide(rc,idx,left);
         emitRoadSidewalkSpans({rc,i,segLen,trimStart,trimEnd,step:swStepH,width:swW,v0,v1,
+          sideTrimStart:[keep(i,true)?0:trimStart,keep(i,false)?0:trimStart],
+          sideTrimEnd:[keep(i+1,true)?0:trimEnd,keep(i+1,false)?0:trimEnd],
           left:[lA,lB,leftOuterSw[i],leftOuterSw[i+1]],right:[rA,rB,rightOuterSw[i],rightOuterSw[i+1]],
           // Fill sidewalk breaks with lowered, grade-following crossing aprons.
           // Paint is a narrow road-facing curb overlay, not a second pavement.
@@ -497,6 +508,16 @@ export function buildChunkRoadsGeometry(
         name: `${island.name} Island`,
         triangles:islandSupportTriangles(islandParts,anchorLat,anchorLon,metersPerLat,metersPerLon),
       });
+    }
+  }
+
+  // Fill only residual junction pavement not already supplied by the actual
+  // local road/sidewalk tops. Avoid duplicate round patches and phantom support.
+  if(junctionCandidates.length){
+    const candidates=createJunctionGapIndex(strips,anchorLat,anchorLon,metersPerLat,metersPerLon);
+    for(const node of junctionCandidates){
+      const gap=emitJunctionGap(surfaceBuffer(junctionFinishes.get(node.key)??'asphalt'),node,anchorLat,anchorLon,metersPerLat,metersPerLon,candidates(node));
+      if(gap)disks.push(gap);
     }
   }
 
