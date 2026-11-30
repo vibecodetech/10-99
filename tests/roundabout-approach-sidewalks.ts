@@ -8,9 +8,11 @@
  * Contract: positive new visible/support coverage vs old whole-zone
  * sidewalk suppression at measured roundabout approaches; no new support
  * within circulating disk, exact mesh height. No surveyed route or browser
- * acceptance. Knowledge recording-audit-register.md; CHANGELOG v0.1.71.
+ * acceptance. v0.1.77 grade-separated median exclusion controls.
+ * Knowledge recording-audit-register.md; CHANGELOG v0.1.71.
  */
 import assert from 'node:assert/strict';
+import {medianGradesCompatible,finiteMedianSpan} from '../src/planet/medianPairPolicy.ts';
 import {CorridorObstacleIndex} from '../src/planet/corridorObstacleIndex.ts';
 import fs from 'node:fs';
 import * as T from 'three';
@@ -33,6 +35,13 @@ const cut=roundaboutRibbonCut({x:-10,z:0},{x:10,z:0},{x:0,z:0},5);
 assert.deepEqual(cut,[.25,.75]);
 assert.equal(roundaboutRibbonCut({x:-10,z:6},{x:10,z:6},{x:0,z:0},5),null);
 assert.deepEqual(roundaboutRibbonCut({x:0,z:0},{x:2,z:0},{x:0,z:0},5),[0,1]);
+// Finite opposing road grade controls; existing archived mesh/support probes remain.
+const ga={e:0,s:0,y:2},gb={e:20,s:0,y:2},gc={e:20,s:8,y:2},gd={e:0,s:8,y:2};
+const gs=finiteMedianSpan(ga,gb,gc,gd,3,3);assert.ok(gs);
+assert.equal(medianGradesCompatible(ga,gb,gc,gd,0,0,gs.lo,gs.hi),true);
+assert.equal(medianGradesCompatible(ga,gb,{...gc,y:4},{...gd,y:4},0,0,gs.lo,gs.hi),false);
+assert.equal(medianGradesCompatible(ga,gb,{...gc,y:3},gd,0,0,gs.lo,gs.hi),false);
+assert.equal(medianGradesCompatible(ga,gb,gc,gd,0,1,gs.lo,gs.hi),false);
 // Use the complete source chunk, including actual opposing ways, mapped
 // paths, channel obstructions and buildings rather than a fabricated T.
 const pack=JSON.parse(fs.readFileSync('public/narco-world/regions/belize/chunk_packs/pack_r9_c5.json','utf8')) as Record<string,NarcoChunkData>;

@@ -6,6 +6,10 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.77-alpha] — Grade-aware roundabout approach sidewalks
+- AUD-02: preserve sidewalks beside grade-incompatible opposing carriageways; retain same-grade median exclusions and existing ring, crossing and obstacle checks.
+- Extend grade controls; archived Belize City mesh/ray/support tests retained. Exact Cloudflare validation pending.
+
 ## [0.1.76-alpha] — Respect explicit open-drain evidence in median ownership
 - v0.1.75 exact Cloudflare build/deploy PASS. Retrospective audit v0.1.61–.75 identified conflicting channel/median ownership and additional repair candidates.
 - Explicitly open drains now reject inferred overlapping solid medians using existing finite channel conflict checks and bank reserve. Covered/unknown drain behavior unchanged, pending full enclosure audit.

@@ -11,6 +11,7 @@
  * Actual mitered side section midpoint plus max half-section radius bounds
  * every emitted ribbon point. Clip finite circle intersection independently
  * by side; preserve mapped path/vehicle cut precedence in subsequent pass.
+ * v0.1.77: paired inner cuts require compatible finite surface grades, including layer offsets.
  * Restored sides reject conservative wet/building bounds and paired inner
  * spans. Drain inference runs before restoration; median rules unchanged.
  * No new ring sidewalk, splitter island, source movement, survey, or
@@ -21,7 +22,7 @@ import {pointToSegmentDist2D,type ResolvedRoadCorridor,type RoundaboutEnvelope,t
 import {roadMiterSection} from './roadMiterSection.ts';
 import {northFrontLandingSections,NORTH_FRONT_BEFORE,NORTH_FRONT_AFTER} from './northFrontLanding.ts';
 import {roadSidewalkSides} from './roadSidewalkPolicy.ts';
-import {canPairCarriageways,finiteMedianSpan} from './medianPairPolicy.ts';
+import {canPairCarriageways,finiteMedianSpan,medianGradesCompatible} from './medianPairPolicy.ts';
 import {pedestrianOpenSpans} from './roadCrossingIntervals.ts';
 import {isAlbertContinuousApron} from '../world/albertStreetEvidence.ts';
 import type {NarcoChunkData} from '../world/worldRegistryTypes.ts';
@@ -88,7 +89,7 @@ export function restoreRoundaboutApproachSidewalks(roads:ResolvedRoadCorridor[],
     // sidewalk simply because median pairing still skips the approach.
     for(const q of paired)for(let j=0;j+1<q.pts.length;j++){
      const span=finiteMedianSpan(a,b,q.pts[j],q.pts[j+1],r.halfW,q.halfW,r.road.oneway==='-1',q.road.oneway==='-1');
-     if(span&&span.side===side)cuts.push([span.lo,span.hi]);
+     if(span&&span.side===side&&medianGradesCompatible(a,b,q.pts[j],q.pts[j+1],r.layerY,q.layerY,span.lo,span.hi))cuts.push([span.lo,span.hi]);
     }
     if(!pedestrianOpenSpans([...breaks[i],...cuts]).some(([u,v])=>(v-u)*len>=.05))continue;
     mode[i]='sidewalk';breaks[i].push(...cuts);flags[i]=true;
