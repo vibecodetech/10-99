@@ -6,6 +6,11 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.93-alpha] — Repair small polygon triangle physical support
+- Cloudflare v0.1.91 and v0.1.92 both finished 87/88; heap failures absent in v0.1.92; complex divider residual suite PASS (34/34 nonempty archive candidates). Remaining blocker: civil-corridor-integration.ts:64 rejects an emitted triangle at its own centroid.
+- Replace fixed degree-squared determinant cutoff in deckTriangleElevation with scale-relative singularity detection. Project actual Float32 polygon top vertices; skip triangles collapsed by GPU quantization. Add independent small triangle and collapsed triangle controls, preserve existing archive assertions.
+- Cloudflare validation pending; deployed preview remains v0.1.89 until a successful build. No complete visual acceptance claim.
+
 ## [0.1.92-alpha] — Bound complex divider construction and repair obstacle search
 - Cloudflare v0.1.90 observed heap exhaustion in civil-corridor-integration and inferred-sidewalk-fragments; v0.1.91 unverified at audit. No heap increase.
 - Bound stored clip count/vertices, reject disjoint AABBs before convex difference, budget actual intermediate work and retained vertices, and replace quadratic perimeter rescans with event sweep.

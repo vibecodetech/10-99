@@ -10,7 +10,8 @@
  * Explicit boundary T-junction cancellation and archived production diagnostics.
  * v0.1.91 independent concave outline/duplicate clip area and ray controls.
  * v0.1.92 bounded repeated/disjoint clip stress, explicit overflow and safe
- * fallback mesh/support. Existing archive regression gate remains unchanged.
+ * fallback mesh/support. v0.1.93 sub-millimetre geographic support and
+ * collapsed Float32 controls. Existing archive regression gate unchanged.
  * No survey, browser acceptance, or persistent source modification.
  * Knowledge recording-audit-register.md; CHANGELOG v0.1.90 candidate.
  */
@@ -109,6 +110,25 @@ for(const [x,z,expected] of [[1,1,false],[3,3,false],[3,1,true],[1,3,true],[1.8,
  if(hit&&support!==null)assert.ok(Math.abs(hit.point.y-support)<.001);
 }
 concaveGeometry.dispose();
+// A real projected triangle with area below the previous fixed 1e-16
+// degree² cutoff still has a visible, well-conditioned physical surface.
+const tiny=[p(100,100),p(100.001,100),p(100,100.001)];
+const tinyProject=createRoadSurfaceProjector(17.5043,-88.1964,my,mx);
+const tinyBuf=createPosNormUvBuf(),tinySupport=emitClippedMedianPolygon(tinyBuf,tiny,[],0,.24,[],tinyProject);
+assert.equal(tinySupport.length,1);
+const tv=tinySupport[0],la=(tv[0][0]+tv[1][0]+tv[2][0])/3,lo=(tv[0][1]+tv[1][1]+tv[2][1])/3;
+const th=deckTriangleElevation(tinySupport,la,lo);assert.ok(th!==null);
+const tinyGeometry=toBufferGeometry(tinyBuf)!;
+const tinyMesh=new T.Mesh(tinyGeometry,mat);
+const tx=(lo+88.1964)*mx,tz=(17.5043-la)*my;
+assert.ok(new T.Raycaster(new T.Vector3(tx,10,tz),new T.Vector3(0,-1,0)).intersectObject(tinyMesh).some(h=>h.face&&h.face.normal.y>.5));
+assert.equal(deckTriangleElevation(tinySupport,la+.01,lo),null);
+assert.equal(deckTriangleElevation([[tv[0],tv[0],tv[0]]],la,lo),null);
+tinyGeometry.dispose();
+// A finite double-precision face can collapse at a far local Float32
+// origin. It must not register physical support absent from the GPU mesh.
+const collapsed=createPosNormUvBuf();
+assert.equal(emitClippedMedianPolygon(collapsed,[p(10000,10000),p(10000.0001,10000),p(10000,10000.0001)],[],0,.24,[],tinyProject).length,0);
 // Repeated clips must not repeatedly subdivide safe faces. Hundreds of
 // irrelevant rings must not increase the residual area or face count.
 const obstacle={ring:duplicateClip,bounds:polygonBounds(duplicateClip)};

@@ -14,7 +14,9 @@
  * No general union between unjoined candidates, survey or new land area.
  * Tests complex-divider-polygons.ts; knowledge recording-audit-register.md;
  * v0.1.92 bounded residual work via medianPolygonBudget.ts; caller rolls
- * back both layers before conservative fallback. Cloudflare pending.
+ * back both layers before conservative fallback. v0.1.93 project the actual
+ * Float32 top vertices, reject collapsed GPU triangles before emission.
+ * Cloudflare pending.
  */
 import {ShapeUtils,Vector2} from 'three';
 import {boundedResidualFaces,MedianPolygonBudget,polygonBounds} from './medianPolygonBudget.ts';
@@ -59,7 +61,9 @@ export function emitClippedMedianPolygon(buf:PosNormUvBuf,ring:readonly P[],clip
    faces.push(face);
    // Each convex residual face is triangulated without crossing a notch.
    for(let j=1;j+1<face.length;j++){
-    const [p,q,r]=[face[0],face[j],face[j+1]];
+    // The GPU buffer is Float32. Project exactly those representable
+    // vertices, not an ideal double-precision triangle that may collapse.
+    const [p,q,r]=[face[0],face[j],face[j+1]].map(v=>({x:Math.fround(v.x),y:Math.fround(v.y),z:Math.fround(v.z)}));
     const ux=q.x-p.x,uy=q.y-p.y,uz=q.z-p.z,vx=r.x-p.x,vy=r.y-p.y,vz=r.z-p.z;
     const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,n=Math.hypot(nx,ny,nz);
     if(n<=1e-9||ny<=0)continue;

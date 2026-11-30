@@ -233,3 +233,7 @@ finitePolygonDifference.ts exports cleanPolygonRing and avoids zero-length edges
 ### v0.1.92 bounded complex polygon audit
 
 [medianPolygonBudget.ts](../../../../src/planet/medianPolygonBudget.ts) depends on finitePolygonDifference.ts; consumer medianPolygonMesh.ts. Typed overflow handled atomically by chunkMedianGeometry.ts with [medianPolygonFallback.ts](../../../../src/planet/medianPolygonFallback.ts) (medianTaperProfile.ts, roadCrossingIntervals.ts, corridor types). medianPolygonPlan.ts caps stored obstacles; medianVehicleOpenings.ts expands relevant road query, polygonResidualBoundary.ts sweeps active edge intervals. tests/complex-divider-polygons.ts covers repeated/disjoint clips, overflow and safe fallback. Full generated inventory outstanding.
+
+### v0.1.93 polygon support precision
+
+pedestrianDeckSupport.ts (pure geographic barycentric query, consumers worldCollisionSystem.ts/buildingRoofSupport.ts/buildingSlabCollision.ts) now rejects numerically singular determinants relative to their operands, not fixed area. medianPolygonMesh.ts projects Float32 top vertices into the existing roadSurfaceTriangles.ts contract; collapsed triangles are not registered. tests/complex-divider-polygons.ts adds small and collapsed controls; civil-corridor-integration.ts remains unchanged. Full inventory regeneration outstanding.
