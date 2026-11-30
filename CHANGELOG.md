@@ -6,6 +6,11 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.60-alpha] — Shared continuous ribbon cross-sections
+- v0.1.59 exact Cloudflare 66/66 geometry and release PASS, preview https://e3de59a3-10-99.10-99.workers.dev.
+- Owner direction: retain current Three.js/custom engine and graphics; prioritize natural physical shape, not rendering migration. Add reusable finite ribbon boundary join for compatible coincident same-owner median segments. Curb and grass inset share boundary vertices, no independent rectangular seam, no expanded miter or bridging a clipped gap.
+- 67 suites registered, exact validation pending. No global adoption outside median consumer yet; complete road/path polygon union, tangent flares and surveyed boundaries remain open.
+
 ## [0.1.59-alpha] — Adaptive junction regression and legacy identity compatibility
 - Retain the independent mesh/collider negative test inside the ideal radius but outside the actual fan chord. Compute the probe from the emitted vertex count instead of a stale fixed 16-sided assumption. Assert adaptive resolution.
 - Treat absent archival name/ref as empty (never sufficient identity), avoiding a legacy-data exception in median pairing. No geometry policy relaxed.

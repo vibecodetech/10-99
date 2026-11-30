@@ -209,3 +209,6 @@ medianPairPolicy.ts → chunkCorridorTypes.ts limits inferred pairing to same na
 
 ### v0.1.59 follow-up
 Adaptive junction parity fixture derives the outside-chord negative sample from actual emitted fan count, preserves original positive/negative coverage and rejects <32 segments. medianPairPolicy.ts handles missing legacy identity as empty, never sufficient evidence. Exact Cloudflare validation pending.
+
+### v0.1.60 geometry-first owner direction
+Retain existing custom Three.js engine/graphics. Prioritize coordinated naturally curved physical geometry over renderer replacement. ribbonBoundaryJoin.ts → medianEndCaps.ts → chunkMedianGeometry.ts → chunkRoadBuilder.ts. Compatible unambiguous same-owner endpoints within 2mm horizontally/vertically and <=45° turn share unit bisector and minimum existing width; no enlarged miter or gap bridging. Curb/turf share exact boundary vertices and physical triangles. This is reusable but only wired to medians in this revision. tests/ribbon-boundary-join.ts 25 planned ray/support probes plus negative controls; 67 registered, exact validation pending. Complete curb returns, variable-width corridor polygon union, sidewalk/cycleway grade, real roundabout approach geometry and full code-map regeneration open.

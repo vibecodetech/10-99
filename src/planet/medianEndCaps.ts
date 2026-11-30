@@ -4,28 +4,44 @@
  * Depends on chunkCorridorTypes.ts, chunkGeometryUtils.ts, roadSurfaceTriangles.ts,
  * pedestrianDeckSupport.ts. Consumers chunkCorridorTopology.ts/chunkMedianGeometry.ts.
  * Local metres; deterministic. Rounded caps remain inside original strip extent,
- * follow grade, and emit exact top triangles. Connected ends remain square.
- * No survey or full curved island union. Tests median-boundary-continuity.ts.
+ * follow grade, and emit exact top triangles. v0.1.60 ribbonBoundaryJoin.ts
+ * supplies shared cross-sections at unambiguous coincident same-owner joins.
+ * No survey or full curved island union. Tests median-boundary-continuity.ts,
+ * ribbon-boundary-join.ts.
  * Knowledge world-reconstruction.md; CHANGELOG v0.1.58. Candidate.
  */
+import {planRibbonBoundaryJoin,ribbonJoinEdge,type RibbonBoundaryJoin} from './ribbonBoundaryJoin.ts';
 import {pushQuadUV,type PosNormUvBuf} from './chunkGeometryUtils.ts';
 import type {MedianStripSpec} from './chunkCorridorTypes.ts';
 import type {RoadSurfacePoint,createRoadSurfaceProjector} from './roadSurfaceTriangles.ts';
 import type {DeckTriangle} from './pedestrianDeckSupport.ts';
 export function markExposedMedianEnds(medians:MedianStripSpec[]):MedianStripSpec[]{
- const grid=new Map<string,{m:MedianStripSpec;x:number;z:number;end:boolean}[]>();
+ type Endpoint={m:MedianStripSpec;x:number;z:number;end:boolean};
+ const grid=new Map<string,Endpoint[]>();
  const key=(x:number,z:number)=>Math.floor(x/.5)+'_'+Math.floor(z/.5);
+ const endpoints:Endpoint[]=[];
  for(const m of medians)for(const end of [false,true]){
-  const x=end?m.bx:m.ax,z=end?m.bz:m.az,k=key(x,z),bucket=grid.get(k)??[];
-  bucket.push({m,x,z,end});grid.set(k,bucket);
+  const x=end?m.bx:m.ax,z=end?m.bz:m.az,k=key(x,z),bucket=grid.get(k)??[],p={m,x,z,end};
+  bucket.push(p);grid.set(k,bucket);endpoints.push(p);
  }
- const connected=(m:MedianStripSpec,end:boolean)=>{
-  const x=end?m.bx:m.ax,z=end?m.bz:m.az;
-  for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++)for(const p of grid.get(key(x+dx*.5,z+dz*.5))??[]){
-   if(p.m!==m&&p.m.roadName===m.roadName&&p.end!==end&&Math.hypot(p.x-x,p.z-z)<.35)return true;
-  }return false;
+ const eligible=(p:Endpoint):Endpoint[]=>{
+  const found:Endpoint[]=[];
+  for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++)for(const q of grid.get(key(p.x+dx*.5,p.z+dz*.5))??[]){
+   // Never connect across different road ownership or a finite clipped gap.
+   if(q.m!==p.m&&q.m.roadId===p.m.roadId&&q.m.roadName===p.m.roadName&&q.end!==p.end&&Math.hypot(q.x-p.x,q.z-p.z)<=.002)found.push(q);
+  }return [...new Set(found)];
  };
- return medians.map(m=>({...m,roundStart:!connected(m,false),roundEnd:!connected(m,true)}));
+ const starts=new Map<MedianStripSpec,RibbonBoundaryJoin>(),ends=new Map<MedianStripSpec,RibbonBoundaryJoin>();
+ const asEnd=(p:Endpoint)=>({x:p.x,z:p.z,y:p.end?p.m.yEnd:p.m.yStart,ux:p.m.bx-p.m.ax,uz:p.m.bz-p.m.az,widthM:p.m.widthM});
+ for(const p of endpoints){
+  if(!p.end)continue;
+  const options=eligible(p);if(options.length!==1)continue;
+  const q=options[0];if(eligible(q).length!==1)continue;
+  // Both segments use the very same join object, regardless of emit order.
+  const join=planRibbonBoundaryJoin(asEnd(p),asEnd(q));
+  if(join){ends.set(p.m,join);starts.set(q.m,join);}
+ }
+ return medians.map(m=>({...m,startJoin:starts.get(m),endJoin:ends.get(m),roundStart:!starts.has(m),roundEnd:!ends.has(m)}));
 }
 export function emitRoundedMedian(buf:PosNormUvBuf,m:MedianStripSpec,width:number,offset:number,height:number,project:ReturnType<typeof createRoadSurfaceProjector>):DeckTriangle[]{
  const len=Math.hypot(m.bx-m.ax,m.bz-m.az),ux=(m.bx-m.ax)/len,uz=(m.bz-m.az)/len,nx=-uz,nz=ux;
@@ -36,8 +52,10 @@ export function emitRoundedMedian(buf:PosNormUvBuf,m:MedianStripSpec,width:numbe
  const ring:RoadSurfacePoint[]=[];
  // Inward half-ellipses; no end extends outside the original finite strip.
  if(m.roundStart){for(let i=0;i<=12;i++){const a=Math.PI*i/12;ring.push(p(start+cap-cap*Math.sin(a),r*Math.cos(a)));}}
+ else if(m.startJoin)ring.push(ribbonJoinEdge(m.startJoin,1,inset,offset+height/2),ribbonJoinEdge(m.startJoin,-1,inset,offset+height/2));
  else ring.push(p(start,r),p(start,-r));
  if(m.roundEnd){for(let i=0;i<=12;i++){const a=Math.PI*i/12;ring.push(p(end-cap+cap*Math.sin(a),-r*Math.cos(a)));}}
+ else if(m.endJoin)ring.push(ribbonJoinEdge(m.endJoin,-1,inset,offset+height/2),ribbonJoinEdge(m.endJoin,1,inset,offset+height/2));
  else ring.push(p(end,-r),p(end,r));
  const center=p((start+end)/2,0),triangles:DeckTriangle[]=[];
  for(let i=0;i<ring.length;i++){
@@ -51,7 +69,9 @@ export function emitRoundedMedian(buf:PosNormUvBuf,m:MedianStripSpec,width:numbe
   if(n<1e-9)continue;
   for(const q of [center,a,b]){buf.pos.push(q.x,q.y,q.z);buf.norm.push(nx/n,ny/n,nz/n);buf.uv.push(q.x/8,q.z/8);}
   triangles.push(project(center,a,b,b)[0]);
-  pushQuadUV(buf,a.x,a.y-height,a.z,a.x,a.y,a.z,b.x,b.y,b.z,b.x,b.y-height,b.z);
+  // Omit buried internal end walls where the two visible ribbons meet.
+  const internal=(i===0&&!!m.startJoin)||(i===(m.roundStart?13:2)&&!!m.endJoin);
+  if(!internal)pushQuadUV(buf,a.x,a.y-height,a.z,a.x,a.y,a.z,b.x,b.y,b.z,b.x,b.y-height,b.z);
  }
  return triangles;
 }

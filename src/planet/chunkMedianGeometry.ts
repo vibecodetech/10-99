@@ -7,8 +7,9 @@
  * chunkGeometryUtils.ts, worldCollisionSystem.ts. Consumer: chunkRoadBuilder.ts.
  * Units: local metres, WGS84 degrees, ASL metres. Deterministic append only.
  * Contract: grass support is higher only inside visible inset; v0.1.58 exposed ends use exact rounded top triangles.
- * Failure: degenerate segments emit nothing. Limits: independent segment joins are
- * not globally mitered; median width/placement remains estimated.
+ * v0.1.60 medianEndCaps.ts shares exact boundary vertices at compatible joins.
+ * Failure: degenerate segments emit nothing. Limits: no complete polygon union;
+ * unresolved/noncoincident joins remain finite; width/placement estimated.
  * Tests: tests/median-drain-parity.ts. Knowledge: recording-audit-register.md.
  * Status: implemented, CI and visual acceptance pending.
  */
@@ -23,9 +24,9 @@ export function emitMedianGeometry(m:MedianStripSpec,curb:PosNormUvBuf,turf:PosN
   if(len<1)return;
   // Preserve original section dimensions, but follow the two actual endpoint grades.
   const emit=(buf:PosNormUvBuf,width:number,centerOffset:number,height:number)=>{
-    // Only exposed endpoints use a bounded rounded polygon. Internal
-    // segments keep their connecting square cross-section.
-    const triangles=m.roundStart||m.roundEnd?emitRoundedMedian(buf,m,width,centerOffset,height,project):(()=>{
+    // Use the common cross-section for both connected curb and inset layers;
+    // legacy standalone fixtures retain their rectangular beam contract.
+    const triangles=m.roundStart||m.roundEnd||m.startJoin||m.endJoin?emitRoundedMedian(buf,m,width,centerOffset,height,project):(()=>{
       const top=emitSlopedBeam(buf,{x:m.ax,y:m.yStart+centerOffset,z:m.az},{x:m.bx,y:m.yEnd+centerOffset,z:m.bz},width,height);
       return top?project(...top):[];
     })();

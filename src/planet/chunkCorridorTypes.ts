@@ -75,6 +75,9 @@ export interface MedianStripSpec {
   /** Rounded exposed ends, assigned after all clipping. */
   roundStart?:boolean;
   roundEnd?:boolean;
+  /** Exact shared boundary cross-sections after final clipping. */
+  startJoin?:import('./ribbonBoundaryJoin.ts').RibbonBoundaryJoin;
+  endJoin?:import('./ribbonBoundaryJoin.ts').RibbonBoundaryJoin;
   ax: number;
   az: number;
   bx: number;

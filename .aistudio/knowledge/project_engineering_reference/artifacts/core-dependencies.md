@@ -134,3 +134,6 @@ roadCurveFillets.ts, roadPathOwnership.ts → chunkCorridorTopology.ts → chunk
 
 ### v0.1.58
 medianPairPolicy.ts → chunkCorridorTypes.ts → chunkCorridorTopology.ts → medianEndCaps.ts → chunkMedianGeometry.ts → chunkRoadBuilder.ts and support triangles. roadCrossingIntervals.ts → chunkCorridorTopology.ts → roadSidewalkSpans.ts. roundaboutCurvePlan.ts → junctionPadGeometry.ts. tests/median-boundary-continuity.ts → validateGeometry.mjs. Full inventory outstanding.
+
+### v0.1.60
+ribbonBoundaryJoin.ts pure cross-section → medianEndCaps.ts ownership and emission → chunkMedianGeometry.ts → chunkRoadBuilder.ts. MedianStripSpec carries optional startJoin/endJoin, existing residency signature includes medians. tests/ribbon-boundary-join.ts → validateGeometry.mjs. Full map regeneration outstanding.

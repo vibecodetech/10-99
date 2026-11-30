@@ -452,3 +452,6 @@ Identified pre-validation edge case: a vehicle-clipped path could suppress infer
 
 ### MS1751 — owner 175142 recording, 282.30s, 56 sampled frames
 v0.1.57 gameplay 00:00–02:40 shows raised interior sidewalk fragments, angular green median ends, abrupt material transitions, canal edges and roundabout approach gaps. 02:45–04:42 Street View Coney approach: continuous swept road, narrow yellow rounded divider curbs, red outside curbs, landscaped island and landward pedestrian pavement. No new precise widths derived from perspective. v0.1.58 finite opposing road pairing, parallel sidewalk overlap cuts, rounded exposed ends and adaptive junction fans candidate; full outer geometry, exact curb finish, actual bike path position and architectural/terrain defects OPEN. 66 suites pending; previous exact 65/65 PASS.
+
+### v0.1.60 owner geometry clarification
+No engine migration desired; existing graphics acceptable, natural continuous geometry is primary. Connected median seam root cause (independent normals and widths) addressed with shared finite boundary join. Other features not yet wired. v0.1.59 exact Cloudflare 66/66 PASS; v0.1.60 candidate 67 registered. Visual acceptance open.
