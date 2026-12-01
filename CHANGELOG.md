@@ -6,6 +6,11 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.97-alpha] — Assemble closed source roundabouts before physical reconstruction
+- Owner recording 194545 shows artificial multiple islands at Therese Felix Roundabout. Actual archive pack_r8_c5 / bz_r89_c57 contains three exact directed connected ways w_25982009, w_979913183, w_1219109668 (8/13/6 vertices), not three circles.
+- New roundaboutSourceAssembly.ts assembles complete unambiguous same-name/width/finish source cycles, fits the full ring rather than biased arc centroids, retains source IDs and shares one mesh/support/landscape owner. Named open arcs cannot independently create islands or opposing yellow centerlines. No surveyed dimensions or cross-chunk assembly claim.
+- New actual-archive split-roundabout-ownership.ts tests one core, one island, 72 mesh/support probes and incomplete/ambiguous/order controls. Prior v0.1.96 exact build 92/92 PASS; new validation pending. Median terminal fragmentation, sidewalk/drain gaps and paint accuracy remain outstanding.
+
 ## [0.1.96-alpha] — Shared finite roundabout and splitter approach ownership
 - Owner recording 2026-11-30 18:52, v0.1.95: repeated median fragments, Queen Street pavement wedges and circular paint, sidewalk gaps, mixed material joins. Previous 90/90 geometry PASS did not prove visual repair; archived owner seam count was zero.
 - Actual Queen Street w_1428879341 archived 22-point compact loop (approx. 3.1m centreline radius) fell below generic half-width plus 3m detection gate. Admit explicitly identified near-circular closed compact loops as provisional paved cores with one nondegenerate top triangle per sector, no invented raised island, monument or landscaping. Retain current inferred width, not a survey.

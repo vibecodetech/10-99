@@ -5,6 +5,7 @@
  * roadSurfaceTriangles.ts (types), medianTaperProfile.ts.
  * Consumer medianVehicleOpenings.ts; topology supplies actual junction/landing context.
  * v0.1.83 roundaboutApproachTop.ts supplies the same residual approach triangles.
+ * v0.1.97 assembled ring footprints emit once from the authoritative owner.
  * v0.1.96 use the same owned-core query as chunkRoadBuilder.ts, including
  * compact paved sectors and explicit closed rings; no zone-only mismatch.
  * Public roadTopFootprints, medianRoadOverlap, medianRoadCut, FootprintContext, RoadTopFootprint.
@@ -53,6 +54,8 @@ export function roadTopFootprints(r:ResolvedRoadCorridor,c:FootprintContext=EMPT
   }
  };
  const ring=r.roundabout,plan=ring?.curve;
+ // Match the builder: non-owner source members cannot duplicate the core.
+ if(ring?.sourceRoadIds&&ring.roadId!==r.road.id)return out;
  if(ring&&plan?.circular){
   // The emitted circular carriageway is annular, not its archived chord ribbon.
   const p=(radius:number,a:number):P=>({x:ring.info.cx+radius*Math.cos(a),z:ring.info.cz+radius*Math.sin(a),y:ring.ringLocalY});

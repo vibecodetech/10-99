@@ -244,6 +244,7 @@ export function buildChunkRoadsGeometry(
     const finish=roadSurfaceFinish(rc.road),previous=junctionFinishes.get(p.key);
     junctionFinishes.set(p.key,previous===undefined||previous===finish?finish:'asphalt');
   }
+  // v0.1.97 assembled multi-way rings also have one deterministic owner.
   // v0.1.96 explicit closed cores own their actual pavement; compact
   // loops are not rendered as ordinary ribbons or planted islands.
   // Junction surfaces are emitted after ordinary pavement so the gap mesh
@@ -261,6 +262,9 @@ export function buildChunkRoadsGeometry(
   for (const rc of corridor.roads) {
     if (!ownsRoad(rc.road.id)) continue;
     const {road, pts, width, halfW, layerY, isFootway, isMajor, roundabout} = rc;
+    // A complete assembled ring has one mesh/support/landscape owner.
+    // Other original member IDs remain in topology, not duplicate emitters.
+    if(roundabout?.sourceRoadIds&&roundabout.roadId!==road.id)continue;
     const isRoundabout = Boolean(roundabout);
     const nPts = pts.length;
     if (nPts < 2) continue;

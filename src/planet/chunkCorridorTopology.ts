@@ -31,6 +31,8 @@
  * v0.1.56 roadCurveFillets.ts / roadPathOwnership.ts: bounded dry tangent arcs,
  * mapped path precedence and non-vehicle cycling semantics; tests/path-curve-continuity.ts.
  * v0.1.55 roundaboutCurvePlan.ts shares core radii with road/island emitters.
+ * v0.1.97 roundaboutSourceAssembly.ts assembles exact closed multi-way rings
+ * before classification; all source IDs retain one shared envelope.
  * v0.1.43 roadSidewalkPolicy.ts controls sidewalk sides and explicit unpaved defaults.
  * v0.1.47 medianVehicleOpenings.ts clips solid medians at mapped transverse road crossings;
  * tests/street-frontage-median.ts. No invented junction source coordinates.
@@ -91,7 +93,8 @@ import {northFrontLandingSections} from './northFrontLanding.ts';
 import {WGS84_MEAN_RADIUS} from '../constants.ts';
 import type {ElevationSampler} from './constructionElevationMemo.ts';
 import type {NarcoChunkData, NarcoRoad} from '../world/worldRegistryTypes.ts';
-import {planRoundaboutCurve} from './roundaboutCurvePlan.ts';
+import {hasRoundaboutIdentity,planRoundaboutCurve} from './roundaboutCurvePlan.ts';
+import {assembleRoundaboutSources} from './roundaboutSourceAssembly.ts';
 import {detectRoundabout} from './chunkRoundaboutBuilder.ts';
 import {
   classifyWaterway,
@@ -371,7 +374,9 @@ export function resolveChunkCorridorTopology(
 
     // Fit bounded tangent arcs before shared topology and mesh construction.
     // Keep actual junctions, source endpoints, closed loops and water crossings fixed.
-    if(basePts[0].key!==basePts.at(-1)!.key&&!isNonVehiclePath(road)){
+    // Named ring arcs must retain their archived samples until the complete
+    // source cycle is assembled; independent fillets bias its fitted circle.
+    if(basePts[0].key!==basePts.at(-1)!.key&&!isNonVehiclePath(road)&&!hasRoundaboutIdentity(road)){
       const fitted:CorridorVertex[]=[basePts[0]];
       for(let i=1;i<basePts.length-1;i++){
         const a=basePts[i-1],b=basePts[i],c=basePts[i+1];
@@ -485,25 +490,33 @@ export function resolveChunkCorridorTopology(
   const roundabouts: RoundaboutEnvelope[] = [];
   const roundaboutByRoad = new Map<string, RoundaboutEnvelope>();
 
+  // Assemble exact closed multi-way cycles first. Each source retains its
+  // ID and junctions, but all members reference one authoritative envelope.
+  const assembled=assembleRoundaboutSources(rawRoads,anchorLat,anchorLon,metersPerLat,metersPerLon);
+  const byMember=new Map(assembled.flatMap(a=>a.members.map(m=>[m.road.id,a] as const)));
   for (const r of rawRoads) {
-    const detected = detectRoundabout(r.road, r.pts, r.halfW);
-    if (!detected) continue;
+    const group=byMember.get(r.road.id);
+    if(group&&group.leader.road.id!==r.road.id)continue;
+    const ringPts=group?.pts??r.pts;
+    const detected=group?.info??detectRoundabout(r.road,r.pts,r.halfW);
+    if(!detected)continue;
     let sumAsl = 0;
-    for (const p of r.pts) sumAsl += p.rawElev;
-    const avgAsl = Math.max(1.38, sumAsl / r.pts.length);
+    for (const p of ringPts) sumAsl += p.rawElev;
+    const avgAsl = Math.max(1.38, sumAsl / ringPts.length);
     const curveDrop = (detected.cx * detected.cx + detected.cz * detected.cz) / (2.0 * WGS84_MEAN_RADIUS);
-    const curve=planRoundaboutCurve(r.road,r.pts,detected,r.halfW);
+    const curve=group?.curve??planRoundaboutCurve(r.road,r.pts,detected,r.halfW);
     const {innerRadiusM,outerRadiusM}=curve;
     const exclusionRadiusM = outerRadiusM + 1.5;
 
     // Flatten roundabout ring vertices to one unified smooth ring plane (zero ripples or cracks)
-    for (const p of r.pts) {
-      p.rawElev = avgAsl;
-      p.y = avgAsl - p.curveDrop;
+    // Include both original vertices at each shared member endpoint.
+    for(const member of group?.members??[r])for(const p of member.pts){
+      p.rawElev=avgAsl;p.y=avgAsl-p.curveDrop;
     }
 
     const env: RoundaboutEnvelope = {
       roadId: r.road.id,
+      ...(group?{sourceRoadIds:group.members.map(m=>m.road.id)}:{}),
       info: {...detected, elev: avgAsl - curveDrop},
       curve,
       halfW: r.halfW,
@@ -515,7 +528,7 @@ export function resolveChunkCorridorTopology(
       ringLocalY: avgAsl - curveDrop + r.layerY,
     };
     roundabouts.push(env);
-    roundaboutByRoad.set(r.road.id, env);
+    for(const member of group?.members??[r])roundaboutByRoad.set(member.road.id,env);
   }
 
   // Mark junctions falling inside roundabout footprints and snap approach endpoints to ring height

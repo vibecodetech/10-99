@@ -1,7 +1,7 @@
 {
   "name": "10-99",
   "private": true,
-  "version": "0.1.96-alpha",
+  "version": "0.1.97-alpha",
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",

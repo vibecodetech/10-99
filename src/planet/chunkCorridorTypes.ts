@@ -86,6 +86,8 @@ export interface JunctionNodeInfo {
 
 export interface RoundaboutEnvelope {
   roadId: string;
+  /** Complete stitched ring membership; roadId is the single mesh owner. */
+  sourceRoadIds?:readonly string[];
   info: DetectedRoundabout;
   /** Shared circular-core plan; legacy fixtures may omit it. */
   curve?:import('./roundaboutCurvePlan.ts').RoundaboutCurvePlan;

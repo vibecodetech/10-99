@@ -253,3 +253,9 @@ medianEndCaps.ts `markExposedMedianEnds` indexes source station coordinates in a
 - roundaboutApproachTop.ts clips its convex core obstacle to the local affine 8cm grade band, then existing finitePolygonDifference.ts subtracts only compatible road area. Ordinary road visual and medianRoadFootprint.ts obstacle queries use the same predicate. Grade-separated portions remain.
 - chunkCorridorTypes.ts owns transient pairedCarriagewayIntervals on resolved corridors; roadMarkingPolicy.ts opposingCenterlineSpans uses roadCrossingIntervals.ts complement; chunkRoadBuilder.ts passes finite windows to existing chunkRoadMarkings.ts/roadDashIntervals.ts. No lane count or survey inferred.
 - tests/compact-roundabout-ownership.ts and tests/paired-carriageway-paint.ts -> scripts/validateGeometry.mjs. Full generated inventory and existing oversized topology/builder decomposition outstanding.
+
+### v0.1.97 multi-way roundabout ownership
+
+- roundaboutSourceAssembly.ts consumes immutable resolved source vertices/road metadata, roundaboutCurvePlan.ts and corridor/builder types; produces closed directed ring membership and fitted circle for chunkCorridorTopology.ts only.
+- chunkCorridorTopology.ts skips tangent fillets on explicit named ring arcs, assembles before single-way detection and associates all original source IDs with one RoundaboutEnvelope.sourceRoadIds/roadId. chunkRoundaboutBuilder.ts rejects open named arcs. chunkRoadBuilder.ts and medianRoadFootprint.ts emit only the leader for assembled rings, retaining exact source identities for other topology consumers. roadMarkingPolicy.ts rejects unsupported opposing paint on named arcs.
+- tests/split-roundabout-ownership.ts registered in scripts/validateGeometry.mjs; actual Therese Felix archive and independent mesh/support probes, negative closure/ambiguity and deterministic order. No cross-chunk assembly or survey. Full generated dependency inventory remains outstanding.

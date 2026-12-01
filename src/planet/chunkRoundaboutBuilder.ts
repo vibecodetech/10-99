@@ -27,6 +27,8 @@
  * v0.1.96 small explicitly identified closed loops may resolve as paved
  * cores; chunkRoadBuilder.ts skips raised island/monument emission for them.
  * Tests compact-roundabout-ownership.ts; recording-audit-register.md.
+ * v0.1.97 named open arcs cannot independently manufacture islands;
+ * roundaboutSourceAssembly.ts owns complete multi-way ring admission.
  */
 
 import {resolveCurbFinish} from '../world/curbFinishPolicy.ts';
@@ -82,6 +84,9 @@ export function detectRoundabout(
   const closeDist = Math.hypot(first.e - last.e, first.s - last.s);
   const isClosed = closeDist < 6.0;
   const namedRoundabout = hasRoundaboutIdentity(road);
+  // A name is not evidence of closure. Open named arcs are assembled by
+  // roundaboutSourceAssembly.ts or remain ordinary source ribbons.
+  if(namedRoundabout&&closeDist>=.15)return null;
   if (!isClosed && !namedRoundabout) return null;
 
   const count = isClosed ? pts.length - 1 : pts.length;

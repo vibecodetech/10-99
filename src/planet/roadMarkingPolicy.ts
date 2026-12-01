@@ -13,6 +13,8 @@
  * source-paired intervals from chunkCorridorTypes.ts; roadCrossingIntervals.ts.
  * Units metres and source lane metadata; deterministic, no IO.
  * Tests paired-carriageway-paint.ts.
+ * v0.1.97 incomplete explicitly named roundabout arcs do not imply opposing
+ * traffic paint; roundaboutCurvePlan.ts and split-roundabout-ownership.ts.
  * Limits: absence of painted line is provisional, not surveyed road paint.
  * Responsibilities: marking policy only; no dimensions, geometry or traffic-rule ownership.
  * Layer: L3 presentation; pure, no mutation. Public: shouldDrawOpposingCenterline,
@@ -21,13 +23,15 @@
  * CHANGELOG.md (0.1.8-alpha).
  * Status: implemented, visual verification pending.
  */
+import {hasRoundaboutIdentity} from './roundaboutCurvePlan.ts';
 import {pedestrianOpenSpans} from './roadCrossingIntervals.ts';
 import {archivedBelcanCarriageway} from '../world/belcanCarriagewayEvidence.ts';
 import {princessMargaretDividedCarriageway} from '../world/princessMargaretCorridorEvidence.ts';
 import type {NarcoRoad} from '../world/worldRegistryTypes.ts';
 const narrowDowntown=new Set(['w_30669714','w_30777523','w_1115106592','w_1228301667','w_1228301668','w_25977070','w_25977324','w_1228299274','w_30669511']);
 export function shouldDrawOpposingCenterline(road:NarcoRoad):boolean{
-  if(princessMargaretDividedCarriageway(road)||archivedBelcanCarriageway(road))return false;
+  // An unresolved named ring arc is not proof of opposing traffic lanes.
+  if(hasRoundaboutIdentity(road)||princessMargaretDividedCarriageway(road)||archivedBelcanCarriageway(road))return false;
   if(road.lanes===1||['yes','1','true','-1'].includes(String(road.oneway).toLowerCase()))return false;
   // Exact legacy ways whose unmeasured source width is four metres. Do not
   // infer two opposing lanes from the generic class-minimum widening.
