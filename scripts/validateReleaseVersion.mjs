@@ -3,11 +3,13 @@
  * Responsibilities: read canonical version declaration, package/lock metadata and changelog.
  * Non-responsibilities: build, deploy or mutate files. Release tooling, stateless.
  * Depends on: node:fs, src/releaseVersion.ts, package.json, package-lock.json, CHANGELOG.md.
- * Consumers: scripts/preparePagesRelease.mjs; standalone invocation.
+ * Consumers: package.json validate (first gate), scripts/preparePagesRelease.mjs
+ * (final release gate); standalone invocation.
  * Contract: throw on malformed or mismatched semantic prerelease version; return exact value.
  * Units: semantic version string. Deterministic reads; no network or writes.
  * Tests: release preflight and tests/browser/run_smoke.py visible version checks.
- * Knowledge: artifacts/operations.md and CHANGELOG.md. Status: implemented, CI pending.
+ * Knowledge: artifacts/operations.md and CHANGELOG.md. Status: implemented;
+ * v0.1.115 final gate rejected stale game literal, now also checked before lint/tests.
  */
 import fs from 'node:fs';
 import {pathToFileURL} from 'node:url';
