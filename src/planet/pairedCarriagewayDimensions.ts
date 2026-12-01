@@ -5,6 +5,8 @@
  * Depends on finiteBoundsIndex.ts, roundaboutCurvePlan.ts, worldRegistryTypes.ts.
  * Consumer chunkCorridorTopology.ts -> roadBuildingWidthFit.ts/roadDimensionPolicy.ts.
  * Public inferNarrowCarriageways. WGS84 input, east/south metres.
+ * v0.1.111 tests minimum corroborated length across connected equal-width
+ * source subdivisions rather than imposing a minimum on each isolated ID.
  * Deterministic, no IO, movement or modification of archive records.
  * A legacy single-passage estimate must have a finite, substantial, distinct
  * opposing same-identity parallel source before avoiding two-way class expansion.
@@ -75,11 +77,46 @@ export function inferNarrowCarriageways(roads:readonly NarcoRoad[],lat:number,lo
    const spans=evidence.get(a.road.id)??[];spans.push([a.station+lo,a.station+hi]);evidence.set(a.road.id,spans);
   }
  }
- const result=new Set<string>();
+ // Retain direct evidence on every qualifying finite member, including
+ // short members. Require 6m of actual corroborated length over a connected
+ // same-width chain, not an arbitrary minimum per database way.
+ const supported=new Map<string,number>();
  for(const [id,spans] of evidence){
-  // Require most of this way, not one incidental encounter or short crossing.
-  const total=lengths.get(id)!;
-  if(total>=6&&length(spans)>=Math.max(6,.6*total))result.add(id);
+  const total=lengths.get(id)!,covered=length(spans);
+  if(covered>=.6*total&&covered>=.05)supported.set(id,covered);
  }
- return result;
+ const members=roads.filter(r=>supported.has(r.id));
+ const parent=new Map(members.map(r=>[r.id,r.id]));
+ const root=(id:string):string=>{
+  let x=id;
+  while(parent.get(x)!==x){const next=parent.get(parent.get(x)!)!;parent.set(x,next);x=next;}
+  return x;
+ };
+ // All eligible source endpoints participate in ambiguity detection,
+ // including unsupported neighbors. Never propagate through a fork.
+ type End={r:NarcoRoad;end:boolean;ux:number;uz:number};
+ const ends=new Map<string,End[]>();
+ for(const r of roads){
+  if(!lengths.has(r.id)||r.coords.length<2)continue;
+  for(const end of [false,true]){
+   const i=end?r.coords.length-1:0,j=end?i-1:1,a=r.coords[i],b=r.coords[j];
+   const dx=(b[1]-a[1])*mx,dz=(a[0]-b[0])*my,len=Math.hypot(dx,dz);
+   if(len<.05)continue;
+   const key=a.join(','),list=ends.get(key)??[];
+   list.push({r,end,ux:dx/len,uz:dz/len});ends.set(key,list);
+  }
+ }
+ for(const list of ends.values())for(const a of list){
+  if(!supported.has(a.r.id))continue;
+  const sameIdentity=list.filter(b=>same(a.r,b.r));
+  if(sameIdentity.length!==2)continue;
+  const b=sameIdentity.find(b=>b.r.id!==a.r.id);
+  if(!b||!supported.has(b.r.id)||a.r.width!==b.r.width||a.ux*b.ux+a.uz*b.uz>-.75)continue;
+  const travelEnd=(e:End)=>e.r.oneway==='-1'?!e.end:e.end;
+  if(travelEnd(a)===travelEnd(b))continue;
+  parent.set(root(a.r.id),root(b.r.id));
+ }
+ const totals=new Map<string,number>();
+ for(const r of members){const k=root(r.id);totals.set(k,(totals.get(k)??0)+supported.get(r.id)!);}
+ return new Set(members.filter(r=>totals.get(root(r.id))!>=6).map(r=>r.id));
 }

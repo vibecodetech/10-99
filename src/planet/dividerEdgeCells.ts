@@ -7,7 +7,8 @@
  * applyDividerEdgeOwnership. Owns temporary cells; only the second function
  * mutates caller-owned pedestrian/paint intervals. Local metres, WGS84.
  * Opposing, same-identity actual facing miter edges define the whole area
- * between them; one group station frame, no per-strip minimum-width estimate,
+ * between them; v0.1.111 finite pair-local station charts preserve turning legs,
+ * with world-space connectivity, no per-strip minimum-width estimate,
  * no rounding, no old widening/partition/cap pipeline. Narrow evidence anchors
  * broad cells; true road/core/water/measured exclusions happen later.
  * Verified Belcan flared approaches may use opposite station directions,
@@ -23,7 +24,7 @@
  * Deterministic. Tests divider-road-edge-reconstruction.ts, civil-corridor-integration.ts.
  * Knowledge core-dependencies.md/recording-audit-register.md; v0.1.102 candidate.
  */
-import {dividerRoadGroups,groupAxis,facingRoadEdges,sampleDividerEdge,lateral,type DividerAxis,type DividerEdge} from './dividerRoadEdges.ts';
+import {dividerRoadGroups,groupAxis,roadBoundaryChords,projectDividerEdge,pairStationAxis,sampleDividerEdge,lateral,type DividerAxis,type DividerEdge,type BoundaryChord} from './dividerRoadEdges.ts';
 import {retainAnchoredDividerCells,type DividerEdgeCell} from './dividerCellContinuity.ts';
 import {FiniteBoundsIndex} from './finiteBoundsIndex.ts';
 import {ownsRoundaboutCore} from './roundaboutCurvePlan.ts';
@@ -71,7 +72,7 @@ function cell(a:DividerEdge,b:DividerEdge,axis:DividerAxis,lo:number,hi:number,r
 
 /** Roundabout zone ownership is based on the same actual core as road
  * emission. Do not invent a divider inside an unresolved ring. */
-function validApproach(e:DividerEdge,roundabouts:readonly RoundaboutEnvelope[]):boolean{
+function validApproach(e:BoundaryChord,roundabouts:readonly RoundaboutEnvelope[]):boolean{
  if(!e.r.segInRoundaboutZone[e.segment])return true;
  const near=roundabouts.filter(rb=>pointToSegmentDist2D(rb.info.cx,rb.info.cz,e.a.x,e.a.z,e.b.x,e.b.z).dist<=rb.exclusionRadiusM+e.r.halfW);
  return near.length>0&&near.every(rb=>ownsRoundaboutCore(rb.curve));
@@ -94,25 +95,36 @@ function terminalCell(a:DividerEdge,b:DividerEdge,axis:DividerAxis,s:number,end:
 }
 
 /** Construct the complete finite area between actual facing boundary
- * segments in a common group frame. Subdivisions are never finished islands. */
+ * segments in stable pair-local frames. Subdivisions are never finished islands. */
 export function deriveRoadEdgeDividers(roads:readonly ResolvedRoadCorridor[],context:FootprintContext,roundabouts:readonly RoundaboutEnvelope[],metric:Metric):DividerEdgeCell[]{
  const result:DividerEdgeCell[]=[];
  for(const group of dividerRoadGroups(roads).values()){
   if(group.length<2)continue;
-  const axis=groupAxis(group),edges=facingRoadEdges(group,axis,context),index=new FiniteBoundsIndex(edges.filter(e=>e.kind==='low'));
+  const preferred=groupAxis(group),edges=roadBoundaryChords(group,context).map((edge,ordinal)=>({...edge,ordinal})),index=new FiniteBoundsIndex(edges);
   // A documented flared approach has two finite facing edges that diverge
   // before joining the same measured ring. Do not apply a parallel-chord
   // assumption or an arbitrary 18m cutoff to that exact archived pair.
   const ring=roundabouts.find(rb=>rb.roadId==='w_25976873'&&rb.curve?.measured&&ownsRoundaboutCore(rb.curve));
   const queryPad=ring&&group.some(({r})=>archivedBelcanCarriageway(r.road))?Math.max(MAX,2*ring.outerRadiusM):MAX;
   const cells:DividerEdgeCell[]=[];
-  for(const a of edges){
-   if(a.kind!=='high'||!validApproach(a,roundabouts))continue;
-   const near=index.query({minX:a.minX-queryPad,maxX:a.maxX+queryPad,minZ:a.minZ-queryPad,maxZ:a.maxZ+queryPad});
-   for(const b of near){
-    if(a.r===b.r||!validApproach(b,roundabouts))continue;
+  let work=0;
+  for(const first of edges){
+   if(!validApproach(first,roundabouts))continue;
+   const near=index.query({minX:first.minX-queryPad,maxX:first.maxX+queryPad,minZ:first.minZ-queryPad,maxZ:first.maxZ+queryPad});
+   work+=near.length;if(work>4_000_000)throw Error('Divider edge pair budget exceeded');
+   for(const second of near){
+    // Each actual unordered edge pair is considered once, regardless of chart.
+    if(second.ordinal<=first.ordinal||first.r===second.r||!validApproach(second,roundabouts))continue;
+    const knownPair=Boolean(ring&&archivedBelcanOpposingPair(first.r.road,second.r.road));
+    if(!knownPair&&first.tx*second.tx+first.tz*second.tz>-.75)continue;
+    // A reviewed flared ring pair may need the historical common approach
+    // direction. This is evidence of geometry, not a new renderer fallback.
+    const axis=knownPair?preferred:pairStationAxis(first,second,preferred);
+    const u=projectDividerEdge(first,axis),v=projectDividerEdge(second,axis);
+    if(!u||!v||u.kind===v.kind)continue;
+    const [a,b]=u.kind==='high'?[u,v]:[v,u];
     const opposite=(a.tx*axis.ux+a.tz*axis.uz)*(b.tx*axis.ux+b.tz*axis.uz)<0;
-    const verified=Boolean(ring&&opposite&&archivedBelcanOpposingPair(a.r.road,b.r.road));
+    const verified=Boolean(knownPair&&opposite);
     if(!verified&&a.tx*b.tx+a.tz*b.tz>-.75)continue;
     const limit=verified&&ring?Math.max(MAX,2*ring.outerRadiusM):MAX;
     const lo=Math.max(a.lo,b.lo),hi=Math.min(a.hi,b.hi);

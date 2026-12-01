@@ -2,9 +2,10 @@
  * File: src/planet/dividerCellContinuity.ts — physical divider candidate connectivity.
  * L3 pure topology; owns transient convex cells, index and union-find only.
  * Depends on dividerRoadEdges.ts, chunkCorridorTypes.ts (types),
- * finiteBoundsIndex.ts and dividerFaceContact.ts. Consumer dividerEdgeCells.ts.
+ * finiteBoundsIndex.ts, medianPolygonBudget.ts and dividerFaceContact.ts. Consumer dividerEdgeCells.ts.
  * Public DividerEdgeCell, retainAnchoredDividerCells. Station/lateral metres,
- * local elevation metres. Deterministic; no IO, source mutation, caps or mesh.
+ * local elevation metres. v0.1.111 converts each cell to world-space before
+ * spatial indexing/contact and uses its own affine station chart for grade. Deterministic; no IO, source mutation, caps or mesh.
  * v0.1.107 replaces exact endpoint-station matching with actual positive-length
  * convex contact (including overlapping intervals from pavement end slack).
  * Grade evaluated only at contact witnesses; provisional .35m compatibility.
@@ -18,20 +19,26 @@ import type {DividerEdge} from './dividerRoadEdges.ts';
 import type {MedianStripSpec} from './chunkCorridorTypes.ts';
 import {FiniteBoundsIndex} from './finiteBoundsIndex.ts';
 import {dividerContactPoints} from './dividerFaceContact.ts';
+import {polygonBounds} from './medianPolygonBudget.ts';
 const EPS=1e-6;
 export type DividerEdgeCell={
  source:MedianStripSpec;edges:readonly[DividerEdge,DividerEdge];
  lo:number;hi:number;low0:number;high0:number;low1:number;high1:number;
  seed:boolean;terminal:boolean;
 };
-/** Station and lateral coordinates form an orthonormal group frame.
- * A cell is the finite convex trapezoid between two actual edge chords. */
+/** Every cell has its own orthonormal chart. Contact must be evaluated in
+ * the same east/south space, never between unrelated projected stations. */
 function entry(c:DividerEdgeCell,i:number){
- const ring=[{x:c.lo,z:c.low0},{x:c.hi,z:c.low1},{x:c.hi,z:c.high1},{x:c.lo,z:c.high0}];
- return {c,i,ring,minX:c.lo,maxX:c.hi,minZ:Math.min(c.low0,c.low1),maxZ:Math.max(c.high0,c.high1)};
+ const t=c.source.taper;if(!t)throw Error('Missing divider cell station frame');
+ const ux=t.nz,uz=-t.nx;
+ const world=(s:number,l:number)=>({x:s*ux+l*t.nx,z:s*uz+l*t.nz});
+ const ring=[world(c.lo,c.low0),world(c.hi,c.low1),world(c.hi,c.high1),world(c.lo,c.high0)];
+ return {c,i,ring,...polygonBounds(ring)};
 }
-/** Elevation is affine along the source cell station, not its AABB. */
-function elevation(c:DividerEdgeCell,s:number):number{
+/** Project a real contact point into this cell's own station chart. */
+function elevation(c:DividerEdgeCell,p:{x:number;z:number}):number{
+ const t=c.source.taper;if(!t)throw Error('Missing divider cell station frame');
+ const s=p.x*t.nz-p.z*t.nx;
  return c.source.yStart+(c.source.yEnd-c.source.yStart)*(s-c.lo)/(c.hi-c.lo);
 }
 /** Anchor actual connected land, including overlapping source subdivisions.
@@ -52,7 +59,7 @@ export function retainAnchoredDividerCells(cells:readonly DividerEdgeCell[]):Div
    if(x===y)continue;
    const contact=dividerContactPoints(a.ring,b.ring);
    if(contact.length<2||!contact.some(p=>Math.hypot(p.x-contact[0].x,p.z-contact[0].z)>EPS))continue;
-   if(!contact.every(p=>Math.abs(elevation(a.c,p.x)-elevation(b.c,p.x))<=.35))continue;
+   if(!contact.every(p=>Math.abs(elevation(a.c,p)-elevation(b.c,p))<=.35))continue;
    // Size-weighted union avoids long chains on dense urban components.
    if(size[x]>=size[y]){parent[y]=x;size[x]+=size[y];}
    else{parent[x]=y;size[y]+=size[x];}

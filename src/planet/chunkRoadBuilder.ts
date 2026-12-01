@@ -38,6 +38,7 @@
  * clips newly generated carriageway paint to actual mitered top triangles.
  * v0.1.43 all-explicit-unpaved junctions use rough finish; mixed/unknown junctions,
  * bridges and independent paths retain prior finish. Resolved sidewalk sides govern ribbons.
+ * v0.1.111 upstream pairedSinglePassage suppresses false opposing paint even across physical divider openings.
  * v0.1.110 roadBoundaryPlan.ts replaces duplicated pavement cross-section/quad math.
  * v0.1.109 civilPavementClip.ts shares exact building occupancy across ordinary
  * road tops, paint, support and junction exclusions; divider ownership after union.
@@ -436,7 +437,7 @@ export function buildChunkRoadsGeometry(
             // A mapped divided road remains divided even where its island
             // opens for a junction; use the exact historical pair evidence.
             const archivedApproach=archivedBelcanCarriageway(road);
-            const isDualCarriageway = archivedApproach||princessMargaretDividedCarriageway(road)||
+            const isDualCarriageway = rc.pairedSinglePassage||archivedApproach||princessMargaretDividedCarriageway(road)||
               rc.leftEdgeMode[i] === 'median' || rc.rightEdgeMode[i] === 'median';
             if (isDualCarriageway) {
               // Separate ways do not establish a lane count or observed paint.

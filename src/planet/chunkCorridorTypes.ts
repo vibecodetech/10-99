@@ -26,6 +26,7 @@
  * v0.1.82 allow finite candidates near measured circular cores; the topology
  * caller clips the complete core before caps/joins. Without ring evidence,
  * retain old exclusion. No source movement, survey or IO. Candidate.
+ * v0.1.111 carries upstream pairedSinglePassage evidence to marking policy.
  * v0.1.105 distinguishes physical through sections from non-junction continuations.
  * roadContinuationNodes.ts assigns; roadMiterSection.ts selects by actual owner.
  * v0.1.102 production dividerEdgeCells.ts owns area inference; the legacy
@@ -224,6 +225,8 @@ export interface ResolvedRoadCorridor {
   /** Finite opposing carriageway evidence, independent of sidewalk or solid
    * median ownership. Used by roadMarkingPolicy.ts; normalized per segment. */
   pairedCarriagewayIntervals?:Array<Array<[number,number]>>;
+  /** Upstream corroborated narrow paired source, independent of physical divider coverage. */
+  pairedSinglePassage?:boolean;
   /** Measured circular approach: finite side cuts permit exterior sidewalk emission. */
   roundaboutSidewalkIntervals?:boolean[];
 }

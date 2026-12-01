@@ -67,6 +67,7 @@
  * Legacy medians remain explicitly diagnostic only.
  * v0.1.100 sidewalkCrossingTopology.ts extracts finite crossing ownership;
  * bounded exact broad phase. roadBuildingWidthFit.ts reconciles eligible
+ * v0.1.111 preserves corroborated single-passage semantics for paint across divider openings.
  * v0.1.110 pairedCarriagewayDimensions.ts supplies upstream paired width evidence.
  * provisional straight widths with source building rings; buildingSidewalkClearance.ts
  * excludes inferred sidewalks entering source rings. No source coordinate changes.
@@ -663,6 +664,8 @@ export function resolveChunkCorridorTopology(
       isFootway,
       isMajor,
       isResidential,
+      // Corroborated narrow paired direction survives a physical median opening.
+      pairedSinglePassage:pairedSinglePassages.has(r.road.id),
       roundabout: rbSelf,
       leftEdgeMode,
       rightEdgeMode,

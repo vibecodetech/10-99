@@ -13,6 +13,7 @@
  * at distinct actual stations. No expected coverage assertion removed.
  * v0.1.105 preserves exact failed v0.1.104 witness and asserts three-leg
  * source alias through-section without removing the service-road junction.
+ * v0.1.111 adds dominant-bearing/perpendicular-turn coverage and negatives.
  * v0.1.106 independently probes real adjoining Freetown pavement at the
  * second failure, retains original positive samples when not physically
  * occupied, adds full connected-carriageway gap samples and terminal controls.
@@ -101,6 +102,17 @@ for(const x of [2,5,9.99,10,10.01,12,18,19.99,20,20.01,24,27]){
 for(const mesh of v.meshes)mesh.geometry.dispose();
 // The pavement mesh extends 12cm at unjoined endpoints. A divider must
 // follow both physical edges rather than end at the archived centerline.
+// A long divided route can turn perpendicular to its dominant bearing.
+// Probe both finite legs independently, without assuming a uniform width or
+// filling the unprovenanced corner outside the actual paired road boundaries.
+const turnRoads=[road('turn-a',[[0,0],[100,0],[100,30]]),
+ road('turn-b',[[94,30],[94,6],[0,6]])];
+const turnCells=deriveRoadEdgeDividers(turnRoads,context,[],metric);
+const turn=build(turnCells.map(c=>c.source),turnRoads,context,[],metric);
+for(const x of [10,35,70])for(const z of [1.1,3,4.9])probe(turn,x,z,true,'long horizontal paired leg');
+for(const z of [12,18,24])for(const x of [95.1,97,98.9])probe(turn,x,z,true,'perpendicular paired leg');
+probe(turn,90,20,false,'outside turning corridor');probe(turn,100,20,false,'road is not divider');
+for(const mesh of turn.meshes)mesh.geometry.dispose();
 const terminalRoads=[road('terminal-a',[[0,0],[10,0]]),road('terminal-b',[[10,5],[0,5]])];
 const terminalCells=deriveRoadEdgeDividers(terminalRoads,context,[],metric);
 const terminal=build(terminalCells.map(c=>c.source),terminalRoads,context,[],metric);

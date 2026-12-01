@@ -14,7 +14,8 @@
  * widths retain earlier behavior pending location evidence.
  * v0.1.75 roundaboutApproachWidthEvidence.ts preserves the exact archived
  * northern PM connectors' 4m legacy estimates; tests roundabout-approach-widths.ts.
- * v0.1.110 accepts global finite opposing-carriageway context from pairedCarriagewayDimensions.ts;
+ * v0.1.111 explicit one-lane/one-way narrow estimates also bypass two-way
+ * class minima, independent of median presence. v0.1.110 accepts global finite opposing-carriageway context from pairedCarriagewayDimensions.ts;
  * avoids unsupported two-way class expansion for corroborated narrow legacy estimates.
  * v0.1.100 exact archived Central American Boulevard transverse connector
  * retains its 4m estimate; tests civil-finish-paint.ts. Not a surveyed width.
@@ -68,11 +69,13 @@ export function resolveRoadDimensions(road:NarcoRoad,pairedSinglePassage=false):
  // Reconstruct only unsourced dimensions using the shared reference policy.
  // Old positive unclassified estimates stay stable until independently reconciled.
  if(!known||source==='type_estimate'||(road.highway==='service'&&['alley','driveway','parking_aisle'].includes(road.service??'')))
-  return result(fallbackRoadWidthM(road.highway,road.service,road.oneway),'class-default');
+  return result(fallbackRoadWidthM(road.highway,road.service,road.lanes===1?'yes':road.oneway),'class-default');
  const base=road.width;
  // Corroborated separate single-passage estimates are not two-way road widths.
  // This context is resolved before road/sidewalk/waterway geometry, never from a desired median size.
- if(pairedSinglePassage&&!road.bridge&&!road.widthEvidence&&road.lanes===undefined&&base>=3&&base<=4.5)return result(base,'legacy-estimate');
+ const oneWay=['yes','true','1','-1'].includes((road.oneway??'').trim().toLowerCase());
+ const singlePassage=road.lanes===1||oneWay&&road.lanes===undefined||pairedSinglePassage&&!road.bridge&&road.lanes===undefined;
+ if(singlePassage&&!FOOTWAYS.includes(road.highway)&&!road.widthEvidence&&base>=3&&base<=4.5)return result(base,'legacy-estimate');
  let width:number;
  switch(road.highway){
   case 'primary':case 'trunk':case 'motorway':width=Math.max(8.4,base);break;

@@ -3,8 +3,10 @@
  * L3 pure geometry. Depends on roadBoundaryPlan.ts, chunkCorridorTypes.ts,
  * medianRoadFootprint.ts (context type), belcanCarriagewayEvidence.ts.
  * Consumers dividerEdgeCells.ts and tests/divider-road-edge-reconstruction.ts.
- * Public dividerRoadGroups, groupAxis, facingRoadEdges, sampleDividerEdge.
- * Local east/south/up metres; stations are projections on a single group axis.
+ * Public dividerRoadGroups, groupAxis, roadBoundaryChords, projectDividerEdge,
+ * pairStationAxis, sampleDividerEdge. Local east/south/up metres.
+ * v0.1.111 removes group-wide edge omission: index unprojected chords first,
+ * select a stable local frame per spatial pair, then project.
  * v0.1.109 passes verified bridge landing sections to shared overhang policy.
  * Uses exactly the ordinary road builder's miter cross sections and signed
  * finite terminal overhang (v0.1.106). Retains unextended source stations for
@@ -12,9 +14,9 @@
  * infer a median from a minimum centreline gap, round a cap, alter source
  * coordinates, infer a road name alias without evidence, or perform IO.
  * Explicit two-way roads, bridges, paths and roundabout rings are excluded.
- * Axis is a provisional principal direction, not a surveyed alignment.
- * Degenerate perpendicular chords are omitted; complex turning routes need
- * further boundary tracing. Deterministic, caller owns all transient arrays.
+ * Principal direction is only a preferred chart; curved pairs may use a local
+ * tangent chart. A folded chord is rejected explicitly. This is not surveyed
+ * alignment or a complete curvilinear corridor solver. Deterministic.
  * Knowledge core-dependencies.md/recording-audit-register.md; v0.1.102 candidate.
  */
 import type {ResolvedRoadCorridor} from './chunkCorridorTypes.ts';
@@ -25,9 +27,12 @@ import {createRoadBoundaryPlan} from './roadBoundaryPlan.ts';
 import {archivedBelcanCarriageway} from '../world/belcanCarriagewayEvidence.ts';
 export type DividerAxis={ux:number;uz:number;nx:number;nz:number};
 export type IndexedDividerRoad={r:ResolvedRoadCorridor;order:number};
-export type DividerEdge=FiniteBounds&IndexedDividerRoad&{
- segment:number;side:-1|1;kind:'low'|'high';a:P;b:P;s0:number;s1:number;sourceS0:number;sourceS1:number;
- lo:number;hi:number;tx:number;tz:number;terminalLo:boolean;terminalHi:boolean;
+export type BoundaryChord=FiniteBounds&IndexedDividerRoad&{
+ segment:number;side:-1|1;a:P;b:P;sourceA:P;sourceB:P;ux:number;uz:number;tx:number;tz:number;
+};
+export type DividerEdge=BoundaryChord&{
+ kind:'low'|'high';s0:number;s1:number;sourceS0:number;sourceS1:number;
+ lo:number;hi:number;terminalLo:boolean;terminalHi:boolean;
 };
 const norm=(s:string|undefined)=>(s??'').trim().toLowerCase().replace(/\s+/g,' ');
 export const station=(p:P,axis:DividerAxis)=>p.x*axis.ux+p.z*axis.uz;
@@ -62,40 +67,50 @@ export function groupAxis(group:readonly IndexedDividerRoad[]):DividerAxis{
  return {ux,uz,nx:-uz,nz:ux};
 }
 
-/** Construct each actual miter edge chord, preserving source segment and
- * travel direction. The low/high labels refer to the common lateral axis,
- * not to the source's coordinate ordering. */
-export function facingRoadEdges(group:readonly IndexedDividerRoad[],axis:DividerAxis,context:FootprintContext):DividerEdge[]{
- const out:DividerEdge[]=[];
+/** Preserve all actual finite pavement edges before choosing a projection.
+ * A long route's dominant bearing is not permission to drop its curved legs. */
+export function roadBoundaryChords(group:readonly IndexedDividerRoad[],context:FootprintContext):BoundaryChord[]{
+ const out:BoundaryChord[]=[];
  for(const item of group){
   const {r}=item,boundary=createRoadBoundaryPlan(r,context.junctions,context.landings);
   for(let i=0;i+1<r.pts.length;i++){
    const span=boundary.span(i);if(!span)continue;
-   const {ux,uz,quad}=span;
-   const along=ux*axis.ux+uz*axis.uz;
-   if(Math.abs(along)<.2)continue;
-   const direction=r.road.oneway==='-1'?-1:1;
+   const {ux,uz,quad}=span,direction=r.road.oneway==='-1'?-1:1;
    for(const side of [-1,1] as const){
-    const k=side<0?'left':'right',baseA=boundary.sections[i][k],baseB=boundary.sections[i+1][k];
-    // Match the emitted pavement rather than its unextended source chord.
-    // Preserve original stations separately so overhang is not assigned to
-    // a fictitious source sidewalk or lane-marking segment.
-    const sourceS0=station(baseA,axis),sourceS1=station(baseB,axis);
-    if(Math.abs(sourceS1-sourceS0)<.05)continue;
+    const k=side<0?'left':'right',sourceA=boundary.sections[i][k],sourceB=boundary.sections[i+1][k];
     const a=quad[side<0?0:1],b=quad[side<0?3:2];
-    const s0=station(a,axis),s1=station(b,axis);
-    if(Math.abs(s1-s0)<.05)continue;
-    // Reject a folded edge rather than matching the wrong facing side.
-    if((s1-s0)*along<=0)continue;
-    const forward=s1>s0;
-    out.push({...item,segment:i,side,kind:side*along>0?'high':'low',a,b,s0,s1,sourceS0,sourceS1,
-     lo:Math.min(s0,s1),hi:Math.max(s0,s1),tx:direction*ux,tz:direction*uz,
-     terminalLo:forward?i===0:i===r.pts.length-2,terminalHi:forward?i===r.pts.length-2:i===0,
+    out.push({...item,segment:i,side,a,b,sourceA,sourceB,ux,uz,tx:direction*ux,tz:direction*uz,
      minX:Math.min(a.x,b.x),maxX:Math.max(a.x,b.x),minZ:Math.min(a.z,b.z),maxZ:Math.max(a.z,b.z)});
    }
   }
  }
  return out;
+}
+/** Use a stable chart for each finite pair. The preferred chart preserves
+ * comparable stations on ordinary parallel runs. On a turning leg choose
+ * the bisector of the two local (unoriented) tangents instead. */
+export function pairStationAxis(a:BoundaryChord,b:BoundaryChord,preferred:DividerAxis):DividerAxis{
+ const dot=(c:BoundaryChord)=>Math.abs(c.ux*preferred.ux+c.uz*preferred.uz);
+ if(dot(a)>=.75&&dot(b)>=.75)return preferred;
+ const sign=a.ux*b.ux+a.uz*b.uz<0?-1:1;
+ let ux=a.ux+sign*b.ux,uz=a.uz+sign*b.uz;
+ const len=Math.hypot(ux,uz);
+ if(len<1e-8)throw Error('Degenerate paired road station frame');
+ ux/=len;uz/=len;
+ // Canonical sign independent of which chord is visited first.
+ if(ux< -1e-8||Math.abs(ux)<=1e-8&&uz<0){ux=-ux;uz=-uz;}
+ return {ux,uz,nx:-uz,nz:ux};
+}
+/** Retain actual unextended source stations separately from seam slack. */
+export function projectDividerEdge(e:BoundaryChord,axis:DividerAxis):DividerEdge|null{
+ const along=e.ux*axis.ux+e.uz*axis.uz;
+ if(Math.abs(along)<.2)return null;
+ const sourceS0=station(e.sourceA,axis),sourceS1=station(e.sourceB,axis),s0=station(e.a,axis),s1=station(e.b,axis);
+ if(Math.abs(sourceS1-sourceS0)<.05||Math.abs(s1-s0)<.05||(s1-s0)*along<=0)return null;
+ const forward=s1>s0;
+ return {...e,kind:e.side*along>0?'high':'low',s0,s1,sourceS0,sourceS1,lo:Math.min(s0,s1),hi:Math.max(s0,s1),
+  terminalLo:forward?e.segment===0:e.segment===e.r.pts.length-2,
+  terminalHi:forward?e.segment===e.r.pts.length-2:e.segment===0};
 }
 /** Station interpolation never extrapolates an archived edge chord. */
 export function sampleDividerEdge(edge:DividerEdge,s:number):P{

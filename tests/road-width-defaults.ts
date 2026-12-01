@@ -5,6 +5,7 @@
  * chunkRoadBuilder.ts, localWgs84Metric.ts, worldRegistryTypes.ts.
  * Consumer validateGeometry.mjs. Preserve explicit widths and legacy estimates,
  * verify actual emitted top vertices against the new provisional fallback.
+ * v0.1.111 tests short connected source subdivision width and mesh/support parity.
  * v0.1.110 paired width inference with arbitrary identity, actual emitted mesh/support,
  * negative source controls and exact archived witnesses. Knowledge world-reconstruction.md; CHANGELOG v0.1.50. Candidate.
  */
@@ -13,6 +14,7 @@ import fs from 'node:fs';
 import * as T from 'three';
 import {inferNarrowCarriageways} from '../src/planet/pairedCarriagewayDimensions.ts';
 import {deckTriangleElevation} from '../src/planet/pedestrianDeckSupport.ts';
+import {shouldDrawOpposingCenterline} from '../src/planet/roadMarkingPolicy.ts';
 import {fallbackRoadWidthM,fallbackLaneWidthM} from '../src/world/roadWidthDefaults.mjs';
 import {resolveRoadDimensions} from '../src/planet/roadDimensionPolicy.ts';
 import {buildChunkRoadsGeometry} from '../src/planet/chunkRoadBuilder.ts';
@@ -87,3 +89,31 @@ console.log('Reference-based provisional carriageway widths, source priority and
   assert.equal(resolveRoadDimensions(r,evidence.has(id)).widthM,4);
  }
  console.log('Global paired carriageway source evidence, actual pavement gap, mesh/support and archive controls PASS');
+
+ // Source subdivision invariance: short directly corroborated links inherit
+ // the evidence length of their connected same-width corridor, not a new
+ // class-wide width at each archive split. Negative short isolated control.
+ const shortA={...a,id:'short-a',coords:[coord(0,0),coord(3,0)]};
+ const longA={...a,id:'long-a',coords:[coord(3,0),coord(60,0)]};
+ const shortB={...b,id:'short-b',coords:[coord(3,8.2),coord(0,8.2)]};
+ const longB={...b,id:'long-b',coords:[coord(60,8.2),coord(3,8.2)]};
+ const split=[shortA,longA,shortB,longB];
+ assert.equal(inferNarrowCarriageways([shortA,shortB],lat,lon,my,mx).size,0);
+ assert.equal(inferNarrowCarriageways(split,lat,lon,my,mx).size,4);
+ const splitMesh=buildChunkRoadsGeometry({...chunk,roads:split},lat,lon,my,mx,{sampleElevation:()=>2});
+ assert.ok(splitMesh.concreteRoad&&splitMesh.corridor.roads.every(r=>r.width===4&&r.pairedSinglePassage));
+ const splitMat=new T.MeshBasicMaterial({side:T.DoubleSide}),splitRoad=new T.Mesh(splitMesh.concreteRoad,splitMat);
+ for(const x of [1,2.99,3,3.01,8])for(const [z,expected] of [[1.9,true],[2.1,false],[4.1,false],[6.1,false],[6.3,true]] as const){
+  const hit=new T.Raycaster(new T.Vector3(x,10,z),new T.Vector3(0,-1,0)).intersectObject(splitRoad).find(h=>h.face&&h.face.normal.y>.5);
+  assert.equal(Boolean(hit),expected,'width discontinuity at split '+x+','+z);
+  const [la,lo]=coord(x,z);
+  assert.equal(splitMesh.strips.some(s=>s.kind==='road'&&deckTriangleElevation(s.triangles??[],la,lo)!==null),expected,'split physical support');
+ }
+ assert.equal(splitMesh.laneYellow,null);
+ for(const v of Object.values(splitMesh))if(v instanceof T.BufferGeometry)v.dispose();splitMat.dispose();
+ assert.equal(resolveRoadDimensions({...a,oneway:'yes'}).widthM,4);
+ assert.equal(resolveRoadDimensions({...a,lanes:1}).widthM,4);
+ assert.equal(resolveRoadDimensions({...a,lanes:2,oneway:'yes'}).widthM,7.4);
+ assert.equal(shouldDrawOpposingCenterline({...a,id:'unseen-world-road'}),false);
+ assert.equal(shouldDrawOpposingCenterline({...a,oneway:'no'}),true);
+ console.log('Global short-way subdivision invariance, one-lane widths and paint evidence PASS');
