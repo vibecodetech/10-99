@@ -1,7 +1,7 @@
 /**
  * File: tests/median-way-continuation.ts — opposing archive way seam regression.
  * Engineering fixtures; node assert/fs, three, medianEndCaps.ts,
- * chunkMedianGeometry.ts, roadSurfaceTriangles.ts, pedestrianDeckSupport.ts,
+ * legacy/legacyMedianGeometry.ts, roadSurfaceTriangles.ts, pedestrianDeckSupport.ts,
  * chunkGeometryUtils.ts, chunkCorridorTypes.ts, chunkCorridorTopology.ts,
  * localWgs84Metric.ts. Consumer validateGeometry.mjs. Metres/WGS84.
  * Verify shared concrete and grass mesh/support, negative unmatched/cut/
@@ -13,11 +13,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as T from 'three';
 import {markExposedMedianEnds} from '../src/planet/medianEndCaps.ts';
-import {emitMedianGeometry} from '../src/planet/chunkMedianGeometry.ts';
+import {emitMedianGeometry} from './legacy/legacyMedianGeometry.ts';
 import {createPosNormUvBuf,toBufferGeometry} from '../src/planet/chunkGeometryUtils.ts';
 import {createRoadSurfaceProjector} from '../src/planet/roadSurfaceTriangles.ts';
 import {deckTriangleElevation} from '../src/planet/pedestrianDeckSupport.ts';
-import {resolveChunkCorridorTopology} from '../src/planet/chunkCorridorTopology.ts';
+import {resolveChunkCorridorTopology} from './legacy/legacyCorridorTopology.ts';
 import {localWgs84Metric} from '../src/geodesy/localWgs84Metric.ts';
 import type {MedianStripSpec,JunctionNodeInfo} from '../src/planet/chunkCorridorTypes.ts';
 import type {SurfaceStripCollider} from '../src/planet/worldCollisionSystem.ts';

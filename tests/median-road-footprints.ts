@@ -1,7 +1,7 @@
 /**
  * File: tests/median-road-footprints.ts — regression for AUD-05/09/12.
  * Depends on node assert, three, chunkCorridorTypes.ts, medianVehicleOpenings.ts,
- * medianEndCaps.ts, chunkMedianGeometry.ts, roadSurfaceTriangles.ts,
+ * medianEndCaps.ts, legacy/legacyMedianGeometry.ts, roadSurfaceTriangles.ts,
  * chunkGeometryUtils.ts, pedestrianDeckSupport.ts, worldCollisionSystem.ts.
  * Consumer validateGeometry.mjs. Deterministic local metre/WGS84 fixtures.
  * Contract: finite parallel and same-owner vehicle conflict, grade-separated
@@ -14,7 +14,7 @@ import * as T from 'three';
 import type {MedianStripSpec,ResolvedRoadCorridor} from '../src/planet/chunkCorridorTypes.ts';
 import {cutMedianVehicleOpenings} from '../src/planet/medianVehicleOpenings.ts';
 import {markExposedMedianEnds} from '../src/planet/medianEndCaps.ts';
-import {emitMedianGeometry} from '../src/planet/chunkMedianGeometry.ts';
+import {emitMedianGeometry} from './legacy/legacyMedianGeometry.ts';
 import {createRoadSurfaceProjector} from '../src/planet/roadSurfaceTriangles.ts';
 import {createPosNormUvBuf,toBufferGeometry} from '../src/planet/chunkGeometryUtils.ts';
 import {deckTriangleElevation} from '../src/planet/pedestrianDeckSupport.ts';

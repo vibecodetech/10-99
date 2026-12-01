@@ -13,6 +13,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as T from 'three';
 import {planDividerAreas} from '../src/planet/dividerAreaPlan.ts';
+import {dividerPhysicalExclusions} from '../src/planet/dividerPhysicalExclusions.ts';
+import {northFrontLandingSections} from '../src/planet/northFrontLanding.ts';
 import {emitDividerAreas} from '../src/planet/dividerAreaMesh.ts';
 import {signedPolygonArea} from '../src/planet/finitePolygonDifference.ts';
 import {createPosNormUvBuf,toBufferGeometry} from '../src/planet/chunkGeometryUtils.ts';
@@ -71,7 +73,7 @@ const pack=JSON.parse(fs.readFileSync('public/narco-world/regions/belize/chunk_p
 const chunk=pack.bz_r90_c57,lat=17.5000,lon=-88.1989,metric=localWgs84Metric(lat);
 const top=resolveChunkCorridorTopology(chunk,lat,lon,metric.metersPerLat,metric.metersPerLon,{sampleElevation:()=>2});
 assert.ok(top.dividerCandidates?.length);
-const real=planDividerAreas(top.dividerCandidates,top.roads,{junctions:top.junctions,landings:new Map(),roundabouts:top.roundabouts,metric},top.roundabouts);
+const real=planDividerAreas(top.dividerCandidates,top.roads,{junctions:top.junctions,landings:northFrontLandingSections(chunk.roads,metric.metersPerLat,metric.metersPerLon),roundabouts:top.roundabouts,metric},top.roundabouts,dividerPhysicalExclusions(top.waterwaySegments,top.measuredPavements??[]));
 assert.ok(real.concrete.length>0&&real.turf.length>0);
 console.log('Archived polygon area '+JSON.stringify({candidates:top.dividerCandidates.length,concreteFaces:real.concrete.length,turfFaces:real.turf.length,areaM2:area(real.concrete),perimeterEdges:real.concreteEdges.length}));
 console.log('Divider area: '+probes+' mesh/support probes, full union/inset area, exterior-only curb, crossing and grade controls PASS');

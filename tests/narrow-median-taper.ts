@@ -1,7 +1,7 @@
 /**
  * File: tests/narrow-median-taper.ts — finite varying-width median regression.
  * Depends on node assert, three, medianPairPolicy.ts, medianTaperProfile.ts,
- * chunkCorridorTypes.ts, medianEndCaps.ts, chunkMedianGeometry.ts,
+ * chunkCorridorTypes.ts, medianEndCaps.ts, legacy/legacyMedianGeometry.ts,
  * medianVehicleOpenings.ts, roadSurfaceTriangles.ts, chunkGeometryUtils.ts,
  * pedestrianDeckSupport.ts, worldCollisionSystem.ts (type).
  * Consumer scripts/validateGeometry.mjs. Local metres/WGS84; deterministic,
@@ -17,9 +17,10 @@ import assert from 'node:assert/strict';
 import * as T from 'three';
 import {finiteMedianSpan} from '../src/planet/medianPairPolicy.ts';
 import {medianTurfSpan,medianWidthAt} from '../src/planet/medianTaperProfile.ts';
-import {resolveDualCarriagewayMedians,type ResolvedRoadCorridor} from '../src/planet/chunkCorridorTypes.ts';
+import {resolveDualCarriagewayMedians} from './legacy/legacyMedianPairing.ts';
+import {type ResolvedRoadCorridor} from '../src/planet/chunkCorridorTypes.ts';
 import {markExposedMedianEnds} from '../src/planet/medianEndCaps.ts';
-import {emitMedianGeometry} from '../src/planet/chunkMedianGeometry.ts';
+import {emitMedianGeometry} from './legacy/legacyMedianGeometry.ts';
 import {cutMedianVehicleOpenings} from '../src/planet/medianVehicleOpenings.ts';
 import {createRoadSurfaceProjector} from '../src/planet/roadSurfaceTriangles.ts';
 import {createPosNormUvBuf,toBufferGeometry} from '../src/planet/chunkGeometryUtils.ts';

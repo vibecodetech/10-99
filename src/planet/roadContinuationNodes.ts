@@ -16,6 +16,8 @@
  * Tests tests/sidewalk-continuation.ts; knowledge world-reconstruction.md,
  * core-dependencies.md; CHANGELOG v0.1.65-alpha; tests/curved-road-continuation.ts.
  * Depends additionally on roadContinuationSection.ts, roadSurfaceAppearance.ts.
+ * v0.1.102 exact archived Freetown alias shares an existing endpoint miter;
+ * no general name alias inference. Tests divider-road-edge-reconstruction.ts.
  * v0.1.82 equal-width compatible paved finishes share geometry, not material.
  * Tests curved-road-continuation.ts; candidate.
  */
@@ -24,6 +26,7 @@ import type {NarcoRoad} from '../world/worldRegistryTypes.ts';
 import {isNonVehiclePath} from './roadPathOwnership.ts';
 import {planRoadContinuationSection,type RoadContinuation} from './roadContinuationSection.ts';
 import {roadSurfaceFinish} from './roadSurfaceAppearance.ts';
+import {archivedBelcanCarriageway} from '../world/belcanCarriagewayEvidence.ts';
 
 type Road={road:NarcoRoad;pts:CorridorVertex[];halfW:number;layerY:number};
 type Incident={r:Road;p:CorridorVertex;neighbor?:CorridorVertex;end:boolean};
@@ -36,7 +39,12 @@ function continuation(a:Incident,b:Incident):RoadContinuation|null{
   if(a.r.road.id===b.r.road.id||!a.neighbor||!b.neighbor)return null;
   const ar=a.r.road,br=b.r.road;
   const an=identity(ar.name),bn=identity(br.name),af=identity(ar.ref),bf=identity(br.ref);
-  if(!((an&&an===bn)||(af&&af===bf))||ar.highway!==br.highway)return null;
+  // The exact archived Freetown Street / Road endpoint is one verified
+  // continuation despite the source name change. Never normalize arbitrary
+  // Street/Road aliases or bypass the existing geometry/grade gates.
+  const freetownAlias=archivedBelcanCarriageway(ar)&&archivedBelcanCarriageway(br)&&
+    [an,bn].includes('freetown street')&&[an,bn].includes('freetown road');
+  if(!((an&&an===bn)||(af&&af===bf)||freetownAlias)||ar.highway!==br.highway)return null;
   const finishA=roadSurfaceFinish(ar),finishB=roadSurfaceFinish(br);
   if(finishA!==finishB&&(finishA==='unpaved'||finishB==='unpaved'))return null;
   if([a.p,b.p,a.neighbor,b.neighbor].some(p=>p.overCanal)||[ar,br].some(r=>r.junction==='roundabout'))return null;

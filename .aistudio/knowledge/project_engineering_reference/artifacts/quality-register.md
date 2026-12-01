@@ -121,3 +121,8 @@ New single-purpose medianFootprintIndex module bounds broad-phase cell work, no 
 
 ### v0.1.100 candidate
 Extracted sidewalk crossing topology from existing oversized corridor resolver; new modules separate spatial bounds, median station partition, road clearance, pedestrian clearance, finish selection, and exact archive evidence. Existing oversized legacy resolver/builder debt remains; no exception claimed closed. New headers describe ownership and limitations. No source archive mutation or silent geometry omission for oversized queries. Provisional road-width fit only eligible local source lines; incompatible minimum clearance remains explicit diagnostic. Validation pending; owner video and runtime acceptance remain open.
+
+
+### v0.1.102 production median rewrite audit
+
+Removed production rounded emitter file and old candidate inference/cap path, separated new road edge, cell continuity, cell inference, physical exclusion, and actual contact modules. Historical behavior only in explicit test fixtures; dormant legacy helper files/types retained for those tests. Actual dependency map updated; full inventory generation and existing oversized-module decomposition remain outstanding. New provisional direction/width/grade thresholds and group-axis limitations documented. Exact Cloudflare validation and actual visual/runtime acceptance not verified at authoring.

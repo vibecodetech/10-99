@@ -1,4 +1,5 @@
 /**
+ * v0.1.102 clearance uses actual production divider candidates.
  * File: src/planet/sidewalkCornerPlan.ts — finite, tangent sidewalk returns.
  * L3 pure construction planning; transient trims/sections owned by caller.
  * Depends on chunkCorridorTypes.ts, arcTessellation.ts, roadSurfaceAppearance.ts,
@@ -126,7 +127,7 @@ export function planSidewalkCorners(c:ResolvedChunkCorridor,chunk:NarcoChunkData
    if(segments.some(s=>!((s.r===a.r&&s.index===a.index)||(s.r===b.r&&s.index===b.index))&&
       dist(cx,cz,s.p,s.q)<pad+s.r.halfW+(s.r.isFootway?0:sw(s))))continue;
    if(c.waterwaySegments.some(w=>pointToSegmentDist2D(cx,cz,w.a.e,w.a.s,w.b.e,w.b.s).dist<pad+w.halfW+1))continue;
-   if(c.medians.some(m=>pointToSegmentDist2D(cx,cz,m.ax,m.az,m.bx,m.bz).dist<pad+m.widthM/2))continue;
+   if((c.dividerCandidates??[]).some(m=>pointToSegmentDist2D(cx,cz,m.ax,m.az,m.bx,m.bz).dist<pad+m.widthM/2))continue;
    if(c.roundabouts.some(r=>Math.hypot(cx-r.info.cx,cz-r.info.cz)<pad+r.outerRadiusM))continue;
    if(c.measuredPavements?.some(p=>Math.min(...p.ring.map(v=>v.x))<=cx+pad&&Math.max(...p.ring.map(v=>v.x))>=cx-pad&&Math.min(...p.ring.map(v=>v.z))<=cz+pad&&Math.max(...p.ring.map(v=>v.z))>=cz-pad))continue;
    if(boxes.some(q=>q.minX<=cx+pad&&q.maxX>=cx-pad&&q.minZ<=cz+pad&&q.maxZ>=cz-pad))continue;
@@ -146,7 +147,7 @@ export function planSidewalkCorners(c:ResolvedChunkCorridor,chunk:NarcoChunkData
    // must clear the full sector envelope, not merely the original arc.
    const apronSafe=sa>=0&&sa<=ta&&sb>=0&&sb<=tb&&Math.abs(syA-syB)<=.01&&
     !c.waterwaySegments.some(w=>pointToSegmentDist2D(cx,cz,w.a.e,w.a.s,w.b.e,w.b.s).dist<apronPad+w.halfW+1)&&
-    !c.medians.some(m=>pointToSegmentDist2D(cx,cz,m.ax,m.az,m.bx,m.bz).dist<apronPad+m.widthM/2)&&
+    !(c.dividerCandidates??[]).some(m=>pointToSegmentDist2D(cx,cz,m.ax,m.az,m.bx,m.bz).dist<apronPad+m.widthM/2)&&
     !c.roundabouts.some(r=>Math.hypot(cx-r.info.cx,cz-r.info.cz)<apronPad+r.outerRadiusM)&&
     !c.measuredPavements?.some(p=>Math.min(...p.ring.map(v=>v.x))<=cx+apronPad&&Math.max(...p.ring.map(v=>v.x))>=cx-apronPad&&Math.min(...p.ring.map(v=>v.z))<=cz+apronPad&&Math.max(...p.ring.map(v=>v.z))>=cz-apronPad)&&
     !boxes.some(q=>q.minX<=cx+apronPad&&q.maxX>=cx-apronPad&&q.minZ<=cz+apronPad&&q.maxZ>=cz-apronPad)&&

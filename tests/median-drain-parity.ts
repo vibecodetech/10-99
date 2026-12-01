@@ -11,7 +11,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as T from 'three';
-import {emitMedianGeometry} from '../src/planet/chunkMedianGeometry.ts';
+import {emitMedianGeometry} from './legacy/legacyMedianGeometry.ts';
 import {emitChannelGeometry} from '../src/planet/chunkChannelGeometry.ts';
 import {createRoadSurfaceProjector} from '../src/planet/roadSurfaceTriangles.ts';
 import {createPosNormUvBuf,toBufferGeometry} from '../src/planet/chunkGeometryUtils.ts';

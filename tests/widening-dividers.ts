@@ -2,7 +2,7 @@
  * File: tests/widening-dividers.ts — corroborated widening divider coverage.
  * Engineering fixtures: node fs/assert, three, medianWideningPolicy.ts,
  * chunkCorridorTypes.ts, medianEndCaps.ts, medianVehicleOpenings.ts,
- * chunkMedianGeometry.ts, roadSurfaceTriangles.ts, chunkGeometryUtils.ts,
+ * legacy/legacyMedianGeometry.ts, roadSurfaceTriangles.ts, chunkGeometryUtils.ts,
  * pedestrianDeckSupport.ts, chunkCorridorTopology.ts, localWgs84Metric.ts.
  * Consumer scripts/validateGeometry.mjs. SI metres, WGS84, flat controlled grade.
  * Independently probe actual top mesh/support across widening profiles and
@@ -13,14 +13,15 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as T from 'three';
-import {resolveDualCarriagewayMedians,type ResolvedRoadCorridor} from '../src/planet/chunkCorridorTypes.ts';
+import {resolveDualCarriagewayMedians} from './legacy/legacyMedianPairing.ts';
+import {type ResolvedRoadCorridor} from '../src/planet/chunkCorridorTypes.ts';
 import {markExposedMedianEnds} from '../src/planet/medianEndCaps.ts';
 import {cutMedianVehicleOpenings} from '../src/planet/medianVehicleOpenings.ts';
-import {emitMedianGeometry} from '../src/planet/chunkMedianGeometry.ts';
+import {emitMedianGeometry} from './legacy/legacyMedianGeometry.ts';
 import {createRoadSurfaceProjector} from '../src/planet/roadSurfaceTriangles.ts';
 import {createPosNormUvBuf,toBufferGeometry} from '../src/planet/chunkGeometryUtils.ts';
 import {deckTriangleElevation} from '../src/planet/pedestrianDeckSupport.ts';
-import {resolveChunkCorridorTopology} from '../src/planet/chunkCorridorTopology.ts';
+import {resolveChunkCorridorTopology} from './legacy/legacyCorridorTopology.ts';
 import {localWgs84Metric} from '../src/geodesy/localWgs84Metric.ts';
 import type {NarcoChunkData} from '../src/world/worldRegistryTypes.ts';
 import type {SurfaceStripCollider} from '../src/planet/worldCollisionSystem.ts';

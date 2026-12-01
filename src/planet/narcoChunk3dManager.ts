@@ -9,6 +9,7 @@
  * Responsibilities:
  *   - Maintain up to 16 resident GPU chunk groups around the active camera.
  *   - Resolve unified corridor topology once per chunk (`resolveChunkCorridorTopology`)
+ *     without legacy median diagnostics; dividerEdgeCells.ts supplies physical areas.
  *     and feed it to both `chunkRoadBuilder` and `chunkUrbanPropsBuilder`.
  *   - Register, activate/deactivate, evict, and flush `ChunkCollisionBundle`s
  *     in strict lockstep with rendered chunk visibility.

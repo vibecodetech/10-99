@@ -1,7 +1,7 @@
 /**
  * File: tests/ordinary-divider-polygons.ts — ordinary median residual coverage.
  * Node assert, Three.js, medianVehicleOpenings.ts, medianEndCaps.ts,
- * chunkMedianGeometry.ts, roadSurfaceTriangles.ts, pedestrianDeckSupport.ts,
+ * legacy/legacyMedianGeometry.ts, roadSurfaceTriangles.ts, pedestrianDeckSupport.ts,
  * chunkGeometryUtils.ts, corridor and collision types. Consumer validateGeometry.mjs.
  * Local metres/WGS84; deterministic flat fixture; no source changes or survey.
  * Independent ray/support probes on both sides of narrow concrete and grass.
@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import * as T from 'three';
 import {cutMedianVehicleOpenings} from '../src/planet/medianVehicleOpenings.ts';
 import {markExposedMedianEnds} from '../src/planet/medianEndCaps.ts';
-import {emitMedianGeometry} from '../src/planet/chunkMedianGeometry.ts';
+import {emitMedianGeometry} from './legacy/legacyMedianGeometry.ts';
 import {createRoadSurfaceProjector} from '../src/planet/roadSurfaceTriangles.ts';
 import {deckTriangleElevation} from '../src/planet/pedestrianDeckSupport.ts';
 import {createPosNormUvBuf,toBufferGeometry} from '../src/planet/chunkGeometryUtils.ts';

@@ -1,7 +1,7 @@
 /**
  * File: tests/median-station-continuity.ts — provenance-based median seam.
  * Engineering regression; depends on node assert, three, medianStationJoin.ts,
- * medianEndCaps.ts, chunkMedianGeometry.ts, chunkGeometryUtils.ts,
+ * medianEndCaps.ts, legacy/legacyMedianGeometry.ts, chunkGeometryUtils.ts,
  * roadSurfaceTriangles.ts, pedestrianDeckSupport.ts and corridor/collision types.
  * Consumer scripts/validateGeometry.mjs. Metres/WGS84 degrees, deterministic.
  * Contract: actual curb/turf triangles span an exact same-station width change;
@@ -12,7 +12,7 @@
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import {markExposedMedianEnds} from '../src/planet/medianEndCaps.ts';
-import {emitMedianGeometry} from '../src/planet/chunkMedianGeometry.ts';
+import {emitMedianGeometry} from './legacy/legacyMedianGeometry.ts';
 import {createPosNormUvBuf,toBufferGeometry} from '../src/planet/chunkGeometryUtils.ts';
 import {createRoadSurfaceProjector} from '../src/planet/roadSurfaceTriangles.ts';
 import {deckTriangleElevation} from '../src/planet/pedestrianDeckSupport.ts';

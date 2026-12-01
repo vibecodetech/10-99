@@ -9,7 +9,8 @@
  * of the full landscaped union. No per-strip cap, beam or legacy fallback.
  * Float32 mesh positions are the exact support-triangle source. Plan errors
  * propagate before buffer mutation; no silently omitted unsafe footprint.
- * No surveyed outline, cross-chunk ownership or volumetric collision claim.
+ * v0.1.102 caller supplies finite water/measured pavement exclusions; no
+ * surveyed outline, cross-chunk ownership or volumetric collision claim.
  * Tests divider-area-reconstruction.ts; knowledge core-dependencies.md and
  * recording-audit-register.md; CHANGELOG v0.1.101-alpha. Candidate.
  */
@@ -21,6 +22,7 @@ import {pushQuadUV,type PosNormUvBuf} from './chunkGeometryUtils.ts';
 import type {RoadSurfacePoint as P,createRoadSurfaceProjector} from './roadSurfaceTriangles.ts';
 import type {SurfaceStripCollider} from './worldCollisionSystem.ts';
 import type {DeckTriangle} from './pedestrianDeckSupport.ts';
+import type {BoundedPolygon} from './medianPolygonBudget.ts';
 type Project=ReturnType<typeof createRoadSurfaceProjector>;
 const f32=(p:P):P=>({x:Math.fround(p.x),y:Math.fround(p.y),z:Math.fround(p.z)});
 function top(f:DividerFace,buf:PosNormUvBuf,project:Project):DeckTriangle[]{
@@ -62,9 +64,9 @@ function emitLayer(faces:DividerFace[],edges:readonly (readonly[P,P])[],buffer:(
   pushQuadUV(buffer(f.source),a.x,a.y-height,a.z,a.x,a.y,a.z,b.x,b.y,b.z,b.x,b.y-height,b.z);
  }
 }
-export function emitDividerAreas(candidates:readonly MedianStripSpec[],roads:readonly ResolvedRoadCorridor[],context:FootprintContext,roundabouts:readonly RoundaboutEnvelope[],curb:(m:MedianStripSpec)=>PosNormUvBuf,turf:PosNormUvBuf,strips:SurfaceStripCollider[],project:Project):void{
+export function emitDividerAreas(candidates:readonly MedianStripSpec[],roads:readonly ResolvedRoadCorridor[],context:FootprintContext,roundabouts:readonly RoundaboutEnvelope[],curb:(m:MedianStripSpec)=>PosNormUvBuf,turf:PosNormUvBuf,strips:SurfaceStripCollider[],project:Project,exclusions:readonly BoundedPolygon[]=[]):void{
  if(!candidates.length)return;
- const plan=planDividerAreas(candidates,roads,context,roundabouts);
+ const plan=planDividerAreas(candidates,roads,context,roundabouts,exclusions);
  // Both layers append atomically even if an exterior edge fails ownership.
  const buffers=[...new Set([...candidates.map(curb),turf])],snapshot=[...buffers.flatMap(b=>[b.pos,b.norm,b.uv]),strips].map(a=>({a,length:a.length}));
  try{

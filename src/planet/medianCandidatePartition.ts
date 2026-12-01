@@ -2,7 +2,7 @@
  * File: src/planet/medianCandidatePartition.ts — finite owner-station partition.
  * L3 pure median topology; owns copied candidate profiles, no source, mesh, IO
  * or persistence. Depends on medianWideningPolicy.ts (type). Consumer
- * chunkCorridorTypes.ts resolveDualCarriagewayMedians. Public partitionMedianCandidates.
+ * tests/legacy/legacyMedianPairing.ts only. Public partitionMedianCandidates.
  * Units owner segment fraction, local metres. Deterministic, stable input order.
  * Only two consecutive opposing chords on the same owner segment and side
  * may partition an actual overlap, with no third competing candidate.

@@ -1,7 +1,7 @@
 /**
  * File: tests/complex-divider-polygons.ts — finite nonconvex divider residual.
  * Engineering fixture; node fs/assert, three, medianVehicleOpenings.ts,
- * medianEndCaps.ts, chunkMedianGeometry.ts, polygonResidualBoundary.ts,
+ * medianEndCaps.ts, legacy/legacyMedianGeometry.ts, polygonResidualBoundary.ts,
  * medianPolygonMesh.ts, roadSurfaceTriangles.ts, chunkGeometryUtils.ts,
  * pedestrianDeckSupport.ts, chunkCorridorTopology.ts, localWgs84Metric.ts.
  * Consumer validateGeometry.mjs. Metres/WGS84, controlled flat grade.
@@ -20,7 +20,7 @@ import fs from 'node:fs';
 import * as T from 'three';
 import {cutMedianVehicleOpenings} from '../src/planet/medianVehicleOpenings.ts';
 import {markExposedMedianEnds} from '../src/planet/medianEndCaps.ts';
-import {emitMedianGeometry} from '../src/planet/chunkMedianGeometry.ts';
+import {emitMedianGeometry} from './legacy/legacyMedianGeometry.ts';
 import {emitClippedMedianPolygon} from '../src/planet/medianPolygonMesh.ts';
 import {subtractConvexPolygon,signedPolygonArea} from '../src/planet/finitePolygonDifference.ts';
 import {boundedResidualFaces,MedianPolygonBudget,PolygonBudgetExceeded,polygonBounds} from '../src/planet/medianPolygonBudget.ts';
@@ -29,7 +29,7 @@ import {residualBoundaryEdges} from '../src/planet/polygonResidualBoundary.ts';
 import {createRoadSurfaceProjector} from '../src/planet/roadSurfaceTriangles.ts';
 import {createPosNormUvBuf,toBufferGeometry} from '../src/planet/chunkGeometryUtils.ts';
 import {deckTriangleElevation} from '../src/planet/pedestrianDeckSupport.ts';
-import {resolveChunkCorridorTopology} from '../src/planet/chunkCorridorTopology.ts';
+import {resolveChunkCorridorTopology} from './legacy/legacyCorridorTopology.ts';
 import {localWgs84Metric} from '../src/geodesy/localWgs84Metric.ts';
 import type {MedianStripSpec,ResolvedRoadCorridor} from '../src/planet/chunkCorridorTypes.ts';
 import type {SurfaceStripCollider} from '../src/planet/worldCollisionSystem.ts';

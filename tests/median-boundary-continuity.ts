@@ -1,7 +1,7 @@
 /**
  * File: tests/median-boundary-continuity.ts — finite pairing and rounded physical ends.
  * Engineering fixture; depends on medianPairPolicy.ts, medianEndCaps.ts,
- * chunkMedianGeometry.ts, roadCrossingIntervals.ts, roadSurfaceTriangles.ts,
+ * legacy/legacyMedianGeometry.ts, roadCrossingIntervals.ts, roadSurfaceTriangles.ts,
  * pedestrianDeckSupport.ts, chunkGeometryUtils.ts, node assert and three.
  * Consumer validateGeometry.mjs. Local metres/WGS84, deterministic no survey/browser.
  * Positive and negative finite spans, actual mesh ray, no phantom cap support.
@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import * as T from 'three';
 import {canPairCarriageways,finiteMedianSpan} from '../src/planet/medianPairPolicy.ts';
 import {markExposedMedianEnds} from '../src/planet/medianEndCaps.ts';
-import {emitMedianGeometry} from '../src/planet/chunkMedianGeometry.ts';
+import {emitMedianGeometry} from './legacy/legacyMedianGeometry.ts';
 import {sidewalkVehicleCut} from '../src/planet/roadCrossingIntervals.ts';
 import {createRoadSurfaceProjector} from '../src/planet/roadSurfaceTriangles.ts';
 import {deckTriangleElevation} from '../src/planet/pedestrianDeckSupport.ts';

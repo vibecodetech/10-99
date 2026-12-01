@@ -1,7 +1,7 @@
 /**
  * File: tests/ribbon-boundary-join.ts — common ribbon seam and mesh parity.
  * Engineering fixture; node assert, three, ribbonBoundaryJoin.ts, medianEndCaps.ts,
- * chunkMedianGeometry.ts, roadSurfaceTriangles.ts, chunkGeometryUtils.ts,
+ * legacy/legacyMedianGeometry.ts, roadSurfaceTriangles.ts, chunkGeometryUtils.ts,
  * pedestrianDeckSupport.ts. Consumer validateGeometry.mjs.
  * Metres/WGS84; deterministic synthetic bend and separated/ambiguous controls.
  * No browser or real-world survey. Knowledge world-reconstruction.md; v0.1.60.
@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import * as T from 'three';
 import {planRibbonBoundaryJoin,ribbonJoinEdge} from '../src/planet/ribbonBoundaryJoin.ts';
 import {markExposedMedianEnds} from '../src/planet/medianEndCaps.ts';
-import {emitMedianGeometry} from '../src/planet/chunkMedianGeometry.ts';
+import {emitMedianGeometry} from './legacy/legacyMedianGeometry.ts';
 import {createRoadSurfaceProjector} from '../src/planet/roadSurfaceTriangles.ts';
 import {createPosNormUvBuf,toBufferGeometry} from '../src/planet/chunkGeometryUtils.ts';
 import {deckTriangleElevation} from '../src/planet/pedestrianDeckSupport.ts';

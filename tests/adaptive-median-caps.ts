@@ -2,7 +2,7 @@
  * File: tests/adaptive-median-caps.ts — independent metric cap and layer seam probes.
  * Engineering regression; no source mutation, world survey or browser acceptance.
  * Depends on node:assert/strict, three, arcTessellation.ts, medianEndCaps.ts,
- * chunkMedianGeometry.ts, chunkGeometryUtils.ts, roadSurfaceTriangles.ts,
+ * legacy/legacyMedianGeometry.ts, chunkGeometryUtils.ts, roadSurfaceTriangles.ts,
  * pedestrianDeckSupport.ts, chunkCorridorTypes.ts, worldCollisionSystem.ts.
  * Consumer: scripts/validateGeometry.mjs. CLI exits nonzero on failed assertion.
  * Local metres and WGS84 degrees; deterministic; temporary buffers disposed.
@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import * as T from 'three';
 import {arcSegmentCount} from '../src/planet/arcTessellation.ts';
 import {markExposedMedianEnds} from '../src/planet/medianEndCaps.ts';
-import {emitMedianGeometry} from '../src/planet/chunkMedianGeometry.ts';
+import {emitMedianGeometry} from './legacy/legacyMedianGeometry.ts';
 import {createRoadSurfaceProjector} from '../src/planet/roadSurfaceTriangles.ts';
 import {createPosNormUvBuf,toBufferGeometry} from '../src/planet/chunkGeometryUtils.ts';
 import {deckTriangleElevation} from '../src/planet/pedestrianDeckSupport.ts';

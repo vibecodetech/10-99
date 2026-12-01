@@ -61,8 +61,10 @@
  * v0.1.88 supplies the actual anchor metric for bounded paired edge fitting;
  * tests paired-median-edge-fit.ts. v0.1.89 final median joins receive verified
  * junction continuations; tests median-way-continuation.ts. v0.1.101 supplies
- * uncapped dividerCandidates to dividerAreaMesh.ts via chunkRoadBuilder.ts;
- * legacy medians remain diagnostic compatibility, not finished mesh ownership.
+ * v0.1.102 dividerEdgeCells.ts independently reconstructs actual facing
+ * pavement-edge cells; old median inference and cap calls removed entirely.
+ * dividerAreaMesh.ts applies finite water/measured/road/core subtraction.
+ * Legacy medians remain explicitly diagnostic only.
  * v0.1.100 sidewalkCrossingTopology.ts extracts finite crossing ownership;
  * bounded exact broad phase. roadBuildingWidthFit.ts reconciles eligible
  * provisional straight widths with source building rings; buildingSidewalkClearance.ts
@@ -78,8 +80,7 @@
 
 import {pruneIsolatedInferredSidewalks} from './inferredSidewalkFragments.ts';
 import {normalizeVehicleJunctions} from './roadContinuationNodes.ts';
-import {markExposedMedianEnds} from './medianEndCaps.ts';
-import {cutMedianVehicleOpenings} from './medianVehicleOpenings.ts';
+import {deriveRoadEdgeDividers,applyDividerEdgeOwnership} from './dividerEdgeCells.ts';
 import {roadGradeSubdivisionCount} from './roadGradeSubdivision.ts';
 import {tangentFillet} from './roadCurveFillets.ts';
 import {isNonVehiclePath,cutInferredSidewalkOverlaps} from './roadPathOwnership.ts';
@@ -93,9 +94,8 @@ import {corridorBankRoadBreaks} from './channelRoadClearance.ts';
 import {clipRoadToChannel} from './channelCrossingSpan.ts';
 import {resolveWaterwayRail} from '../world/waterwayRailPolicy.ts';
 import {inlandRiverOffset} from '../world/inlandRiverDatum.ts';
-import {resolveMeasuredPavements,suppressMeasuredMedians,cutMeasuredPedestrianSpans} from './measuredCorridorPavements.ts';
+import {resolveMeasuredPavements,cutMeasuredPedestrianSpans} from './measuredCorridorPavements.ts';
 import {hasObservedYellowCanalRail,reconstructWaterway} from '../world/reconstructionCorrections.ts';
-import {resolveChannelConflicts} from './channelCorridorConflicts.ts';
 import {resolveDrainCovers} from './drainCoverPlan.ts';
 import {northFrontLandingSections} from './northFrontLanding.ts';
 import {WGS84_MEAN_RADIUS} from '../constants.ts';
@@ -110,7 +110,6 @@ import {
   getRoadElevationLayerOffset,
   pointToSegmentDist2D,
   quantizeCoordKey,
-  resolveDualCarriagewayMedians,
   segmentIntersect2D,
   type CorridorVertex,
   type CulvertCrossingSpec,
@@ -670,19 +669,17 @@ export function resolveChunkCorridorTopology(
     });
   }
 
-  // 5. Dual-carriageway central median detection (Freetown Rd / Central American Blvd)
-  const candidateMedians = resolveDualCarriagewayMedians(resolvedRoads, metersPerLat, metersPerLon, roundabouts);
-  const dryMedians=resolveChannelConflicts(candidateMedians, waterwaySegments);
-  // Cut actual vehicle connections through inferred islands before emission.
+  // 5. Reconstruct divider area from actual facing road edges, independently
+  // of the old centreline gap/widening/partition/cap pipeline. Water and
+  // measured pavement are finite area exclusions in the production planner.
   const measuredPavements=resolveMeasuredPavements(chunk,resolvedRoads,toLocalRaw,metersPerLat,metersPerLon);
-  // Share the exact ordinary road section context across both finite conflict
-  // passes. No median is exempt solely due to way identity or direction.
   const landings=northFrontLandingSections(chunk.roads,metersPerLat,metersPerLon);
-  const dividerCandidates=measuredPavements.length?suppressMeasuredMedians(dryMedians):dryMedians;
-  // Production area construction consumes the uncut envelopes. Keep the
-  // legacy seam/cut result for existing diagnostic consumers and regression
-  // compatibility, but never feed its independently capped strips to rendering.
-  const medians=markExposedMedianEnds(cutMedianVehicleOpenings(dividerCandidates,resolvedRoads,{junctions,landings,roundabouts,metric:{metersPerLat,metersPerLon}},roundabouts),junctions);
+  const context={junctions,landings,roundabouts,metric:{metersPerLat,metersPerLon}};
+  const cells=deriveRoadEdgeDividers(resolvedRoads,context,roundabouts,{lat:anchorLat,lon:anchorLon,my:metersPerLat,mx:metersPerLon});
+  const dividerCandidates=cells.map(c=>c.source);
+  // Both roadway paint and inner sidewalk ownership are derived from the
+  // same actual facing boundaries as the new finite physical area.
+  applyDividerEdgeOwnership(resolvedRoads,cells);
 
   // 6. Mid-segment road crossing & T-junction sidewalk break resolution
   //    Ensures sidewalks and curbs NEVER obstruct intersecting streets!
@@ -705,7 +702,8 @@ export function resolveChunkCorridorTopology(
     junctions,
     roundabouts,
     waterwaySegments,
-    medians,
+    // Historical test-only field; no legacy candidate or cap generation.
+    medians:[],
     dividerCandidates,
     measuredPavements,
     inferredSidewalkRemovals,

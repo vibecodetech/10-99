@@ -114,6 +114,7 @@ import {emitCircularCarriageway,islandSupportTriangles} from './roundaboutSurfac
 import {emitMeasuredPavement} from './measuredPavementGeometry.ts';
 import {resolveCurbFinish,resolveMedianFinish} from '../world/curbFinishPolicy.ts';
 import {emitDividerAreas} from './dividerAreaMesh.ts';
+import {dividerPhysicalExclusions} from './dividerPhysicalExclusions.ts';
 import {archivedBelcanCarriageway} from '../world/belcanCarriagewayEvidence.ts';
 import {princessMargaretDividedCarriageway} from '../world/princessMargaretCorridorEvidence.ts';
 import {opposingCenterlineSpans,shouldDrawOpposingCenterline,shouldDrawProvisionalEdgeLines,shouldDrawDividedLaneLine} from './roadMarkingPolicy.ts';
@@ -519,14 +520,14 @@ export function buildChunkRoadsGeometry(
     createRoadSurfaceVertexProjector(anchorLat,anchorLon,metersPerLat,metersPerLon));
 
   // Construct complete finite divider area before residual junction pavement.
-  // This replaces production per-strip rounded emission. Ownership filters
+  // v0.1.102 uses actual facing pavement edges, never legacy inferred strips. Ownership filters
   // still prevent a duplicated source road from emitting in two chunks.
   const medianRoads=new Map(chunk.roads.map(r=>[r.id,r]));
   if(!corridor.dividerCandidates)throw Error('Missing authoritative divider candidates');
   emitDividerAreas(corridor.dividerCandidates.filter(m=>ownsRoad(m.roadId)),corridor.roads,
     {junctions:corridor.junctions,landings:landingSections,roundabouts:corridor.roundabouts,metric:{metersPerLat,metersPerLon}},
     corridor.roundabouts,m=>{const finish=resolveMedianFinish(m,medianRoads.get(m.roadId)).finish;return finish==='red'?redCurb:finish==='yellow'?yellowCurb:curb;},
-    turf,strips,supportTriangles);
+    turf,strips,supportTriangles,dividerPhysicalExclusions(corridor.waterwaySegments,corridor.measuredPavements??[]));
 
   // Fill only residual junction pavement not already supplied by the actual
   // local road/sidewalk tops. Avoid duplicate round patches and phantom support.

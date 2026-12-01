@@ -1,7 +1,7 @@
 /**
  * File: tests/short-median-continuity.ts — finite paired subdivision regression.
  * Depends on node assert, three, chunkCorridorTypes.ts, medianEndCaps.ts,
- * medianVehicleOpenings.ts, medianSpanLengthPolicy.ts, chunkMedianGeometry.ts,
+ * medianVehicleOpenings.ts, medianSpanLengthPolicy.ts, legacy/legacyMedianGeometry.ts,
  * chunkGeometryUtils.ts, roadSurfaceTriangles.ts, pedestrianDeckSupport.ts,
  * worldCollisionSystem.ts (type). Consumer scripts/validateGeometry.mjs.
  * Local metres/WGS84, deterministic, no persistent mutation/browser/survey.
@@ -13,11 +13,12 @@
  */
 import assert from 'node:assert/strict';
 import * as T from 'three';
-import {resolveDualCarriagewayMedians,type ResolvedRoadCorridor} from '../src/planet/chunkCorridorTypes.ts';
+import {resolveDualCarriagewayMedians} from './legacy/legacyMedianPairing.ts';
+import {type ResolvedRoadCorridor} from '../src/planet/chunkCorridorTypes.ts';
 import {markExposedMedianEnds} from '../src/planet/medianEndCaps.ts';
 import {cutMedianVehicleOpenings} from '../src/planet/medianVehicleOpenings.ts';
 import {canRetainMedianCandidate} from '../src/planet/medianSpanLengthPolicy.ts';
-import {emitMedianGeometry} from '../src/planet/chunkMedianGeometry.ts';
+import {emitMedianGeometry} from './legacy/legacyMedianGeometry.ts';
 import {createPosNormUvBuf,toBufferGeometry} from '../src/planet/chunkGeometryUtils.ts';
 import {createRoadSurfaceProjector} from '../src/planet/roadSurfaceTriangles.ts';
 import {deckTriangleElevation} from '../src/planet/pedestrianDeckSupport.ts';

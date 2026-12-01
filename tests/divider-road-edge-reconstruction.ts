@@ -1,0 +1,138 @@
+/**
+ * File: tests/divider-road-edge-reconstruction.ts — independent coverage gate.
+ * Engineering fixture; Node assert/fs, Three.js; production dividerEdgeCells,
+ * dividerAreaPlan, dividerAreaMesh, dividerPhysicalExclusions, actual road
+ * footprints, metric/topology, mesh/support projection. Consumer validateGeometry.mjs.
+ * Local metres/WGS84, deterministic. Expected cross-sections independently
+ * derived from road pavement triangles, not generated divider cells.
+ * Tests widening/way splits, exact full cross-section coverage, finite physical
+ * exclusions, unanchored/two-way/unrelated/grade controls, and actual archived
+ * Belcan/Freetown alias stations. No surveyed dimensions or browser acceptance.
+ * Knowledge recording-audit-register.md/core-dependencies.md; v0.1.102.
+ */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import * as T from 'three';
+import {deriveRoadEdgeDividers} from '../src/planet/dividerEdgeCells.ts';
+import {planDividerAreas} from '../src/planet/dividerAreaPlan.ts';
+import {emitDividerAreas} from '../src/planet/dividerAreaMesh.ts';
+import {dividerPhysicalExclusions} from '../src/planet/dividerPhysicalExclusions.ts';
+import {roadTopFootprints,type FootprintContext,type RoadTopFootprint} from '../src/planet/medianRoadFootprint.ts';
+import {resolveChunkCorridorTopology} from '../src/planet/chunkCorridorTopology.ts';
+import {createRoadSurfaceProjector} from '../src/planet/roadSurfaceTriangles.ts';
+import {createPosNormUvBuf,toBufferGeometry} from '../src/planet/chunkGeometryUtils.ts';
+import {deckTriangleElevation} from '../src/planet/pedestrianDeckSupport.ts';
+import {northFrontLandingSections} from '../src/planet/northFrontLanding.ts';
+import {localWgs84Metric} from '../src/geodesy/localWgs84Metric.ts';
+import {WGS84_MEAN_RADIUS} from '../src/constants.ts';
+import type {MedianStripSpec,ResolvedRoadCorridor,RoundaboutEnvelope} from '../src/planet/chunkCorridorTypes.ts';
+import type {SurfaceStripCollider} from '../src/planet/worldCollisionSystem.ts';
+import type {BoundedPolygon} from '../src/planet/medianPolygonBudget.ts';
+import type {NarcoChunkData} from '../src/world/worldRegistryTypes.ts';
+const my=111132,mx=111320,metric={lat:0,lon:0,my,mx},context:FootprintContext={junctions:new Map(),landings:new Map(),metric:{metersPerLat:my,metersPerLon:mx}};
+const mat=new T.MeshBasicMaterial({side:T.DoubleSide});
+function road(id:string,points:[number,number][],name='Fixture Boulevard',height=1):ResolvedRoadCorridor{
+ const coords=points.map(([x,z]):[number,number]=>[-z/my,x/mx]),n=points.length-1;
+ return {road:{id,name,ref:'',highway:'primary',surface:'concrete',bridge:false,width:2,coords},
+  pts:points.map(([e,s],i)=>({e,s,y:height,rawElev:height,curveDrop:0,lat:coords[i][0],lon:coords[i][1],key:id+i,overCanal:false})),
+  width:2,halfW:1,layerY:.14,isFootway:false,isMajor:true,isResidential:false,roundabout:null,
+  leftEdgeMode:Array(n).fill('sidewalk'),rightEdgeMode:Array(n).fill('sidewalk'),leftSidewalkBreaks:Array.from({length:n},()=>[]),rightSidewalkBreaks:Array.from({length:n},()=>[]),
+  segIsCulvert:Array(n).fill(false),segInRoundaboutZone:Array(n).fill(false)};
+}
+type M={lat:number;lon:number;my:number;mx:number};
+function build(candidates:MedianStripSpec[],roads:ResolvedRoadCorridor[],ctx:FootprintContext,rb:RoundaboutEnvelope[],m:M,exclusions:BoundedPolygon[]=[]){
+ const curb=createPosNormUvBuf(),turf=createPosNormUvBuf(),strips:SurfaceStripCollider[]=[];
+ emitDividerAreas(candidates,roads,ctx,rb,()=>curb,turf,strips,createRoadSurfaceProjector(m.lat,m.lon,m.my,m.mx),exclusions);
+ const meshes=[curb,turf].filter(b=>b.pos.length).map(b=>new T.Mesh(toBufferGeometry(b)!,mat));
+ return {meshes,strips,m};
+}
+type Built=ReturnType<typeof build>;
+let probes=0;
+function probe(v:Built,x:number,z:number,expected:boolean,label:string){
+ const hit=new T.Raycaster(new T.Vector3(x,100,z),new T.Vector3(0,-1,0)).intersectObjects(v.meshes).find(h=>h.face&&h.face.normal.y>.5);
+ const y=Math.max(...v.strips.map(s=>deckTriangleElevation(s.triangles??[],v.m.lat-z/v.m.my,v.m.lon+x/v.m.mx)??-Infinity));
+ assert.equal(Boolean(hit),expected,label+' mesh '+x+','+z);
+ assert.equal(Number.isFinite(y),expected,label+' physical support '+x+','+z);
+ if(hit)assert.ok(Math.abs(hit.point.y+(x*x+z*z)/(2*WGS84_MEAN_RADIUS)-y)<.004,label+' visible/support parity');
+ probes++;
+}
+/** Independent intersection with actual road-top triangles, using a vertical
+ * line in the local horizontal chart. No divider cell width or station used. */
+function roadSection(tris:readonly RoadTopFootprint[],x:number):[number,number]|null{
+ const zs:number[]=[];
+ for(const {tri} of tris){
+  if(x<Math.min(...tri.map(p=>p.x))||x>Math.max(...tri.map(p=>p.x)))continue;
+  for(let i=0;i<3;i++){
+   const a=tri[i],b=tri[(i+1)%3];
+   if(Math.abs(a.x-b.x)<1e-9){if(Math.abs(x-a.x)<1e-7)zs.push(a.z,b.z);continue;}
+   const t=(x-a.x)/(b.x-a.x);
+   if(t>=0&&t<=1)zs.push(a.z+(b.z-a.z)*t);
+  }
+ }
+ return zs.length>=2?[Math.min(...zs),Math.max(...zs)]:null;
+}
+function gap(a:readonly RoadTopFootprint[],b:readonly RoadTopFootprint[],x:number):[number,number]|null{
+ const u=roadSection(a,x),v=roadSection(b,x);
+ if(!u||!v)return null;
+ const lo=Math.min(u[1],v[1]),hi=Math.max(u[0],v[0]);
+ return hi-lo>.25?[lo,hi]:null;
+}
+const roads=[road('a1',[[0,0],[10,0]]),road('a2',[[10,0],[20,0],[30,0]]),road('b1',[[30,14],[20,10]]),road('b2',[[20,10],[10,6],[0,6]])];
+const cells=deriveRoadEdgeDividers(roads,context,[],metric);
+assert.ok(cells.length>=4,'fixture must contain multiple source-way boundaries');
+assert.ok(cells.every(c=>c.source.dividerBoundaryOwners?.length===2));
+const v=build(cells.map(c=>c.source),roads,context,[],metric);
+const lower=roads.slice(0,2).flatMap(r=>roadTopFootprints(r,context)),upper=roads.slice(2).flatMap(r=>roadTopFootprints(r,context));
+// Cross both source-way changes and wider stations, including near each
+// physical road-facing edge, not just centerlines of emitted faces.
+for(const x of [2,5,9.99,10,10.01,12,18,19.99,20,20.01,24,27]){
+ const g=gap(lower,upper,x);assert.ok(g,'independent fixture gap');
+ for(const t of [.02,.2,.5,.8,.98])probe(v,x,g[0]+(g[1]-g[0])*t,true,'complete widening area');
+}
+for(const mesh of v.meshes)mesh.geometry.dispose();
+// A true crossing removes only its finite footprint; an independently
+// evidenced polygon removes only its finite area, preserving both dry tails.
+const cross=road('cross',[[15,-5],[15,20]],'Cross');
+const ex=dividerPhysicalExclusions([],[{id:'p',name:'measured',ring:[{x:4,z:2,y:1},{x:6,z:2,y:1},{x:6,z:4,y:1},{x:4,z:4,y:1}]}]);
+const cut=build(cells.map(c=>c.source),[...roads,cross],context,[],metric,ex);
+probe(cut,15,4,false,'transverse road');probe(cut,5,3,false,'measured pavement');probe(cut,3,3,true,'preserved dry tail');probe(cut,7,3,true,'preserved dry tail');
+for(const mesh of cut.meshes)mesh.geometry.dispose();
+const a=road('a',[[0,0],[20,0]]),b=road('b',[[20,15],[0,15]]);
+assert.equal(deriveRoadEdgeDividers([a,b],context,[],metric).length,0,'unanchored wide land');
+for(const q of [road('b',[[20,5],[0,5]],'Unrelated'),road('b',[[20,5],[0,5]],'Fixture Boulevard',5),{...road('b',[[20,5],[0,5]]),road:{...road('b',[[20,5],[0,5]]).road,oneway:'no'}}])
+ assert.equal(deriveRoadEdgeDividers([a,q],context,[],metric).length,0,'unrelated/grade/two-way negative control');
+// Actual source archive, not a synthetic road-name approximation.
+const pack=JSON.parse(fs.readFileSync('public/narco-world/regions/belize/chunk_packs/pack_r9_c5.json','utf8')) as Record<string,NarcoChunkData>;
+const chunk=pack.bz_r90_c57,lat=17.5043,lon=-88.1964,geo=localWgs84Metric(lat),m={lat,lon,my:geo.metersPerLat,mx:geo.metersPerLon};
+const top=resolveChunkCorridorTopology(chunk,lat,lon,m.my,m.mx,{sampleElevation:()=>2});
+assert.equal(top.medians.length,0,'production must not execute legacy median inference');
+const ctx:FootprintContext={junctions:top.junctions,landings:northFrontLandingSections(chunk.roads,m.my,m.mx),roundabouts:top.roundabouts,metric:geo};
+const exclusions=dividerPhysicalExclusions(top.waterwaySegments,top.measuredPavements??[]);
+const candidates=top.dividerCandidates!;
+assert.ok(candidates.some(c=>c.dividerBoundaryOwners?.includes('w_25976981')&&c.dividerBoundaryOwners?.includes('w_375964432')),'actual Freetown alias must own divider area');
+const real=build(candidates,top.roads,ctx,top.roundabouts,m,exclusions);
+let actual=0;
+for(const [ids,stations] of [
+ [['w_1157114445','w_1157114446'],[-88.19730,-88.19720,-88.19710,-88.19700]],
+ [['w_25976981','w_375964432'],[-88.19610,-88.19608,-88.19606,-88.19604]]
+] as const){
+ const pair=ids.map(id=>{const r=top.roads.find(r=>r.road.id===id);assert.ok(r,id);return roadTopFootprints(r,ctx);});
+ let n=0;
+ for(const longitude of stations){
+  const x=(longitude-lon)*m.mx,g=gap(pair[0],pair[1],x);
+  if(!g)continue;
+  for(const t of [.15,.5,.85]){
+   const z=g[0]+(g[1]-g[0])*t;
+   // Exclude only independently identified circulating road or physical
+   // obstacle; do not consult the generated divider polygon for eligibility.
+   if(top.roundabouts.some(r=>Math.hypot(x-r.info.cx,z-r.info.cz)<=r.outerRadiusM+.2))continue;
+   if(exclusions.some(p=>x>=p.bounds.minX&&x<=p.bounds.maxX&&z>=p.bounds.minZ&&z<=p.bounds.maxZ))continue;
+   probe(real,x,z,true,'archived '+ids.join('/'));n++;actual++;
+  }
+ }
+ assert.ok(n>=6,'archive fixture must exercise at least six actual gap probes: '+ids.join('/'));
+}
+const realPlan=planDividerAreas(candidates,top.roads,ctx,top.roundabouts,exclusions);
+assert.ok(realPlan.concrete.length>0&&realPlan.concreteEdges.length>0);
+for(const mesh of real.meshes)mesh.geometry.dispose();mat.dispose();
+console.log('Road-edge reconstruction: '+probes+' independent full-gap mesh/support probes including '+actual+' archive probes; Freetown alias, crossing, measured exclusion and negative controls PASS');

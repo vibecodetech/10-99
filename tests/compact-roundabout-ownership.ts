@@ -3,7 +3,7 @@
  * Node assert/fs and Three.js; depends on chunkCorridorTopology.ts,
  * chunkRoadBuilder.ts, chunkRoundaboutBuilder.ts, roundaboutCurvePlan.ts,
  * roundaboutApproachTop.ts, medianRoadFootprint.ts, medianVehicleOpenings.ts,
- * medianEndCaps.ts, chunkMedianGeometry.ts, roadSurfaceTriangles.ts,
+ * medianEndCaps.ts, legacy/legacyMedianGeometry.ts, roadSurfaceTriangles.ts,
  * pedestrianDeckSupport.ts, northFrontLanding.ts, localWgs84Metric.ts.
  * Consumer scripts/validateGeometry.mjs; local metres/WGS84, flat controlled
  * grade for actual archived ways, no survey or browser performance claim.
@@ -27,7 +27,7 @@ import {clipApproachTop,emitClippedApproachTop} from '../src/planet/roundaboutAp
 import {roadTopFootprints} from '../src/planet/medianRoadFootprint.ts';
 import {cutMedianVehicleOpenings} from '../src/planet/medianVehicleOpenings.ts';
 import {markExposedMedianEnds} from '../src/planet/medianEndCaps.ts';
-import {emitMedianGeometry} from '../src/planet/chunkMedianGeometry.ts';
+import {emitMedianGeometry} from './legacy/legacyMedianGeometry.ts';
 import {northFrontLandingSections} from '../src/planet/northFrontLanding.ts';
 import {createPosNormUvBuf,toBufferGeometry} from '../src/planet/chunkGeometryUtils.ts';
 import {createRoadSurfaceProjector,type RoadSurfaceQuad} from '../src/planet/roadSurfaceTriangles.ts';

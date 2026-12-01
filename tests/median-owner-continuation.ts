@@ -1,6 +1,6 @@
 /**
  * File: tests/median-owner-continuation.ts — directed median owner split.
- * Node assert/fs, Three.js, medianEndCaps.ts, chunkMedianGeometry.ts,
+ * Node assert/fs, Three.js, medianEndCaps.ts, legacy/legacyMedianGeometry.ts,
  * roadSurfaceTriangles.ts, pedestrianDeckSupport.ts, chunkGeometryUtils.ts,
  * chunkCorridorTopology.ts, localWgs84Metric.ts and corridor/collision types.
  * Consumer scripts/validateGeometry.mjs. Local metres/WGS84, flat grade.
@@ -14,11 +14,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as T from 'three';
 import {markExposedMedianEnds} from '../src/planet/medianEndCaps.ts';
-import {emitMedianGeometry} from '../src/planet/chunkMedianGeometry.ts';
+import {emitMedianGeometry} from './legacy/legacyMedianGeometry.ts';
 import {createPosNormUvBuf,toBufferGeometry} from '../src/planet/chunkGeometryUtils.ts';
 import {createRoadSurfaceProjector} from '../src/planet/roadSurfaceTriangles.ts';
 import {deckTriangleElevation} from '../src/planet/pedestrianDeckSupport.ts';
-import {resolveChunkCorridorTopology} from '../src/planet/chunkCorridorTopology.ts';
+import {resolveChunkCorridorTopology} from './legacy/legacyCorridorTopology.ts';
 import {localWgs84Metric} from '../src/geodesy/localWgs84Metric.ts';
 import type {MedianStripSpec,JunctionNodeInfo} from '../src/planet/chunkCorridorTypes.ts';
 import type {SurfaceStripCollider} from '../src/planet/worldCollisionSystem.ts';

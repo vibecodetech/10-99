@@ -1,7 +1,7 @@
 /**
  * File: tests/median-turf-seams.ts — reciprocal landscape seam coverage.
  * Node assert/Three.js; consumer scripts/validateGeometry.mjs.
- * Depends on medianEndCaps.ts, chunkMedianGeometry.ts, medianTaperProfile.ts,
+ * Depends on medianEndCaps.ts, legacy/legacyMedianGeometry.ts, medianTaperProfile.ts,
  * chunkGeometryUtils.ts, roadSurfaceTriangles.ts, pedestrianDeckSupport.ts.
  * Local metre geometry / WGS84 degrees; independent mesh rays and support
  * probes; no source data changes, browser profiling, or surveyed claims.
@@ -11,7 +11,7 @@
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import {markExposedMedianEnds} from '../src/planet/medianEndCaps.ts';
-import {emitMedianGeometry} from '../src/planet/chunkMedianGeometry.ts';
+import {emitMedianGeometry} from './legacy/legacyMedianGeometry.ts';
 import {createPosNormUvBuf,toBufferGeometry} from '../src/planet/chunkGeometryUtils.ts';
 import {createRoadSurfaceProjector} from '../src/planet/roadSurfaceTriangles.ts';
 import {deckTriangleElevation} from '../src/planet/pedestrianDeckSupport.ts';

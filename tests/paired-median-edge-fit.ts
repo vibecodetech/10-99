@@ -1,7 +1,7 @@
 /**
  * File: tests/paired-median-edge-fit.ts — finite side overlap continuity.
  * Engineering fixtures: node assert/fs, three, medianPairedEdgeFit.ts,
- * medianVehicleOpenings.ts, medianEndCaps.ts, chunkMedianGeometry.ts,
+ * medianVehicleOpenings.ts, medianEndCaps.ts, legacy/legacyMedianGeometry.ts,
  * roadSurfaceTriangles.ts, pedestrianDeckSupport.ts, chunkGeometryUtils.ts,
  * chunkCorridorTypes.ts, chunkCorridorTopology.ts, localWgs84Metric.ts.
  * Consumer validateGeometry.mjs. Local metres/WGS84, flat DEM fixture.
@@ -16,11 +16,11 @@ import fs from 'node:fs';
 import * as T from 'three';
 import {cutMedianVehicleOpenings} from '../src/planet/medianVehicleOpenings.ts';
 import {markExposedMedianEnds} from '../src/planet/medianEndCaps.ts';
-import {emitMedianGeometry} from '../src/planet/chunkMedianGeometry.ts';
+import {emitMedianGeometry} from './legacy/legacyMedianGeometry.ts';
 import {createRoadSurfaceProjector} from '../src/planet/roadSurfaceTriangles.ts';
 import {deckTriangleElevation} from '../src/planet/pedestrianDeckSupport.ts';
 import {createPosNormUvBuf,toBufferGeometry} from '../src/planet/chunkGeometryUtils.ts';
-import {resolveChunkCorridorTopology} from '../src/planet/chunkCorridorTopology.ts';
+import {resolveChunkCorridorTopology} from './legacy/legacyCorridorTopology.ts';
 import {localWgs84Metric} from '../src/geodesy/localWgs84Metric.ts';
 import type {MedianStripSpec,ResolvedRoadCorridor} from '../src/planet/chunkCorridorTypes.ts';
 import type {SurfaceStripCollider} from '../src/planet/worldCollisionSystem.ts';

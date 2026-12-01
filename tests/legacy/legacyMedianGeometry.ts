@@ -1,5 +1,7 @@
 /**
- * File: src/planet/chunkMedianGeometry.ts — legacy strip emitter (regression compatibility only).
+ * Historical regression fixture only; removed from production source tree in
+ * v0.1.102. Not imported by runtime. Existing assertions remain intact.
+ * File: tests/legacy/legacyMedianGeometry.ts — legacy strip emitter (regression compatibility only).
  * Deprecated v0.1.101: production chunkRoadBuilder.ts now uses dividerAreaMesh.ts.
  * Retained for historical independent fixtures, not called by the live road builder.
  * Responsibilities: emit concrete curb and optional grass inset and register their
@@ -26,16 +28,16 @@
  * Tests: tests/median-drain-parity.ts. Knowledge: recording-audit-register.md.
  * Status: implemented, CI and visual acceptance pending.
  */
-import {PolygonBudgetExceeded} from './medianPolygonBudget.ts';
-import {conservativeMedianPolygonSpans} from './medianPolygonFallback.ts';
-import {medianTurfSpan} from './medianTaperProfile.ts';
-import {canEmitMedianSpan} from './medianSpanLengthPolicy.ts';
-import {emitRoundedMedian} from './medianEndCaps.ts';
-import {emitSlopedBeam} from './chunkSlopedBeam.ts';
-import type {MedianStripSpec} from './chunkCorridorTypes.ts';
-import type {PosNormUvBuf} from './chunkGeometryUtils.ts';
-import type {createRoadSurfaceProjector} from './roadSurfaceTriangles.ts';
-import type {SurfaceStripCollider} from './worldCollisionSystem.ts';
+import {PolygonBudgetExceeded} from '../../src/planet/medianPolygonBudget.ts';
+import {conservativeMedianPolygonSpans} from '../../src/planet/medianPolygonFallback.ts';
+import {medianTurfSpan} from '../../src/planet/medianTaperProfile.ts';
+import {canEmitMedianSpan} from '../../src/planet/medianSpanLengthPolicy.ts';
+import {emitRoundedMedian} from '../../src/planet/medianEndCaps.ts';
+import {emitSlopedBeam} from '../../src/planet/chunkSlopedBeam.ts';
+import type {MedianStripSpec} from '../../src/planet/chunkCorridorTypes.ts';
+import type {PosNormUvBuf} from '../../src/planet/chunkGeometryUtils.ts';
+import type {createRoadSurfaceProjector} from '../../src/planet/roadSurfaceTriangles.ts';
+import type {SurfaceStripCollider} from '../../src/planet/worldCollisionSystem.ts';
 export function emitMedianGeometry(m:MedianStripSpec,curb:PosNormUvBuf,turf:PosNormUvBuf,strips:SurfaceStripCollider[],project:ReturnType<typeof createRoadSurfaceProjector>):void{
   // Use the same final length gate as topology; no independent 1m rejection.
   if(!canEmitMedianSpan(m))return;

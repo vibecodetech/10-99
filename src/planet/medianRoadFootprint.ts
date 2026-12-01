@@ -13,6 +13,8 @@
  * medianPairedEdgeFit.ts uses this to distinguish side encroachment.
  * v0.1.90 medianPolygonPlan.ts may extend the obstacle query chart to cover
  * final joined vertices; zero margin preserves legacy overlap behavior.
+ * v0.1.102 accepts an exact zero-width terminal tip when the other end is
+ * positive; production defining edge owners request zero transverse reserve.
  * Local east/up/south metres; station fraction and lateral metres for clipping.
  * Road triangles match ordinary builder cross-sections/diagonal/end extensions,
  * or circular ring chords. No whole-road ID or angle exemption. Median uses
@@ -103,20 +105,20 @@ function clip(poly:readonly Param[],distance:(p:Param)=>number):Param[]{
  return out;
 }
 /** Return the actual grade-compatible overlap in the finite owner frame. */
-export function medianRoadOverlap(m:MedianStripSpec,road:RoadTopFootprint,queryMarginM=0):Param[]|null{
+export function medianRoadOverlap(m:MedianStripSpec,road:RoadTopFootprint,queryMarginM=0,transverseReserveM=.2):Param[]|null{
  const dx=m.bx-m.ax,dz=m.bz-m.az,len=Math.hypot(dx,dz);
  if(len<.05)return null;
  const nx=m.taper?.nx??-dz/len,nz=m.taper?.nz??dx/len;
  const h0=medianWidthAt(m,0)/2,h1=medianWidthAt(m,1)/2;
- if(![dx,dz,nx,nz,h0,h1,m.yStart,m.yEnd].every(Number.isFinite)||h0<=0||h1<=0)throw Error('Invalid median footprint '+m.roadId);
+ if(![dx,dz,nx,nz,h0,h1,m.yStart,m.yEnd].every(Number.isFinite)||h0<0||h1<0||Math.max(h0,h1)<=EPS)throw Error('Invalid median footprint '+m.roadId);
  const world=(p:Param):P=>({x:m.ax+dx*p.t+nx*p.l,z:m.az+dz*p.t+nz*p.l,y:m.yStart+(m.yEnd-m.yStart)*p.t-.12});
- if(!Number.isFinite(queryMarginM)||queryMarginM<0)throw RangeError('Invalid median obstacle query margin');
+ if(!Number.isFinite(queryMarginM)||queryMarginM<0||!Number.isFinite(transverseReserveM)||transverseReserveM<0)throw RangeError('Invalid median obstacle query margin');
  // A padded chart bounds only the obstacle query, not actual divider area.
  const ext=queryMarginM/len,h=Math.max(h0,h1)+queryMarginM;
  let poly:Param[]=queryMarginM>0?[{t:-ext,l:-h},{t:1+ext,l:-h},{t:1+ext,l:h},{t:-ext,l:h}]:[{t:0,l:-h0},{t:1,l:-h1},{t:1,l:h1},{t:0,l:h0}];
  // Preserve narrow lane clearance for parallel roads. Unlike the old
  // blanket angle skip, a genuine positive-area overlap still cuts.
- const parallel=Math.abs((dx*road.ux+dz*road.uz)/len)>=.92,pad=parallel?0:.2;
+ const parallel=Math.abs((dx*road.ux+dz*road.uz)/len)>=.92,pad=parallel?0:transverseReserveM;
  const [a,b,c]=road.tri,det=cross(a,b,c),sign=Math.sign(det);
  for(const [u,v] of [[a,b],[b,c],[c,a]] as const){
   const edge=Math.hypot(v.x-u.x,v.z-u.z);

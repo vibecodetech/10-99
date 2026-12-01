@@ -2,7 +2,7 @@
  * File: tests/median-continuity-bounds.ts — finite internal subdivision and
  * spatial broad-phase regressions. Node assert/fs, Three.js; depends on
  * medianSegmentIndex.ts, chunkCorridorTypes.ts, medianEndCaps.ts,
- * medianVehicleOpenings.ts, chunkMedianGeometry.ts, chunkGeometryUtils.ts,
+ * medianVehicleOpenings.ts, legacy/legacyMedianGeometry.ts, chunkGeometryUtils.ts,
  * roadSurfaceTriangles.ts, pedestrianDeckSupport.ts, chunkCorridorTopology.ts,
  * localWgs84Metric.ts. Consumer scripts/validateGeometry.mjs.
  * Local metres/WGS84, flat synthetic grade and actual archived route.
@@ -17,14 +17,15 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as T from 'three';
 import {MedianSegmentIndex} from '../src/planet/medianSegmentIndex.ts';
-import {resolveDualCarriagewayMedians,type ResolvedRoadCorridor,type MedianStripSpec} from '../src/planet/chunkCorridorTypes.ts';
+import {resolveDualCarriagewayMedians} from './legacy/legacyMedianPairing.ts';
+import {type ResolvedRoadCorridor,type MedianStripSpec} from '../src/planet/chunkCorridorTypes.ts';
 import {markExposedMedianEnds} from '../src/planet/medianEndCaps.ts';
 import {cutMedianVehicleOpenings} from '../src/planet/medianVehicleOpenings.ts';
-import {emitMedianGeometry} from '../src/planet/chunkMedianGeometry.ts';
+import {emitMedianGeometry} from './legacy/legacyMedianGeometry.ts';
 import {createPosNormUvBuf,toBufferGeometry} from '../src/planet/chunkGeometryUtils.ts';
 import {createRoadSurfaceProjector} from '../src/planet/roadSurfaceTriangles.ts';
 import {deckTriangleElevation} from '../src/planet/pedestrianDeckSupport.ts';
-import {resolveChunkCorridorTopology} from '../src/planet/chunkCorridorTopology.ts';
+import {resolveChunkCorridorTopology} from './legacy/legacyCorridorTopology.ts';
 import {localWgs84Metric} from '../src/geodesy/localWgs84Metric.ts';
 import type {SurfaceStripCollider} from '../src/planet/worldCollisionSystem.ts';
 import type {NarcoChunkData} from '../src/world/worldRegistryTypes.ts';

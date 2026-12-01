@@ -2,7 +2,7 @@
  * File: tests/median-station-partition.ts — overlapping finite source intervals.
  * Node assert and Three.js. Consumers validateGeometry.mjs; depends on
  * medianCandidatePartition.ts, medianWideningPolicy.ts, medianEndCaps.ts,
- * chunkMedianGeometry.ts, chunkGeometryUtils.ts, roadSurfaceTriangles.ts,
+ * legacy/legacyMedianGeometry.ts, chunkGeometryUtils.ts, roadSurfaceTriangles.ts,
  * pedestrianDeckSupport.ts. SI metres and WGS84; immutable fixtures.
  * Verify partition, true gap preservation, taper and physical turf seam;
  * no survey, browser or real-world acceptance. Changelog v0.1.100.
@@ -12,7 +12,7 @@ import * as T from 'three';
 import {partitionMedianCandidates} from '../src/planet/medianCandidatePartition.ts';
 import {planWideningSpan,type WideningCandidate} from '../src/planet/medianWideningPolicy.ts';
 import {markExposedMedianEnds} from '../src/planet/medianEndCaps.ts';
-import {emitMedianGeometry} from '../src/planet/chunkMedianGeometry.ts';
+import {emitMedianGeometry} from './legacy/legacyMedianGeometry.ts';
 import {createPosNormUvBuf,toBufferGeometry} from '../src/planet/chunkGeometryUtils.ts';
 import {createRoadSurfaceProjector} from '../src/planet/roadSurfaceTriangles.ts';
 import {deckTriangleElevation} from '../src/planet/pedestrianDeckSupport.ts';
