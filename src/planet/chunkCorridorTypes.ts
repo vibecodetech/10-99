@@ -36,7 +36,9 @@
  * v0.1.96 retain actual finite paired intervals for roadMarkingPolicy.ts;
  * tests paired-carriageway-paint.ts. No traffic rules or lane-count claim.
  * v0.1.87 medianWideningPolicy.ts extends finite corroborated widening profiles;
- * source station graph rejects unanchored wide gaps. Tests widening-dividers.ts.
+ * source station graph rejects unanchored wide gaps. v0.1.100 medianCandidatePartition.ts
+ * reconciles overlapping projections of adjacent opposing source chords at a
+ * common owner station; tests median-station-partition.ts.
  *   - Dual-carriageway pairing operates within the supplied chunk road array.
  * v0.1.63 medianStationJoin.ts: retain exact owner/opponent station identity for
  * finite median seams; clipping removes station metadata at new cut endpoints.
@@ -51,6 +53,7 @@
 // Compatibility export for existing topology, clearance and diagnostic callers.
 export {getEffectiveRoadWidth} from './roadDimensionPolicy.ts';
 import {MedianSegmentIndex} from './medianSegmentIndex.ts';
+import {partitionMedianCandidates} from './medianCandidatePartition.ts';
 import {ownsRoundaboutCore} from './roundaboutCurvePlan.ts';
 import {canPairCarriageways,finiteMedianSpan,medianGradesCompatible} from './medianPairPolicy.ts';
 import {planWideningSpan,selectWideningSpans,WIDENING_GAP_LIMIT_M,type WideningCandidate} from './medianWideningPolicy.ts';
@@ -230,6 +233,10 @@ export interface ResolvedChunkCorridor {
   measuredPavements?:import('./measuredCorridorPavements.ts').MeasuredPavement[];
   /** v0.1.85 diagnostic record of exclusions already applied to road-side cuts. */
   inferredSidewalkRemovals?:import('./inferredSidewalkFragments.ts').InferredSidewalkRemoval[];
+  /** Provisional fit or unresolved minimum clearance against source building rings. */
+  buildingRoadWidthDecisions?:import('./roadBuildingWidthFit.ts').BuildingRoadWidthDecision[];
+  /** Inferred sidewalk intervals removed because they enter source building rings. */
+  buildingSidewalkCuts?:import('./buildingSidewalkClearance.ts').BuildingSidewalkCut[];
   culverts: CulvertCrossingSpec[];
   /** Exact connecting road surface ASL elevation keyed by quantized bridge abutment endpoint. */
   bridgeAbutments: Map<string, number>;
@@ -345,7 +352,7 @@ export function resolveDualCarriagewayMedians(
       }
     }
     // Establish same-pair finite continuity before changing sidewalk ownership.
-    for(const {i,j,span,expanded} of selectWideningSpans(candidates)){
+    for(const {i,j,span,expanded} of partitionMedianCandidates(selectWideningSpans(candidates))){
         const p=a.pts[i],q=a.pts[i+1],u=b.pts[j],v=b.pts[j+1];
         const {lo,hi,side,width,offset,nx,nz}=span;
         // Accepted finite opposing-road pairing already verified grade and

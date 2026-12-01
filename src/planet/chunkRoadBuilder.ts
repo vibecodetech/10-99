@@ -58,6 +58,10 @@
  * tests/construction-elevation-dependencies.ts. No change to terrain coordinates or units.
  * v0.1.65 shared cross-way road/sidewalk miter from roadContinuationSection.ts;
  * tests/curved-road-continuation.ts. True junction corner reconstruction remains open.
+ * v0.1.100 roadMarkingPolicy.ts suppresses unsupported same-direction lane
+ * paint on narrow divided carriageways; junctionSurfacePolicy.ts selects
+ * a uniquely identifiable through-road finish for mixed residuals.
+ * Tests civil-finish-paint.ts.
  * v0.1.66 junctionGapGeometry.ts emits only residual junction footprint after
  * ordinary top construction; throughSidewalkContinuity.ts preserves uncut through side.
  * tests/junction-gap-surfaces.ts. Road-road union remains open.
@@ -93,6 +97,7 @@ import {buildContinuousBridge} from './chunkBridgeBuilder.ts';
 import {ownsRoundaboutCore} from './roundaboutCurvePlan.ts';
 import {clipApproachTop,emitClippedApproachTop} from './roundaboutApproachTop.ts';
 import {drapeRoadPaintTail} from './roadPaintDrape.ts';
+import {resolveJunctionFinishes} from './junctionSurfacePolicy.ts';
 import {createJunctionGapIndex,emitJunctionGap} from './junctionGapGeometry.ts';
 import {uncutThroughSide} from './throughSidewalkContinuity.ts';
 import {createRoadSurfaceProjector,createRoadSurfaceVertexProjector} from './roadSurfaceTriangles.ts';
@@ -111,7 +116,7 @@ import {resolveCurbFinish,resolveMedianFinish} from '../world/curbFinishPolicy.t
 import {emitMedianGeometry} from './chunkMedianGeometry.ts';
 import {archivedBelcanCarriageway} from '../world/belcanCarriagewayEvidence.ts';
 import {princessMargaretDividedCarriageway} from '../world/princessMargaretCorridorEvidence.ts';
-import {opposingCenterlineSpans,shouldDrawOpposingCenterline,shouldDrawProvisionalEdgeLines} from './roadMarkingPolicy.ts';
+import {opposingCenterlineSpans,shouldDrawOpposingCenterline,shouldDrawProvisionalEdgeLines,shouldDrawDividedLaneLine} from './roadMarkingPolicy.ts';
 import {
   resolveChunkCorridorTopology,
   type ResolvedChunkCorridor,
@@ -237,13 +242,8 @@ export function buildChunkRoadsGeometry(
 
   // Homogeneous junctions retain the mapped surface. Mixed or unknown
   // surfaces keep the previous provisional asphalt transition.
-  const junctionFinishes=new Map<string,ReturnType<typeof roadSurfaceFinish>>();
+  const junctionFinishes=resolveJunctionFinishes(corridor.roads,corridor.junctions);
   const surfaceBuffer=(finish:ReturnType<typeof roadSurfaceFinish>)=>finish==='concrete'?concreteRoad:finish==='unpaved'?unpaved:asphalt;
-  for(const rc of corridor.roads)if(!rc.isFootway)for(const p of rc.pts){
-    if(!corridor.junctions.has(p.key))continue;
-    const finish=roadSurfaceFinish(rc.road),previous=junctionFinishes.get(p.key);
-    junctionFinishes.set(p.key,previous===undefined||previous===finish?finish:'asphalt');
-  }
   // v0.1.97 assembled multi-way rings also have one deterministic owner.
   // v0.1.96 explicit closed cores own their actual pavement; compact
   // loops are not rendered as ordinary ribbons or planted islands.
@@ -440,7 +440,7 @@ export function buildChunkRoadsGeometry(
               rc.leftEdgeMode[i] === 'median' || rc.rightEdgeMode[i] === 'median';
             if (isDualCarriageway) {
               // Separate ways do not establish a lane count or observed paint.
-              if(!archivedApproach||(road.lanes!==undefined&&road.lanes>1))emitDashedLine(laneWhite, a, b, segLen, markStart, markEnd, nx, nz, yMark, 0.11, 3.8, 3.4, arcDist[i]);
+              if(shouldDrawDividedLaneLine(road,width))emitDashedLine(laneWhite, a, b, segLen, markStart, markEnd, nx, nz, yMark, 0.11, 3.8, 3.4, arcDist[i]);
             } else if(shouldDrawOpposingCenterline(road)) {
               // Partial source pairing is independent of whether the whole
               // edge was assigned median ownership. Do not paint an opposing
@@ -518,6 +518,16 @@ export function buildChunkRoadsGeometry(
     createJunctionGapIndex(strips,anchorLat,anchorLon,metersPerLat,metersPerLon),surfaceBuffer,strips,
     createRoadSurfaceVertexProjector(anchorLat,anchorLon,metersPerLat,metersPerLon));
 
+  // Emit final clipped medians before residual junction pavement; their real tops own this space.
+  const medianRoads=new Map(chunk.roads.map(r=>[r.id,r]));
+  for(const med of corridor.medians){
+    // Route the same physical solid to its selected finish; no extra overlay or collider.
+    if(ownsRoad(med.roadId)){
+      const finish=resolveMedianFinish(med,medianRoads.get(med.roadId)).finish;
+      emitMedianGeometry(med,finish==='red'?redCurb:finish==='yellow'?yellowCurb:curb,turf,strips,supportTriangles);
+    }
+  }
+
   // Fill only residual junction pavement not already supplied by the actual
   // local road/sidewalk tops. Avoid duplicate round patches and phantom support.
   if(junctionCandidates.length){
@@ -525,16 +535,6 @@ export function buildChunkRoadsGeometry(
     for(const node of junctionCandidates){
       const gap=emitJunctionGap(surfaceBuffer(junctionFinishes.get(node.key)??'asphalt'),node,anchorLat,anchorLon,metersPerLat,metersPerLon,candidates(node));
       if(gap)disks.push(gap);
-    }
-  }
-
-  // Pass 4: coordinated medians share grade-following visible top and physical support.
-  const medianRoads=new Map(chunk.roads.map(r=>[r.id,r]));
-  for(const med of corridor.medians){
-    // Route the same physical solid to its selected finish; no extra overlay or collider.
-    if(ownsRoad(med.roadId)){
-      const finish=resolveMedianFinish(med,medianRoads.get(med.roadId)).finish;
-      emitMedianGeometry(med,finish==='red'?redCurb:finish==='yellow'?yellowCurb:curb,turf,strips,supportTriangles);
     }
   }
 

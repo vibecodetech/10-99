@@ -7,14 +7,16 @@
  * worldCollisionSystem.ts and constants.ts.
  * Consumer chunkRoadBuilder.ts. Public createJunctionGapIndex, emitJunctionGap.
  * SI metres and WGS84 degrees. Deterministic. Only non-elevated local
- * road/sidewalk top triangles at compatible grades subtract from the provisional
+ * road/sidewalk/median top triangles at compatible grades subtract from the provisional
  * fan. Render and register identical residual pieces; no support under a removed
  * piece. Legacy analytic strips cannot subtract. Do not alter median or islands.
  * Full surveyed intersection outlines, cross-chunk ownership and road-road
  * union remain open. v0.1.70 optional finite radius for junctionCornerApron.ts.
  * v0.1.78 clips indexed triangles to the junction grade slab before subtraction.
- * Tests junction-gap-surfaces.ts, junction-corner-apron.ts.
+ * v0.1.100 finiteBoundsIndex.ts bounds obstacle grid insertion and query;
+ * tests civil-bounded-index.ts, junction-gap-surfaces.ts, junction-corner-apron.ts.
  */
+import {FiniteBoundsIndex} from './finiteBoundsIndex.ts';
 import {WGS84_MEAN_RADIUS} from '../constants.ts';
 import {subtractConvexPolygon,signedPolygonArea,type XZ} from './finitePolygonDifference.ts';
 import {createRoadSurfaceVertexProjector,type RoadSurfacePoint} from './roadSurfaceTriangles.ts';
@@ -25,7 +27,6 @@ import type {SurfaceStripCollider,SurfaceDiskCollider} from './worldCollisionSys
 import type {DeckTriangle} from './pedestrianDeckSupport.ts';
 type Triangle=readonly [RoadSurfacePoint,RoadSurfacePoint,RoadSurfacePoint];
 type Indexed={tri:Triangle;minX:number;maxX:number;minZ:number;maxZ:number};
-const CELL=24;
 // Clip a planar surface polygon against one horizontal grade boundary.
 // Interpolate all local coordinates so the resulting footprint remains exact.
 function clipGrade(poly:readonly RoadSurfacePoint[],height:number,above:boolean):RoadSurfacePoint[]{
@@ -44,31 +45,25 @@ function compatibleTriangles(tri:Triangle,y:number):Triangle[]{
  for(let i=1;i+1<poly.length;i++){const t:Triangle=[poly[0],poly[i],poly[i+1]];if(Math.abs(signedPolygonArea(t))>1e-9)out.push(t);}
  return out;
 }
-function cells(minX:number,maxX:number,minZ:number,maxZ:number):string[]{
- const out:string[]=[];
- for(let x=Math.floor(minX/CELL);x<=Math.floor(maxX/CELL);x++)for(let z=Math.floor(minZ/CELL);z<=Math.floor(maxZ/CELL);z++)out.push(x+'_'+z);
- return out;
-}
 export function createJunctionGapIndex(strips:readonly SurfaceStripCollider[],lat:number,lon:number,my:number,mx:number){
- const grid=new Map<string,Indexed[]>();
+ const entries:Indexed[]=[];
  // Index only actual ordinary ground surfaces, not bridges, interiors,
- // median turf or underground covers. Projection inverts the same mesh datum.
+ // or underground covers. Emitted median tops also reserve their actual area. Projection inverts the same mesh datum.
  for(const s of strips){
-  if(s.isElevated||s.excludeFromSpawn||s.solidThicknessM||!(s.kind==='road'||s.kind==='sidewalk'||s.kind==='roundabout'))continue;
+  if(s.isElevated||s.excludeFromSpawn||s.solidThicknessM||!(s.kind==='road'||s.kind==='sidewalk'||s.kind==='roundabout'||s.kind==='median'))continue;
   for(const tri of s.triangles??[]){
    const p=tri.map(([la,lo,asl])=>{const x=(lo-lon)*mx,z=(lat-la)*my;return {x,z,y:asl-(x*x+z*z)/(2*WGS84_MEAN_RADIUS)};}) as unknown as Triangle;
    if(Math.abs(signedPolygonArea(p))<=1e-9)continue;
    const entry={tri:p,minX:Math.min(...p.map(q=>q.x)),maxX:Math.max(...p.map(q=>q.x)),minZ:Math.min(...p.map(q=>q.z)),maxZ:Math.max(...p.map(q=>q.z))};
-   for(const key of cells(entry.minX,entry.maxX,entry.minZ,entry.maxZ)){const list=grid.get(key)??[];list.push(entry);grid.set(key,list);}
+   entries.push(entry);
   }
  }
+ const index=new FiniteBoundsIndex(entries);
  return (node:JunctionNodeInfo,radiusOverride?:number):Triangle[]=>{
   // An admitted curved corner may extend beyond the legacy junction disk.
-  const r=radiusOverride??node.maxHalfW*1.1,y=node.y+node.maxLayer-.004,seen=new Set<Indexed>(),out:Triangle[]=[];
+  const r=radiusOverride??node.maxHalfW*1.1,y=node.y+node.maxLayer-.004,out:Triangle[]=[];
   if(!Number.isFinite(r)||r<=0)throw RangeError('Invalid junction query radius');
-  for(const k of cells(node.e-r,node.e+r,node.s-r,node.s+r))for(const t of grid.get(k)??[]){
-   if(seen.has(t))continue;seen.add(t);
-   if(t.maxX<node.e-r||t.minX>node.e+r||t.maxZ<node.s-r||t.minZ>node.s+r)continue;
+  for(const t of index.query({minX:node.e-r,maxX:node.e+r,minZ:node.s-r,maxZ:node.s+r})){
    // Preserve grade separation; sidewalk tops may be 16 cm above road datum.
    out.push(...compatibleTriangles(t.tri,y));
   }

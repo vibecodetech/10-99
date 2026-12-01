@@ -14,10 +14,13 @@
  * widths retain earlier behavior pending location evidence.
  * v0.1.75 roundaboutApproachWidthEvidence.ts preserves the exact archived
  * northern PM connectors' 4m legacy estimates; tests roundabout-approach-widths.ts.
+ * v0.1.100 exact archived Central American Boulevard transverse connector
+ * retains its 4m estimate; tests civil-finish-paint.ts. Not a surveyed width.
  * Invalid explicit source width fails; missing legacy width uses a provisional
  * fallback. No surveyed road width, grade, lane geometry or L2 persistence claim.
  * Knowledge unified-construction.md; CHANGELOG v0.1.32-alpha. CI pending.
  */
+import {archivedBoulevardCrossingWidth} from '../world/boulevardCrossingWidthEvidence.ts';
 import {measuredSaintJosephConnectorWidth} from '../world/princessMargaretMeasuredEvidence.ts';
 import {archivedNorthernApproachWidth} from '../world/roundaboutApproachWidthEvidence.ts';
 import {fallbackRoadWidthM} from '../world/roadWidthDefaults.mjs';
@@ -51,6 +54,8 @@ export function resolveRoadDimensions(road:NarcoRoad):RoadDimensionResult{
  // generic two-lane minimum. Preserve their guarded legacy estimate only.
  const approach=archivedNorthernApproachWidth(road);
  if(approach!==null)return result(approach,'legacy-estimate');
+ const crossing=archivedBoulevardCrossingWidth(road);
+ if(crossing!==null)return result(crossing,'legacy-estimate');
  const reconciled=correctedCarriagewayWidth(road);
  if(reconciled!==null)return result(reconciled,'local-reconstruction');
  const known=Number.isFinite(road.width)&&road.width>0;

@@ -15,6 +15,8 @@
  * Tests paired-carriageway-paint.ts.
  * v0.1.97 incomplete explicitly named roundabout arcs do not imply opposing
  * traffic paint; roundaboutCurvePlan.ts and split-roundabout-ownership.ts.
+ * v0.1.100 divided-lane paint requires explicit multiple lanes or a
+ * sufficiently wide inferred carriageway; tests civil-finish-paint.ts.
  * Limits: absence of painted line is provisional, not surveyed road paint.
  * Responsibilities: marking policy only; no dimensions, geometry or traffic-rule ownership.
  * Layer: L3 presentation; pure, no mutation. Public: shouldDrawOpposingCenterline,
@@ -55,4 +57,11 @@ export function opposingCenterlineSpans(segLen:number,startM:number,endM:number,
  // Convert the complement of provenanced pairing back to metres, retaining
  // the original whole-way dash phase in the downstream emitter.
  return pedestrianOpenSpans(paired).map(([a,b]):[number,number]=>[Math.max(startM,a*segLen),Math.min(endM,b*segLen)]).filter(([a,b])=>b-a>1e-6);
+}
+
+/** A separate narrow carriageway is not evidence for two same-direction lanes. */
+export function shouldDrawDividedLaneLine(road:NarcoRoad,widthM:number):boolean{
+ if(!Number.isFinite(widthM)||widthM<=0)throw RangeError('Invalid marking road width');
+ if(road.lanes!==undefined)return road.lanes>1;
+ return !archivedBelcanCarriageway(road)&&widthM>=5.8;
 }

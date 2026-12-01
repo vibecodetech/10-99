@@ -86,3 +86,7 @@ Cloudflare build 2ca2daa7-1237-4b1a-b8ed-20ca572e998a, provider github, engineer
 ### v0.1.99 validation candidate
 
 Direct GitHub f1fceced v0.1.98 build e5316c34-dbda-43f5-b54f-7ce4c95b331f SUCCESS and deployed. New two suites authored, 96 registered geometry suites, actual execution NOT RUN at commit. Turf before/after height/ray/support parity plus bare-neighbor controls; footprint index 103 inclusive ordered brute-force queries, oversized/inverted/nonfinite controls. Runtime responsiveness and actual owner visual acceptance NOT VERIFIED. No assertion changes to prior suites.
+
+
+### v0.1.100 candidate validation
+Baseline 67ae2f5f91a740b412029a1a334da168c8717262 Cloudflare 23896fe0-fa78-4106-b531-d2bc743e3546: PASS 96/96 geometry suites, world integrity 5,382 chunks; deployed preview https://11c472f8-10-99.10-99.workers.dev. Candidate registers four additional suites (100 total including road semantics). New candidate execution NOT RUN at authoring; automated Cloudflare result must be read from exact SHA. Owner recording is baseline failure evidence; no visual or browser PASS. No GitHub Actions or GitLab CI invoked.

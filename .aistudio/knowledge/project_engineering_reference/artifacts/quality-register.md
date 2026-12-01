@@ -117,3 +117,7 @@ Median segment index isolates one responsibility; source candidate/join changes 
 ### v0.1.99 scoped audit
 
 New single-purpose medianFootprintIndex module bounds broad-phase cell work, no geometry decisions. Existing medianEndCaps and medianTaperProfile retain distinct join/material responsibilities; changed types and consumers documented. Full source inventory/header audit and pre-existing oversized module decomposition not completed; no full quality gate closure.
+
+
+### v0.1.100 candidate
+Extracted sidewalk crossing topology from existing oversized corridor resolver; new modules separate spatial bounds, median station partition, road clearance, pedestrian clearance, finish selection, and exact archive evidence. Existing oversized legacy resolver/builder debt remains; no exception claimed closed. New headers describe ownership and limitations. No source archive mutation or silent geometry omission for oversized queries. Provisional road-width fit only eligible local source lines; incompatible minimum clearance remains explicit diagnostic. Validation pending; owner video and runtime acceptance remain open.

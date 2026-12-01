@@ -12,8 +12,10 @@
  * uncovered sidewalk width; exact polygon union and shared grade remain open.
  * v0.1.82 require positive overlap rather than expanded proximity clearance.
  * v0.1.83 grade-separated paths cannot remove an inferred sidewalk.
+ * v0.1.100 finiteBoundsIndex.ts bounds mapped path obstacle queries.
  * Knowledge world-reconstruction.md; CHANGELOG v0.1.56-alpha. Candidate.
  */
+import {FiniteBoundsIndex,type FiniteBounds} from './finiteBoundsIndex.ts';
 import {surfaceGradesMayMeet} from './corridorGradeOverlap.ts';
 import type {NarcoRoad} from '../world/worldRegistryTypes.ts';
 import type {ResolvedRoadCorridor} from './chunkCorridorTypes.ts';
@@ -26,15 +28,9 @@ function segment(r:ResolvedRoadCorridor,i:number):Segment{
  const a=r.pts[i],b=r.pts[i+1];
  return {ax:a.e,az:a.s,bx:b.e,bz:b.s,len:Math.hypot(b.e-a.e,b.s-a.s),halfW:r.halfW,ya:a.y+r.layerY,yb:b.y+r.layerY};
 }
-const CELL=24;
-function cells(s:Segment,pad:number):string[]{
- const out:string[]=[];
- for(let x=Math.floor((Math.min(s.ax,s.bx)-pad)/CELL);x<=Math.floor((Math.max(s.ax,s.bx)+pad)/CELL);x++)
- for(let z=Math.floor((Math.min(s.az,s.bz)-pad)/CELL);z<=Math.floor((Math.max(s.az,s.bz)+pad)/CELL);z++)out.push(x+'_'+z);
- return out;
-}
+const bounds=(s:Segment,pad:number):FiniteBounds=>({minX:Math.min(s.ax,s.bx)-pad,maxX:Math.max(s.ax,s.bx)+pad,minZ:Math.min(s.az,s.bz)-pad,maxZ:Math.max(s.az,s.bz)+pad});
 export function cutInferredSidewalkOverlaps(roads:ResolvedRoadCorridor[]):void{
- const grid=new Map<string,Segment[]>();
+ const entries:(Segment&FiniteBounds)[]=[];
  // Mapped ground paths own their own physical footprint, not vehicle pads.
  for(const r of roads){
   if(!r.isFootway||r.road.bridge||r.road.highway==='steps')continue;
@@ -45,11 +41,12 @@ export function cutInferredSidewalkOverlaps(roads:ResolvedRoadCorridor[]):void{
    for(const [a,b] of pedestrianOpenSpans(r.footwayVehicleCuts?.[i]??[])){
     if((b-a)*s.len<.05)continue;
     const p={ax:s.ax+(s.bx-s.ax)*a,az:s.az+(s.bz-s.az)*a,bx:s.ax+(s.bx-s.ax)*b,bz:s.az+(s.bz-s.az)*b,len:(b-a)*s.len,halfW:s.halfW,ya:s.ya+(s.yb-s.ya)*a,yb:s.ya+(s.yb-s.ya)*b};
-    for(const k of cells(p,p.halfW)){const bucket=grid.get(k)??[];bucket.push(p);grid.set(k,bucket);}
+    entries.push({...p,...bounds(p,p.halfW)});
    }
   }
  }
- if(!grid.size)return;
+ if(!entries.length)return;
+ const index=new FiniteBoundsIndex(entries);
  for(const r of roads){
   if(r.isFootway||r.road.bridge||r.roundabout)continue;
   // An explicit sidewalk is independent evidence; don't silently remove it.
@@ -58,9 +55,7 @@ export function cutInferredSidewalkOverlaps(roads:ResolvedRoadCorridor[]):void{
   for(let i=0;i<r.pts.length-1;i++){
    if(r.leftEdgeMode[i]!=='sidewalk'&&r.rightEdgeMode[i]!=='sidewalk')continue;
    const s=segment(r,i);if(s.len<.05)continue;
-   const seen=new Set<Segment>();
-   for(const k of cells(s,s.halfW+width+.2))for(const p of grid.get(k)??[]){
-    if(seen.has(p))continue;seen.add(p);
+   for(const p of index.query(bounds(s,s.halfW+width+.2))){
     const dot=Math.abs(((s.bx-s.ax)*(p.bx-p.ax)+(s.bz-s.az)*(p.bz-p.az))/(s.len*p.len));
     if(dot<.85||!surfaceGradesMayMeet(s.ya,s.yb,p.ya,p.yb))continue;
     // A coincident adjacent path replaces just the inferred overlapping

@@ -6,6 +6,13 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.100-alpha] — Finite divider partitions and civil source clearance
+- Partition overlapping adjacent opposing chord intervals at an exact common owner station; retain a valid taper when one terminal width closes. Preserve true crossings and original source positions.
+- Reconcile unmeasured eligible straight local road widths with unchanged building rings; record incompatible minimum clearance rather than moving buildings or scaling Earth. Exclude inferred pedestrian spans that enter building footprints, with the same break arrays for mesh, support and drain-cover consumers.
+- Preserve the exact archived 4m transverse boulevard connector estimate; suppress invented divided-lane paint on narrow carriageways; select uniquely supported through-road junction finish and subtract emitted median tops from residual junction pavement.
+- Share bounded spatial indexing across median footprints, sidewalk crossings, path obstacles and residual junctions; extract sidewalk crossing topology. Browser-stall closure not verified.
+- Register four geometry suites; owner recording still requires complete civil reconstruction, bridge/drainage and runtime acceptance. Cloudflare validation pending.
+
 ## [0.1.99-alpha] — Reciprocal landscape seams and bounded obstacle queries
 - Exact v0.1.98 validation repair f1fceced deployed via direct GitHub Cloudflare e5316c34-dbda-43f5-b54f-7ce4c95b331f; preview https://4ff78c4b-10-99.10-99.workers.dev.
 - Fix false turf caps when two independently wide divider profiles share a narrowed concrete section. Both actual endpoint profiles and positive inset width authorize reciprocal turf seams; genuine bare endpoints still terminate turf. No exterior expansion.
