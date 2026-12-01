@@ -14,6 +14,8 @@
  * widths retain earlier behavior pending location evidence.
  * v0.1.75 roundaboutApproachWidthEvidence.ts preserves the exact archived
  * northern PM connectors' 4m legacy estimates; tests roundabout-approach-widths.ts.
+ * v0.1.110 accepts global finite opposing-carriageway context from pairedCarriagewayDimensions.ts;
+ * avoids unsupported two-way class expansion for corroborated narrow legacy estimates.
  * v0.1.100 exact archived Central American Boulevard transverse connector
  * retains its 4m estimate; tests civil-finish-paint.ts. Not a surveyed width.
  * Invalid explicit source width fails; missing legacy width uses a provisional
@@ -38,7 +40,7 @@ export function isPedestrianOverpass(road:NarcoRoad):boolean{
 }
 /** Resolve one width for topology, actual surface mesh and collision. Local
  * evidence overlays remain guarded inputs rather than hidden renderer rules. */
-export function resolveRoadDimensions(road:NarcoRoad):RoadDimensionResult{
+export function resolveRoadDimensions(road:NarcoRoad,pairedSinglePassage=false):RoadDimensionResult{
  const pedestrianDeck=road.bridge&&isPedestrianOverpass(road);
  const result=(widthM:number,basis:RoadDimensionResult['basis']):RoadDimensionResult=>{
   if(!Number.isFinite(widthM)||widthM<=0)throw Error('Invalid resolved road width: '+road.id);
@@ -68,6 +70,9 @@ export function resolveRoadDimensions(road:NarcoRoad):RoadDimensionResult{
  if(!known||source==='type_estimate'||(road.highway==='service'&&['alley','driveway','parking_aisle'].includes(road.service??'')))
   return result(fallbackRoadWidthM(road.highway,road.service,road.oneway),'class-default');
  const base=road.width;
+ // Corroborated separate single-passage estimates are not two-way road widths.
+ // This context is resolved before road/sidewalk/waterway geometry, never from a desired median size.
+ if(pairedSinglePassage&&!road.bridge&&!road.widthEvidence&&road.lanes===undefined&&base>=3&&base<=4.5)return result(base,'legacy-estimate');
  let width:number;
  switch(road.highway){
   case 'primary':case 'trunk':case 'motorway':width=Math.max(8.4,base);break;

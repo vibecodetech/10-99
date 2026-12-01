@@ -38,6 +38,7 @@
  * clips newly generated carriageway paint to actual mitered top triangles.
  * v0.1.43 all-explicit-unpaved junctions use rough finish; mixed/unknown junctions,
  * bridges and independent paths retain prior finish. Resolved sidewalk sides govern ribbons.
+ * v0.1.110 roadBoundaryPlan.ts replaces duplicated pavement cross-section/quad math.
  * v0.1.109 civilPavementClip.ts shares exact building occupancy across ordinary
  * road tops, paint, support and junction exclusions; divider ownership after union.
  * v0.1.108 dividerPhysicalExclusions subtracts finite building rings and actual uncovered drains.
@@ -114,7 +115,7 @@ import {emitJunctionCornerAprons} from './junctionCornerApron.ts';
 import {northFrontLandingSections,isNorthFrontLandingSegment,NORTH_FRONT_BEFORE,NORTH_FRONT_AFTER} from './northFrontLanding.ts';
 import {emitOpenFootway} from './roadFootwaySpans.ts';
 import {emitRoadSidewalkSpans} from './roadSidewalkSpans.ts';
-import {roadMiterSection,roadEndpointOverhang} from './roadMiterSection.ts';
+import {createRoadBoundaryPlan} from './roadBoundaryPlan.ts';
 import {isAlbertContinuousApron} from '../world/albertStreetEvidence.ts';
 import {roadSurfaceFinish} from './roadSurfaceAppearance.ts';
 import {emitCircularCarriageway,islandSupportTriangles} from './roundaboutSurface.ts';
@@ -283,11 +284,8 @@ export function buildChunkRoadsGeometry(
     const nPts = pts.length;
     if (nPts < 2) continue;
 
-    const isClosedLoop =
-      nPts >= 4 && Math.hypot(pts[0].e - pts[nPts - 1].e, pts[0].s - pts[nPts - 1].s) < 2.2;
-
-    const leftPts: Array<{x: number; y: number; z: number}> = [];
-    const rightPts: Array<{x: number; y: number; z: number}> = [];
+    // The median edge and road footprint consumers share this exact plan.
+    const boundary=createRoadBoundaryPlan(rc,corridor.junctions,landingSections);
     const leftOuterSw: Array<{x: number; y: number; z: number; lat: number; lon: number; asl: number}> = [];
     const rightOuterSw: Array<{x: number; y: number; z: number; lat: number; lon: number; asl: number}> = [];
     const arcDist: number[] = [0];
@@ -303,15 +301,11 @@ export function buildChunkRoadsGeometry(
     for (let i = 0; i < nPts; i++) {
       const p = pts[i];
       // Shared cross-section keeps topology clipping and emitted geometry identical.
-      const {nx:mx,nz:mz,scale:miterFactor}=roadMiterSection(pts,i,road.id,corridor.junctions,landingSections);
+      const {nx:mx,nz:mz,scale:miterFactor}=boundary.sections[i];
 
       const ry = p.y + layerY;
       const asl = p.rawElev + layerY;
-      const roadScale = halfW * miterFactor;
       const swScale = (halfW + swW) * miterFactor;
-
-      leftPts.push({x: p.e - mx * roadScale, y: ry, z: p.s - mz * roadScale});
-      rightPts.push({x: p.e + mx * roadScale, y: ry, z: p.s + mz * roadScale});
       leftOuterSw.push({
         x: p.e - mx * swScale,
         y: ry + swStepH,
@@ -344,22 +338,12 @@ export function buildChunkRoadsGeometry(
     for (let i = 0; i < nPts - 1 && !roundabout?.curve?.circular; i++) {
       const a = pts[i];
       const b = pts[i + 1];
-      const segLen = Math.hypot(b.e - a.e, b.s - a.s);
-      // Preserve short mapped connectors instead of leaving a missing strip.
-      if (segLen < 0.05) continue;
-
-      const lA = leftPts[i];
-      const rA = rightPts[i];
-      const lB = leftPts[i + 1];
-      const rB = rightPts[i + 1];
-      // Float32 meshes must cover the exact geographical endpoint, not terminate
-      // on an ambiguous raster/triangle edge. Stay within collider end slack.
-      const ux = (b.e - a.e) / segLen, uz = (b.s - a.s) / segLen;
-      const shift = (v: {x:number;y:number;z:number}, m:number) => ({x:v.x+ux*m,y:v.y,z:v.z+uz*m});
-      // Exact joined cross-sections need no independent endpoint overhang.
-      const first = roadEndpointOverhang(pts,i,road.id,corridor.junctions,isClosedLoop,landingSections);
-      const last = roadEndpointOverhang(pts,i+1,road.id,corridor.junctions,isClosedLoop,landingSections);
-      const ta=shift(lA,first), tb=shift(rA,first), tc=shift(rB,last), td=shift(lB,last);
+      const span=boundary.span(i);
+      // Preserve all nondegenerate mapped spans using the canonical quad.
+      if(!span)continue;
+      const {len:segLen,quad:[ta,tb,tc,td]}=span;
+      const {left:lA,right:rA}=boundary.sections[i];
+      const {left:lB,right:rB}=boundary.sections[i+1];
       const v0 = arcDist[i] / 8.0;
       const v1 = arcDist[i + 1] / 8.0;
 

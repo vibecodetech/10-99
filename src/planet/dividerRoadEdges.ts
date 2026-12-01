@@ -1,6 +1,6 @@
 /**
  * File: src/planet/dividerRoadEdges.ts — authoritative facing pavement edges.
- * L3 pure geometry. Depends on roadMiterSection.ts, chunkCorridorTypes.ts,
+ * L3 pure geometry. Depends on roadBoundaryPlan.ts, chunkCorridorTypes.ts,
  * medianRoadFootprint.ts (context type), belcanCarriagewayEvidence.ts.
  * Consumers dividerEdgeCells.ts and tests/divider-road-edge-reconstruction.ts.
  * Public dividerRoadGroups, groupAxis, facingRoadEdges, sampleDividerEdge.
@@ -21,7 +21,7 @@ import type {ResolvedRoadCorridor} from './chunkCorridorTypes.ts';
 import type {FootprintContext} from './medianRoadFootprint.ts';
 import type {RoadSurfacePoint as P} from './roadSurfaceTriangles.ts';
 import type {FiniteBounds} from './finiteBoundsIndex.ts';
-import {roadMiterSection,roadEndpointOverhang} from './roadMiterSection.ts';
+import {createRoadBoundaryPlan} from './roadBoundaryPlan.ts';
 import {archivedBelcanCarriageway} from '../world/belcanCarriagewayEvidence.ts';
 export type DividerAxis={ux:number;uz:number;nx:number;nz:number};
 export type IndexedDividerRoad={r:ResolvedRoadCorridor;order:number};
@@ -68,35 +68,28 @@ export function groupAxis(group:readonly IndexedDividerRoad[]):DividerAxis{
 export function facingRoadEdges(group:readonly IndexedDividerRoad[],axis:DividerAxis,context:FootprintContext):DividerEdge[]{
  const out:DividerEdge[]=[];
  for(const item of group){
-  const {r}=item,sections=r.pts.map((p,i)=>{
-   const m=roadMiterSection(r.pts,i,r.road.id,context.junctions,context.landings);
-   const edge=(side:number):P=>({x:p.e+side*m.nx*m.scale*r.halfW,z:p.s+side*m.nz*m.scale*r.halfW,y:p.y+r.layerY});
-   return [edge(-1),edge(1)] as const;
-  });
-  const closed=r.pts.length>=4&&Math.hypot(r.pts[0].e-r.pts[r.pts.length-1].e,r.pts[0].s-r.pts[r.pts.length-1].s)<2.2;
+  const {r}=item,boundary=createRoadBoundaryPlan(r,context.junctions,context.landings);
   for(let i=0;i+1<r.pts.length;i++){
-   const p=r.pts[i],q=r.pts[i+1],dx=q.e-p.e,dz=q.s-p.s,len=Math.hypot(dx,dz);
-   if(len<.05)continue;
-   const along=(dx*axis.ux+dz*axis.uz)/len;
+   const span=boundary.span(i);if(!span)continue;
+   const {ux,uz,quad}=span;
+   const along=ux*axis.ux+uz*axis.uz;
    if(Math.abs(along)<.2)continue;
    const direction=r.road.oneway==='-1'?-1:1;
    for(const side of [-1,1] as const){
-    const k=side<0?0:1,baseA=sections[i][k],baseB=sections[i+1][k];
+    const k=side<0?'left':'right',baseA=boundary.sections[i][k],baseB=boundary.sections[i+1][k];
     // Match the emitted pavement rather than its unextended source chord.
     // Preserve original stations separately so overhang is not assigned to
     // a fictitious source sidewalk or lane-marking segment.
     const sourceS0=station(baseA,axis),sourceS1=station(baseB,axis);
     if(Math.abs(sourceS1-sourceS0)<.05)continue;
-    const shift=(v:P,m:number):P=>({x:v.x+dx/len*m,z:v.z+dz/len*m,y:v.y});
-    const a=shift(baseA,roadEndpointOverhang(r.pts,i,r.road.id,context.junctions,closed,context.landings));
-    const b=shift(baseB,roadEndpointOverhang(r.pts,i+1,r.road.id,context.junctions,closed,context.landings));
+    const a=quad[side<0?0:1],b=quad[side<0?3:2];
     const s0=station(a,axis),s1=station(b,axis);
     if(Math.abs(s1-s0)<.05)continue;
     // Reject a folded edge rather than matching the wrong facing side.
     if((s1-s0)*along<=0)continue;
     const forward=s1>s0;
     out.push({...item,segment:i,side,kind:side*along>0?'high':'low',a,b,s0,s1,sourceS0,sourceS1,
-     lo:Math.min(s0,s1),hi:Math.max(s0,s1),tx:direction*dx/len,tz:direction*dz/len,
+     lo:Math.min(s0,s1),hi:Math.max(s0,s1),tx:direction*ux,tz:direction*uz,
      terminalLo:forward?i===0:i===r.pts.length-2,terminalHi:forward?i===r.pts.length-2:i===0,
      minX:Math.min(a.x,b.x),maxX:Math.max(a.x,b.x),minZ:Math.min(a.z,b.z),maxZ:Math.max(a.z,b.z)});
    }

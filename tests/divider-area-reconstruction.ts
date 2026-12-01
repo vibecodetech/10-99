@@ -8,6 +8,7 @@
  * independent turf/concrete mesh and support, true crossing, separate grade,
  * and archived Belize candidate/area diagnostics. No visual acceptance claim.
  * v0.1.109 split-owner turf/support and internal wall negative controls.
+ * v0.1.110 distinguishes legitimate transverse exterior shoulders from internal walls.
  * v0.1.104 wide/narrow/wide connected finish and separate narrow control.
  * Knowledge recording-audit-register.md; CHANGELOG v0.1.104-alpha.
  */
@@ -63,12 +64,21 @@ for(const x of [9.99,10.01,15,19.99,20.01]){
  const y=Math.max(...split.flatMap(s=>s.support).map(s=>deckTriangleElevation(s.triangles??[],0,x/mx)??-Infinity));
  assert.ok(Math.abs(hits[0].point.y-y)<.001,'ownership seam support mismatch');
 }
-// Internal ownership boundaries must have no transverse vertical walls.
+// A real width transition has exterior shoulder walls at x=10/20 for |z|>=.6.
+// Only the shared central neck is interior. Require both no internal walls
+// and actual exterior shoulders; a missing curb cannot make this test pass.
+let shoulderWalls=0;
 for(const s of split)for(const mesh of [s.curb,s.turf!]){
  const pos=mesh.geometry.getAttribute('position'),normal=mesh.geometry.getAttribute('normal');
- for(let i=0;i<pos.count;i+=3)if([10,20].some(x=>[i,i+1,i+2].every(j=>Math.abs(pos.getX(j)-x)<1e-5))&&Math.abs(normal.getY(i))<.1)assert.fail('internal ownership wall');
+ for(let i=0;i<pos.count;i+=3){
+  if(![10,20].some(x=>[i,i+1,i+2].every(j=>Math.abs(pos.getX(j)-x)<1e-5))||Math.abs(normal.getY(i))>=.1)continue;
+  const zs=[i,i+1,i+2].map(j=>pos.getZ(j)),lo=Math.min(...zs),hi=Math.max(...zs);
+  assert.ok(hi<=-.15||lo>=.15,'internal ownership wall crosses continuous neck '+lo+','+hi);
+  if(mesh===s.curb&&((lo>=.599&&hi<=2.001)||(hi<=-.599&&lo>=-2.001))&&hi-lo>.1)shoulderWalls++;
+ }
  mesh.geometry.dispose();
 }
+assert.ok(shoulderWalls>=4,'real external width-transition curb shoulders must remain');
 const narrow=planDividerAreas([m('a',0,10,1),m('b',10,20,1)],[],context);
 assert.ok(Math.abs(area(narrow.concrete)-20)<1e-6);assert.equal(narrow.turf.length,0);
 // Empty and collinear material clips cannot become infinite AABBs.

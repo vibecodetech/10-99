@@ -67,6 +67,7 @@
  * Legacy medians remain explicitly diagnostic only.
  * v0.1.100 sidewalkCrossingTopology.ts extracts finite crossing ownership;
  * bounded exact broad phase. roadBuildingWidthFit.ts reconciles eligible
+ * v0.1.110 pairedCarriagewayDimensions.ts supplies upstream paired width evidence.
  * provisional straight widths with source building rings; buildingSidewalkClearance.ts
  * excludes inferred sidewalks entering source rings. No source coordinate changes.
  * Tests civil-bounded-index.ts, building-corridor-clearance.ts.
@@ -87,6 +88,7 @@ import {isNonVehiclePath,cutInferredSidewalkOverlaps} from './roadPathOwnership.
 import {roadSidewalkSides} from './roadSidewalkPolicy.ts';
 import {restoreRoundaboutApproachSidewalks} from './roundaboutApproachSidewalks.ts';
 import {resolveSidewalkCrossingBreaks} from './sidewalkCrossingTopology.ts';
+import {inferNarrowCarriageways} from './pairedCarriagewayDimensions.ts';
 import {createBuildingCorridorClearance} from './roadBuildingWidthFit.ts';
 import {cutBuildingSidewalkConflicts} from './buildingSidewalkClearance.ts';
 import {isIntegratedSwingWalkway} from './swingBridgeAssembly.ts';
@@ -317,7 +319,10 @@ export function resolveChunkCorridorTopology(
     layerY: number;
   }> = [];
 
-  const buildingClearance=createBuildingCorridorClearance(chunk,anchorLat,anchorLon,metersPerLat,metersPerLon);
+  // Resolve the corridor's dimensional evidence before either carriageway is
+  // sampled, mitered or assigned drainage/sidewalk/median ownership.
+  const pairedSinglePassages=inferNarrowCarriageways(chunk.roads,anchorLat,anchorLon,metersPerLat,metersPerLon);
+  const buildingClearance=createBuildingCorridorClearance(chunk,anchorLat,anchorLon,metersPerLat,metersPerLon,pairedSinglePassages);
   for (const road of chunk.roads) {
     // Integral Swing Bridge footways must not generate independent abutments or water breaks.
     if (road.coords.length < 2 || isIntegratedSwingWalkway(road)) continue;

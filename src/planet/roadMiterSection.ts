@@ -2,7 +2,7 @@
  * File: src/planet/roadMiterSection.ts — shared horizontal road cross-section.
  * L3 pure metric geometry, no state, mesh, terrain or source mutation.
  * Depends on chunkCorridorTypes.ts and northFrontLanding.ts. Consumers
- * chunkRoadBuilder.ts, medianRoadFootprint.ts, dividerRoadEdges.ts and roundaboutApproachSidewalks.ts. Public roadMiterSection, roadSharedSection, roadEndpointOverhang.
+ * roadBoundaryPlan.ts (shared mesh/footprint/divider consumer), roundaboutApproachSidewalks.ts. Public roadMiterSection, roadSharedSection, roadEndpointOverhang.
  * v0.1.109 removes approach overhang at verified North Front landing.
  * v0.1.106 shared endpoint overhang keeps inferred divider and actual pavement boundaries identical.
  * v0.1.105 selects only the participating owner at a multi-leg junction.

@@ -4,6 +4,7 @@
  * decisions only. Depends on buildingFootprintConflictIndex.ts,
  * roadDimensionPolicy.ts, roundaboutCurvePlan.ts, chunkCorridorTypes.ts (key),
  * worldRegistryTypes.ts. Consumer chunkCorridorTopology.ts.
+ * v0.1.110 consumes pre-mesh paired single-passage width evidence.
  * Public createBuildingCorridorClearance; WGS84 degrees and local east/south
  * metres. No source mutation, building scaling, relocation, survey or IO.
  * Only unmeasured straight two-vertex local roads without explicit lanes,
@@ -25,7 +26,7 @@ export type BuildingConflictQuery=(ring:readonly P[],ownId:string)=>boolean;
 export type BuildingRoadWidthDecision={roadId:string;originalWidthM:number;widthM:number;reason:'provisional-clearance-fit'|'unresolved-minimum-clearance'};
 const MIN_WIDTH=3.2,RESERVE=.1,END=.12;
 /** One lazily created ring index shared by road-fit and pedestrian queries. */
-export function createBuildingCorridorClearance(chunk:NarcoChunkData,lat:number,lon:number,my:number,mx:number){
+export function createBuildingCorridorClearance(chunk:NarcoChunkData,lat:number,lon:number,my:number,mx:number,pairedSinglePassages:ReadonlySet<string>=new Set()){
  let index:BuildingConflictQuery|undefined;
  const conflicts:BuildingConflictQuery=(ring,id)=>{
   if(!chunk.buildings.length)return false;
@@ -40,7 +41,7 @@ export function createBuildingCorridorClearance(chunk:NarcoChunkData,lat:number,
   for(const [a,b] of r.coords)protectedNodes.add(quantizeCoordKey(a,b));
  const project=([a,b]:[number,number]):P=>({e:(b-lon)*mx,s:(lat-a)*my});
  const roadWidth=(road:NarcoRoad):number=>{
-  const dim=resolveRoadDimensions(road),width=dim.widthM;
+  const dim=resolveRoadDimensions(road,pairedSinglePassages.has(road.id)),width=dim.widthM;
   if(!chunk.buildings.length||road.bridge||road.coords.length!==2||
    !['residential','unclassified','service'].includes(road.highway)||
    !['legacy-estimate','class-default'].includes(dim.basis)||

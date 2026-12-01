@@ -5,9 +5,14 @@
  * chunkRoadBuilder.ts, localWgs84Metric.ts, worldRegistryTypes.ts.
  * Consumer validateGeometry.mjs. Preserve explicit widths and legacy estimates,
  * verify actual emitted top vertices against the new provisional fallback.
- * Knowledge world-reconstruction.md; CHANGELOG v0.1.50. Candidate.
+ * v0.1.110 paired width inference with arbitrary identity, actual emitted mesh/support,
+ * negative source controls and exact archived witnesses. Knowledge world-reconstruction.md; CHANGELOG v0.1.50. Candidate.
  */
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import * as T from 'three';
+import {inferNarrowCarriageways} from '../src/planet/pairedCarriagewayDimensions.ts';
+import {deckTriangleElevation} from '../src/planet/pedestrianDeckSupport.ts';
 import {fallbackRoadWidthM,fallbackLaneWidthM} from '../src/world/roadWidthDefaults.mjs';
 import {resolveRoadDimensions} from '../src/planet/roadDimensionPolicy.ts';
 import {buildChunkRoadsGeometry} from '../src/planet/chunkRoadBuilder.ts';
@@ -43,3 +48,42 @@ for(const [road,expected] of [
  built.concreteRoad.dispose();
 }
 console.log('Reference-based provisional carriageway widths, source priority and physical mesh width PASS');
+
+ // Same global algorithm for arbitrary synthetic identities and actual Belize
+ // archive. The old standalone road-class control above remains unchanged.
+ const coord=(x:number,z:number):[number,number]=>[lat-z/my,lon+x/mx];
+ const a:NarcoRoad={...source,id:'pair-a',name:'Any divided road',highway:'secondary',width:4,coords:[coord(0,0),coord(60,0)]};
+ const b:NarcoRoad={...a,id:'pair-b',coords:[coord(60,8.2),coord(25,8.2),coord(0,8.2)]};
+ const input={...chunk,roads:[a,b]};
+ const paired=inferNarrowCarriageways(input.roads,lat,lon,my,mx);
+ assert.deepEqual([...paired].sort(),['pair-a','pair-b']);
+ assert.equal(resolveRoadDimensions(a).widthM,7.4);
+ assert.equal(resolveRoadDimensions(a,true).widthM,4);
+ assert.equal(resolveRoadDimensions({...a,width:7,widthEvidence:{source:'osm_width',value:'7'}},true).widthM,7);
+ for(const other of [{...b,oneway:'no'},{...b,name:'Other street'},{...b,coords:[coord(0,8.2),coord(60,8.2)]},{...b,coords:[coord(30,-20),coord(30,20)]},{...b,coords:[coord(60,0),coord(0,0)]}])
+  assert.equal(inferNarrowCarriageways([a,other],lat,lon,my,mx).has(a.id),false);
+ const rendered=buildChunkRoadsGeometry(input,lat,lon,my,mx,{sampleElevation:()=>2});
+ assert.ok(rendered.concreteRoad&&rendered.turf);
+ assert.ok(rendered.corridor.roads.every(r=>r.width===4));
+ const material=new T.MeshBasicMaterial({side:T.DoubleSide});
+ const roadMesh=new T.Mesh(rendered.concreteRoad,material),grassMesh=new T.Mesh(rendered.turf,material);
+ for(const x of [5,24.99,25.01,40,55])for(const [z,roadExpected] of [[0,true],[1.9,true],[2.1,false],[4.1,false],[6.1,false],[6.3,true],[8.2,true]] as const){
+  const ray=new T.Raycaster(new T.Vector3(x,10,z),new T.Vector3(0,-1,0));
+  const hit=ray.intersectObject(roadMesh).find(h=>h.face&&h.face.normal.y>.5);
+  const [la,lo]=coord(x,z);
+  const support=rendered.strips.some(s=>s.kind==='road'&&deckTriangleElevation(s.triangles??[],la,lo)!==null);
+  assert.equal(Boolean(hit),roadExpected,'paired road mesh '+x+','+z);assert.equal(support,roadExpected,'paired road support');
+  if(z===4.1)assert.ok(ray.intersectObject(grassMesh).some(h=>h.face&&h.face.normal.y>.5),'full seam turf');
+ }
+ assert.equal(rendered.laneYellow,null,'narrow paired roads must not acquire opposing paint');
+ for(const v of Object.values(rendered))if(v instanceof T.BufferGeometry)v.dispose();material.dispose();
+ const pack=JSON.parse(fs.readFileSync('public/narco-world/regions/belize/chunk_packs/pack_r8_c5.json','utf8')) as Record<string,NarcoChunkData>;
+ const actual=Object.values(pack).find(c=>['w_979913182','w_30753322'].every(id=>c.roads.some(r=>r.id===id)));
+ assert.ok(actual,'recording corridor source chunk');
+ const evidence=inferNarrowCarriageways(actual.roads,lat,lon,my,mx);
+ for(const id of ['w_979913182','w_30753322']){
+  const r=actual.roads.find(r=>r.id===id)!;
+  assert.equal(r.width,4);assert.ok(evidence.has(id),'actual source corroboration '+id);
+  assert.equal(resolveRoadDimensions(r,evidence.has(id)).widthM,4);
+ }
+ console.log('Global paired carriageway source evidence, actual pavement gap, mesh/support and archive controls PASS');

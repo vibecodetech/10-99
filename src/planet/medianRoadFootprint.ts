@@ -1,7 +1,7 @@
 /**
  * File: src/planet/medianRoadFootprint.ts — finite road-top collision with inferred median profiles.
  * L3 pure metric topology; no meshes, source mutation, terrain or IO.
- * Depends on chunkCorridorTypes.ts, roadMiterSection.ts, northFrontLanding.ts,
+ * Depends on chunkCorridorTypes.ts, roadBoundaryPlan.ts, northFrontLanding.ts,
  * roadSurfaceTriangles.ts (types), medianTaperProfile.ts.
  * Consumer medianVehicleOpenings.ts; topology supplies actual junction/landing context.
  * v0.1.83 roundaboutApproachTop.ts supplies the same residual approach triangles.
@@ -36,7 +36,7 @@ import {ownsRoundaboutCore} from './roundaboutCurvePlan.ts';
 import {clipPavementTop,type PavementExclusionIndex} from './civilPavementClip.ts';
 import {clipApproachTop} from './roundaboutApproachTop.ts';
 import type {MedianStripSpec,ResolvedRoadCorridor,JunctionNodeInfo,RoundaboutEnvelope} from './chunkCorridorTypes.ts';
-import {roadMiterSection,roadEndpointOverhang} from './roadMiterSection.ts';
+import {createRoadBoundaryPlan} from './roadBoundaryPlan.ts';
 import type {LandingSections} from './northFrontLanding.ts';
 import type {RoadSurfacePoint as P} from './roadSurfaceTriangles.ts';
 import {medianWidthAt} from './medianTaperProfile.ts';
@@ -76,21 +76,11 @@ export function roadTopFootprints(r:ResolvedRoadCorridor,c:FootprintContext=EMPT
  const pts=r.pts,n=pts.length;
  const clipOwnedCore=Boolean(c.roundabouts?.some(rb=>ownsRoundaboutCore(rb.curve)));
  if(n<2)return out;
- const closed=n>=4&&Math.hypot(pts[0].e-pts[n-1].e,pts[0].s-pts[n-1].s)<2.2;
- const sections=pts.map((p,i)=>{
-  const s=roadMiterSection(pts,i,r.road.id,c.junctions,c.landings);
-  const edge=(side:number):P=>({x:p.e+side*s.nx*s.scale*r.halfW,z:p.s+side*s.nz*s.scale*r.halfW,y:p.y+r.layerY});
-  return [edge(-1),edge(1)] as const;
- });
+ const boundary=createRoadBoundaryPlan(r,c.junctions,c.landings);
  for(let i=0;i+1<n;i++){
-  const a=pts[i],b=pts[i+1],dx=b.e-a.e,dz=b.s-a.s,len=Math.hypot(dx,dz);
-  if(len<.05)continue;
-  const ux=dx/len,uz=dz/len;
-  const first=roadEndpointOverhang(pts,i,r.road.id,c.junctions,closed,c.landings);
-  // Match the ordinary builder's continuation/endpoint extension rules.
-  const end=roadEndpointOverhang(pts,i+1,r.road.id,c.junctions,closed,c.landings);
-  const shift=(p:P,m:number):P=>({x:p.x+ux*m,z:p.z+uz*m,y:p.y});
-  append([shift(sections[i][0],first),shift(sections[i][1],first),shift(sections[i+1][1],end),shift(sections[i+1][0],end)],ux,uz,!r.roundabout&&clipOwnedCore);
+  const span=boundary.span(i);if(!span)continue;
+  // Exact same finite quad as the rendered ordinary pavement.
+  append(span.quad,span.ux,span.uz,!r.roundabout&&clipOwnedCore);
  }
  return out;
 }
