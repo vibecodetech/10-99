@@ -5,7 +5,9 @@
  * Consumers dividerEdgeCells.ts and tests/divider-road-edge-reconstruction.ts.
  * Public dividerRoadGroups, groupAxis, facingRoadEdges, sampleDividerEdge.
  * Local east/south/up metres; stations are projections on a single group axis.
- * Uses exactly the ordinary road builder's miter cross sections. Does not
+ * Uses exactly the ordinary road builder's miter cross sections and signed
+ * finite terminal overhang (v0.1.106). Retains unextended source stations for
+ * paint and sidewalk ownership fractions. Does not
  * infer a median from a minimum centreline gap, round a cap, alter source
  * coordinates, infer a road name alias without evidence, or perform IO.
  * Explicit two-way roads, bridges, paths and roundabout rings are excluded.
@@ -18,12 +20,12 @@ import type {ResolvedRoadCorridor} from './chunkCorridorTypes.ts';
 import type {FootprintContext} from './medianRoadFootprint.ts';
 import type {RoadSurfacePoint as P} from './roadSurfaceTriangles.ts';
 import type {FiniteBounds} from './finiteBoundsIndex.ts';
-import {roadMiterSection} from './roadMiterSection.ts';
+import {roadMiterSection,roadEndpointOverhang} from './roadMiterSection.ts';
 import {archivedBelcanCarriageway} from '../world/belcanCarriagewayEvidence.ts';
 export type DividerAxis={ux:number;uz:number;nx:number;nz:number};
 export type IndexedDividerRoad={r:ResolvedRoadCorridor;order:number};
 export type DividerEdge=FiniteBounds&IndexedDividerRoad&{
- segment:number;side:-1|1;kind:'low'|'high';a:P;b:P;s0:number;s1:number;
+ segment:number;side:-1|1;kind:'low'|'high';a:P;b:P;s0:number;s1:number;sourceS0:number;sourceS1:number;
  lo:number;hi:number;tx:number;tz:number;terminalLo:boolean;terminalHi:boolean;
 };
 const norm=(s:string|undefined)=>(s??'').trim().toLowerCase().replace(/\s+/g,' ');
@@ -70,6 +72,7 @@ export function facingRoadEdges(group:readonly IndexedDividerRoad[],axis:Divider
    const edge=(side:number):P=>({x:p.e+side*m.nx*m.scale*r.halfW,z:p.s+side*m.nz*m.scale*r.halfW,y:p.y+r.layerY});
    return [edge(-1),edge(1)] as const;
   });
+  const closed=r.pts.length>=4&&Math.hypot(r.pts[0].e-r.pts[r.pts.length-1].e,r.pts[0].s-r.pts[r.pts.length-1].s)<2.2;
   for(let i=0;i+1<r.pts.length;i++){
    const p=r.pts[i],q=r.pts[i+1],dx=q.e-p.e,dz=q.s-p.s,len=Math.hypot(dx,dz);
    if(len<.05)continue;
@@ -77,12 +80,21 @@ export function facingRoadEdges(group:readonly IndexedDividerRoad[],axis:Divider
    if(Math.abs(along)<.2)continue;
    const direction=r.road.oneway==='-1'?-1:1;
    for(const side of [-1,1] as const){
-    const k=side<0?0:1,a=sections[i][k],b=sections[i+1][k],s0=station(a,axis),s1=station(b,axis);
+    const k=side<0?0:1,baseA=sections[i][k],baseB=sections[i+1][k];
+    // Match the emitted pavement rather than its unextended source chord.
+    // Preserve original stations separately so overhang is not assigned to
+    // a fictitious source sidewalk or lane-marking segment.
+    const sourceS0=station(baseA,axis),sourceS1=station(baseB,axis);
+    if(Math.abs(sourceS1-sourceS0)<.05)continue;
+    const shift=(v:P,m:number):P=>({x:v.x+dx/len*m,z:v.z+dz/len*m,y:v.y});
+    const a=shift(baseA,roadEndpointOverhang(r.pts,i,r.road.id,context.junctions,closed));
+    const b=shift(baseB,roadEndpointOverhang(r.pts,i+1,r.road.id,context.junctions,closed));
+    const s0=station(a,axis),s1=station(b,axis);
     if(Math.abs(s1-s0)<.05)continue;
     // Reject a folded edge rather than matching the wrong facing side.
     if((s1-s0)*along<=0)continue;
     const forward=s1>s0;
-    out.push({...item,segment:i,side,kind:side*along>0?'high':'low',a,b,s0,s1,
+    out.push({...item,segment:i,side,kind:side*along>0?'high':'low',a,b,s0,s1,sourceS0,sourceS1,
      lo:Math.min(s0,s1),hi:Math.max(s0,s1),tx:direction*dx/len,tz:direction*dz/len,
      terminalLo:forward?i===0:i===r.pts.length-2,terminalHi:forward?i===r.pts.length-2:i===0,
      minX:Math.min(a.x,b.x),maxX:Math.max(a.x,b.x),minZ:Math.min(a.z,b.z),maxZ:Math.max(a.z,b.z)});

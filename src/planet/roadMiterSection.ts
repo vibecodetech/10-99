@@ -2,7 +2,8 @@
  * File: src/planet/roadMiterSection.ts — shared horizontal road cross-section.
  * L3 pure metric geometry, no state, mesh, terrain or source mutation.
  * Depends on chunkCorridorTypes.ts and northFrontLanding.ts. Consumers
- * chunkRoadBuilder.ts and roundaboutApproachSidewalks.ts. Public roadMiterSection, roadSharedSection.
+ * chunkRoadBuilder.ts, medianRoadFootprint.ts, dividerRoadEdges.ts and roundaboutApproachSidewalks.ts. Public roadMiterSection, roadSharedSection, roadEndpointOverhang.
+ * v0.1.106 shared endpoint overhang keeps inferred divider and actual pavement boundaries identical.
  * v0.1.105 selects only the participating owner at a multi-leg junction.
  * Local east/south metres, dimensionless normal and scale. Deterministic.
  * Preserves existing 1.75 miter cap, closed-loop and continuation behavior,
@@ -19,6 +20,13 @@ import {NORTH_FRONT_BEFORE,NORTH_FRONT_AFTER,type LandingSections} from './north
 export function roadSharedSection(node:JunctionNodeInfo|undefined,roadId:string):{nx:number;nz:number;scale:number}|undefined{
  const seam=node?.continuation??node?.throughSection;
  return seam?.aId===roadId?seam.a:seam?.bId===roadId?seam.b:undefined;
+}
+/** The live pavement's 12cm finite terminal overhang is applied only at
+ * unjoined endpoints. All physical edge consumers use the same signed metres. */
+export function roadEndpointOverhang(pts:readonly CorridorVertex[],i:number,roadId:string,
+ junctions:ReadonlyMap<string,JunctionNodeInfo>,closed:boolean):number{
+ if(closed||roadSharedSection(junctions.get(pts[i].key),roadId))return 0;
+ return i===0?-.12:i===pts.length-1?.12:0;
 }
 export function roadMiterSection(pts:readonly CorridorVertex[],i:number,roadId:string,
  junctions:ReadonlyMap<string,JunctionNodeInfo>,landingSections:LandingSections):{nx:number;nz:number;scale:number}{

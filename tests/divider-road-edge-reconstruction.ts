@@ -13,7 +13,10 @@
  * at distinct actual stations. No expected coverage assertion removed.
  * v0.1.105 preserves exact failed v0.1.104 witness and asserts three-leg
  * source alias through-section without removing the service-road junction.
- * Knowledge recording-audit-register.md/core-dependencies.md; v0.1.105.
+ * v0.1.106 independently probes real adjoining Freetown pavement at the
+ * second failure, retains original positive samples when not physically
+ * occupied, adds full connected-carriageway gap samples and terminal controls.
+ * Depends additionally on chunkRoadBuilder.ts. Knowledge recording-audit-register.md/core-dependencies.md; v0.1.106.
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -23,6 +26,7 @@ import {planDividerAreas} from '../src/planet/dividerAreaPlan.ts';
 import {emitDividerAreas} from '../src/planet/dividerAreaMesh.ts';
 import {dividerPhysicalExclusions} from '../src/planet/dividerPhysicalExclusions.ts';
 import {roadTopFootprints,type FootprintContext,type RoadTopFootprint} from '../src/planet/medianRoadFootprint.ts';
+import {buildChunkRoadsGeometry} from '../src/planet/chunkRoadBuilder.ts';
 import {resolveChunkCorridorTopology} from '../src/planet/chunkCorridorTopology.ts';
 import {createRoadSurfaceProjector} from '../src/planet/roadSurfaceTriangles.ts';
 import {createPosNormUvBuf,toBufferGeometry} from '../src/planet/chunkGeometryUtils.ts';
@@ -95,6 +99,14 @@ for(const x of [2,5,9.99,10,10.01,12,18,19.99,20,20.01,24,27]){
  for(const t of [.02,.2,.5,.8,.98])probe(v,x,g[0]+(g[1]-g[0])*t,true,'complete widening area');
 }
 for(const mesh of v.meshes)mesh.geometry.dispose();
+// The pavement mesh extends 12cm at unjoined endpoints. A divider must
+// follow both physical edges rather than end at the archived centerline.
+const terminalRoads=[road('terminal-a',[[0,0],[10,0]]),road('terminal-b',[[10,5],[0,5]])];
+const terminalCells=deriveRoadEdgeDividers(terminalRoads,context,[],metric);
+const terminal=build(terminalCells.map(c=>c.source),terminalRoads,context,[],metric);
+for(const x of [-.08,10.08])probe(terminal,x,2.5,true,'physical terminal overhang');
+for(const x of [-.13,10.13])probe(terminal,x,2.5,false,'outside physical terminal');
+for(const mesh of terminal.meshes)mesh.geometry.dispose();
 // A true crossing removes only its finite footprint; an independently
 // evidenced polygon removes only its finite area, preserving both dry tails.
 const cross=road('cross',[[15,-5],[15,20]],'Cross');
@@ -143,6 +155,22 @@ function insideObstacle(ring:readonly {x:number;z:number}[],x:number,z:number):b
  }
  return ring.length>=3;
 }
+// The second failed witness is on the adjoining through road according to
+// the archived shared section. Require actual production road mesh and
+// support at the exact coordinates before classifying it as occupied.
+const throughRoad=top.roads.find(r=>r.road.id==='w_25976988');assert.ok(throughRoad);
+const throughTris=roadTopFootprints(throughRoad,ctx);
+const second={x:39.324367974799515,z:8.994720780534998};
+assert.ok(throughTris.some(t=>insideObstacle(t.tri,second.x,second.z)),'second witness must lie on through pavement triangles');
+const builtRoad=buildChunkRoadsGeometry(chunk,lat,lon,m.my,m.mx,{sampleElevation:()=>2},top,id=>id==='w_25976988',()=>false);
+assert.ok(builtRoad.concreteRoad,'actual Freetown concrete pavement');
+const roadHit=new T.Raycaster(new T.Vector3(second.x,100,second.z),new T.Vector3(0,-1,0)).intersectObject(new T.Mesh(builtRoad.concreteRoad,mat)).find(h=>h.face&&h.face.normal.y>.5);
+const roadSupport=Math.max(...builtRoad.strips.filter(s=>s.kind==='road').map(s=>deckTriangleElevation(s.triangles??[],lat-second.z/m.my,lon+second.x/m.mx)??-Infinity));
+assert.ok(roadHit&&Number.isFinite(roadSupport),'second witness actual pavement mesh and support');
+assert.ok(Math.abs(roadHit.point.y+(second.x*second.x+second.z*second.z)/(2*WGS84_MEAN_RADIUS)-roadSupport)<.004,'second witness road mesh/support parity');
+probe(real,second.x,second.z,false,'v0.1.105 second witness occupied by independently measured road');
+for(const value of Object.values(builtRoad))if(value instanceof T.BufferGeometry)value.dispose();
+console.log('Freetown second witness actual road mesh/support verified '+JSON.stringify(second));
 for(const [ids,stations] of [
  [['w_1157114445','w_1157114446'],[-88.19730,-88.19720,-88.19710,-88.19700]],
  [['w_25976981','w_375964432'],[-88.19610,-88.19608,-88.19606,-88.19604]]
@@ -160,19 +188,24 @@ for(const [ids,stations] of [
   const count=Math.min(192,Math.max(2,Math.ceil((hi-lo)/.1)));
   for(let i=0;i<count;i++)xs.push(lo+(hi-lo)*(i+.5)/count);
  }
- const eligible:{x:number;z:number}[]=[],checked=new Set<number>();let noGap=0,core=0,obstacle=0;
+ const eligible:{x:number;z:number}[]=[],checked=new Set<number>();let noGap=0,core=0,obstacle=0,occupied=0;
  for(const x of [...new Set(xs)].sort((a,b)=>a-b)){
   const g=gap(pair[0],pair[1],x);
   if(!g){noGap++;continue;}
-  for(const t of [.15,.5,.85]){
-   const z=g[0]+(g[1]-g[0])*t;
+  // Keep original individual-ID samples and independently add the true
+  // connected-carriageway gap. Occupied original samples are negative
+  // probes, not silently discarded or reclassified from divider output.
+  const complete=ids[0]==='w_25976981'?gap([...pair[0],...throughTris],pair[1],x):g;
+  const zs=[...new Set([g,...(complete?[complete]:[])].flatMap(range=>[.15,.5,.85].map(t=>range[0]+(range[1]-range[0])*t)))];
+  for(const z of zs){
    // Retain the conservative ring clearance and exact physical exclusions.
    if(top.roundabouts.some(r=>Math.hypot(x-r.info.cx,z-r.info.cz)<=r.outerRadiusM+.2)){core++;continue;}
    if(exclusions.some(p=>x>=p.bounds.minX&&x<=p.bounds.maxX&&z>=p.bounds.minZ&&z<=p.bounds.maxZ&&insideObstacle(p.ring,x,z))){obstacle++;continue;}
+   if(ids[0]==='w_25976981'&&throughTris.some(t=>insideObstacle(t.tri,x,z))){probe(real,x,z,false,'original witness occupied by adjoining through road');occupied++;continue;}
    eligible.push({x,z});checked.add(x);
   }
  }
- console.log('Independent archive gap witnesses '+JSON.stringify({ids,stations:xs.length,noGap,core,obstacle,eligible:eligible.length,distinctStations:checked.size,first:eligible[0],last:eligible.at(-1)}));
+ console.log('Independent archive gap witnesses '+JSON.stringify({ids,stations:xs.length,noGap,core,obstacle,occupied,eligible:eligible.length,distinctStations:checked.size,first:eligible[0],last:eligible.at(-1)}));
  assert.ok(eligible.length>=6&&checked.size>=2,'archive fixture must exercise at least six actual gap probes at distinct stations: '+ids.join('/'));
  for(const {x,z} of eligible){probe(real,x,z,true,'archived '+ids.join('/'));actual++;}
 }

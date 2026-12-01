@@ -297,3 +297,8 @@ medianPolygonBudget.ts -> cleanPolygonRing/signedPolygonArea before bounds creat
 ### v0.1.105 through-road junction sections
 
 roadContinuationNodes.ts -> JunctionNodeInfo.throughSection (unique same-identity through pair at real multi-leg junction; count unchanged); roadMiterSection.ts -> roadSharedSection(node,roadId) -> roadMiterSection, chunkRoadBuilder.ts, medianRoadFootprint.ts; dividerRoadEdges.ts consumes roadMiterSection so input boundaries agree. tests/curved-road-continuation.ts and tests/divider-road-edge-reconstruction.ts cover exact source junction, both orientations, fixed failed ray and ambiguous control. Full generated inventory outstanding.
+
+
+### v0.1.106 shared physical endpoint overhang
+
+roadMiterSection.ts exports roadEndpointOverhang; consumers chunkRoadBuilder.ts, medianRoadFootprint.ts, dividerRoadEdges.ts. DividerEdge.sourceS0/sourceS1 retain unextended stations for dividerEdgeCells.ts ownership fractions. tests/divider-road-edge-reconstruction.ts additionally consumes actual chunkRoadBuilder.ts mesh/support for second exact Freetown witness and terminal positive/negative probes. Full generated inventory outstanding.

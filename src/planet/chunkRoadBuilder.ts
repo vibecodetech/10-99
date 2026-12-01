@@ -70,6 +70,7 @@
  * oversized builder remains decomposition debt; no corner algorithm embedded here.
  * v0.1.70 junctionCornerApron.ts constructs finite road-facing wedge before
  * residual junction index; tests junction-corner-apron.ts.
+ * v0.1.106 roadEndpointOverhang shares finite terminal geometry with divider edge extraction.
  * v0.1.105 through-road endpoint sections retain true junctions; suppress
  * endpoint slack only for actual shared owners, matching footprints.
  * v0.1.71 roadMiterSection.ts shares exact section math with measured
@@ -109,7 +110,7 @@ import {emitJunctionCornerAprons} from './junctionCornerApron.ts';
 import {northFrontLandingSections,isNorthFrontLandingSegment,NORTH_FRONT_BEFORE,NORTH_FRONT_AFTER} from './northFrontLanding.ts';
 import {emitOpenFootway} from './roadFootwaySpans.ts';
 import {emitRoadSidewalkSpans} from './roadSidewalkSpans.ts';
-import {roadMiterSection,roadSharedSection} from './roadMiterSection.ts';
+import {roadMiterSection,roadEndpointOverhang} from './roadMiterSection.ts';
 import {isAlbertContinuousApron} from '../world/albertStreetEvidence.ts';
 import {roadSurfaceFinish} from './roadSurfaceAppearance.ts';
 import {emitCircularCarriageway,islandSupportTriangles} from './roundaboutSurface.ts';
@@ -346,8 +347,8 @@ export function buildChunkRoadsGeometry(
       const ux = (b.e - a.e) / segLen, uz = (b.s - a.s) / segLen;
       const shift = (v: {x:number;y:number;z:number}, m:number) => ({x:v.x+ux*m,y:v.y,z:v.z+uz*m});
       // Exact joined cross-sections need no independent endpoint overhang.
-      const first = !isClosedLoop && i === 0 && !roadSharedSection(corridor.junctions.get(a.key),road.id) ? -0.12 : 0;
-      const last = !isClosedLoop && i === nPts-2 && !roadSharedSection(corridor.junctions.get(b.key),road.id) ? 0.12 : 0;
+      const first = roadEndpointOverhang(pts,i,road.id,corridor.junctions,isClosedLoop);
+      const last = roadEndpointOverhang(pts,i+1,road.id,corridor.junctions,isClosedLoop);
       const ta=shift(lA,first), tb=shift(rA,first), tc=shift(rB,last), td=shift(lB,last);
       const v0 = arcDist[i] / 8.0;
       const v1 = arcDist[i + 1] / 8.0;

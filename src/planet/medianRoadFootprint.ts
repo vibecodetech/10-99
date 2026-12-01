@@ -16,6 +16,7 @@
  * v0.1.102 accepts an exact zero-width terminal tip when the other end is
  * positive; production defining edge owners request zero transverse reserve.
  * Local east/up/south metres; station fraction and lateral metres for clipping.
+ * v0.1.106 shared roadEndpointOverhang is also consumed by dividerRoadEdges.ts.
  * v0.1.105 roadSharedSection keeps actual through-road endpoint slack in
  * parity with the live builder without exempting the third vehicle branch.
  * Road triangles match ordinary builder cross-sections/diagonal/end extensions,
@@ -33,7 +34,7 @@
 import {ownsRoundaboutCore} from './roundaboutCurvePlan.ts';
 import {clipApproachTop} from './roundaboutApproachTop.ts';
 import type {MedianStripSpec,ResolvedRoadCorridor,JunctionNodeInfo,RoundaboutEnvelope} from './chunkCorridorTypes.ts';
-import {roadMiterSection,roadSharedSection} from './roadMiterSection.ts';
+import {roadMiterSection,roadEndpointOverhang} from './roadMiterSection.ts';
 import type {LandingSections} from './northFrontLanding.ts';
 import type {RoadSurfacePoint as P} from './roadSurfaceTriangles.ts';
 import {medianWidthAt} from './medianTaperProfile.ts';
@@ -82,9 +83,9 @@ export function roadTopFootprints(r:ResolvedRoadCorridor,c:FootprintContext=EMPT
   const a=pts[i],b=pts[i+1],dx=b.e-a.e,dz=b.s-a.s,len=Math.hypot(dx,dz);
   if(len<.05)continue;
   const ux=dx/len,uz=dz/len;
-  const first=!closed&&i===0&&!roadSharedSection(c.junctions.get(a.key),r.road.id)?-.12:0;
+  const first=roadEndpointOverhang(pts,i,r.road.id,c.junctions,closed);
   // Match the ordinary builder's continuation/endpoint extension rules.
-  const end=!closed&&i===n-2&&!roadSharedSection(c.junctions.get(b.key),r.road.id)? .12:0;
+  const end=roadEndpointOverhang(pts,i+1,r.road.id,c.junctions,closed);
   const shift=(p:P,m:number):P=>({x:p.x+ux*m,z:p.z+uz*m,y:p.y});
   append([shift(sections[i][0],first),shift(sections[i][1],first),shift(sections[i+1][1],end),shift(sections[i+1][0],end)],ux,uz,!r.roundabout&&clipOwnedCore);
  }

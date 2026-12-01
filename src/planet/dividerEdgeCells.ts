@@ -15,6 +15,8 @@
  * ordinary pairs retain the strict direction and width gates. Dependency:
  * belcanCarriagewayEvidence.ts. 18m width, .35m grade, .75 direction and .05m numerical span are provisional
  * inference limits, not measurements. No arbitrary gap closure or survey.
+ * v0.1.106 ownership fractions use unextended source stations even when
+ * physical divider cells extend to the pavement's terminal overhang.
  * Verified terminal wedge only where both actual edge endpoints enter the
  * same owned roundabout core. Unresolved turns/irregular rings remain open.
  * Deterministic. Tests divider-road-edge-reconstruction.ts, civil-corridor-integration.ts.
@@ -139,7 +141,7 @@ export function applyDividerEdgeOwnership(roads:readonly ResolvedRoadCorridor[],
  for(const r of roads)if(r.isMajor&&!r.roundabout&&!r.isFootway)
   r.pairedCarriagewayIntervals=Array.from({length:r.pts.length-1},()=>[]);
  for(const c of cells)for(const e of c.edges){
-  const fraction=(s:number)=>Math.max(0,Math.min(1,(s-e.s0)/(e.s1-e.s0)));
+  const fraction=(s:number)=>Math.max(0,Math.min(1,(s-e.sourceS0)/(e.sourceS1-e.sourceS0)));
   const x=fraction(c.lo),y=fraction(c.hi),lo=Math.min(x,y),hi=Math.max(x,y);
   if(hi-lo<=EPS)continue;
   e.r.pairedCarriagewayIntervals?.[e.segment].push([lo,hi]);
