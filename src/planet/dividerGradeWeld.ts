@@ -12,6 +12,8 @@
  * common height. No horizontal gap filling, surveyed crossfall or relocation.
  * Convex centroid fan retains every boundary subdivision. Incompatible
  * multi-height contact or impossible height query fails explicitly.
+ * v0.1.114 uses metre-space edge projection for numerical contact witnesses;
+ * thin faces no longer depend on a dimensionless barycentric tolerance.
  * Tests divider-area-reconstruction.ts; knowledge core-dependencies.md,
  * recording-audit-register.md; CHANGELOG v0.1.112 candidate.
  */
@@ -75,11 +77,28 @@ export function faceCenter(ring:readonly P[]):P{
 /** Use the exact same piecewise planar height field as the mesh emitter. */
 export function faceHeightAt(f:DividerFace,p:XZ):number{
  const a=faceCenter(f.ring);
+ // First query the actual emitted triangles. Use signed barycentric
+ // membership without a dimensionless boundary expansion.
  for(let i=0;i<f.ring.length;i++){
   const b=f.ring[i],c=f.ring[(i+1)%f.ring.length],det=cross(a,b,c);
-  if(Math.abs(det)<1e-12)continue;
+  if(det===0)continue;
   const u=cross(a,p,c)/det,v=cross(a,b,p)/det;
-  if(u>=-EPS&&v>=-EPS&&u+v<=1+EPS)return a.y+u*(b.y-a.y)+v*(c.y-a.y);
+  if(u>=0&&v>=0&&u+v<=1)return a.y+u*(b.y-a.y)+v*(c.y-a.y);
  }
+ // Polygon contact witnesses are accepted within a metric tolerance.
+ // A 0.1 micrometre displacement can be a large barycentric fraction on
+ // an extremely thin residual. Project only to the finite exterior edge
+ // within the existing one-micrometre weld tolerance, not an infinite
+ // source plane. A genuinely outside query still fails explicitly.
+ let closest=EPS*EPS,edgeHeight:number|undefined;
+ for(let i=0;i<f.ring.length;i++){
+  const b=f.ring[i],c=f.ring[(i+1)%f.ring.length];
+  const dx=c.x-b.x,dz=c.z-b.z,ls=dx*dx+dz*dz;
+  if(ls===0)continue;
+  const t=Math.max(0,Math.min(1,((p.x-b.x)*dx+(p.z-b.z)*dz)/ls));
+  const d=(p.x-b.x-t*dx)**2+(p.z-b.z-t*dz)**2;
+  if(d<=closest){closest=d;edgeHeight=b.y+(c.y-b.y)*t;}
+ }
+ if(edgeHeight!==undefined)return edgeHeight;
  throw Error('Divider height query outside finite face '+f.source.roadId);
 }

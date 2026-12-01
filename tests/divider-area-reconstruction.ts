@@ -10,13 +10,15 @@
  * v0.1.109 split-owner turf/support and internal wall negative controls.
  * v0.1.110 distinguishes legitimate transverse exterior shoulders from internal walls.
  * v0.1.112 same-reservation grade weld, separate-grade core controls.
+ * v0.1.114 tests numerical contacts on thin finite residuals and a true outside query.
  * v0.1.104 wide/narrow/wide connected finish and separate narrow control.
  * Knowledge recording-audit-register.md; CHANGELOG v0.1.104-alpha.
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as T from 'three';
-import {planDividerAreas} from '../src/planet/dividerAreaPlan.ts';
+import {planDividerAreas,type DividerFace} from '../src/planet/dividerAreaPlan.ts';
+import {faceHeightAt} from '../src/planet/dividerGradeWeld.ts';
 import {dividerPhysicalExclusions} from '../src/planet/dividerPhysicalExclusions.ts';
 import {northFrontLandingSections} from '../src/planet/northFrontLanding.ts';
 import {emitDividerAreas} from '../src/planet/dividerAreaMesh.ts';
@@ -32,6 +34,13 @@ import type {SurfaceStripCollider} from '../src/planet/worldCollisionSystem.ts';
 import type {NarcoChunkData} from '../src/world/worldRegistryTypes.ts';
 const my=111132,mx=111320,context={junctions:new Map(),landings:new Map(),metric:{metersPerLat:my,metersPerLon:mx}};
 const m=(id:string,a:number,b:number,w=4,y=1):MedianStripSpec=>({roadId:id,roadName:'fixture',ax:a,az:0,bx:b,bz:0,lat1:0,lon1:a/mx,lat2:0,lon2:b/mx,widthM:w,yStart:y,yEnd:y,aslStart:y,aslEnd:y});
+// Thin residual: the contact lies only 0.05 micrometres beyond the edge,
+// but a dimensionless barycentric tolerance rejects it on this aspect ratio.
+const thin:DividerFace={minX:0,maxX:10,minZ:0,maxZ:.0001,source:m('thin-contact',0,10),index:0,
+ ring:[{x:0,z:0,y:1},{x:0,z:.0001,y:1},{x:10,z:.0001,y:2},{x:10,z:0,y:2}]};
+assert.ok(Math.abs(faceHeightAt(thin,{x:5,z:-5e-8})-1.5)<1e-9);
+assert.ok(Math.abs(faceHeightAt(thin,{x:5,z:.00005})-1.5)<1e-9);
+assert.throws(()=>faceHeightAt(thin,{x:5,z:-.001}),/outside finite face/);
 const spans=[m('a',0,10),m('b',8,20),m('c',20,30)];
 const plan=planDividerAreas(spans,[],context);
 const area=(faces:typeof plan.concrete)=>faces.reduce((s,f)=>s+Math.abs(signedPolygonArea(f.ring)),0);
