@@ -113,3 +113,7 @@ Legacy characterController.ts and earthSceneScript.ts remain oversized, narrow f
 
 ### v0.1.98 scope and debt
 Median segment index isolates one responsibility; source candidate/join changes preserve existing topology module boundaries. Existing oversized chunkCorridorTopology.ts still requires decomposition; full generated inventory and runtime profiling not performed. Browser unresponsiveness evidence must be investigated independently; index optimization does not prove root cause. No arbitrary global infill, no tests weakened.
+
+### v0.1.99 scoped audit
+
+New single-purpose medianFootprintIndex module bounds broad-phase cell work, no geometry decisions. Existing medianEndCaps and medianTaperProfile retain distinct join/material responsibilities; changed types and consumers documented. Full source inventory/header audit and pre-existing oversized module decomposition not completed; no full quality gate closure.

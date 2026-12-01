@@ -82,3 +82,7 @@ Baseline fff1a3f2 Cloudflare 93/93 PASS; recorded v0.1.97 visual continuity FAIL
 
 ### v0.1.98 first direct GitHub build — validation repair
 Cloudflare build 2ca2daa7-1237-4b1a-b8ed-20ca572e998a, provider github, engineering branch, build log package v0.1.98-alpha (commit metadata blank): typecheck and world integrity pass (5382 records, zero failures), geometry 93/94 FAIL. compact-roundabout-ownership.ts line 120 duplicate `ordinary` declaration blocked test transformation, not a measured geometric failure. Existing median-continuity-bounds suite passed 46 independent mesh/support probes and 84 index/brute-force queries (2343 candidates vs 100884 brute-force pairs), recorded boulevard 107 spans, one micro, 106 joined. Rename the road-strip variable only, preserve assertions. Tests excluded from current source-only tsconfig; test transform gate remains mandatory. Replacement exact-SHA build pending. No gameplay change or visual/runtime acceptance claim.
+
+### v0.1.99 validation candidate
+
+Direct GitHub f1fceced v0.1.98 build e5316c34-dbda-43f5-b54f-7ce4c95b331f SUCCESS and deployed. New two suites authored, 96 registered geometry suites, actual execution NOT RUN at commit. Turf before/after height/ray/support parity plus bare-neighbor controls; footprint index 103 inclusive ordered brute-force queries, oversized/inverted/nonfinite controls. Runtime responsiveness and actual owner visual acceptance NOT VERIFIED. No assertion changes to prior suites.

@@ -6,6 +6,12 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.99-alpha] — Reciprocal landscape seams and bounded obstacle queries
+- Exact v0.1.98 validation repair f1fceced deployed via direct GitHub Cloudflare e5316c34-dbda-43f5-b54f-7ce4c95b331f; preview https://4ff78c4b-10-99.10-99.workers.dev.
+- Fix false turf caps when two independently wide divider profiles share a narrowed concrete section. Both actual endpoint profiles and positive inset width authorize reciprocal turf seams; genuine bare endpoints still terminate turf. No exterior expansion.
+- Replace unbounded road-footprint grid insertion/query with capped exact spatial index and oversized finite scan; preserve inclusive AABB candidates and deterministic source order. No browser-stall closure claim.
+- Register independent mesh/support and indexed-versus-brute-force tests. Cloudflare/owner validation pending. Full divider ownership and remaining video defects not closed.
+
 ## [0.1.98-alpha] — Finite divider continuity and bounded pairing search
 - Validation repair (same gameplay version): first direct GitHub Cloudflare build 2ca2daa7-1237-4b1a-b8ed-20ca572e998a failed 93/94 geometry suites because compact-roundabout-ownership.ts redeclared `ordinary`. Rename road-strip binding, preserve every assertion. No gameplay source changes in this repair. Exact replacement SHA validation pending.
 - Owner video audit of 20:13:45 and 20:20:18 recordings (38.4333s and 203.8666s); v0.1.97 still has fragmented medians, sidewalk/drainage gaps, junction/marking and material issues; Chrome Page Unresponsive observed on boulevard near 17.5000,-88.1989.

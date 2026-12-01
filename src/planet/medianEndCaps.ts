@@ -23,7 +23,9 @@
  * constructing the finite outline, sharing concrete and turf topology.
  * v0.1.89 medianWayContinuation.ts verifies opposing source-ID seams using
  * existing vehicle continuation nodes; cut endpoints remain excluded.
- * v0.1.98 prune dangling short source components to a fixed point before
+ * v0.1.99 distinguish turf ownership from a narrowed shared concrete section;
+ * both wide endpoint profiles can share a narrower inset seam without caps.
+ * Tests median-turf-seams.ts. v0.1.98 prune dangling short source components to a fixed point before
  * assigning exposed caps; no seam may refer to an omitted neighbor.
  * v0.1.95 query source-coordinate buckets for directed owner-ID changes;
  * exact mapped continuation, reciprocal uniqueness and common section required.
@@ -117,7 +119,17 @@ export function markExposedMedianEnds(medians:MedianStripSpec[],junctions?:Reado
    owners.delete(j);
   }
  }
- return medians.filter(m=>!removed.has(m)).map(m=>({...m,startJoin:starts.get(m),endJoin:ends.get(m),roundStart:!starts.has(m),roundEnd:!ends.has(m)}));
+ // A narrow common concrete section does not imply either neighboring
+ // span is bare. Classify turf from both actual endpoint profiles, and
+ // require a positive inset width. The shared result is reciprocal.
+ const turfJoins=new Set<RibbonBoundaryJoin>();
+ for(const [join,pair] of owners){
+  if(pair.length===2&&join.widthM>.42&&pair.every(p=>!removed.has(p.m)&&medianWidthAt(p.m,p.end?1:0)>=1.65))turfJoins.add(join);
+ }
+ return medians.filter(m=>!removed.has(m)).map(m=>{
+  const startJoin=starts.get(m),endJoin=ends.get(m);
+  return {...m,startJoin,endJoin,startTurfJoin:!!startJoin&&turfJoins.has(startJoin),endTurfJoin:!!endJoin&&turfJoins.has(endJoin),roundStart:!startJoin,roundEnd:!endJoin};
+ });
 }
 export function emitRoundedMedian(buf:PosNormUvBuf,m:MedianStripSpec,width:number,offset:number,height:number,project:ReturnType<typeof createRoadSurfaceProjector>):DeckTriangle[]{
  const len=Math.hypot(m.bx-m.ax,m.bz-m.az),ux=(m.bx-m.ax)/len,uz=(m.bz-m.az)/len,nx=-uz,nz=ux;
@@ -128,8 +140,8 @@ export function emitRoundedMedian(buf:PosNormUvBuf,m:MedianStripSpec,width:numbe
  const radiusAt=(t:number)=>Math.max(0,medianWidthAt(m,t/len)/2-inset);
  // A narrower neighboring median may share concrete but have no grass.
  // Terminate the inset independently rather than omitting its exposed wall.
- const roundStart=!!m.roundStart||(inset>0&&!!m.startJoin&&m.startJoin.widthM<1.65);
- const roundEnd=!!m.roundEnd||(inset>0&&!!m.endJoin&&m.endJoin.widthM<1.65);
+ const roundStart=!!m.roundStart||(inset>0&&!!m.startJoin&&!(m.startTurfJoin??(m.startJoin.widthM>=1.65)));
+ const roundEnd=!!m.roundEnd||(inset>0&&!!m.endJoin&&!(m.endTurfJoin??(m.endJoin.widthM>=1.65)));
  const start=roundStart?inset:0,end=roundEnd?len-inset:len;
  // A short grass remnant may be fully consumed by its two end insets.
  if(end-start<=1e-6)return [];

@@ -111,6 +111,9 @@ export interface MedianStripSpec {
   endStation?:import('./medianStationJoin.ts').MedianStation;
   /** Actual finite source subdivision below the ordinary 0.25m gate. */
   tinyContinuity?:boolean;
+  /** Shared turf eligibility from both actual neighboring endpoint profiles. */
+  startTurfJoin?:boolean;
+  endTurfJoin?:boolean;
   /** Rounded exposed ends, assigned after all clipping. */
   roundStart?:boolean;
   roundEnd?:boolean;

@@ -18,7 +18,9 @@
  * side conflicts after bounded fit; unrelated/center/transverse cuts retained.
  * v0.1.98 ordinary provenanced core approaches use exact residual polygons;
  * cut tiny source subdivisions cannot acquire fabricated join provenance.
- * Consumer chunkCorridorTopology.ts; tests civil-corridor-integration.ts.
+ * v0.1.99 medianFootprintIndex.ts bounds the road-triangle grid and queries;
+ * oversized chords retain exact finite fallback. Consumer chunkCorridorTopology.ts;
+ * tests civil-corridor-integration.ts, median-footprint-index.ts.
  * Public cutMedianVehicleOpenings; local metres, WGS84 endpoints, ASL.
  * Preserve original median grade and width on remaining spans; remove sections
  * across finite grade-compatible vehicle top triangles, including parallel
@@ -40,20 +42,13 @@ import type {MedianStripSpec,ResolvedRoadCorridor,RoundaboutEnvelope} from './ch
 import {sliceMedianTaper} from './medianTaperProfile.ts';
 import {canRetainMedianCandidate} from './medianSpanLengthPolicy.ts';
 import {pedestrianOpenSpans} from './roadCrossingIntervals.ts';
-import {roadTopFootprints,medianRoadCut,type RoadTopFootprint,type FootprintContext} from './medianRoadFootprint.ts';
-const CELL=24;
+import {roadTopFootprints,medianRoadCut,type FootprintContext} from './medianRoadFootprint.ts';
+import {MedianFootprintIndex} from './medianFootprintIndex.ts';
 export function cutMedianVehicleOpenings(medians:readonly MedianStripSpec[],roads:readonly ResolvedRoadCorridor[],context?:FootprintContext,roundabouts:readonly RoundaboutEnvelope[]=[]):MedianStripSpec[]{
  if(!medians.length)return [];
- const grid=new Map<string,RoadTopFootprint[]>();
- // Index the finite rendered road triangles with transverse clearance bounds.
- // Owner identity and direction cannot exempt an overlapping vehicle surface.
- for(const r of roads)for(const s of roadTopFootprints(r,context)){
-  const pad=.2;
-  for(let x=Math.floor((s.minX-pad)/CELL);x<=Math.floor((s.maxX+pad)/CELL);x++)
-  for(let z=Math.floor((s.minZ-pad)/CELL);z<=Math.floor((s.maxZ+pad)/CELL);z++){
-   const key=x+'_'+z,list=grid.get(key)??[];list.push(s);grid.set(key,list);
-  }
- }
+ // Index actual road triangles once with bounded cell expansion.
+ // All oversized footprints remain queryable; no obstacle is dropped.
+ const index=new MedianFootprintIndex(roads.flatMap(r=>roadTopFootprints(r,context)));
  const result:MedianStripSpec[]=[];
  for(const original of medians){
   let m=original;
@@ -64,21 +59,13 @@ export function cutMedianVehicleOpenings(medians:readonly MedianStripSpec[],road
   const widening=isWideningPolygonCandidate(m);
   const complex=Boolean(context?.metric&&canQueryMedianPolygon(m));
   // Bound both chart margins, including 0.2m transverse road reserve.
-  const pad=complex?1.5*m.widthM+.7:m.widthM/2+.2,seen=new Set<RoadTopFootprint>(),cuts:[number,number][]=[];
-  // Collect original broad-phase candidates once. The fitted shape is a
-  // subset, so the same candidates remain sufficient for exact rechecking.
-  for(let x=Math.floor((Math.min(m.ax,m.bx)-pad)/CELL);x<=Math.floor((Math.max(m.ax,m.bx)+pad)/CELL);x++)
-  for(let z=Math.floor((Math.min(m.az,m.bz)-pad)/CELL);z<=Math.floor((Math.max(m.az,m.bz)+pad)/CELL);z++)
-  for(const s of grid.get(x+'_'+z)??[]){
-   if(seen.has(s))continue;
-   if(s.maxX<Math.min(m.ax,m.bx)-pad||s.minX>Math.max(m.ax,m.bx)+pad||
-      s.maxZ<Math.min(m.az,m.bz)-pad||s.minZ>Math.max(m.az,m.bz)+pad)continue;
-   seen.add(s);
-  }
+  const pad=complex?1.5*m.widthM+.7:m.widthM/2+.2,cuts:[number,number][]=[];
+  // A fitted shape is a subset of the original query envelope.
+  const candidates=index.query({minX:Math.min(m.ax,m.bx)-pad,maxX:Math.max(m.ax,m.bx)+pad,
+   minZ:Math.min(m.az,m.bz)-pad,maxZ:Math.max(m.az,m.bz)+pad});
   // Complex widening dividers retain actual polygon conflicts, not their
   // entire longitudinal projections. The final emitter subtracts the same
   // polygons from its visual and physical top, including real openings.
-  const candidates=[...seen];
   // Preserve the inexpensive ordinary fit. Use 2D subtraction only for
   // unresolved, provenanced ordinary side conflicts or widening profiles.
   if(!widening)m=fitPairedMedianEdges(original,candidates,context?.metric);
@@ -93,7 +80,7 @@ export function cutMedianVehicleOpenings(medians:readonly MedianStripSpec[],road
    const cut=roundaboutRibbonCut({x:original.ax,z:original.az},{x:original.bx,z:original.bz},{x:rb.info.cx,z:rb.info.cz},rb.outerRadiusM+original.widthM/2+.06);
    if(cut)cuts.push(cut);
   }
-  for(const s of seen){const cut=medianRoadCut(m,s);if(cut)cuts.push(cut);}
+  for(const s of candidates){const cut=medianRoadCut(m,s);if(cut)cuts.push(cut);}
   if(!cuts.length){result.push(m);continue;}
   // Both concrete and grass emitters consume these same cut spans; retain the
   // original longitudinal elevations, no unsupported phantom median collider.

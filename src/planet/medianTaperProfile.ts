@@ -17,6 +17,7 @@
  * Tests tests/narrow-median-taper.ts; knowledge world-reconstruction.md,
  * core-dependencies.md; CHANGELOG v0.1.73. Candidate.
  * Shallow width changes >=1mm retain the finite taper; sub-mm noise stays rectangular.
+ * v0.1.99 retain reciprocal turf seam eligibility only at unchanged endpoints.
  */
 import type {MedianStripSpec} from './chunkCorridorTypes.ts';
 export type MedianTaper={startWidthM:number;endWidthM:number;nx:number;nz:number};
@@ -72,5 +73,6 @@ export function medianTurfSpan(m:MedianStripSpec):MedianStripSpec|null{
   aslStart:mix(m.aslStart,m.aslEnd,lo),aslEnd:mix(m.aslStart,m.aslEnd,hi),
   startStation:lo===0?m.startStation:undefined,endStation:hi===1?m.endStation:undefined,
   startJoin:lo===0?m.startJoin:undefined,endJoin:hi===1?m.endJoin:undefined,
+  startTurfJoin:lo===0?m.startTurfJoin:undefined,endTurfJoin:hi===1?m.endTurfJoin:undefined,
   roundStart:lo>0||m.roundStart,roundEnd:hi<1||m.roundEnd};
 }
