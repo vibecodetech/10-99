@@ -7,6 +7,7 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
 ## [0.1.98-alpha] — Finite divider continuity and bounded pairing search
+- Validation repair (same gameplay version): first direct GitHub Cloudflare build 2ca2daa7-1237-4b1a-b8ed-20ca572e998a failed 93/94 geometry suites because compact-roundabout-ownership.ts redeclared `ordinary`. Rename road-strip binding, preserve every assertion. No gameplay source changes in this repair. Exact replacement SHA validation pending.
 - Owner video audit of 20:13:45 and 20:20:18 recordings (38.4333s and 203.8666s); v0.1.97 still has fragmented medians, sidewalk/drainage gaps, junction/marking and material issues; Chrome Page Unresponsive observed on boulevard near 17.5000,-88.1989.
 - Retain 5–25cm finite source subdivisions only with both final shared seams; remove dangling joins via queue. Ordinary source-provenanced median beside owned roundabout may subtract actual core instead of whole cross-section; retain real opening/grade exclusions.
 - Per-way finite AABB segment index avoids unnecessary distant pair scans; exact order/predicate preserved, oversized bounds fallback. No browser-stall root-cause or performance acceptance claim.

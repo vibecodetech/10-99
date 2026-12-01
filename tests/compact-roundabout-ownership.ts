@@ -11,6 +11,9 @@
  * mesh and physical support, exterior approach continuity, partial-grade
  * clipping and grade-separated median/road controls. Source stays immutable.
  * v0.1.98 ordinary untapered source-provenanced core residual controls.
+ * Validation repair: use distinct road-strip and median-fixture bindings;
+ * the first direct GitHub build failed to transform this suite (duplicate
+ * ordinary declaration). No geometry expectations or assertions changed.
  * Knowledge recording-audit-register.md; CHANGELOG v0.1.96 candidate.
  */
 import assert from 'node:assert/strict';
@@ -51,9 +54,9 @@ assert.ok(built.concreteRoad);assert.equal(built.roundabouts.length,0,'no invent
 assert.ok(!built.disks.some(d=>d.name.includes('Queen Street Roundabout Island')));
 const material=new T.MeshBasicMaterial({side:T.DoubleSide}),roadMeshes=[built.concreteRoad,built.asphalt,built.unpaved].filter((g):g is T.BufferGeometry=>g!==null).map(g=>new T.Mesh(g,material));
 const paints=[built.laneWhite,built.laneYellow].filter((g):g is T.BufferGeometry=>g!==null).map(g=>new T.Mesh(g,material));
-const core=built.strips.filter(s=>s.kind==='roundabout'),ordinary=built.strips.filter(s=>s.kind==='road');
+const core=built.strips.filter(s=>s.kind==='roundabout'),ordinaryRoadStrips=built.strips.filter(s=>s.kind==='road');
 assert.equal(core.length,rb.curve.segments);assert.ok(core.every(s=>s.triangles?.length===1));
-const coreTriangles=core.flatMap(s=>s.triangles??[]),ordinaryTriangles=ordinary.flatMap(s=>s.triangles??[]);
+const coreTriangles=core.flatMap(s=>s.triangles??[]),ordinaryTriangles=ordinaryRoadStrips.flatMap(s=>s.triangles??[]);
 const ray=(meshes:T.Mesh[],x:number,z:number)=>new T.Raycaster(new T.Vector3(x,20,z),new T.Vector3(0,-1,0)).intersectObjects(meshes).filter(h=>h.face&&h.face.normal.y>.5);
 const support=(tris:typeof coreTriangles,x:number,z:number)=>deckTriangleElevation(tris,lat-z/my,lon+x/mx);
 let probes=0,approaches=0;
