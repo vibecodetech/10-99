@@ -1,49 +1,64 @@
 /**
- * File: src/planet/dividerCellContinuity.ts — finite road-edge area connectivity.
- * L3 pure topology, owns transient union-find only. Depends on dividerRoadEdges.ts
- * and chunkCorridorTypes.ts (types). Consumer dividerEdgeCells.ts.
- * Public DividerEdgeCell, retainAnchoredDividerCells. Stations/lateral metres.
- * Connect only touching cross-sections in the same group; unanchored broad
- * gaps and isolated sub-25cm cells are not invented islands. No gap bridging,
- * cap geometry, rendering, source mutation, survey or IO. Deterministic.
- * Tests divider-road-edge-reconstruction.ts; knowledge core-dependencies.md;
- * CHANGELOG v0.1.102 candidate.
+ * File: src/planet/dividerCellContinuity.ts — physical divider candidate connectivity.
+ * L3 pure topology; owns transient convex cells, index and union-find only.
+ * Depends on dividerRoadEdges.ts, chunkCorridorTypes.ts (types),
+ * finiteBoundsIndex.ts and dividerFaceContact.ts. Consumer dividerEdgeCells.ts.
+ * Public DividerEdgeCell, retainAnchoredDividerCells. Station/lateral metres,
+ * local elevation metres. Deterministic; no IO, source mutation, caps or mesh.
+ * v0.1.107 replaces exact endpoint-station matching with actual positive-length
+ * convex contact (including overlapping intervals from pavement end slack).
+ * Grade evaluated only at contact witnesses; provisional .35m compatibility.
+ * Wide cells still require a narrow or archived evidence seed; isolated
+ * sub-25cm cells remain excluded. Never bridges separated polygons.
+ * Explicit bounded work failure; no partial geometry or fallback.
+ * Tests divider-road-edge-reconstruction.ts; knowledge core-dependencies.md,
+ * recording-audit-register.md; CHANGELOG v0.1.107-alpha candidate.
  */
 import type {DividerEdge} from './dividerRoadEdges.ts';
 import type {MedianStripSpec} from './chunkCorridorTypes.ts';
+import {FiniteBoundsIndex} from './finiteBoundsIndex.ts';
+import {dividerContactPoints} from './dividerFaceContact.ts';
+const EPS=1e-6;
 export type DividerEdgeCell={
  source:MedianStripSpec;edges:readonly[DividerEdge,DividerEdge];
  lo:number;hi:number;low0:number;high0:number;low1:number;high1:number;
  seed:boolean;terminal:boolean;
 };
-const EPS=1e-6;
-type End={i:number;lo:number;hi:number;s:number};
-/** Join actual shared station intervals, not merely nearby centre points.
- * A wide region is admitted only if connected to a narrow corroborating gap. */
+/** Station and lateral coordinates form an orthonormal group frame.
+ * A cell is the finite convex trapezoid between two actual edge chords. */
+function entry(c:DividerEdgeCell,i:number){
+ const ring=[{x:c.lo,z:c.low0},{x:c.hi,z:c.low1},{x:c.hi,z:c.high1},{x:c.lo,z:c.high0}];
+ return {c,i,ring,minX:c.lo,maxX:c.hi,minZ:Math.min(c.low0,c.low1),maxZ:Math.max(c.high0,c.high1)};
+}
+/** Elevation is affine along the source cell station, not its AABB. */
+function elevation(c:DividerEdgeCell,s:number):number{
+ return c.source.yStart+(c.source.yEnd-c.source.yStart)*(s-c.lo)/(c.hi-c.lo);
+}
+/** Anchor actual connected land, including overlapping source subdivisions.
+ * A point-only contact or a physically separated grade is not a passage. */
 export function retainAnchoredDividerCells(cells:readonly DividerEdgeCell[]):DividerEdgeCell[]{
- const parent=cells.map((_,i)=>i),ends:End[]=[];
+ const entries=cells.map(entry),index=new FiniteBoundsIndex(entries);
+ const parent=cells.map((_,i)=>i),size=cells.map(()=>1);
  const root=(i:number):number=>{while(parent[i]!==i){parent[i]=parent[parent[i]];i=parent[i];}return i;};
- for(const [i,c] of cells.entries()){
-  ends.push({i,lo:c.low0,hi:c.high0,s:c.lo},{i,lo:c.low1,hi:c.high1,s:c.hi});
- }
- ends.sort((a,b)=>a.s-b.s||a.lo-b.lo||a.i-b.i);
- for(let i=0;i<ends.length;){
-  let end=i+1;while(end<ends.length&&ends[end].s-ends[i].s<=EPS)end++;
-  // Sweep the lateral intervals at each identical station. A true point-only
-  // contact does not create a walkable solid connection.
-  const group=ends.slice(i,end).sort((a,b)=>a.lo-b.lo||a.hi-b.hi);
-  let active:End|undefined;
-  for(const e of group){
-   if(active&&e.lo<active.hi-EPS){parent[root(e.i)]=root(active.i);if(e.hi>active.hi)active=e;}
-   else active=e;
+ let work=0;
+ for(const a of entries){
+  const nearby=index.query(a);
+  // Bound actual candidate comparisons; never drop an unprocessed component.
+  work+=nearby.length;
+  if(work>2_000_000)throw Error('Divider candidate connectivity budget exceeded');
+  for(const b of nearby){
+   if(b.i>=a.i)continue;
+   const x=root(a.i),y=root(b.i);
+   if(x===y)continue;
+   const contact=dividerContactPoints(a.ring,b.ring);
+   if(contact.length<2||!contact.some(p=>Math.hypot(p.x-contact[0].x,p.z-contact[0].z)>EPS))continue;
+   if(!contact.every(p=>Math.abs(elevation(a.c,p.x)-elevation(b.c,p.x))<=.35))continue;
+   // Size-weighted union avoids long chains on dense urban components.
+   if(size[x]>=size[y]){parent[y]=x;size[x]+=size[y];}
+   else{parent[x]=y;size[y]+=size[x];}
   }
-  i=end;
  }
- const sizes=new Map<number,number>(),seeds=new Set<number>();
- for(const [i,c] of cells.entries()){
-  const k=root(i);sizes.set(k,(sizes.get(k)??0)+1);
-  if(c.seed)seeds.add(k);
- }
- return cells.filter((c,i)=>seeds.has(root(i))&&
-  (c.hi-c.lo>=.25||(sizes.get(root(i))??0)>1));
+ const seeds=new Set<number>();
+ for(const [i,c] of cells.entries())if(c.seed)seeds.add(root(i));
+ return cells.filter((c,i)=>seeds.has(root(i))&&(c.hi-c.lo>=.25||size[root(i)]>1));
 }

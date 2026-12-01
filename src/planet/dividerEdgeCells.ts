@@ -15,8 +15,9 @@
  * ordinary pairs retain the strict direction and width gates. Dependency:
  * belcanCarriagewayEvidence.ts. 18m width, .35m grade, .75 direction and .05m numerical span are provisional
  * inference limits, not measurements. No arbitrary gap closure or survey.
- * v0.1.106 ownership fractions use unextended source stations even when
- * physical divider cells extend to the pavement's terminal overhang.
+ * v0.1.107 semantic ownership is restricted to both actual source spans;
+ * numerical pavement overhang participates only in physical area. Full-side
+ * suppression requires actual full source coverage, not a .995 threshold.
  * Verified terminal wedge only where both actual edge endpoints enter the
  * same owned roundabout core. Unresolved turns/irregular rings remain open.
  * Deterministic. Tests divider-road-edge-reconstruction.ts, civil-corridor-integration.ts.
@@ -142,11 +143,16 @@ export function applyDividerEdgeOwnership(roads:readonly ResolvedRoadCorridor[],
   r.pairedCarriagewayIntervals=Array.from({length:r.pts.length-1},()=>[]);
  for(const c of cells)for(const e of c.edges){
   const fraction=(s:number)=>Math.max(0,Math.min(1,(s-e.sourceS0)/(e.sourceS1-e.sourceS0)));
-  const x=fraction(c.lo),y=fraction(c.hi),lo=Math.min(x,y),hi=Math.max(x,y);
+  // Rendering seam slack is not mapped paired-carriageway evidence. Both
+  // source intervals must own this station before suppressing paint or sidewalk.
+  const s0=Math.max(c.lo,...c.edges.map(q=>Math.min(q.sourceS0,q.sourceS1)));
+  const s1=Math.min(c.hi,...c.edges.map(q=>Math.max(q.sourceS0,q.sourceS1)));
+  if(s1-s0<=EPS)continue;
+  const x=fraction(s0),y=fraction(s1),lo=Math.min(x,y),hi=Math.max(x,y);
   if(hi-lo<=EPS)continue;
   e.r.pairedCarriagewayIntervals?.[e.segment].push([lo,hi]);
   const mode=e.side<0?e.r.leftEdgeMode:e.r.rightEdgeMode,breaks=e.side<0?e.r.leftSidewalkBreaks:e.r.rightSidewalkBreaks;
-  if(!e.r.segInRoundaboutZone[e.segment]&&hi-lo>=.995)mode[e.segment]='median';
+  if(!e.r.segInRoundaboutZone[e.segment]&&lo<=EPS&&hi>=1-EPS)mode[e.segment]='median';
   else breaks[e.segment].push([lo,hi]);
  }
 }

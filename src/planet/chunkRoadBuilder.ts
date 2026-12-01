@@ -70,6 +70,7 @@
  * oversized builder remains decomposition debt; no corner algorithm embedded here.
  * v0.1.70 junctionCornerApron.ts constructs finite road-facing wedge before
  * residual junction index; tests junction-corner-apron.ts.
+ * v0.1.107 restores uncut opposite sidewalk at verified cross-way through sections.
  * v0.1.106 roadEndpointOverhang shares finite terminal geometry with divider edge extraction.
  * v0.1.105 through-road endpoint sections retain true junctions; suppress
  * endpoint slack only for actual shared owners, matching footprints.
@@ -102,7 +103,7 @@ import {clipApproachTop,emitClippedApproachTop} from './roundaboutApproachTop.ts
 import {drapeRoadPaintTail} from './roadPaintDrape.ts';
 import {resolveJunctionFinishes} from './junctionSurfacePolicy.ts';
 import {createJunctionGapIndex,emitJunctionGap} from './junctionGapGeometry.ts';
-import {uncutThroughSide} from './throughSidewalkContinuity.ts';
+import {uncutThroughSide,uncutSharedEndpointSide} from './throughSidewalkContinuity.ts';
 import {createRoadSurfaceProjector,createRoadSurfaceVertexProjector} from './roadSurfaceTriangles.ts';
 import {planSidewalkCorners} from './sidewalkCornerPlan.ts';
 import {emitSidewalkCorners} from './sidewalkCornerGeometry.ts';
@@ -192,6 +193,8 @@ export function buildChunkRoadsGeometry(
     preResolved ??
     resolveChunkCorridorTopology(chunk, anchorLat, anchorLon, metersPerLat, metersPerLon, pipeline);
 
+  // Resolve partner way identity once for exact shared pedestrian seams.
+  const roadById=new Map(corridor.roads.map(r=>[r.road.id,r]));
   const landingSections=northFrontLandingSections(chunk.roads,metersPerLat,metersPerLon);
   const supportTriangles = createRoadSurfaceProjector(anchorLat,anchorLon,metersPerLat,metersPerLon);
   // Plan whole returns before shortening either straight sidewalk. The plan
@@ -412,7 +415,7 @@ export function buildChunkRoadsGeometry(
       if(!isRoundabout&&(!rc.segInRoundaboutZone[i]||rc.roundaboutSidewalkIntervals?.[i])&&(rc.leftEdgeMode[i]==='sidewalk'||rc.rightEdgeMode[i]==='sidewalk')){
         // A through street's uncut opposite sidewalk does not terminate at
         // a side-street junction. Explicit crossing cuts retain precedence.
-        const keep=(idx:number,left:boolean)=>!albertApron&&!corridor.bridgeAbutments.has(pts[idx].key)&&uncutThroughSide(rc,idx,left);
+        const keep=(idx:number,left:boolean)=>!albertApron&&!corridor.bridgeAbutments.has(pts[idx].key)&&(uncutThroughSide(rc,idx,left)||uncutSharedEndpointSide(rc,idx,left,corridor.junctions.get(pts[idx].key),roadById));
         emitRoadSidewalkSpans({rc,i,segLen,trimStart,trimEnd,step:swStepH,width:swW,v0,v1,
           sideTrimStart:[cornerPlans.trim(road.id,i,true,true,keep(i,true)?0:trimStart),cornerPlans.trim(road.id,i,true,false,keep(i,false)?0:trimStart)],
           sideTrimEnd:[cornerPlans.trim(road.id,i,false,true,keep(i+1,true)?0:trimEnd),cornerPlans.trim(road.id,i,false,false,keep(i+1,false)?0:trimEnd)],

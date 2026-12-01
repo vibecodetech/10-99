@@ -302,3 +302,9 @@ roadContinuationNodes.ts -> JunctionNodeInfo.throughSection (unique same-identit
 ### v0.1.106 shared physical endpoint overhang
 
 roadMiterSection.ts exports roadEndpointOverhang; consumers chunkRoadBuilder.ts, medianRoadFootprint.ts, dividerRoadEdges.ts. DividerEdge.sourceS0/sourceS1 retain unextended stations for dividerEdgeCells.ts ownership fractions. tests/divider-road-edge-reconstruction.ts additionally consumes actual chunkRoadBuilder.ts mesh/support for second exact Freetown witness and terminal positive/negative probes. Full generated inventory outstanding.
+
+
+### v0.1.107 actual candidate connectivity and cross-way pedestrian seam
+
+- dividerCellContinuity.ts replaces endpoint-only sweep with FiniteBoundsIndex and dividerFaceContact.ts convex witnesses; dividerEdgeCells.ts remains consumer and now intersects both unextended source spans for paint/sidewalk ownership. No new runtime fallback.
+- sidewalkCrossingTopology.ts uses JunctionNodeInfo.throughSection for verified pair-only seam exemption. throughSidewalkContinuity.ts exports uncutSharedEndpointSide; chunkRoadBuilder.ts consumes it with one corridor road map; tests/junction-gap-surfaces.ts adds both source orientations, old ray and branch assertions retained. Full generated inventory outstanding.

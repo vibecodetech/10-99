@@ -7,7 +7,9 @@
  * Consumer scripts/validateGeometry.mjs. SI metres/WGS84; deterministic, no IO.
  * Independent area, ray and collision probes; preserves true crossing opening.
  * v0.1.78 independently probes clipped sloping-road mesh and support ownership.
- * No survey/browser acceptance. Knowledge world-reconstruction.md.
+ * v0.1.107 adds split source through street in both orientations, preserving
+ * the opposite physical sidewalk and actual branch opening. No survey/browser
+ * acceptance. Knowledge world-reconstruction.md.
  */
 import assert from 'node:assert/strict';
 import * as T from 'three';
@@ -66,5 +68,23 @@ for(const x of [-.5,-.05,.05,.5]){
 const branchHit=new T.Raycaster(new T.Vector3(0,10,3.6),new T.Vector3(0,-1,0)).intersectObject(curb).find(h=>h.face&&h.face.normal.y>.5);
 assert.equal(branchHit,undefined,'sidewalk blocks real branch');
 for(const v of Object.values(built))if(v instanceof T.BufferGeometry)v.dispose();
+// Repeat the same independent physical probes when the source through
+// carriageway is split at the side-road junction, in either orientation.
+for(const reversed of [false,true]){
+ const first=road('first','Through',6,[coord(-20,0),coord(0,0)]);
+ const second=road('second','Through',6,reversed?[coord(20,0),coord(0,0)]:[coord(0,0),coord(20,0)]);
+ const split={...chunk,roads:[first,second,b]};
+ const st=resolveChunkCorridorTopology(split,lat,lon,my,mx,pipe);
+ const junction=[...st.junctions.values()].find(n=>Math.hypot(n.e,n.s)<1e-6);
+ assert.ok(junction?.throughSection);assert.equal(junction.count,3);
+ const g=buildChunkRoadsGeometry(split,lat,lon,my,mx,pipe,st);assert.ok(g.curb);
+ const sm=new T.Mesh(g.curb,mat);
+ for(const x of [-.5,-.05,.05,.5]){
+  const hit=new T.Raycaster(new T.Vector3(x,10,-3.6),new T.Vector3(0,-1,0)).intersectObject(sm).find(h=>h.face&&h.face.normal.y>.5);
+  assert.ok(hit,'split through street lost opposite sidewalk '+x);
+ }
+ assert.equal(new T.Raycaster(new T.Vector3(0,10,3.6),new T.Vector3(0,-1,0)).intersectObject(sm).find(h=>h.face&&h.face.normal.y>.5),undefined,'split through street blocked branch');
+ for(const v of Object.values(g))if(v instanceof T.BufferGeometry)v.dispose();
+}
 mesh.geometry.dispose();mat.dispose();
 console.log('Finite residual junction area, 6 mesh/collider probes, continuous opposite sidewalk and true branch opening PASS');

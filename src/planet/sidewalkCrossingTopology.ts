@@ -8,7 +8,9 @@
  * WGS84 degrees at junctions. Deterministic, no IO/source mutation.
  * Same grade, continuation and finite cut predicates; bounded exact broad
  * phase with no loss of oversized vehicle obstacles. No surveyed crossings.
- * Tests reality-first.ts, civil-bounded-index.ts, sidewalk-continuation.ts;
+ * v0.1.107 recognizes verified throughSection at multi-leg junctions; only
+ * the participating pair is exempt from artificial seam rectangle cuts.
+ * Tests reality-first.ts, civil-bounded-index.ts, sidewalk-continuation.ts, junction-gap-surfaces.ts;
  * knowledge core-dependencies.md; CHANGELOG v0.1.100-alpha candidate.
  */
 import {pointToSegmentDist2D,quantizeCoordKey,segmentIntersect2D,type ResolvedRoadCorridor,type JunctionNodeInfo} from './chunkCorridorTypes.ts';
@@ -91,7 +93,7 @@ export function resolveSidewalkCrossingBreaks(
           if(!surfaceGradesMayMeet(rA.pts[sA.sIdx].y+rA.layerY,rA.pts[sA.sIdx+1].y+rA.layerY,
             rB.pts[sB.sIdx].y+rB.layerY,rB.pts[sB.sIdx+1].y+rB.layerY))continue;
           const shared=[rA.pts[sA.sIdx],rA.pts[sA.sIdx+1]].some(p=>{
-            const c=junctions.get(p.key)?.continuation;
+            const node=junctions.get(p.key),c=node?.continuation??node?.throughSection;
             if(!c||!((c.aId===rA.road.id&&c.bId===rB.road.id)||(c.bId===rA.road.id&&c.aId===rB.road.id)))return false;
             return rB.pts[sB.sIdx].key===p.key||rB.pts[sB.sIdx+1].key===p.key;
           });

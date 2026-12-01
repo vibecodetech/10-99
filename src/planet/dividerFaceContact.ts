@@ -1,7 +1,8 @@
 /**
  * File: src/planet/dividerFaceContact.ts — actual convex contact witnesses.
  * L3 pure local metre geometry. Depends on finitePolygonDifference.ts.
- * Consumer dividerAreaPlan.ts. Public dividerContactPoints. Returns finite
+ * Consumers dividerAreaPlan.ts, dividerAreaComponents.ts and dividerCellContinuity.ts.
+ * Public dividerContactPoints. Returns finite
  * common vertices/intersections including touching edges, not AABB corners.
  * Deterministic, no source mutation, rendering, survey or IO. Caller compares
  * grade only over these witnesses; convex affine extrema occur at vertices.
