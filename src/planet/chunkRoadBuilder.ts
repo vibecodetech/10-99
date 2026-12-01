@@ -21,7 +21,7 @@
  *     `../world/worldRegistryTypes.ts`, `./chunkCorridorTopology.ts`,
  *     `./chunkBridgeBuilder.ts`, `./chunkGeometryUtils.ts`,
  *     `./chunkRoundaboutBuilder.ts`, `./worldCollisionSystem.ts`, `./roadSurfaceTriangles.ts`.
- *   - Road/sidewalk support uses emitted top quads; median top parity delegated to chunkMedianGeometry.ts; disk parity remains separate.
+ *   - Road/sidewalk support uses emitted top quads; median area/top parity delegated to dividerAreaMesh.ts; disk parity remains separate.
  * Tests: tests/road-surface-parity.ts, tests/north-front-real-crossing.ts, tests/downtown-scale.ts.
  * Edge paint uses roadMarkingPolicy.ts; width uses shared corridor resolver.
  * v0.1.56 path finish/overlap and tangent-arc paint, no redundant circular-core junction disks.
@@ -113,7 +113,7 @@ import {roadSurfaceFinish} from './roadSurfaceAppearance.ts';
 import {emitCircularCarriageway,islandSupportTriangles} from './roundaboutSurface.ts';
 import {emitMeasuredPavement} from './measuredPavementGeometry.ts';
 import {resolveCurbFinish,resolveMedianFinish} from '../world/curbFinishPolicy.ts';
-import {emitMedianGeometry} from './chunkMedianGeometry.ts';
+import {emitDividerAreas} from './dividerAreaMesh.ts';
 import {archivedBelcanCarriageway} from '../world/belcanCarriagewayEvidence.ts';
 import {princessMargaretDividedCarriageway} from '../world/princessMargaretCorridorEvidence.ts';
 import {opposingCenterlineSpans,shouldDrawOpposingCenterline,shouldDrawProvisionalEdgeLines,shouldDrawDividedLaneLine} from './roadMarkingPolicy.ts';
@@ -518,15 +518,15 @@ export function buildChunkRoadsGeometry(
     createJunctionGapIndex(strips,anchorLat,anchorLon,metersPerLat,metersPerLon),surfaceBuffer,strips,
     createRoadSurfaceVertexProjector(anchorLat,anchorLon,metersPerLat,metersPerLon));
 
-  // Emit final clipped medians before residual junction pavement; their real tops own this space.
+  // Construct complete finite divider area before residual junction pavement.
+  // This replaces production per-strip rounded emission. Ownership filters
+  // still prevent a duplicated source road from emitting in two chunks.
   const medianRoads=new Map(chunk.roads.map(r=>[r.id,r]));
-  for(const med of corridor.medians){
-    // Route the same physical solid to its selected finish; no extra overlay or collider.
-    if(ownsRoad(med.roadId)){
-      const finish=resolveMedianFinish(med,medianRoads.get(med.roadId)).finish;
-      emitMedianGeometry(med,finish==='red'?redCurb:finish==='yellow'?yellowCurb:curb,turf,strips,supportTriangles);
-    }
-  }
+  if(!corridor.dividerCandidates)throw Error('Missing authoritative divider candidates');
+  emitDividerAreas(corridor.dividerCandidates.filter(m=>ownsRoad(m.roadId)),corridor.roads,
+    {junctions:corridor.junctions,landings:landingSections,roundabouts:corridor.roundabouts,metric:{metersPerLat,metersPerLon}},
+    corridor.roundabouts,m=>{const finish=resolveMedianFinish(m,medianRoads.get(m.roadId)).finish;return finish==='red'?redCurb:finish==='yellow'?yellowCurb:curb;},
+    turf,strips,supportTriangles);
 
   // Fill only residual junction pavement not already supplied by the actual
   // local road/sidewalk tops. Avoid duplicate round patches and phantom support.

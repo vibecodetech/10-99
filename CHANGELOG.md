@@ -6,6 +6,12 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.101-alpha] — Replace per-strip median finishing with polygon-area construction
+- Owner recording 2026-12-01 (216.5s) rejected repeated splits, new miniature fragments and persistent browser stall after v0.1.100. Exact prior Cloudflare build 9eae5199-3969-434e-8ef2-015575f5f569 success.
+- Production road builder no longer imports or calls the legacy rounded strip emitter. Use uncapped finite dry/measured-filtered source envelopes; subtract grade-compatible road/core footprints; union overlapping convex faces and cancel internal edges; derive turf inset from the landscaped union perimeter.
+- Existing source coordinates and genuine vehicle openings retained. Finite budgets; no fallback to separate capped pieces. Legacy diagnostic topology and independent regression fixtures remain. No surveyed coverage, cross-chunk union, runtime or visual acceptance claim.
+- New independent mesh/support, area, internal edge, true-opening, separate-grade and actual archived route diagnostics. Cloudflare pending.
+
 ## [0.1.100-alpha] — Finite divider partitions and civil source clearance
 - Partition overlapping adjacent opposing chord intervals at an exact common owner station; retain a valid taper when one terminal width closes. Preserve true crossings and original source positions.
 - Reconcile unmeasured eligible straight local road widths with unchanged building rings; record incompatible minimum clearance rather than moving buildings or scaling Earth. Exclude inferred pedestrian spans that enter building footprints, with the same break arrays for mesh, support and drain-cover consumers.

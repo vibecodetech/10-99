@@ -1,0 +1,77 @@
+/**
+ * File: tests/divider-area-reconstruction.ts — production polygon area regression.
+ * Node assert/fs, Three.js; depends on dividerAreaPlan.ts, dividerAreaMesh.ts,
+ * chunkCorridorTopology.ts, corridor types, roadSurfaceTriangles.ts,
+ * pedestrianDeckSupport.ts, chunkGeometryUtils.ts, localWgs84Metric.ts.
+ * Consumer validateGeometry.mjs; deterministic local metres/WGS84 fixtures.
+ * Verify overlap union, exact full finite area, absence of internal perimeter,
+ * independent turf/concrete mesh and support, true crossing, separate grade,
+ * and archived Belize candidate/area diagnostics. No visual acceptance claim.
+ * Knowledge recording-audit-register.md; CHANGELOG v0.1.101-alpha.
+ */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import * as T from 'three';
+import {planDividerAreas} from '../src/planet/dividerAreaPlan.ts';
+import {emitDividerAreas} from '../src/planet/dividerAreaMesh.ts';
+import {signedPolygonArea} from '../src/planet/finitePolygonDifference.ts';
+import {createPosNormUvBuf,toBufferGeometry} from '../src/planet/chunkGeometryUtils.ts';
+import {createRoadSurfaceProjector} from '../src/planet/roadSurfaceTriangles.ts';
+import {deckTriangleElevation} from '../src/planet/pedestrianDeckSupport.ts';
+import {resolveChunkCorridorTopology} from '../src/planet/chunkCorridorTopology.ts';
+import {localWgs84Metric} from '../src/geodesy/localWgs84Metric.ts';
+import type {MedianStripSpec,ResolvedRoadCorridor} from '../src/planet/chunkCorridorTypes.ts';
+import type {SurfaceStripCollider} from '../src/planet/worldCollisionSystem.ts';
+import type {NarcoChunkData} from '../src/world/worldRegistryTypes.ts';
+const my=111132,mx=111320,context={junctions:new Map(),landings:new Map(),metric:{metersPerLat:my,metersPerLon:mx}};
+const m=(id:string,a:number,b:number,w=4,y=1):MedianStripSpec=>({roadId:id,roadName:'fixture',ax:a,az:0,bx:b,bz:0,lat1:0,lon1:a/mx,lat2:0,lon2:b/mx,widthM:w,yStart:y,yEnd:y,aslStart:y,aslEnd:y});
+const spans=[m('a',0,10),m('b',8,20),m('c',20,30)];
+const plan=planDividerAreas(spans,[],context);
+const area=(faces:typeof plan.concrete)=>faces.reduce((s,f)=>s+Math.abs(signedPolygonArea(f.ring)),0);
+assert.ok(Math.abs(area(plan.concrete)-120)<1e-6,'full area exactly once');
+assert.ok(Math.abs(area(plan.turf)-(30-.42)*(4-.42))<1e-5,'inset whole island not each span');
+const perimeter=plan.concreteEdges.reduce((s,[a,b])=>s+Math.hypot(a.x-b.x,a.z-b.z),0);
+assert.ok(Math.abs(perimeter-68)<1e-6,'no internal curb or overlap');
+for(const edge of plan.concreteEdges)assert.ok(![8,10,20].some(x=>edge.every(p=>Math.abs(p.x-x)<1e-8)),'internal cap emitted');
+const mat=new T.MeshBasicMaterial({side:T.DoubleSide});
+function build(ms:MedianStripSpec[],roads:ResolvedRoadCorridor[]=[]){
+ const curb=createPosNormUvBuf(),turf=createPosNormUvBuf(),support:SurfaceStripCollider[]=[];
+ emitDividerAreas(ms,roads,context,[],()=>curb,turf,support,createRoadSurfaceProjector(0,0,my,mx));
+ return {curb:new T.Mesh(toBufferGeometry(curb)!,mat),turf:turf.pos.length?new T.Mesh(toBufferGeometry(turf)!,mat):null,support};
+}
+let probes=0;
+const v=build(spans);
+for(const x of [7.99,8,8.01,9.99,10,10.01,19.99,20,20.01])for(const z of [-1.6,0,1.6]){
+ const hit=new T.Raycaster(new T.Vector3(x,10,z),new T.Vector3(0,-1,0)).intersectObject(v.turf!).find(h=>h.face&&h.face.normal.y>.5);
+ assert.ok(hit,'missing whole-island turf '+x+','+z);
+ const y=Math.max(...v.support.map(s=>deckTriangleElevation(s.triangles??[],-z/my,x/mx)??-Infinity));
+ assert.ok(Math.abs(hit.point.y-y)<.001,'visible/support parity');probes++;
+}
+v.curb.geometry.dispose();v.turf!.geometry.dispose();
+const narrow=planDividerAreas([m('a',0,10,1),m('b',10,20,1)],[],context);
+assert.ok(Math.abs(area(narrow.concrete)-20)<1e-6);assert.equal(narrow.turf.length,0);
+const separated=planDividerAreas([m('a',0,10),m('b',12,20)],[],context);
+assert.ok(Math.abs(area(separated.concrete)-72)<1e-6,'unprovenanced gap remains');
+const stacked=planDividerAreas([m('ground',0,10),m('upper',0,10,4,5)],[],context);
+assert.ok(Math.abs(area(stacked.concrete)-80)<1e-6,'separate levels not merged');
+const coords:[number,number][]=[[5/my,15/mx],[-5/my,15/mx]];
+const road:ResolvedRoadCorridor={road:{id:'cross',name:'Cross',ref:'',highway:'residential',surface:'asphalt',bridge:false,width:2,coords},
+ pts:coords.map(([lat,lon],i)=>({lat,lon,e:lon*mx,s:-lat*my,y:.74,rawElev:.74,curveDrop:0,key:'cross'+i,overCanal:false})),
+ width:2,halfW:1,layerY:.14,isFootway:false,isMajor:false,isResidential:true,roundabout:null,leftEdgeMode:['none'],rightEdgeMode:['none'],leftSidewalkBreaks:[[]],rightSidewalkBreaks:[[]],segIsCulvert:[false],segInRoundaboutZone:[false]};
+const opened=build(spans,[road]);
+for(const [x,expected] of [[5,true],[15,false],[25,true]] as const){
+ const hits=new T.Raycaster(new T.Vector3(x,10,0),new T.Vector3(0,-1,0)).intersectObjects([opened.curb,opened.turf!]);
+ const h=Math.max(...opened.support.map(s=>deckTriangleElevation(s.triangles??[],0,x/mx)??-Infinity));
+ assert.equal(hits.length>0,expected);assert.equal(Number.isFinite(h),expected);probes++;
+}
+opened.curb.geometry.dispose();opened.turf!.geometry.dispose();mat.dispose();
+// Actual archive uses the identical production planner; diagnostics are
+// finite envelope coverage, not a claim of surveyed island completeness.
+const pack=JSON.parse(fs.readFileSync('public/narco-world/regions/belize/chunk_packs/pack_r9_c5.json','utf8')) as Record<string,NarcoChunkData>;
+const chunk=pack.bz_r90_c57,lat=17.5000,lon=-88.1989,metric=localWgs84Metric(lat);
+const top=resolveChunkCorridorTopology(chunk,lat,lon,metric.metersPerLat,metric.metersPerLon,{sampleElevation:()=>2});
+assert.ok(top.dividerCandidates?.length);
+const real=planDividerAreas(top.dividerCandidates,top.roads,{junctions:top.junctions,landings:new Map(),roundabouts:top.roundabouts,metric},top.roundabouts);
+assert.ok(real.concrete.length>0&&real.turf.length>0);
+console.log('Archived polygon area '+JSON.stringify({candidates:top.dividerCandidates.length,concreteFaces:real.concrete.length,turfFaces:real.turf.length,areaM2:area(real.concrete),perimeterEdges:real.concreteEdges.length}));
+console.log('Divider area: '+probes+' mesh/support probes, full union/inset area, exterior-only curb, crossing and grade controls PASS');

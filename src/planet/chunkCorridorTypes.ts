@@ -228,7 +228,10 @@ export interface ResolvedChunkCorridor {
   junctions: Map<string, JunctionNodeInfo>;
   roundabouts: RoundaboutEnvelope[];
   waterwaySegments: ResolvedWaterwaySegment[];
+  /** Legacy clipped/capped topology for diagnostic compatibility, not emission. */
   medians: MedianStripSpec[];
+  /** Uncapped dry/measured-filtered candidates for the production polygon-area engine. */
+  dividerCandidates?:MedianStripSpec[];
   /** Finite imagery-derived paved surfaces; absent in legacy fixtures. */
   measuredPavements?:import('./measuredCorridorPavements.ts').MeasuredPavement[];
   /** v0.1.85 diagnostic record of exclusions already applied to road-side cuts. */

@@ -60,7 +60,9 @@
  * before final caps/joins; tests median-road-footprints.ts.
  * v0.1.88 supplies the actual anchor metric for bounded paired edge fitting;
  * tests paired-median-edge-fit.ts. v0.1.89 final median joins receive verified
- * junction continuations; tests median-way-continuation.ts. Broader polygon union remains open.
+ * junction continuations; tests median-way-continuation.ts. v0.1.101 supplies
+ * uncapped dividerCandidates to dividerAreaMesh.ts via chunkRoadBuilder.ts;
+ * legacy medians remain diagnostic compatibility, not finished mesh ownership.
  * v0.1.100 sidewalkCrossingTopology.ts extracts finite crossing ownership;
  * bounded exact broad phase. roadBuildingWidthFit.ts reconciles eligible
  * provisional straight widths with source building rings; buildingSidewalkClearance.ts
@@ -676,7 +678,11 @@ export function resolveChunkCorridorTopology(
   // Share the exact ordinary road section context across both finite conflict
   // passes. No median is exempt solely due to way identity or direction.
   const landings=northFrontLandingSections(chunk.roads,metersPerLat,metersPerLon);
-  const medians=markExposedMedianEnds(cutMedianVehicleOpenings(measuredPavements.length?suppressMeasuredMedians(dryMedians):dryMedians,resolvedRoads,{junctions,landings,roundabouts,metric:{metersPerLat,metersPerLon}},roundabouts),junctions);
+  const dividerCandidates=measuredPavements.length?suppressMeasuredMedians(dryMedians):dryMedians;
+  // Production area construction consumes the uncut envelopes. Keep the
+  // legacy seam/cut result for existing diagnostic consumers and regression
+  // compatibility, but never feed its independently capped strips to rendering.
+  const medians=markExposedMedianEnds(cutMedianVehicleOpenings(dividerCandidates,resolvedRoads,{junctions,landings,roundabouts,metric:{metersPerLat,metersPerLon}},roundabouts),junctions);
 
   // 6. Mid-segment road crossing & T-junction sidewalk break resolution
   //    Ensures sidewalks and curbs NEVER obstruct intersecting streets!
@@ -700,6 +706,7 @@ export function resolveChunkCorridorTopology(
     roundabouts,
     waterwaySegments,
     medians,
+    dividerCandidates,
     measuredPavements,
     inferredSidewalkRemovals,
     buildingRoadWidthDecisions:buildingClearance.decisions,

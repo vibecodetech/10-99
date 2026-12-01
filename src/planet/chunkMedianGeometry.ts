@@ -1,10 +1,12 @@
 /**
- * File: src/planet/chunkMedianGeometry.ts — physical grade-following median.
+ * File: src/planet/chunkMedianGeometry.ts — legacy strip emitter (regression compatibility only).
+ * Deprecated v0.1.101: production chunkRoadBuilder.ts now uses dividerAreaMesh.ts.
+ * Retained for historical independent fixtures, not called by the live road builder.
  * Responsibilities: emit concrete curb and optional grass inset and register their
  * exact upper triangles. Non-responsibilities: median detection, waterway classification,
  * source changes, terrain sampling. Layer: L3 mesh/collider generation.
  * Depends on: chunkSlopedBeam.ts, chunkCorridorTypes.ts, roadSurfaceTriangles.ts,
- * chunkGeometryUtils.ts, worldCollisionSystem.ts. Consumer: chunkRoadBuilder.ts.
+ * chunkGeometryUtils.ts, worldCollisionSystem.ts. Consumers: legacy median regression fixtures; no live road-builder consumer.
  * Units: local metres, WGS84 degrees, ASL metres. Deterministic append only.
  * Contract: grass support is higher only inside visible inset; v0.1.58 exposed ends use exact rounded top triangles.
  * v0.1.60 medianEndCaps.ts shares exact boundary vertices at compatible joins.
