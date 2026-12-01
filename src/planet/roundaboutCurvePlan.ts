@@ -8,6 +8,8 @@
  * v0.1.96 explicitly named/tagged closed compact loops use a provisional
  * paved core rather than overlapping ordinary ribbons or an invented island.
  * ownsRoundaboutCore is shared by approach, sidewalk and median ownership.
+ * v0.1.112 a geometrically admitted closed circular loop owns its emitted
+ * core even without a name/tag. Detection/assembly remains the caller gate.
  * Consumers also roundaboutApproachTop.ts, roundaboutApproachSidewalks.ts,
  * chunkCorridorTypes.ts, medianPolygonPlan.ts, medianVehicleOpenings.ts.
  * Deterministic; invalid radius throws; no survey or approach-flare reconstruction.
@@ -54,6 +56,9 @@ export function planRoundaboutCurve(road:NarcoRoad,pts:readonly RoundaboutVertex
  // Densified chord vertices may deviate slightly from the fitted circle.
  const deviation=Math.max(...pts.map(p=>Math.abs(Math.hypot(p.e-info.cx,p.s-info.cz)-info.avgR)));
  const circular=compactPaved||Boolean(evidence)||(closed&&deviation<=Math.min(1,info.avgR*.08));
- const sourceClosed=closed&&hasRoundaboutIdentity(road)&&circular;
+ // The caller has already admitted this ring through detection/assembly.
+ // A nameless but geometrically admitted circular ring still emits a core;
+ // ownership must match that actual mesh, not depend on a text label.
+ const sourceClosed=closed&&circular;
  return {innerRadiusM:inner,outerRadiusM:outer,segments:circularSegments(outer),circular,measured:!!evidence,sourceClosed,compactPaved};
 }

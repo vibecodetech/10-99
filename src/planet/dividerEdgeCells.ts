@@ -4,8 +4,8 @@
  * dividerCellContinuity.ts, finiteBoundsIndex.ts, roundaboutCurvePlan.ts,
  * chunkCorridorTypes.ts, medianRoadFootprint.ts (context), constants.ts.
  * Consumer chunkCorridorTopology.ts. Public deriveRoadEdgeDividers and
- * applyDividerEdgeOwnership. Owns temporary cells; only the second function
- * mutates caller-owned pedestrian/paint intervals. Local metres, WGS84.
+ * applyDividerEdgeOwnership (re-export of dividerSideOwnership.ts).
+ * Owns temporary cells; semantic side claims are caller-owned optional output. Local metres, WGS84.
  * Opposing, same-identity actual facing miter edges define the whole area
  * between them; v0.1.111 finite pair-local station charts preserve turning legs,
  * with world-space connectivity, no per-strip minimum-width estimate,
@@ -20,7 +20,8 @@
  * numerical pavement overhang participates only in physical area. Full-side
  * suppression requires actual full source coverage, not a .995 threshold.
  * Verified terminal wedge only where both actual edge endpoints enter the
- * same owned roundabout core. Unresolved turns/irregular rings remain open.
+ * same owned roundabout core. v0.1.112 removes whole approach-zone rejection;
+ * actual road/core polygons own physical exclusion, not an inferred zone.
  * Deterministic. Tests divider-road-edge-reconstruction.ts, civil-corridor-integration.ts.
  * Knowledge core-dependencies.md/recording-audit-register.md; v0.1.102 candidate.
  */
@@ -28,10 +29,12 @@ import {dividerRoadGroups,groupAxis,roadBoundaryChords,projectDividerEdge,pairSt
 import {retainAnchoredDividerCells,type DividerEdgeCell} from './dividerCellContinuity.ts';
 import {FiniteBoundsIndex} from './finiteBoundsIndex.ts';
 import {ownsRoundaboutCore} from './roundaboutCurvePlan.ts';
-import {pointToSegmentDist2D,type MedianStripSpec,type ResolvedRoadCorridor,type RoundaboutEnvelope} from './chunkCorridorTypes.ts';
+import {type MedianStripSpec,type ResolvedRoadCorridor,type RoundaboutEnvelope} from './chunkCorridorTypes.ts';
 import type {FootprintContext} from './medianRoadFootprint.ts';
 import type {RoadSurfacePoint as P} from './roadSurfaceTriangles.ts';
 import {WGS84_MEAN_RADIUS} from '../constants.ts';
+import {recordCorroboratedSideClaims,type DividerSideClaim} from './dividerSideOwnership.ts';
+export {applyDividerEdgeOwnership} from './dividerSideOwnership.ts';
 import {archivedBelcanCarriageway,archivedBelcanOpposingPair} from '../world/belcanCarriagewayEvidence.ts';
 const MAX=18,EPS=1e-6;
 type Metric={lat:number;lon:number;my:number;mx:number};
@@ -70,13 +73,6 @@ function cell(a:DividerEdge,b:DividerEdge,axis:DividerAxis,lo:number,hi:number,r
   low1:lateral(r1[0],axis),high1:lateral(r1[1],axis),seed:!terminal&&Math.min(w0,w1)<=6.2,terminal};
 }
 
-/** Roundabout zone ownership is based on the same actual core as road
- * emission. Do not invent a divider inside an unresolved ring. */
-function validApproach(e:BoundaryChord,roundabouts:readonly RoundaboutEnvelope[]):boolean{
- if(!e.r.segInRoundaboutZone[e.segment])return true;
- const near=roundabouts.filter(rb=>pointToSegmentDist2D(rb.info.cx,rb.info.cz,e.a.x,e.a.z,e.b.x,e.b.z).dist<=rb.exclusionRadiusM+e.r.halfW);
- return near.length>0&&near.every(rb=>ownsRoundaboutCore(rb.curve));
-}
 /** Close only the verified wedge between two finite terminal edge chords.
  * Both actual terminal vertices must lie in the same convex circulating
  * exclusion disk, so the connecting chord cannot invent land outside it. */
@@ -96,7 +92,7 @@ function terminalCell(a:DividerEdge,b:DividerEdge,axis:DividerAxis,s:number,end:
 
 /** Construct the complete finite area between actual facing boundary
  * segments in stable pair-local frames. Subdivisions are never finished islands. */
-export function deriveRoadEdgeDividers(roads:readonly ResolvedRoadCorridor[],context:FootprintContext,roundabouts:readonly RoundaboutEnvelope[],metric:Metric):DividerEdgeCell[]{
+export function deriveRoadEdgeDividers(roads:readonly ResolvedRoadCorridor[],context:FootprintContext,roundabouts:readonly RoundaboutEnvelope[],metric:Metric,sideClaims:DividerSideClaim[]=[]):DividerEdgeCell[]{
  const result:DividerEdgeCell[]=[];
  for(const group of dividerRoadGroups(roads).values()){
   if(group.length<2)continue;
@@ -109,12 +105,11 @@ export function deriveRoadEdgeDividers(roads:readonly ResolvedRoadCorridor[],con
   const cells:DividerEdgeCell[]=[];
   let work=0;
   for(const first of edges){
-   if(!validApproach(first,roundabouts))continue;
    const near=index.query({minX:first.minX-queryPad,maxX:first.maxX+queryPad,minZ:first.minZ-queryPad,maxZ:first.maxZ+queryPad});
    work+=near.length;if(work>4_000_000)throw Error('Divider edge pair budget exceeded');
    for(const second of near){
     // Each actual unordered edge pair is considered once, regardless of chart.
-    if(second.ordinal<=first.ordinal||first.r===second.r||!validApproach(second,roundabouts))continue;
+    if(second.ordinal<=first.ordinal||first.r===second.r)continue;
     const knownPair=Boolean(ring&&archivedBelcanOpposingPair(first.r.road,second.r.road));
     if(!knownPair&&first.tx*second.tx+first.tz*second.tz>-.75)continue;
     // A reviewed flared ring pair may need the historical common approach
@@ -129,6 +124,10 @@ export function deriveRoadEdgeDividers(roads:readonly ResolvedRoadCorridor[],con
     const limit=verified&&ring?Math.max(MAX,2*ring.outerRadiusM):MAX;
     const lo=Math.max(a.lo,b.lo),hi=Math.min(a.hi,b.hi);
     if(hi-lo<.05)continue;
+    // A corroborated paired road cannot acquire an inner sidewalk merely
+    // because its current pavement widths touch or overlap. Semantic claims
+    // use the actual centerline order, finite source intervals and grade.
+    recordCorroboratedSideClaims(a,b,axis,sideClaims);
     // Restrict only actual positive lateral separation and compatible grade.
     let range=restrict(lo,hi,width(row(a,b,lo),axis),width(row(a,b,hi),axis),0,limit);
     if(!range)continue;
@@ -148,23 +147,3 @@ export function deriveRoadEdgeDividers(roads:readonly ResolvedRoadCorridor[],con
  return result;
 }
 
-/** Apply the same finite area ownership to both facing pedestrian sides.
- * This operates on actual cell stations, not on legacy capped medians. */
-export function applyDividerEdgeOwnership(roads:readonly ResolvedRoadCorridor[],cells:readonly DividerEdgeCell[]):void{
- for(const r of roads)if(r.isMajor&&!r.roundabout&&!r.isFootway)
-  r.pairedCarriagewayIntervals=Array.from({length:r.pts.length-1},()=>[]);
- for(const c of cells)for(const e of c.edges){
-  const fraction=(s:number)=>Math.max(0,Math.min(1,(s-e.sourceS0)/(e.sourceS1-e.sourceS0)));
-  // Rendering seam slack is not mapped paired-carriageway evidence. Both
-  // source intervals must own this station before suppressing paint or sidewalk.
-  const s0=Math.max(c.lo,...c.edges.map(q=>Math.min(q.sourceS0,q.sourceS1)));
-  const s1=Math.min(c.hi,...c.edges.map(q=>Math.max(q.sourceS0,q.sourceS1)));
-  if(s1-s0<=EPS)continue;
-  const x=fraction(s0),y=fraction(s1),lo=Math.min(x,y),hi=Math.max(x,y);
-  if(hi-lo<=EPS)continue;
-  e.r.pairedCarriagewayIntervals?.[e.segment].push([lo,hi]);
-  const mode=e.side<0?e.r.leftEdgeMode:e.r.rightEdgeMode,breaks=e.side<0?e.r.leftSidewalkBreaks:e.r.rightSidewalkBreaks;
-  if(!e.r.segInRoundaboutZone[e.segment]&&lo<=EPS&&hi>=1-EPS)mode[e.segment]='median';
-  else breaks[e.segment].push([lo,hi]);
- }
-}

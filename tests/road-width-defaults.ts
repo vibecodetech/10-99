@@ -5,6 +5,7 @@
  * chunkRoadBuilder.ts, localWgs84Metric.ts, worldRegistryTypes.ts.
  * Consumer validateGeometry.mjs. Preserve explicit widths and legacy estimates,
  * verify actual emitted top vertices against the new provisional fallback.
+ * v0.1.112 tests tertiary source subdivision and non-pedestrian reservation.
  * v0.1.111 tests short connected source subdivision width and mesh/support parity.
  * v0.1.110 paired width inference with arbitrary identity, actual emitted mesh/support,
  * negative source controls and exact archived witnesses. Knowledge world-reconstruction.md; CHANGELOG v0.1.50. Candidate.
@@ -117,3 +118,24 @@ console.log('Reference-based provisional carriageway widths, source priority and
  assert.equal(shouldDrawOpposingCenterline({...a,id:'unseen-world-road'}),false);
  assert.equal(shouldDrawOpposingCenterline({...a,oneway:'no'}),true);
  console.log('Global short-way subdivision invariance, one-lane widths and paint evidence PASS');
+
+ // Source class is not pedestrian semantics. Different subdivisions of the
+ // opposite tertiary road cannot leave synthetic inner sidewalks.
+ const ta={...a,id:'tertiary-a',highway:'tertiary' as const},tb={...b,id:'tertiary-b',highway:'tertiary' as const};
+ const tertiary=buildChunkRoadsGeometry({...chunk,roads:[ta,tb]},lat,lon,my,mx,{sampleElevation:()=>2});
+ assert.ok(tertiary.turf&&tertiary.concreteRoad);
+ const tm=new T.MeshBasicMaterial({side:T.DoubleSide}),grass=new T.Mesh(tertiary.turf,tm);
+ for(const x of [5,24.99,25.01,55]){
+  for(const z of [2.2,4.1,6]){
+   const [la,lo]=coord(x,z);
+   assert.ok(tertiary.strips.some(s=>s.kind==='median'&&deckTriangleElevation(s.triangles??[],la,lo)!==null),'tertiary median support');
+   assert.ok(!tertiary.strips.some(s=>s.kind==='sidewalk'&&deckTriangleElevation(s.triangles??[],la,lo)!==null),'inner tertiary sidewalk');
+  }
+  assert.ok(new T.Raycaster(new T.Vector3(x,10,4.1),new T.Vector3(0,-1,0)).intersectObject(grass).length);
+  for(const z of [-2.6,10.8]){
+   const [la,lo]=coord(x,z);
+   assert.ok(tertiary.strips.some(s=>s.kind==='sidewalk'&&deckTriangleElevation(s.triangles??[],la,lo)!==null),'outer pedestrian route preserved');
+  }
+ }
+ assert.ok(tertiary.corridor.roads.every(r=>r.leftEdgeMode.includes('median')||r.rightEdgeMode.includes('median')),'tertiary side classification');
+ for(const g of Object.values(tertiary))if(g instanceof T.BufferGeometry)g.dispose();tm.dispose();

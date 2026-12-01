@@ -5,6 +5,8 @@
  * finiteBoundsIndex.ts, dividerFaceContact.ts, finitePolygonDifference.ts,
  * medianPolygonBudget.ts and dividerAreaPlan.ts (face type only).
  * Consumer dividerAreaPlan.ts. Public dividerAreaComponents, landscapedComponents.
+ * v0.1.112 caller supplies same-reservation grade compatibility; final
+ * shared boundary vertex welding is owned by dividerGradeWeld.ts.
  * Local metres. Components require actual positive-length contact and grade
  * agreement, not proximity. Deterministic; bounded contact queries charged to
  * caller budget. Landscape is a provisional component-level material policy:
@@ -21,9 +23,11 @@ import {signedPolygonArea,type XZ} from './finitePolygonDifference.ts';
 import type {MedianPolygonBudget} from './medianPolygonBudget.ts';
 import type {DividerFace} from './dividerAreaPlan.ts';
 type HeightAt=(face:DividerFace,p:XZ)=>number;
+type GradeCompatible=(a:DividerFace,b:DividerFace,contact:readonly XZ[])=>boolean;
 const EPS=1e-7,WIDTH=1.65,MIN_AREA=WIDTH*.42;
 /** A single shared point is not a physical passage between landscaped areas. */
-export function dividerAreaComponents(faces:readonly DividerFace[],budget:MedianPolygonBudget,heightAt:HeightAt):DividerFace[][]{
+export function dividerAreaComponents(faces:readonly DividerFace[],budget:MedianPolygonBudget,heightAt:HeightAt,
+ compatible:GradeCompatible=(a,b,contact)=>contact.every(p=>Math.abs(heightAt(a,p)-heightAt(b,p))<=.03)):DividerFace[][]{
  const entries=faces.map((f,ordinal)=>({...f,ordinal})),index=new FiniteBoundsIndex(entries);
  const parent=entries.map((_,i)=>i);
  const root=(i:number):number=>{while(parent[i]!==i){parent[i]=parent[parent[i]];i=parent[i];}return i;};
@@ -33,7 +37,7 @@ export function dividerAreaComponents(faces:readonly DividerFace[],budget:Median
    if(q.ordinal>=f.ordinal||root(q.ordinal)===root(f.ordinal))continue;
    const contact=dividerContactPoints(f.ring,q.ring);
    if(contact.length<2||!contact.some(p=>Math.hypot(p.x-contact[0].x,p.z-contact[0].z)>EPS))continue;
-   if(contact.every(p=>Math.abs(heightAt(f,p)-heightAt(q,p))<=.03))parent[root(f.ordinal)]=root(q.ordinal);
+   if(compatible(f,q,contact))parent[root(f.ordinal)]=root(q.ordinal);
   }
  }
  const groups=new Map<number,DividerFace[]>();

@@ -6,6 +6,7 @@
  * roadMarkingPolicy.ts, medianVehicleOpenings.ts and constants.ts.
  * Consumer validateGeometry.mjs. SI metres/WGS84/ASL. Real archive + synthetic
  * negative control; exact mesh/support rays. Knowledge recording-audit-register.md.
+ * v0.1.112 exact Saint Thomas tertiary median/sidewalk negative mesh probes.
  * v0.1.84 actual archived yellow median batch and coordinate evidence;
  * v0.1.102 compare actual production area geometry against the same
  * production planner with neutral materials, not the removed strip emitter.
@@ -31,6 +32,7 @@ import {buildChunkRoadsGeometry} from '../src/planet/chunkRoadBuilder.ts';
 import {cutMedianVehicleOpenings} from '../src/planet/medianVehicleOpenings.ts';
 import {localWgs84Metric} from '../src/geodesy/localWgs84Metric.ts';
 import {deckTriangleElevation} from '../src/planet/pedestrianDeckSupport.ts';
+import {roadTopFootprints} from '../src/planet/medianRoadFootprint.ts';
 import {WGS84_MEAN_RADIUS} from '../src/constants.ts';
 import type {NarcoChunkData} from '../src/world/worldRegistryTypes.ts';
 import type {MedianStripSpec} from '../src/planet/chunkCorridorTypes.ts';
@@ -83,6 +85,40 @@ assert.ok(built.yellowCurb,'yellow material batch missing from actual builder');
 const neutral=createPosNormUvBuf(),other=createPosNormUvBuf(),grass=createPosNormUvBuf(),support:SurfaceStripCollider[]=[];
 for(const m of selected)assert.ok(!belcanYellowMedian(m,{...sources.get(m.roadId)!,id:'unrelated'}));
 const context={junctions:corridor.junctions,landings:northFrontLandingSections(chunk.roads,my,mx),roundabouts:corridor.roundabouts,metric:{metersPerLat:my,metersPerLon:mx}};
+// Actual Saint Thomas Street: the archived tertiary carriageways own a
+// non-pedestrian reservation. Independent pavement triangle intersections
+// determine the gap; no candidate-derived test coordinates.
+const saintIds=['w_375964431','w_375969220'];
+const saint=saintIds.map(id=>corridor.roads.find(r=>r.road.id===id)!);
+assert.ok(saint.every(r=>r&&r.road.highway==='tertiary'&&r.width===4),'actual tertiary carriageway dimensions');
+const saintRoads=saint.map(r=>roadTopFootprints(r,context));
+const section=(ts:typeof saintRoads[number],z:number):[number,number]=>{
+ const xs:number[]=[];
+ for(const {tri} of ts)for(let i=0;i<3;i++){
+  const a=tri[i],b=tri[(i+1)%3],d=b.z-a.z;
+  if(Math.abs(d)<1e-9)continue;
+  const t=(z-a.z)/d;if(t>=0&&t<=1)xs.push(a.x+(b.x-a.x)*t);
+ }
+ assert.ok(xs.length>=2,'Saint Thomas actual pavement cross-section');
+ return [Math.min(...xs),Math.max(...xs)];
+};
+const saintMedian=built.strips.filter(s=>s.kind==='median').flatMap(s=>s.triangles??[]);
+const saintSidewalk=built.strips.filter(s=>s.kind==='sidewalk').flatMap(s=>s.triangles??[]);
+let saintProbes=0;
+for(const la of [17.5078,17.5082,17.5089,17.5116]){
+ const z=(lat-la)*my,[a,b]=saintRoads.map(ts=>section(ts,z)).sort((u,v)=>u[0]-v[0]);
+ assert.ok(b[0]-a[1]>1,'Saint Thomas independently measured reservation gap');
+ for(const t of [.15,.5,.85]){
+  const x=a[1]+(b[0]-a[1])*t,lo=lon+x/mx;
+  const support=deckTriangleElevation(saintMedian,la,lo);
+  assert.ok(support!==null,'missing actual Saint Thomas median '+la+','+lo);
+  assert.equal(deckTriangleElevation(saintSidewalk,la,lo),null,'pedestrian support inside Saint Thomas median');
+  const hit=new T.Raycaster(new T.Vector3(x,20,z),new T.Vector3(0,-1,0)).intersectObjects(meshes).find(h=>h.face&&h.face.normal.y>.5);
+  assert.ok(hit&&Math.abs(hit.point.y+(x*x+z*z)/(2*WGS84_MEAN_RADIUS)-support)<.004,'actual Saint Thomas mesh/support');
+  saintProbes++;
+ }
+}
+console.log('Saint Thomas exact archive: '+saintProbes+' actual non-pedestrian median probes PASS');
 emitDividerAreas(corridor.dividerCandidates!,corridor.roads,context,corridor.roundabouts,
  m=>resolveMedianFinish(m,sources.get(m.roadId)).finish==='yellow'?neutral:other,grass,support,
  createRoadSurfaceProjector(lat,lon,my,mx),dividerPhysicalExclusions(corridor.waterwaySegments,corridor.measuredPavements??[]));

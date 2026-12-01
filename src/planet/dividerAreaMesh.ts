@@ -9,6 +9,7 @@
  * of the full landscaped union. No per-strip cap, beam or legacy fallback.
  * Float32 mesh positions are the exact support-triangle source. Plan errors
  * propagate before buffer mutation; no silently omitted unsafe footprint.
+ * v0.1.112 centroid fan preserves welded boundary subdivision vertices.
  * v0.1.109 plans full local union before filtering face/exterior ownership;
  * source ownership seams never become curb or turf borders.
  * v0.1.102 caller supplies finite water/measured pavement exclusions; no
@@ -17,6 +18,7 @@
  * recording-audit-register.md; CHANGELOG v0.1.101-alpha. Candidate.
  */
 import {planDividerAreas,type DividerFace} from './dividerAreaPlan.ts';
+import {faceCenter} from './dividerGradeWeld.ts';
 import {FiniteBoundsIndex} from './finiteBoundsIndex.ts';
 import type {MedianStripSpec,ResolvedRoadCorridor,RoundaboutEnvelope} from './chunkCorridorTypes.ts';
 import type {FootprintContext} from './medianRoadFootprint.ts';
@@ -29,8 +31,10 @@ type Project=ReturnType<typeof createRoadSurfaceProjector>;
 const f32=(p:P):P=>({x:Math.fround(p.x),y:Math.fround(p.y),z:Math.fround(p.z)});
 function top(f:DividerFace,buf:PosNormUvBuf,project:Project):DeckTriangle[]{
  const out:DeckTriangle[]=[];
- for(let i=1;i+1<f.ring.length;i++){
-  const [a,b,c]=[f.ring[0],f.ring[i],f.ring[i+1]].map(f32);
+ const center=faceCenter(f.ring);
+ // Include every boundary edge, even after shared T-junction subdivision.
+ for(let i=0;i<f.ring.length;i++){
+  const [a,b,c]=[center,f.ring[i],f.ring[(i+1)%f.ring.length]].map(f32);
   const ux=b.x-a.x,uy=b.y-a.y,uz=b.z-a.z,vx=c.x-a.x,vy=c.y-a.y,vz=c.z-a.z;
   const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,n=Math.hypot(nx,ny,nz);
   if(n<=1e-9||ny<=0)continue;

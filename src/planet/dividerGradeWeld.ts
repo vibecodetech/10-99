@@ -1,0 +1,85 @@
+/**
+ * File: src/planet/dividerGradeWeld.ts — continuous divider grade interfaces.
+ * L3 pure finite geometry; transient boundary subdivisions and shared heights.
+ * Depends on finiteBoundsIndex.ts, finitePolygonDifference.ts,
+ * dividerFaceContact.ts, medianPolygonBudget.ts, dividerAreaPlan.ts (type),
+ * roadSurfaceTriangles.ts (type). Consumers dividerAreaPlan.ts and dividerAreaMesh.ts.
+ * Public compatibleReservationGrade, weldDividerFaces, faceCenter, faceHeightAt.
+ * Local east/up/south metres; deterministic, no IO/source/terrain mutation.
+ * Actual shared carriageway ownership permits the existing 35cm grade band;
+ * unrelated faces retain 3cm. Caller requires positive-length contact.
+ * Split finite shared edges at actual contacts; incident planes define one
+ * common height. No horizontal gap filling, surveyed crossfall or relocation.
+ * Convex centroid fan retains every boundary subdivision. Incompatible
+ * multi-height contact or impossible height query fails explicitly.
+ * Tests divider-area-reconstruction.ts; knowledge core-dependencies.md,
+ * recording-audit-register.md; CHANGELOG v0.1.112 candidate.
+ */
+import {FiniteBoundsIndex} from './finiteBoundsIndex.ts';
+import {dividerContactPoints} from './dividerFaceContact.ts';
+import {signedPolygonArea,type XZ} from './finitePolygonDifference.ts';
+import type {MedianPolygonBudget} from './medianPolygonBudget.ts';
+import type {DividerFace} from './dividerAreaPlan.ts';
+import type {RoadSurfacePoint as P} from './roadSurfaceTriangles.ts';
+type HeightAt=(f:DividerFace,p:XZ)=>number;
+const EPS=1e-6;
+const cross=(a:XZ,b:XZ,p:XZ)=>(b.x-a.x)*(p.z-a.z)-(b.z-a.z)*(p.x-a.x);
+/** Shared physical reservation cells are not separate elevated islands. */
+export function compatibleReservationGrade(a:DividerFace,b:DividerFace,points:readonly XZ[],heightAt:HeightAt):boolean{
+ const shared=a.source.dividerBoundaryOwners?.some(id=>b.source.dividerBoundaryOwners?.includes(id))??false;
+ const tolerance=shared?.35:.03;
+ return points.length>0&&points.every(p=>Math.abs(heightAt(a,p)-heightAt(b,p))<=tolerance);
+}
+/** Include only finite convex interior and actual boundary. */
+function contains(f:DividerFace,p:XZ):boolean{
+ const sign=Math.sign(signedPolygonArea(f.ring));
+ return !!sign&&f.ring.every((a,i)=>{const b=f.ring[(i+1)%f.ring.length];return sign*cross(a,b,p)>=-EPS*Math.hypot(b.x-a.x,b.z-a.z);});
+}
+/** Split only at actual finite contact points on this original edge. */
+function splitEdge(a:P,b:P,points:readonly XZ[]):XZ[]{
+ const dx=b.x-a.x,dz=b.z-a.z,ls=dx*dx+dz*dz;
+ if(ls<EPS*EPS)return [];
+ const len=Math.sqrt(ls),ts=[0];
+ for(const p of points){
+  const t=((p.x-a.x)*dx+(p.z-a.z)*dz)/ls;
+  if(t>EPS/len&&t<1-EPS/len&&Math.abs(cross(a,b,p))/len<=EPS)ts.push(t);
+ }
+ const out:XZ[]=[];let prior=-Infinity;
+ for(const t of ts.sort((u,v)=>u-v))if((t-prior)*len>EPS){out.push({x:a.x+dx*t,z:a.z+dz*t});prior=t;}
+ return out;
+}
+/** Incident planes determine the same height at every shared vertex,
+ * including T-junction subdivisions. No unconnected faces are welded. */
+export function weldDividerFaces(group:readonly DividerFace[],heightAt:HeightAt,budget:MedianPolygonBudget):DividerFace[]{
+ if(group.length<2)return [...group];
+ const index=new FiniteBoundsIndex(group);
+ return group.map(f=>{
+  const near=index.query({minX:f.minX-EPS,maxX:f.maxX+EPS,minZ:f.minZ-EPS,maxZ:f.maxZ+EPS});budget.charge(near.length);
+  const contacts=near.filter(q=>q!==f).flatMap(q=>dividerContactPoints(f.ring,q.ring));
+  const outline=f.ring.flatMap((a,i)=>splitEdge(a,f.ring[(i+1)%f.ring.length],contacts));
+  budget.charge(outline.length*near.length);
+  const ring=outline.map(p=>{
+   const heights=near.filter(q=>contains(q,p)).map(q=>heightAt(q,p));
+   if(!heights.length||heights.some(y=>!Number.isFinite(y)))throw Error('Missing divider grade witness '+f.source.roadId);
+   if(Math.max(...heights)-Math.min(...heights)>.35+EPS)throw Error('Conflicting shared divider grades '+f.source.roadId);
+   return {...p,y:heights.reduce((sum,y)=>sum+y,0)/heights.length};
+  });
+  return {...f,ring};
+ });
+}
+/** A convex centroid fan retains every collinear boundary subdivision. */
+export function faceCenter(ring:readonly P[]):P{
+ if(ring.length<3)throw Error('Invalid divider face');
+ return ring.reduce((s,p)=>({x:s.x+p.x/ring.length,y:s.y+p.y/ring.length,z:s.z+p.z/ring.length}),{x:0,y:0,z:0});
+}
+/** Use the exact same piecewise planar height field as the mesh emitter. */
+export function faceHeightAt(f:DividerFace,p:XZ):number{
+ const a=faceCenter(f.ring);
+ for(let i=0;i<f.ring.length;i++){
+  const b=f.ring[i],c=f.ring[(i+1)%f.ring.length],det=cross(a,b,c);
+  if(Math.abs(det)<1e-12)continue;
+  const u=cross(a,p,c)/det,v=cross(a,b,p)/det;
+  if(u>=-EPS&&v>=-EPS&&u+v<=1+EPS)return a.y+u*(b.y-a.y)+v*(c.y-a.y);
+ }
+ throw Error('Divider height query outside finite face '+f.source.roadId);
+}

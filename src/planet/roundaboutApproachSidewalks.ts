@@ -2,7 +2,7 @@
  * File: src/planet/roundaboutApproachSidewalks.ts — retain finite approach sidewalks.
  * L3 topology; mutates only caller-owned resolved edge modes and interval cuts.
  * Depends on chunkCorridorTypes.ts, roadMiterSection.ts, northFrontLanding.ts,
- * roadSidewalkPolicy.ts, medianPairPolicy.ts, roadCrossingIntervals.ts,
+ * roadSidewalkPolicy.ts, roadCrossingIntervals.ts,
  * albertStreetEvidence.ts, worldRegistryTypes.ts, corridorObstacleIndex.ts. Consumer chunkCorridorTopology.ts;
  * chunkRoadBuilder.ts reads roundaboutSidewalkIntervals. Local east/south metres,
  * normalized segment fractions and WGS84 input. Deterministic; no IO.
@@ -12,9 +12,9 @@
  * Actual mitered side section midpoint plus max half-section radius bounds
  * every emitted ribbon point. Clip finite circle intersection independently
  * by side; preserve mapped path/vehicle cut precedence in subsequent pass.
- * v0.1.77: paired inner cuts require compatible finite surface grades, including layer offsets.
- * Restored sides reject conservative wet/building bounds and paired inner
- * spans. Drain inference runs before restoration; median rules unchanged.
+ * v0.1.112 deletes the obsolete centerline median pairing pass. The caller
+ * already applied canonical dividerSideOwnership.ts modes and finite cuts;
+ * restoration may not overwrite them. Wet/building and actual ring cuts remain.
  * No new ring sidewalk, splitter island, source movement, survey, or
  * accessibility ramp. Tests roundabout-approach-sidewalks.ts; knowledge
  * world-reconstruction.md/core-dependencies.md; CHANGELOG v0.1.71 candidate.
@@ -24,7 +24,6 @@ import {pointToSegmentDist2D,type ResolvedRoadCorridor,type RoundaboutEnvelope,t
 import {roadMiterSection} from './roadMiterSection.ts';
 import {northFrontLandingSections,NORTH_FRONT_BEFORE,NORTH_FRONT_AFTER} from './northFrontLanding.ts';
 import {roadSidewalkSides} from './roadSidewalkPolicy.ts';
-import {canPairCarriageways,finiteMedianSpan,medianGradesCompatible} from './medianPairPolicy.ts';
 import {pedestrianOpenSpans} from './roadCrossingIntervals.ts';
 import {isAlbertContinuousApron} from '../world/albertStreetEvidence.ts';
 import type {NarcoChunkData} from '../world/worldRegistryTypes.ts';
@@ -59,7 +58,6 @@ export function restoreRoundaboutApproachSidewalks(roads:ResolvedRoadCorridor[],
   if(!sides.left&&!sides.right)continue;
   const width=r.isMajor?1.55:1.15;
   const sections=r.pts.map((_,i)=>roadMiterSection(r.pts,i,r.road.id,junctions,landing));
-  const paired=roads.filter(b=>b!==r&&b.isMajor&&!b.roundabout&&!b.isFootway&&canPairCarriageways(r.road,b.road));
   const flags=new Array<boolean>(r.pts.length-1).fill(false);
   for(let i=0;i+1<r.pts.length;i++){
    if(!r.segInRoundaboutZone[i]||r.segIsCulvert[i])continue;
@@ -87,12 +85,8 @@ export function restoreRoundaboutApproachSidewalks(roads:ResolvedRoadCorridor[],
      const cut=roundaboutRibbonCut(ma,mb,{x:rb.info.cx,z:rb.info.cz},rb.outerRadiusM+.15+pad);
      if(cut)cuts.push(cut);
     }
-    // Do not turn an inferred divided-carriageway island into a second
-    // sidewalk simply because median pairing still skips the approach.
-    for(const q of paired)for(let j=0;j+1<q.pts.length;j++){
-     const span=finiteMedianSpan(a,b,q.pts[j],q.pts[j+1],r.halfW,q.halfW,r.road.oneway==='-1',q.road.oneway==='-1');
-     if(span&&span.side===side&&medianGradesCompatible(a,b,q.pts[j],q.pts[j+1],r.layerY,q.layerY,span.lo,span.hi))cuts.push([span.lo,span.hi]);
-    }
+    // Canonical divider side claims already exist in breaks[i]. Do not
+    // recompute an incompatible centerline-based median approximation.
     if(!pedestrianOpenSpans([...breaks[i],...cuts]).some(([u,v])=>(v-u)*len>=.05))continue;
     mode[i]='sidewalk';breaks[i].push(...cuts);flags[i]=true;
    }

@@ -15,6 +15,11 @@
  * measured pavement obstacles, exact outer ring chords, actual contact grade
  * and zero extra reserve at defining pavement boundaries. Dependencies
  * dividerFaceContact.ts and dividerPhysicalExclusions.ts (caller contract).
+ * v0.1.112 removes synthetic transverse road reserve from production area;
+ * exact pavement triangles delimit the reservation. Core clipping is finite
+ * and local-grade compatible, not a whole-cell endpoint grade rejection.
+ * dividerGradeWeld.ts reconciles actual contact grades before finishing;
+ * turf inherits the welded concrete field, not an independent source plane.
  * v0.1.104 removes per-cell medianTurfSpan from production. Actual concrete
  * components select landscape once, then inset only the exposed perimeter.
  * dividerAreaComponents.ts owns material/grade connectivity. No empty face
@@ -33,6 +38,8 @@ import {boundedResidualFaces,MedianPolygonBudget,polygonBounds,type BoundedPolyg
 import {FiniteBoundsIndex,type FiniteBounds} from './finiteBoundsIndex.ts';
 import {residualBoundaryEdges} from './polygonResidualBoundary.ts';
 import {dividerContactPoints} from './dividerFaceContact.ts';
+import {clipDividerCoreGrade} from './dividerCoreExclusion.ts';
+import {compatibleReservationGrade,weldDividerFaces,faceCenter,faceHeightAt} from './dividerGradeWeld.ts';
 import type {RoadSurfacePoint as P} from './roadSurfaceTriangles.ts';
 
 export type DividerFace=FiniteBounds&{ring:P[];source:MedianStripSpec;index:number};
@@ -68,11 +75,12 @@ function face(ring:readonly XZ[],source:MedianStripSpec,index:number,raise=0):Di
  const points=(signedPolygonArea(ring)<0?ring:[...ring].reverse()).map(p=>({...p,y:elevation(source,p)+raise}));
  return {...polygonBounds(points),ring:points,source,index};
 }
+const sourceHeight=(f:DividerFace,p:XZ)=>elevation(f.source,p);
 function compatible(a:DividerFace,b:DividerFace):boolean{
  // A rotated shared station has overlapping AABBs even outside the
  // physical contact. Compare grade only on actual convex contact witnesses.
  const contact=dividerContactPoints(a.ring,b.ring);
- return contact.length>0&&contact.every(p=>Math.abs(elevation(a.source,p)-elevation(b.source,p))<=.03);
+ return compatibleReservationGrade(a,b,contact,sourceHeight);
 }
 /** Remove positive-area duplicate ownership from uncapped convex faces.
  * Prior clipped raw faces collectively own exactly their union, regardless
@@ -86,7 +94,8 @@ function union(input:DividerFace[],budget:MedianPolygonBudget,raise=0):DividerFa
  return out;
 }
 /** Cancel only edges within each physically connected grade layer. */
-const groupsFor=(faces:DividerFace[],budget:MedianPolygonBudget)=>dividerAreaComponents(faces,budget,(f,p)=>elevation(f.source,p));
+const groupsFor=(faces:DividerFace[],budget:MedianPolygonBudget)=>dividerAreaComponents(faces,budget,sourceHeight,
+ (a,b,contact)=>compatibleReservationGrade(a,b,contact,sourceHeight));
 const componentEdges=(groups:readonly DividerFace[][]):(readonly[P,P])[]=>
  groups.flatMap(g=>residualBoundaryEdges(g.map(f=>f.ring)));
 /** An exterior edge owns a conservative 21cm curb band. A square end
@@ -115,34 +124,56 @@ export function planDividerAreas(candidates:readonly MedianStripSpec[],roads:rea
   // unlike the old path no full-width longitudinal cut is substituted.
   const near=roadIndex.query({minX:bounds.minX-pad,maxX:bounds.maxX+pad,minZ:bounds.minZ-pad,maxZ:bounds.maxZ+pad});budget.charge(near.length);
   for(const r of near){
-   // Defining pavement edges are exact physical boundaries; a transverse
-   // reserve must not erode the divider beside its own carriageways.
-   const defining=r.roadId!==undefined&&m.dividerBoundaryOwners?.includes(r.roadId);
-   const overlap=medianRoadOverlap(m,r,0,defining?0:.2);
+   // Every actual pavement polygon is authoritative, including adjacent
+   // source subdivisions and crossing roads. The old 20cm transverse
+   // reserve cut artificial strips through continuous islands.
+   const overlap=medianRoadOverlap(m,r,0,0);
    if(overlap){const ring=overlap.map(v=>({x:m.ax+dx*v.t+nx*v.l,z:m.az+dz*v.t+nz*v.l}));if(Math.abs(signedPolygonArea(ring))>EPS)obstacles.push(polygon(ring));}
   }
   for(const rb of roundabouts){
-   if(!ownsRoundaboutCore(rb.curve)||(!rb.curve.measured&&[m.yStart,m.yEnd].some(y=>Math.abs(y-.12-rb.ringLocalY)>.35)))continue;
+   if(!ownsRoundaboutCore(rb.curve))continue;
    // Use the actual emitted outer ring chords, not a larger circumscribed disk.
    const radius=rb.outerRadiusM;
    if(bounds.minX>rb.info.cx+radius||bounds.maxX<rb.info.cx-radius||bounds.minZ>rb.info.cz+radius||bounds.maxZ<rb.info.cz-radius)continue;
    const n=rb.curve.segments,r=radius;
-   obstacles.push(polygon(Array.from({length:n},(_,i)=>{const a=i*2*Math.PI/n;return{x:rb.info.cx+r*Math.cos(a),z:rb.info.cz+r*Math.sin(a)};})));
+   const ring=Array.from({length:n},(_,i)=>{const a=i*2*Math.PI/n;return{x:rb.info.cx+r*Math.cos(a),z:rb.info.cz+r*Math.sin(a)};});
+   // Clip the obstacle at the actual locally compatible grade, not at
+   // either distant source-cell endpoint. Measured and inferred cores use
+   // the same geometry rule; genuinely separate levels remain intact.
+   const compatible=clipDividerCoreGrade(ring,p=>elevation(m,p)-.22-rb.ringLocalY);
+   if(Math.abs(signedPolygonArea(compatible))>EPS)obstacles.push(polygon(compatible));
   }
   for(const ring of boundedResidualFaces(outline,obstacles,budget))concreteRaw.push(face(ring,m,concreteRaw.length));
  }
- const concrete=union(concreteRaw,budget),components=groupsFor(concrete,budget);
- // Classify the surviving physical component, not each original width cell.
- // The old per-cell turf slicing produced internal finish boundaries.
- const landscaped=landscapedComponents(components),grass=landscaped.flat();
- const concreteEdges=componentEdges(components),grassEdges=componentEdges(landscaped);
- // Inset the union perimeter, not each source strip. This also preserves
- // genuine disconnected concrete/grass components and holes cut by roads.
- const bands=grassEdges.flatMap(edge=>{const ring=curbBand(edge);return ring.length?[{...polygonBounds(ring),ring,edge}]:[];});
- const bandIndex=new FiniteBoundsIndex(bands),turf:DividerFace[]=[];
- for(const f of grass){
-  const clips=bandIndex.query(f).filter(b=>b.edge.every(p=>Math.abs(p.y-elevation(f.source,p))<=.06)).map(b=>polygon(b.ring));
-  for(const ring of boundedResidualFaces(f.ring,clips,budget))turf.push(face(ring,f.source,f.index,.05));
+ const raw=union(concreteRaw,budget);
+ // Establish one continuous height at actual shared interfaces before
+ // perimeter extraction. A near-grade related station is not an island end.
+ const components=groupsFor(raw,budget).map(g=>weldDividerFaces(g,sourceHeight,budget));
+ const concrete=components.flat(),landscaped=landscapedComponents(components);
+ const concreteEdges=componentEdges(components),turf:DividerFace[]=[],turfEdges:(readonly[P,P])[]=[];
+ for(const group of landscaped){
+  // Inset only this component's exterior. Other grade layers cannot
+  // accidentally cut a curb through it, nor can differing source planes
+  // suppress their own exterior band.
+  const bands=componentEdges([group]).flatMap(edge=>{const ring=curbBand(edge);return ring.length?[{...polygonBounds(ring),ring}]:[];});
+  const bandIndex=new FiniteBoundsIndex(bands),grass:DividerFace[]=[];
+  for(const f of group){
+   const clips=bandIndex.query(f).map(b=>polygon(b.ring));
+   // If welding introduced a crease, split by the exact concrete centroid
+   // triangles before insetting. Planar cells retain their original face.
+   const planar=f.ring.every(p=>Math.abs(p.y-sourceHeight(f,p))<=1e-7);
+   const center=faceCenter(f.ring);
+   const pieces=planar?[f.ring]:f.ring.map((p,i)=>[center,p,f.ring[(i+1)%f.ring.length]]);
+   for(const piece of pieces)for(const ring of boundedResidualFaces(piece,clips,budget)){
+    const points=(signedPolygonArea(ring)<0?ring:[...ring].reverse()).map(p=>({...p,y:faceHeightAt(f,p)+.05}));
+    grass.push({...polygonBounds(points),ring:points,source:f.source,index:f.index});
+   }
+  }
+  // The component shares the already reconciled height field. Group by
+  // actual physical contact to preserve holes and genuine turf neck cuts.
+  const grassGroups=dividerAreaComponents(grass,budget,faceHeightAt);
+  turf.push(...grass);
+  turfEdges.push(...componentEdges(grassGroups));
  }
- return {concrete,turf,concreteEdges,turfEdges:componentEdges(groupsFor(turf,budget))};
+ return {concrete,turf,concreteEdges,turfEdges};
 }

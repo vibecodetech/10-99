@@ -5,7 +5,8 @@
  * Consumers dividerEdgeCells.ts and tests/divider-road-edge-reconstruction.ts.
  * Public dividerRoadGroups, groupAxis, roadBoundaryChords, projectDividerEdge,
  * pairStationAxis, sampleDividerEdge. Local east/south/up metres.
- * v0.1.111 removes group-wide edge omission: index unprojected chords first,
+ * v0.1.112 removes major-road-only admission; all named ground vehicle
+ * corridors use identical physical evidence. v0.1.111 removes group-wide edge omission: index unprojected chords first,
  * select a stable local frame per spatial pair, then project.
  * v0.1.109 passes verified bridge landing sections to shared overhang policy.
  * Uses exactly the ordinary road builder's miter cross sections and signed
@@ -43,7 +44,10 @@ export const lateral=(p:P,axis:DividerAxis)=>p.x*axis.nx+p.z*axis.nz;
 export function dividerRoadGroups(roads:readonly ResolvedRoadCorridor[]):Map<string,IndexedDividerRoad[]>{
  const groups=new Map<string,IndexedDividerRoad[]>();
  for(const [order,r] of roads.entries()){
-  if(!r.isMajor||r.isFootway||r.road.bridge||r.roundabout||
+  // A central reservation is a physical relationship, not a highway class.
+  // Tertiary, residential and other named vehicle passages qualify on the
+  // same finite geometry/grade/identity evidence as major roads.
+  if(r.isFootway||r.road.bridge||r.roundabout||
     ['no','false','0'].includes(norm(r.road.oneway)))continue;
   const alias=archivedBelcanCarriageway(r.road)&&r.road.name==='Freetown Street';
   const name=alias?'freetown road':norm(r.road.name),ref=norm(r.road.ref);

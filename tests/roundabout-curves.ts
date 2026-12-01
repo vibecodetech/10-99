@@ -10,7 +10,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as T from 'three';
-import {circularSegments,planRoundaboutCurve} from '../src/planet/roundaboutCurvePlan.ts';
+import {circularSegments,planRoundaboutCurve,ownsRoundaboutCore} from '../src/planet/roundaboutCurvePlan.ts';
 import {measuredRoundabout} from '../src/world/roundaboutMeasuredEvidence.ts';
 import {resolveChunkCorridorTopology} from '../src/planet/chunkCorridorTopology.ts';
 import {buildChunkRoadsGeometry} from '../src/planet/chunkRoadBuilder.ts';
@@ -51,4 +51,8 @@ const pts=Array.from({length:33},(_,i)=>({e:10*Math.cos(i*Math.PI/16),s:10*Math.
 const info={cx:0,cz:0,lat,lon,avgR:10,elev:2};
 assert.ok(planRoundaboutCurve({...fixture,id:'generic'},pts,info,2).circular);
 assert.equal(planRoundaboutCurve({...fixture,id:'generic'},pts.map(p=>({...p,e:p.e*2})),info,2).circular,false);
+// A nameless geometrically admitted closed loop already emits a core;
+// its ownership must not depend on a name or missing source tag.
+const unnamed=planRoundaboutCurve({...fixture,id:'unnamed-fixture',name:'',junction:undefined},pts,info,2);
+assert.ok(unnamed.circular&&ownsRoundaboutCore(unnamed),'actual admitted unnamed core must own pavement');
 console.log('Measured roundabout radii, adaptive mesh, actual support and generic/irregular guards PASS');

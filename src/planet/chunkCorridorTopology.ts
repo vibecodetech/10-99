@@ -67,6 +67,8 @@
  * Legacy medians remain explicitly diagnostic only.
  * v0.1.100 sidewalkCrossingTopology.ts extracts finite crossing ownership;
  * bounded exact broad phase. roadBuildingWidthFit.ts reconciles eligible
+ * v0.1.112 central reservation side ownership independent of road class and
+ * physical gap coverage, via dividerSideOwnership.ts.
  * v0.1.111 preserves corroborated single-passage semantics for paint across divider openings.
  * v0.1.110 pairedCarriagewayDimensions.ts supplies upstream paired width evidence.
  * provisional straight widths with source building rings; buildingSidewalkClearance.ts
@@ -82,7 +84,8 @@
 
 import {pruneIsolatedInferredSidewalks} from './inferredSidewalkFragments.ts';
 import {normalizeVehicleJunctions} from './roadContinuationNodes.ts';
-import {deriveRoadEdgeDividers,applyDividerEdgeOwnership} from './dividerEdgeCells.ts';
+import {deriveRoadEdgeDividers} from './dividerEdgeCells.ts';
+import {applyDividerEdgeOwnership,type DividerSideClaim} from './dividerSideOwnership.ts';
 import {roadGradeSubdivisionCount} from './roadGradeSubdivision.ts';
 import {tangentFillet} from './roadCurveFillets.ts';
 import {isNonVehiclePath,cutInferredSidewalkOverlaps} from './roadPathOwnership.ts';
@@ -683,11 +686,12 @@ export function resolveChunkCorridorTopology(
   const measuredPavements=resolveMeasuredPavements(chunk,resolvedRoads,toLocalRaw,metersPerLat,metersPerLon);
   const landings=northFrontLandingSections(chunk.roads,metersPerLat,metersPerLon);
   const context={junctions,landings,roundabouts,metric:{metersPerLat,metersPerLon}};
-  const cells=deriveRoadEdgeDividers(resolvedRoads,context,roundabouts,{lat:anchorLat,lon:anchorLon,my:metersPerLat,mx:metersPerLon});
+  const sideClaims:DividerSideClaim[]=[];
+  const cells=deriveRoadEdgeDividers(resolvedRoads,context,roundabouts,{lat:anchorLat,lon:anchorLon,my:metersPerLat,mx:metersPerLon},sideClaims);
   const dividerCandidates=cells.map(c=>c.source);
   // Both roadway paint and inner sidewalk ownership are derived from the
   // same actual facing boundaries as the new finite physical area.
-  applyDividerEdgeOwnership(resolvedRoads,cells);
+  applyDividerEdgeOwnership(resolvedRoads,cells,sideClaims);
 
   // 6. Mid-segment road crossing & T-junction sidewalk break resolution
   //    Ensures sidewalks and curbs NEVER obstruct intersecting streets!

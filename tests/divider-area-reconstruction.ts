@@ -9,6 +9,7 @@
  * and archived Belize candidate/area diagnostics. No visual acceptance claim.
  * v0.1.109 split-owner turf/support and internal wall negative controls.
  * v0.1.110 distinguishes legitimate transverse exterior shoulders from internal walls.
+ * v0.1.112 same-reservation grade weld, separate-grade core controls.
  * v0.1.104 wide/narrow/wide connected finish and separate narrow control.
  * Knowledge recording-audit-register.md; CHANGELOG v0.1.104-alpha.
  */
@@ -26,7 +27,7 @@ import {createRoadSurfaceProjector} from '../src/planet/roadSurfaceTriangles.ts'
 import {deckTriangleElevation} from '../src/planet/pedestrianDeckSupport.ts';
 import {resolveChunkCorridorTopology} from '../src/planet/chunkCorridorTopology.ts';
 import {localWgs84Metric} from '../src/geodesy/localWgs84Metric.ts';
-import type {MedianStripSpec,ResolvedRoadCorridor} from '../src/planet/chunkCorridorTypes.ts';
+import type {RoundaboutEnvelope,MedianStripSpec,ResolvedRoadCorridor} from '../src/planet/chunkCorridorTypes.ts';
 import type {SurfaceStripCollider} from '../src/planet/worldCollisionSystem.ts';
 import type {NarcoChunkData} from '../src/world/worldRegistryTypes.ts';
 const my=111132,mx=111320,context={junctions:new Map(),landings:new Map(),metric:{metersPerLat:my,metersPerLon:mx}};
@@ -105,6 +106,34 @@ for(const x of [9.99,10,10.01,12,15,18,19.99,20,20.01])for(const z of [-.15,0,.1
 neckMesh.curb.geometry.dispose();neckMesh.turf!.geometry.dispose();
 const separateFinish=planDividerAreas([...neck,m('independent-concrete',32,42,1.2)],[],context);
 assert.ok(separateFinish.turf.every(f=>f.source.roadId!=='independent-concrete'),'separate concrete remains unlandscaped');
+// Same-reservation cells touching across a source grade change must share
+// one physical station, without internal curbs or independent grass caps.
+const gradeSpans=[{...m('grade-left',0,10),dividerBoundaryOwners:['left','right'] as const},
+ {...m('grade-right',10,20,4,1.12),dividerBoundaryOwners:['left','right'] as const}];
+const graded=planDividerAreas(gradeSpans,[],context);
+assert.ok(Math.abs(area(graded.concrete)-80)<1e-6);
+assert.ok(graded.concreteEdges.every(([a,b])=>!(Math.abs(a.x-10)<1e-6&&Math.abs(b.x-10)<1e-6)),'false internal grade curb');
+const gradeMesh=build(gradeSpans);
+assert.ok(gradeMesh.turf);
+for(const x of [9.99,10,10.01])for(const z of [-1.5,0,1.5]){
+ const hit=new T.Raycaster(new T.Vector3(x,10,z),new T.Vector3(0,-1,0)).intersectObject(gradeMesh.turf!).find(h=>h.face&&h.face.normal.y>.5);
+ const support=Math.max(...gradeMesh.support.map(s=>deckTriangleElevation(s.triangles??[],-z/my,x/mx)??-Infinity));
+ assert.ok(hit&&Math.abs(hit.point.y-support)<.001,'shared grade mesh/support');
+ assert.ok(Math.abs(hit.point.y-1.21)<.005,'welded common station height');
+}
+gradeMesh.curb.geometry.dispose();gradeMesh.turf.geometry.dispose();
+const separateGrade=planDividerAreas([gradeSpans[0],{...gradeSpans[1],dividerBoundaryOwners:['different-a','different-b']}],[],context);
+assert.ok(separateGrade.concreteEdges.some(([a,b])=>Math.abs(a.x-10)<1e-6&&Math.abs(b.x-10)<1e-6),'unrelated grade boundary retained');
+// Distant endpoints do not invalidate the actual locally same-grade core.
+const ring:RoundaboutEnvelope={roadId:'core',info:{cx:0,cz:0,lat:0,lon:0,avgR:4,elev:2},halfW:1,layerY:0,innerRadiusM:3,outerRadiusM:5,exclusionRadiusM:6.5,ringAslM:2,ringLocalY:2,
+ curve:{innerRadiusM:3,outerRadiusM:5,segments:64,circular:true,measured:false,sourceClosed:true}};
+const slope={...m('slope',-20,20,2),yStart:1.32,yEnd:2.92,aslStart:1.32,aslEnd:2.92};
+const slopePlan=planDividerAreas([slope],[],context,[ring]);
+const inside=(f:typeof slopePlan.concrete[number],x:number,z:number)=>f.ring.every((a,i)=>{const b=f.ring[(i+1)%f.ring.length];return (b.x-a.x)*(z-a.z)-(b.z-a.z)*(x-a.x)<=1e-6;});
+assert.ok(!slopePlan.concrete.some(f=>inside(f,0,0)),'actual same-grade core excludes slope');
+assert.ok(slopePlan.concrete.some(f=>inside(f,10,0)),'exterior slope survives');
+const highPlan=planDividerAreas([{...slope,yStart:5,yEnd:5,aslStart:5,aslEnd:5}],[],context,[ring]);
+assert.ok(highPlan.concrete.some(f=>inside(f,0,0)),'separate elevated reservation survives');
 const separated=planDividerAreas([m('a',0,10),m('b',12,20)],[],context);
 assert.ok(Math.abs(area(separated.concrete)-72)<1e-6,'unprovenanced gap remains');
 const stacked=planDividerAreas([m('ground',0,10),m('upper',0,10,4,5)],[],context);
