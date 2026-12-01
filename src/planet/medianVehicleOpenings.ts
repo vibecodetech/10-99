@@ -16,6 +16,8 @@
  * with approach pavements and pedestrian intervals; grade guard for inferred cores.
  * v0.1.94 medianPolygonEligibility.ts admits unresolved ordinary paired
  * side conflicts after bounded fit; unrelated/center/transverse cuts retained.
+ * v0.1.98 ordinary provenanced core approaches use exact residual polygons;
+ * cut tiny source subdivisions cannot acquire fabricated join provenance.
  * Consumer chunkCorridorTopology.ts; tests civil-corridor-integration.ts.
  * Public cutMedianVehicleOpenings; local metres, WGS84 endpoints, ASL.
  * Preserve original median grade and width on remaining spans; remove sections
@@ -80,7 +82,7 @@ export function cutMedianVehicleOpenings(medians:readonly MedianStripSpec[],road
   // Preserve the inexpensive ordinary fit. Use 2D subtraction only for
   // unresolved, provenanced ordinary side conflicts or widening profiles.
   if(!widening)m=fitPairedMedianEdges(original,candidates,context?.metric);
-  const polygonClips=complex&&m===original?planMedianPolygonClips(m,candidates,roundabouts):null;
+  const polygonClips=complex?planMedianPolygonClips(m,candidates,roundabouts):null;
   if(polygonClips){result.push({...m,polygonClips});continue;}
   if(widening)m=fitPairedMedianEdges(original,candidates,context?.metric);
   // Preserve the ORIGINAL conservative measured core exclusion even if a
@@ -98,7 +100,7 @@ export function cutMedianVehicleOpenings(medians:readonly MedianStripSpec[],road
   const at=(a:number,b:number,t:number)=>a+(b-a)*t;
   for(const [a,b] of pedestrianOpenSpans(cuts)){
    // Only surviving source endpoints qualify short remnants for the join pass.
-   if(!canRetainMedianCandidate((b-a)*len,Boolean((a===0&&m.startStation)||(b===1&&m.endStation))))continue;
+   if(!canRetainMedianCandidate((b-a)*len,Boolean((a===0&&m.startStation)||(b===1&&m.endStation)),Boolean(m.tinyContinuity&&a===0&&b===1)))continue;
    result.push({...m,...sliceMedianTaper(m,a,b),startStation:a===0?m.startStation:undefined,endStation:b===1?m.endStation:undefined,ax:at(m.ax,m.bx,a),az:at(m.az,m.bz,a),bx:at(m.ax,m.bx,b),bz:at(m.az,m.bz,b),
     lat1:at(m.lat1,m.lat2,a),lon1:at(m.lon1,m.lon2,a),lat2:at(m.lat1,m.lat2,b),lon2:at(m.lon1,m.lon2,b),
     yStart:at(m.yStart,m.yEnd,a),yEnd:at(m.yStart,m.yEnd,b),aslStart:at(m.aslStart,m.aslEnd,a),aslEnd:at(m.aslStart,m.aslEnd,b)});

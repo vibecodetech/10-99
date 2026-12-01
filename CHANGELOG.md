@@ -6,6 +6,12 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.98-alpha] — Finite divider continuity and bounded pairing search
+- Owner video audit of 20:13:45 and 20:20:18 recordings (38.4333s and 203.8666s); v0.1.97 still has fragmented medians, sidewalk/drainage gaps, junction/marking and material issues; Chrome Page Unresponsive observed on boulevard near 17.5000,-88.1989.
+- Retain 5–25cm finite source subdivisions only with both final shared seams; remove dangling joins via queue. Ordinary source-provenanced median beside owned roundabout may subtract actual core instead of whole cross-section; retain real opening/grade exclusions.
+- Per-way finite AABB segment index avoids unnecessary distant pair scans; exact order/predicate preserved, oversized bounds fallback. No browser-stall root-cause or performance acceptance claim.
+- New median-continuity-bounds suite and expanded compact-roundabout tests; exact recorded archive diagnostic. Cloudflare/owner validation pending; full polygon ownership, sidewalk/drain/material and performance acceptance remain open.
+
 ## [0.1.97-alpha] — Assemble closed source roundabouts before physical reconstruction
 - Owner recording 194545 shows artificial multiple islands at Therese Felix Roundabout. Actual archive pack_r8_c5 / bz_r89_c57 contains three exact directed connected ways w_25982009, w_979913183, w_1219109668 (8/13/6 vertices), not three circles.
 - New roundaboutSourceAssembly.ts assembles complete unambiguous same-name/width/finish source cycles, fits the full ring rather than biased arc centroids, retains source IDs and shares one mesh/support/landscape owner. Named open arcs cannot independently create islands or opposing yellow centerlines. No surveyed dimensions or cross-chunk assembly claim.

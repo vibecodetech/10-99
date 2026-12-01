@@ -25,7 +25,7 @@ export function canPairCarriageways(a:NarcoRoad,b:NarcoRoad):boolean{
  if([a.oneway,b.oneway].some(v=>v!==undefined&&['no','false','0'].includes(v.toLowerCase())))return false;
  return true;
 }
-export function finiteMedianSpan(a:P,b:P,c:P,d:P,ha:number,hb:number,reverseA=false,reverseB=false){
+export function finiteMedianSpan(a:P,b:P,c:P,d:P,ha:number,hb:number,reverseA=false,reverseB=false,minOverlapM=.25){
  const len=Math.hypot(b.e-a.e,b.s-a.s),bl=Math.hypot(d.e-c.e,d.s-c.s);
  if(len<.05||bl<.05)return null;
  const ux=(b.e-a.e)/len,uz=(b.s-a.s)/len,nx=-uz,nz=ux;
@@ -36,7 +36,9 @@ export function finiteMedianSpan(a:P,b:P,c:P,d:P,ha:number,hb:number,reverseA=fa
  const lateral=(p:P)=>(p.e-a.e)*nx+(p.s-a.s)*nz;
  const ca=project(c),da=project(d);
  const lo=Math.max(0,Math.min(ca,da)),hi=Math.min(len,Math.max(ca,da));
- if(hi-lo<.25)return null;
+ // Only the production source resolver may request a smaller finite
+ // subdivision; final two-sided join validation is mandatory for emission.
+ if(hi-lo<minOverlapM)return null;
  const at=(x:number)=>lateral(c)+(lateral(d)-lateral(c))*(x-ca)/(da-ca);
  const v0=at(lo),v1=at(hi),side=Math.sign(v0);
  if(!side||side!==Math.sign(v1))return null;

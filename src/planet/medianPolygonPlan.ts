@@ -7,7 +7,9 @@
  * Public planMedianPolygonClips. Deterministic; no IO or source edits.
  * Applies to corroborated widening profiles and v0.1.94 ordinary paired
  * side-only conflicts surviving bounded edge fit, with metric context.
- * Admission: medianPolygonEligibility.ts.
+ * Admission: medianPolygonEligibility.ts; v0.1.98 provenanced ordinary
+ * dividers may retain exact safe residuals beside an owned core, rather
+ * than removing the complete longitudinal cross-section.
  * Use exact grade-compatible road overlap polygons, extended only for the
  * obstacle query (not the median footprint), and owned circular cores.
  * v0.1.96 roundaboutCurvePlan.ts shares explicit closed source-core ownership.
@@ -21,7 +23,7 @@
  * Tests complex-divider-polygons.ts; recording-audit-register.md; v0.1.92.
  */
 import {ownsRoundaboutCore} from './roundaboutCurvePlan.ts';
-import {isWideningPolygonCandidate,hasOnlyPairedSideConflicts} from './medianPolygonEligibility.ts';
+import {canQueryMedianPolygon,isWideningPolygonCandidate,hasOnlyPairedSideConflicts} from './medianPolygonEligibility.ts';
 import {medianRoadOverlap,type RoadTopFootprint} from './medianRoadFootprint.ts';
 import {roundaboutRibbonCut} from './roundaboutApproachSidewalks.ts';
 import {signedPolygonArea,type XZ} from './finitePolygonDifference.ts';
@@ -31,7 +33,11 @@ export type MedianPolygonClip=ReadonlyArray<XZ>;
 /** Keep actual two-dimensional exclusion footprints instead of their
  * longitudinal projection. The latter discards otherwise usable land. */
 export function planMedianPolygonClips(m:MedianStripSpec,roads:readonly RoadTopFootprint[],roundabouts:readonly RoundaboutEnvelope[]):MedianPolygonClip[]|null{
- if(!isWideningPolygonCandidate(m)&&!hasOnlyPairedSideConflicts(m,roads))return null;
+ // Use identical grade/core ownership for admission and the actual clip.
+ const cores=roundabouts.filter(rb=>ownsRoundaboutCore(rb.curve)&&
+  (rb.curve.measured||[m.yStart,m.yEnd].every(y=>Math.abs(y-.12-rb.ringLocalY)<=.35))&&
+  !!roundaboutRibbonCut({x:m.ax,z:m.az},{x:m.bx,z:m.bz},{x:rb.info.cx,z:rb.info.cz},rb.outerRadiusM+.06+m.widthM/2));
+ if(!isWideningPolygonCandidate(m)&&!hasOnlyPairedSideConflicts(m,roads)&&!(canQueryMedianPolygon(m)&&cores.length))return null;
  const len=Math.hypot(m.bx-m.ax,m.bz-m.az);
  if(len<.05)return null;
  // Untapered dividers use the same centerline normal as medianRoadOverlap.
@@ -47,15 +53,11 @@ export function planMedianPolygonClips(m:MedianStripSpec,roads:readonly RoadTopF
   const polygon=overlap.map(v=>({x:m.ax+dx*v.t+nx*v.l,z:m.az+dz*v.t+nz*v.l}));
   if(Math.abs(signedPolygonArea(polygon))>1e-8&&!add(polygon))return null;
  }
- for(const rb of roundabouts){
-  if(!ownsRoundaboutCore(rb.curve))continue;
-  // Preserve grade-separated infrastructure; measured policy unchanged.
-  if(!rb.curve.measured&&[m.yStart,m.yEnd].some(y=>Math.abs(y-.12-rb.ringLocalY)>.35))continue;
+ for(const rb of cores){
   const radius=rb.outerRadiusM+.06;
-  if(!roundaboutRibbonCut({x:m.ax,z:m.az},{x:m.bx,z:m.bz},{x:rb.info.cx,z:rb.info.cz},radius+m.widthM/2))continue;
   // Circumscribed regular polygon covers the complete measured core plus
   // the existing 6cm reserve; it cannot leave a sliver inside the ring.
-  const n=Math.max(16,rb.curve.segments),r=radius/Math.cos(Math.PI/n);
+  const n=Math.max(16,rb.curve!.segments),r=radius/Math.cos(Math.PI/n);
   if(n>2048-vertices)return null;
   if(!add(Array.from({length:n},(_,i)=>{const a=2*Math.PI*i/n;return {x:rb.info.cx+r*Math.cos(a),z:rb.info.cz+r*Math.sin(a)};})))return null;
  }

@@ -10,6 +10,7 @@
  * Verify a single compact paved core, no invented island/paint, independent
  * mesh and physical support, exterior approach continuity, partial-grade
  * clipping and grade-separated median/road controls. Source stays immutable.
+ * v0.1.98 ordinary untapered source-provenanced core residual controls.
  * Knowledge recording-audit-register.md; CHANGELOG v0.1.96 candidate.
  */
 import assert from 'node:assert/strict';
@@ -114,6 +115,24 @@ const medMeshes=[curb,turf].filter(b=>b.pos.length).map(b=>new T.Mesh(toBufferGe
 for(const [x,expected] of [[0,false],[-15,true],[15,true]] as const){
  assert.equal(ray(medMeshes,x,0).length>0,expected);assert.equal(support(medTriangles,x,0)!==null,expected);
 }
+// An ordinary untapered source-provenanced divider at the side of an
+// owned core must retain the safe shoulder, not a longitudinal full cut.
+const ordinary:MedianStripSpec={...m,taper:undefined,wideningDivider:undefined,widthM:4,az:ring.outerRadiusM+.5,bz:ring.outerRadiusM+.5,
+ lat1:lat-(ring.outerRadiusM+.5)/my,lat2:lat-(ring.outerRadiusM+.5)/my};
+const ordinaryCtx={junctions:new Map(),landings:new Map(),metric:{metersPerLat:my,metersPerLon:mx}};
+const oldOrdinary=cutMedianVehicleOpenings([ordinary],[],undefined,[ring]);
+const exactOrdinary=cutMedianVehicleOpenings([ordinary],[],ordinaryCtx,[ring]);
+assert.equal(oldOrdinary.length,2);assert.equal(exactOrdinary.length,1);assert.ok(exactOrdinary[0].polygonClips?.length);
+const oc=createPosNormUvBuf(),ot=createPosNormUvBuf(),os:SurfaceStripCollider[]=[];
+for(const med of markExposedMedianEnds(exactOrdinary))emitMedianGeometry(med,oc,ot,os,project);
+const om=[oc,ot].filter(b=>b.pos.length).map(b=>new T.Mesh(toBufferGeometry(b)!,material));
+const triangles=os.flatMap(s=>s.triangles??[]);
+for(const [z,expected] of [[ring.outerRadiusM-1,false],[ring.outerRadiusM+.5,true],[ring.outerRadiusM+2,true],[ring.outerRadiusM+3,false]] as const){
+ assert.equal(ray(om,0,z).length>0,expected);assert.equal(support(triangles,0,z)!==null,expected);
+}
+for(const mesh of om)mesh.geometry.dispose();
+assert.equal(cutMedianVehicleOpenings([{...ordinary,yStart:5.12,yEnd:5.12}],[],ordinaryCtx,[ring])[0].polygonClips,undefined);
+assert.ok(cutMedianVehicleOpenings([{...ordinary,startStation:undefined,endStation:undefined}],[],ordinaryCtx,[ring]).every(v=>!v.polygonClips));
 const high=cutMedianVehicleOpenings([{...m,yStart:5.12,yEnd:5.12}],[],{junctions:new Map(),landings:new Map(),metric:{metersPerLat:my,metersPerLon:mx}},[ring]);
 assert.equal(high.length,1);assert.equal(high[0].polygonClips,undefined);
 for(const v of Object.values(built))if(v instanceof T.BufferGeometry)v.dispose();

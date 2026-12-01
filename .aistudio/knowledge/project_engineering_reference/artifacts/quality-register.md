@@ -110,3 +110,6 @@ geospatialPipeline.ts delegates height/hydrology to terrainSampleCore.ts; fullMa
 
 ### v0.1.54 audit
 Legacy characterController.ts and earthSceneScript.ts remain oversized, narrow flight velocity policy extracted to sibling characterFlight.ts. Existing full decomposition and map inventory gates outstanding. Measured clipping optimization preserves sample union; actual browser responsiveness not verified. No complete acceptance claim.
+
+### v0.1.98 scope and debt
+Median segment index isolates one responsibility; source candidate/join changes preserve existing topology module boundaries. Existing oversized chunkCorridorTopology.ts still requires decomposition; full generated inventory and runtime profiling not performed. Browser unresponsiveness evidence must be investigated independently; index optimization does not prove root cause. No arbitrary global infill, no tests weakened.

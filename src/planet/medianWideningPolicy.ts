@@ -21,8 +21,8 @@ export type WideningCandidate={i:number;j:number;span:Span;seed:boolean;expanded
 
 /** Use actual projected opposing half-width, not the narrowest gap along
  * a widening section. Keep a 6cm reserve on each road-facing side. */
-export function planWideningSpan(a:P,b:P,c:P,d:P,ha:number,hb:number,reverseA=false,reverseB=false):{span:Span;seed:boolean;expanded:boolean}|null{
- const legacy=finiteMedianSpan(a,b,c,d,ha,hb,reverseA,reverseB);
+export function planWideningSpan(a:P,b:P,c:P,d:P,ha:number,hb:number,reverseA=false,reverseB=false,minOverlapM=.25):{span:Span;seed:boolean;expanded:boolean}|null{
+ const legacy=finiteMedianSpan(a,b,c,d,ha,hb,reverseA,reverseB,minOverlapM);
  // Exact admitted legacy variable profiles and constant widths are retained.
  if(legacy?.taper)return {span:legacy,seed:true,expanded:false};
  const len=Math.hypot(b.e-a.e,b.s-a.s),bl=Math.hypot(d.e-c.e,d.s-c.s);
@@ -34,7 +34,7 @@ export function planWideningSpan(a:P,b:P,c:P,d:P,ha:number,hb:number,reverseA=fa
  const alignment=Math.abs(dot),project=(p:P)=>(p.e-a.e)*ux+(p.s-a.s)*uz;
  const lateral=(p:P)=>(p.e-a.e)*nx+(p.s-a.s)*nz;
  const ca=project(c),da=project(d),lo=Math.max(0,Math.min(ca,da)),hi=Math.min(len,Math.max(ca,da));
- if(hi-lo<.25||Math.abs(da-ca)<.05)return fallback;
+ if(hi-lo<minOverlapM||Math.abs(da-ca)<.05)return fallback;
  const at=(t:number)=>lateral(c)+(lateral(d)-lateral(c))*(t-ca)/(da-ca);
  const v0=at(lo),v1=at(hi),side=Math.sign(v0) as -1|0|1;
  if(!side||side!==Math.sign(v1))return fallback;

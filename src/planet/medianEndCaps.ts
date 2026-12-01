@@ -23,6 +23,8 @@
  * constructing the finite outline, sharing concrete and turf topology.
  * v0.1.89 medianWayContinuation.ts verifies opposing source-ID seams using
  * existing vehicle continuation nodes; cut endpoints remain excluded.
+ * v0.1.98 prune dangling short source components to a fixed point before
+ * assigning exposed caps; no seam may refer to an omitted neighbor.
  * v0.1.95 query source-coordinate buckets for directed owner-ID changes;
  * exact mapped continuation, reciprocal uniqueness and common section required.
  * v0.1.87 corroborated widening divider ends use at most 0.45m longitudinal
@@ -95,8 +97,27 @@ export function markExposedMedianEnds(medians:MedianStripSpec[],junctions?:Reado
   const join=p.m.endStation?planMedianStationJoin(p.m,q.m,verified,verified&&p.m.roadId!==q.m.roadId):planRibbonBoundaryJoin(asEnd(p),asEnd(q));
   if(join){ends.set(p.m,join);starts.set(q.m,join);}
  }
- // Remove isolated short fragments before mesh and occupancy consumers.
- return medians.map(m=>({...m,startJoin:starts.get(m),endJoin:ends.get(m),roundStart:!starts.has(m),roundEnd:!ends.has(m)})).filter(canEmitMedianSpan);
+ // Remove short components that cannot satisfy their required joins.
+ // A queue propagates lost seams to neighbors in linear graph work; a
+ // rejected micro span must not leave an open cap on its surviving neighbor.
+ const owners=new Map<RibbonBoundaryJoin,{m:MedianStripSpec;end:boolean}[]>();
+ for(const [map,end] of [[starts,false],[ends,true]] as const)for(const [m,j] of map){
+  const list=owners.get(j)??[];list.push({m,end});owners.set(j,list);
+ }
+ const valid=(m:MedianStripSpec)=>canEmitMedianSpan({...m,startJoin:starts.get(m),endJoin:ends.get(m)});
+ const queue=medians.filter(m=>!valid(m)),removed=new Set<MedianStripSpec>();
+ for(let i=0;i<queue.length;i++){
+  const m=queue[i];if(removed.has(m)||valid(m))continue;
+  removed.add(m);
+  for(const map of [starts,ends]){const j=map.get(m);if(!j)continue;
+   for(const p of owners.get(j)??[]){
+    (p.end?ends:starts).delete(p.m);
+    if(p.m!==m&&!removed.has(p.m)&&!valid(p.m))queue.push(p.m);
+   }
+   owners.delete(j);
+  }
+ }
+ return medians.filter(m=>!removed.has(m)).map(m=>({...m,startJoin:starts.get(m),endJoin:ends.get(m),roundStart:!starts.has(m),roundEnd:!ends.has(m)}));
 }
 export function emitRoundedMedian(buf:PosNormUvBuf,m:MedianStripSpec,width:number,offset:number,height:number,project:ReturnType<typeof createRoadSurfaceProjector>):DeckTriangle[]{
  const len=Math.hypot(m.bx-m.ax,m.bz-m.az),ux=(m.bx-m.ax)/len,uz=(m.bz-m.az)/len,nx=-uz,nz=ux;

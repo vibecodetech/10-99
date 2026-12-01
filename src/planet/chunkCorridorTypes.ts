@@ -26,6 +26,9 @@
  * v0.1.82 allow finite candidates near measured circular cores; the topology
  * caller clips the complete core before caps/joins. Without ring evidence,
  * retain old exclusion. No source movement, survey or IO. Candidate.
+ * v0.1.98 medianSegmentIndex.ts exact bounded broad phase; preserve finite
+ * 5–25cm source subdivisions only when both final seams validate.
+ * Tests median-continuity-bounds.ts.
  * v0.1.90 MedianStripSpec.polygonClips carries finite L3 obstacle polygons.
  * v0.1.96 explicit closed circular cores also qualify for finite approach
  * candidates; identical core ownership in road, pedestrian and median clipping.
@@ -47,6 +50,7 @@
 
 // Compatibility export for existing topology, clearance and diagnostic callers.
 export {getEffectiveRoadWidth} from './roadDimensionPolicy.ts';
+import {MedianSegmentIndex} from './medianSegmentIndex.ts';
 import {ownsRoundaboutCore} from './roundaboutCurvePlan.ts';
 import {canPairCarriageways,finiteMedianSpan,medianGradesCompatible} from './medianPairPolicy.ts';
 import {planWideningSpan,selectWideningSpans,WIDENING_GAP_LIMIT_M,type WideningCandidate} from './medianWideningPolicy.ts';
@@ -105,6 +109,8 @@ export interface MedianStripSpec {
   /** Source station provenance, retained only on uncut endpoints. */
   startStation?:import('./medianStationJoin.ts').MedianStation;
   endStation?:import('./medianStationJoin.ts').MedianStation;
+  /** Actual finite source subdivision below the ordinary 0.25m gate. */
+  tinyContinuity?:boolean;
   /** Rounded exposed ends, assigned after all clipping. */
   roundStart?:boolean;
   roundEnd?:boolean;
@@ -312,22 +318,25 @@ export function resolveDualCarriagewayMedians(
   // not infer traffic direction from a subsequent sidewalk/median cut.
   for(const r of major)r.pairedCarriagewayIntervals=Array.from({length:r.pts.length-1},()=>[]);
   const mix=(a:number,b:number,t:number)=>a+(b-a)*t;
+  // Index each opposing way once; the exact old AABB predicate and order
+  // are preserved without visiting all its distant segments per query.
+  const indexes=new Map<number,MedianSegmentIndex>();
   // Each pair is processed once for solid construction; both sides still
   // receive finite inner-sidewalk exclusions. No whole-segment overhang.
   for(let ai=0;ai<major.length;ai++)for(let bi=0;bi<major.length;bi++){
     const a=major[ai],b=major[bi];
     if(!canPairCarriageways(a.road,b.road))continue;
+    const index=indexes.get(bi)??new MedianSegmentIndex(b.pts);indexes.set(bi,index);
     const candidates:WideningCandidate[]=[];
     for(let i=0;i<a.pts.length-1;i++){
       const p=a.pts[i],q=a.pts[i+1];
-      for(let j=0;j<b.pts.length-1;j++){
-        const u=b.pts[j],v=b.pts[j+1],pad=a.halfW+b.halfW+WIDENING_GAP_LIMIT_M+1;
-        if(Math.max(p.e,q.e)+pad<Math.min(u.e,v.e)||Math.min(p.e,q.e)-pad>Math.max(u.e,v.e)||
-          Math.max(p.s,q.s)+pad<Math.min(u.s,v.s)||Math.min(p.s,q.s)-pad>Math.max(u.s,v.s))continue;
+      const pad=a.halfW+b.halfW+WIDENING_GAP_LIMIT_M+1;
+      for(const j of index.query(p,q,pad)){
+        const u=b.pts[j],v=b.pts[j+1];
         // Explicit pedestrian-side evidence retains the legacy pairing policy.
         const tagged=Boolean(a.road.sidewalk||a.road.sidewalkLeft||a.road.sidewalkRight||b.road.sidewalk||b.road.sidewalkLeft||b.road.sidewalkRight);
-        const legacy=tagged?finiteMedianSpan(p,q,u,v,a.halfW,b.halfW,a.road.oneway==='-1',b.road.oneway==='-1'):null;
-        const plan=tagged?(legacy?{span:legacy,seed:true,expanded:false}:null):planWideningSpan(p,q,u,v,a.halfW,b.halfW,a.road.oneway==='-1',b.road.oneway==='-1');
+        const legacy=tagged?finiteMedianSpan(p,q,u,v,a.halfW,b.halfW,a.road.oneway==='-1',b.road.oneway==='-1',.05):null;
+        const plan=tagged?(legacy?{span:legacy,seed:true,expanded:false}:null):planWideningSpan(p,q,u,v,a.halfW,b.halfW,a.road.oneway==='-1',b.road.oneway==='-1',.05);
         if(!plan||!medianGradesCompatible(p,q,u,v,a.layerY,b.layerY,plan.span.lo,plan.span.hi))continue;
         candidates.push({i,j,...plan});
       }
@@ -359,7 +368,8 @@ export function resolveDualCarriagewayMedians(
         }
         const len=Math.hypot(q.e-p.e,q.s-p.s);
         // Preserve finite source subdivisions until the shared station join pass.
-        if(!canRetainMedianCandidate((hi-lo)*len,true))continue;
+        const tiny=(hi-lo)*len<.25;
+        if(!canRetainMedianCandidate((hi-lo)*len,true,tiny))continue;
         // Admitted finite tapers move the inferred median center, not roads.
         const at=(t:number,offset:number)=>({e:mix(p.e,q.e,t)+nx*offset,s:mix(p.s,q.s,t)+nz*offset,
          lat:mix(p.lat,q.lat,t)-nz*offset/metersPerLat,lon:mix(p.lon,q.lon,t)+nx*offset/metersPerLon,
@@ -368,7 +378,7 @@ export function resolveDualCarriagewayMedians(
         // Preserve the underlying carriageway station, even when the offset
         // median center moves at the boundary between paired spans.
         const station=(t:number)=>({opponentId:b.road.id,station:i+t,e:mix(p.e,q.e,t),s:mix(p.s,q.s,t),side,nx,nz});
-        medians.push({roadId:a.road.id,startStation:station(lo),endStation:station(hi),ax:x.e,az:x.s,bx:y.e,bz:y.s,lat1:x.lat,lon1:x.lon,lat2:y.lat,lon2:y.lon,
+        medians.push({roadId:a.road.id,...(tiny?{tinyContinuity:true}:{}),startStation:station(lo),endStation:station(hi),ax:x.e,az:x.s,bx:y.e,bz:y.s,lat1:x.lat,lon1:x.lon,lat2:y.lat,lon2:y.lon,
          widthM:span.taper?Math.max(span.taper.profile.startWidthM,span.taper.profile.endWidthM):width,
          ...(span.taper?{taper:span.taper.profile}:{}),...(expanded?{wideningDivider:true}:{}),yStart:x.y,yEnd:y.y,aslStart:x.asl,aslEnd:y.asl,roadName:`${a.road.name||'Boulevard'} Median`});
     }
