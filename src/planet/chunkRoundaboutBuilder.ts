@@ -24,10 +24,13 @@
  *   - Consumers chunkRoadBuilder.ts, chunkCorridorTopology.ts; tests/roundabout-curves.ts.
  * Limitations:
  *   - Uses standard circular island approximation around the loop centroid.
+ * v0.1.96 small explicitly identified closed loops may resolve as paved
+ * cores; chunkRoadBuilder.ts skips raised island/monument emission for them.
+ * Tests compact-roundabout-ownership.ts; recording-audit-register.md.
  */
 
 import {resolveCurbFinish} from '../world/curbFinishPolicy.ts';
-import {circularSegments,type RoundaboutCurvePlan} from './roundaboutCurvePlan.ts';
+import {circularSegments,hasRoundaboutIdentity,isCompactPavedLoop,type RoundaboutCurvePlan} from './roundaboutCurvePlan.ts';
 import {emitNationalFlagsMonument,NATIONAL_FLAGS_POI,NATIONAL_FLAGS_ROAD,type MonumentSolid} from './nationalFlagsMonument.ts';
 import type {NarcoPoi, NarcoRoad} from '../world/worldRegistryTypes.ts';
 import {
@@ -78,7 +81,7 @@ export function detectRoundabout(
   const last = pts[pts.length - 1];
   const closeDist = Math.hypot(first.e - last.e, first.s - last.s);
   const isClosed = closeDist < 6.0;
-  const namedRoundabout = /roundabout|rotary|circle/i.test(road.name || '');
+  const namedRoundabout = hasRoundaboutIdentity(road);
   if (!isClosed && !namedRoundabout) return null;
 
   const count = isClosed ? pts.length - 1 : pts.length;
@@ -110,11 +113,14 @@ export function detectRoundabout(
     if (r > maxR) maxR = r;
   }
   const avgR = sumR / count;
-  if (avgR < halfW + 3.0 || avgR > 58.0) return null;
+  // A small explicitly mapped closed loop is not an ordinary two-way
+  // road. Retain its identity even when a raised island cannot be inferred.
+  const detected={cx,cz,lat:cLat,lon:cLon,avgR,elev:avgY};
+  if (avgR > 58.0 || (avgR < halfW + 3.0 && !isCompactPavedLoop(road,pts,detected,halfW))) return null;
   if (!namedRoundabout && (minR / Math.max(0.1, maxR) < 0.62 || avgR < 6.0)) {
     return null;
   }
-  return {cx, cz, lat: cLat, lon: cLon, avgR, elev: avgY};
+  return detected;
 }
 
 function pushFlagQuad(

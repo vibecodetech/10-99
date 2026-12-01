@@ -9,7 +9,9 @@
  * side-only conflicts surviving bounded edge fit, with metric context.
  * Admission: medianPolygonEligibility.ts.
  * Use exact grade-compatible road overlap polygons, extended only for the
- * obstacle query (not the median footprint), and measured circular cores.
+ * obstacle query (not the median footprint), and owned circular cores.
+ * v0.1.96 roundaboutCurvePlan.ts shares explicit closed source-core ownership.
+ * Inferred cores require compatible grade; measured policy unchanged.
  * Null: no polygon path needed; retain legacy bounded interval policy.
  * Empty residuals are omitted by the mesh emitter. Existing water/bridge
  * policies precede this plan. No arbitrary infill beyond admitted footprint,
@@ -18,6 +20,7 @@
  * returns null to the existing conservative vehicle-opening path.
  * Tests complex-divider-polygons.ts; recording-audit-register.md; v0.1.92.
  */
+import {ownsRoundaboutCore} from './roundaboutCurvePlan.ts';
 import {isWideningPolygonCandidate,hasOnlyPairedSideConflicts} from './medianPolygonEligibility.ts';
 import {medianRoadOverlap,type RoadTopFootprint} from './medianRoadFootprint.ts';
 import {roundaboutRibbonCut} from './roundaboutApproachSidewalks.ts';
@@ -45,7 +48,9 @@ export function planMedianPolygonClips(m:MedianStripSpec,roads:readonly RoadTopF
   if(Math.abs(signedPolygonArea(polygon))>1e-8&&!add(polygon))return null;
  }
  for(const rb of roundabouts){
-  if(!rb.curve?.measured||!rb.curve.circular)continue;
+  if(!ownsRoundaboutCore(rb.curve))continue;
+  // Preserve grade-separated infrastructure; measured policy unchanged.
+  if(!rb.curve.measured&&[m.yStart,m.yEnd].some(y=>Math.abs(y-.12-rb.ringLocalY)>.35))continue;
   const radius=rb.outerRadiusM+.06;
   if(!roundaboutRibbonCut({x:m.ax,z:m.az},{x:m.bx,z:m.bz},{x:rb.info.cx,z:rb.info.cz},radius+m.widthM/2))continue;
   // Circumscribed regular polygon covers the complete measured core plus

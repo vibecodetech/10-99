@@ -6,7 +6,8 @@
  * albertStreetEvidence.ts, worldRegistryTypes.ts, corridorObstacleIndex.ts. Consumer chunkCorridorTopology.ts;
  * chunkRoadBuilder.ts reads roundaboutSidewalkIntervals. Local east/south metres,
  * normalized segment fractions and WGS84 input. Deterministic; no IO.
- * Contract: measured circular cores only (Belcan and northern PM/Coney),
+ * Contract: measured and v0.1.96 explicit closed circular cores,
+ * via roundaboutCurvePlan.ts ownsRoundaboutCore;
  * preserve old exclusion for irregular cores/bridge/Albert landings.
  * Actual mitered side section midpoint plus max half-section radius bounds
  * every emitted ribbon point. Clip finite circle intersection independently
@@ -18,6 +19,7 @@
  * accessibility ramp. Tests roundabout-approach-sidewalks.ts; knowledge
  * world-reconstruction.md/core-dependencies.md; CHANGELOG v0.1.71 candidate.
  */
+import {ownsRoundaboutCore} from './roundaboutCurvePlan.ts';
 import {pointToSegmentDist2D,type ResolvedRoadCorridor,type RoundaboutEnvelope,type JunctionNodeInfo,type ResolvedWaterwaySegment} from './chunkCorridorTypes.ts';
 import {roadMiterSection} from './roadMiterSection.ts';
 import {northFrontLandingSections,NORTH_FRONT_BEFORE,NORTH_FRONT_AFTER} from './northFrontLanding.ts';
@@ -42,8 +44,8 @@ export function roundaboutRibbonCut(a:P,b:P,c:P,radius:number):[number,number]|n
 }
 export function restoreRoundaboutApproachSidewalks(roads:ResolvedRoadCorridor[],roundabouts:readonly RoundaboutEnvelope[],
  junctions:ReadonlyMap<string,JunctionNodeInfo>,water:readonly ResolvedWaterwaySegment[],chunk:NarcoChunkData,lat:number,lon:number,my:number,mx:number):void{
- const measured=roundabouts.filter(r=>r.curve?.circular&&r.curve.measured);
- if(!measured.length)return;
+ const owned=roundabouts.filter(r=>ownsRoundaboutCore(r.curve));
+ if(!owned.length)return;
  const landing=northFrontLandingSections(chunk.roads,my,mx);
  // Conservative source obstacle bounds prevent a newly recovered sidewalk
  // from becoming an unsupported channel deck or entering an archived building.
@@ -65,7 +67,7 @@ export function restoreRoundaboutApproachSidewalks(roads:ResolvedRoadCorridor[],
    if(len<.05||a.overCanal||b.overCanal)continue;
    const reach=(r.halfW+width)*Math.max(sections[i].scale,sections[i+1].scale);
    const near=roundabouts.filter(rb=>pointToSegmentDist2D(rb.info.cx,rb.info.cz,a.e,a.s,b.e,b.s).dist<=rb.exclusionRadiusM+reach);
-   if(!near.some(rb=>measured.includes(rb))||near.some(rb=>!measured.includes(rb)))continue;
+   if(!near.some(rb=>owned.includes(rb))||near.some(rb=>!owned.includes(rb)))continue;
    // The same miter sections are used by the renderer. The midpoint tube
    // encloses every point of the two emitted top triangles, even at bends.
    for(const side of [-1,1] as const){

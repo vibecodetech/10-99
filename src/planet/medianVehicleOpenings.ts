@@ -12,6 +12,8 @@
  * widening profiles with production context; legacy intervals otherwise.
  * v0.1.92 align polygon broad-phase with expanded obstacle query chart;
  * bounded plan overflow uses the existing conservative interval path.
+ * v0.1.96 roundaboutCurvePlan.ts shares finite source-closed core cuts
+ * with approach pavements and pedestrian intervals; grade guard for inferred cores.
  * v0.1.94 medianPolygonEligibility.ts admits unresolved ordinary paired
  * side conflicts after bounded fit; unrelated/center/transverse cuts retained.
  * Consumer chunkCorridorTopology.ts; tests civil-corridor-integration.ts.
@@ -27,6 +29,7 @@
  * v0.1.80 median-road-footprints.ts covers AUD-05/09/12. Tests short-median-continuity.ts,
  * narrow-median-taper.ts; CHANGELOG v0.1.80-alpha. Candidate.
  */
+import {ownsRoundaboutCore} from './roundaboutCurvePlan.ts';
 import {canQueryMedianPolygon,isWideningPolygonCandidate} from './medianPolygonEligibility.ts';
 import {planMedianPolygonClips} from './medianPolygonPlan.ts';
 import {fitPairedMedianEdges} from './medianPairedEdgeFit.ts';
@@ -83,7 +86,8 @@ export function cutMedianVehicleOpenings(medians:readonly MedianStripSpec[],road
   // Preserve the ORIGINAL conservative measured core exclusion even if a
   // lateral edge was fitted; fitting must not introduce new core occupancy.
   for(const rb of roundabouts){
-   if(!rb.curve?.measured||!rb.curve.circular)continue;
+   if(!ownsRoundaboutCore(rb.curve))continue;
+   if(!rb.curve.measured&&[original.yStart,original.yEnd].some(y=>Math.abs(y-.12-rb.ringLocalY)>.35))continue;
    const cut=roundaboutRibbonCut({x:original.ax,z:original.az},{x:original.bx,z:original.bz},{x:rb.info.cx,z:rb.info.cz},rb.outerRadiusM+original.widthM/2+.06);
    if(cut)cuts.push(cut);
   }

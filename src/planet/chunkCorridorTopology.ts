@@ -62,6 +62,9 @@
  * v0.1.85 inferredSidewalkFragments.ts runs after ownership cuts and before
  * drain covers; suppress only short internally disconnected inferred components.
  * Tests inferred-sidewalk-fragments.ts. Oversized existing topology remains refactor debt.
+ * v0.1.96 compact mapped loops retain paved identity; exact segment distance
+ * detects core intersections; no radial endpoint relocation for compact loops.
+ * Tests compact-roundabout-ownership.ts; visual acceptance pending.
  */
 
 import {pruneIsolatedInferredSidewalks} from './inferredSidewalkFragments.ts';
@@ -565,12 +568,14 @@ export function resolveChunkCorridorTopology(
           const da = Math.hypot(a.e - rb.info.cx, a.s - rb.info.cz);
           const db = Math.hypot(b.e - rb.info.cx, b.s - rb.info.cz);
           const dm = Math.hypot(mx - rb.info.cx, mz - rb.info.cz);
-          if (da < rb.exclusionRadiusM || db < rb.exclusionRadiusM || dm < rb.exclusionRadiusM) {
+          // Finite segment distance catches crossings between endpoint and
+          // midpoint samples; compact loops need no invented central island.
+          if (da < rb.exclusionRadiusM || db < rb.exclusionRadiusM || dm < rb.exclusionRadiusM || pointToSegmentDist2D(rb.info.cx,rb.info.cz,a.e,a.s,b.e,b.s).dist<rb.exclusionRadiusM) {
             segInRoundaboutZone[i] = true;
             leftEdgeMode[i] = 'none';
             rightEdgeMode[i] = 'none';
             // Clamp any vertex penetrating inside central island back out onto the carriageway ring
-            const minApproachR = rb.innerRadiusM + 0.65;
+            const minApproachR = rb.curve?.compactPaved?0:rb.innerRadiusM + 0.65;
             if (da < minApproachR && da > 0.05) {
               const s = minApproachR / da;
               a.e = rb.info.cx + (a.e - rb.info.cx) * s;

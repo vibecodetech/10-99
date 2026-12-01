@@ -6,6 +6,8 @@
  * Local metres and WGS84 degrees; deterministic bounded tessellation.
  * Road top/support share annular quads; island support reads actual upward faces.
  * No survey, approach widening, navigation or terrain mutation.
+ * v0.1.96 compact paved core emits one nondegenerate triangle per sector;
+ * no invented island, radial overlapping strips or analytic disk support.
  * Tests roundabout-curves.ts; world-reconstruction.md; CHANGELOG v0.1.55.
  */
 import {pushQuadUV,type PosNormUvBuf} from './chunkGeometryUtils.ts';
@@ -22,11 +24,15 @@ export function emitCircularCarriageway(buf:PosNormUvBuf,strips:SurfaceStripColl
   const a=i*2*Math.PI/plan.segments,b=(i+1)*2*Math.PI/plan.segments;
   const q=[point(inner,b),point(outer,b),point(outer,a),point(inner,a)] as const;
   const [u,v,w,t]=q;
-  pushQuadUV(buf,u.x,u.y,u.z,v.x,v.y,v.z,w.x,w.y,w.z,t.x,t.y,t.z,0,i*mid*2*Math.PI/plan.segments/8,1,(i+1)*mid*2*Math.PI/plan.segments/8);
+  // A compact paved core has no inner edge: emit exactly one triangle,
+  // not a zero-width annular quad with a degenerate second face. Planar
+  // UVs avoid repeated radial texture wedges across the compact pavement.
+  if(plan.compactPaved){for(const p of [u,v,w]){buf.pos.push(p.x,p.y,p.z);buf.norm.push(0,1,0);buf.uv.push(p.x/8,p.z/8);}}
+  else pushQuadUV(buf,u.x,u.y,u.z,v.x,v.y,v.z,w.x,w.y,w.z,t.x,t.y,t.z,0,i*mid*2*Math.PI/plan.segments/8,1,(i+1)*mid*2*Math.PI/plan.segments/8);
   // Outer skirt follows the same chords; vertical faces confer no support.
   pushQuadUV(buf,w.x,w.y-.3,w.z,w.x,w.y,w.z,v.x,v.y,v.z,v.x,v.y-.3,v.z);
   const p=vertex(point(mid,a)),r=vertex(point(mid,b));
-  strips.push({lat1:p[0],lon1:p[1],lat2:r[0],lon2:r[1],halfWidthM:(outer-inner)/2,startElevM:p[2],endElevM:r[2],kind:'roundabout',roadName:name,roadWidthM:outer-inner,triangles:project(...q)});
+  strips.push({lat1:p[0],lon1:p[1],lat2:r[0],lon2:r[1],halfWidthM:(outer-inner)/2,startElevM:p[2],endElevM:r[2],kind:'roundabout',roadName:name,roadWidthM:outer-inner,triangles:plan.compactPaved?[[vertex(u),vertex(v),vertex(w)]]:project(...q)});
  }
 }
 /** Read exact upward-facing island triangles, including dome height. */

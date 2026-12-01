@@ -6,6 +6,14 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.96-alpha] — Shared finite roundabout and splitter approach ownership
+- Owner recording 2026-11-30 18:52, v0.1.95: repeated median fragments, Queen Street pavement wedges and circular paint, sidewalk gaps, mixed material joins. Previous 90/90 geometry PASS did not prove visual repair; archived owner seam count was zero.
+- Actual Queen Street w_1428879341 archived 22-point compact loop (approx. 3.1m centreline radius) fell below generic half-width plus 3m detection gate. Admit explicitly identified near-circular closed compact loops as provisional paved cores with one nondegenerate top triangle per sector, no invented raised island, monument or landscaping. Retain current inferred width, not a survey.
+- Use one finite circular-core ownership predicate for measured and explicitly mapped closed circular cores across approach road mesh, exact obstacle footprints, sidewalk recovery and median candidate/clipping. Preserve unknown/open legacy guards, physical openings, grade separation and existing polygon budgets.
+- Clip approach overlap by actual affine grade band instead of rejecting a sloping segment solely on distant endpoint grade; suppress generic paint on removed road surfaces. No compact endpoint relocation.
+- Record finite grade-compatible opposing carriageway intervals independently of median/sidewalk ownership. Clip provisional opposing yellow centerline to their complement, preserving dash phase and ordinary unpaired roads. New paired-carriageway-paint.ts positive/negative mesh controls.
+- New actual archive compact-roundabout-ownership.ts regression, independent mesh/physical support and approach, grade, median and identity negative controls. Cloudflare and owner visual validation pending.
+
 ## [0.1.95-alpha] — Join median sections across verified owning-road splits
 - v0.1.94 Cloudflare 89/89 PASS and 96 ordinary-divider probes PASS; owner video still shows fragmentation, incomplete boundaries and other visual defects.
 - Permit directed owner-ID changes only at an exact existing mapped vehicle continuation, with reciprocal unique source station, compatible physical side, grade and intersecting finite cross-section. Simultaneous opposing-ID change requires its own verified seam. No name-only joins, reversed endpoints, or bridging real openings.

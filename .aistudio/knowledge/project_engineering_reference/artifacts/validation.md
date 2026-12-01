@@ -68,3 +68,7 @@ Prior exact revision 44423c37a6b1d9fee62ec1bba36e787a7beacc96: engineering run [
 
 
 Continuous repair requires exact-SHA local/deployed evidence, [triage](../../../../tests/browser/smoke_triage.py), and [loop acceptance gates](continuous-repair-loop.md). An unresolved failed predecessor must be diagnosed rather than hidden by a new build. A test fixture change must preserve negative and positive physical assertions.
+
+### v0.1.96 owner-video regression gates
+
+Baseline exact 31110811: Cloudflare build 520865c3-a4c2-4c69-a963-5a01df06f639 90/90 PASS, 5382 records, 0 integrity failures; visual defects remain, previous archived owner seam count 0. New suites compact-roundabout-ownership.ts and paired-carriageway-paint.ts registered, target 92 suites total, NOT RUN at commit preparation. Queen Street archived source fixture contains actual closed road plus four actual approach ways, controlled flat grade; independently probes 48 interior pavement points, actual exterior approaches, local grade and median exclusions. Paired paint tests emitted triangles for finite pairing, unrelated and two-way controls; archive must exercise partial intervals. No test weakening or unmeasured site acceptance. Full Cloudflare, deployed browser, actual owner-route physical traversal and performance pending. See recording-audit-register.md and CHANGELOG.md.

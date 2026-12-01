@@ -69,6 +69,10 @@
  * v0.1.71 roadMiterSection.ts shares exact section math with measured
  * roundabout approach finite sidewalk cuts; tests roundabout-approach-sidewalks.ts.
  * v0.1.82 guarded archived Belcan approach paint policy; civil-corridor-integration.ts.
+ * v0.1.96 finite paired-carriageway paint intervals preserve yellow only
+ * outside corroborated pairing; tests paired-carriageway-paint.ts.
+ * v0.1.96 compact and explicit closed roundabout core ownership shared with
+ * approach clipping; no generic paint on removed pavement. Tests compact-roundabout-ownership.ts.
  * v0.1.86 curbFinishPolicy.ts resolves each road side and median; roundabout
  * material selection includes yellow island support triangles. Unknown remains neutral.
  * v0.1.84 belcanMedianFinishEvidence.ts routes only eligible western approach
@@ -86,6 +90,7 @@ import type {WalkableBridgeDeck} from '../types.ts';
 import type {NarcoChunkData} from '../world/worldRegistryTypes.ts';
 import {emitCulvertStructures} from './chunkCulvertStructures.ts';
 import {buildContinuousBridge} from './chunkBridgeBuilder.ts';
+import {ownsRoundaboutCore} from './roundaboutCurvePlan.ts';
 import {clipApproachTop,emitClippedApproachTop} from './roundaboutApproachTop.ts';
 import {drapeRoadPaintTail} from './roadPaintDrape.ts';
 import {createJunctionGapIndex,emitJunctionGap} from './junctionGapGeometry.ts';
@@ -106,7 +111,7 @@ import {resolveCurbFinish,resolveMedianFinish} from '../world/curbFinishPolicy.t
 import {emitMedianGeometry} from './chunkMedianGeometry.ts';
 import {archivedBelcanCarriageway} from '../world/belcanCarriagewayEvidence.ts';
 import {princessMargaretDividedCarriageway} from '../world/princessMargaretCorridorEvidence.ts';
-import {shouldDrawOpposingCenterline,shouldDrawProvisionalEdgeLines} from './roadMarkingPolicy.ts';
+import {opposingCenterlineSpans,shouldDrawOpposingCenterline,shouldDrawProvisionalEdgeLines} from './roadMarkingPolicy.ts';
 import {
   resolveChunkCorridorTopology,
   type ResolvedChunkCorridor,
@@ -239,6 +244,8 @@ export function buildChunkRoadsGeometry(
     const finish=roadSurfaceFinish(rc.road),previous=junctionFinishes.get(p.key);
     junctionFinishes.set(p.key,previous===undefined||previous===finish?finish:'asphalt');
   }
+  // v0.1.96 explicit closed cores own their actual pavement; compact
+  // loops are not rendered as ordinary ribbons or planted islands.
   // Junction surfaces are emitted after ordinary pavement so the gap mesh
   // can subtract exact already-owned top triangles. Record candidates only.
   const junctionCandidates:import('./chunkCorridorTypes.ts').JunctionNodeInfo[]=[];
@@ -246,7 +253,7 @@ export function buildChunkRoadsGeometry(
     if (node.count < 2 || node.maxHalfW < 2.0 || node.insideRoundabout || !ownsJunction(node.key)) continue;
     // Circular cores own circulating pavement. Do not superimpose a generic
     // junction disk at a mapped ring connection, creating a bulging lobe.
-    if(corridor.roundabouts.some(rb=>{const d=Math.hypot(node.e-rb.info.cx,node.s-rb.info.cz);return rb.curve?.circular&&d>rb.innerRadiusM+.3&&d<rb.outerRadiusM-.3;}))continue;
+    if(corridor.roundabouts.some(rb=>{const d=Math.hypot(node.e-rb.info.cx,node.s-rb.info.cz);return (rb.curve?.compactPaved&&d<rb.outerRadiusM)||(rb.curve?.circular&&d>rb.innerRadiusM+.3&&d<rb.outerRadiusM-.3);}))continue;
     junctionCandidates.push(node);
   }
 
@@ -347,8 +354,9 @@ export function buildChunkRoadsGeometry(
           strip:{lat1:a.lat,lon1:a.lon,lat2:b.lat,lon2:b.lon,halfWidthM:halfW+.12,startElevM:a.rawElev+layerY,endElevM:b.rawElev+layerY,kind:'sidewalk',roadName,roadWidthM:width}});
         continue;
       }
-      // The measured ring owns its entire core; do not stack approach asphalt on it.
-      const residual=!isFootway&&!isRoundabout&&rc.segInRoundaboutZone[i]?clipApproachTop([ta,tb,tc,td],corridor.roundabouts):null;
+      // A measured or explicitly mapped closed ring owns its core; do
+      // not stack the same-grade approach pavement on it.
+      const residual=!isFootway&&!isRoundabout&&corridor.roundabouts.some(rb=>ownsRoundaboutCore(rb.curve))?clipApproachTop([ta,tb,tc,td],corridor.roundabouts):null;
       if(residual)emitClippedApproachTop(targetRoadBuf,residual,[ta,tb,tc,td],v0,v1,skirtDrop);
       else{
       pushQuadUV(targetRoadBuf, ta.x, ta.y, ta.z, tb.x, tb.y, tb.z, tc.x, tc.y, tc.z, td.x, td.y, td.z, 0, v0, 1, v1);
@@ -410,7 +418,7 @@ export function buildChunkRoadsGeometry(
 
       // Clean post-junction lane markings & zebra crosswalks (NEVER inside roundabout approaches!)
       // Small tangent-arc sectors retain continuous whole-way paint phase.
-      if (!roughRoad && usableLen > .05 && !rc.segInRoundaboutZone[i]) {
+      if (!roughRoad && usableLen > .05 && !rc.segInRoundaboutZone[i] && residual===null) {
         const markStart = trimStart + (startIsJunction ? 0.5 : 0);
         const markEnd = segLen - trimEnd - (endIsJunction ? 0.5 : 0);
         if (markEnd > markStart + .05) {
@@ -430,7 +438,11 @@ export function buildChunkRoadsGeometry(
               // Separate ways do not establish a lane count or observed paint.
               if(!archivedApproach||(road.lanes!==undefined&&road.lanes>1))emitDashedLine(laneWhite, a, b, segLen, markStart, markEnd, nx, nz, yMark, 0.11, 3.8, 3.4, arcDist[i]);
             } else if(shouldDrawOpposingCenterline(road)) {
-              emitDashedLine(laneYellow, a, b, segLen, markStart, markEnd, nx, nz, yMark, 0.12, 4.5, 3.2, arcDist[i]);
+              // Partial source pairing is independent of whether the whole
+              // edge was assigned median ownership. Do not paint an opposing
+              // traffic line through the known paired interval.
+              for(const [u,v] of opposingCenterlineSpans(segLen,markStart,markEnd,rc.pairedCarriagewayIntervals?.[i]))
+                emitDashedLine(laneYellow,a,b,segLen,u,v,nx,nz,yMark,.12,4.5,3.2,arcDist[i]);
             }
             // Do not invent continuous white gutters on the photographed downtown corridor.
             if(shouldDrawProvisionalEdgeLines(road)){
@@ -452,7 +464,9 @@ export function buildChunkRoadsGeometry(
       }
     }
 
-    if (roundabout) {
+    // Compact mapped loops retain one paved core, without invented raised
+    // island, curb ring, monument, vegetation or a second support disk.
+    if (roundabout && !roundabout.curve?.compactPaved) {
       const islandParts=[curb,redCurb,yellowCurb,turf].map(buf=>({buf,start:buf.pos.length}));
       const island = buildRoundaboutIsland(
         road,

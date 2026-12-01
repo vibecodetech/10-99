@@ -27,6 +27,11 @@
  * caller clips the complete core before caps/joins. Without ring evidence,
  * retain old exclusion. No source movement, survey or IO. Candidate.
  * v0.1.90 MedianStripSpec.polygonClips carries finite L3 obstacle polygons.
+ * v0.1.96 explicit closed circular cores also qualify for finite approach
+ * candidates; identical core ownership in road, pedestrian and median clipping.
+ * Depends on roundaboutCurvePlan.ts; tests compact-roundabout-ownership.ts.
+ * v0.1.96 retain actual finite paired intervals for roadMarkingPolicy.ts;
+ * tests paired-carriageway-paint.ts. No traffic rules or lane-count claim.
  * v0.1.87 medianWideningPolicy.ts extends finite corroborated widening profiles;
  * source station graph rejects unanchored wide gaps. Tests widening-dividers.ts.
  *   - Dual-carriageway pairing operates within the supplied chunk road array.
@@ -42,6 +47,7 @@
 
 // Compatibility export for existing topology, clearance and diagnostic callers.
 export {getEffectiveRoadWidth} from './roadDimensionPolicy.ts';
+import {ownsRoundaboutCore} from './roundaboutCurvePlan.ts';
 import {canPairCarriageways,finiteMedianSpan,medianGradesCompatible} from './medianPairPolicy.ts';
 import {planWideningSpan,selectWideningSpans,WIDENING_GAP_LIMIT_M,type WideningCandidate} from './medianWideningPolicy.ts';
 import {canRetainMedianCandidate} from './medianSpanLengthPolicy.ts';
@@ -196,6 +202,9 @@ export interface ResolvedRoadCorridor {
   rightSidewalkBreaks: Array<Array<[number, number]>>;
   segIsCulvert: boolean[];
   segInRoundaboutZone: boolean[];
+  /** Finite opposing carriageway evidence, independent of sidewalk or solid
+   * median ownership. Used by roadMarkingPolicy.ts; normalized per segment. */
+  pairedCarriagewayIntervals?:Array<Array<[number,number]>>;
   /** Measured circular approach: finite side cuts permit exterior sidewalk emission. */
   roundaboutSidewalkIntervals?:boolean[];
 }
@@ -297,6 +306,9 @@ export function resolveDualCarriagewayMedians(
 ): MedianStripSpec[] {
   const medians:MedianStripSpec[]=[];
   const major=resolvedRoads.filter(r=>r.isMajor&&!r.roundabout&&!r.isFootway);
+  // Rebuild transient paint provenance on every topology resolution; do
+  // not infer traffic direction from a subsequent sidewalk/median cut.
+  for(const r of major)r.pairedCarriagewayIntervals=Array.from({length:r.pts.length-1},()=>[]);
   const mix=(a:number,b:number,t:number)=>a+(b-a)*t;
   // Each pair is processed once for solid construction; both sides still
   // receive finite inner-sidewalk exclusions. No whole-segment overhang.
@@ -322,6 +334,9 @@ export function resolveDualCarriagewayMedians(
     for(const {i,j,span,expanded} of selectWideningSpans(candidates)){
         const p=a.pts[i],q=a.pts[i+1],u=b.pts[j],v=b.pts[j+1];
         const {lo,hi,side,width,offset,nx,nz}=span;
+        // Accepted finite opposing-road pairing already verified grade and
+        // direction. Record it even if a solid island is too narrow or cut.
+        a.pairedCarriagewayIntervals![i].push([lo,hi]);
         const mode=side<0?a.leftEdgeMode:a.rightEdgeMode,breaks=side<0?a.leftSidewalkBreaks:a.rightSidewalkBreaks;
         // Inner pedestrian exclusion and solid island admission are different
         // decisions. A finite compatible opposing way can enter the ring zone
@@ -331,13 +346,14 @@ export function resolveDualCarriagewayMedians(
         if(!a.segInRoundaboutZone[i]&&hi-lo>=.995)mode[i]='median';
         else breaks[i].push([lo,hi]);
         if(ai>=bi||width<.45)continue;
-        // Only measured circular core context permits a finite approach candidate.
+        // The shared finite emitted core, not the survey status alone,
+        // permits an approach candidate to survive to exact obstacle clipping.
         if(a.segInRoundaboutZone[i]||b.segInRoundaboutZone[j]){
           const near=roundabouts.filter(rb=>Math.min(
             pointToSegmentDist2D(rb.info.cx,rb.info.cz,p.e,p.s,q.e,q.s).dist,
             pointToSegmentDist2D(rb.info.cx,rb.info.cz,u.e,u.s,v.e,v.s).dist
           )<=rb.exclusionRadiusM+Math.max(a.halfW,b.halfW));
-          if(!near.length||near.some(rb=>!rb.curve?.circular||!rb.curve.measured))continue;
+          if(!near.length||near.some(rb=>!ownsRoundaboutCore(rb.curve)))continue;
         }
         const len=Math.hypot(q.e-p.e,q.s-p.s);
         // Preserve finite source subdivisions until the shared station join pass.

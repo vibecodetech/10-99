@@ -5,6 +5,8 @@
  * roadSurfaceTriangles.ts (types), medianTaperProfile.ts.
  * Consumer medianVehicleOpenings.ts; topology supplies actual junction/landing context.
  * v0.1.83 roundaboutApproachTop.ts supplies the same residual approach triangles.
+ * v0.1.96 use the same owned-core query as chunkRoadBuilder.ts, including
+ * compact paved sectors and explicit closed rings; no zone-only mismatch.
  * Public roadTopFootprints, medianRoadOverlap, medianRoadCut, FootprintContext, RoadTopFootprint.
  * v0.1.88 retain the actual clipped parameter polygon and road identity;
  * medianPairedEdgeFit.ts uses this to distinguish side encroachment.
@@ -23,6 +25,7 @@
  * Knowledge world-reconstruction.md/core-dependencies.md; CHANGELOG v0.1.80.
  * Candidate; Cloudflare/owner validation pending.
  */
+import {ownsRoundaboutCore} from './roundaboutCurvePlan.ts';
 import {clipApproachTop} from './roundaboutApproachTop.ts';
 import type {MedianStripSpec,ResolvedRoadCorridor,JunctionNodeInfo,RoundaboutEnvelope} from './chunkCorridorTypes.ts';
 import {roadMiterSection} from './roadMiterSection.ts';
@@ -60,6 +63,7 @@ export function roadTopFootprints(r:ResolvedRoadCorridor,c:FootprintContext=EMPT
   return out;
  }
  const pts=r.pts,n=pts.length;
+ const clipOwnedCore=Boolean(c.roundabouts?.some(rb=>ownsRoundaboutCore(rb.curve)));
  if(n<2)return out;
  const closed=n>=4&&Math.hypot(pts[0].e-pts[n-1].e,pts[0].s-pts[n-1].s)<2.2;
  const sections=pts.map((p,i)=>{
@@ -75,7 +79,7 @@ export function roadTopFootprints(r:ResolvedRoadCorridor,c:FootprintContext=EMPT
   // Match the ordinary builder's continuation/endpoint extension rules.
   const end=!closed&&i===n-2&&!c.junctions.get(b.key)?.continuation? .12:0;
   const shift=(p:P,m:number):P=>({x:p.x+ux*m,z:p.z+uz*m,y:p.y});
-  append([shift(sections[i][0],first),shift(sections[i][1],first),shift(sections[i+1][1],end),shift(sections[i+1][0],end)],ux,uz,Boolean(r.segInRoundaboutZone[i]));
+  append([shift(sections[i][0],first),shift(sections[i][1],first),shift(sections[i+1][1],end),shift(sections[i+1][0],end)],ux,uz,!r.roundabout&&clipOwnedCore);
  }
  return out;
 }
