@@ -11,6 +11,7 @@
  * v0.1.110 distinguishes legitimate transverse exterior shoulders from internal walls.
  * v0.1.112 same-reservation grade weld, separate-grade core controls.
  * v0.1.114 tests numerical contacts on thin finite residuals and a true outside query.
+ * v0.1.115 acute-tip negative and real edge contact positive controls.
  * v0.1.104 wide/narrow/wide connected finish and separate narrow control.
  * Knowledge recording-audit-register.md; CHANGELOG v0.1.104-alpha.
  */
@@ -18,6 +19,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as T from 'three';
 import {planDividerAreas,type DividerFace} from '../src/planet/dividerAreaPlan.ts';
+import {dividerContactPoints,pointInFiniteDividerFace} from '../src/planet/dividerFaceContact.ts';
 import {faceHeightAt} from '../src/planet/dividerGradeWeld.ts';
 import {dividerPhysicalExclusions} from '../src/planet/dividerPhysicalExclusions.ts';
 import {northFrontLandingSections} from '../src/planet/northFrontLanding.ts';
@@ -41,6 +43,16 @@ const thin:DividerFace={minX:0,maxX:10,minZ:0,maxZ:.0001,source:m('thin-contact'
 assert.ok(Math.abs(faceHeightAt(thin,{x:5,z:-5e-8})-1.5)<1e-9);
 assert.ok(Math.abs(faceHeightAt(thin,{x:5,z:.00005})-1.5)<1e-9);
 assert.throws(()=>faceHeightAt(thin,{x:5,z:-.001}),/outside finite face/);
+// Expanded half-planes falsely admit both remote vertices beyond a thin
+// acute tip. The polygons are genuinely disjoint; neither may own a seam.
+const acute=[{x:0,z:0},{x:10,z:-.0001},{x:10,z:.0001}];
+const beyond=[{x:-.003,z:0},{x:-.001,z:0},{x:-.002,z:.01}];
+assert.equal(pointInFiniteDividerFace(beyond[1],acute),false);
+assert.equal(dividerContactPoints(acute,beyond).length,0);
+assert.equal(pointInFiniteDividerFace({x:-5e-8,z:0},acute),true);
+const touching=[{x:10,z:-.0001},{x:11,z:0},{x:10,z:.0001}];
+assert.ok(dividerContactPoints(acute,touching).some(p=>p.x===10&&p.z===.0001));
+assert.ok(dividerContactPoints(acute,touching).some(p=>p.x===10&&p.z===-.0001));
 const spans=[m('a',0,10),m('b',8,20),m('c',20,30)];
 const plan=planDividerAreas(spans,[],context);
 const area=(faces:typeof plan.concrete)=>faces.reduce((s,f)=>s+Math.abs(signedPolygonArea(f.ring)),0);

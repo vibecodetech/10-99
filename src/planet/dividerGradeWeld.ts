@@ -14,12 +14,13 @@
  * multi-height contact or impossible height query fails explicitly.
  * v0.1.114 uses metre-space edge projection for numerical contact witnesses;
  * thin faces no longer depend on a dimensionless barycentric tolerance.
+ * v0.1.115 shares finite contact membership with dividerFaceContact.ts.
  * Tests divider-area-reconstruction.ts; knowledge core-dependencies.md,
  * recording-audit-register.md; CHANGELOG v0.1.112 candidate.
  */
 import {FiniteBoundsIndex} from './finiteBoundsIndex.ts';
-import {dividerContactPoints} from './dividerFaceContact.ts';
-import {signedPolygonArea,type XZ} from './finitePolygonDifference.ts';
+import {dividerContactPoints,pointInFiniteDividerFace} from './dividerFaceContact.ts';
+import {type XZ} from './finitePolygonDifference.ts';
 import type {MedianPolygonBudget} from './medianPolygonBudget.ts';
 import type {DividerFace} from './dividerAreaPlan.ts';
 import type {RoadSurfacePoint as P} from './roadSurfaceTriangles.ts';
@@ -31,11 +32,6 @@ export function compatibleReservationGrade(a:DividerFace,b:DividerFace,points:re
  const shared=a.source.dividerBoundaryOwners?.some(id=>b.source.dividerBoundaryOwners?.includes(id))??false;
  const tolerance=shared?.35:.03;
  return points.length>0&&points.every(p=>Math.abs(heightAt(a,p)-heightAt(b,p))<=tolerance);
-}
-/** Include only finite convex interior and actual boundary. */
-function contains(f:DividerFace,p:XZ):boolean{
- const sign=Math.sign(signedPolygonArea(f.ring));
- return !!sign&&f.ring.every((a,i)=>{const b=f.ring[(i+1)%f.ring.length];return sign*cross(a,b,p)>=-EPS*Math.hypot(b.x-a.x,b.z-a.z);});
 }
 /** Split only at actual finite contact points on this original edge. */
 function splitEdge(a:P,b:P,points:readonly XZ[]):XZ[]{
@@ -61,7 +57,7 @@ export function weldDividerFaces(group:readonly DividerFace[],heightAt:HeightAt,
   const outline=f.ring.flatMap((a,i)=>splitEdge(a,f.ring[(i+1)%f.ring.length],contacts));
   budget.charge(outline.length*near.length);
   const ring=outline.map(p=>{
-   const heights=near.filter(q=>contains(q,p)).map(q=>heightAt(q,p));
+   const heights=near.filter(q=>pointInFiniteDividerFace(p,q.ring)).map(q=>heightAt(q,p));
    if(!heights.length||heights.some(y=>!Number.isFinite(y)))throw Error('Missing divider grade witness '+f.source.roadId);
    if(Math.max(...heights)-Math.min(...heights)>.35+EPS)throw Error('Conflicting shared divider grades '+f.source.roadId);
    return {...p,y:heights.reduce((sum,y)=>sum+y,0)/heights.length};
