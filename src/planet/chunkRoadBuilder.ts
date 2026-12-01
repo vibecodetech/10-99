@@ -38,6 +38,8 @@
  * clips newly generated carriageway paint to actual mitered top triangles.
  * v0.1.43 all-explicit-unpaved junctions use rough finish; mixed/unknown junctions,
  * bridges and independent paths retain prior finish. Resolved sidewalk sides govern ribbons.
+ * v0.1.109 civilPavementClip.ts shares exact building occupancy across ordinary
+ * road tops, paint, support and junction exclusions; divider ownership after union.
  * v0.1.108 dividerPhysicalExclusions subtracts finite building rings and actual uncovered drains.
  * File: src/planet/chunkRoadBuilder.ts; layer L3, owns emitted geometry and support records.
  * Consumer: src/planet/narcoChunk3dManager.ts. Public: buildChunkRoadsGeometry, ChunkRoadGeometries, RoundaboutIslandSpec.
@@ -120,6 +122,7 @@ import {emitMeasuredPavement} from './measuredPavementGeometry.ts';
 import {resolveCurbFinish,resolveMedianFinish} from '../world/curbFinishPolicy.ts';
 import {emitDividerAreas} from './dividerAreaMesh.ts';
 import {dividerPhysicalExclusions} from './dividerPhysicalExclusions.ts';
+import {createPavementExclusionIndex,clipPavementTop} from './civilPavementClip.ts';
 import {archivedBelcanCarriageway} from '../world/belcanCarriagewayEvidence.ts';
 import {princessMargaretDividedCarriageway} from '../world/princessMargaretCorridorEvidence.ts';
 import {opposingCenterlineSpans,shouldDrawOpposingCenterline,shouldDrawProvisionalEdgeLines,shouldDrawDividedLaneLine} from './roadMarkingPolicy.ts';
@@ -196,6 +199,9 @@ export function buildChunkRoadsGeometry(
 
   // Resolve partner way identity once for exact shared pedestrian seams.
   const roadById=new Map(corridor.roads.map(r=>[r.road.id,r]));
+  // The existing corrected finite building-ring policy also protects road tops.
+  const buildingPolygons=dividerPhysicalExclusions([],[],{records:chunk.buildings,lat:anchorLat,lon:anchorLon,my:metersPerLat,mx:metersPerLon});
+  const groundExclusions=createPavementExclusionIndex(buildingPolygons);
   const landingSections=northFrontLandingSections(chunk.roads,metersPerLat,metersPerLon);
   const supportTriangles = createRoadSurfaceProjector(anchorLat,anchorLon,metersPerLat,metersPerLon);
   // Plan whole returns before shortening either straight sidewalk. The plan
@@ -351,8 +357,8 @@ export function buildChunkRoadsGeometry(
       const ux = (b.e - a.e) / segLen, uz = (b.s - a.s) / segLen;
       const shift = (v: {x:number;y:number;z:number}, m:number) => ({x:v.x+ux*m,y:v.y,z:v.z+uz*m});
       // Exact joined cross-sections need no independent endpoint overhang.
-      const first = roadEndpointOverhang(pts,i,road.id,corridor.junctions,isClosedLoop);
-      const last = roadEndpointOverhang(pts,i+1,road.id,corridor.junctions,isClosedLoop);
+      const first = roadEndpointOverhang(pts,i,road.id,corridor.junctions,isClosedLoop,landingSections);
+      const last = roadEndpointOverhang(pts,i+1,road.id,corridor.junctions,isClosedLoop,landingSections);
       const ta=shift(lA,first), tb=shift(rA,first), tc=shift(rB,last), td=shift(lB,last);
       const v0 = arcDist[i] / 8.0;
       const v1 = arcDist[i + 1] / 8.0;
@@ -368,7 +374,9 @@ export function buildChunkRoadsGeometry(
       }
       // A measured or explicitly mapped closed ring owns its core; do
       // not stack the same-grade approach pavement on it.
-      const residual=!isFootway&&!isRoundabout&&corridor.roundabouts.some(rb=>ownsRoundaboutCore(rb.curve))?clipApproachTop([ta,tb,tc,td],corridor.roundabouts):null;
+      const coreResidual=!isFootway&&!isRoundabout&&corridor.roundabouts.some(rb=>ownsRoundaboutCore(rb.curve))?clipApproachTop([ta,tb,tc,td],corridor.roundabouts):null;
+      // Clip only occupied ground area, keeping the remaining mesh and support.
+      const residual=!isFootway&&!isRoundabout?clipPavementTop([ta,tb,tc,td],coreResidual,groundExclusions):coreResidual;
       if(residual)emitClippedApproachTop(targetRoadBuf,residual,[ta,tb,tc,td],v0,v1,skirtDrop);
       else{
       pushQuadUV(targetRoadBuf, ta.x, ta.y, ta.z, tb.x, tb.y, tb.z, tc.x, tc.y, tc.z, td.x, td.y, td.z, 0, v0, 1, v1);
@@ -430,7 +438,7 @@ export function buildChunkRoadsGeometry(
 
       // Clean post-junction lane markings & zebra crosswalks (NEVER inside roundabout approaches!)
       // Small tangent-arc sectors retain continuous whole-way paint phase.
-      if (!roughRoad && usableLen > .05 && !rc.segInRoundaboutZone[i] && residual===null) {
+      if (!roughRoad && usableLen > .05 && !rc.segInRoundaboutZone[i] && coreResidual===null) {
         const markStart = trimStart + (startIsJunction ? 0.5 : 0);
         const markEnd = segLen - trimEnd - (endIsJunction ? 0.5 : 0);
         if (markEnd > markStart + .05) {
@@ -470,8 +478,8 @@ export function buildChunkRoadsGeometry(
           } else if (width >= 5.8 && usableLen > 5.5 && shouldDrawOpposingCenterline(road)) {
             emitDashedLine(laneWhite, a, b, segLen, markStart, markEnd, nx, nz, yMark, 0.1, 3.0, 4.0, arcDist[i]);
           }
-          drapeRoadPaintTail(laneWhite,whiteStart,[ta,tb,tc,td]);
-          drapeRoadPaintTail(laneYellow,yellowStart,[ta,tb,tc,td]);
+          drapeRoadPaintTail(laneWhite,whiteStart,[ta,tb,tc,td],residual??undefined);
+          drapeRoadPaintTail(laneYellow,yellowStart,[ta,tb,tc,td],residual??undefined);
         }
       }
     }
@@ -527,22 +535,25 @@ export function buildChunkRoadsGeometry(
     createRoadSurfaceVertexProjector(anchorLat,anchorLon,metersPerLat,metersPerLon));
 
   // Construct complete finite divider area before residual junction pavement.
-  // v0.1.102 uses actual facing pavement edges, never legacy inferred strips. Ownership filters
-  // still prevent a duplicated source road from emitting in two chunks.
+  // Plan the complete local island before filtering emitted ownership.
+  // Filtering candidates first manufactured false curb seams.
   const medianRoads=new Map(chunk.roads.map(r=>[r.id,r]));
   if(!corridor.dividerCandidates)throw Error('Missing authoritative divider candidates');
-  emitDividerAreas(corridor.dividerCandidates.filter(m=>ownsRoad(m.roadId)),corridor.roads,
-    {junctions:corridor.junctions,landings:landingSections,roundabouts:corridor.roundabouts,metric:{metersPerLat,metersPerLon}},
+  emitDividerAreas(corridor.dividerCandidates,corridor.roads,
+    {junctions:corridor.junctions,landings:landingSections,roundabouts:corridor.roundabouts,groundExclusions,metric:{metersPerLat,metersPerLon}},
     corridor.roundabouts,m=>{const finish=resolveMedianFinish(m,medianRoads.get(m.roadId)).finish;return finish==='red'?redCurb:finish==='yellow'?yellowCurb:curb;},
-    turf,strips,supportTriangles,dividerPhysicalExclusions(corridor.waterwaySegments,corridor.measuredPavements??[],
-      {records:chunk.buildings,lat:anchorLat,lon:anchorLon,my:metersPerLat,mx:metersPerLon}));
+    turf,strips,supportTriangles,[...dividerPhysicalExclusions(corridor.waterwaySegments,corridor.measuredPavements??[]),...buildingPolygons],m=>ownsRoad(m.roadId));
 
   // Fill only residual junction pavement not already supplied by the actual
   // local road/sidewalk tops. Avoid duplicate round patches and phantom support.
   if(junctionCandidates.length){
     const candidates=createJunctionGapIndex(strips,anchorLat,anchorLon,metersPerLat,metersPerLon);
     for(const node of junctionCandidates){
-      const gap=emitJunctionGap(surfaceBuffer(junctionFinishes.get(node.key)??'asphalt'),node,anchorLat,anchorLon,metersPerLat,metersPerLon,candidates(node));
+      // A residual junction fan must not reintroduce pavement through buildings.
+      const r=node.maxHalfW*1.1,y=node.y+node.maxLayer;
+      const footprint=[{x:node.e-r,z:node.s-r},{x:node.e+r,z:node.s+r}];
+      const blockers=groundExclusions(footprint).map(b=>b.ring.map(q=>({...q,y})) as unknown as readonly [import('./roadSurfaceTriangles.ts').RoadSurfacePoint,import('./roadSurfaceTriangles.ts').RoadSurfacePoint,import('./roadSurfaceTriangles.ts').RoadSurfacePoint]);
+      const gap=emitJunctionGap(surfaceBuffer(junctionFinishes.get(node.key)??'asphalt'),node,anchorLat,anchorLon,metersPerLat,metersPerLon,[...candidates(node),...blockers]);
       if(gap)disks.push(gap);
     }
   }

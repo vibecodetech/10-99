@@ -313,3 +313,7 @@ roadMiterSection.ts exports roadEndpointOverhang; consumers chunkRoadBuilder.ts,
 ### v0.1.108 active corridor cache and physical exclusions
 - narcoChunk3dManager.ts -> residentCorridorCache.ts -> chunkCorridorTopology.ts, localWgs84Metric.ts, constructionElevationTrace.ts and constructionElevationMemo.ts. Active source identity/elevation trace cache; mesh lifecycle remains manager-owned. Tests construction-elevation-dependencies.ts.
 - chunkRoadBuilder.ts -> dividerPhysicalExclusions.ts -> resolveAlbertFrontage, source building types, actual drainCover metadata. Finite source building triangles and uncovered drain polygons subtract from divider plan. Tests divider-road-edge-reconstruction.ts. Manager turf mesh participates in actual visible-surface ray probes. Full generated source inventory not regenerated.
+
+
+### v0.1.109 live civil surface ownership
+- chunkRoadBuilder.ts uses dividerPhysicalExclusions.ts to build finite corrected ground building polygons once per construction. civilPavementClip.ts uses indexed finite polygons and bounded residual triangles for ordinary road mesh/support and medianRoadFootprint.ts; roadPaintDrape.ts consumes actual residual triangles. Junction fan excludes the same polygons. dividerAreaMesh.ts plans all local candidates before face/exterior emission ownership filtering; tests divider-area-reconstruction.ts. roadMiterSection.ts receives landing context from road/footprint/divider edge consumers. Tests building-corridor-clearance.ts. Full generated inventory outstanding.

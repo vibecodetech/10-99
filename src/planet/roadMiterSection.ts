@@ -3,6 +3,7 @@
  * L3 pure metric geometry, no state, mesh, terrain or source mutation.
  * Depends on chunkCorridorTypes.ts and northFrontLanding.ts. Consumers
  * chunkRoadBuilder.ts, medianRoadFootprint.ts, dividerRoadEdges.ts and roundaboutApproachSidewalks.ts. Public roadMiterSection, roadSharedSection, roadEndpointOverhang.
+ * v0.1.109 removes approach overhang at verified North Front landing.
  * v0.1.106 shared endpoint overhang keeps inferred divider and actual pavement boundaries identical.
  * v0.1.105 selects only the participating owner at a multi-leg junction.
  * Local east/south metres, dimensionless normal and scale. Deterministic.
@@ -24,8 +25,10 @@ export function roadSharedSection(node:JunctionNodeInfo|undefined,roadId:string)
 /** The live pavement's 12cm finite terminal overhang is applied only at
  * unjoined endpoints. All physical edge consumers use the same signed metres. */
 export function roadEndpointOverhang(pts:readonly CorridorVertex[],i:number,roadId:string,
- junctions:ReadonlyMap<string,JunctionNodeInfo>,closed:boolean):number{
- if(closed||roadSharedSection(junctions.get(pts[i].key),roadId))return 0;
+ junctions:ReadonlyMap<string,JunctionNodeInfo>,closed:boolean,landings?:LandingSections):number{
+ // A verified bridge landing already shares its physical cross-section.
+ const landing=(roadId===NORTH_FRONT_BEFORE&&i===pts.length-1||roadId===NORTH_FRONT_AFTER&&i===0)&&landings?.has(pts[i].key);
+ if(closed||landing||roadSharedSection(junctions.get(pts[i].key),roadId))return 0;
  return i===0?-.12:i===pts.length-1?.12:0;
 }
 export function roadMiterSection(pts:readonly CorridorVertex[],i:number,roadId:string,

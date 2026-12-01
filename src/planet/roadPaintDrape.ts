@@ -8,6 +8,7 @@
  * Contract: intersect each newly appended paint triangle with the two emitted
  * pavement triangles in XZ, interpolate exact plane elevation, add 0.018 m lift.
  * Deterministic; empty/degenerate intersections emit nothing; invalid tail throws.
+ * v0.1.109 accepts residual top triangles after ground exclusions.
  * Limits: per-segment top only, junction overlap/paint survey remain separate.
  * Knowledge world-reconstruction.md; CHANGELOG v0.1.44; validation pending.
  */
@@ -53,14 +54,14 @@ function emit(buf:PosNormUvBuf,poly:XZ[],a:P,b:P,c:P):void{
   buf.uv.push(0,0,1,0,0,1);
  }
 }
-export function drapeRoadPaintTail(buf:PosNormUvBuf,start:number,quad:RoadSurfaceQuad):void{
+export function drapeRoadPaintTail(buf:PosNormUvBuf,start:number,quad:RoadSurfaceQuad,residual?:readonly (readonly[P,P,P])[]):void{
  if(!Number.isInteger(start)||start<0||start>buf.pos.length||start%9||buf.pos.length%9)throw Error('Invalid road paint triangle tail');
  if(start===buf.pos.length)return;
  const source=buf.pos.slice(start);buf.pos.length=start;buf.norm.length=start;buf.uv.length=start/3*2;
  const [a,b,c,d]=quad;
  for(let i=0;i<source.length;i+=9){
   const poly=[0,3,6].map(k=>({x:source[i+k],z:source[i+k+2]}));
-  emit(buf,clip(poly,a,b,c),a,b,c);
-  emit(buf,clip(poly,a,c,d),a,c,d);
+  // Paint follows the actual surviving pavement instead of the original quad.
+  for(const [u,v,w] of residual??[[a,b,c],[a,c,d]] as const)emit(buf,clip(poly,u,v,w),u,v,w);
  }
 }

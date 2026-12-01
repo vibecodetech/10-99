@@ -5,6 +5,7 @@
  * Consumers dividerEdgeCells.ts and tests/divider-road-edge-reconstruction.ts.
  * Public dividerRoadGroups, groupAxis, facingRoadEdges, sampleDividerEdge.
  * Local east/south/up metres; stations are projections on a single group axis.
+ * v0.1.109 passes verified bridge landing sections to shared overhang policy.
  * Uses exactly the ordinary road builder's miter cross sections and signed
  * finite terminal overhang (v0.1.106). Retains unextended source stations for
  * paint and sidewalk ownership fractions. Does not
@@ -87,8 +88,8 @@ export function facingRoadEdges(group:readonly IndexedDividerRoad[],axis:Divider
     const sourceS0=station(baseA,axis),sourceS1=station(baseB,axis);
     if(Math.abs(sourceS1-sourceS0)<.05)continue;
     const shift=(v:P,m:number):P=>({x:v.x+dx/len*m,z:v.z+dz/len*m,y:v.y});
-    const a=shift(baseA,roadEndpointOverhang(r.pts,i,r.road.id,context.junctions,closed));
-    const b=shift(baseB,roadEndpointOverhang(r.pts,i+1,r.road.id,context.junctions,closed));
+    const a=shift(baseA,roadEndpointOverhang(r.pts,i,r.road.id,context.junctions,closed,context.landings));
+    const b=shift(baseB,roadEndpointOverhang(r.pts,i+1,r.road.id,context.junctions,closed,context.landings));
     const s0=station(a,axis),s1=station(b,axis);
     if(Math.abs(s1-s0)<.05)continue;
     // Reject a folded edge rather than matching the wrong facing side.

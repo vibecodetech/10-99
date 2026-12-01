@@ -16,6 +16,7 @@
  * v0.1.102 accepts an exact zero-width terminal tip when the other end is
  * positive; production defining edge owners request zero transverse reserve.
  * Local east/up/south metres; station fraction and lateral metres for clipping.
+ * v0.1.109 civilPavementClip.ts shares ground building exclusion with road mesh.
  * v0.1.106 shared roadEndpointOverhang is also consumed by dividerRoadEdges.ts.
  * v0.1.105 roadSharedSection keeps actual through-road endpoint slack in
  * parity with the live builder without exempting the third vehicle branch.
@@ -32,13 +33,14 @@
  * Candidate; Cloudflare/owner validation pending.
  */
 import {ownsRoundaboutCore} from './roundaboutCurvePlan.ts';
+import {clipPavementTop,type PavementExclusionIndex} from './civilPavementClip.ts';
 import {clipApproachTop} from './roundaboutApproachTop.ts';
 import type {MedianStripSpec,ResolvedRoadCorridor,JunctionNodeInfo,RoundaboutEnvelope} from './chunkCorridorTypes.ts';
 import {roadMiterSection,roadEndpointOverhang} from './roadMiterSection.ts';
 import type {LandingSections} from './northFrontLanding.ts';
 import type {RoadSurfacePoint as P} from './roadSurfaceTriangles.ts';
 import {medianWidthAt} from './medianTaperProfile.ts';
-export type FootprintContext={junctions:ReadonlyMap<string,JunctionNodeInfo>;landings:LandingSections;roundabouts?:readonly RoundaboutEnvelope[];metric?:{metersPerLat:number;metersPerLon:number}};
+export type FootprintContext={junctions:ReadonlyMap<string,JunctionNodeInfo>;landings:LandingSections;roundabouts?:readonly RoundaboutEnvelope[];groundExclusions?:PavementExclusionIndex;metric?:{metersPerLat:number;metersPerLon:number}};
 type Tri=readonly[P,P,P];
 export type RoadTopFootprint={roadId?:string;tri:Tri;ux:number;uz:number;minX:number;maxX:number;minZ:number;maxZ:number};
 type Param={t:number;l:number};
@@ -50,7 +52,8 @@ export function roadTopFootprints(r:ResolvedRoadCorridor,c:FootprintContext=EMPT
  if(r.isFootway||r.road.bridge)return [];
  const out:RoadTopFootprint[]=[];
  const append=(q:readonly[P,P,P,P],ux:number,uz:number,clipCore=false)=>{
-  const residual=clipCore?clipApproachTop(q,c.roundabouts??[]):null;
+  const core=clipCore?clipApproachTop(q,c.roundabouts??[]):null;
+  const residual=!r.roundabout&&c.groundExclusions?clipPavementTop(q,core,c.groundExclusions):core;
   for(const tri of residual??[[q[0],q[1],q[2]],[q[0],q[2],q[3]]] as const){
    if(!tri.every(p=>[p.x,p.y,p.z].every(Number.isFinite)))throw Error('Nonfinite road footprint '+r.road.id);
    if(Math.abs(cross(...tri))<=EPS)continue;
@@ -83,9 +86,9 @@ export function roadTopFootprints(r:ResolvedRoadCorridor,c:FootprintContext=EMPT
   const a=pts[i],b=pts[i+1],dx=b.e-a.e,dz=b.s-a.s,len=Math.hypot(dx,dz);
   if(len<.05)continue;
   const ux=dx/len,uz=dz/len;
-  const first=roadEndpointOverhang(pts,i,r.road.id,c.junctions,closed);
+  const first=roadEndpointOverhang(pts,i,r.road.id,c.junctions,closed,c.landings);
   // Match the ordinary builder's continuation/endpoint extension rules.
-  const end=roadEndpointOverhang(pts,i+1,r.road.id,c.junctions,closed);
+  const end=roadEndpointOverhang(pts,i+1,r.road.id,c.junctions,closed,c.landings);
   const shift=(p:P,m:number):P=>({x:p.x+ux*m,z:p.z+uz*m,y:p.y});
   append([shift(sections[i][0],first),shift(sections[i][1],first),shift(sections[i+1][1],end),shift(sections[i+1][0],end)],ux,uz,!r.roundabout&&clipOwnedCore);
  }

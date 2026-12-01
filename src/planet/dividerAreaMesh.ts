@@ -9,6 +9,8 @@
  * of the full landscaped union. No per-strip cap, beam or legacy fallback.
  * Float32 mesh positions are the exact support-triangle source. Plan errors
  * propagate before buffer mutation; no silently omitted unsafe footprint.
+ * v0.1.109 plans full local union before filtering face/exterior ownership;
+ * source ownership seams never become curb or turf borders.
  * v0.1.102 caller supplies finite water/measured pavement exclusions; no
  * surveyed outline, cross-chunk ownership or volumetric collision claim.
  * Tests divider-area-reconstruction.ts; knowledge core-dependencies.md and
@@ -39,9 +41,10 @@ function top(f:DividerFace,buf:PosNormUvBuf,project:Project):DeckTriangle[]{
 }
 /** Exact top ownership and conservative source metadata. Collect faces
  * into one support record per source and layer, not one record per triangle. */
-function emitLayer(faces:DividerFace[],edges:readonly (readonly[P,P])[],buffer:(m:MedianStripSpec)=>PosNormUvBuf,strips:SurfaceStripCollider[],project:Project,height:number,offset:number):void{
+function emitLayer(faces:DividerFace[],edges:readonly (readonly[P,P])[],buffer:(m:MedianStripSpec)=>PosNormUvBuf,strips:SurfaceStripCollider[],project:Project,height:number,offset:number,owns:(m:MedianStripSpec)=>boolean):void{
  const bySource=new Map<MedianStripSpec,DeckTriangle[]>();
  for(const f of faces){
+  if(!owns(f.source))continue;
   const triangles=top(f,buffer(f.source),project);
   if(!triangles.length)continue;
   const list=bySource.get(f.source)??[];list.push(...triangles);bySource.set(f.source,list);
@@ -61,16 +64,18 @@ function emitLayer(faces:DividerFace[],edges:readonly (readonly[P,P])[],buffer:(
   const e=2e-6;
   const f=index.query({minX:Math.min(a.x,b.x)-e,maxX:Math.max(a.x,b.x)+e,minZ:Math.min(a.z,b.z)-e,maxZ:Math.max(a.z,b.z)+e}).find(f=>match(a,b,f));
   if(!f)throw Error('Unowned divider perimeter edge');
+  // Filter the already computed exterior, never the physical union.
+  if(!owns(f.source))continue;
   pushQuadUV(buffer(f.source),a.x,a.y-height,a.z,a.x,a.y,a.z,b.x,b.y,b.z,b.x,b.y-height,b.z);
  }
 }
-export function emitDividerAreas(candidates:readonly MedianStripSpec[],roads:readonly ResolvedRoadCorridor[],context:FootprintContext,roundabouts:readonly RoundaboutEnvelope[],curb:(m:MedianStripSpec)=>PosNormUvBuf,turf:PosNormUvBuf,strips:SurfaceStripCollider[],project:Project,exclusions:readonly BoundedPolygon[]=[]):void{
+export function emitDividerAreas(candidates:readonly MedianStripSpec[],roads:readonly ResolvedRoadCorridor[],context:FootprintContext,roundabouts:readonly RoundaboutEnvelope[],curb:(m:MedianStripSpec)=>PosNormUvBuf,turf:PosNormUvBuf,strips:SurfaceStripCollider[],project:Project,exclusions:readonly BoundedPolygon[]=[],owns:(m:MedianStripSpec)=>boolean=()=>true):void{
  if(!candidates.length)return;
  const plan=planDividerAreas(candidates,roads,context,roundabouts,exclusions);
  // Both layers append atomically even if an exterior edge fails ownership.
  const buffers=[...new Set([...candidates.map(curb),turf])],snapshot=[...buffers.flatMap(b=>[b.pos,b.norm,b.uv]),strips].map(a=>({a,length:a.length}));
  try{
-  emitLayer(plan.concrete,plan.concreteEdges,curb,strips,project,.24,.10);
-  emitLayer(plan.turf,plan.turfEdges,()=>turf,strips,project,.08,.15);
+  emitLayer(plan.concrete,plan.concreteEdges,curb,strips,project,.24,.10,owns);
+  emitLayer(plan.turf,plan.turfEdges,()=>turf,strips,project,.08,.15,owns);
  }catch(error){for(const {a,length} of snapshot)a.length=length;throw error;}
 }

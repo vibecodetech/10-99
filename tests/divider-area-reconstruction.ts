@@ -7,6 +7,7 @@
  * Verify overlap union, exact full finite area, absence of internal perimeter,
  * independent turf/concrete mesh and support, true crossing, separate grade,
  * and archived Belize candidate/area diagnostics. No visual acceptance claim.
+ * v0.1.109 split-owner turf/support and internal wall negative controls.
  * v0.1.104 wide/narrow/wide connected finish and separate narrow control.
  * Knowledge recording-audit-register.md; CHANGELOG v0.1.104-alpha.
  */
@@ -38,9 +39,9 @@ const perimeter=plan.concreteEdges.reduce((s,[a,b])=>s+Math.hypot(a.x-b.x,a.z-b.
 assert.ok(Math.abs(perimeter-68)<1e-6,'no internal curb or overlap');
 for(const edge of plan.concreteEdges)assert.ok(![8,10,20].some(x=>edge.every(p=>Math.abs(p.x-x)<1e-8)),'internal cap emitted');
 const mat=new T.MeshBasicMaterial({side:T.DoubleSide});
-function build(ms:MedianStripSpec[],roads:ResolvedRoadCorridor[]=[]){
+function build(ms:MedianStripSpec[],roads:ResolvedRoadCorridor[]=[],owns:(m:MedianStripSpec)=>boolean=()=>true){
  const curb=createPosNormUvBuf(),turf=createPosNormUvBuf(),support:SurfaceStripCollider[]=[];
- emitDividerAreas(ms,roads,context,[],()=>curb,turf,support,createRoadSurfaceProjector(0,0,my,mx));
+ emitDividerAreas(ms,roads,context,[],()=>curb,turf,support,createRoadSurfaceProjector(0,0,my,mx),[],owns);
  return {curb:new T.Mesh(toBufferGeometry(curb)!,mat),turf:turf.pos.length?new T.Mesh(toBufferGeometry(turf)!,mat):null,support};
 }
 let probes=0;
@@ -52,6 +53,22 @@ for(const x of [7.99,8,8.01,9.99,10,10.01,19.99,20,20.01])for(const z of [-1.6,0
  assert.ok(Math.abs(hit.point.y-y)<.001,'visible/support parity');probes++;
 }
 v.curb.geometry.dispose();v.turf!.geometry.dispose();
+// Runtime owner split: the narrow middle owner inherits continuous turf.
+const splitSpans=[m('wide-left',0,10,4),m('neck',10,20,1.2),m('wide-right',20,30,4)];
+const split=[build(splitSpans,[],s=>s.roadId==='neck'),build(splitSpans,[],s=>s.roadId!=='neck')];
+assert.ok(split.every(s=>s.turf));
+for(const x of [9.99,10.01,15,19.99,20.01]){
+ const hits=new T.Raycaster(new T.Vector3(x,10,0),new T.Vector3(0,-1,0)).intersectObjects(split.map(s=>s.turf!));
+ assert.ok(hits.some(h=>h.face&&h.face.normal.y>.5),'ownership seam lost landscape '+x);
+ const y=Math.max(...split.flatMap(s=>s.support).map(s=>deckTriangleElevation(s.triangles??[],0,x/mx)??-Infinity));
+ assert.ok(Math.abs(hits[0].point.y-y)<.001,'ownership seam support mismatch');
+}
+// Internal ownership boundaries must have no transverse vertical walls.
+for(const s of split)for(const mesh of [s.curb,s.turf!]){
+ const pos=mesh.geometry.getAttribute('position'),normal=mesh.geometry.getAttribute('normal');
+ for(let i=0;i<pos.count;i+=3)if([10,20].some(x=>[i,i+1,i+2].every(j=>Math.abs(pos.getX(j)-x)<1e-5))&&Math.abs(normal.getY(i))<.1)assert.fail('internal ownership wall');
+ mesh.geometry.dispose();
+}
 const narrow=planDividerAreas([m('a',0,10,1),m('b',10,20,1)],[],context);
 assert.ok(Math.abs(area(narrow.concrete)-20)<1e-6);assert.equal(narrow.turf.length,0);
 // Empty and collinear material clips cannot become infinite AABBs.

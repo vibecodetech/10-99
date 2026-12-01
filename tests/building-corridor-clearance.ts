@@ -4,7 +4,8 @@
  * chunkCorridorTopology.ts, chunkRoadBuilder.ts, pedestrianDeckSupport.ts,
  * localWgs84Metric.ts and registry types. Consumer validateGeometry.mjs.
  * Local metres and WGS84; independent mesh/support probes and archived
- * source roads. Explicit width and incompatible source controls; not survey.
+ * source roads. v0.1.109 exact emitted road/paint/support building exclusion.
+ * Explicit width and incompatible source controls; not survey.
  * Changelog v0.1.100; recording-audit-register.md.
  */
 import assert from 'node:assert/strict';
@@ -39,6 +40,23 @@ for(const [z,expected] of [[0,true],[2,true],[2.9,false]] as const){
  const support=built.strips.some(s=>s.kind==='road'&&deckTriangleElevation(s.triangles??[],la,lo)!==null);
  assert.equal(!!hit,expected);assert.equal(support,expected);
 }
+// Preserve explicit source width but exclude actual building occupancy.
+const measured={...r,highway:'primary',widthEvidence:{source:'osm_width' as const,value:'7'}};
+const clipped=buildChunkRoadsGeometry({...chunk,roads:[measured]},lat,lon,my,mx,pipe);
+assert.ok(clipped.concreteRoad);assert.equal(clipped.corridor.roads[0].width,7);
+const cm=new T.Mesh(clipped.concreteRoad,mat);
+for(const [x,z,expected] of [[15,0,true],[15,3,false],[5,3,true],[25,3,true]] as const){
+ const hit=new T.Raycaster(new T.Vector3(x,20,z),new T.Vector3(0,-1,0)).intersectObject(cm).find(h=>h.face&&h.face.normal.y>.5);
+ const [la,lo]=c(x,z),support=clipped.strips.some(s=>s.kind==='road'&&deckTriangleElevation(s.triangles??[],la,lo)!==null);
+ assert.equal(Boolean(hit),expected,'exact building road clip');assert.equal(support,expected,'building clip support');
+}
+for(const geo of [clipped.laneWhite,clipped.laneYellow])if(geo){
+ const pos=geo.getAttribute('position');
+ for(let i=0;i<pos.count;i+=3){const x=(pos.getX(i)+pos.getX(i+1)+pos.getX(i+2))/3,z=(pos.getZ(i)+pos.getZ(i+1)+pos.getZ(i+2))/3;
+  assert.ok(!(x>8&&x<22&&z>2.5&&z<7),'paint inside building');
+ }
+}
+for(const v of Object.values(clipped))if(v instanceof T.BufferGeometry)v.dispose();
 assert.equal(JSON.stringify(chunk),before);
 for(const v of Object.values(built))if(v instanceof T.BufferGeometry)v.dispose();
 mat.dispose();

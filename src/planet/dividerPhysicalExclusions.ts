@@ -5,6 +5,8 @@
  * finitePolygonDifference.ts. Consumer chunkRoadBuilder.ts/dividerAreaPlan.ts.
  * Public dividerPhysicalExclusions. Open water/banks and evidenced measured
  * pavement remove only their actual finite polygons, not an entire candidate.
+ * v0.1.109 building-only query shares the same finite corrected ground ring
+ * polygons with ordinary pavement/paint/support and junction blockers.
  * v0.1.108 open or unknown drains without an actual resolved cover remain
  * excluded, matching chunkChannelGeometry.ts. Corrected source building rings
  * are finite exclusions, never broad bounding-box cuts. Depends also on
