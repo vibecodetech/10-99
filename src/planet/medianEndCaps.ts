@@ -23,6 +23,8 @@
  * constructing the finite outline, sharing concrete and turf topology.
  * v0.1.89 medianWayContinuation.ts verifies opposing source-ID seams using
  * existing vehicle continuation nodes; cut endpoints remain excluded.
+ * v0.1.95 query source-coordinate buckets for directed owner-ID changes;
+ * exact mapped continuation, reciprocal uniqueness and common section required.
  * v0.1.87 corroborated widening divider ends use at most 0.45m longitudinal
  * rounding rather than shrinking broad terminals into long elliptical wedges.
  */
@@ -42,22 +44,38 @@ export function markExposedMedianEnds(medians:MedianStripSpec[],junctions?:Reado
  type Endpoint={m:MedianStripSpec;x:number;z:number;end:boolean};
  const grid=new Map<string,Endpoint[]>();
  const stations=new Map<string,Endpoint[]>();
+ const sourceGrid=new Map<string,Endpoint[]>();
  const key=(x:number,z:number)=>Math.floor(x/.5)+'_'+Math.floor(z/.5);
  const endpoints:Endpoint[]=[];
  for(const m of medians)for(const end of [false,true]){
   const x=end?m.bx:m.ax,z=end?m.bz:m.az,k=key(x,z),bucket=grid.get(k)??[],p={m,x,z,end};
   bucket.push(p);grid.set(k,bucket);endpoints.push(p);
   const st=end?m.endStation:m.startStation;
-  if(st){const k=verifies?medianOwnerStationKey(m,st):medianStationKey(m,st),list=stations.get(k)??[];list.push(p);stations.set(k,list);}
+  if(st){
+   const k=verifies?medianOwnerStationKey(m,st):medianStationKey(m,st),list=stations.get(k)??[];list.push(p);stations.set(k,list);
+   // The owning carriageway station, not the independently offset median
+   // center, is the stable coordinate at a mapped way split.
+   if(verifies){const sk=key(st.e,st.s),bucket=sourceGrid.get(sk)??[];bucket.push(p);sourceGrid.set(sk,bucket);}
+  }
  }
  const eligible=(p:Endpoint):Endpoint[]=>{
   // Provenanced spans must agree on the exact station, including the
   // opposing way and lateral side. Legacy fixtures keep the old 2mm gate.
   const st=p.end?p.m.endStation:p.m.startStation;
-  if(st)return (stations.get(verifies?medianOwnerStationKey(p.m,st):medianStationKey(p.m,st))??[]).filter(q=>{
-   const other=q.end?q.m.endStation:q.m.startStation;
-   return q.m!==p.m&&q.end!==p.end&&!!other&&(!verifies||verifies(p.m,st,q.m,other));
-  });
+  if(st){
+   const candidates=new Set(stations.get(verifies?medianOwnerStationKey(p.m,st):medianStationKey(p.m,st))??[]);
+   // Source coordinates only discover candidates; the verifier authorizes
+   // a join. Neighbor buckets handle exact stations on a cell boundary.
+   if(verifies)for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++)for(const q of sourceGrid.get(key(st.e+dx*.5,st.s+dz*.5))??[]){
+    if(q.m.roadId!==p.m.roadId)candidates.add(q);
+   }
+   return [...candidates].filter(q=>{
+    const other=q.end?q.m.endStation:q.m.startStation;
+    if(q.m===p.m||q.end===p.end||!other)return false;
+    // Always verify in end -> start order, including reciprocal checks.
+    return !verifies||(p.end?verifies(p.m,st,q.m,other):verifies(q.m,other,p.m,st));
+   });
+  }
   // A clipped tapered endpoint is not an archival legacy seam.
   if(p.m.taper)return [];
   const found:Endpoint[]=[];
@@ -73,7 +91,8 @@ export function markExposedMedianEnds(medians:MedianStripSpec[],junctions?:Reado
   const options=eligible(p);if(options.length!==1)continue;
   const q=options[0];if(eligible(q).length!==1)continue;
   // Both segments use the very same join object, regardless of emit order.
-  const join=p.m.endStation?planMedianStationJoin(p.m,q.m,Boolean(verifies&&q.m.startStation&&verifies(p.m,p.m.endStation,q.m,q.m.startStation))):planRibbonBoundaryJoin(asEnd(p),asEnd(q));
+  const verified=Boolean(verifies&&p.m.endStation&&q.m.startStation&&verifies(p.m,p.m.endStation,q.m,q.m.startStation));
+  const join=p.m.endStation?planMedianStationJoin(p.m,q.m,verified,verified&&p.m.roadId!==q.m.roadId):planRibbonBoundaryJoin(asEnd(p),asEnd(q));
   if(join){ends.set(p.m,join);starts.set(q.m,join);}
  }
  // Remove isolated short fragments before mesh and occupancy consumers.

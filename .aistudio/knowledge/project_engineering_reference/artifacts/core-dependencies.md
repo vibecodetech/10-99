@@ -241,3 +241,7 @@ pedestrianDeckSupport.ts (pure geographic barycentric query, consumers worldColl
 ### v0.1.94 ordinary divider polygons
 
 [medianPolygonEligibility.ts](../../../../src/planet/medianPolygonEligibility.ts) consumes medianRoadFootprint.ts and corridor types; medianVehicleOpenings.ts uses cheap query admission and preserves bounded edge fit first. medianPolygonPlan.ts uses side-only checks and untapered centerline normals, retains widening path. Existing medianEndCaps.ts / medianPolygonMesh.ts / chunkMedianGeometry.ts emit concrete, turf and support unchanged. tests/ordinary-divider-polygons.ts -> validateGeometry.mjs. Full generated inventory outstanding.
+
+### v0.1.95 directed median owner seams
+
+medianEndCaps.ts `markExposedMedianEnds` indexes source station coordinates in addition to owner station identity. medianWayContinuation.ts `medianContinuationVerifier` checks exact directed owner road end/start continuation, then existing opposing-way seam when IDs change. medianStationJoin.ts `planMedianStationJoin` accepts verified owner changes only with matching side, grade and finite cross-section. Consumer chunkCorridorTopology.ts passes actual normalized junctions; chunkMedianGeometry.ts consumes shared join objects for both material layers and support. tests/median-owner-continuation.ts -> scripts/validateGeometry.mjs. Full generated inventory remains outstanding.

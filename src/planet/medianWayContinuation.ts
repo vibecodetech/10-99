@@ -7,7 +7,9 @@
  * A different opposing way may share the same owner station only when an
  * existing unambiguous vehicle continuation connects those two source IDs,
  * and its node lies on both endpoint cross-sections on the median side.
- * No extrapolation across cut openings or across owner IDs; no survey.
+ * v0.1.95 directed owner-way transitions also qualify at an exact verified
+ * vehicle continuation node, with matching physical side and station normals.
+ * No extrapolation across cut openings or reversal of source direction; no survey.
  * Tests median-way-continuation.ts; knowledge recording-audit-register.md;
  * v0.1.89 candidate.
  */
@@ -28,7 +30,20 @@ export function medianContinuationVerifier(junctions:ReadonlyMap<string,Junction
   list.push(node);nodes.set(key,list);
  }
  return (a:MedianStripSpec,p:MedianStation,b:MedianStripSpec,q:MedianStation):boolean=>{
-  if(medianOwnerStationKey(a,p)!==medianOwnerStationKey(b,q))return false;
+  // Same owner retains its existing exact station identity. For an owner
+  // change require the actual shared directed end/start vehicle node.
+  if(a.roadId===b.roadId){
+   if(medianOwnerStationKey(a,p)!==medianOwnerStationKey(b,q))return false;
+  }else{
+   if(a.roadName!==b.roadName||p.side!==q.side||Math.hypot(p.e-q.e,p.s-q.s)>.00001||
+      Math.abs(p.station-Math.round(p.station))>1e-9||Math.abs(q.station)>1e-9)return false;
+   const matches=(nodes.get(pair(a.roadId,b.roadId))??[]).filter(n=>{
+    const c=n.continuation!;
+    const directed=c.aId===a.roadId?c.aEnd&&!c.bEnd:c.bEnd&&!c.aEnd;
+    return directed&&Math.hypot(n.e-p.e,n.s-p.s)<=.00001&&Math.hypot(n.e-q.e,n.s-q.s)<=.00001;
+   });
+   if(matches.length!==1)return false;
+  }
   if(p.opponentId===q.opponentId)return true;
   // Both station normals must cross the actual mapped opposing seam.
   // A 2mm tolerance is numerical only, not permission to bridge a gap.

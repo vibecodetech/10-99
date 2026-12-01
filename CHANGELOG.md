@@ -6,6 +6,11 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.95-alpha] — Join median sections across verified owning-road splits
+- v0.1.94 Cloudflare 89/89 PASS and 96 ordinary-divider probes PASS; owner video still shows fragmentation, incomplete boundaries and other visual defects.
+- Permit directed owner-ID changes only at an exact existing mapped vehicle continuation, with reciprocal unique source station, compatible physical side, grade and intersecting finite cross-section. Simultaneous opposing-ID change requires its own verified seam. No name-only joins, reversed endpoints, or bridging real openings.
+- Shared join prevents independent caps and internal walls at qualifying seams for concrete and grass. Add median-owner-continuation.ts before/after mesh/support and negative controls plus archive diagnostics. Cloudflare and visual acceptance pending; general polygon union remains open.
+
 ## [0.1.94-alpha] — Preserve ordinary divider area beside deep paired-road overlaps
 - Reconciled baseline 4dcdca59 passed Cloudflare 88/88; source parity verified.
 - Ordinary source-provenanced concrete and grass dividers with unresolved defining-road side-only overlap use finite polygon subtraction, retaining safe center/shoulder and full-width tails. Existing bounded fit first; unrelated/center/transverse cuts, widening path, memory budgets and collision parity retained.

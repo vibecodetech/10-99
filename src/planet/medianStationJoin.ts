@@ -7,7 +7,8 @@
  * Consumers: chunkCorridorTypes.ts (station contract), medianEndCaps.ts.
  * Public MedianStation, medianStationKey, planMedianStationJoin; east/up/south
  * v0.1.89 optional verified opponent continuation from medianWayContinuation.ts;
- * otherwise exact prior ID contract retained.
+ * otherwise exact prior ID contract retained. v0.1.95 verified directed
+ * owner continuation permits different owner station indices at one node.
  * metres, dimensionless owner vertex index + normalized segment fraction.
  * Contract: same owner/opponent, source station and lateral side; intersect
  * both finite strips' lateral half-planes on a common section. Reject absent,
@@ -32,12 +33,16 @@ export function medianStationKey(m:MedianStripSpec,p:MedianStation):string{
 
 /** Intersect the two conservative lateral width envelopes at one shared
  * owner station. The shared section is not an extrapolated bridge over a gap. */
-export function planMedianStationJoin(a:MedianStripSpec,b:MedianStripSpec,verifiedOpponentContinuation=false):RibbonBoundaryJoin|null{
+export function planMedianStationJoin(a:MedianStripSpec,b:MedianStripSpec,verifiedOpponentContinuation=false,verifiedOwnerContinuation=false):RibbonBoundaryJoin|null{
   const p=a.endStation,q=b.startStation;
   if(!p||!q)return null;
   // The caller may authorize an ID change only after checking the actual
   // road continuation node; the owner station and side still must match.
-  if(verifiedOpponentContinuation?medianOwnerStationKey(a,p)!==medianOwnerStationKey(b,q):medianStationKey(a,p)!==medianStationKey(b,q))return null;
+  if(verifiedOwnerContinuation){
+    // Authorization is supplied only by the directed source-node verifier;
+    // retain the independent geometric and physical-side checks below.
+    if(a.roadId===b.roadId||a.roadName!==b.roadName||p.side!==q.side||!verifiedOpponentContinuation)return null;
+  }else if(verifiedOpponentContinuation?medianOwnerStationKey(a,p)!==medianOwnerStationKey(b,q):medianStationKey(a,p)!==medianStationKey(b,q))return null;
   if(Math.hypot(p.e-q.e,p.s-q.s)>.00001||Math.abs(a.yEnd-b.yStart)>.002||
      Math.abs(a.aslEnd-b.aslStart)>.002)return null;
   // Use the owner's segment normals rather than the offset centers;
