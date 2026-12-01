@@ -115,10 +115,11 @@ const cut=build(cells.map(c=>c.source),[...roads,cross],context,[],metric,ex);
 probe(cut,15,4,false,'transverse road');probe(cut,5,3,false,'measured pavement');probe(cut,3,3,true,'preserved dry tail');probe(cut,7,3,true,'preserved dry tail');
 for(const mesh of cut.meshes)mesh.geometry.dispose();
 // Independent negative controls for actual uncovered drainage and a concave
-// source building footprint. A cover must not be inferred merely from an
+// 8.6m² source building footprint (above the real 6m² construction gate).
+// A cover must not be inferred merely from an
 // absent enclosure tag, and its genuine built-cover control remains intact.
 const drain:ResolvedWaterwaySegment={waterwayId:'drain',kind:'drain',a:{e:8,s:1,lat:-1/my,lon:8/mx,elev:1},b:{e:8,s:9,lat:-9/my,lon:8/mx,elev:1},len:8,ux:0,uz:1,nx:-1,nz:0,halfW:.4,waterY:.3,bankTopY:1,bankTopAsl:1,curveDrop:0,crossingBreaks:[]};
-const building:NarcoBuilding={id:'divider-conflict',name:'Fixture',kind:'yes',height:4,roofShape:'flat',center:[-3/my,12/mx],footprint:[[11,1.1],[14,1.1],[14,4],[13,4],[13,2.5],[11,2.5]].map(([x,z])=>[-z/my,x/mx]) as [number,number][]};
+const building:NarcoBuilding={id:'divider-conflict',name:'Fixture',kind:'yes',height:4,roofShape:'flat',center:[-3/my,12/mx],footprint:[[11,1.1],[15,1.1],[15,4],[13,4],[13,2.5],[11,2.5]].map(([x,z])=>[-z/my,x/mx]) as [number,number][]};
 const obstacleEx=dividerPhysicalExclusions([drain],[],{records:[building],lat:0,lon:0,my,mx});
 const obstacleMesh=build(cells.map(c=>c.source),roads,context,[],metric,obstacleEx);
 probe(obstacleMesh,8,3,false,'uncovered unknown drain');
