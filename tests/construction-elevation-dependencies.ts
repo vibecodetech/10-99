@@ -13,6 +13,7 @@ import {RevisionElevationMemo} from '../src/planet/constructionElevationMemo.ts'
 import {createConstructionElevationTrace,elevationTraceChanged} from '../src/planet/constructionElevationTrace.ts';
 import {buildChunkBuildingsGeometry} from '../src/planet/chunkBuildingBuilder.ts';
 import {resolveChunkCorridorTopology} from '../src/planet/chunkCorridorTopology.ts';
+import {ResidentCorridorCache} from '../src/planet/residentCorridorCache.ts';
 import {chunkAssetSignature} from '../src/planet/chunkResidencyPlan.ts';
 import type {NarcoChunkData,NarcoBuilding} from '../src/world/worldRegistryTypes.ts';
 let rev=0,calls=0,delta=0;
@@ -57,3 +58,30 @@ assert.equal(elevationTraceChanged(captured,terrain),true);
 // A sealed trace remains fixed if a retained projection calls its recorder.
 trace.record(lat+.001,lon,8);assert.ok(!captured.samples.some(([a])=>a===lat+.001));
 console.log('Exact bounded elevation memo and production construction dependency invalidation PASS');
+
+ // Actual topology cache: source identity changes and exact sampled terrain
+ // changes invalidate; membership changes and unrelated revisions do not.
+ const cache=new ResidentCorridorCache();
+ const road={id:'road-cache',name:'Road',ref:'',highway:'residential',surface:'concrete',bridge:false,width:5,coords:[geo(-20,0),geo(20,0)]};
+ const resident:NarcoChunkData={...chunk,roads:[road],buildings:[]};
+ let value=2,count=0;
+ const sampler={sampleElevation:()=>{count++;return value;}};
+ const first=cache.resolve(resident,1,sampler),callsFirst=count;
+ assert.ok(first.roads.length&&callsFirst>0);
+ assert.equal(cache.resolve(resident,1,sampler),first);
+ assert.equal(count,callsFirst,'unchanged resident topology performs zero new samples');
+ const neighbor={...resident,id:'neighbor'};
+ cache.resolve(neighbor,1,sampler);
+ const beforeNeighbor=count;
+ cache.retain(new Set([resident.id]));
+ assert.equal(cache.size,1);
+ assert.equal(cache.resolve(resident,1,sampler),first);
+ assert.equal(count,beforeNeighbor,'neighbor removal must not rebuild retained topology');
+ assert.equal(cache.resolve(resident,2,sampler),first,'unrelated elevation revision preserves topology');
+ value=2.5;
+ const changed=cache.resolve(resident,3,sampler);
+ assert.notEqual(changed,first,'changed sampled elevation must rebuild');
+ assert.ok(changed.roads[0].pts[0].rawElev>first.roads[0].pts[0].rawElev);
+ assert.notEqual(cache.resolve({...resident},3,sampler),changed,'new source identity invalidates');
+ cache.clear();assert.equal(cache.size,0);
+ console.log('Resident corridor topology reuse, exact invalidation and eviction PASS');

@@ -38,6 +38,7 @@
  * clips newly generated carriageway paint to actual mitered top triangles.
  * v0.1.43 all-explicit-unpaved junctions use rough finish; mixed/unknown junctions,
  * bridges and independent paths retain prior finish. Resolved sidewalk sides govern ribbons.
+ * v0.1.108 dividerPhysicalExclusions subtracts finite building rings and actual uncovered drains.
  * File: src/planet/chunkRoadBuilder.ts; layer L3, owns emitted geometry and support records.
  * Consumer: src/planet/narcoChunk3dManager.ts. Public: buildChunkRoadsGeometry, ChunkRoadGeometries, RoundaboutIslandSpec.
  * Non-responsibilities: surveyed street widths, source relocation, runtime asset persistence.
@@ -533,7 +534,8 @@ export function buildChunkRoadsGeometry(
   emitDividerAreas(corridor.dividerCandidates.filter(m=>ownsRoad(m.roadId)),corridor.roads,
     {junctions:corridor.junctions,landings:landingSections,roundabouts:corridor.roundabouts,metric:{metersPerLat,metersPerLon}},
     corridor.roundabouts,m=>{const finish=resolveMedianFinish(m,medianRoads.get(m.roadId)).finish;return finish==='red'?redCurb:finish==='yellow'?yellowCurb:curb;},
-    turf,strips,supportTriangles,dividerPhysicalExclusions(corridor.waterwaySegments,corridor.measuredPavements??[]));
+    turf,strips,supportTriangles,dividerPhysicalExclusions(corridor.waterwaySegments,corridor.measuredPavements??[],
+      {records:chunk.buildings,lat:anchorLat,lon:anchorLon,my:metersPerLat,mx:metersPerLon}));
 
   // Fill only residual junction pavement not already supplied by the actual
   // local road/sidewalk tops. Avoid duplicate round patches and phantom support.

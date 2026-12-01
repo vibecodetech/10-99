@@ -5,7 +5,7 @@
  * Non-responsibilities: survey accuracy, data acquisition, mesh or collision generation.
  * Layer: L2 reconstruction overlay; immutable input and records, transient resolved copy.
  * Depends on: src/world/albertFrontageOverlayData.ts, src/world/worldRegistryTypes.ts.
- * Consumers: src/planet/chunkBuildingBuilder.ts, tests/albert-frontage-repair.ts,
+ * Consumers: src/planet/chunkBuildingBuilder.ts, src/planet/dividerPhysicalExclusions.ts, tests/albert-frontage-repair.ts,
  * tests/albert-street-evidence.ts. Public: resolveAlbertFrontage.
  * Units: WGS84 degrees, area fractions. Deterministic, no IO.
  * Invariants: no source mutation or translation; newer source geometry is not overwritten.

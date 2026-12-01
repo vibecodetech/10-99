@@ -308,3 +308,8 @@ roadMiterSection.ts exports roadEndpointOverhang; consumers chunkRoadBuilder.ts,
 
 - dividerCellContinuity.ts replaces endpoint-only sweep with FiniteBoundsIndex and dividerFaceContact.ts convex witnesses; dividerEdgeCells.ts remains consumer and now intersects both unextended source spans for paint/sidewalk ownership. No new runtime fallback.
 - sidewalkCrossingTopology.ts uses JunctionNodeInfo.throughSection for verified pair-only seam exemption. throughSidewalkContinuity.ts exports uncutSharedEndpointSide; chunkRoadBuilder.ts consumes it with one corridor road map; tests/junction-gap-surfaces.ts adds both source orientations, old ray and branch assertions retained. Full generated inventory outstanding.
+
+
+### v0.1.108 active corridor cache and physical exclusions
+- narcoChunk3dManager.ts -> residentCorridorCache.ts -> chunkCorridorTopology.ts, localWgs84Metric.ts, constructionElevationTrace.ts and constructionElevationMemo.ts. Active source identity/elevation trace cache; mesh lifecycle remains manager-owned. Tests construction-elevation-dependencies.ts.
+- chunkRoadBuilder.ts -> dividerPhysicalExclusions.ts -> resolveAlbertFrontage, source building types, actual drainCover metadata. Finite source building triangles and uncovered drain polygons subtract from divider plan. Tests divider-road-edge-reconstruction.ts. Manager turf mesh participates in actual visible-surface ray probes. Full generated source inventory not regenerated.

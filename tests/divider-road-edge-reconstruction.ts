@@ -34,10 +34,10 @@ import {deckTriangleElevation} from '../src/planet/pedestrianDeckSupport.ts';
 import {northFrontLandingSections} from '../src/planet/northFrontLanding.ts';
 import {localWgs84Metric} from '../src/geodesy/localWgs84Metric.ts';
 import {WGS84_MEAN_RADIUS} from '../src/constants.ts';
-import type {MedianStripSpec,ResolvedRoadCorridor,RoundaboutEnvelope} from '../src/planet/chunkCorridorTypes.ts';
+import type {ResolvedWaterwaySegment,MedianStripSpec,ResolvedRoadCorridor,RoundaboutEnvelope} from '../src/planet/chunkCorridorTypes.ts';
 import type {SurfaceStripCollider} from '../src/planet/worldCollisionSystem.ts';
 import type {BoundedPolygon} from '../src/planet/medianPolygonBudget.ts';
-import type {NarcoChunkData} from '../src/world/worldRegistryTypes.ts';
+import type {NarcoChunkData,NarcoBuilding} from '../src/world/worldRegistryTypes.ts';
 const my=111132,mx=111320,metric={lat:0,lon:0,my,mx},context:FootprintContext={junctions:new Map(),landings:new Map(),metric:{metersPerLat:my,metersPerLon:mx}};
 const mat=new T.MeshBasicMaterial({side:T.DoubleSide});
 function road(id:string,points:[number,number][],name='Fixture Boulevard',height=1):ResolvedRoadCorridor{
@@ -114,6 +114,21 @@ const ex=dividerPhysicalExclusions([],[{id:'p',name:'measured',ring:[{x:4,z:2,y:
 const cut=build(cells.map(c=>c.source),[...roads,cross],context,[],metric,ex);
 probe(cut,15,4,false,'transverse road');probe(cut,5,3,false,'measured pavement');probe(cut,3,3,true,'preserved dry tail');probe(cut,7,3,true,'preserved dry tail');
 for(const mesh of cut.meshes)mesh.geometry.dispose();
+// Independent negative controls for actual uncovered drainage and a concave
+// source building footprint. A cover must not be inferred merely from an
+// absent enclosure tag, and its genuine built-cover control remains intact.
+const drain:ResolvedWaterwaySegment={waterwayId:'drain',kind:'drain',a:{e:8,s:1,lat:-1/my,lon:8/mx,elev:1},b:{e:8,s:9,lat:-9/my,lon:8/mx,elev:1},len:8,ux:0,uz:1,nx:-1,nz:0,halfW:.4,waterY:.3,bankTopY:1,bankTopAsl:1,curveDrop:0,crossingBreaks:[]};
+const building:NarcoBuilding={id:'divider-conflict',name:'Fixture',kind:'yes',height:4,roofShape:'flat',center:[-3/my,12/mx],footprint:[[11,1.1],[14,1.1],[14,4],[13,4],[13,2.5],[11,2.5]].map(([x,z])=>[-z/my,x/mx]) as [number,number][]};
+const obstacleEx=dividerPhysicalExclusions([drain],[],{records:[building],lat:0,lon:0,my,mx});
+const obstacleMesh=build(cells.map(c=>c.source),roads,context,[],metric,obstacleEx);
+probe(obstacleMesh,8,3,false,'uncovered unknown drain');
+probe(obstacleMesh,12,2,false,'building footprint');
+probe(obstacleMesh,12,3.1,true,'concave building notch retains divider');
+probe(obstacleMesh,6,3,true,'unaffected divider');
+for(const mesh of obstacleMesh.meshes)mesh.geometry.dispose();
+const covered=build(cells.map(c=>c.source),roads,context,[],metric,dividerPhysicalExclusions([{...drain,drainCover:{startY:1,endY:1,startAsl:1,endAsl:1}}],[]));
+probe(covered,8,3,true,'actual resolved drain cover');
+for(const mesh of covered.meshes)mesh.geometry.dispose();
 const a=road('a',[[0,0],[20,0]]),b=road('b',[[20,15],[0,15]]);
 assert.equal(deriveRoadEdgeDividers([a,b],context,[],metric).length,0,'unanchored wide land');
 for(const q of [road('b',[[20,5],[0,5]],'Unrelated'),road('b',[[20,5],[0,5]],'Fixture Boulevard',5),{...road('b',[[20,5],[0,5]]),road:{...road('b',[[20,5],[0,5]]).road,oneway:'no'}}])

@@ -2,7 +2,7 @@
  * File: src/planet/constructionElevationTrace.ts — actual construction dependencies.
  * L3 geometry validity; owns finite sample snapshots, not DEM, meshes or assets.
  * Depends on constructionElevationMemo.ts (exact coordinate key and sampler).
- * Consumers narcoChunk3dManager.ts, tests/construction-elevation-dependencies.ts.
+ * Consumers narcoChunk3dManager.ts, residentCorridorCache.ts, tests/construction-elevation-dependencies.ts.
  * Public createConstructionElevationTrace, elevationTraceChanged, ElevationTrace.
  * WGS84 degrees, metres ASL; synchronous deterministic snapshot. Trace every
  * actual builder sample, including off-centre foundation/entry and bridge

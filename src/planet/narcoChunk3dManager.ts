@@ -44,6 +44,8 @@
   * v0.1.33: constructionElevationMemo.ts shares exact samples; constructionElevationTrace.ts
  * captures builder/projection dependencies and revalidates on DEM/hydrology revision.
  * Source object replacement also triggers reconciliation; no change to L2 storage.
+ * v0.1.108 ResidentCorridorCache reuses exact unchanged active topology;
+ * turf participates in independent visible support alongside its physical triangles.
  * Tests construction-elevation-dependencies.ts. Runtime timing not yet measured.
  * v0.1.34: detailed topology, mesh construction and local inspection use
  * localWgs84Metric.ts; preserves source coordinates, not surveyed dimensions.
@@ -87,6 +89,7 @@ import {buildChunkRoadsGeometry} from './chunkRoadBuilder.ts';
 import {ChunkGeodeticProjection} from './chunkGeodeticProjection.ts';
 import {probeChunkSurface} from './chunkSurfaceProbe.ts';
 import {assignWaterwayOwners, chunkAssetSignature} from './chunkResidencyPlan.ts';
+import {ResidentCorridorCache} from './residentCorridorCache.ts';
 import {RevisionElevationMemo} from './constructionElevationMemo.ts';
 import {createConstructionElevationTrace,elevationTraceChanged,type ElevationTrace} from './constructionElevationTrace.ts';
 import {assignRoadOwners} from './chunkRoadOwnership.ts';
@@ -143,6 +146,7 @@ export class NarcoChunk3dManager extends THREE.Group {
   private readonly assetSignatures = new Map<string, string>();
   private sourceInputs=new Map<string,NarcoChunkData>();
   private readonly constructionElevation:RevisionElevationMemo;
+  private readonly corridorCache=new ResidentCorridorCache();
 
   constructor(
     private readonly pipeline: GeospatialPipeline,
@@ -272,12 +276,11 @@ export class NarcoChunk3dManager extends THREE.Group {
       const junctionOwners = new Map<string, string>();
       const junctionScores = new Map<string, number>();
       const ordered = [...chunks].sort((a, b) => a.id.localeCompare(b.id));
+      // Source identity and actual sampled elevation dependencies, not
+      // active-set changes alone, determine whether topology needs rebuilding.
+      this.corridorCache.retain(activeIds);
       for (const chunk of ordered) {
-        const lat = (chunk.bounds.minLat + chunk.bounds.maxLat) * 0.5;
-        const lon = (chunk.bounds.minLon + chunk.bounds.maxLon) * 0.5;
-        // Use the identical local ellipsoid metric for topology and emission.
-        const {metersPerLat,metersPerLon}=localWgs84Metric(lat);
-        const corridor = resolveChunkCorridorTopology(chunk, lat, lon, metersPerLat, metersPerLon, this.constructionElevation);
+        const corridor=this.corridorCache.resolve(chunk,elevationRevision,this.constructionElevation);
         corridors.set(chunk.id, corridor);
         for (const node of corridor.junctions.values()) {
           if (node.count < 2 || node.maxHalfW < 2 || node.insideRoundabout) continue;
@@ -421,7 +424,9 @@ export class NarcoChunk3dManager extends THREE.Group {
     addMesh(roads.steel, this.materials.steelTrussMat, true, true);
     addMesh(roads.pedestrianRail, this.materials.pedestrianRailMat, true, true);
     addMesh(roads.pedestrianFence, this.materials.pedestrianFenceMat, false, true);
-    addMesh(roads.turf, this.materials.roundaboutTurfMat, false, true);
+    // Median/roundabout turf already owns physical support triangles; the
+    // independent visible mesh probe must include the corresponding top.
+    addMesh(roads.turf, this.materials.roundaboutTurfMat, false, true, true);
     addMesh(roads.flagCloth, this.materials.flagClothMat, true, false);
 
     // 3. Build 1:1 architectural buildings
@@ -625,6 +630,7 @@ export class NarcoChunk3dManager extends THREE.Group {
     this.assetSignatures.clear();
     this.sourceInputs.clear();
     this.constructionElevation.clear();
+    this.corridorCache.clear();
     this.collision.clear();
     this.revision++;
   }
