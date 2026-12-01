@@ -2,7 +2,8 @@
  * File: src/planet/roadMiterSection.ts — shared horizontal road cross-section.
  * L3 pure metric geometry, no state, mesh, terrain or source mutation.
  * Depends on chunkCorridorTypes.ts and northFrontLanding.ts. Consumers
- * chunkRoadBuilder.ts and roundaboutApproachSidewalks.ts. Public roadMiterSection.
+ * chunkRoadBuilder.ts and roundaboutApproachSidewalks.ts. Public roadMiterSection, roadSharedSection.
+ * v0.1.105 selects only the participating owner at a multi-leg junction.
  * Local east/south metres, dimensionless normal and scale. Deterministic.
  * Preserves existing 1.75 miter cap, closed-loop and continuation behavior,
  * and exact North Front bridge section precedence. Degenerate adjacent
@@ -13,6 +14,12 @@
  */
 import type {CorridorVertex,JunctionNodeInfo} from './chunkCorridorTypes.ts';
 import {NORTH_FRONT_BEFORE,NORTH_FRONT_AFTER,type LandingSections} from './northFrontLanding.ts';
+/** Resolve a shared section only for the two participating owners.
+ * A through section does not change junction count or pedestrian ownership. */
+export function roadSharedSection(node:JunctionNodeInfo|undefined,roadId:string):{nx:number;nz:number;scale:number}|undefined{
+ const seam=node?.continuation??node?.throughSection;
+ return seam?.aId===roadId?seam.a:seam?.bId===roadId?seam.b:undefined;
+}
 export function roadMiterSection(pts:readonly CorridorVertex[],i:number,roadId:string,
  junctions:ReadonlyMap<string,JunctionNodeInfo>,landingSections:LandingSections):{nx:number;nz:number;scale:number}{
  const p=pts[i],nPts=pts.length;
@@ -32,9 +39,7 @@ export function roadMiterSection(pts:readonly CorridorVertex[],i:number,roadId:s
   else{nx/=len;nz/=len;scale=Math.min(1.75,1/Math.max(.48,nx*n2.nx+nz*n2.nz));}
  }
  // Verified shared way and bridge seams override the independent miter.
- const continuation=junctions.get(p.key)?.continuation;
- const common=continuation&&(i===0||i===nPts-1)?
-  continuation.aId===roadId?continuation.a:continuation.bId===roadId?continuation.b:undefined:undefined;
+ const common=(i===0||i===nPts-1)?roadSharedSection(junctions.get(p.key),roadId):undefined;
  if(common)({nx,nz,scale}=common);
  const landing=(roadId===NORTH_FRONT_BEFORE&&i===nPts-1||roadId===NORTH_FRONT_AFTER&&i===0)?landingSections.get(p.key):undefined;
  if(landing)({nx,nz,scale}=landing);

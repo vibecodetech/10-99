@@ -11,8 +11,10 @@
  * Public normalizeVehicleJunctions. Local east/south metres; deterministic, no IO.
  * Contract: bridge nodes are untouched, nonvehicle paths do not make a vehicle
  * junction, and only unambiguous matching vehicle endpoints with a safe shared section qualify.
- * Unknown road identity, sharp bends, mismatched widths/grades and third vehicle
- * incidents retain existing vehicle-junction treatment. No survey claim.
+ * Unknown identity, sharp bends and mismatched grades retain existing treatment.
+ * v0.1.105 unique compatible through pair may share a physical section at a
+ * real multi-leg junction without changing its junction count or third leg.
+ * Ambiguous matches and bridge nodes remain independent. No survey claim.
  * Tests tests/sidewalk-continuation.ts; knowledge world-reconstruction.md,
  * core-dependencies.md; CHANGELOG v0.1.65-alpha; tests/curved-road-continuation.ts.
  * Depends additionally on roadContinuationSection.ts, roadSurfaceAppearance.ts.
@@ -54,6 +56,21 @@ function continuation(a:Incident,b:Incident):RoadContinuation|null{
   return planRoadContinuationSection(leg(a),leg(b),a.r.halfW+1.55);
 }
 
+/** Select exactly one compatible through pair at a genuine junction.
+ * Use existing identity, grade, finite-leg and direction checks; never
+ * choose arbitrarily among multiple matches. */
+function uniqueThroughSection(list:readonly Incident[]):RoadContinuation|undefined{
+  if(list.length<3||list.length>8)return undefined;
+  let selected:RoadContinuation|undefined;
+  for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){
+    const candidate=continuation(list[i],list[j]);
+    if(!candidate)continue;
+    if(selected)return undefined;
+    selected=candidate;
+  }
+  return selected;
+}
+
 export function normalizeVehicleJunctions(nodes:Map<string,JunctionNodeInfo>,roads:readonly Road[],bridgeKeys:ReadonlySet<string>):void{
   const incidents=new Map<string,Incident[]>();
   // Only vehicle ways participate in the junction-pad/trim decision.
@@ -83,5 +100,9 @@ export function normalizeVehicleJunctions(nodes:Map<string,JunctionNodeInfo>,roa
     // leave independently oriented road/sidewalk edges disconnected.
     const joined=list.length===2?continuation(list[0],list[1]):null;
     if(joined){node.count=1;node.continuation=joined;}
+    else if(list.length>=3){
+      // Shared geometry is not permission to erase a true intersection.
+      node.throughSection=uniqueThroughSection(list);
+    }
   }
 }

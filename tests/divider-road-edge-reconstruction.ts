@@ -11,7 +11,9 @@
  * v0.1.104 independently densifies the real alias footprint overlap, retains
  * the old stations, logs excluded/eligible samples and requires >=6 probes
  * at distinct actual stations. No expected coverage assertion removed.
- * Knowledge recording-audit-register.md/core-dependencies.md; v0.1.104.
+ * v0.1.105 preserves exact failed v0.1.104 witness and asserts three-leg
+ * source alias through-section without removing the service-road junction.
+ * Knowledge recording-audit-register.md/core-dependencies.md; v0.1.105.
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -117,7 +119,18 @@ const candidates=top.dividerCandidates!;
 const aliasIds=new Set(['w_25976981','w_25976988','w_375964432']);
 console.log('Freetown source evidence '+JSON.stringify({roads:top.roads.filter(r=>aliasIds.has(r.road.id)).map(r=>({id:r.road.id,width:r.width,points:r.pts.length,roundabout:Boolean(r.roundabout)})),cells:candidates.filter(c=>c.dividerBoundaryOwners?.some(id=>aliasIds.has(id))).map(c=>({owners:c.dividerBoundaryOwners,width:c.widthM})).slice(0,30)}));
 assert.ok(candidates.some(c=>c.dividerBoundaryOwners?.includes('w_25976981')&&c.dividerBoundaryOwners?.includes('w_375964432')),'actual Freetown alias must own divider area');
+// Exact archive alias junction includes a third unpaved service leg. It
+// must remain a vehicle junction while sharing both through pavement edges.
+const aliasNode=[...top.junctions.values()].find(n=>Math.abs(n.lat-17.504187)<1e-8&&Math.abs(n.lon+88.196024)<1e-8);
+assert.ok(aliasNode,'actual Freetown source junction');
+assert.equal(aliasNode.count,3,'retain actual service junction');
+assert.equal(aliasNode.continuation,undefined);
+assert.deepEqual([aliasNode.throughSection?.aId,aliasNode.throughSection?.bId].sort(),['w_25976981','w_25976988'],'same through carriageway shares exact miter');
+console.log('Freetown through-road source junction '+JSON.stringify({count:aliasNode.count,section:aliasNode.throughSection}));
 const real=build(candidates,top.roads,ctx,top.roundabouts,m,exclusions);
+// Keep the exact prior failing ray as a permanent regression even if the
+// corrected road cross-section changes the generated sampling stations.
+probe(real,38.62349323867177,8.110141446817963,true,'v0.1.104 recorded Freetown missing surface');
 let actual=0;
 /** Independent convex point test; an obstacle bounding box is not itself
  * occupied physical land. Boundary counts as excluded. */

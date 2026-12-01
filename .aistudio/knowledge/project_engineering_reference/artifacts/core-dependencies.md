@@ -293,3 +293,7 @@ medianPolygonBudget.ts -> cleanPolygonRing/signedPolygonArea before bounds creat
 ### v0.1.104 production material ownership
 
 - dividerAreaPlan.ts -> dividerAreaComponents.ts -> finiteBoundsIndex.ts, dividerFaceContact.ts, finitePolygonDifference.ts and caller MedianPolygonBudget. Shared actual positive-length contact/grade groups drive both exterior edge cancellation and component-level landscape selection. Removes production medianTurfSpan import/call; legacy tests keep their historical width helper. dividerAreaMesh.ts consumes unchanged output contract. tests/divider-area-reconstruction.ts adds wide/narrow/wide and separate narrow fixtures; tests/divider-road-edge-reconstruction.ts adds independently densified actual pavement-triangle station diagnostics. Full generated inventory outstanding.
+
+### v0.1.105 through-road junction sections
+
+roadContinuationNodes.ts -> JunctionNodeInfo.throughSection (unique same-identity through pair at real multi-leg junction; count unchanged); roadMiterSection.ts -> roadSharedSection(node,roadId) -> roadMiterSection, chunkRoadBuilder.ts, medianRoadFootprint.ts; dividerRoadEdges.ts consumes roadMiterSection so input boundaries agree. tests/curved-road-continuation.ts and tests/divider-road-edge-reconstruction.ts cover exact source junction, both orientations, fixed failed ray and ambiguous control. Full generated inventory outstanding.

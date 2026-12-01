@@ -26,6 +26,8 @@
  * v0.1.82 allow finite candidates near measured circular cores; the topology
  * caller clips the complete core before caps/joins. Without ring evidence,
  * retain old exclusion. No source movement, survey or IO. Candidate.
+ * v0.1.105 distinguishes physical through sections from non-junction continuations.
+ * roadContinuationNodes.ts assigns; roadMiterSection.ts selects by actual owner.
  * v0.1.102 production dividerEdgeCells.ts owns area inference; the legacy
  * pairing implementation has been removed from this module and preserved
  * only in tests/legacy/legacyMedianPairing.ts for historical regression.
@@ -75,6 +77,9 @@ export interface CorridorVertex {
 export interface JunctionNodeInfo {
   /** Unambiguous same-street endpoint seam, not a vehicle intersection. */
   continuation?:import('./roadContinuationSection.ts').RoadContinuation;
+  /** Unique through-road geometry at a real multi-road junction. Does not
+   * suppress junction pads, pedestrian cuts or the third vehicle leg. */
+  throughSection?:import('./roadContinuationSection.ts').RoadContinuation;
   key: string;
   count: number;
   maxHalfW: number;
