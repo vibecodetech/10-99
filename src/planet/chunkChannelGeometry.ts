@@ -20,7 +20,8 @@
  * v0.1.39: elevated natural river ribbons, no unverified concrete bank.
  * v0.1.64 drainCoverPlan.ts and chunkDrainCoverGeometry.ts share mitered
  * finite slab boundaries, thickness and recovery support; tests drain-cover-continuity.ts.
- * Tests inland-terrain-continuity.ts. Channel stages and bank geometry provisional.
+ * v0.1.113 removes longitudinal box overhang and overlapping lower/upper wall volumes.
+ * Tests finite-channel-ownership.ts, inland-terrain-continuity.ts. Channel stages and bank geometry provisional.
  */
 import {emitObservedCanalTerminal} from './canalTerminalGeometry.ts';
 import {railForSegment} from '../world/waterwayRailPolicy.ts';
@@ -95,7 +96,7 @@ export function emitChannelGeometry(waterSegs:readonly ResolvedWaterwaySegment[]
     const wallW = bankWallWidth(seg);
     // Each bank combines real transverse openings with only its own
     // parallel-road conflicts. A missing optional field is legacy input.
-    const fullWallH = Math.max(0.85, seg.bankTopY - wallBot);
+    // Upper retaining geometry begins at the submerged foundation top, not the bed.
     const mxFull = (seg.a.e + seg.b.e) * 0.5;
     const mzFull = (seg.a.s + seg.b.s) * 0.5;
 
@@ -117,7 +118,7 @@ export function emitChannelGeometry(waterSegs:readonly ResolvedWaterwaySegment[]
         seg.uz,
         wallW,
         lowerH,
-        seg.len + 0.16
+        seg.len
       );
 
       // Upper bank wall coping + anchored yellow canal safety railings on unobstructed spans ONLY
@@ -131,8 +132,12 @@ export function emitChannelGeometry(waterSegs:readonly ResolvedWaterwaySegment[]
         const wallZ = sz + side * seg.nz * wallOff;
 
         // Upper retaining wall + coping cap flush with ground/sidewalk
-        pushBox(bankBuf, wallX, wallBot + fullWallH * 0.5, wallZ, seg.ux, seg.uz, wallW, fullWallH, subLen + 0.08);
-        pushBox(bankBuf, wallX, seg.bankTopY + 0.06, wallZ, seg.ux, seg.uz, wallW + 0.14, 0.12, subLen + 0.08);
+        const upperBottom=wallBot+lowerH,upperH=seg.bankTopY-upperBottom;
+        if(upperH<=0)throw Error('Invalid upper bank height '+seg.waterwayId);
+        // Exact finite ends prevent the former overlapping wall tongues from
+        // projecting into adjacent openings. Lower and upper volumes meet once.
+        pushBox(bankBuf, wallX, upperBottom + upperH * 0.5, wallZ, seg.ux, seg.uz, wallW, upperH, subLen);
+        pushBox(bankBuf, wallX, seg.bankTopY + 0.06, wallZ, seg.ux, seg.uz, wallW + 0.14, 0.12, subLen);
 
         // In east/south coordinates the positive normal is geographic right.
         // Bank evidence is independent of waterway ID and material selection.

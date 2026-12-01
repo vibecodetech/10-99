@@ -12,8 +12,10 @@
  * Limitations: coarse DEM, provisional fallback/urban corrections and river stages; not survey.
  * Tests: tests/inland-terrain-continuity.ts, tests/terrain-atlas-query-parity.ts.
  * Knowledge: artifacts/geodesy-physics.md, recording-audit-register.md; CHANGELOG.md.
+ * v0.1.113: observedDryTerrain.ts applies bounded owner dry-ground evidence before channel carving; tests/recorded-dry-ground.ts.
  * Status: implemented candidate, runtime performance/owner acceptance unverified.
  */
+import {observedDryTerrain} from './observedDryTerrain.ts';
 import {DEFAULT_SPAWN_BELIZE} from '../constants.ts';
 import type {DataProvenance} from '../types.ts';
 import {narcoElevationGrid} from '../world/narcoElevationGrid.ts';
@@ -235,6 +237,14 @@ export function sampleTerrainCore(latDeg:number,lonDeg:number,highDetail:boolean
         landMask = Math.max(landMask, 0.06);
       }
     }
+  }
+
+  // Owner-confirmed dry residential ground overrides contradictory low DEM
+  // or provisional coast classification only inside the documented envelope.
+  // Genuine mapped channels retain priority and are carved below this step.
+  const correctedDry=observedDryTerrain(latDeg,lonDeg,elevationMeters);
+  if(correctedDry!==elevationMeters){
+    elevationMeters=correctedDry;landMask=Math.max(landMask,.06);
   }
 
   // Carve mapped rivers, canals, and urban drainage channels cleanly into terrain

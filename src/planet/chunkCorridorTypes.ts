@@ -191,7 +191,7 @@ export interface ResolvedWaterwaySegment {
   curveDrop: number;
   /** Normalized [t0, t1] intervals along segment where roads/bridges cross cleanly. */
   crossingBreaks: Array<[number, number]>;
-  /** Parallel-road conflicts affect only the bank actually intersected. */
+  /** Finite road clearance affects only the bank actually intersected, including oblique approaches. */
   bankBreaks?:{left:Array<[number,number]>;right:Array<[number,number]>};
   /** Normalized evidence profile; null is explicitly unresolved. */
   rail?:WaterwayRailProfile|null;

@@ -69,6 +69,7 @@
  * bounded exact broad phase. roadBuildingWidthFit.ts reconciles eligible
  * v0.1.112 central reservation side ownership independent of road class and
  * physical gap coverage, via dividerSideOwnership.ts.
+ * v0.1.113 delegates finite bank-specific crossing ownership to channelCrossingOwnership.ts.
  * v0.1.111 preserves corroborated single-passage semantics for paint across divider openings.
  * v0.1.110 pairedCarriagewayDimensions.ts supplies upstream paired width evidence.
  * provisional straight widths with source building rings; buildingSidewalkClearance.ts
@@ -96,7 +97,7 @@ import {inferNarrowCarriageways} from './pairedCarriagewayDimensions.ts';
 import {createBuildingCorridorClearance} from './roadBuildingWidthFit.ts';
 import {cutBuildingSidewalkConflicts} from './buildingSidewalkClearance.ts';
 import {isIntegratedSwingWalkway} from './swingBridgeAssembly.ts';
-import {corridorBankRoadBreaks} from './channelRoadClearance.ts';
+import {markWaterwayCrossings} from './channelCrossingOwnership.ts';
 import {clipRoadToChannel} from './channelCrossingSpan.ts';
 import {resolveWaterwayRail} from '../world/waterwayRailPolicy.ts';
 import {inlandRiverOffset} from '../world/inlandRiverDatum.ts';
@@ -116,7 +117,6 @@ import {
   getRoadElevationLayerOffset,
   pointToSegmentDist2D,
   quantizeCoordKey,
-  segmentIntersect2D,
   type CorridorVertex,
   type CulvertCrossingSpec,
   type JunctionNodeInfo,
@@ -725,74 +725,4 @@ export function resolveChunkCorridorTopology(
     bridgeAbutments,
     toLocalRaw,
   };
-}
-
-function markWaterwayCrossings(
-  waterwayGrid: Map<string, ResolvedWaterwaySegment[]>,
-  cellSize: number,
-  ax: number, az: number, bx: number, bz: number,
-  roadHalfClearanceM: number,
-  pavementHalfWidthM: number
-): ResolvedWaterwaySegment | null {
-  if (waterwayGrid.size === 0) return null;
-  const rLen = Math.hypot(bx - ax, bz - az);
-  if (rLen < 0.2) return null;
-  const rUx = (bx - ax) / rLen;
-  const rUz = (bz - az) / rLen;
-
-  // Bank intersections are searched against the padded waterway grid.
-  const pad = roadHalfClearanceM + 2.0;
-  const gx0 = Math.floor((Math.min(ax, bx) - pad) / cellSize);
-  const gx1 = Math.floor((Math.max(ax, bx) + pad) / cellSize);
-  const gz0 = Math.floor((Math.min(az, bz) - pad) / cellSize);
-  const gz1 = Math.floor((Math.max(az, bz) + pad) / cellSize);
-
-  let matched: ResolvedWaterwaySegment | null = null;
-  const seen = new Set<ResolvedWaterwaySegment>();
-
-  for (let gx = gx0; gx <= gx1; gx++) {
-    for (let gz = gz0; gz <= gz1; gz++) {
-      const bucket = waterwayGrid.get(`${gx}_${gz}`);
-      if (!bucket) continue;
-      for (let i = 0; i < bucket.length; i++) {
-        const w = bucket[i];
-        if (seen.has(w)) continue;
-        seen.add(w);
-
-        // The road may meet a bank without crossing the canal centreline.
-        // Clear actual coping footprints even at an approach ending beside water.
-        const parallelDot = Math.abs(rUx * w.ux + rUz * w.uz);
-        if(parallelDot>0.90){
-          // Parallel pavement can conflict with one bank without touching the
-          // other. Retain both sides' actual finite clearance independently.
-          const banks=w.bankBreaks??(w.bankBreaks={left:[],right:[]});
-          for(const side of ['left','right'] as const)banks[side].push(...corridorBankRoadBreaks(ax,az,bx,bz,roadHalfClearanceM,pavementHalfWidthM,w,side));
-          continue;
-        }
-        w.crossingBreaks.push(...corridorBankRoadBreaks(ax,az,bx,bz,roadHalfClearanceM,pavementHalfWidthM,w));
-        if(!clipRoadToChannel(ax,az,bx,bz,w))continue;
-        const hit = segmentIntersect2D(ax, az, bx, bz, w.a.e, w.a.s, w.b.e, w.b.s);
-        if (hit) {
-          const halfT=(roadHalfClearanceM+0.15)/Math.max(0.1,w.len*Math.sqrt(1-parallelDot*parallelDot));
-          w.crossingBreaks.push([Math.max(0, hit.v - halfT), Math.min(1, hit.v + halfT)]);
-          matched = w;
-          continue;
-        }
-
-        // Only count near-bank midpoint crossings if the road is genuinely TRANSVERSE to the canal
-        // (angle > 44 deg; parallel embankment streets must NOT strip canal railings or spawn culverts!)
-        if (parallelDot > 0.72) continue;
-
-        const midX = (ax + bx) * 0.5;
-        const midZ = (az + bz) * 0.5;
-        const {dist, t} = pointToSegmentDist2D(midX, midZ, w.a.e, w.a.s, w.b.e, w.b.s);
-        if (dist < w.halfW + 1.15) {
-          const halfT=(roadHalfClearanceM+0.15)/Math.max(0.1,w.len*Math.sqrt(1-parallelDot*parallelDot));
-          w.crossingBreaks.push([Math.max(0, t - halfT), Math.min(1, t + halfT)]);
-          if (!matched) matched = w;
-        }
-      }
-    }
-  }
-  return matched;
 }
