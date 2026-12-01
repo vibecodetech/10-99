@@ -6,6 +6,11 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.103-alpha] — Correct replacement validation failures
+- v0.1.102 exact Cloudflare build 766a4e46-7b9c-48a7-a6fa-bd12d22348c7 FAIL: 91/102 geometry suites passed; ten suites reported invalid finite spatial bounds and the real Freetown alias coverage gate failed.
+- Reject empty/zero-area residual subjects before indexing; preserve short material spans through actual area and perimeter inset. Add empty, collinear, nonfinite and short-threshold regressions.
+- Retain exact archived opposing Belcan approach pairs with measured-ring bounds and opposite station directions; ordinary inference gates unchanged. Real-location assertion remains intact; candidate validation pending.
+
 ## [0.1.102-alpha] — Remove production legacy median inference and reconstruct from facing pavement edges
 - Owner rejected v0.1.101 explanation and repeated visual fragmentation, refused further owner smoke until actual proof. Exact v0.1.101 Cloudflare build f3d58f70-03d0-4c25-ad58-7e4ec1ec290e FAILED; civil-corridor-integration compared new area vertices against old capped emitter byte-for-byte. Log tail truncated; no complete suite outcome claimed. Last successful deployed baseline c3ef0885 v0.1.100.
 - Delete src/planet/chunkMedianGeometry.ts and remove resolveDualCarriagewayMedians implementation and cap/cut calls from production topology; preserve original historical assertions under tests/legacy. No runtime legacy inference or emitter fallback.

@@ -17,6 +17,7 @@ import {dividerPhysicalExclusions} from '../src/planet/dividerPhysicalExclusions
 import {northFrontLandingSections} from '../src/planet/northFrontLanding.ts';
 import {emitDividerAreas} from '../src/planet/dividerAreaMesh.ts';
 import {signedPolygonArea} from '../src/planet/finitePolygonDifference.ts';
+import {boundedResidualFaces,MedianPolygonBudget} from '../src/planet/medianPolygonBudget.ts';
 import {createPosNormUvBuf,toBufferGeometry} from '../src/planet/chunkGeometryUtils.ts';
 import {createRoadSurfaceProjector} from '../src/planet/roadSurfaceTriangles.ts';
 import {deckTriangleElevation} from '../src/planet/pedestrianDeckSupport.ts';
@@ -52,6 +53,14 @@ for(const x of [7.99,8,8.01,9.99,10,10.01,19.99,20,20.01])for(const z of [-1.6,0
 v.curb.geometry.dispose();v.turf!.geometry.dispose();
 const narrow=planDividerAreas([m('a',0,10,1),m('b',10,20,1)],[],context);
 assert.ok(Math.abs(area(narrow.concrete)-20)<1e-6);assert.equal(narrow.turf.length,0);
+// Empty and collinear material clips cannot become infinite AABBs.
+const budget=new MedianPolygonBudget();
+assert.deepEqual(boundedResidualFaces([],[],budget),[]);
+assert.deepEqual(boundedResidualFaces([{x:0,z:0},{x:1,z:0},{x:2,z:0}],[],budget),[]);
+assert.throws(()=>boundedResidualFaces([{x:NaN,z:0}],[],budget),/Nonfinite polygon vertex/);
+const shortTurf=planDividerAreas([{...m('short-turf',0,10,1.65001),taper:{startWidthM:1.64,endWidthM:1.65001,nx:0,nz:1}}],[],context);
+assert.ok(Math.abs(area(shortTurf.concrete)-16.45005)<1e-6,'short material threshold preserves full concrete');
+assert.equal(shortTurf.turf.length,0,'sub-centimetre turf cannot survive exterior inset');
 const separated=planDividerAreas([m('a',0,10),m('b',12,20)],[],context);
 assert.ok(Math.abs(area(separated.concrete)-72)<1e-6,'unprovenanced gap remains');
 const stacked=planDividerAreas([m('ground',0,10),m('upper',0,10,4,5)],[],context);

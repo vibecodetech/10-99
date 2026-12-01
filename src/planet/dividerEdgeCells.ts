@@ -10,7 +10,10 @@
  * between them; one group station frame, no per-strip minimum-width estimate,
  * no rounding, no old widening/partition/cap pipeline. Narrow evidence anchors
  * broad cells; true road/core/water/measured exclusions happen later.
- * 18m width, .35m grade, .75 direction and .05m numerical span are provisional
+ * Verified Belcan flared approaches may use opposite station directions,
+ * guarded source-pair identity and the measured ring's finite diameter;
+ * ordinary pairs retain the strict direction and width gates. Dependency:
+ * belcanCarriagewayEvidence.ts. 18m width, .35m grade, .75 direction and .05m numerical span are provisional
  * inference limits, not measurements. No arbitrary gap closure or survey.
  * Verified terminal wedge only where both actual edge endpoints enter the
  * same owned roundabout core. Unresolved turns/irregular rings remain open.
@@ -25,6 +28,7 @@ import {pointToSegmentDist2D,type MedianStripSpec,type ResolvedRoadCorridor,type
 import type {FootprintContext} from './medianRoadFootprint.ts';
 import type {RoadSurfacePoint as P} from './roadSurfaceTriangles.ts';
 import {WGS84_MEAN_RADIUS} from '../constants.ts';
+import {archivedBelcanCarriageway,archivedBelcanOpposingPair} from '../world/belcanCarriagewayEvidence.ts';
 const MAX=18,EPS=1e-6;
 type Metric={lat:number;lon:number;my:number;mx:number};
 type Row=readonly[P,P];
@@ -93,22 +97,33 @@ export function deriveRoadEdgeDividers(roads:readonly ResolvedRoadCorridor[],con
  for(const group of dividerRoadGroups(roads).values()){
   if(group.length<2)continue;
   const axis=groupAxis(group),edges=facingRoadEdges(group,axis,context),index=new FiniteBoundsIndex(edges.filter(e=>e.kind==='low'));
+  // A documented flared approach has two finite facing edges that diverge
+  // before joining the same measured ring. Do not apply a parallel-chord
+  // assumption or an arbitrary 18m cutoff to that exact archived pair.
+  const ring=roundabouts.find(rb=>rb.roadId==='w_25976873'&&rb.curve?.measured&&ownsRoundaboutCore(rb.curve));
+  const queryPad=ring&&group.some(({r})=>archivedBelcanCarriageway(r.road))?Math.max(MAX,2*ring.outerRadiusM):MAX;
   const cells:DividerEdgeCell[]=[];
   for(const a of edges){
    if(a.kind!=='high'||!validApproach(a,roundabouts))continue;
-   const near=index.query({minX:a.minX-MAX,maxX:a.maxX+MAX,minZ:a.minZ-MAX,maxZ:a.maxZ+MAX});
+   const near=index.query({minX:a.minX-queryPad,maxX:a.maxX+queryPad,minZ:a.minZ-queryPad,maxZ:a.maxZ+queryPad});
    for(const b of near){
-    if(a.r===b.r||a.tx*b.tx+a.tz*b.tz>-.75||!validApproach(b,roundabouts))continue;
+    if(a.r===b.r||!validApproach(b,roundabouts))continue;
+    const opposite=(a.tx*axis.ux+a.tz*axis.uz)*(b.tx*axis.ux+b.tz*axis.uz)<0;
+    const verified=Boolean(ring&&opposite&&archivedBelcanOpposingPair(a.r.road,b.r.road));
+    if(!verified&&a.tx*b.tx+a.tz*b.tz>-.75)continue;
+    const limit=verified&&ring?Math.max(MAX,2*ring.outerRadiusM):MAX;
     const lo=Math.max(a.lo,b.lo),hi=Math.min(a.hi,b.hi);
     if(hi-lo<.05)continue;
     // Restrict only actual positive lateral separation and compatible grade.
-    let range=restrict(lo,hi,width(row(a,b,lo),axis),width(row(a,b,hi),axis),0,MAX);
+    let range=restrict(lo,hi,width(row(a,b,lo),axis),width(row(a,b,hi),axis),0,limit);
     if(!range)continue;
     range=restrict(range[0],range[1],grade(row(a,b,range[0])),grade(row(a,b,range[1])),-.35,.35);
     if(!range||range[1]-range[0]<.05)continue;
     const c=cell(a,b,axis,range[0],range[1],row(a,b,range[0]),row(a,b,range[1]),metric);
     if(!c)continue;
-    cells.push(c);
+    // Exact archive identity corroborates the opposing approach even when
+    // the finite local width never narrows to the ordinary 6.2m seed.
+    cells.push(verified?{...c,seed:true}:c);
     if(Math.abs(range[0]-lo)<=EPS){const t=terminalCell(a,b,axis,lo,'lo',metric,roundabouts);if(t)cells.push(t);}
     if(Math.abs(range[1]-hi)<=EPS){const t=terminalCell(a,b,axis,hi,'hi',metric,roundabouts);if(t)cells.push(t);}
    }

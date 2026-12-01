@@ -1,8 +1,9 @@
 /**
  * File: src/planet/medianPolygonBudget.ts — bounded convex residual work.
  * L3 pure geometry, caller-owned temporary faces. Depends on
- * finitePolygonDifference.ts. Consumer medianPolygonMesh.ts; typed overflow
- * handled by chunkMedianGeometry.ts. Tests complex-divider-polygons.ts.
+ * finitePolygonDifference.ts. Production consumer dividerAreaPlan.ts; historical
+ * consumer medianPolygonMesh.ts. Tests divider-area-reconstruction.ts and
+ * complex-divider-polygons.ts. Zero-area subjects never enter a bounds index.
  * Public PolygonBudgetExceeded, MedianPolygonBudget, boundedResidualFaces,
  * polygonBounds, BoundedPolygon. Local metres; deterministic; no IO/state.
  * Reject nonoverlapping AABBs before difference. Bound operations, faces and
@@ -10,7 +11,7 @@
  * Limits are engineering safety ceilings, not surveyed geometry constraints.
  * Knowledge core-dependencies.md/recording-audit-register.md; v0.1.92 candidate.
  */
-import {subtractConvexPolygon,type XZ} from './finitePolygonDifference.ts';
+import {cleanPolygonRing,signedPolygonArea,subtractConvexPolygon,type XZ} from './finitePolygonDifference.ts';
 export class PolygonBudgetExceeded extends Error{
  constructor(){super('Complex divider polygon work budget exceeded');this.name='PolygonBudgetExceeded';}
 }
@@ -32,7 +33,11 @@ export class MedianPolygonBudget{
 }
 /** Every surviving face has been checked against every relevant obstacle. */
 export function boundedResidualFaces(subject:readonly XZ[],obstacles:readonly BoundedPolygon[],budget:MedianPolygonBudget):XZ[][]{
- let pieces:BoundedPolygon[]=[{ring:subject,bounds:polygonBounds(subject)}];
+ // A clipped material span can be empty or collapse to a line. Apply the
+ // same numerical area contract as convex subtraction even without obstacles.
+ const clean=cleanPolygonRing(subject);
+ if(Math.abs(signedPolygonArea(clean))<=1e-9)return [];
+ let pieces:BoundedPolygon[]=[{ring:clean,bounds:polygonBounds(clean)}];
  for(const obstacle of obstacles){
   if(!pieces.length)break;
   budget.charge(pieces.length);

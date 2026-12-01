@@ -6,7 +6,9 @@
  * pack_r9_c5.json at cff4e04. Opposite mapped ways support divided inference,
  * not lane count, paint, surveyed width or traffic regulation. Explicit
  * two-way or changed endpoints invalidate inference. Public archivedBelcanCarriageway.
- * Knowledge recording-audit-register.md; CHANGELOG v0.1.82 candidate.
+ * v0.1.103 exact opposing approach pairs consumed by dividerEdgeCells.ts;
+ * independent archive coverage gate divider-road-edge-reconstruction.ts.
+ * Knowledge recording-audit-register.md; CHANGELOG v0.1.103 candidate.
  */
 import type {NarcoRoad} from './worldRegistryTypes.ts';
 type Entry=readonly [string,string,string,number,number,number,number,number];
@@ -23,4 +25,12 @@ export function archivedBelcanCarriageway(r:NarcoRoad):boolean{
  if(!v||r.bridge||r.name!==v[0]||r.highway!==v[1]||r.surface!==v[2]||r.coords.length!==v[3])return false;
  if(r.oneway!==undefined&&!['yes','true','1','-1'].includes(r.oneway.toLowerCase()))return false;
  return a?.[0]===v[4]&&a[1]===v[5]&&b?.[0]===v[6]&&b[1]===v[7];
+}
+
+/** Opposite archived carriageways at the same Belcan approach. A shared
+ * roundabout and actual pavement-edge overlap remain required by the caller. */
+export function archivedBelcanOpposingPair(a:NarcoRoad,b:NarcoRoad):boolean{
+ if(!archivedBelcanCarriageway(a)||!archivedBelcanCarriageway(b))return false;
+ const pair=[a.id,b.id].sort().join(':');
+ return pair==='w_1157114445:w_1157114446'||pair==='w_25976981:w_375964432'||pair==='w_25976988:w_375964432';
 }

@@ -109,6 +109,10 @@ assert.equal(top.medians.length,0,'production must not execute legacy median inf
 const ctx:FootprintContext={junctions:top.junctions,landings:northFrontLandingSections(chunk.roads,m.my,m.mx),roundabouts:top.roundabouts,metric:geo};
 const exclusions=dividerPhysicalExclusions(top.waterwaySegments,top.measuredPavements??[]);
 const candidates=top.dividerCandidates!;
+// Bounded diagnostic evidence is printed even when the unchanged real-location
+// coverage assertion fails; do not substitute a synthetic pair for this gate.
+const aliasIds=new Set(['w_25976981','w_25976988','w_375964432']);
+console.log('Freetown source evidence '+JSON.stringify({roads:top.roads.filter(r=>aliasIds.has(r.road.id)).map(r=>({id:r.road.id,width:r.width,points:r.pts.length,roundabout:Boolean(r.roundabout)})),cells:candidates.filter(c=>c.dividerBoundaryOwners?.some(id=>aliasIds.has(id))).map(c=>({owners:c.dividerBoundaryOwners,width:c.widthM})).slice(0,30)}));
 assert.ok(candidates.some(c=>c.dividerBoundaryOwners?.includes('w_25976981')&&c.dividerBoundaryOwners?.includes('w_375964432')),'actual Freetown alias must own divider area');
 const real=build(candidates,top.roads,ctx,top.roundabouts,m,exclusions);
 let actual=0;

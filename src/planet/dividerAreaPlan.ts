@@ -15,7 +15,9 @@
  * measured pavement obstacles, exact outer ring chords, actual contact grade
  * and zero extra reserve at defining pavement boundaries. Dependencies
  * dividerFaceContact.ts and dividerPhysicalExclusions.ts (caller contract).
- * No survey, cross-chunk union or arbitrary divider outline recovery.
+ * v0.1.103 retains sub-5cm material intervals until finite area/inset clipping;
+ * no empty face may enter the spatial union. No survey, cross-chunk union
+ * or arbitrary divider outline recovery.
  * Tests divider-area-reconstruction.ts; knowledge recording-audit-register.md,
  * core-dependencies.md; CHANGELOG v0.1.101-alpha. Candidate.
  */
@@ -39,7 +41,9 @@ const EPS=1e-8;
  * not finished physical island ends. No old cap emitter participates. */
 function envelope(m:MedianStripSpec):P[]{
  const dx=m.bx-m.ax,dz=m.bz-m.az,len=Math.hypot(dx,dz);
- if(len<.05)return [];
+ // The inference gate is not a material-span gate: threshold clipping can
+ // legitimately leave less than 5cm of turf before the perimeter inset.
+ if(len<=EPS)return [];
  const nx=m.taper?.nx??-dz/len,nz=m.taper?.nz??dx/len;
  const p=(end:boolean,side:number):P=>{
   const t=end?1:0,w=medianWidthAt(m,t)/2;

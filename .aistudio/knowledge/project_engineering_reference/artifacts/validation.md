@@ -95,3 +95,7 @@ Baseline 67ae2f5f91a740b412029a1a334da168c8717262 Cloudflare 23896fe0-fa78-4106-
 ### v0.1.102 replacement validation gate
 
 v0.1.101 exact Cloudflare f3d58f70-03d0-4c25-ad58-7e4ec1ec290e FAIL: observed civil-corridor-integration obsolete old emitter vertex equality, output truncated; full test result unknown. New 102-suite candidate: NOT RUN at commit preparation. Old production emitter deleted, historical checks retained in explicit test-only fixtures; production integration now compares material routing against exact same complete area geometry with bounded hash output. New road-edge suite requires independent full-gap probes along multiple source-way seams and recorded Belcan/Freetown archive coordinates, actual mesh/support parity, physical exclusion and unanchored/grade/identity controls. No owner acceptance, no browser performance claim. Prior v0.1.100 success 9eae5199-3969-434e-8ef2-015575f5f569 retained as last validated deployment until exact new build succeeds.
+
+### v0.1.103 gate
+
+v0.1.102 exact SHA 3782c9cade99ef6ee1179e31b4e47dd28b89b3d5 Cloudflare 766a4e46-7b9c-48a7-a6fa-bd12d22348c7 stopped FAIL (91/102). v0.1.103 adds fixes and regression assertions; NOT RUN at authoring. No deployed or visual acceptance claimed.
