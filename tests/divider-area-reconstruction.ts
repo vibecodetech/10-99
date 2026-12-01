@@ -7,7 +7,8 @@
  * Verify overlap union, exact full finite area, absence of internal perimeter,
  * independent turf/concrete mesh and support, true crossing, separate grade,
  * and archived Belize candidate/area diagnostics. No visual acceptance claim.
- * Knowledge recording-audit-register.md; CHANGELOG v0.1.101-alpha.
+ * v0.1.104 wide/narrow/wide connected finish and separate narrow control.
+ * Knowledge recording-audit-register.md; CHANGELOG v0.1.104-alpha.
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -61,6 +62,22 @@ assert.throws(()=>boundedResidualFaces([{x:NaN,z:0}],[],budget),/Nonfinite polyg
 const shortTurf=planDividerAreas([{...m('short-turf',0,10,1.65001),taper:{startWidthM:1.64,endWidthM:1.65001,nx:0,nz:1}}],[],context);
 assert.ok(Math.abs(area(shortTurf.concrete)-16.45005)<1e-6,'short material threshold preserves full concrete');
 assert.equal(shortTurf.turf.length,0,'sub-centimetre turf cannot survive exterior inset');
+// The physical component must retain turf through a 1.2m neck, not
+// create two finished green islands. Separate narrow concrete stays bare.
+const neck=[m('wide-left',0,10,4),m('neck',10,20,1.2),m('wide-right',20,30,4)];
+const neckPlan=planDividerAreas(neck,[],context);
+assert.ok(Math.abs(area(neckPlan.concrete)-92)<1e-6,'full concrete through neck');
+assert.ok(neckPlan.turfEdges.every(([a,b])=>!([10,20].some(x=>Math.abs(a.x-x)<1e-7&&Math.abs(b.x-x)<1e-7&&Math.min(a.z,b.z)<-.15&&Math.max(a.z,b.z)>.15))),'no transverse turf cap through neck');
+const neckMesh=build(neck);
+for(const x of [9.99,10,10.01,12,15,18,19.99,20,20.01])for(const z of [-.15,0,.15]){
+ const hit=new T.Raycaster(new T.Vector3(x,10,z),new T.Vector3(0,-1,0)).intersectObject(neckMesh.turf!).find(h=>h.face&&h.face.normal.y>.5);
+ assert.ok(hit,'connected landscape neck '+x+','+z);
+ const support=Math.max(...neckMesh.support.map(s=>deckTriangleElevation(s.triangles??[], -z/my,x/mx)??-Infinity));
+ assert.ok(Math.abs(hit.point.y-support)<.001,'neck mesh/support parity');probes++;
+}
+neckMesh.curb.geometry.dispose();neckMesh.turf!.geometry.dispose();
+const separateFinish=planDividerAreas([...neck,m('independent-concrete',32,42,1.2)],[],context);
+assert.ok(separateFinish.turf.every(f=>f.source.roadId!=='independent-concrete'),'separate concrete remains unlandscaped');
 const separated=planDividerAreas([m('a',0,10),m('b',12,20)],[],context);
 assert.ok(Math.abs(area(separated.concrete)-72)<1e-6,'unprovenanced gap remains');
 const stacked=planDividerAreas([m('ground',0,10),m('upper',0,10,4,5)],[],context);

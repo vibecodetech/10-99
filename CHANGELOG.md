@@ -6,6 +6,11 @@ The latest heading is the exact version displayed in the game title and HUD and 
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.
 
+## [0.1.104-alpha] — Eliminate per-cell landscape finishing in the replacement engine
+- Exact v0.1.103 Cloudflare build 1dd197cd-34ab-431e-9b3f-e240d599da33 failed 101/102 geometry suites: actual Freetown alias was admitted, but archived test did not exercise six legal gap probes. Last deployed revision remains v0.1.100.
+- Remove production medianTurfSpan calls: classify surviving connected concrete areas once, using positive-length grade-compatible contacts and at least 0.693m² of wide-area evidence. Preserve landscaped narrow necks after perimeter inset; separate narrow concrete and tiny slivers remain concrete. No claim of surveyed material or arbitrary gap closure.
+- Add independent narrow-neck mesh/support probes and separate concrete controls. Retain original archive stations and densify actual road-triangle overlap; exact physical polygon exclusion and distinct-station minimum. Log eligible and excluded probes before assertions. No removed coverage assertions. Cloudflare and visual evidence pending; owner not asked to test.
+
 ## [0.1.103-alpha] — Correct replacement validation failures
 - v0.1.102 exact Cloudflare build 766a4e46-7b9c-48a7-a6fa-bd12d22348c7 FAIL: 91/102 geometry suites passed; ten suites reported invalid finite spatial bounds and the real Freetown alias coverage gate failed.
 - Reject empty/zero-area residual subjects before indexing; preserve short material spans through actual area and perimeter inset. Add empty, collinear, nonfinite and short-threshold regressions.

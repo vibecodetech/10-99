@@ -8,7 +8,10 @@
  * Tests widening/way splits, exact full cross-section coverage, finite physical
  * exclusions, unanchored/two-way/unrelated/grade controls, and actual archived
  * Belcan/Freetown alias stations. No surveyed dimensions or browser acceptance.
- * Knowledge recording-audit-register.md/core-dependencies.md; v0.1.102.
+ * v0.1.104 independently densifies the real alias footprint overlap, retains
+ * the old stations, logs excluded/eligible samples and requires >=6 probes
+ * at distinct actual stations. No expected coverage assertion removed.
+ * Knowledge recording-audit-register.md/core-dependencies.md; v0.1.104.
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -116,25 +119,49 @@ console.log('Freetown source evidence '+JSON.stringify({roads:top.roads.filter(r
 assert.ok(candidates.some(c=>c.dividerBoundaryOwners?.includes('w_25976981')&&c.dividerBoundaryOwners?.includes('w_375964432')),'actual Freetown alias must own divider area');
 const real=build(candidates,top.roads,ctx,top.roundabouts,m,exclusions);
 let actual=0;
+/** Independent convex point test; an obstacle bounding box is not itself
+ * occupied physical land. Boundary counts as excluded. */
+function insideObstacle(ring:readonly {x:number;z:number}[],x:number,z:number):boolean{
+ let positive=false,negative=false;
+ for(let i=0;i<ring.length;i++){
+  const a=ring[i],b=ring[(i+1)%ring.length],d=(b.x-a.x)*(z-a.z)-(b.z-a.z)*(x-a.x);
+  positive||=d>1e-7;negative||=d< -1e-7;
+  if(positive&&negative)return false;
+ }
+ return ring.length>=3;
+}
 for(const [ids,stations] of [
  [['w_1157114445','w_1157114446'],[-88.19730,-88.19720,-88.19710,-88.19700]],
  [['w_25976981','w_375964432'],[-88.19610,-88.19608,-88.19606,-88.19604]]
 ] as const){
  const pair=ids.map(id=>{const r=top.roads.find(r=>r.road.id===id);assert.ok(r,id);return roadTopFootprints(r,ctx);});
- let n=0;
- for(const longitude of stations){
-  const x=(longitude-lon)*m.mx,g=gap(pair[0],pair[1],x);
-  if(!g)continue;
+ // The short Freetown alias ends close to the outer ring. The old four
+ // longitude stations straddle the core, leaving too few legal witnesses.
+ // Retain every original station and densify the independent road triangle
+ // overlap, not the generated divider's bounds. A missing surface still fails.
+ const xs=stations.map(longitude=>(longitude-lon)*m.mx);
+ if(ids[0]==='w_25976981'){
+  const lo=Math.max(...pair.map(ts=>Math.min(...ts.map(t=>t.minX))));
+  const hi=Math.min(...pair.map(ts=>Math.max(...ts.map(t=>t.maxX))));
+  assert.ok(Number.isFinite(lo)&&Number.isFinite(hi)&&hi>lo,'alias road footprint overlap');
+  const count=Math.min(192,Math.max(2,Math.ceil((hi-lo)/.1)));
+  for(let i=0;i<count;i++)xs.push(lo+(hi-lo)*(i+.5)/count);
+ }
+ const eligible:{x:number;z:number}[]=[],checked=new Set<number>();let noGap=0,core=0,obstacle=0;
+ for(const x of [...new Set(xs)].sort((a,b)=>a-b)){
+  const g=gap(pair[0],pair[1],x);
+  if(!g){noGap++;continue;}
   for(const t of [.15,.5,.85]){
    const z=g[0]+(g[1]-g[0])*t;
-   // Exclude only independently identified circulating road or physical
-   // obstacle; do not consult the generated divider polygon for eligibility.
-   if(top.roundabouts.some(r=>Math.hypot(x-r.info.cx,z-r.info.cz)<=r.outerRadiusM+.2))continue;
-   if(exclusions.some(p=>x>=p.bounds.minX&&x<=p.bounds.maxX&&z>=p.bounds.minZ&&z<=p.bounds.maxZ))continue;
-   probe(real,x,z,true,'archived '+ids.join('/'));n++;actual++;
+   // Retain the conservative ring clearance and exact physical exclusions.
+   if(top.roundabouts.some(r=>Math.hypot(x-r.info.cx,z-r.info.cz)<=r.outerRadiusM+.2)){core++;continue;}
+   if(exclusions.some(p=>x>=p.bounds.minX&&x<=p.bounds.maxX&&z>=p.bounds.minZ&&z<=p.bounds.maxZ&&insideObstacle(p.ring,x,z))){obstacle++;continue;}
+   eligible.push({x,z});checked.add(x);
   }
  }
- assert.ok(n>=6,'archive fixture must exercise at least six actual gap probes: '+ids.join('/'));
+ console.log('Independent archive gap witnesses '+JSON.stringify({ids,stations:xs.length,noGap,core,obstacle,eligible:eligible.length,distinctStations:checked.size,first:eligible[0],last:eligible.at(-1)}));
+ assert.ok(eligible.length>=6&&checked.size>=2,'archive fixture must exercise at least six actual gap probes at distinct stations: '+ids.join('/'));
+ for(const {x,z} of eligible){probe(real,x,z,true,'archived '+ids.join('/'));actual++;}
 }
 const realPlan=planDividerAreas(candidates,top.roads,ctx,top.roundabouts,exclusions);
 assert.ok(realPlan.concrete.length>0&&realPlan.concreteEdges.length>0);

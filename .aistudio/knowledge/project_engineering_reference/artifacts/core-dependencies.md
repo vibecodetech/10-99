@@ -289,3 +289,7 @@ Owner rejected repeated/new median splits after v0.1.100. Recording 216.5s inspe
 ### v0.1.103
 
 medianPolygonBudget.ts -> cleanPolygonRing/signedPolygonArea before bounds creation; dividerAreaPlan.ts accepts short positive material spans; dividerEdgeCells.ts -> archivedBelcanOpposingPair (exact archived identities, measured-ring bound and opposite station direction). Existing independent road-edge and area suites unchanged in expectations, new degenerate input checks. Full generated inventory still outstanding.
+
+### v0.1.104 production material ownership
+
+- dividerAreaPlan.ts -> dividerAreaComponents.ts -> finiteBoundsIndex.ts, dividerFaceContact.ts, finitePolygonDifference.ts and caller MedianPolygonBudget. Shared actual positive-length contact/grade groups drive both exterior edge cancellation and component-level landscape selection. Removes production medianTurfSpan import/call; legacy tests keep their historical width helper. dividerAreaMesh.ts consumes unchanged output contract. tests/divider-area-reconstruction.ts adds wide/narrow/wide and separate narrow fixtures; tests/divider-road-edge-reconstruction.ts adds independently densified actual pavement-triangle station diagnostics. Full generated inventory outstanding.
