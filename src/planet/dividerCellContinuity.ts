@@ -49,7 +49,9 @@ export function retainAnchoredDividerCells(cells:readonly DividerEdgeCell[]):Div
  const root=(i:number):number=>{while(parent[i]!==i){parent[i]=parent[parent[i]];i=parent[i];}return i;};
  let work=0;
  for(const a of entries){
-  const nearby=index.query(a);
+  // Match the finite-contact witness tolerance without bridging a real gap.
+  const e=1e-7;
+  const nearby=index.query({minX:a.minX-e,maxX:a.maxX+e,minZ:a.minZ-e,maxZ:a.maxZ+e});
   // Bound actual candidate comparisons; never drop an unprocessed component.
   work+=nearby.length;
   if(work>2_000_000)throw Error('Divider candidate connectivity budget exceeded');

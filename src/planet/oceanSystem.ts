@@ -1,3 +1,15 @@
+/**
+ * File: src/planet/oceanSystem.ts — local curved ocean rendering.
+ * L3 rendering; owns polar ocean mesh, shader and uniforms, no physical terrain,
+ * channel stages, collision, surveyed geography or external IO. Depends on
+ * three, constants.ts, floatingOrigin.ts, wgs84.ts and types.ts; consumer
+ * earthSceneScript.ts receives LocalEnvironment.getCutoutState(). Metres,
+ * WGS84 coordinates, seconds; deterministic for camera/time/patch inputs.
+ * v0.1.116 local visible canal raster excludes competing ocean fragments.
+ * Texture is borrowed; localEnvironment owns disposal. Distant tile handoff
+ * unchanged. Browser shader/visual acceptance remains unverified.
+ * Tests urban-engine-continuity.ts; knowledge recording-audit-register.md.
+ */
 import * as THREE from 'three';
 
 import {WGS84_A} from '../constants.ts';
@@ -154,6 +166,11 @@ const HORIZON_OCEAN_FRAGMENT = /* glsl */ `
   uniform float uUrbanClip;
   uniform vec3 uUrbanClipCenter;
   uniform float uUrbanClipRadius;
+  uniform sampler2D uChannelMask;
+  uniform float uChannelMaskActive;
+  uniform vec3 uChannelEast;
+  uniform vec3 uChannelSouth;
+  uniform float uChannelSpanM;
 
   varying vec3 vWorldPos;
   varying vec3 vNormalWorld;
@@ -167,6 +184,15 @@ const HORIZON_OCEAN_FRAGMENT = /* glsl */ `
     // An unmasked horizon disc must not cover the coarse urban terrain.
     // Within the detailed patch, normal depth testing still owns the shore.
     if(uUrbanClip>0.5 && distance(vWorldPos,uUrbanClipCenter)>uUrbanClipRadius)discard;
+    // Constructed canal water is emitted at its own stage. The ocean wave
+    // amplitude can exceed that stage and cut light-blue polygons through it.
+    // Use the same finite visible-channel raster as local terrain, not an
+    // expanded mask or a second geographic classification.
+    if(uChannelMaskActive>0.5){
+      vec3 d=vWorldPos-uUrbanClipCenter;
+      vec2 uv=vec2(dot(d,uChannelEast),dot(d,uChannelSouth))/uChannelSpanM+vec2(0.5);
+      if(all(greaterThanEqual(uv,vec2(0.0)))&&all(lessThanEqual(uv,vec2(1.0)))&&texture2D(uChannelMask,uv).r>0.5)discard;
+    }
 
     vec3 N = normalize(vNormalWorld);
     if (!gl_FrontFacing) N = -N;
@@ -269,6 +295,8 @@ export class OceanSystem extends THREE.Group {
         uIsUnderwater: {value: 0},
         uOpacityScale: {value: 1.0},
         uUrbanClip:{value:0},uUrbanClipCenter:{value:new THREE.Vector3()},uUrbanClipRadius:{value:0},
+        uChannelMask:{value:null as THREE.Texture|null},uChannelMaskActive:{value:0},
+        uChannelEast:{value:new THREE.Vector3(1,0,0)},uChannelSouth:{value:new THREE.Vector3(0,0,1)},uChannelSpanM:{value:1},
       },
       vertexShader: HORIZON_OCEAN_VERTEX,
       fragmentShader: HORIZON_OCEAN_FRAGMENT,
@@ -292,7 +320,7 @@ export class OceanSystem extends THREE.Group {
     fogColor?: THREE.Color,
     skyZenithColor?: THREE.Color,
     fogDensity?: number,
-    urbanPatch?:{center:THREE.Vector3|null;radius:number},
+    urbanPatch?:{center:THREE.Vector3|null;radius:number;channelMask?:{texture:THREE.Texture;east:THREE.Vector3;south:THREE.Vector3;spanM:number}},
   ): void {
     // Hand off to the tile water surface before the local terrain cutout
     // retires. The unmasked ocean disc otherwise covers low coastal land.
@@ -337,6 +365,14 @@ export class OceanSystem extends THREE.Group {
     u.uUrbanClip.value=urbanPatch?1:0;
     if(urbanPatch?.center)u.uUrbanClipCenter.value.copy(urbanPatch.center);
     u.uUrbanClipRadius.value=urbanPatch?.radius??0;
+    // Reset mask state on patch retirement or global-mode handoff.
+    const mask=urbanPatch?.channelMask;
+    u.uChannelMaskActive.value=mask?1:0;
+    u.uChannelMask.value=mask?.texture??null;
+    if(mask){
+      u.uChannelEast.value.copy(mask.east);u.uChannelSouth.value.copy(mask.south);
+      u.uChannelSpanM.value=mask.spanM;
+    }
     u.uOpacityScale.value=urbanPatch?1:1.0-THREE.MathUtils.smoothstep(cameraAltMeters,700,1400);
   }
 

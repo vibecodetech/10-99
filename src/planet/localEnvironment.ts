@@ -35,6 +35,8 @@
  * prepareSpawnInfrastructure avoids pre-spawn duplicate micro-terrain construction; v0.1.18-alpha. Tests building-openings.ts;
  * CHANGELOG.md v0.1.17-alpha.
  * Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/planetary-continuity.md.
+ * v0.1.116 shares visible canal raster and local patch basis with oceanSystem.ts;
+ * no independent wet footprint, no texture ownership transfer.
  * Status: implementation changed; rendered canal alignment needs independent smoke.
  */
 
@@ -98,6 +100,9 @@ export class LocalEnvironment extends THREE.Group {
   private bakedRasterLoaded = false;
   private readonly patchOriginEcef = {x: 0, y: 0, z: 0};
   private readonly patchQuat = new THREE.Quaternion();
+  // Reuse physical patch basis vectors every frame; no allocation per query.
+  private readonly patchEast=new THREE.Vector3(1,0,0);
+  private readonly patchSouth=new THREE.Vector3(0,0,1);
 
   constructor(
     private readonly pipeline: GeospatialPipeline,
@@ -261,11 +266,14 @@ export class LocalEnvironment extends THREE.Group {
     return this.chunk3d.hasActiveGeometry();
   }
 
-  getCutoutState(): {center: THREE.Vector3 | null; radius: number} {
+  // Share the exact existing visible-channel raster and patch frame with the
+  // ocean renderer. No second footprint or new mask acquisition is needed.
+  getCutoutState(): {center: THREE.Vector3 | null; radius: number; channelMask?: {texture:THREE.Texture;east:THREE.Vector3;south:THREE.Vector3;spanM:number}} {
     if (!this.patchGroup.visible || Number.isNaN(this.lastAnchorLat)) {
       return {center: null, radius: 0};
     }
-    return {center: this.patchGroup.position, radius: Math.max(0,this.patchClip.value-(PATCH_OUTER_CLIP_M-PATCH_CUTOUT_RADIUS_M))};
+    return {center: this.patchGroup.position, radius: Math.max(0,this.patchClip.value-(PATCH_OUTER_CLIP_M-PATCH_CUTOUT_RADIUS_M)),
+      channelMask:{texture:this.canalMask.texture,east:this.patchEast,south:this.patchSouth,spanM:PATCH_HALF_SIZE_M*2}};
   }
 
   update(focusGeo: GeodeticCoord, origin: FloatingOrigin, cameraAltMeters: number): void {
@@ -317,6 +325,8 @@ export class LocalEnvironment extends THREE.Group {
 
     origin.ecefToLocal(this.patchOriginEcef, this.patchGroup.position);
     this.patchGroup.quaternion.copy(this.patchQuat);
+    this.patchEast.set(1,0,0).applyQuaternion(this.patchQuat);
+    this.patchSouth.set(0,0,1).applyQuaternion(this.patchQuat);
   }
 
   private refreshBakedRegionalDrape(centerLat: number, centerLon: number): void {

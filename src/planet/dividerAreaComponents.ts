@@ -32,7 +32,9 @@ export function dividerAreaComponents(faces:readonly DividerFace[],budget:Median
  const parent=entries.map((_,i)=>i);
  const root=(i:number):number=>{while(parent[i]!==i){parent[i]=parent[parent[i]];i=parent[i];}return i;};
  for(const f of entries){
-  const near=index.query(f);budget.charge(near.length);
+  // The broad phase must admit the same numerical finite contact tolerance
+  // as dividerContactPoints; exact AABB rejection otherwise splits a seam.
+  const near=index.query({minX:f.minX-EPS,maxX:f.maxX+EPS,minZ:f.minZ-EPS,maxZ:f.maxZ+EPS});budget.charge(near.length);
   for(const q of near){
    if(q.ordinal>=f.ordinal||root(q.ordinal)===root(f.ordinal))continue;
    const contact=dividerContactPoints(f.ring,q.ring);

@@ -87,6 +87,16 @@ const p=(x:number,z:number)=>({x,z,y:1});
 const edges=residualBoundaryEdges([[p(0,0),p(0,2),p(2,2),p(2,0)],[p(2,0),p(2,1),p(4,1),p(4,0)],[p(2,1),p(2,2),p(4,2),p(4,1)]]);
 assert.ok(edges.every(([a,b])=>!(Math.abs(a.x-2)<1e-8&&Math.abs(b.x-2)<1e-8)));
 assert.ok(Math.abs(edges.reduce((s,[a,b])=>s+Math.hypot(b.x-a.x,b.z-a.z),0)-12)<1e-6);
+// Numerical line-bin boundary: two source faces differ by 0.02 micrometres,
+// but the previous rounded-offset key separated them. No artificial curb.
+const xl=2.00000049,xr=2.00000051;
+const almost=[ [p(0,0),p(0,2),p(xl,2),p(xl,0)], [p(xr,0),p(xr,2),p(4,2),p(4,0)] ];
+const numerical=residualBoundaryEdges(almost);
+assert.ok(numerical.every(([a,b])=>!(Math.abs(a.x-2)<1e-5&&Math.abs(b.x-2)<1e-5)),'numerical seam must not create transverse curb');
+assert.ok(Math.abs(numerical.reduce((s,[a,b])=>s+Math.hypot(b.x-a.x,b.z-a.z),0)-12)<1e-5);
+// Real 1cm opening must retain both physical ends, never be filled.
+const genuine=residualBoundaryEdges([almost[0],[p(2.01,0),p(2.01,2),p(4,2),p(4,0)]]);
+assert.equal(genuine.filter(([a,b])=>Math.abs(a.x-b.x)<1e-8&&a.x>1.99&&a.x<2.02).length,2);
 // A concave L outline cannot be filled by a center fan. A repeated clip
 // vertex must not duplicate faces. Independent analytical residual area: 12-1=11m².
 const outline=[p(0,0),p(4,0),p(4,2),p(2,2),p(2,4),p(0,4)];
