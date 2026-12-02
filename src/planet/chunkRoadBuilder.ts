@@ -85,6 +85,8 @@
  * v0.1.106 roadEndpointOverhang shares finite terminal geometry with divider edge extraction.
  * v0.1.105 through-road endpoint sections retain true junctions; suppress
  * endpoint slack only for actual shared owners, matching footprints.
+ * Broad-width continuation endpoints carry a shared half-width in the canonical
+ * boundary plan; transitional strip search bounds enclose that actual section.
  * v0.1.71 roadMiterSection.ts shares exact section math with measured
  * roundabout approach finite sidewalk cuts; tests roundabout-approach-sidewalks.ts.
  * v0.1.82 guarded archived Belcan approach paint policy; civil-corridor-integration.ts.
@@ -349,6 +351,9 @@ export function buildChunkRoadsGeometry(
       const {len:segLen,quad:[ta,tb,tc,td]}=span;
       const {left:lA,right:rA}=boundary.sections[i];
       const {left:lB,right:rB}=boundary.sections[i+1];
+      // The support broad phase must enclose the widened transition endpoint;
+      // support triangles themselves still come from the exact emitted quad.
+      const supportHalfW=Math.max(halfW,...[boundary.sections[i],boundary.sections[i+1]].map(s=>s.halfW===undefined?halfW:s.halfW*s.scale));
       const v0 = arcDist[i] / 8.0;
       const v1 = arcDist[i + 1] / 8.0;
 
@@ -387,7 +392,7 @@ export function buildChunkRoadsGeometry(
         lon1: a.lon,
         lat2: b.lat,
         lon2: b.lon,
-        halfWidthM: halfW + 0.12,
+        halfWidthM: supportHalfW + 0.12,
         startElevM: a.rawElev + layerY,
         endElevM: b.rawElev + layerY,
         kind: isRoundabout ? 'roundabout' : rc.segIsCulvert[i] ? 'culvert' : isFootway ? 'sidewalk' : 'road',

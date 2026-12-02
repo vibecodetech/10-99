@@ -3,7 +3,9 @@
  * File: src/planet/sidewalkCornerPlan.ts — finite, tangent sidewalk returns.
  * L3 pure construction planning; transient trims/sections owned by caller.
  * Depends on chunkCorridorTypes.ts, arcTessellation.ts, roadSurfaceAppearance.ts,
- * northFrontLanding.ts, albertStreetEvidence.ts, worldRegistryTypes.ts.
+ * northFrontLanding.ts, roadMiterSection.ts, albertStreetEvidence.ts, worldRegistryTypes.ts.
+ * Width-taper spans cannot authorize constant-width analytical corner returns;
+ * obstacle reach includes their actual shared endpoint cross-section.
  * Consumer chunkRoadBuilder.ts and sidewalkCornerGeometry.ts.
  * Public planSidewalkCorners, CornerPlan, CornerPlans. Local east/up/south m,
  * WGS84 degrees for archived obstacle bounds. Deterministic, no IO.
@@ -22,6 +24,7 @@
 import {pointToSegmentDist2D,type ResolvedChunkCorridor,type ResolvedRoadCorridor,type CorridorVertex} from './chunkCorridorTypes.ts';
 import {arcSegmentCount} from './arcTessellation.ts';
 import {roadSurfaceFinish} from './roadSurfaceAppearance.ts';
+import {roadSharedSection} from './roadMiterSection.ts';
 import {NORTH_FRONT_BEFORE,NORTH_FRONT_AFTER} from './northFrontLanding.ts';
 import {isAlbertContinuousApron} from '../world/albertStreetEvidence.ts';
 import type {NarcoChunkData} from '../world/worldRegistryTypes.ts';
@@ -35,6 +38,11 @@ const R=2,STEP=.16;
 const key=(id:string,i:number,start:boolean,left:boolean)=>JSON.stringify([id,i,start,left]);
 const mix=(a:number,b:number,t:number)=>a+(b-a)*t;
 const sw=(l:Leg)=>l.r.isMajor?1.55:1.15;
+/** Preserve the existing reach except where a real taper expands it. */
+function obstacleReach(l:Leg,c:ResolvedChunkCorridor):number{
+ const sidewalk=l.r.isFootway?0:sw(l),base=l.r.halfW+sidewalk;
+ return Math.max(base,...[l.p,l.q].map(p=>{const s=roadSharedSection(c.junctions.get(p.key),l.r.road.id);return s?.halfW===undefined?base:(s.halfW+sidewalk)*s.scale;}));
+}
 const dist=(x:number,z:number,a:CorridorVertex,b:CorridorVertex)=>pointToSegmentDist2D(x,z,a.e,a.s,b.e,b.s).dist;
 function legAt(r:ResolvedRoadCorridor,i:number,start:boolean):Leg|null{
  const p=r.pts[start?i:i+1],q=r.pts[start?i+1:i],len=Math.hypot(q.e-p.e,q.s-p.s);
@@ -48,7 +56,8 @@ function straight(l:Leg,c:ResolvedChunkCorridor):boolean{
  const {r,index,start,ux,uz}=l;
  for(const j of [index,index+1]){
   const p=r.pts[j];
-  if(c.bridgeAbutments.has(p.key)||c.junctions.get(p.key)?.continuation)return false;
+  const node=c.junctions.get(p.key);
+  if(c.bridgeAbutments.has(p.key)||node?.continuation||roadSharedSection(node,r.road.id)?.halfW!==undefined)return false;
   if(j===0||j===r.pts.length-1)continue;
   const a=r.pts[j-1],b=r.pts[j+1],dx=b.e-p.e,dz=b.s-p.s,ex=p.e-a.e,ez=p.s-a.s;
   const la=Math.hypot(dx,dz),lb=Math.hypot(ex,ez);
@@ -125,7 +134,7 @@ export function planSidewalkCorners(c:ResolvedChunkCorridor,chunk:NarcoChunkData
    // Conservative finite envelope rejection: no unknown obstacles can be
    // covered by a return. Existing participating ribbons alone are exempt.
    if(segments.some(s=>!((s.r===a.r&&s.index===a.index)||(s.r===b.r&&s.index===b.index))&&
-      dist(cx,cz,s.p,s.q)<pad+s.r.halfW+(s.r.isFootway?0:sw(s))))continue;
+      dist(cx,cz,s.p,s.q)<pad+obstacleReach(s,c)))continue;
    if(c.waterwaySegments.some(w=>pointToSegmentDist2D(cx,cz,w.a.e,w.a.s,w.b.e,w.b.s).dist<pad+w.halfW+1))continue;
    if((c.dividerCandidates??[]).some(m=>pointToSegmentDist2D(cx,cz,m.ax,m.az,m.bx,m.bz).dist<pad+m.widthM/2))continue;
    if(c.roundabouts.some(r=>Math.hypot(cx-r.info.cx,cz-r.info.cz)<pad+r.outerRadiusM))continue;

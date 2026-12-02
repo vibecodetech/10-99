@@ -2,6 +2,7 @@
  * File: src/planet/roundaboutApproachSidewalks.ts — retain finite approach sidewalks.
  * L3 topology; mutates only caller-owned resolved edge modes and interval cuts.
  * Depends on chunkCorridorTypes.ts, roadMiterSection.ts, northFrontLanding.ts,
+ * including shared endpoint half-width overrides in the same finite chart;
  * roadSidewalkPolicy.ts, roadCrossingIntervals.ts,
  * albertStreetEvidence.ts, worldRegistryTypes.ts, corridorObstacleIndex.ts. Consumer chunkCorridorTopology.ts;
  * chunkRoadBuilder.ts reads roundaboutSidewalkIntervals. Local east/south metres,
@@ -63,7 +64,7 @@ export function restoreRoundaboutApproachSidewalks(roads:ResolvedRoadCorridor[],
    if(!r.segInRoundaboutZone[i]||r.segIsCulvert[i])continue;
    const a=r.pts[i],b=r.pts[i+1],len=Math.hypot(b.e-a.e,b.s-a.s);
    if(len<.05||a.overCanal||b.overCanal)continue;
-   const reach=(r.halfW+width)*Math.max(sections[i].scale,sections[i+1].scale);
+   const reach=Math.max(...[sections[i],sections[i+1]].map(s=>((s.halfW??r.halfW)+width)*s.scale));
    const near=roundabouts.filter(rb=>pointToSegmentDist2D(rb.info.cx,rb.info.cz,a.e,a.s,b.e,b.s).dist<=rb.exclusionRadiusM+reach);
    if(!near.some(rb=>owned.includes(rb))||near.some(rb=>!owned.includes(rb)))continue;
    // The same miter sections are used by the renderer. The midpoint tube
@@ -72,11 +73,12 @@ export function restoreRoundaboutApproachSidewalks(roads:ResolvedRoadCorridor[],
     if(side<0?!sides.left:!sides.right)continue;
     const mode=side<0?r.leftEdgeMode:r.rightEdgeMode,breaks=side<0?r.leftSidewalkBreaks:r.rightSidewalkBreaks;
     if(mode[i]!=='none')continue;
-    const at=(j:number,offset:number):P=>({x:r.pts[j].e+side*sections[j].nx*sections[j].scale*offset,z:r.pts[j].s+side*sections[j].nz*sections[j].scale*offset});
-    const ia=at(i,r.halfW),ib=at(i+1,r.halfW),oa=at(i,r.halfW+width),ob=at(i+1,r.halfW+width);
+    // Offset from the actual pavement edge, not the nominal width at a seam.
+    const at=(j:number,offset:number):P=>{const s=sections[j],w=(s.halfW??r.halfW)+offset;return {x:r.pts[j].e+side*s.nx*s.scale*w,z:r.pts[j].s+side*s.nz*s.scale*w};};
+    const ia=at(i,0),ib=at(i+1,0),oa=at(i,width),ob=at(i+1,width);
     const box=bounds([ia,ib,oa,ob]);
     if(obstacleIndex.intersects(box))continue;
-    const ma=at(i,r.halfW+width/2),mb=at(i+1,r.halfW+width/2);
+    const ma=at(i,width/2),mb=at(i+1,width/2);
     const pad=Math.max(Math.hypot(oa.x-ia.x,oa.z-ia.z),Math.hypot(ob.x-ib.x,ob.z-ib.z))/2;
     const cuts:[number,number][]=[];
     for(const rb of near){

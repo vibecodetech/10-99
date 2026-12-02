@@ -79,7 +79,8 @@
  * pairedCarriagewayDimensions.ts supplies separate narrow passage and broad
  * legacy paired-width evidence before roadBuildingWidthFit.ts handles provisional
  * straight building clearance; buildingSidewalkClearance.ts excludes inferred
- * sidewalks entering source rings. No source coordinate changes.
+ * sidewalks entering source rings. Broad override provenance also authorizes
+ * bounded shared junction-section tapers. No source coordinate changes.
  * Tests civil-bounded-index.ts, building-corridor-clearance.ts.
  * v0.1.85 inferredSidewalkFragments.ts runs after ownership cuts and before
  * drain covers; suppress only short internally disconnected inferred components.
@@ -330,6 +331,7 @@ export function resolveChunkCorridorTopology(
     width: number;
     halfW: number;
     layerY: number;
+    legacyPairedWidth: boolean;
   }> = [];
 
   // Resolve the corridor's dimensional evidence before either carriageway is
@@ -481,7 +483,8 @@ export function resolveChunkCorridorTopology(
       }
     }
 
-    rawRoads.push({road, pts, width, halfW, layerY});
+    // Only actually admitted broad evidence can authorize a provisional seam taper.
+    rawRoads.push({road, pts, width, halfW, layerY,legacyPairedWidth:dimensions.legacyPairedWidths.has(road.id)});
   }
 
   // Bind bridge abutments to their exact connecting road elevation & mark junction trims

@@ -17,7 +17,11 @@
  * Ambiguous matches and bridge nodes remain independent. No survey claim.
  * Tests tests/sidewalk-continuation.ts; knowledge world-reconstruction.md,
  * core-dependencies.md; CHANGELOG v0.1.65-alpha; tests/curved-road-continuation.ts.
- * Depends additionally on roadContinuationSection.ts, roadSurfaceAppearance.ts.
+ * Depends additionally on roadContinuationSection.ts, roadSurfaceAppearance.ts,
+ * roadDimensionPolicy.ts, roadProvisionalWidthEvidence.ts, roundaboutCurvePlan.ts.
+ * A previously equal-width seam may retain its wider endpoint only when
+ * the narrower leg carries a verified broad provisional override and has
+ * room for a bounded transition. Other unequal widths remain independent.
  * v0.1.102 exact archived Freetown alias shares an existing endpoint miter;
  * no general name alias inference. Tests divider-road-edge-reconstruction.ts.
  * v0.1.82 equal-width compatible paved finishes share geometry, not material.
@@ -29,8 +33,11 @@ import {isNonVehiclePath} from './roadPathOwnership.ts';
 import {planRoadContinuationSection,type RoadContinuation} from './roadContinuationSection.ts';
 import {roadSurfaceFinish} from './roadSurfaceAppearance.ts';
 import {archivedBelcanCarriageway} from '../world/belcanCarriagewayEvidence.ts';
+import {resolveRoadDimensions} from './roadDimensionPolicy.ts';
+import {broadPairedWidthCandidate,permitsGroundCorridorEvidence} from './roadProvisionalWidthEvidence.ts';
+import {hasRoundaboutIdentity} from './roundaboutCurvePlan.ts';
 
-type Road={road:NarcoRoad;pts:CorridorVertex[];halfW:number;layerY:number};
+type Road={road:NarcoRoad;pts:CorridorVertex[];halfW:number;layerY:number;legacyPairedWidth?:boolean};
 type Incident={r:Road;p:CorridorVertex;neighbor?:CorridorVertex;end:boolean};
 const identity=(s:string|undefined)=>(s??'').trim().toLowerCase().replace(/\s+/g,' ');
 
@@ -50,10 +57,29 @@ function continuation(a:Incident,b:Incident):RoadContinuation|null{
   const finishA=roadSurfaceFinish(ar),finishB=roadSurfaceFinish(br);
   if(finishA!==finishB&&(finishA==='unpaved'||finishB==='unpaved'))return null;
   if([a.p,b.p,a.neighbor,b.neighbor].some(p=>p.overCanal)||[ar,br].some(r=>r.junction==='roundabout'))return null;
-  if(Math.abs(a.r.halfW-b.r.halfW)>1e-6||Math.abs(a.r.layerY-b.r.layerY)>1e-6||
+  if(Math.abs(a.r.layerY-b.r.layerY)>1e-6||
     Math.hypot(a.p.e-b.p.e,a.p.s-b.p.s)>1e-6||Math.abs(a.p.y-b.p.y)>1e-6)return null;
   const leg=(i:Incident)=>({id:i.r.road.id,end:i.end,dx:i.neighbor!.e-i.p.e,dz:i.neighbor!.s-i.p.s});
-  return planRoadContinuationSection(leg(a),leg(b),a.r.halfW+1.55);
+  const delta=Math.abs(a.r.halfW-b.r.halfW);
+  if(delta<=1e-6)return planRoadContinuationSection(leg(a),leg(b),a.r.halfW+1.55);
+  // A broad paired override is a provisional whole-way width, not permission
+  // to tear an existing equal-width through seam. Preserve that seam at the
+  // wider resolved half-width; interpolate back to the nominal width on the
+  // adjacent finite span. Do not invent a transition for unrelated measured
+  // differences or alter a protected width.
+  const narrow=a.r.halfW<b.r.halfW?a:b,wide=narrow===a?b:a;
+  if(!narrow.r.legacyPairedWidth||!broadPairedWidthCandidate(narrow.r.road)||
+    ![ar,br].every(r=>permitsGroundCorridorEvidence(r)&&!hasRoundaboutIdentity(r)&&r.sourceTags?.junction!=='roundabout'))return null;
+  const beforeA=resolveRoadDimensions(ar).widthM,beforeB=resolveRoadDimensions(br).widthM;
+  if(Math.abs(beforeA-beforeB)>2e-6||Math.abs(wide.r.halfW*2-beforeA)>2e-6||
+    Math.abs(narrow.r.halfW*2-resolveRoadDimensions(narrow.r.road,false,true).widthM)>2e-6)return null;
+  const n=leg(narrow),length=Math.hypot(n.dx,n.dz);
+  // The lateral change must fit a conservative 1:4 taper in this finite leg.
+  if(!Number.isFinite(length)||delta>length*.25)return null;
+  const common=planRoadContinuationSection(leg(a),leg(b),wide.r.halfW+1.55);
+  if(!common)return null;
+  common.a.halfW=common.b.halfW=wide.r.halfW;
+  return common;
 }
 
 /** Select exactly one compatible through pair at a genuine junction.

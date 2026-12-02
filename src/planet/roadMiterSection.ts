@@ -8,7 +8,8 @@
  * v0.1.105 selects only the participating owner at a multi-leg junction.
  * Local east/south metres, dimensionless normal and scale. Deterministic.
  * Preserves existing 1.75 miter cap, closed-loop and continuation behavior,
- * and exact North Front bridge section precedence. Degenerate adjacent
+ * and exact North Front bridge section precedence. Optional shared endpoint
+ * halfW is independent of normal/scale; landing sections override it. Degenerate adjacent
  * segments retain legacy zero-normal behavior (builder skips short spans).
  * No surveyed curvature or full road polygon union. Tests road-surface-parity.ts,
  * curved-road-continuation.ts, roundabout-approach-sidewalks.ts; CHANGELOG
@@ -18,7 +19,7 @@ import type {CorridorVertex,JunctionNodeInfo} from './chunkCorridorTypes.ts';
 import {NORTH_FRONT_BEFORE,NORTH_FRONT_AFTER,type LandingSections} from './northFrontLanding.ts';
 /** Resolve a shared section only for the two participating owners.
  * A through section does not change junction count or pedestrian ownership. */
-export function roadSharedSection(node:JunctionNodeInfo|undefined,roadId:string):{nx:number;nz:number;scale:number}|undefined{
+export function roadSharedSection(node:JunctionNodeInfo|undefined,roadId:string):{nx:number;nz:number;scale:number;halfW?:number}|undefined{
  const seam=node?.continuation??node?.throughSection;
  return seam?.aId===roadId?seam.a:seam?.bId===roadId?seam.b:undefined;
 }
@@ -32,7 +33,7 @@ export function roadEndpointOverhang(pts:readonly CorridorVertex[],i:number,road
  return i===0?-.12:i===pts.length-1?.12:0;
 }
 export function roadMiterSection(pts:readonly CorridorVertex[],i:number,roadId:string,
- junctions:ReadonlyMap<string,JunctionNodeInfo>,landingSections:LandingSections):{nx:number;nz:number;scale:number}{
+ junctions:ReadonlyMap<string,JunctionNodeInfo>,landingSections:LandingSections):{nx:number;nz:number;scale:number;halfW?:number}{
  const p=pts[i],nPts=pts.length;
  const closed=nPts>=4&&Math.hypot(pts[0].e-pts[nPts-1].e,pts[0].s-pts[nPts-1].s)<2.2;
  const prev=i>0?i-1:closed?nPts-2:-1,next=i<nPts-1?i+1:closed?1:-1;
@@ -54,5 +55,5 @@ export function roadMiterSection(pts:readonly CorridorVertex[],i:number,roadId:s
  if(common)({nx,nz,scale}=common);
  const landing=(roadId===NORTH_FRONT_BEFORE&&i===nPts-1||roadId===NORTH_FRONT_AFTER&&i===0)?landingSections.get(p.key):undefined;
  if(landing)({nx,nz,scale}=landing);
- return {nx,nz,scale};
+ return {nx,nz,scale,...(!landing&&common?.halfW!==undefined?{halfW:common.halfW}:{})};
 }

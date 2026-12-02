@@ -8,6 +8,8 @@
  * The road renderer, its physical exclusion footprint and median boundary
  * tracing consume the same left/right points and finite endpoint extensions.
  * Unextended sections remain available for sidewalk and marking station ownership.
+ * A shared endpoint half-width creates one finite taper in the actual common
+ * pavement/sidewalk/exclusion chart; the miter scale itself remains unchanged.
  * Deterministic, no IO, source edits, survey, grade fitting or ring/bridge mesh.
  * Degenerate sub-5cm spans return null; nonfinite inputs fail explicitly.
  * Tests road-width-defaults.ts, road-surface-parity.ts,
@@ -23,7 +25,7 @@ export function createRoadBoundaryPlan(r:ResolvedRoadCorridor,junctions:Readonly
  const pts=r.pts,n=pts.length,closed=n>=4&&Math.hypot(pts[0].e-pts[n-1].e,pts[0].s-pts[n-1].s)<2.2;
  if(!Number.isFinite(r.halfW)||r.halfW<=0)throw Error('Invalid road boundary width '+r.road.id);
  const sections=pts.map((p,i)=>{
-  const m=roadMiterSection(pts,i,r.road.id,junctions,landings),w=r.halfW*m.scale,y=p.y+r.layerY;
+  const m=roadMiterSection(pts,i,r.road.id,junctions,landings),w=(m.halfW??r.halfW)*m.scale,y=p.y+r.layerY;
   const left={x:p.e-m.nx*w,y,z:p.s-m.nz*w},right={x:p.e+m.nx*w,y,z:p.s+m.nz*w};
   if(![left.x,left.y,left.z,right.x,right.y,right.z].every(Number.isFinite))throw Error('Nonfinite road boundary '+r.road.id);
   return {...m,left,right};

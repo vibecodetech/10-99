@@ -7,8 +7,10 @@
  * way endpoints in both orientations, independent mesh/support and negatives.
  * v0.1.82 mixed paved finishes share the same seam without a junction pad.
  * v0.1.105 true multi-leg junction through-section and ambiguous controls.
+ * Imports broad-width-continuation.ts for shared finite provisional width tapers.
  * Knowledge world-reconstruction.md; CHANGELOG v0.1.82-alpha. Candidate.
  */
+import './broad-width-continuation.ts';
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import {planRoadContinuationSection} from '../src/planet/roadContinuationSection.ts';

@@ -9,11 +9,13 @@
  * two outward directions, at most 40 degrees of deflection, bounded offset
  * miter relative to available finite legs. Both owners receive identical
  * physical cross-sections with orientation matching their own way direction.
+ * Optional halfW binds a caller-verified common physical endpoint width;
+ * the normal/scale remain geometric, so sidewalk offsets are not rescaled.
  * No full junction corner fillet, polygon union, source movement or survey.
  * Tests tests/curved-road-continuation.ts; knowledge world-reconstruction.md;
  * CHANGELOG v0.1.65-alpha. Candidate.
  */
-export type RoadContinuationSection={nx:number;nz:number;scale:number};
+export type RoadContinuationSection={nx:number;nz:number;scale:number;halfW?:number};
 export type RoadContinuation={aId:string;bId:string;aEnd:boolean;bEnd:boolean;a:RoadContinuationSection;b:RoadContinuationSection};
 type Leg={id:string;end:boolean;dx:number;dz:number};
 export function planRoadContinuationSection(a:Leg,b:Leg,outerWidth:number):RoadContinuation|null{
