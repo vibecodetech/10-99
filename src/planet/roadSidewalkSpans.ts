@@ -6,7 +6,9 @@
  * finiteSidewalkPolygonMesh.ts restores exact ordinary vehicle-cut residuals
  * and applies ground occupancy without vehicle cuts. Ground eligibility is
  * shared with finiteSidewalkVehicleCut.ts; other interval owners and protected
- * landing policies retain precedence.
+ * landing policies retain precedence. Ground eligibility is evaluated only for
+ * non-landing spans supplied a ground exclusion index; absent index/landing
+ * construction does not consume ground-only corridor metadata.
  * Non-responsibilities: identify new roads, survey driveways, edit source coordinates.
  * Layer: L3 geometry construction; caller owns buffers and collider arrays.
  * Depends on: chunkRoadMarkings.ts, chunkCorridorTypes.ts, roadSurfaceTriangles.ts,
@@ -81,8 +83,9 @@ export function emitRoadSidewalkSpans(c:Inputs):void{
     const exact=(isLeft?rc.leftSidewalkPolygons:rc.rightSidewalkPolygons)?.[i]??[];
     const raisedA={...inA,y:inA.y+step},raisedB={...inB,y:inB.y+step};
     const q=isLeft?[outA,raisedA,raisedB,outB] as const:[raisedA,outA,outB,raisedB] as const;
-    // Ground occupancy must not erase elevated or protected structure spans.
-    const ground=isFiniteGroundSidewalkEligible(rc,i)?c.groundExclusions:undefined;
+    // Only the non-landing polygon path can use ground occupancy. Do not
+    // read ground-only metadata on a protected landing or without an index.
+    const ground=!landing&&c.groundExclusions&&isFiniteGroundSidewalkEligible(rc,i)?c.groundExclusions:undefined;
     const polygon=!landing?planFiniteSidewalkMesh(q,step,start,end,cuts,exact,v0,v1,ground):null;
     if(polygon){
       emitFiniteSidewalkMesh(polygon,c.curb,step,isLeft,paint);

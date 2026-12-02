@@ -11,6 +11,8 @@
  * raw source guard, independently raycast generated mesh. No source writes or network.
  * Non-responsibilities: surveyed hotel layout, actual road paint, real terrain or browser acceptance.
  * Door identity from buildingDoorGeometry.ts; ground glazing now owns real apertures.
+ * v0.1.118-alpha recovery: protected landing must not consult an available
+ * ground obstacle index or require ground-only topology metadata.
  * Failure: assertion fails CI. Knowledge world-reconstruction.md; CHANGELOG.md.
  * Status: validation pending.
  */
@@ -47,7 +49,9 @@ const curb=createPosNormUvBuf(),asphalt=createPosNormUvBuf(),paint=createPosNorm
 const p=(x:number,z:number,y=0)=>({x,y,z}),o=(x:number,z:number)=>({...p(x,z,.16),lat:-z/111132,lon:x/111320,asl:.16});
 emitRoadSidewalkSpans({rc,i:0,segLen:10,trimStart:0,trimEnd:0,step:.16,width:1.55,v0:0,v1:1,
  left:[p(-3.7,0),p(-3.7,10),o(-5.25,0),o(-5.25,10)],right:[p(3.7,0),p(3.7,10),o(5.25,0),o(5.25,10)],
- landing:true,curb,edgePaint:edge,crossingAsphalt:asphalt,crossingPaint:paint,strips,supportTriangles:createRoadSurfaceProjector(0,0,111132,111320)});
+ // Even an available ground index must never be consulted by a protected landing.
+ landing:true,groundExclusions:()=>{throw Error('Protected landing queried ground exclusions');},
+ curb,edgePaint:edge,crossingAsphalt:asphalt,crossingPaint:paint,strips,supportTriangles:createRoadSurfaceProjector(0,0,111132,111320)});
 assert.ok(asphalt.pos.length>0&&paint.pos.length>0&&curb.pos.length>0);
 for(let i=0;i<curb.pos.length;i+=3)assert.ok(curb.pos[i+2]<=3.00001||curb.pos[i+2]>=6.99999,'concrete at crossing center');
 for(let i=0;i<paint.pos.length;i+=3)assert.ok(Math.abs(paint.pos[i+1]-.002)<1e-8);
