@@ -3,6 +3,8 @@
  * lane counts/intervals and unextended canonical boundary sections. Emits
  * exactly N-1 separators using the existing whole-way dash phase. Caller
  * clips/drapes the resulting triangles against the actual emitted top.
+ * Certified finite approach separators may survive a broad roundabout-zone
+ * flag only outside the actual clipped core. Legacy paint stays excluded.
  * No unsupported lane paint, inferred survey or GPU validation.
  * Tests median-lane-paint.ts. */
 import {roadDashIntervals} from './roadDashIntervals.ts';
@@ -39,4 +41,10 @@ export function medianLaneEdgePaintQuads(a:{left:P;right:P},b:{left:P;right:P},l
  const result:RoadSurfaceQuad[]=[];
  for(const left of [true,false]){const u=at(start,left),v=at(end,left);if(u&&v)result.push([u[0],u[1],v[1],v[0]]);}
  return result;
+}
+
+/** Only the certified separator branch can bypass a coarse approach flag.
+ * Circulating pavement and spans with actual core clipping remain excluded. */
+export function allowsCertifiedApproachSeparators(inZone:boolean,isRing:boolean,hasCoreClip:boolean,count:number,intervals:readonly (readonly [number,number])[]):boolean{
+ return inZone&&!isRing&&!hasCoreClip&&Number.isSafeInteger(count)&&count>=2&&count<=16&&intervals.length>0;
 }

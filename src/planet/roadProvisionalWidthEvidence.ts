@@ -3,7 +3,7 @@
  * L2/L3 pure source policy; owns no data or mesh. Depends on worldRegistryTypes.ts
  * and roundaboutCurvePlan.ts. Consumers roadBuildingWidthFit.ts,
  * pairedCarriagewayDimensions.ts, roadDimensionPolicy.ts, dividerRoadEdges.ts. Public surface:
- * permitsGroundCorridorEvidence, permitsProvisionalGroundFit, legacyCarriagewayClassMinimumM,
+ * permitsGroundCorridorEvidence, permitsProvisionalGroundFit, hasRawDirectionalLaneEvidence, legacyCarriagewayClassMinimumM,
  * broadPairedWidthCandidate, broadSourceDirection. SI metres; deterministic.
  * Never changes explicit/raw dimensions, known structure/grade, incomplete
  * geometry or contradictory direction evidence. Historical class floors are
@@ -25,9 +25,15 @@ export function permitsGroundCorridorEvidence(road:NarcoRoad):boolean{
   (!t?.layer||t.layer==='0')&&(!t?.covered||t.covered==='no')&&
   (!t?.indoor||t.indoor==='no')&&t?.location!=='underground'&&t?.location!=='overground';
 }
+/** Raw directional lane metadata is dimension evidence even if the importer
+ * has not populated the scalar lane count. Invalid or ambiguous evidence also
+ * blocks provisional resizing; the lane consumer owns interpretation. */
+export function hasRawDirectionalLaneEvidence(road:NarcoRoad):boolean{
+ return ['lanes:forward','lanes:backward','lanes:both_ways'].some(k=>road.sourceTags?.[k]!==undefined);
+}
 /** A measured dimension may constrain another ground road but cannot be resized. */
 export function permitsProvisionalGroundFit(road:NarcoRoad):boolean{
- return permitsGroundCorridorEvidence(road)&&road.sourceTags?.width===undefined&&road.sourceTags?.lanes===undefined;
+ return permitsGroundCorridorEvidence(road)&&road.sourceTags?.width===undefined&&road.sourceTags?.lanes===undefined&&!hasRawDirectionalLaneEvidence(road);
 }
 /** Historical generic expansion, shared by the resolver and candidate gate. */
 export function legacyCarriagewayClassMinimumM(highway:string):number|null{

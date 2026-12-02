@@ -81,6 +81,7 @@
  * straight building clearance; buildingSidewalkClearance.ts excludes inferred
  * sidewalks entering source rings. Divided-lane reconstruction proposes finite
  * widths, checks physical obstacles and rederives actual median boundaries.
+ * Its radial roundabout guard replaces coarse square exclusions.
  * Broad override provenance also authorizes
  * bounded shared junction-section tapers. No source coordinate changes.
  * Tests civil-bounded-index.ts, building-corridor-clearance.ts.
@@ -700,12 +701,12 @@ export function resolveChunkCorridorTopology(
   let cells=deriveRoadEdgeDividers(resolvedRoads,context,roundabouts,metric,sideClaims);
   // Two-pass reconstruction: actual facing boundaries establish median evidence;
   // provisional station widths must fit the physical obstacles before rebuilding.
-  // Existing ring and bridge geometry is deliberately a conservative veto.
+  // Median lane planning owns the conservative radial roundabout veto;
+  // bridge rectangles remain fixed physical exclusions.
   let medianLaneDecisions:ReturnType<typeof certifyMedianLanes>=[];
   if(cells.length){
   const fixed=dividerPhysicalExclusions(waterwaySegments,measuredPavements,{records:chunk.buildings,...metric}).map(p=>p.ring);
   const box=(x0:number,z0:number,x1:number,z1:number)=>[{x:x0,z:z0},{x:x1,z:z0},{x:x1,z:z1},{x:x0,z:z1}];
-  for(const rb of roundabouts){const h=rb.outerRadiusM+2;fixed.push(box(rb.info.cx-h,rb.info.cz-h,rb.info.cx+h,rb.info.cz+h));}
   for(const road of chunk.roads)if(road.bridge){
     const h=getEffectiveRoadWidth(road)/2+1.55;
     for(let i=1;i<road.coords.length;i++){

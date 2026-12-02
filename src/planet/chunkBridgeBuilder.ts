@@ -32,12 +32,15 @@
  * File: src/planet/chunkBridgeBuilder.ts; consumer chunkRoadBuilder.ts.
  * Tests: bridge-parity.ts, north-front-truck.ts; knowledge artifacts/dump-truck.md.
  * v0.1.39: provisional inland foundation seating, not surveyed foundation design.
+ * Short generic straight spans use a bounded visual foundation plan; reviewed
+ * structures keep their existing foundation path. No surveyed design claim.
  * Limitations:
  *   - Spiral switchback staircases are approximated as continuous ramp/stair
  *     approaches aligned with the OSM footway centerline.
  */
 
 import {buildPedestrianOverpass} from './chunkPedestrianBridge.ts';
+import {planShortBridgeSupports} from './shortBridgeSupportPlan.ts';
 import {emitSwingBridgeSides} from './swingBridgeSideStructure.ts';
 import {emitSlopedBeam} from './chunkSlopedBeam.ts';
 import type {LandingSections} from './northFrontLanding.ts';
@@ -317,17 +320,23 @@ function buildVehicularBridge(
     }
   }
 
-  for (const endArc of [0.5, Math.max(0.5, totalLen - 0.5)]) {
-    const p = sampleSpanPoint(pts, endArc), dir = sampleSpanTangent(pts, endArc);
+  const shortSupports = planShortBridgeSupports(
+    totalLen, spansWater ? walkOuter * 2 : width, pts.length,
+    isNorthFront || isMappedSwing || isSwingBridge,
+  );
+  const abutments = shortSupports?.abutments ??
+    [0.5, Math.max(0.5, totalLen - 0.5)].map(stationM => ({stationM, depthM: 2.2, widthM: width + 2.4}));
+  for (const ab of abutments) {
+    const p = sampleSpanPoint(pts, ab.stationM), dir = sampleSpanTangent(pts, ab.stationM);
     // Inland foundations seat beneath local terrain, not ocean level.
     const abBase = p.rawGroundAsl>8?p.groundY-1.4:Math.min(-2.8,p.groundY-1.4), abH = Math.max(1.6, p.deckY - 0.45 - abBase);
-    pushBox(ctx.concrete, p.e, abBase + abH * 0.5, p.s, dir.dx, dir.dz, width + 2.4, abH, 2.2);
+    pushBox(ctx.concrete, p.e, abBase + abH * 0.5, p.s, dir.dx, dir.dz, ab.widthM, abH, ab.depthM);
   }
 
   if (isSwingBridge) {
     const mid = sampleSpanPoint(pts, totalLen * 0.5);
     pushCylinderPillar(ctx.concrete, mid.e, -4.2, mid.s, Math.min(3.2, halfW * 0.72), Math.max(2.0, mid.deckY - 0.45 + 4.2), 16);
-  } else {
+  } else if (!shortSupports) {
     const pierCount = totalLen > 40 ? 3 : totalLen > 18 ? 2 : 1;
     for (let k = 1; k <= pierCount; k++) {
       const p = sampleSpanPoint(pts, (totalLen * k) / (pierCount + 1));

@@ -70,5 +70,187 @@ assert.ok(localDecisions.filter(d=>localRoad.pts[d.segment].e>40.1).length>0);
 assert.ok(localDecisions.filter(d=>localRoad.pts[d.segment].e>40.1).every(d=>d.requiredLanes===2),'short peer must not export higher lane count to unrelated stations');
 
 const localReverse=run([unknown,high,long]);assert.deepEqual(localReverse.decisions.map(d=>[d.roadId,d.segment,d.requiredLanes,d.certifiedLanes]).sort(),localCounts.decisions.map(d=>[d.roadId,d.segment,d.requiredLanes,d.certifiedLanes]).sort());
-assert.ok(localDecisions.every(d=>d.certifiedLanes===d.requiredLanes));
-console.log('Station-specific higher lane evidence: 5 three-lane and 5 two-lane sections, reversed input parity PASS');
+// Unequal measured peer endpoints remain independently overhung by 12cm.
+// The overlapping peer spans must not be certified; all other spans must be.
+assert.deepEqual(localDecisions.filter(d=>d.certifiedLanes===0).map(d=>d.segment),[4,5]);
+assert.ok(localDecisions.filter(d=>d.segment!==4&&d.segment!==5).every(d=>d.certifiedLanes===d.requiredLanes));
+console.log('Station-specific higher lane evidence retained; two competing seam spans unresolved, reversed input parity PASS');
+
+// Raw directional lane counts are authoritative on explicitly one-way source
+// ways. Unknown direction or conflicting lane tags must not authorize width
+// expansion, even when the other carriageway supplies valid default evidence.
+const directionalCases:[string,Partial<NarcoRoad>,number,boolean][]=[
+ ['forward one',{oneway:'yes',sourceTags:{'lanes:forward':'1'}},1,true],
+ ['raw forward one',{sourceTags:{oneway:'yes','lanes:forward':'1'}},1,true],
+ ['reverse one',{oneway:'-1',sourceTags:{'lanes:backward':'1'}},1,true],
+ ['consistent total',{oneway:'yes',lanes:1,sourceTags:{'lanes:forward':'1',lanes:'1'}},1,true],
+ ['opposite zero',{oneway:'yes',sourceTags:{'lanes:forward':'1','lanes:backward':'0','lanes:both_ways':'0'}},1,true],
+ ['three forward',{oneway:'yes',width:10,widthEvidence:{source:'osm_width',value:'10'},sourceTags:{'lanes:forward':'3'}},3,true],
+ ['contradictory total',{oneway:'yes',lanes:2,sourceTags:{'lanes:forward':'1'}},2,false],
+ ['opposite positive',{oneway:'yes',sourceTags:{'lanes:forward':'1','lanes:backward':'1'}},2,false],
+ ['center positive',{oneway:'yes',sourceTags:{'lanes:forward':'1','lanes:both_ways':'1'}},2,false],
+ ['missing direction',{sourceTags:{'lanes:forward':'1'}},2,false],
+ ['invalid count',{oneway:'yes',sourceTags:{'lanes:forward':'one'}},2,false],
+ ['missing active count',{oneway:'yes',sourceTags:{'lanes:backward':'0'}},2,false],
+];
+let failures:string[]=[];
+for(const [name,change,count,valid] of directionalCases){
+ const reverse=change.oneway==='-1';
+ const first=road('a',reverse?[...a.coords].reverse():a.coords,{width:valid?4:7,widthEvidence:{source:'osm_width',value:valid?'4':'7'},...change});
+ const sep=count===3?14:9;
+ const second=road('b',[p(40,sep),p(0,sep)],{width:6.8,lanes:2,widthEvidence:{source:'osm_width',value:'6.8'}});
+ // Use a two-lane explicitly evidenced peer, so own count can be evaluated
+ // independently without a propagated higher unknown-side default.
+ for(const roads of [[first,second],[second,first]]){
+  const result=run(roads),ds=result.decisions.filter(d=>d.roadId==='a');
+  try{assert.ok(ds.length>0,name+' must have finite median evidence');assert.ok(ds.every(d=>d.requiredLanes===count&&d.certifiedLanes===(valid?count:0)),name+' '+JSON.stringify(ds.map(d=>[d.requiredLanes,d.certifiedLanes])));assert.equal(result.widened,false);}catch(e){failures.push(String(e));}
+ }
+}
+assert.deepEqual(failures,[]);
+console.log('Directional source lane metadata: 12 cases, both input orders PASS');
+// Direct protection of unmeasured directional metadata before width inference.
+const rawSingle={...a,oneway:'yes',sourceTags:{'lanes:forward':'1'}};
+const provisional=run([rawSingle,b]);
+assert.ok(provisional.decisions.length>0&&provisional.decisions.every(d=>d.requiredLanes===(d.roadId==='a'?1:2)&&d.certifiedLanes===d.requiredLanes));
+assert.ok(provisional.roads[0].medianLaneProfile?.halfWidths.every(h=>h===2));
+assert.ok(provisional.roads[1].medianLaneProfile?.halfWidths.every(h=>h===3.2));
+assert.ok(!inferCarriagewayDimensionContext([rawSingle,b],lat,lon,my,mx).singlePassages.has('a'),'raw directional dimensions cannot be provisional narrow-width candidates');
+const invalidDirectional={...a,oneway:'yes',sourceTags:{'lanes:forward':'1','lanes:backward':'1'}};
+const invalidProvisional=run([invalidDirectional,b]);
+assert.equal(invalidProvisional.widened,false);
+assert.ok(invalidProvisional.decisions.length>0&&invalidProvisional.decisions.every(d=>d.certifiedLanes===0));
+const directionalHigh=road('a',[p(0,0),p(40,0)],{oneway:'yes',width:10,widthEvidence:{source:'osm_width',value:'10'},sourceTags:{'lanes:forward':'3'}});
+const unknownHigh=road('b',[p(40,14),p(0,14)],{width:10,widthEvidence:{source:'osm_width',value:'10'}});
+const highResult=run([directionalHigh,unknownHigh]);
+assert.ok(highResult.decisions.length>0&&highResult.decisions.every(d=>d.certifiedLanes===3&&d.requiredLanes===3));
+console.log('Directional raw protection: unknown peer expands only; contradictory data veto; finite higher peer inheritance PASS');
+
+// A protected node must not veto the entire adjacent source span. The actual
+// junction cross-section remains fixed; approach capacity can resume at the
+// first independently supported station, subject to the canonical veto.
+for(const reverse of [false,true]){
+ const {roads,context}=resolved(reverse?[b,a]:[a,b]);
+ for(const r of roads){const v=r.pts.find(p=>Math.abs(p.e)<1e-7)!;context.junctions.get(v.key)!.count=3;}
+ const initial=deriveRoadEdgeDividers(roads,context,[],metric);
+ assert.ok(proposeMedianLaneWidths(roads,initial,context,()=>false));
+ for(const r of roads){const sections=r.pts.map((p,i)=>[p.e,r.medianLaneProfile!.halfWidths[i]]).sort((a,b)=>a[0]-b[0]);console.log('protected junction',r.road.id,sections);
+ assert.equal(sections[0][1],r.halfW,'protected junction station retains width');
+ assert.ok(sections[1][1]>=3.2-1e-6,'first clear station retains two-lane capacity');}
+ const final=deriveRoadEdgeDividers(roads,context,[],metric),decisions=certifyMedianLanes(roads,final,context);
+ assert.equal(decisions.filter(d=>d.certifiedLanes===2).length,8);
+}
+
+// Roundabout flags are broad phase only. Require known radial geometry and
+// keep the entire buffered disk protected. The near-diagonal corner of the
+// old square is not actual circulating pavement. Test both input orders.
+for(const reverse of [false,true])for(const mode of ['clear-corner','unknown-ring','actual-overlap'] as const){
+ const x=mode==='actual-overlap'?3.5:9.5;
+ const ra=road('ra',[p(x,-4),p(x+40,-4)]),rb=road('rb',[p(x+40,5),p(x,5)]);
+ const f=resolved(reverse?[rb,ra]:[ra,rb]);
+ for(const r of f.roads){const i=r.pts[0].e<r.pts.at(-1)!.e?0:r.pts.length-2;r.segInRoundaboutZone[i]=true;}
+ const context={...f.context,...(mode==='unknown-ring'?{}:{roundabouts:[{info:{cx:0,cz:-12},outerRadiusM:8}]})} as Parameters<typeof proposeMedianLaneWidths>[2];
+ const initial=deriveRoadEdgeDividers(f.roads,context,[],metric);
+ assert.ok(initial.length>0);proposeMedianLaneWidths(f.roads,initial,context,()=>false);
+ const end=f.roads.find(r=>r.road.id==='ra')!;
+ const w=end.medianLaneProfile!.halfWidths[0];console.log('roundabout clearance',mode,reverse,w);
+ if(mode==='clear-corner')assert.ok(w>=3.2-1e-6,'outside radial exclusion must retain two lanes');
+ else assert.equal(w,end.halfW,'unknown or intersecting ring stays protected');
+ const cells=deriveRoadEdgeDividers(f.roads,context,[],metric),decisions=certifyMedianLanes(f.roads,cells,context);
+ const d=decisions.find(d=>d.roadId==='ra'&&d.segment===0)!;
+ if(mode==='clear-corner')assert.equal(d.certifiedLanes,2);
+ else assert.equal(d.certifiedLanes,0);
+}
+// Ensure the station relaxation never bypasses structural span protection.
+for(const mode of ['culvert','water','landing'] as const){
+ const {roads,context}=resolved([a,b]);
+ const r=roads[0],i=0;
+ if(mode==='culvert')r.segIsCulvert[i]=true;
+ if(mode==='water')r.pts[i].overCanal=true;
+ if(mode==='landing')context.landings.set(r.pts[i].key,{nx:0,nz:1,scale:1});
+ const cells=deriveRoadEdgeDividers(roads,context,[],metric);
+ proposeMedianLaneWidths(roads,cells,context,()=>false);
+ assert.equal(r.medianLaneProfile!.halfWidths[i],r.halfW,mode);
+ assert.equal(r.medianLaneProfile!.halfWidths[i+1],r.halfW,mode);
+}
+console.log('Structural controls: culvert, water, landing spans remain unchanged PASS');
+
+// Ordinary source-way splits are not physical intersections. A valid shared
+// continuation must not pinch either of two adequately separated carriageways.
+import {normalizeVehicleJunctions} from '../src/planet/roadContinuationNodes.ts';
+for(const reverse of [false,true]){
+ const input=[road('a1',[p(0,0),p(40,0)]),road('a2',[p(40,0),p(80,0)]),road('b1',[p(80,9),p(40,9)]),road('b2',[p(40,9),p(0,9)])];
+ const {roads,context}=resolved(reverse?input.reverse():input);
+ normalizeVehicleJunctions(context.junctions,roads,new Set());
+ const seams=[...context.junctions.values()].filter(n=>n.continuation);assert.equal(seams.length,2);
+ const cells=deriveRoadEdgeDividers(roads,context,[],metric);
+ assert.ok(proposeMedianLaneWidths(roads,cells,context,()=>false));
+ const widths=roads.map(r=>{const i=r.pts.findIndex(p=>Math.abs(p.e-40)<1e-6);return r.medianLaneProfile!.halfWidths[i];});
+ console.log('ordinary split widths',reverse,widths);
+ assert.ok(widths.every(w=>w>=3.2-1e-6),'artificial way seam must not pinch both lanes');
+ const final=deriveRoadEdgeDividers(roads,context,[],metric);assert.ok(certifyMedianLanes(roads,final,context).every(d=>d.certifiedLanes===2));
+}
+// A shared width is physical, not an independent endpoint preference. Verify
+// both canonical boundary points after a clearance rollback and reject unsafe
+// seam widening even when only one side is blocked. Source maps stay unchanged.
+for(const reverse of [false,true])for(const mode of ['blocked','explicit','junction','curved','curved-blocked'] as const){
+ const bend=mode.startsWith('curved')?5:0;
+ const input=[road('a1',[p(0,0),p(40,0)]),road('a2',[p(40,0),p(80,bend)],mode==='explicit'?{widthEvidence:{source:'osm_width',value:'4'}}:{}),road('b1',[p(80,9+bend),p(40,9)]),road('b2',[p(40,9),p(0,9)])];
+ if(mode==='junction')input.push(road('branch',[p(40,0),p(40,-25)],{name:'Side road'}));
+ const original=JSON.stringify(input);
+ const {roads,context}=resolved(reverse?[...input].reverse():input);
+ normalizeVehicleJunctions(context.junctions,roads,new Set());
+ const node=[...context.junctions.values()].find(n=>Math.abs(n.e-40)<1e-6&&Math.abs(n.s)<1e-6)!;
+ assert.ok(mode==='junction'?node.throughSection:node.continuation,mode+' has actual shared section');
+ const snapshot=JSON.stringify([...context.junctions]);
+ const obstacle=(mode==='blocked'||mode==='curved-blocked')?createMedianLaneObstacleQuery([[{x:37,z:2.5},{x:39,z:2.5},{x:39,z:3},{x:37,z:3}]]):()=>false;
+ const cells=deriveRoadEdgeDividers(roads,context,[],metric);proposeMedianLaneWidths(roads,cells,context,obstacle);
+ const a=roads.find(r=>r.road.id==='a1')!,b=roads.find(r=>r.road.id==='a2')!;
+ const s=createRoadBoundaryPlan(a,context.junctions,context.landings).sections.at(-1)!,t=createRoadBoundaryPlan(b,context.junctions,context.landings).sections[0];
+ assert.ok(Math.hypot(s.left.x-t.left.x,s.left.z-t.left.z)<1e-6,mode+' left seam continuity');
+ assert.ok(Math.hypot(s.right.x-t.right.x,s.right.z-t.right.z)<1e-6,mode+' right seam continuity');
+ assert.ok(Math.abs(Math.hypot(s.left.x-s.right.x,s.left.z-s.right.z)/s.scale-(mode==='curved'?6.4:4))<1e-6,mode+' expected width');
+ assert.equal(JSON.stringify(input),original);assert.equal(JSON.stringify([...context.junctions]),snapshot);
+ console.log('shared seam control',mode,reverse,Math.hypot(s.left.x-s.right.x,s.left.z-s.right.z)/s.scale);
+}
+// Arbitrary source split stations with unequal segmentation on opposing ways.
+for(const split of [16,32,56,64])for(const reverse of [false,true]){
+ const input=[road('a1',[p(0,0),p(split,0)]),road('a2',[p(split,0),p(80,0)]),road('b',[p(80,9),p(0,9)])];
+ const {roads,context}=resolved(reverse?[...input].reverse():input);normalizeVehicleJunctions(context.junctions,roads,new Set());
+ const cells=deriveRoadEdgeDividers(roads,context,[],metric);assert.ok(proposeMedianLaneWidths(roads,cells,context,()=>false));
+ const final=deriveRoadEdgeDividers(roads,context,[],metric),d=certifyMedianLanes(roads,final,context);
+ assert.ok(d.length>0&&d.every(d=>d.certifiedLanes===2),`split ${split}, reverse ${reverse}`);
+ console.log('unequal source segmentation',split,reverse,d.length);
+}
+
+// A wide median pair is not certified through an unrelated crossing pavement.
+for(const reverse of [false,true]){
+ const ra=road('wide-a',[p(0,0),p(80,0)],{width:6.8,lanes:2,widthEvidence:{source:'osm_width',value:'6.8'}});
+ const rb=road('wide-b',[p(80,12),p(0,12)],{width:6.8,lanes:2,widthEvidence:{source:'osm_width',value:'6.8'}});
+ const crossing=road('cross',[p(36,-10),p(36,22)],{name:'Cross street',width:6,widthEvidence:{source:'osm_width',value:'6'},oneway:'no'});
+ const input=[ra,rb,crossing],{roads,context}=resolved(reverse?input.reverse():input);
+ const cells=deriveRoadEdgeDividers(roads,context,[],metric);proposeMedianLaneWidths(roads,cells,context,()=>false);
+ const final=deriveRoadEdgeDividers(roads,context,[],metric),d=certifyMedianLanes(roads,final,context);
+ // Independently known intersection envelope x=[33,39], along both straight corridors.
+ const affected=d.filter(v=>{const r=roads.find(r=>r.road.id===v.roadId)!;const x=r.pts.slice(v.segment,v.segment+2).map(p=>p.e);return Math.min(...x)<39-1e-5&&Math.max(...x)>33+1e-5;});
+ console.log('crossing-pavement certification',reverse,affected.map(v=>[v.roadId,v.segment,v.certifiedLanes]),'clear',d.filter(v=>v.certifiedLanes===2).length);
+ assert.ok(affected.length>0&&affected.every(v=>v.certifiedLanes===0),'no lane certification through competing crossing pavement');
+ assert.ok(d.some(v=>v.certifiedLanes===2),'unaffected stretches retain certification');
+}
+// A pre-existing full-width structural span also requires a support-aware
+// certification veto; a proposal that did not resize it is not proof of safety.
+for(const mode of ['culvert','water','landing','unknown-ring'] as const){
+ const {roads,context}=resolved([road('a',a.coords,{width:6.8,lanes:2,widthEvidence:{source:'osm_width',value:'6.8'}}),road('b',b.coords,{width:6.8,lanes:2,widthEvidence:{source:'osm_width',value:'6.8'}})]);
+ const r=roads[0];const initial=deriveRoadEdgeDividers(roads,context,[],metric);
+ assert.ok(initial.length>0);assert.equal(proposeMedianLaneWidths(roads,initial,context,()=>false),false);
+ // Use the initial witness set deliberately: final certificate must independently
+ // reject a protected span even if an upstream cell survives unchanged.
+ if(mode==='culvert')r.segIsCulvert[0]=true;
+ if(mode==='water')r.pts[0].overCanal=true;
+ if(mode==='landing')context.landings.set(r.pts[0].key,{nx:0,nz:1,scale:1});
+ if(mode==='unknown-ring')r.segInRoundaboutZone[0]=true;
+ const d=certifyMedianLanes(roads,initial,context);
+ assert.equal(d.find(v=>v.roadId==='a'&&v.segment===0)?.certifiedLanes,0,mode);
+ assert.ok(d.some(v=>v.certifiedLanes===2),mode+' unaffected capacity retained');
+ assert.ok(r.medianLaneProfile!.halfWidths.every(w=>w===r.halfW),'measured dimensions preserved');
+ console.log('final structural certification',mode,'PASS');
+}

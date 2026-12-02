@@ -44,6 +44,8 @@
  * v0.1.110 roadBoundaryPlan.ts replaces duplicated pavement cross-section/quad math.
  * Finite median lane profiles share the pavement/support chart and supply
  * certified N-1 lane separator strips independent of highway class.
+ * Certified approach separators may bypass a broad zone flag outside the
+ * circulating core; legacy edge/opposing/crosswalk paint remains excluded.
  * v0.1.109 civilPavementClip.ts shares exact building occupancy across ordinary
  * road tops, paint, support and junction exclusions; divider ownership after union.
  * v0.1.108 dividerPhysicalExclusions subtracts finite building rings and actual uncovered drains.
@@ -140,7 +142,7 @@ import {emitJunctionCornerAprons} from './junctionCornerApron.ts';
 import {northFrontLandingSections,NORTH_FRONT_BEFORE,NORTH_FRONT_AFTER} from './northFrontLanding.ts';
 import {emitOpenFootway} from './roadFootwaySpans.ts';
 import {createRoadBoundaryPlan} from './roadBoundaryPlan.ts';
-import {medianLanePaintQuads,medianLaneEdgePaintQuads} from './medianLanePaint.ts';
+import {medianLanePaintQuads,medianLaneEdgePaintQuads,allowsCertifiedApproachSeparators} from './medianLanePaint.ts';
 import {roadSurfaceFinish} from './roadSurfaceAppearance.ts';
 import {emitCircularCarriageway,islandSupportTriangles} from './roundaboutSurface.ts';
 import {emitMeasuredPavement} from './measuredPavementGeometry.ts';
@@ -425,9 +427,11 @@ export function buildChunkRoadsGeometry(
         : 0;
       const usableLen = segLen - trimStart - trimEnd;
 
-      // Clean post-junction lane markings & zebra crosswalks (NEVER inside roundabout approaches!)
+      // Only certified finite lane separators may survive a broad approach
+      // zone flag; no legacy paint or crosswalks are restored in that zone.
+      const certifiedApproach=allowsCertifiedApproachSeparators(rc.segInRoundaboutZone[i],isRoundabout,coreResidual!==null,rc.medianLaneProfile?.requiredLaneCounts[i]??0,rc.medianLaneProfile?.laneIntervals[i]??[]);
       // Small tangent-arc sectors retain continuous whole-way paint phase.
-      if (!roughRoad && usableLen > .05 && !rc.segInRoundaboutZone[i] && coreResidual===null) {
+      if (!roughRoad && usableLen > .05 && (!rc.segInRoundaboutZone[i]||certifiedApproach) && coreResidual===null) {
         const markStart = trimStart + (startIsJunction ? 0.5 : 0);
         const markEnd = segLen - trimEnd - (endIsJunction ? 0.5 : 0);
         if (markEnd > markStart + .05) {
@@ -443,6 +447,7 @@ export function buildChunkRoadsGeometry(
             const profile=rc.medianLaneProfile!,n=profile.requiredLaneCounts[i];
             for(const [u,v,w,x] of medianLanePaintQuads(boundary.sections[i],boundary.sections[i+1],segLen,n,profile.laneIntervals[i],markStart,markEnd,arcDist[i]))
               pushQuadUV(laneWhite,u.x,u.y,u.z,v.x,v.y,v.z,w.x,w.y,w.z,x.x,x.y,x.z);
+            if(!certifiedApproach){
             // Keep the old finite opposing-line complement: partial median
             // evidence cannot erase paint on the unpaired part of a road.
             const wholeDivided=rc.pairedSinglePassage||archivedBelcanCarriageway(road)||princessMargaretDividedCarriageway(road)||
@@ -468,6 +473,7 @@ export function buildChunkRoadsGeometry(
             if(isMajor&&chunk.civilFeatures===undefined&&!archivedBelcanCarriageway(road)&&usableLen>6.8){
               if(startIsJunction)emitCrosswalk(laneWhite,a,b,segLen,trimStart+1.6,nx,nz,markHalfW-.6,yMark+.004);
               if(endIsJunction)emitCrosswalk(laneWhite,a,b,segLen,segLen-trimEnd-1.6,nx,nz,markHalfW-.6,yMark+.004);
+            }
             }
           } else if (isMajor) {
             // A mapped divided road remains divided even where its island

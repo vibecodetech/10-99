@@ -1,3 +1,4 @@
+import './short-bridge-support-plan.ts';
 import fs from 'node:fs'
 import * as T from 'three'
 import { GeospatialPipeline } from '../src/geospatial/geospatialPipeline.ts'

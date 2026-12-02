@@ -7,15 +7,24 @@
  * roadBoundaryPlan consumes the same station half-widths for pavement, support,
  * divider edges and sidewalk offsets. Explicit dimensions stay protected.
  * Owner rule: two lanes per direction by default when source evidence is absent;
- * preserve evidenced single-lane and asymmetric layouts. Higher inferred counts
+ * preserve evidenced single-lane and asymmetric layouts, including raw directional
+ * counts on explicitly one-way sources. Ambiguous directional evidence is unresolved. Higher inferred counts
  * require full finite same-count direct-peer coverage on each source span. 3.2 m/lane and 0.5 m residual reservation are provisional
  * engineering floors, not surveyed dimensions. Unfit, ambiguous, protected
  * or junction/structure sections remain unresolved, never receive fake paint.
- * Bounded broad phase; conservative all-grade road and external obstacle veto.
+ * Protected junction stations do not veto the next clear cross-section;
+ * structure spans and actual physical conflicts remain hard vetoes. Ordinary
+ * bounded normalized source-way seams can widen only as a shared pair;
+ * equal endpoint widths and tapers are synchronized after every veto. Coarse
+ * roundabout flags defer to a conservative radial footprint only when resolved
+ * roundabout geometry is available; absent geometry remains a hard veto.
+ * Bounded broad phase; conservative all-grade road and external obstacle veto
+ * for both changed geometry and final lane certification. No claim of native
+ * junction ownership; competing pavement is unresolved, not silently certified.
  * Tests median-lane-reconstruction.ts; full integration and native mesh pending.
  */
 import {createRoadBoundaryPlan} from './roadBoundaryPlan.ts';
-import {permitsGroundCorridorEvidence,permitsProvisionalGroundFit,broadSourceDirection} from './roadProvisionalWidthEvidence.ts';
+import {permitsGroundCorridorEvidence,permitsProvisionalGroundFit,broadSourceDirection,hasRawDirectionalLaneEvidence} from './roadProvisionalWidthEvidence.ts';
 import {hasRoundaboutIdentity} from './roundaboutCurvePlan.ts';
 import {resolveRoadDimensions} from './roadDimensionPolicy.ts';
 import {FiniteBoundsIndex,type FiniteBounds} from './finiteBoundsIndex.ts';
@@ -34,12 +43,30 @@ const spanCount=(r:ResolvedRoadCorridor)=>r.pts.length-1;
 const spans=(r:ResolvedRoadCorridor)=>Array.from({length:spanCount(r)},():Span[]=>[]);
 const full=(s:Span[])=>{let end=0;for(const [a,b] of [...s].sort((x,y)=>x[0]-y[0])){if(a>end+EPS)return false;end=Math.max(end,b);}return end>=1-EPS;};
 const ground=(r:ResolvedRoadCorridor)=>!r.isFootway&&!r.roundabout&&permitsGroundCorridorEvidence(r.road)&&!hasRoundaboutIdentity(r.road)&&r.road.sourceTags?.junction!=='roundabout'&&broadSourceDirection(r.road)!==null;
-/** Invalid or contradictory lane metadata is not permission to resize. */
+/** Resolve scalar and raw directional counts without inventing direction.
+ * Forward/backward are relative to source digitization, not compass direction.
+ * A one-way road cannot also have positive opposite/shared centre lanes;
+ * conflicting, malformed or direction-ambiguous metadata remains unresolved. */
 function laneEvidence(r:ResolvedRoadCorridor):{count:number;valid:boolean;explicit:boolean}{
- const p=r.road.lanes,t=r.road.sourceTags?.lanes;
- const raw=t===undefined?undefined:/^\d+$/.test(t.trim())?Number(t):NaN;
- const valid=[p,raw].every(v=>v===undefined||Number.isSafeInteger(v)&&v>=1&&v<=16)&&!(p!==undefined&&raw!==undefined&&p!==raw);
- return {count:valid?(p??raw??2):2,valid,explicit:p!==undefined||raw!==undefined};
+ const road=r.road,tags=road.sourceTags,p=road.lanes;
+ const parse=(v:string|undefined)=>v===undefined?undefined:/^\d+$/.test(v.trim())?Number(v):NaN;
+ const raw=parse(tags?.lanes),directional=hasRawDirectionalLaneEvidence(road);
+ const f=parse(tags?.['lanes:forward']),b=parse(tags?.['lanes:backward']),c=parse(tags?.['lanes:both_ways']);
+ const explicit=p!==undefined||raw!==undefined||directional;
+ const validCount=(v:number|undefined,min:number)=>v===undefined||Number.isSafeInteger(v)&&v>=min&&v<=16;
+ const invalid={count:2,valid:false,explicit};
+ if(![p,raw].every(v=>validCount(v,1))||p!==undefined&&raw!==undefined&&p!==raw)return invalid;
+ if(!directional)return {count:p??raw??2,valid:true,explicit};
+ // broadSourceDirection permits a provisional default when both tags are
+ // absent. That is NOT explicit direction evidence for directional counts.
+ const dir=broadSourceDirection(road);
+ if(dir===null||(road.oneway===undefined&&tags?.oneway===undefined)||![f,b,c].every(v=>validCount(v,0)))return invalid;
+ const active=dir===1?f:b,opposed=dir===1?b:f;
+ if((opposed??0)!==0||(c??0)!==0||active===0)return invalid;
+ const total=p??raw;
+ if(active!==undefined&&total!==undefined&&active!==total)return invalid;
+ const count=active??total;
+ return count===undefined?invalid:{count,valid:true,explicit:true};
 }
 const canExpand=(r:ResolvedRoadCorridor)=>ground(r)&&permitsProvisionalGroundFit(r.road)&&(!r.road.widthEvidence||r.road.widthEvidence.source==='type_estimate')&&r.road.lanes===undefined&&['legacy-estimate','class-default'].includes(resolveRoadDimensions(r.road).basis);
 function actualPair(c:DividerEdgeCell){return !c.terminal&&c.edges[0].r!==c.edges[1].r;}
@@ -91,6 +118,25 @@ export function createMedianLaneObstacleQuery(rings:readonly (readonly {x:number
   return triangles(q).some(t=>near.some(e=>overlap(t,e.tri)));
  };
 }
+/** A circumscribed polygon, not an inscribed approximation: every point of
+ * the outer circulating disk plus the existing 2m reserve remains excluded.
+ * The finite polygon replaces its overly broad axis-aligned square. Unknown
+ * roundabout geometry never relaxes a flagged span. Local metres only. */
+export function roundaboutLaneObstacleRings(context:FootprintContext){
+ const sides=32;
+ return (context.roundabouts??[]).map(rb=>{
+  const x=rb.info.cx,z=rb.info.cz,r=rb.outerRadiusM;
+  if(![x,z,r].every(Number.isFinite)||r<=0)throw RangeError('Invalid roundabout lane exclusion');
+  const reach=(r+2)/Math.cos(Math.PI/sides);
+  return Array.from({length:sides},(_,i)=>{const a=(2*i+1)*Math.PI/sides;return {x:x+reach*Math.cos(a),z:z+reach*Math.sin(a)};});
+ });
+}
+function withRoundaboutClearance(context:FootprintContext,blocked:(ring:readonly P[])=>boolean){
+ const rings=roundaboutLaneObstacleRings(context);
+ if(!rings.length)return blocked;
+ const hit=createMedianLaneObstacleQuery(rings);
+ return (ring:readonly P[])=>hit(ring)||blocked(ring);
+}
 function nominal(r:ResolvedRoadCorridor,i:number){return r.medianLaneProfile?.halfWidths[i]??r.halfW;}
 function spanWidth(r:ResolvedRoadCorridor,p:Plan,i:number){
  const span=p.span(i);if(!span)return 0;
@@ -125,9 +171,17 @@ function targets(roads:readonly ResolvedRoadCorridor[],cells:readonly DividerEdg
  }));
 }
 const fitsLaneMetadata=(r:ResolvedRoadCorridor,n:number)=>{const e=laneEvidence(r);return e.valid&&(!e.explicit||e.count===n);};
+/** A structural span is immutable. Ordinary junction protection belongs to
+ * its actual station rather than both adjacent spans. This avoids extending
+ * an artificial narrow section a full extra grade sample away from a node. */
 function safeSegment(r:ResolvedRoadCorridor,i:number,context:FootprintContext){
- const [a,b]=r.pts.slice(i,i+2);if(!a||!b||r.segIsCulvert?.[i]||r.segInRoundaboutZone?.[i]||a.overCanal||b.overCanal)return false;
- return [a,b].every(p=>{if(context.landings.has(p.key))return false;const n=context.junctions.get(p.key);return !n||n.count<=1&&!n.continuation&&!n.throughSection&&!n.insideRoundabout;});
+ const [a,b]=r.pts.slice(i,i+2);
+ return !!a&&!!b&&!r.segIsCulvert?.[i]&&(!r.segInRoundaboutZone?.[i]||!!context.roundabouts?.length)&&!a.overCanal&&!b.overCanal&&!context.landings.has(a.key)&&!context.landings.has(b.key);
+}
+function safeStation(r:ResolvedRoadCorridor,i:number,context:FootprintContext,shared:ReadonlyMap<ResolvedRoadCorridor,ReadonlySet<number>>){
+ const p=r.pts[i];if(context.landings.has(p.key))return false;
+ const n=context.junctions.get(p.key);
+ return !n||n.count<=1&&!n.throughSection&&!n.insideRoundabout&&(!n.continuation||!!shared.get(r)?.has(i));
 }
 /** Widths are nested in the same canonical chart. Clamp tapers to 1:4 per
  * lateral edge while retaining the original widths at protected stations. */
@@ -135,10 +189,67 @@ function taper(r:ResolvedRoadCorridor){const h=r.medianLaneProfile!.halfWidths;
  for(let i=1;i<h.length;i++){const a=r.pts[i-1],b=r.pts[i];h[i]=Math.min(h[i],h[i-1]+.25*Math.hypot(a.e-b.e,a.s-b.s));}
  for(let i=h.length-2;i>=0;i--){const a=r.pts[i],b=r.pts[i+1];h[i]=Math.min(h[i],h[i+1]+.25*Math.hypot(a.e-b.e,a.s-b.s));}
 }
+/** Only an ordinary, bounded, equal-base-width continuation may share a
+ * provisional widening. A true multi-leg junction, unsafe miter, explicit
+ * shared width, landing or ineligible peer retains the old protection.
+ * Source nodes and their shared normals remain immutable. */
+function provisionalSeams(need:ReadonlyMap<ResolvedRoadCorridor,number[]>,context:FootprintContext){
+ type End={r:ResolvedRoadCorridor;i:number};
+ const byId=new Map<string,ResolvedRoadCorridor>();
+ for(const r of need.keys())if(canExpand(r))byId.set(r.road.id,r);
+ const seams:[End,End][]=[],shared=new Map<ResolvedRoadCorridor,Set<number>>();
+ for(const [key,node] of context.junctions){
+  const c=node.continuation;
+  if(!c||node.count!==1||node.throughSection||node.insideRoundabout||context.landings.has(key)||
+   c.a.halfW!==undefined||c.b.halfW!==undefined)continue;
+  // A normalized bend already owns a shared cross-section. Require matching
+  // finite geometry in both directions; a source-way split is not a junction.
+  const orientation=c.aEnd===c.bEnd?-1:1;
+  if(![c.a.scale,c.b.scale,c.a.nx,c.a.nz,c.b.nx,c.b.nz].every(Number.isFinite)||
+   c.a.scale<1-EPS||c.a.scale>1/Math.cos(20*Math.PI/180)+EPS||Math.abs(c.a.scale-c.b.scale)>EPS||
+   Math.abs(Math.hypot(c.a.nx,c.a.nz)-1)>EPS||Math.abs(Math.hypot(c.b.nx,c.b.nz)-1)>EPS||
+   Math.hypot(c.a.nx-orientation*c.b.nx,c.a.nz-orientation*c.b.nz)>EPS)continue;
+  const a=byId.get(c.aId),b=byId.get(c.bId);
+  if(!a||!b||a===b||a.halfW!==b.halfW)continue;
+  const ai=c.aEnd?a.pts.length-1:0,bi=c.bEnd?b.pts.length-1:0;
+  if(a.pts[ai].key!==key||b.pts[bi].key!==key)continue;
+  const ap=a.pts[ai],bp=b.pts[bi];
+  if(Math.hypot(ap.e-bp.e,ap.s-bp.s)>EPS||Math.abs(ap.y+a.layerY-bp.y-b.layerY)>EPS)continue;
+  // Recheck the original continuation miter envelope at the proposed
+  // maximum width, not merely at the old provisional width. Curved
+  // seams and unusually short source legs must remain physically bounded.
+  const an=a.pts[ai===0?1:ai-1],bn=b.pts[bi===0?1:bi-1];
+  if(!an||!bn)continue;
+  const length=Math.min(Math.hypot(ap.e-an.e,ap.s-an.s),Math.hypot(bp.e-bn.e,bp.s-bn.s));
+  const width=Math.max(a.halfW,need.get(a)![ai===0?0:ai-1]*MEDIAN_LANE_WIDTH_M/2,need.get(b)![bi===0?0:bi-1]*MEDIAN_LANE_WIDTH_M/2);
+  if(length<.05||(width+1.55)*Math.sqrt(Math.max(0,c.a.scale*c.a.scale-1))>=.4*length)continue;
+  seams.push([{r:a,i:ai},{r:b,i:bi}]);
+  for(const [r,i] of [[a,ai],[b,bi]] as const){let set=shared.get(r);if(!set){set=new Set();shared.set(r,set);}set.add(i);}
+ }
+ return {seams,shared};
+}
+/** Monotone shared-width relaxation. The narrower feasible endpoint owns the
+ * seam; a clearance rollback on either side propagates across it and through
+ * the 1:4 taper. No wider peer can resurrect a rejected endpoint. */
+function synchronizeSeams(seams:ReturnType<typeof provisionalSeams>['seams']){
+ let work=0,changed=true;
+ while(changed){
+  changed=false;
+  for(const [a,b] of seams){
+   if(++work>MAX_WORK)throw Error('Median lane seam relaxation budget exceeded');
+   const x=a.r.medianLaneProfile!.halfWidths,y=b.r.medianLaneProfile!.halfWidths,w=Math.min(x[a.i],y[b.i]);
+   for(const [e,h] of [[a,x],[b,y]] as const)if(h[e.i]>w){
+    h[e.i]=w;work+=h.length;if(work>MAX_WORK)throw Error('Median lane seam relaxation budget exceeded');
+    taper(e.r);changed=true;
+   }
+  }
+ }
+}
 /** Caller supplies fixed building/water/bridge/measured-pavement exclusions.
  * No paint is certified until the actual divider cells are reconstructed. */
 export function proposeMedianLaneWidths(roads:readonly ResolvedRoadCorridor[],cells:readonly DividerEdgeCell[],context:FootprintContext,blocked:(ring:readonly P[])=>boolean):boolean{
  if(roads.some(r=>r.medianLaneProfile!==undefined))throw Error('Median lane planning requires fresh topology');
+ const blockedPhysical=withRoundaboutClearance(context,blocked);
  const need=targets(roads,cells);if(!need.size)return false;
  const plans=new Map([...need.keys()].map(r=>[r,createRoadBoundaryPlan(r,context.junctions,context.landings)]));
  const support=new Map([...need.keys()].map(r=>[r,spans(r)]));
@@ -153,15 +264,17 @@ export function proposeMedianLaneWidths(roads:readonly ResolvedRoadCorridor[],ce
   if(Math.min(c.high0-c.low0,c.high1-c.low1)<growth+MIN_MEDIAN_M)continue;
   for(const e of [a,b]){const s=cellWindow(c,e);if(s)support.get(e.r)![e.segment].push(s);}
  }
+ const {seams,shared}=provisionalSeams(need,context);
  for(const [r,counts] of need){if(!canExpand(r))continue;const covered=support.get(r)!.map(full),h=r.medianLaneProfile!.halfWidths;
   // A vertex may widen only when all adjacent finite spans have supported
   // capacity. Tapers at junctions or unsupported ends retain original width.
-  for(let i=0;i<h.length;i++)if((i===0||covered[i-1])&&(i===h.length-1||covered[i])&&h.length>1){
+  for(let i=0;i<h.length;i++)if(safeStation(r,i,context,shared)&&(i===0||covered[i-1])&&(i===h.length-1||covered[i])&&h.length>1){
    const n=Math.min(counts[i-1]??Infinity,counts[i]??Infinity);
    h[i]=Math.max(h[i],n*MEDIAN_LANE_WIDTH_M/2);
   }
   taper(r);
  }
+ synchronizeSeams(seams);
  const changed=(r:ResolvedRoadCorridor,i:number)=>nominal(r,i)>r.halfW+EPS||nominal(r,i+1)>r.halfW+EPS;
  // Exact canonical triangle comparisons against all proposed roads; reject
  // any new/changed span with any overlap (including other grade, conservative).
@@ -172,7 +285,7 @@ export function proposeMedianLaneWidths(roads:readonly ResolvedRoadCorridor[],ce
   const index=new FiniteBoundsIndex(entries),bad:Entry[]=[];let work=0;
   for(const e of entries)if(e.changed){const old=plans.get(e.r)!.span(e.i)!;
    const ts=triangles(e.q),prior=triangles(old.quad);
-   if(ts.some((t,i)=>Math.abs(area(t))<EPS||area(t)*area(prior[i])<=0)||blocked(e.q)){bad.push(e);continue;}
+   if(ts.some((t,i)=>Math.abs(area(t))<EPS||area(t)*area(prior[i])<=0)||blockedPhysical(e.q)){bad.push(e);continue;}
    const near=index.query(e);work+=near.length;if(work>MAX_WORK)throw Error('Median lane clearance budget exceeded');
    if(near.some(f=>f!==e&&quadsOverlap(e.q,f.q)))bad.push(e);
   }
@@ -184,16 +297,45 @@ export function proposeMedianLaneWidths(roads:readonly ResolvedRoadCorridor[],ce
  // publishes partially unchecked geometry.
  const bad=verify();for(const e of bad){const h=e.r.medianLaneProfile!.halfWidths;h[e.i]=h[e.i+1]=e.r.halfW;}
  for(const r of need.keys())taper(r);
+ synchronizeSeams(seams);
  if(bad.length&&verify().length){for(const r of need.keys())r.medianLaneProfile!.halfWidths.fill(r.halfW);return false;}
  return roads.some(r=>r.pts.slice(1).some((_,i)=>changed(r,i)));
 }
 /** Re-certify only finite common coverage where both owners actually have
  * sufficient width. Marking offsets are downstream, never width evidence. */
 export function certifyMedianLanes(roads:readonly ResolvedRoadCorridor[],cells:readonly DividerEdgeCell[],context:FootprintContext,blocked:(ring:readonly P[])=>boolean=()=>false):MedianLaneDecision[]{
+ const blockedPhysical=withRoundaboutClearance(context,blocked);
  const need=targets(roads,cells),coverage=new Map([...need.keys()].map(r=>[r,spans(r)])),plans=new Map([...need.keys()].map(r=>[r,createRoadBoundaryPlan(r,context.junctions,context.landings)]));
  for(const [r,n] of need){r.medianLaneProfile??={halfWidths:r.pts.map(()=>r.halfW),requiredLaneCounts:r.pts.slice(1).map(()=>0),laneCounts:r.pts.slice(1).map(()=>0),laneIntervals:spans(r)};}
- const clearance=new Map<ResolvedRoadCorridor,Map<number,boolean>>();
- const clear=(e:DividerEdgeCell['edges'][number])=>{let cache=clearance.get(e.r);if(!cache){cache=new Map();clearance.set(e.r,cache);}if(!cache.has(e.segment)){const q=plans.get(e.r)!.span(e.segment)?.quad;cache.set(e.segment,!!q&&!blocked(q));}return cache.get(e.segment)!;};
+ // Certification must inspect *all* canonical road footprints, including
+ // unchanged measured roads and unrelated crossing ways. The widening pass
+ // checks only changed spans and cannot certify the original geometry.
+ // Keep the existing conservative all-grade overlap policy until an
+ // authoritative grade-separated/junction ownership plan is available.
+ const entries:Entry[]=[],byRoad=new Map<ResolvedRoadCorridor,Map<number,Entry>>();
+ for(const r of roads){
+  const plan=plans.get(r)??createRoadBoundaryPlan(r,context.junctions,context.landings),row=new Map<number,Entry>();
+  byRoad.set(r,row);
+  for(let i=0;i<spanCount(r);i++){
+   const q=plan.span(i)?.quad;if(!q)continue;
+   const entry={r,i,q,changed:false,...bounds(q)};entries.push(entry);row.set(i,entry);
+  }
+ }
+ const index=new FiniteBoundsIndex(entries),clearance=new Map<Entry,boolean>();let work=0;
+ const clear=(e:DividerEdgeCell['edges'][number])=>{
+  const entry=byRoad.get(e.r)?.get(e.segment);if(!entry)return false;
+  if(!clearance.has(entry)){
+   const near=index.query(entry);work+=near.length;
+   if(work>MAX_WORK)throw Error('Median lane certification clearance budget exceeded');
+   const ts=triangles(entry.q);
+   // Shared edges are not overlap. Degenerate or folded quads cannot support
+   // certification even if their nominal station widths are sufficient.
+   clearance.set(entry,ts.every(t=>Math.abs(area(t))>=EPS)&&area(ts[0])*area(ts[1])>0&&
+    safeSegment(entry.r,entry.i,context)&&!blockedPhysical(entry.q)&&
+    !near.some(other=>other!==entry&&quadsOverlap(entry.q,other.q)));
+  }
+  return clearance.get(entry)!;
+ };
  for(const c of cells){if(!actualPair(c))continue;const [a,b]=c.edges; if(!need.has(a.r)||!need.has(b.r))continue;
   const n=(e:typeof a)=>need.get(e.r)![e.segment];
   for(const e of [a,b])if(cellWindow(c,e))e.r.medianLaneProfile!.requiredLaneCounts[e.segment]=Math.max(n(e),e.r.medianLaneProfile!.requiredLaneCounts[e.segment]);
