@@ -25,9 +25,10 @@
  * turf inherits the welded concrete field, not an independent source plane.
  * v0.1.104 removes per-cell medianTurfSpan from production. Actual concrete
  * components select landscape once, then inset only the exposed perimeter.
- * dividerAreaComponents.ts owns material/grade connectivity. No empty face
+ * dividerAreaComponents.ts owns material/grade connectivity; dividerTurfPlan.ts
+ * owns local grade-aware turf insetting through dividerTurfBandOwnership.ts. No empty face
  * enters the spatial union. No survey, cross-chunk union or arbitrary fill.
- * Tests divider-area-reconstruction.ts; knowledge recording-audit-register.md,
+ * Tests divider-area-reconstruction.ts, divider-turf-band-ownership.ts; knowledge recording-audit-register.md,
  * core-dependencies.md; CHANGELOG v0.1.101-alpha. Candidate.
  */
 import type {MedianStripSpec,ResolvedRoadCorridor,RoundaboutEnvelope} from './chunkCorridorTypes.ts';
@@ -42,7 +43,8 @@ import {FiniteBoundsIndex,type FiniteBounds} from './finiteBoundsIndex.ts';
 import {residualBoundaryEdges} from './polygonResidualBoundary.ts';
 import {dividerContactPoints} from './dividerFaceContact.ts';
 import {clipDividerCoreGrade} from './dividerCoreExclusion.ts';
-import {compatibleReservationGrade,weldDividerFaces,faceCenter,faceHeightAt} from './dividerGradeWeld.ts';
+import {compatibleReservationGrade,weldDividerFaces} from './dividerGradeWeld.ts';
+import {planDividerTurf} from './dividerTurfPlan.ts';
 import type {RoadSurfacePoint as P} from './roadSurfaceTriangles.ts';
 
 export type DividerFace=FiniteBounds&{ring:P[];source:MedianStripSpec;index:number};
@@ -85,15 +87,6 @@ const groupsFor=(faces:DividerFace[],budget:MedianPolygonBudget)=>dividerAreaCom
  (a,b,contact)=>compatibleReservationGrade(a,b,contact,sourceHeight));
 const componentEdges=(groups:readonly DividerFace[][]):(readonly[P,P])[]=>
  groups.flatMap(g=>residualBoundaryEdges(g.map(f=>f.ring)));
-/** An exterior edge owns a conservative 21cm curb band. A square end
- * covers corner joins; no transverse band is added at an internal station. */
-function curbBand(edge:readonly[P,P]):XZ[]{
- const [a,b]=edge,dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz),w=.21;
- if(len<EPS)return [];
- const ux=dx/len,uz=dz/len,nx=-uz*w,nz=ux*w;
- return [{x:a.x-ux*w+nx,z:a.z-uz*w+nz},{x:b.x+ux*w+nx,z:b.z+uz*w+nz},
- {x:b.x+ux*w-nx,z:b.z+uz*w-nz},{x:a.x-ux*w-nx,z:a.z-uz*w-nz}];
-}
 /** Full area first; finishes only after road exclusions and geometric union.
  * The global per-chunk work/vertex budget prevents unbounded polygon growth. */
 export function planDividerAreas(candidates:readonly MedianStripSpec[],roads:readonly ResolvedRoadCorridor[],context:FootprintContext,roundabouts:readonly RoundaboutEnvelope[]=[],exclusions:readonly BoundedPolygon[]=[]):DividerAreaPlan{
@@ -148,28 +141,11 @@ export function planDividerAreas(candidates:readonly MedianStripSpec[],roads:rea
  const concrete=components.flat(),landscaped=landscapedComponents(components);
  const concreteEdges=componentEdges(components),turf:DividerFace[]=[],turfEdges:(readonly[P,P])[]=[];
  for(const group of landscaped){
-  // Inset only this component's exterior. Other grade layers cannot
-  // accidentally cut a curb through it, nor can differing source planes
-  // suppress their own exterior band.
-  const bands=componentEdges([group]).flatMap(edge=>{const ring=curbBand(edge);return ring.length?[{...polygonBounds(ring),ring}]:[];});
-  const bandIndex=new FiniteBoundsIndex(bands),grass:DividerFace[]=[];
-  for(const f of group){
-   const clips=bandIndex.query(f).map(b=>polygon(b.ring));
-   // If welding introduced a crease, split by the exact concrete centroid
-   // triangles before insetting. Planar cells retain their original face.
-   const planar=f.ring.every(p=>Math.abs(p.y-sourceHeight(f,p))<=1e-7);
-   const center=faceCenter(f.ring);
-   const pieces=planar?[f.ring]:f.ring.map((p,i)=>[center,p,f.ring[(i+1)%f.ring.length]]);
-   for(const piece of pieces)for(const ring of boundedResidualFaces(piece,clips,budget)){
-    const points=(signedPolygonArea(ring)<0?ring:[...ring].reverse()).map(p=>({...p,y:faceHeightAt(f,p)+.05}));
-    grass.push({...polygonBounds(points),ring:points,source:f.source,index:f.index});
-   }
-  }
-  // The component shares the already reconciled height field. Group by
-  // actual physical contact to preserve holes and genuine turf neck cuts.
-  const grassGroups=dividerAreaComponents(grass,budget,faceHeightAt);
-  turf.push(...grass);
-  turfEdges.push(...componentEdges(grassGroups));
+  // The finite curb inset follows locally welded surface sheets rather than
+  // propagating through a remotely connected but vertically separate face.
+  const grass=planDividerTurf(group,componentEdges([group]),sourceHeight,budget);
+  turf.push(...grass.faces);
+  turfEdges.push(...grass.edges);
  }
  return {concrete,turf,concreteEdges,turfEdges};
 }

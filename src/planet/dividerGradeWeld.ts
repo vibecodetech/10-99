@@ -3,13 +3,14 @@
  * L3 pure finite geometry; transient boundary subdivisions and shared heights.
  * Depends on finiteBoundsIndex.ts, finitePolygonDifference.ts,
  * dividerFaceContact.ts, medianPolygonBudget.ts, dividerAreaPlan.ts (type),
- * roadSurfaceTriangles.ts (type). Consumers dividerAreaPlan.ts and dividerAreaMesh.ts.
+ * roadSurfaceTriangles.ts (type). Consumers dividerAreaPlan.ts, dividerAreaLayerMesh.ts and dividerTurfPlan.ts.
  * Public compatibleReservationGrade, weldDividerFaces, faceCenter, faceHeightAt.
  * Local east/up/south metres; deterministic, no IO/source/terrain mutation.
  * Actual shared carriageway ownership permits the existing 35cm grade band;
  * unrelated faces retain 3cm. Caller requires positive-length contact.
- * Split finite shared edges at actual contacts; incident planes define one
- * common height. No horizontal gap filling, surveyed crossfall or relocation.
+ * Split finite compatible shared edges; only locally edge-connected incident
+ * planes define one common height. Distant component connectivity is not
+ * local height evidence. No gap filling, surveyed crossfall or relocation.
  * Convex centroid fan retains every boundary subdivision. Incompatible
  * multi-height contact or impossible height query fails explicitly.
  * v0.1.114 uses metre-space edge projection for numerical contact witnesses;
@@ -17,7 +18,7 @@
  * Uncommitted: preserve tiny finite original edges after sidewalk clipping;
  * do not collapse a positive-area residual at the weld tolerance.
  * v0.1.115 shares finite contact membership with dividerFaceContact.ts.
- * Tests divider-area-reconstruction.ts; knowledge core-dependencies.md,
+ * Tests divider-local-weld.ts and divider-area-reconstruction.ts; knowledge core-dependencies.md,
  * recording-audit-register.md; CHANGELOG v0.1.112 candidate.
  */
 import {FiniteBoundsIndex} from './finiteBoundsIndex.ts';
@@ -50,18 +51,52 @@ function splitEdge(a:P,b:P,points:readonly XZ[]):XZ[]{
  for(const t of ts.sort((u,v)=>u-v))if((t-prior)*len>EPS){out.push({x:a.x+dx*t,z:a.z+dz*t});prior=t;}
  return out;
 }
-/** Incident planes determine the same height at every shared vertex,
- * including T-junction subdivisions. No unconnected faces are welded. */
+/** Store actual compatible positive-length contacts once per spatial pair.
+ * A global component can loop around a point or a separate grade layer. Its
+ * membership alone does not establish a weld at every coincident vertex. */
+function localGradeContacts(group:readonly DividerFace[],index:FiniteBoundsIndex<DividerFace>,heightAt:HeightAt,budget:MedianPolygonBudget){
+ const ordinal=new Map(group.map((f,i)=>[f,i]));
+ const contacts=new Map(group.map(f=>[f,[] as XZ[]])),links=new Map(group.map(f=>[f,new Set<DividerFace>()]));
+ for(const f of group){
+  const near=index.query({minX:f.minX-EPS,maxX:f.maxX+EPS,minZ:f.minZ-EPS,maxZ:f.maxZ+EPS});
+  budget.charge(near.length);
+  for(const q of near){
+   if(ordinal.get(q)!>=ordinal.get(f)!)continue;
+   // Use the component planner's existing positive-length threshold.
+   budget.charge(f.ring.length*q.ring.length);
+   const contact=dividerContactPoints(f.ring,q.ring);
+   // Retain all finite subdivision witnesses, including point-only contacts,
+   // so a T-junction never loses a vertex needed by another incident face.
+   contacts.get(f)!.push(...contact);contacts.get(q)!.push(...contact);
+   if(contact.length<2||!contact.some(p=>Math.hypot(p.x-contact[0].x,p.z-contact[0].z)>1e-7))continue;
+   if(!compatibleReservationGrade(f,q,contact,heightAt))continue;
+   links.get(f)!.add(q);links.get(q)!.add(f);
+  }
+ }
+ return {contacts,links};
+}
+/** Weld only through compatible contacts incident to this actual vertex.
+ * All members of a local connected set use the same source heights; a
+ * remote path through the component cannot bridge an incompatible point. */
 export function weldDividerFaces(group:readonly DividerFace[],heightAt:HeightAt,budget:MedianPolygonBudget):DividerFace[]{
  if(group.length<2)return [...group];
- const index=new FiniteBoundsIndex(group);
+ const index=new FiniteBoundsIndex(group),{contacts,links}=localGradeContacts(group,index,heightAt,budget);
  return group.map(f=>{
   const near=index.query({minX:f.minX-EPS,maxX:f.maxX+EPS,minZ:f.minZ-EPS,maxZ:f.maxZ+EPS});budget.charge(near.length);
-  const contacts=near.filter(q=>q!==f).flatMap(q=>dividerContactPoints(f.ring,q.ring));
-  const outline=f.ring.flatMap((a,i)=>splitEdge(a,f.ring[(i+1)%f.ring.length],contacts));
+  const outline=f.ring.flatMap((a,i)=>splitEdge(a,f.ring[(i+1)%f.ring.length],contacts.get(f)!));
   budget.charge(outline.length*near.length);
   const ring=outline.map(p=>{
-   const heights=near.filter(q=>pointInFiniteDividerFace(p,q.ring)).map(q=>heightAt(q,p));
+   const incident=new Set(near.filter(q=>pointInFiniteDividerFace(p,q.ring)));
+   if(!incident.has(f))throw Error('Missing divider grade witness '+f.source.roadId);
+   // Traverse only edges whose two faces contain the current point. Convex
+   // intersection membership makes this a local, not component-wide, link.
+   const reached=new Set([f]),queue=[f];
+   for(let i=0;i<queue.length;i++){
+    const neighbors=links.get(queue[i])!;budget.charge(neighbors.size);
+    for(const q of neighbors)if(incident.has(q)&&!reached.has(q)){reached.add(q);queue.push(q);}
+   }
+   // Keep deterministic source ordering for the shared arithmetic result.
+   const heights=near.filter(q=>reached.has(q)).map(q=>heightAt(q,p));
    if(!heights.length||heights.some(y=>!Number.isFinite(y)))throw Error('Missing divider grade witness '+f.source.roadId);
    if(Math.max(...heights)-Math.min(...heights)>.35+EPS)throw Error('Conflicting shared divider grades '+f.source.roadId);
    return {...p,y:heights.reduce((sum,y)=>sum+y,0)/heights.length};

@@ -11,10 +11,13 @@
  * Render and collision share returned top triangles. Original shoulder skirts
  * and actual vehicle-cut perimeter only; no walls along internal face seams,
  * trim boundaries or unmeasured grade transitions. Paint stays on surviving lip.
- * Stale charts explicitly decline polygon recovery; protected spans handled by
- * caller. Numerical tolerance 1e-7m for chart matching, 1e-9m² for area.
+ * Stale charts decline vehicle recovery; independent ground blockers still
+ * apply on eligible ordinary spans. Positive ground conflict with a folded
+ * chart fails explicitly; protected spans remain caller-owned. Numerical
+ * tolerance 1e-7m for chart matching, 1e-9m² for area.
  * No surveyed grades/ramps, connectivity or complete cross-road polygon union.
- * Tests finite-sidewalk-polygon-mesh.ts; consolidated-repair-working.md.
+ * Tests finite-sidewalk-polygon-mesh.ts, sidewalk-ground-clearance.ts;
+ * consolidated-repair-working.md and world-reconstruction.md.
  * Status: uncommitted candidate; full rendering and location acceptance pending.
  */
 import {intersectCivilConvex,civilArea,type CivilXZ} from './civilFootprintGeometry.ts';
@@ -55,17 +58,30 @@ function triangulate(ring:readonly P[]):Tri[]{
 export function planFiniteSidewalkMesh(q:RoadSurfaceQuad,step:number,start:number,end:number,
  cuts:readonly (readonly[number,number])[],exact:readonly FiniteSidewalkIntersection[],v0:number,v1:number,
  groundExclusions?:PavementExclusionIndex):FiniteSidewalkMeshPlan|null{
- if(!exact.length)return null;
- const active=exact.filter(c=>cuts.includes(c.interval));
- if(!active.length)return null;
- if(active.some(c=>c.quad.some((p,i)=>Math.hypot(p.x-q[i].x,p.z-q[i].z,p.y+step-q[i].y)>1e-7)))return null;
- // Even a nonplanar chart is safe if its original two planes are kept.
- // Reject folded geometry rather than claiming a newly recovered surface.
- if(q.some((p,i)=>cross(p,q[(i+1)%4],q[(i+2)%4])>=-EPS))return null;
+ // The ground-occupancy channel is independent of vehicle intersections.
+ // A stale chart retains all conservative cuts, but cannot veto a current
+ // building exclusion. Preserve the fast ribbon path for genuinely clear spans.
+ const matched=exact.filter(c=>cuts.includes(c.interval));
+ const active=matched.some(c=>c.quad.some((p,i)=>Math.hypot(p.x-q[i].x,p.z-q[i].z,p.y+step-q[i].y)>1e-7))?[]:matched;
+ const ground=groundExclusions?.(q)??[];
+ const baseTriangles:readonly Tri[]=[[q[0],q[1],q[2]],[q[0],q[2],q[3]]];
+ const admissionBudget=new MedianPolygonBudget();
+ const groundCut=ground.some(o=>baseTriangles.some(t=>{
+  // Conservative bounds alone do not justify switching mesh paths.
+  admissionBudget.charge(t.length*o.ring.length);
+  return Math.abs(civilArea(intersectCivilConvex(t,o.ring)))>EPS;
+ }));
+ if(!active.length&&!groundCut)return null;
+ // Preserve the original two planes. Never fall back to an unchecked
+ // ribbon when an actual ground conflict cannot be represented safely.
+ if(q.some((p,i)=>cross(p,q[(i+1)%4],q[(i+2)%4])>=-EPS)){
+  if(groundCut)throw Error('Invalid sidewalk ground-exclusion chart');
+  return null;
+ }
  const recovered=new Set<readonly[number,number]>(active.map(c=>c.interval));
  const hard=cuts.filter(c=>!recovered.has(c));
  const vehicle=active.filter(c=>Math.abs(civilArea(c.ring))>EPS);
- const obstacles=[...vehicle.map(c=>({ring:c.ring,bounds:polygonBounds(c.ring)})),...(groundExclusions?.(q)??[])];
+ const obstacles=[...vehicle.map(c=>({ring:c.ring,bounds:polygonBounds(c.ring)})),...ground];
  const faces:Face[]=[],triangles:Tri[]=[],budget=new MedianPolygonBudget();
  const [a,b,c,d]=q;
  const sources=[{tri:[a,b,c] as Tri,uvs:[[0,v0],[1,v0],[1,v1]] as const},{tri:[a,c,d] as Tri,uvs:[[0,v0],[1,v1],[0,v1]] as const}];

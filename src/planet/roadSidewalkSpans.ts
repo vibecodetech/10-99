@@ -3,8 +3,10 @@
  * Purpose: emit ordinary sidewalks and continuous lowered North Front landing and Albert commercial
  * crossing aprons using the same road edges and top triangles.
  * Responsibilities: finite cut intervals, residual polygon tops, curb-height transitions and registration.
- * finiteSidewalkPolygonMesh.ts restores exact ordinary vehicle-cut residuals;
- * other interval owners and protected landing policies retain precedence.
+ * finiteSidewalkPolygonMesh.ts restores exact ordinary vehicle-cut residuals
+ * and applies ground occupancy without vehicle cuts. Ground eligibility is
+ * shared with finiteSidewalkVehicleCut.ts; other interval owners and protected
+ * landing policies retain precedence.
  * Non-responsibilities: identify new roads, survey driveways, edit source coordinates.
  * Layer: L3 geometry construction; caller owns buffers and collider arrays.
  * Depends on: chunkRoadMarkings.ts, chunkCorridorTypes.ts, roadSurfaceTriangles.ts,
@@ -27,6 +29,7 @@ import {emitCrossingPaint} from './roadCrossingPaint.ts';
 import {pedestrianOpenSpans} from './roadCrossingIntervals.ts';
 import {emitCurbEdgePaint} from './curbEdgePaint.ts';
 import {planFiniteSidewalkMesh,emitFiniteSidewalkMesh} from './finiteSidewalkPolygonMesh.ts';
+import {isFiniteGroundSidewalkEligible} from './finiteSidewalkVehicleCut.ts';
 import type {PavementExclusionIndex} from './civilPavementClip.ts';
 import {emitContinuousSidewalkRibbon,lerpPt} from './chunkRoadMarkings.ts';
 import type {ResolvedRoadCorridor} from './chunkCorridorTypes.ts';
@@ -78,7 +81,9 @@ export function emitRoadSidewalkSpans(c:Inputs):void{
     const exact=(isLeft?rc.leftSidewalkPolygons:rc.rightSidewalkPolygons)?.[i]??[];
     const raisedA={...inA,y:inA.y+step},raisedB={...inB,y:inB.y+step};
     const q=isLeft?[outA,raisedA,raisedB,outB] as const:[raisedA,outA,outB,raisedB] as const;
-    const polygon=!landing?planFiniteSidewalkMesh(q,step,start,end,cuts,exact,v0,v1,c.groundExclusions):null;
+    // Ground occupancy must not erase elevated or protected structure spans.
+    const ground=isFiniteGroundSidewalkEligible(rc,i)?c.groundExclusions:undefined;
+    const polygon=!landing?planFiniteSidewalkMesh(q,step,start,end,cuts,exact,v0,v1,ground):null;
     if(polygon){
       emitFiniteSidewalkMesh(polygon,c.curb,step,isLeft,paint);
       // The exact rendered triangles, never the analytic strip, own support.

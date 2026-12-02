@@ -14,15 +14,19 @@
  * Verified Belcan flared approaches may use opposite station directions,
  * guarded source-pair identity and the measured ring's finite diameter;
  * ordinary pairs retain the strict direction and width gates. Dependency:
- * belcanCarriagewayEvidence.ts. 18m width, .35m grade, .75 direction and .05m numerical span are provisional
- * inference limits, not measurements. No arbitrary gap closure or survey.
+ * belcanCarriagewayEvidence.ts. 18m width, .35m grade, .75 direction and .05m
+ * independent seed span are provisional inference limits, not measurements.
+ * Positive sub-5cm overlap cells may connect already anchored reservations;
+ * they cannot independently seed a component or admit a terminal wedge.
+ * Numerical station tolerance is 1 micrometre. No arbitrary gap closure or survey.
  * v0.1.107 semantic ownership is restricted to both actual source spans;
  * numerical pavement overhang participates only in physical area. Full-side
  * suppression requires actual full source coverage, not a .995 threshold.
  * Verified terminal wedge only where both actual edge endpoints enter the
  * same owned roundabout core. v0.1.112 removes whole approach-zone rejection;
  * actual road/core polygons own physical exclusion, not an inferred zone.
- * Deterministic. Tests divider-road-edge-reconstruction.ts, civil-corridor-integration.ts.
+ * Deterministic. Tests divider-road-edge-reconstruction.ts, civil-corridor-integration.ts,
+ * divider-short-overlap.ts. Candidate: integrated/native validation outstanding.
  * Knowledge core-dependencies.md/recording-audit-register.md; v0.1.102 candidate.
  */
 import {dividerRoadGroups,groupAxis,roadBoundaryChords,projectDividerEdge,pairStationAxis,sampleDividerEdge,lateral,type DividerAxis,type DividerEdge,type BoundaryChord} from './dividerRoadEdges.ts';
@@ -36,7 +40,7 @@ import {WGS84_MEAN_RADIUS} from '../constants.ts';
 import {recordCorroboratedSideClaims,type DividerSideClaim} from './dividerSideOwnership.ts';
 export {applyDividerEdgeOwnership} from './dividerSideOwnership.ts';
 import {archivedBelcanCarriageway,archivedBelcanOpposingPair} from '../world/belcanCarriagewayEvidence.ts';
-const MAX=18,EPS=1e-6;
+const MAX=18,EPS=1e-6,MIN_SEED_SPAN=.05;
 type Metric={lat:number;lon:number;my:number;mx:number};
 type Row=readonly[P,P];
 
@@ -47,7 +51,8 @@ function restrict(lo:number,hi:number,a:number,b:number,min:number,max:number):[
  if(Math.abs(d)<EPS)return a>=min&&a<=max?[lo,hi]:null;
  const u=(min-a)/d,v=(max-a)/d;
  const x=Math.max(0,Math.min(u,v)),y=Math.min(1,Math.max(u,v));
- return y-x>EPS?[lo+(hi-lo)*x,lo+(hi-lo)*y]:null;
+ // Compare the surviving physical length, not a dimensionless fraction.
+ return (y-x)*(hi-lo)>EPS?[lo+(hi-lo)*x,lo+(hi-lo)*y]:null;
 }
 const row=(a:DividerEdge,b:DividerEdge,s:number):Row=>[sampleDividerEdge(a,s),sampleDividerEdge(b,s)];
 const width=(r:Row,axis:DividerAxis)=>lateral(r[1],axis)-lateral(r[0],axis);
@@ -56,7 +61,9 @@ const grade=(r:Row)=>r[1].y-r[0].y;
 /** The existing support/finish metadata record is only an affine chart of
  * a cell bounded by actual road edges, not a legacy inferred strip. */
 function cell(a:DividerEdge,b:DividerEdge,axis:DividerAxis,lo:number,hi:number,r0:Row,r1:Row,metric:Metric,terminal=false):DividerEdgeCell|null{
- if(hi-lo<.05)return null;
+ // A positive shared station fragment can be part of a larger reservation.
+ // Keep the existing terminal-wedge admission threshold.
+ if(hi-lo<=EPS||(terminal&&hi-lo<MIN_SEED_SPAN))return null;
  const w0=Math.max(0,width(r0,axis)),w1=Math.max(0,width(r1,axis));
  if(Math.max(w0,w1)<.05)return null;
  const owner=a.order<=b.order?a:b;
@@ -70,7 +77,7 @@ function cell(a:DividerEdge,b:DividerEdge,axis:DividerAxis,lo:number,hi:number,r
   lat1:p.lat,lon1:p.lon,lat2:q.lat,lon2:q.lon,yStart:p.y,yEnd:q.y,aslStart:p.asl,aslEnd:q.asl,
   widthM:Math.max(w0,w1),taper:{startWidthM:w0,endWidthM:w1,nx:axis.nx,nz:axis.nz}};
  return {source,edges:[a,b],lo,hi,low0:lateral(r0[0],axis),high0:lateral(r0[1],axis),
-  low1:lateral(r1[0],axis),high1:lateral(r1[1],axis),seed:!terminal&&Math.min(w0,w1)<=6.2,terminal};
+  low1:lateral(r1[0],axis),high1:lateral(r1[1],axis),seed:!terminal&&hi-lo>=MIN_SEED_SPAN&&Math.min(w0,w1)<=6.2,terminal};
 }
 
 /** Close only the verified wedge between two finite terminal edge chords.
@@ -123,7 +130,10 @@ export function deriveRoadEdgeDividers(roads:readonly ResolvedRoadCorridor[],con
     if(!verified&&a.tx*b.tx+a.tz*b.tz>-.75)continue;
     const limit=verified&&ring?Math.max(MAX,2*ring.outerRadiusM):MAX;
     const lo=Math.max(a.lo,b.lo),hi=Math.min(a.hi,b.hi);
-    if(hi-lo<.05)continue;
+    // Independently subdivided full-size source chords can intersect for
+    // less than 5cm. Connectivity, not that arbitrary overlap length, owns
+    // their physical continuity.
+    if(hi-lo<=EPS)continue;
     // A corroborated paired road cannot acquire an inner sidewalk merely
     // because its current pavement widths touch or overlap. Semantic claims
     // use the actual centerline order, finite source intervals and grade.
@@ -132,14 +142,18 @@ export function deriveRoadEdgeDividers(roads:readonly ResolvedRoadCorridor[],con
     let range=restrict(lo,hi,width(row(a,b,lo),axis),width(row(a,b,hi),axis),0,limit);
     if(!range)continue;
     range=restrict(range[0],range[1],grade(row(a,b,range[0])),grade(row(a,b,range[1])),-.35,.35);
-    if(!range||range[1]-range[0]<.05)continue;
+    if(!range||range[1]-range[0]<=EPS)continue;
     const c=cell(a,b,axis,range[0],range[1],row(a,b,range[0]),row(a,b,range[1]),metric);
     if(!c)continue;
     // Exact archive identity corroborates the opposing approach even when
     // the finite local width never narrows to the ordinary 6.2m seed.
-    cells.push(verified?{...c,seed:true}:c);
-    if(Math.abs(range[0]-lo)<=EPS){const t=terminalCell(a,b,axis,lo,'lo',metric,roundabouts);if(t)cells.push(t);}
-    if(Math.abs(range[1]-hi)<=EPS){const t=terminalCell(a,b,axis,hi,'hi',metric,roundabouts);if(t)cells.push(t);}
+    const independent=range[1]-range[0]>=MIN_SEED_SPAN;
+    cells.push(verified&&independent?{...c,seed:true}:c);
+    // Short connecting fragments must not create newly inferred terminal land.
+    if(independent){
+     if(Math.abs(range[0]-lo)<=EPS){const t=terminalCell(a,b,axis,lo,'lo',metric,roundabouts);if(t)cells.push(t);}
+     if(Math.abs(range[1]-hi)<=EPS){const t=terminalCell(a,b,axis,hi,'hi',metric,roundabouts);if(t)cells.push(t);}
+    }
    }
   }
   result.push(...retainAnchoredDividerCells(cells));

@@ -2,7 +2,7 @@
  * File: src/planet/meshQuadBuffer.ts — renderer-independent quad append.
  * L3 numeric buffer construction; caller owns arrays. Depends on no runtime
  * modules. Consumers chunkGeometryUtils.ts (compatibility export),
- * roundaboutApproachTop.ts and dividerAreaMesh.ts. Public pushQuadUV and
+ * roundaboutApproachTop.ts and dividerAreaLayerMesh.ts. Public pushQuadUV and
  * PosNormUvBuf. Local metres and dimensionless UVs, deterministic, no IO.
  * Preserve existing winding and diagonal. No GPU allocation or collision.
  * Degenerate quads retain legacy zero normal behavior; callers validate faces.

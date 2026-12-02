@@ -3,12 +3,14 @@
  * Node assert/fs, Three.js, chunkCorridorTopology.ts, chunkRoadBuilder.ts,
  * roadMarkingPolicy.ts, localWgs84Metric.ts and world registry types.
  * Consumer scripts/validateGeometry.mjs. Local metres/WGS84, flat grade.
+ * Imports divider-local-grade-claims.ts for finite grade ownership controls.
  * Actual emitted yellow paint rays at independently chosen paired/unpaired
  * stations, unrelated-road and explicit two-way controls. Archive diagnostics
  * count partial pairing; no surveyed paint pattern or browser claim.
  * Deterministic, no source edits. Knowledge recording-audit-register.md,
  * core-dependencies.md; CHANGELOG v0.1.96 candidate.
  */
+import './divider-local-grade-claims.ts';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as T from 'three';

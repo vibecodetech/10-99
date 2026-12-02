@@ -17,8 +17,11 @@
  * v0.1.106 independently probes real adjoining Freetown pavement at the
  * second failure, retains original positive samples when not physically
  * occupied, adds full connected-carriageway gap samples and terminal controls.
+ * divider-short-overlap.ts independently checks sub-5cm station coverage,
+ * anchoring, inner sidewalk ownership and actual short-cell obstruction cuts.
  * Depends additionally on chunkRoadBuilder.ts. Knowledge recording-audit-register.md/core-dependencies.md; v0.1.106.
  */
+import './divider-short-overlap.ts';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as T from 'three';

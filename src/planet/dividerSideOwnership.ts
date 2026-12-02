@@ -12,9 +12,12 @@
  * For corroborated narrow passages, zero/negative pavement gap does not
  * create a sidewalk: require finite opposing ordered centerline evidence.
  * This semantic evidence cannot itself emit a median or invent a crossing.
- * Grade/separation thresholds provisional; no survey/traffic-rule claim.
- * Tests paired-carriageway-paint.ts, divider-road-edge-reconstruction.ts.
- * Knowledge core-dependencies.md/recording-audit-register.md; v0.1.112 candidate.
+ * Grade/separation are clipped within finite piecewise-affine station spans;
+ * incompatible tails remain unclaimed. Thresholds provisional; no survey claim.
+ * Tests paired-carriageway-paint.ts, divider-road-edge-reconstruction.ts,
+ * divider-local-grade-claims.ts.
+ * Knowledge core-dependencies.md/recording-audit-register.md and
+ * world-reconstruction.md; uncommitted v0.1.117 continuation candidate.
  */
 import {station,lateral,sampleDividerEdge,type DividerEdge,type DividerAxis} from './dividerRoadEdges.ts';
 import type {DividerEdgeCell} from './dividerCellContinuity.ts';
@@ -36,14 +39,48 @@ function centerAt(e:DividerEdge,s:number,axis:DividerAxis):number{
  * temporarily consumes the physical gap. Never label outer edges as inner. */
 export function recordCorroboratedSideClaims(a:DividerEdge,b:DividerEdge,axis:DividerAxis,out:DividerSideClaim[]):void{
  if(!a.r.pairedSinglePassage&&!b.r.pairedSinglePassage)return;
+ if(![a.tx,a.tz,b.tx,b.tz].every(Number.isFinite))throw Error('Invalid divider side evidence direction');
  if(a.tx*b.tx+a.tz*b.tz>-.94)return;
  const lo=Math.max(sourceLo(a),sourceLo(b)),hi=Math.min(sourceHi(a),sourceHi(b));
+ if(![lo,hi].every(Number.isFinite))throw Error('Invalid divider side evidence station');
  if(hi-lo<.05)return;
- for(const s of [lo,hi]){
-  const separation=centerAt(b,s,axis)-centerAt(a,s,axis);
-  if(separation<3||separation>18||Math.abs(sampleDividerEdge(a,s).y-sampleDividerEdge(b,s).y)>.35)return;
+ // Centerline and edge samplers clamp outside their own station domains.
+ // Partition at every such breakpoint before treating grade/separation as
+ // affine. This keeps the actual miter and endpoint geometry unchanged.
+ const stations=[lo,hi];
+ for(const e of [a,b]){
+  if(e.s0===e.s1)throw Error('Invalid divider side evidence chord');
+  const p=e.r.pts[e.segment],q=e.r.pts[e.segment+1];
+  for(const s of [e.s0,e.s1,station({x:p.e,z:p.s,y:p.y},axis),station({x:q.e,z:q.s,y:q.y},axis)]){
+   if(!Number.isFinite(s))throw Error('Invalid divider side evidence station');
+   if(s>lo&&s<hi)stations.push(s);
+  }
  }
- out.push({edge:a,lo,hi},{edge:b,lo,hi});
+ const ordered=[...new Set(stations)].sort((x,y)=>x-y),valid:[number,number][]=[];
+ for(let i=1;i<ordered.length;i++){
+  const start=ordered[i-1],end=ordered[i];
+  // Intersect both constraints in the same normalized local station chart.
+  // Opposite out-of-band endpoints may enclose a valid interior span.
+  const separation=(s:number)=>centerAt(b,s,axis)-centerAt(a,s,axis);
+  const grade=(s:number)=>sampleDividerEdge(a,s).y-sampleDividerEdge(b,s).y;
+  let u=0,v=1;
+  for(const [x,y,min,max] of [[separation(start),separation(end),3,18],[grade(start),grade(end),-.35,.35]]){
+   if(![x,y].every(Number.isFinite))throw Error('Invalid divider side evidence');
+   const d=y-x;
+   if(d===0){if(x<min||x>max){u=1;v=0;}continue;}
+   const t0=(min-x)/d,t1=(max-x)/d;
+   u=Math.max(u,Math.min(t0,t1));v=Math.min(v,Math.max(t0,t1));
+  }
+  if(v<=u)continue;
+  const first=u===0?start:start+(end-start)*u,last=v===1?end:start+(end-start)*v;
+  // Merge only touching admissible pieces, never bridge an incompatible gap.
+  const prior=valid.at(-1);
+  if(prior&&first<=prior[1])prior[1]=Math.max(prior[1],last);
+  else valid.push([first,last]);
+ }
+ // Retain the existing minimum finite claim length after merging adjacent
+ // compatible pieces. Both roads receive the identical physical stations.
+ for(const [lo,hi] of valid)if(hi-lo>=.05)out.push({edge:a,lo,hi},{edge:b,lo,hi});
 }
 /** Intersect both original source intervals before emitting semantic claims.
  * The physical 12cm endpoint extension is not mapped pedestrian evidence. */

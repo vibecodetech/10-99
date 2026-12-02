@@ -5,7 +5,9 @@
  * depends on roadBoundaryPlan.ts, roadSidewalkBoundary.ts, chunkCorridorTypes.ts, northFrontLanding.ts,
  * albertStreetEvidence.ts, civilFootprintGeometry.ts, dividerCoreExclusion.ts,
  * medianPolygonBudget.ts, corridorGradeOverlap.ts and roadSurfaceTriangles.ts (types).
- * Public createFiniteSidewalkCharts, finiteSidewalkCut, finiteSidewalkIntersections, FiniteSidewalkChart, FiniteSidewalkIntersection.
+ * Public createFiniteSidewalkCharts, finiteSidewalkCut, finiteSidewalkIntersections,
+ * isFiniteGroundSidewalkEligible, FiniteSidewalkChart, FiniteSidewalkIntersection.
+ * roadSidewalkSpans.ts also uses the identical ground eligibility.
  * Polygon consumers finiteSidewalkPolygonMesh.ts, sidewalkCrossingTopology.ts.
  * East/up/south metres, normalized longitudinal stations. Deterministic.
  * Ordinary dry ground only; protected grades, structure spans, special
@@ -36,7 +38,7 @@ export type FiniteSidewalkChart={vehicle:readonly Triangle[];left:SideChart;righ
 const EPS=1e-9;
 /** Only ordinary ground spans use finite ownership. Never infer that a
  * bridge, covered passage, nonzero layer or special apron has ground grade. */
-function eligible(r:ResolvedRoadCorridor,i:number):boolean{
+export function isFiniteGroundSidewalkEligible(r:ResolvedRoadCorridor,i:number):boolean{
  const t=r.road.sourceTags;
  return !r.isFootway&&!r.road.bridge&&!r.roundabout&&!r.segIsCulvert[i]&&!r.segInRoundaboutZone[i]&&
   !r.pts[i].overCanal&&!r.pts[i+1].overCanal&&
@@ -58,11 +60,11 @@ function chart(q:RoadSurfaceQuad):SideChart|null{
 export function createFiniteSidewalkCharts(roads:readonly ResolvedRoadCorridor[],junctions:ReadonlyMap<string,JunctionNodeInfo>,landings:LandingSections):Map<string,ReadonlyMap<number,FiniteSidewalkChart>>{
  const result=new Map<string,ReadonlyMap<number,FiniteSidewalkChart>>();
  for(const r of roads){
-  if(r.pts.length<2||!r.pts.slice(0,-1).some((_,i)=>eligible(r,i)))continue;
+  if(r.pts.length<2||!r.pts.slice(0,-1).some((_,i)=>isFiniteGroundSidewalkEligible(r,i)))continue;
   const b=createRoadBoundaryPlan(r,junctions,landings),spans=new Map<number,FiniteSidewalkChart>();
   const w=sidewalkWidth(r);
   for(let i=0;i+1<r.pts.length;i++){
-   if(!eligible(r,i))continue;
+   if(!isFiniteGroundSidewalkEligible(r,i))continue;
    const span=b.span(i);if(!span)continue;
    const v=chart(span.quad);if(!v)continue;
    // Use the renderer's unextended inner edges and the actual offset

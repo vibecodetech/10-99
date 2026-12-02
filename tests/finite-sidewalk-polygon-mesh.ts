@@ -6,10 +6,12 @@
  * roadSidewalkSpans.ts and pedestrianDeckSupport.ts. Consumer validateGeometry.mjs.
  * Local metres and WGS84; deterministic analytic fixture. Native Cleghorn
  * coverage is independently checked by finite-sidewalk-vehicle-cuts.ts.
+ * Imports sidewalk-ground-clearance.ts to exercise independent ground blockers.
  * Contracts: area preservation, actual top/paint overlap, boundary-only walls,
  * retained hard cuts, stale charts and grade-separated negative controls.
  * Knowledge consolidated-repair-working.md. Status: uncommitted candidate.
  */
+import './sidewalk-ground-clearance.ts';
 import assert from 'node:assert/strict';
 import {finiteSidewalkIntersections,type FiniteSidewalkChart} from '../src/planet/finiteSidewalkVehicleCut.ts';
 import {planFiniteSidewalkMesh,emitFiniteSidewalkMesh} from '../src/planet/finiteSidewalkPolygonMesh.ts';

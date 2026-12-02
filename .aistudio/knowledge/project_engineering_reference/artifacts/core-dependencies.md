@@ -329,3 +329,13 @@ roadMiterSection.ts exports roadEndpointOverhang; consumers chunkRoadBuilder.ts,
 
 ### v0.1.112 finite reservation ownership and grade interfaces
 - dividerRoadEdges.ts admits named ground vehicle roads regardless of major classification. dividerEdgeCells.ts -> dividerSideOwnership.ts -> finite source intervals; chunkCorridorTopology.ts applies combined side claims before roundaboutApproachSidewalks.ts; legacy centerline median pairing removed from restoration. dividerAreaPlan.ts -> dividerCoreExclusion.ts for local grade clipping; roundaboutCurvePlan.ts owns admitted unnamed closed circular cores. dividerGradeWeld.ts supplies actual contact grade compatibility, finite shared-boundary subdivisions and height field to dividerAreaComponents.ts/dividerAreaPlan.ts/dividerAreaMesh.ts. Tests civil-corridor-integration.ts, road-width-defaults.ts, divider-area-reconstruction.ts, roundabout-curves.ts. Full generated inventory remains outstanding.
+
+## v0.1.118-alpha corridor checkpoint — scoped dependency delta
+
+See [consolidated repair record](consolidated-repair-working.md) for source ownership, test registration and status. This is a verified affected-path delta, not a regenerated repository-wide AST map.
+
+- `roadSidewalkSpans.ts` → `finiteSidewalkVehicleCut.ts` (shared eligibility) and `finiteSidewalkPolygonMesh.ts` (finite residual); `finite-sidewalk-polygon-mesh.ts` imports `sidewalk-ground-clearance.ts`.
+- `dividerEdgeCells.ts` → `dividerSideOwnership.ts` → `dividerRoadEdges.ts`; `paired-carriageway-paint.ts` imports `divider-local-grade-claims.ts`.
+- `dividerAreaPlan.ts` → `dividerGradeWeld.ts`, `polygonResidualBoundary.ts`, `dividerAreaComponents.ts`, `dividerTurfPlan.ts`; turf plan → `dividerTurfBandOwnership.ts`, weld, components, polygon residual and budget helpers. `dividerAreaMesh.ts` → plan and new `dividerAreaLayerMesh.ts` → `meshQuadBuffer.ts`, finite bounds, weld and boundary matching. `divider-area-reconstruction.ts` imports the local weld, grade perimeter and turf band regression modules.
+- `dividerEdgeCells.ts` → `dividerCellContinuity.ts`; `dividerAreaPlan.ts` consumes `medianRoadFootprint.ts` finite obstacle overlap; `divider-road-edge-reconstruction.ts` imports `divider-short-overlap.ts`. Existing legacy footprint consumers retain regression obligations.
+- Full generated map is historical until rerun with the actual complete authored tree and AST parser. Do not infer complete reverse edges, runtime event relationships or governed LOC from this delta.

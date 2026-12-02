@@ -30,7 +30,9 @@
  * reserve to preserve verified narrow gaps. Reserve is bounded by expanded
  * road triangle AABB. No surveyed grades or post-join polygon union.
  * Deterministic; degenerate triangles ignored, nonfinite geometry explicit error.
- * Tests median-road-footprints.ts and existing median regressions.
+ * Short anchored divider cells retain obstacle clipping below 5cm;
+ * the actual finite area, not inference seed length, governs subtraction.
+ * Tests median-road-footprints.ts, divider-short-overlap.ts and existing median regressions.
  * Knowledge world-reconstruction.md/core-dependencies.md; CHANGELOG v0.1.80.
  * Candidate; Cloudflare/owner validation pending.
  */
@@ -105,7 +107,9 @@ function clip(poly:readonly Param[],distance:(p:Param)=>number):Param[]{
 /** Return the actual grade-compatible overlap in the finite owner frame. */
 export function medianRoadOverlap(m:MedianStripSpec,road:RoadTopFootprint,queryMarginM=0,transverseReserveM=.2,gradeReferenceOffsetM=-.12):Param[]|null{
  const dx=m.bx-m.ax,dz=m.bz-m.az,len=Math.hypot(dx,dz);
- if(len<.05)return null;
+ // Match the finite divider envelope degeneracy gate. A valid short
+ // reservation fragment must still exclude its actual road overlap.
+ if(len<=1e-8)return null;
  const nx=m.taper?.nx??-dz/len,nz=m.taper?.nz??dx/len;
  const h0=medianWidthAt(m,0)/2,h1=medianWidthAt(m,1)/2;
  if(![dx,dz,nx,nz,h0,h1,m.yStart,m.yEnd].every(Number.isFinite)||h0<0||h1<0||Math.max(h0,h1)<=EPS)throw Error('Invalid median footprint '+m.roadId);

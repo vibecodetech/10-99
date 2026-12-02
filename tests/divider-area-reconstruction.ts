@@ -13,9 +13,15 @@
  * v0.1.114 tests numerical contacts on thin finite residuals and a true outside query.
  * v0.1.115 acute-tip negative and real edge contact positive controls.
  * v0.1.104 wide/narrow/wide connected finish and separate narrow control.
+ * Imports divider-local-weld.ts: local compatible edge-connected height regression.
+ * Imports divider-grade-perimeter.ts: 3D perimeter and resident layer regression.
+ * Imports divider-turf-band-ownership.ts: locally welded curb inset regression.
  * Knowledge recording-audit-register.md; CHANGELOG v0.1.104-alpha.
  */
 import assert from 'node:assert/strict';
+import './divider-local-weld.ts';
+import './divider-grade-perimeter.ts';
+import './divider-turf-band-ownership.ts';
 import fs from 'node:fs';
 import * as T from 'three';
 import {planDividerAreas,type DividerFace} from '../src/planet/dividerAreaPlan.ts';

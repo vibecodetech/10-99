@@ -691,3 +691,7 @@ See [mandatory maximum-detail reference acquisition](world-reconstruction.md#202
 ### Uncommitted repair continuation 8
 
 See [consolidated repair working record](consolidated-repair-working.md) and [priority source audit](uncommitted-priority-source-audit.json) for verified existing pack records and actual local integration. None of the nine owner priority locations has received completed native geometry or visual acceptance.
+
+## v0.1.118-alpha engineering checkpoint — 2026-12-02
+
+Six global engine repair groups transferred from continuation 06; scope and fixture results in [consolidated repair record](consolidated-repair-working.md). All location-specific visual/traversal gates remain open. Separate uncommitted global width/building-fit checkpoint and latest recording raw bytes unavailable; 61 reported native support failures unresolved. No location or owner acceptance from synthetic tests. Exact candidate CI and deployed SHA require verification before asking for playtesting.

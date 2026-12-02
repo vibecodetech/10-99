@@ -4,7 +4,7 @@
  * source edits, legacy caps or inferred strip finishing. Depends on
  * finiteBoundsIndex.ts, dividerFaceContact.ts, finitePolygonDifference.ts,
  * medianPolygonBudget.ts and dividerAreaPlan.ts (face type only).
- * Consumer dividerAreaPlan.ts. Public dividerAreaComponents, landscapedComponents.
+ * Consumers dividerAreaPlan.ts and dividerTurfPlan.ts. Public dividerAreaComponents, landscapedComponents.
  * v0.1.112 caller supplies same-reservation grade compatibility; final
  * shared boundary vertex welding is owned by dividerGradeWeld.ts.
  * Local metres. Components require actual positive-length contact and grade
