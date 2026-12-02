@@ -2,6 +2,9 @@
 
 The latest heading is the exact version displayed in the game title and HUD and in release.json. Each gameplay-affecting update increments the version. Commit SHA distinguishes exact builds, including documentation-only commits. No entry implies owner acceptance.
 
+## [0.1.117-alpha] — Consolidated native-world reconstruction candidate
+- Owner-authorized engineering checkpoint of continuations 1–17: native civil, architecture and hydrology acquisition/extraction, finite physical construction, mapped crossings and entrances, archive-ground corrections, measured evidence reconciliation, sidewalk polygon and divider ownership. Latest optimization bounds divider reservations by shared candidate envelopes (26043 → 239 in archived native test; identical complete divider plan and owned numeric mesh/support). See knowledge `artifacts/consolidated-repair-working.md` and cumulative validation record. Forty-four executable suites passed; 87 remain dependency-blocked. Existing 104 world artifacts retained. Source and runtime changes are included; native-catalogue-dependent construction is not yet shipped in regenerated game packs. Version consistency checked locally; full build, remote transfer, deployed SHA and owner acceptance remain outstanding. No production promotion.
+
 ## Unreleased — engineering-only route failure evidence
 - Record the actual last resolved horizontal collider in developer diagnostics for route failure checkpoints; historical evidence, not nearest-building identity. No collision behavior or version change.
 - Unexpected physical-route timeouts now checkpoint live diagnostics, last telemetry and screenshot without weakening traversal assertions; expected closed-door negative control remains unchanged. Synthetic positive/negative regression added. No gameplay release version change.

@@ -31,6 +31,11 @@
  * v0.1.56 roadCurveFillets.ts / roadPathOwnership.ts: bounded dry tangent arcs,
  * mapped path precedence and non-vehicle cycling semantics; tests/path-curve-continuity.ts.
  * v0.1.55 roundaboutCurvePlan.ts shares core radii with road/island emitters.
+ * Uncommitted: own circular cores only; irregular loops retain source ribbons;
+ * finite core clipping replaces radial approach coordinate relocation.
+ * Depends on pure roundaboutDetection.ts; tests native-civil-evidence.ts.
+ * Uncommitted: sidewalkCrossingTopology.ts receives actual landing/miter context;
+ * tests finite-sidewalk-vehicle-cuts.ts.
  * v0.1.97 roundaboutSourceAssembly.ts assembles exact closed multi-way rings
  * before classification; all source IDs retain one shared envelope.
  * v0.1.43 roadSidewalkPolicy.ts controls sidewalk sides and explicit unpaved defaults.
@@ -81,6 +86,7 @@
  * v0.1.96 compact mapped loops retain paved identity; exact segment distance
  * detects core intersections; no radial endpoint relocation for compact loops.
  * Tests compact-roundabout-ownership.ts; visual acceptance pending.
+  * Explicit tunnel culverts excluded from surface waterway topology via subsurfaceWaterwayPolicy.ts.
  */
 
 import {pruneIsolatedInferredSidewalks} from './inferredSidewalkFragments.ts';
@@ -102,15 +108,16 @@ import {clipRoadToChannel} from './channelCrossingSpan.ts';
 import {resolveWaterwayRail} from '../world/waterwayRailPolicy.ts';
 import {inlandRiverOffset} from '../world/inlandRiverDatum.ts';
 import {resolveMeasuredPavements,cutMeasuredPedestrianSpans} from './measuredCorridorPavements.ts';
+import {isSubsurfaceWaterway} from '../world/subsurfaceWaterwayPolicy.ts';
 import {hasObservedYellowCanalRail,reconstructWaterway} from '../world/reconstructionCorrections.ts';
 import {resolveDrainCovers} from './drainCoverPlan.ts';
 import {northFrontLandingSections} from './northFrontLanding.ts';
 import {WGS84_MEAN_RADIUS} from '../constants.ts';
 import type {ElevationSampler} from './constructionElevationMemo.ts';
 import type {NarcoChunkData, NarcoRoad} from '../world/worldRegistryTypes.ts';
-import {hasRoundaboutIdentity,planRoundaboutCurve} from './roundaboutCurvePlan.ts';
+import {hasRoundaboutIdentity,planRoundaboutCurve,ownsRoundaboutCore} from './roundaboutCurvePlan.ts';
 import {assembleRoundaboutSources} from './roundaboutSourceAssembly.ts';
-import {detectRoundabout} from './chunkRoundaboutBuilder.ts';
+import {detectRoundabout} from './roundaboutDetection.ts';
 import {
   classifyWaterway,
   getEffectiveRoadWidth,
@@ -163,8 +170,9 @@ export function resolveChunkCorridorTopology(
   const waterwaySegments: ResolvedWaterwaySegment[] = [];
   for (const source of chunk.waterways) {
     const ww = reconstructWaterway(source);
+    // Buried channels retain source identity but own no surface banks or covers.
+    if (ww.kind === 'coastline' || ww.coords.length < 2 || isSubsurfaceWaterway(ww)) continue;
     const rail=resolveWaterwayRail(ww);
-    if (ww.kind === 'coastline' || ww.coords.length < 2) continue;
     const {kind, halfW} = classifyWaterway(ww);
     const waterAsl = kind === 'drain' ? -0.18 : 0.04;
 
@@ -522,6 +530,9 @@ export function resolveChunkCorridorTopology(
     const avgAsl = Math.max(1.38, sumAsl / ringPts.length);
     const curveDrop = (detected.cx * detected.cx + detected.cz * detected.cz) / (2.0 * WGS84_MEAN_RADIUS);
     const curve=group?.curve??planRoundaboutCurve(r.road,r.pts,detected,r.halfW);
+    // An unresolved irregular loop owns only its original ribbons. Do not
+    // flatten its grade, invent a circular island or suppress nearby roads.
+    if(!ownsRoundaboutCore(curve))continue;
     const {innerRadiusM,outerRadiusM}=curve;
     const exclusionRadiusM = outerRadiusM + 1.5;
 
@@ -592,7 +603,7 @@ export function resolveChunkCorridorTopology(
       const mx = (a.e + b.e) * 0.5;
       const mz = (a.s + b.s) * 0.5;
 
-      // Check roundabout approach exclusion & prevent approach road vertices cutting inside central island
+      // Check roundabout approach exclusion & reserve actual core footprint without moving approach vertices
       if (!rbSelf) {
         for (const rb of roundabouts) {
           const da = Math.hypot(a.e - rb.info.cx, a.s - rb.info.cz);
@@ -604,22 +615,9 @@ export function resolveChunkCorridorTopology(
             segInRoundaboutZone[i] = true;
             leftEdgeMode[i] = 'none';
             rightEdgeMode[i] = 'none';
-            // Clamp any vertex penetrating inside central island back out onto the carriageway ring
-            const minApproachR = rb.curve?.compactPaved?0:rb.innerRadiusM + 0.65;
-            if (da < minApproachR && da > 0.05) {
-              const s = minApproachR / da;
-              a.e = rb.info.cx + (a.e - rb.info.cx) * s;
-              a.s = rb.info.cz + (a.s - rb.info.cz) * s;
-              a.lat = anchorLat - a.s / metersPerLat;
-              a.lon = anchorLon + a.e / metersPerLon;
-            }
-            if (db < minApproachR && db > 0.05) {
-              const s = minApproachR / db;
-              b.e = rb.info.cx + (b.e - rb.info.cx) * s;
-              b.s = rb.info.cz + (b.s - rb.info.cz) * s;
-              b.lat = anchorLat - b.s / metersPerLat;
-              b.lon = anchorLon + b.e / metersPerLon;
-            }
+            // Keep original approach positions. The finite core clip removes
+            // only same-grade overlapping pavement and support; moving source
+            // vertices radially also moved their attached sidewalks and junctions.
             // Smoothly grade approach vertex into roundabout ring elevation
             if (da < rb.outerRadiusM + 1.4) {
               a.rawElev = rb.ringAslM - r.layerY;
@@ -700,7 +698,7 @@ export function resolveChunkCorridorTopology(
   // inference, so final pedestrian ownership is available for enclosure. Before all vehicle,
   // measured pavement and mapped path cuts which still take precedence.
   restoreRoundaboutApproachSidewalks(resolvedRoads,roundabouts,junctions,waterwaySegments,chunk,anchorLat,anchorLon,metersPerLat,metersPerLon);
-  resolveSidewalkCrossingBreaks(resolvedRoads, junctions);
+  resolveSidewalkCrossingBreaks(resolvedRoads, junctions, landings);
   cutMeasuredPedestrianSpans(resolvedRoads,measuredPavements);
   // Resolve ownership only after all vehicle and measured pavement cuts.
   cutInferredSidewalkOverlaps(resolvedRoads);

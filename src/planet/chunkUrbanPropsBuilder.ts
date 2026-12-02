@@ -27,7 +27,10 @@
  *     and cross-chunk occupancy remain unverified. Tests: dump-truck.ts, urban-detail-repair.ts.
  * File: src/planet/chunkUrbanPropsBuilder.ts; L3 transient geometry/instance buffers.
  * Consumer: narcoChunk3dManager.ts. Public: buildChunkUrbanProps, createSharedUrbanFoliageGeos.
- * Units: local metres, ASL and WGS84 degrees. No external IO; CHANGELOG.md (0.1.11-alpha).
+ * Pending nativeGroundClearance.ts callback prevents procedural prop overlap
+ * with reviewed native ground. Tests civil-native-occupancy.ts; source-authorized
+ * furniture placement remains open. Units: local metres, ASL and WGS84 degrees.
+ * No external IO; CHANGELOG.md (0.1.11-alpha).
   * v0.1.33: structural ElevationSampler supports exact revision memo and dependency tracing;
  * tests/construction-elevation-dependencies.ts. No change to terrain coordinates or units.
  */
@@ -45,6 +48,7 @@ import {
 } from './biomeGeometryFactory.ts';
 import {emitChannelGeometry} from './chunkChannelGeometry.ts';
 import {corridorPropClear} from './corridorPropClearance.ts';
+import type {NativeGroundClearance} from './nativeGroundClearance.ts';
 import {buildPropBuildingClearance,pointInLocalRing} from './propBuildingClearance.ts';
 import type {ResolvedChunkCorridor} from './chunkCorridorTopology.ts';
 import {
@@ -137,6 +141,7 @@ export function buildChunkUrbanProps(
   corridor?: ResolvedChunkCorridor,
   ownsWaterway: (id: string) => boolean = () => true,
   clearanceCorridor: ResolvedChunkCorridor|undefined = corridor,
+  nativeGroundClear?:NativeGroundClearance,
 ): ChunkUrbanPropsResult {
   const waterBuf = createPosNormUvBuf();
   const bankBuf = createPosNormUvBuf();
@@ -152,7 +157,11 @@ export function buildChunkUrbanProps(
   const barriers: BarrierSegmentCollider[] = [];
   const dummy = new THREE.Object3D();
   // Reserve full foliage crown radii (including eaves), not just trunk bases.
-  const buildingClear=buildPropBuildingClearance(chunk.buildings,anchorLat,anchorLon,metersPerLat,metersPerLon);
+  const buildingOnlyClear=buildPropBuildingClearance(chunk.buildings,anchorLat,anchorLon,metersPerLat,metersPerLon);
+  // Native ground owns its actual physical area. Prevent procedural props
+  // from reoccupying reconstructed pavement, including outside old ribbons.
+  const buildingClear=(x:number,z:number,radiusM:number)=>buildingOnlyClear(x,z,radiusM)&&
+    (!nativeGroundClear||nativeGroundClear(x,z,radiusM));
   const treeClear=(x:number,z:number)=>buildingClear(x,z,5.4);
   const lampClear=(x:number,z:number)=>buildingClear(x,z,2.5);
 

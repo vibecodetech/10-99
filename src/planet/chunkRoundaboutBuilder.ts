@@ -8,7 +8,7 @@
  *   landscaped central islands, and tiered ceremonial flagpole monuments when
  *   an OSM monument POI sits inside the island.
  * Responsibilities:
- *   - Classify circular roundabout loops from real OSM road geometry.
+ *   - Re-export pure detection from roundaboutDetection.ts; construct island meshes.
  *   - Emit curb rings, turf disks, and monument plinth/flagpole meshes.
  * File: src/planet/chunkRoundaboutBuilder.ts; L3 geometry; local metres.
  * v0.1.86 curbFinishPolicy.ts selects the outer 12cm lip; unknown is neutral.
@@ -32,7 +32,7 @@
  */
 
 import {resolveCurbFinish} from '../world/curbFinishPolicy.ts';
-import {circularSegments,hasRoundaboutIdentity,isCompactPavedLoop,type RoundaboutCurvePlan} from './roundaboutCurvePlan.ts';
+import {circularSegments,type RoundaboutCurvePlan} from './roundaboutCurvePlan.ts';
 import {emitNationalFlagsMonument,NATIONAL_FLAGS_POI,NATIONAL_FLAGS_ROAD,type MonumentSolid} from './nationalFlagsMonument.ts';
 import type {NarcoPoi, NarcoRoad} from '../world/worldRegistryTypes.ts';
 import {
@@ -43,22 +43,9 @@ import {
   type PosNormUvColBuf,
 } from './chunkGeometryUtils.ts';
 
-export interface RoundaboutVertex {
-  e: number;
-  s: number;
-  y: number;
-  lat: number;
-  lon: number;
-}
-
-export interface DetectedRoundabout {
-  cx: number;
-  cz: number;
-  lat: number;
-  lon: number;
-  avgR: number;
-  elev: number;
-}
+// Compatibility exports retain existing consumers without renderer coupling.
+export {detectRoundabout,type RoundaboutVertex,type DetectedRoundabout} from './roundaboutDetection.ts';
+import type {DetectedRoundabout} from './roundaboutDetection.ts';
 
 export interface RoundaboutIslandSpec {
   centerEast: number;
@@ -71,61 +58,6 @@ export interface RoundaboutIslandSpec {
   hasMonument: boolean;
   monumentSolids?: MonumentSolid[];
   name: string;
-}
-
-export function detectRoundabout(
-  road: NarcoRoad,
-  pts: readonly RoundaboutVertex[],
-  halfW: number
-): DetectedRoundabout | null {
-  if (road.bridge || pts.length < 8) return null;
-  const first = pts[0];
-  const last = pts[pts.length - 1];
-  const closeDist = Math.hypot(first.e - last.e, first.s - last.s);
-  const isClosed = closeDist < 6.0;
-  const namedRoundabout = hasRoundaboutIdentity(road);
-  // A name is not evidence of closure. Open named arcs are assembled by
-  // roundaboutSourceAssembly.ts or remain ordinary source ribbons.
-  if(namedRoundabout&&closeDist>=.15)return null;
-  if (!isClosed && !namedRoundabout) return null;
-
-  const count = isClosed ? pts.length - 1 : pts.length;
-  let cx = 0;
-  let cz = 0;
-  let cLat = 0;
-  let cLon = 0;
-  let sumY = 0;
-  for (let i = 0; i < count; i++) {
-    cx += pts[i].e;
-    cz += pts[i].s;
-    cLat += pts[i].lat;
-    cLon += pts[i].lon;
-    sumY += pts[i].y;
-  }
-  cx /= count;
-  cz /= count;
-  cLat /= count;
-  cLon /= count;
-  const avgY = sumY / count;
-
-  let minR = Infinity;
-  let maxR = 0;
-  let sumR = 0;
-  for (let i = 0; i < count; i++) {
-    const r = Math.hypot(pts[i].e - cx, pts[i].s - cz);
-    sumR += r;
-    if (r < minR) minR = r;
-    if (r > maxR) maxR = r;
-  }
-  const avgR = sumR / count;
-  // A small explicitly mapped closed loop is not an ordinary two-way
-  // road. Retain its identity even when a raised island cannot be inferred.
-  const detected={cx,cz,lat:cLat,lon:cLon,avgR,elev:avgY};
-  if (avgR > 58.0 || (avgR < halfW + 3.0 && !isCompactPavedLoop(road,pts,detected,halfW))) return null;
-  if (!namedRoundabout && (minR / Math.max(0.1, maxR) < 0.62 || avgR < 6.0)) {
-    return null;
-  }
-  return detected;
 }
 
 function pushFlagQuad(

@@ -1,7 +1,7 @@
 /**
  * File: src/planet/roundaboutApproachTop.ts — finite core pavement ownership.
  * L3 pure finite polygon difference and top emitter; caller owns buffers.
- * Depends on finitePolygonDifference.ts, chunkGeometryUtils.ts,
+ * Depends on finitePolygonDifference.ts, meshQuadBuffer.ts,
  * chunkCorridorTypes.ts and roadSurfaceTriangles.ts.
  * Consumers chunkRoadBuilder.ts and medianRoadFootprint.ts.
  * Public clipApproachTop, emitClippedApproachTop. Local east/up/south metres.
@@ -19,7 +19,7 @@
  */
 import {ownsRoundaboutCore} from './roundaboutCurvePlan.ts';
 import {subtractConvexPolygon,signedPolygonArea,type XZ} from './finitePolygonDifference.ts';
-import {pushQuadUV,type PosNormUvBuf} from './chunkGeometryUtils.ts';
+import {pushQuadUV,type PosNormUvBuf} from './meshQuadBuffer.ts';
 import type {RoundaboutEnvelope} from './chunkCorridorTypes.ts';
 import type {RoadSurfacePoint as P,RoadSurfaceQuad} from './roadSurfaceTriangles.ts';
 export type ApproachTriangle=readonly[P,P,P];

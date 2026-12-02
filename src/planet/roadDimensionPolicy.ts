@@ -8,6 +8,7 @@
  * Units metres; deterministic, no IO, no source mutation. Named bridge sections
  * remain evidence constraints; generic road and vehicle bridge use same rule.
  * Explicit source width/lane estimates are not enlarged by class minima.
+ * A reconciled imagery-width observation precedes a lane-count estimate, never an explicit width.
  * v0.1.56 legacy mapped cycleways retain path-scale widths rather than 4m vehicle minimum.
  * v0.1.50 shared Belize/owner provisional defaults apply to missing widths,
  * type estimates and tagged narrow service ways; positive unclassified legacy
@@ -50,9 +51,10 @@ export function resolveRoadDimensions(road:NarcoRoad,pairedSinglePassage=false):
  // Existing historic section is specific reviewed reconstruction evidence.
  if(road.bridge&&road.id===SWING_BRIDGE_ID)return result(SWING_SECTION.carriagewayM,'local-reconstruction');
  const source=road.widthEvidence?.source;
- if(source==='osm_width'||source==='osm_lanes_estimate')return result(road.width,source);
+ if(source==='osm_width')return result(road.width,source);
  const measured=measuredSaintJosephConnectorWidth(road);
  if(measured!==null)return result(measured,'local-reconstruction');
+ if(source==='osm_lanes_estimate')return result(road.width,source);
  // Four separate northern roundabout ribbons must not each inherit the
  // generic two-lane minimum. Preserve their guarded legacy estimate only.
  const approach=archivedNorthernApproachWidth(road);

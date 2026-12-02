@@ -1,8 +1,9 @@
 /**
  * File: src/planet/throughSidewalkContinuity.ts — side-specific junction trim.
  * L3 pure predicate; no mesh, IO, source or state mutation.
- * Depends on chunkCorridorTypes.ts; consumer chunkRoadBuilder.ts.
- * Public uncutThroughSide, uncutSharedEndpointSide; local metre vectors and finite normalized cut lists.
+ * Depends on chunkCorridorTypes.ts, sidewalkCornerPlan.ts (types); consumer chunkRoadBuilder.ts.
+ * Uncommitted: expose the actual per-side trim selection to numeric mesh regressions.
+ * Public uncutThroughSide, uncutSharedEndpointSide, roadSidewalkTrims; local metre vectors and finite normalized cut lists.
  * Contract: only an internal nearly straight through-road vertex, with no
  * pedestrian cuts on either adjacent same-side segment, may preserve pavement
  * across a vehicle junction. v0.1.107 also accepts an exact shared cross-way
@@ -11,7 +12,8 @@
  * exemptions are enforced by caller. No corner return or fabricated crossing.
  * Tests tests/junction-gap-surfaces.ts; world-reconstruction.md; v0.1.66-alpha.
  */
-import type {ResolvedRoadCorridor,JunctionNodeInfo} from './chunkCorridorTypes.ts';
+import type {ResolvedRoadCorridor,JunctionNodeInfo,ResolvedChunkCorridor} from './chunkCorridorTypes.ts';
+import type {CornerPlans} from './sidewalkCornerPlan.ts';
 export function uncutThroughSide(rc:ResolvedRoadCorridor,i:number,left:boolean):boolean{
  if(i<=0||i>=rc.pts.length-1||rc.isFootway||rc.roundabout)return false;
  if(rc.segIsCulvert[i-1]||rc.segIsCulvert[i]||rc.segInRoundaboutZone[i-1]||rc.segInRoundaboutZone[i])return false;
@@ -47,4 +49,13 @@ export function uncutSharedEndpointSide(rc:ResolvedRoadCorridor,i:number,left:bo
    !(side?r.leftSidewalkBreaks:r.rightSidewalkBreaks)[k].length;
  };
  return clear(rc,i,left)&&clear(other,j,ownEnd===otherEnd?!left:left);
+}
+
+/** One trim policy for the builder and the independent numeric regression.
+ * Explicit corner returns and protected bridge/Albert landing decisions
+ * retain their precedence; no new continuation is inferred here. */
+export function roadSidewalkTrims(rc:ResolvedRoadCorridor,i:number,start:number,end:number,corridor:ResolvedChunkCorridor,roads:ReadonlyMap<string,ResolvedRoadCorridor>,corners:CornerPlans,albertApron:boolean){
+ const keep=(idx:number,left:boolean)=>!albertApron&&!corridor.bridgeAbutments.has(rc.pts[idx].key)&&(uncutThroughSide(rc,idx,left)||uncutSharedEndpointSide(rc,idx,left,corridor.junctions.get(rc.pts[idx].key),roads));
+ const trim=(atStart:boolean,left:boolean,value:number)=>corners.trim(rc.road.id,i,atStart,left,keep(atStart?i:i+1,left)?0:value);
+ return {sideTrimStart:[trim(true,true,start),trim(true,false,start)] as const,sideTrimEnd:[trim(false,true,end),trim(false,false,end)] as const};
 }

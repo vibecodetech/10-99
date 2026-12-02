@@ -3,11 +3,13 @@
  * L3 pure metric topology; no meshes, source mutation, terrain or IO.
  * Depends on chunkCorridorTypes.ts, roadBoundaryPlan.ts, northFrontLanding.ts,
  * roadSurfaceTriangles.ts (types), medianTaperProfile.ts.
- * Consumer medianVehicleOpenings.ts; topology supplies actual junction/landing context.
+ * Consumer medianVehicleOpenings.ts; nativeCrossingPassage.ts provides shared pedestrian residuals for dividerAreaPlan.ts; topology supplies actual junction/landing context.
  * v0.1.83 roundaboutApproachTop.ts supplies the same residual approach triangles.
  * v0.1.97 assembled ring footprints emit once from the authoritative owner.
  * v0.1.96 use the same owned-core query as chunkRoadBuilder.ts, including
  * compact paved sectors and explicit closed rings; no zone-only mismatch.
+ * Ordinary sidewalk reservations compare against the median top (+.10m),
+ * while existing vehicle and native passage calls keep the legacy reference.
  * Public roadTopFootprints, medianRoadOverlap, medianRoadCut, FootprintContext, RoadTopFootprint.
  * v0.1.88 retain the actual clipped parameter polygon and road identity;
  * medianPairedEdgeFit.ts uses this to distinguish side encroachment.
@@ -40,7 +42,7 @@ import {createRoadBoundaryPlan} from './roadBoundaryPlan.ts';
 import type {LandingSections} from './northFrontLanding.ts';
 import type {RoadSurfacePoint as P} from './roadSurfaceTriangles.ts';
 import {medianWidthAt} from './medianTaperProfile.ts';
-export type FootprintContext={junctions:ReadonlyMap<string,JunctionNodeInfo>;landings:LandingSections;roundabouts?:readonly RoundaboutEnvelope[];groundExclusions?:PavementExclusionIndex;metric?:{metersPerLat:number;metersPerLon:number}};
+export type FootprintContext={junctions:ReadonlyMap<string,JunctionNodeInfo>;landings:LandingSections;roundabouts?:readonly RoundaboutEnvelope[];groundExclusions?:PavementExclusionIndex;metric?:{metersPerLat:number;metersPerLon:number};pedestrianPassages?:readonly RoadTopFootprint[];sidewalkTops?:readonly RoadTopFootprint[]};
 type Tri=readonly[P,P,P];
 export type RoadTopFootprint={roadId?:string;tri:Tri;ux:number;uz:number;minX:number;maxX:number;minZ:number;maxZ:number};
 type Param={t:number;l:number};
@@ -101,14 +103,14 @@ function clip(poly:readonly Param[],distance:(p:Param)=>number):Param[]{
  return out;
 }
 /** Return the actual grade-compatible overlap in the finite owner frame. */
-export function medianRoadOverlap(m:MedianStripSpec,road:RoadTopFootprint,queryMarginM=0,transverseReserveM=.2):Param[]|null{
+export function medianRoadOverlap(m:MedianStripSpec,road:RoadTopFootprint,queryMarginM=0,transverseReserveM=.2,gradeReferenceOffsetM=-.12):Param[]|null{
  const dx=m.bx-m.ax,dz=m.bz-m.az,len=Math.hypot(dx,dz);
  if(len<.05)return null;
  const nx=m.taper?.nx??-dz/len,nz=m.taper?.nz??dx/len;
  const h0=medianWidthAt(m,0)/2,h1=medianWidthAt(m,1)/2;
  if(![dx,dz,nx,nz,h0,h1,m.yStart,m.yEnd].every(Number.isFinite)||h0<0||h1<0||Math.max(h0,h1)<=EPS)throw Error('Invalid median footprint '+m.roadId);
- const world=(p:Param):P=>({x:m.ax+dx*p.t+nx*p.l,z:m.az+dz*p.t+nz*p.l,y:m.yStart+(m.yEnd-m.yStart)*p.t-.12});
- if(!Number.isFinite(queryMarginM)||queryMarginM<0||!Number.isFinite(transverseReserveM)||transverseReserveM<0)throw RangeError('Invalid median obstacle query margin');
+ const world=(p:Param):P=>({x:m.ax+dx*p.t+nx*p.l,z:m.az+dz*p.t+nz*p.l,y:m.yStart+(m.yEnd-m.yStart)*p.t+gradeReferenceOffsetM});
+ if(!Number.isFinite(gradeReferenceOffsetM)||!Number.isFinite(queryMarginM)||queryMarginM<0||!Number.isFinite(transverseReserveM)||transverseReserveM<0)throw RangeError('Invalid median obstacle query margin');
  // A padded chart bounds only the obstacle query, not actual divider area.
  const ext=queryMarginM/len,h=Math.max(h0,h1)+queryMarginM;
  let poly:Param[]=queryMarginM>0?[{t:-ext,l:-h},{t:1+ext,l:-h},{t:1+ext,l:h},{t:-ext,l:h}]:[{t:0,l:-h0},{t:1,l:-h1},{t:1,l:h1},{t:0,l:h0}];

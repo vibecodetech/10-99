@@ -13,7 +13,7 @@
  *   - Follow each segment's longitudinal grade instead of floating at midpoint height.
  *   - v0.1.45 roadDashIntervals.ts preserves whole-way paint phase across subdivisions.
  * Dependencies:
- *   - `./chunkCorridorTypes.ts`, `./chunkGeometryUtils.ts`, `./roadSurfaceTriangles.ts` (type).
+ *   - `./chunkCorridorTypes.ts`, `./meshQuadBuffer.ts`, `./roadSurfaceTriangles.ts` (type).
  * Consumer: chunkRoadBuilder.ts; sidewalk emitter returns the actual top quad.
  * Tests: tests/road-surface-parity.ts.
  * Invariants:
@@ -25,7 +25,7 @@
 import {roadDashIntervals} from './roadDashIntervals.ts';
 import type {CorridorVertex} from './chunkCorridorTypes.ts';
 import type {RoadSurfaceQuad} from './roadSurfaceTriangles.ts';
-import {pushQuadUV, type PosNormUvBuf} from './chunkGeometryUtils.ts';
+import {pushQuadUV, type PosNormUvBuf} from './meshQuadBuffer.ts';
 
 export function lerpPt(
   a: {x: number; y: number; z: number},

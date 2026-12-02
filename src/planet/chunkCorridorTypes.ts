@@ -14,6 +14,7 @@
  *     intersection math, and dual-carriageway central median pairing.
  * Dependencies:
  *   - `../world/worldRegistryTypes.ts`, `./chunkRoundaboutBuilder.ts`.
+ *   - finiteSidewalkVehicleCut.ts (type-only exact intersections; roadSidewalkSpans.ts consumer).
  * Invariants:
  *   - Math helpers are pure; median resolution mutates caller-owned edge modes
  *     and normalized break arrays, never archived source data; no network calls.
@@ -61,7 +62,7 @@ export {getEffectiveRoadWidth} from './roadDimensionPolicy.ts';
 import {resolveWaterwayDimensions} from '../world/waterwayDimensions.ts';
 import type {NarcoRoad, NarcoWaterway} from '../world/worldRegistryTypes.ts';
 import type {WaterwayRailProfile} from '../world/waterwayRailPolicy.ts';
-import type {DetectedRoundabout} from './chunkRoundaboutBuilder.ts';
+import type {DetectedRoundabout} from './roundaboutDetection.ts';
 
 export interface CorridorVertex {
   e: number;
@@ -220,6 +221,11 @@ export interface ResolvedRoadCorridor {
   footwayVehicleCuts?: Array<Array<[number, number]>>;
   leftSidewalkBreaks: Array<Array<[number, number]>>;
   rightSidewalkBreaks: Array<Array<[number, number]>>;
+  /** Exact vehicle intersections paired with the SAME interval objects.
+   * Conservative consumers retain the interval; only the polygon mesh may
+   * reclaim its uncovered area. Other interval owners are never discarded. */
+  leftSidewalkPolygons?:Array<Array<import('./finiteSidewalkVehicleCut.ts').FiniteSidewalkIntersection>>;
+  rightSidewalkPolygons?:Array<Array<import('./finiteSidewalkVehicleCut.ts').FiniteSidewalkIntersection>>;
   segIsCulvert: boolean[];
   segInRoundaboutZone: boolean[];
   /** Finite opposing carriageway evidence, independent of sidewalk or solid

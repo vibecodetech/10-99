@@ -1,7 +1,7 @@
 /**
  * File: src/world/princessMargaretMeasuredEvidence.ts — owner imagery measurements.
  * L2 immutable evidence; no runtime IO, survey certification, or raw pack mutation.
- * Consumer src/planet/measuredCorridorPavements.ts, roadDimensionPolicy.ts,
+ * Depends on reconciledCivilWayEvidence.ts; consumer src/planet/measuredCorridorPavements.ts, roadDimensionPolicy.ts,
  * tests/measured-princess-margaret.ts. WGS84 degrees, metres, square metres.
  * Sources: owner screenshots 20261129-213757 (SSB access), -213844 (22.80m),
  * -213948 (9.08m Saint Joseph), -214122 (library grounds), -214256 (outline).
@@ -12,6 +12,7 @@
  * Knowledge recording-audit-register.md; CHANGELOG v0.1.52-alpha.
  */
 import type {NarcoRoad} from './worldRegistryTypes.ts';
+import {matchesReconciledCivilWay} from './reconciledCivilWayEvidence.ts';
 export const PM_MEASURED={
  totalWidthM:22.8,saintJosephWidthM:9.08,apronAreaM2:751.66,apronPerimeterM:164.71,
  libraryGroundAreaM2:2367.8,libraryGroundPerimeterM:195.45,
@@ -31,7 +32,10 @@ export const PM_PAIR=new Set(['w_25977641','w_376125506']);
  * Saint Joseph way receives a local approach patch instead of an entire-way
  * width override based on a single measured section. */
 export function measuredSaintJosephConnectorWidth(r:NarcoRoad):number|null{
- if(r.id!=='w_1157344984'||r.name!=='Saint Joseph Street'||r.bridge||r.widthEvidence||r.coords.length!==2)return null;
- const [a,b]=r.coords;
- return a[0]===17.505985&&a[1]===-88.196223&&b[0]===17.505991&&b[1]===-88.196263?PM_MEASURED.saintJosephWidthM:null;
+ // A lane-derived estimate is not a direct width measurement. Preserve
+ // the existing imagery estimate only for the exact reconciled connector.
+ if(r.id!=='w_1157344984'||!matchesReconciledCivilWay(r)||r.widthEvidence?.source==='osm_width'||
+  (r.lanes!==undefined&&r.lanes!==2)||
+  (r.oneway!==undefined&&!['no','false','0'].includes(r.oneway)))return null;
+ return PM_MEASURED.saintJosephWidthM;
 }

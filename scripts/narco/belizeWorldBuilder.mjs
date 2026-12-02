@@ -17,15 +17,22 @@
  *   - Strictly build/import-time; never executed inside the browser runtime.
  *   - Re-running against unchanged Layer 1 sources performs 0 downloads and
  *     rewrites 0 chunks (preserving original timestamps in `manifest.json`).
- *   - Supports `--chunk=<chunkId>` for single-chunk repair without full rebuild.
- * Limitations:
- *   - Phase 1 covers Belize as the flagship fully constructed country.
+ *   - Requires a separate --staging-dir; partial chunk publication is disabled.
+ *   - Optional --native-ground-review binds complete reviewed native assets
+ *     to the exact extracted chunk, OSM archive and DEM archive before writes.
+ * Depends also on reviewedGroundAdmission.mjs; tests civil-reviewed-ground.ts.
+ * No automatic approval or surveyed-world claim from compiled asset metadata.
+ * Catalogue route uses readNativeConstructionSource.mjs and verified local PBF;
+ * DEM acquisition remains mandatory. No catalogue or generated game assets
+ * are promoted here. Existing embedded runtime arrays remain a scalability debt.
+ * Limitations: phase 1 covers Belize, actual physical maturity unverified.
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
 import {CHUNK_DEG, extractBelizeOsm} from './belizeOsmExtractor.mjs';
 import {bakeBelizeElevationAndRasters} from './elevationBaker.mjs';
+import {attachReviewedGround,assertStagingGroundReviewInventory,groundSha} from './reviewedGroundAdmission.mjs';
 import {
   BELIZE_BOUNDS,
   acquireBelizeSources,
@@ -33,9 +40,11 @@ import {
   sha256File,
 } from './sourceArchive.mjs';
 
-const REPO_ROOT = path.resolve(process.cwd(), 'public/narco-world');
+// Candidate source imports must remain separate from the published L2 tree.
+const LIVE_ROOT=path.resolve(process.cwd(),'public/narco-world');
+const STAGING_ARG=process.argv.slice(2).find(arg=>arg.startsWith('--staging-dir='));
+const REPO_ROOT=STAGING_ARG?path.resolve(STAGING_ARG.slice('--staging-dir='.length)):LIVE_ROOT;
 const REGION_DIR = path.join(REPO_ROOT, 'regions/belize');
-const CHUNKS_DIR = path.join(REGION_DIR, 'chunks');
 
 function writeJsonIfChanged(filePath, obj) {
   const buf = Buffer.from(JSON.stringify(obj), 'utf8');
@@ -63,6 +72,7 @@ function readExistingManifestTimestamps(manifestPath, buildId, constructedChecks
       return {
         generatedAt: prev.generatedAt,
         constructionTimestamp: reg.constructionTimestamp,
+        acquisitionTimestamp:reg.acquisitionTimestamp,
       };
     }
   } catch {
@@ -74,14 +84,33 @@ function readExistingManifestTimestamps(manifestPath, buildId, constructedChecks
 async function run() {
   const args = process.argv.slice(2);
   const forceRedownload = args.includes('--force-download');
+  // This batch introduces evidence not yet consumed by every runtime planner.
+  // Construct in a separately reviewed staging directory, never publish here.
+  const inside=(a,b)=>a===b||a.startsWith(b+path.sep);
+  const archive=path.resolve(process.cwd(),'narco-source-archive');
+  const stagingBase=path.resolve(process.cwd(),'.10-99-staging');
+  if(!STAGING_ARG||!STAGING_ARG.slice('--staging-dir='.length)||!REPO_ROOT.startsWith(stagingBase+path.sep)||inside(REPO_ROOT,LIVE_ROOT)||inside(LIVE_ROOT,REPO_ROOT)||inside(REPO_ROOT,archive)||inside(archive,REPO_ROOT))throw Error('Use --staging-dir=.10-99-staging/<candidate>; published world and L1 archive are protected');
+  // A lexical scratch path cannot redirect writes to live data by symlink.
+  let current=process.cwd();
+  for(const part of path.relative(current,REPO_ROOT).split(path.sep)){
+    current=path.join(current,part);
+    try{if(fs.lstatSync(current).isSymbolicLink())throw Error('Staging symlink: '+current);}
+    catch(error){if(error.code!=='ENOENT')throw error;}
+  }
   const onlyChunkArg = args.find((a) => a.startsWith('--chunk='));
   if (onlyChunkArg) throw new Error('Partial --chunk publishing is disabled: it would overwrite a full sector pack and manifest. Build into a separate staging repository first.');
 
   console.log('[NARCO System A] Starting complete Belize world construction pipeline...');
   const startedAt = Date.now();
 
-  // Stage 1 & 2: Acquire & Store in Layer 1 Archive (Idempotency Gate 1)
-  const sources = await acquireBelizeSources({forceRedownload});
+  // A verified local catalogue is an alternative to decoding downloaded PBF.
+  // Retain source identity without falsely labeling user-supplied bytes as a download.
+  const catalogueArgs=args.filter(a=>a.startsWith('--native-source-catalogue='));
+  if(catalogueArgs.length>1||catalogueArgs.some(a=>!a.slice('--native-source-catalogue='.length)))throw Error('Invalid native source catalogue argument');
+  if(catalogueArgs.length&&forceRedownload)throw Error('Cannot force-download a pinned local source catalogue');
+  const catalogue=catalogueArgs.length?await (await import('./readNativeConstructionSource.mjs')).readNativeConstructionSource(path.resolve(catalogueArgs[0].slice('--native-source-catalogue='.length))):null;
+  // Stage 1 & 2: Acquire or reuse immutable inputs.
+  const sources = await acquireBelizeSources({forceRedownload,...(catalogue?{localOsm:catalogue.osm}: {})});
   console.log(
     `[NARCO System A] Layer 1 OSM: ${sources.osm.reused ? 'REUSED (0 downloads)' : 'DOWNLOADED'} ` +
       `(${(sources.osm.byteSize / 1e6).toFixed(2)} MB, sha=${sources.osm.sha256.slice(0, 12)})`
@@ -90,8 +119,23 @@ async function run() {
     `[NARCO System A] Layer 1 DEM: ${sources.dem.reusedCount} reused, ${sources.dem.downloadedCount} downloaded, ${sources.dem.failedCount} failed`
   );
 
+  // Do not bake fabricated elevation or silently claim complete coverage.
+  if(sources.dem.failedCount!==0||sources.dem.tiles.length!==sources.dem.totalCount)throw Error('Incomplete required elevation source acquisition');
+
   // Stage 3 & 4: Process & Reconstruct full Belize geometry
-  const extracted = extractBelizeOsm(sources.osm.filePath);
+  const extracted = catalogue?.extracted??extractBelizeOsm(sources.osm.filePath);
+  // Explicit reviewed asset admission, never inferred from raw map evidence.
+  // Validate the entire review before baking or persisting candidate artifacts.
+  const reviews=args.filter(a=>a.startsWith('--native-ground-review='));
+  if(reviews.length>1||reviews.some(a=>!a.slice('--native-ground-review='.length)))throw Error('Invalid native ground review argument');
+  if(reviews.length){
+    const bundle=JSON.parse(fs.readFileSync(reviews[0].slice('--native-ground-review='.length),'utf8'));
+    const count=attachReviewedGround(extracted.chunkMap,bundle,sources.osm.sha256,sources.dem.combinedSha256);
+    console.log('[10-99] Source-bound native ground reviews attached: '+count+'; actual legacy coverage and visual acceptance remain pending');
+  }
+  // An omitted review argument must not erase a previous reviewed candidate.
+  const previousManifest=path.join(REPO_ROOT,'manifest.json');
+  if(fs.existsSync(previousManifest))assertStagingGroundReviewInventory(JSON.parse(fs.readFileSync(previousManifest,'utf8')),extracted.chunkMap,sources.osm.sha256,sources.dem.combinedSha256);
   console.log(
     `[NARCO System A] Parsed Belize: ${extracted.stats.places} places, ${extracted.stats.roads} roads ` +
       `(${extracted.stats.bridges} bridges), ${extracted.stats.buildings} buildings, ` +
@@ -109,9 +153,8 @@ async function run() {
   // Stage 6: Persist Layer 2 Chunks in 10x10 Sector Packs (Idempotency Gate 2)
   const PACKS_DIR = path.join(REGION_DIR, 'chunk_packs');
   fs.mkdirSync(PACKS_DIR, {recursive: true});
-  if (fs.existsSync(CHUNKS_DIR)) {
-    fs.rmSync(CHUNKS_DIR, {recursive: true, force: true});
-  }
+  // Existing loose chunks, if any, are retained. New manifest owns only
+  // the freshly constructed pack records; no permanent data deletion.
   const chunkDirectory = {};
   const sectorPacks = new Map();
   let chunksWritten = 0;
@@ -135,6 +178,9 @@ async function run() {
       buildings: chunk.buildings.length,
       waterways: chunk.waterways.length,
       pois: chunk.pois.length,
+      civilFeatures: chunk.civilFeatures.length,
+      siteFeatures:chunk.siteFeatures.length,
+      ...(chunk.nativeGroundAssembly?{nativeGroundSha256:groundSha(chunk.nativeGroundAssembly)}:{}),
     };
   }
   for (const [packId, packObj] of sectorPacks) {
@@ -159,7 +205,7 @@ async function run() {
   const scripts = fs.readdirSync(new URL('.', import.meta.url)).filter(n=>n.endsWith('.mjs')).sort();
   const generatorChecksum = sha256Buffer(Buffer.from(JSON.stringify(scripts.map(n=>[n,sha256Buffer(fs.readFileSync(new URL(n,import.meta.url)))]))));
   const constructedChecksum = sha256Buffer(Buffer.from(JSON.stringify({
-    generatorChecksum, chunks:chunkDirectory, overview:overviewRes.sha256, search:searchRes.sha256,
+    generatorChecksum, sources:{osm:sources.osm.sha256,dem:sources.dem.combinedSha256,...(catalogue?{catalogue:catalogue.manifestSha256}:{})}, chunks:chunkDirectory, overview:overviewRes.sha256, search:searchRes.sha256,
     national:demArtifacts.nationalGrid.sha256, city:demArtifacts.cityInsetGrid.sha256,
     albedo:demArtifacts.bakedRasters.albedo.sha256, relief:demArtifacts.bakedRasters.relief.sha256,
   })));
@@ -185,9 +231,9 @@ async function run() {
     regions: [
       {
         datasetId: 'narco-belize-complete-v1',
-        sourceName: 'Geofabrik OpenStreetMap Belize + Mapzen SRTM/GEBCO DEM',
+        sourceName: catalogue?'User-supplied OpenStreetMap Belize PBF + Mapzen SRTM/GEBCO DEM':'Geofabrik OpenStreetMap Belize + Mapzen SRTM/GEBCO DEM',
         sourceType: 'osm_pbf + terrarium_dem_bathymetry',
-        sourceVersion: 'belize-latest (2026) + Terrarium Z8/Z11',
+        sourceVersion: catalogue?'Verified local catalogue '+catalogue.manifestSha256+' + Terrarium Z8/Z13':'Geofabrik source checksum + Terrarium Z8/Z13',
         license: 'ODbL 1.0 (OSM) / Public Domain & CC0 (SRTM/GEBCO)',
         attribution: '© OpenStreetMap contributors; SRTM; GEBCO',
         geographicalCoverage: {
@@ -198,10 +244,11 @@ async function run() {
           cityInsetBounds: demArtifacts.cityInsetGrid.bounds,
         },
         coordinateReferenceSystem: 'EPSG:4326 / WGS84 Ellipsoid (1:1 ECEF)',
-        spatialResolution: 'OSM vector sub-meter; Z8 (~600m) national DEM + Z11 (~75m) Belize City DEM',
-        acquisitionTimestamp: sources.osm.acquiredAt,
+        spatialResolution: 'Native OSM coordinate precision (not measured accuracy); Z8 national and Z13 city delivered DEM samples; nominal global SRTM input ~30m, local accuracy unverified',
+        acquisitionTimestamp: catalogue?(prevTs?.acquisitionTimestamp??nowIso):sources.osm.acquiredAt,
         constructionTimestamp: prevTs?.constructionTimestamp ?? nowIso,
         sourceChecksumSha256: sources.osm.sha256,
+        demSourceChecksumSha256:sources.dem.combinedSha256,
         constructedChecksumSha256: constructedChecksum,
         dataSizeBytes:
           totalChunkBytes +
@@ -212,8 +259,8 @@ async function run() {
           demArtifacts.bakedRasters.albedo.byteSize +
           demArtifacts.bakedRasters.relief.byteSize,
         constructionStatus: 'READY',
-        validationStatus:
-          extracted.stats.roads > 100 && extracted.stats.places > 10 ? 'PASSED' : 'DEGRADED',
+        // Source catalogue admission is not physical reconstruction acceptance.
+        validationStatus: catalogue?'DEGRADED':extracted.stats.roads > 100 && extracted.stats.places > 10 ? 'PASSED' : 'DEGRADED',
         maturityLevel: 'STAGE_6_CONSTRUCTED_PERSISTENT_WORLD',
         maturityMilestones: {
           stage1_planetaryFoundation: true,
@@ -236,6 +283,15 @@ async function run() {
           places: extracted.stats.places,
           peaks: extracted.stats.peaks,
           searchEntries: extracted.searchEntries.length,
+          civilSourceRecords: extracted.stats.civilSourceRecords,
+          civilIncompleteRecords: extracted.stats.civilIncompleteRecords,
+          civilUnlocatedRecords: extracted.stats.civilUnlocatedRecords,
+          roadPartialWays: extracted.stats.roadPartialWays,
+          siteSourceRecords:extracted.stats.siteSourceRecords,
+          siteIncompleteRecords:extracted.stats.siteIncompleteRecords,
+          siteUnlocatedRecords:extracted.stats.siteUnlocatedRecords,
+          buildingIncompleteOutlines:extracted.stats.buildingIncompleteOutlines,
+          naturalIncompleteAreas:extracted.stats.naturalIncompleteAreas,
         },
         artifacts: {
           basePath: '/narco-world/regions/belize/',

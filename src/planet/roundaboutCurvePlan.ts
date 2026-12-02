@@ -17,7 +17,7 @@
  */
 import {measuredRoundabout} from '../world/roundaboutMeasuredEvidence.ts';
 import type {NarcoRoad} from '../world/worldRegistryTypes.ts';
-import type {DetectedRoundabout,RoundaboutVertex} from './chunkRoundaboutBuilder.ts';
+import type {DetectedRoundabout,RoundaboutVertex} from './roundaboutDetection.ts';
 export type RoundaboutCurvePlan={innerRadiusM:number;outerRadiusM:number;segments:number;circular:boolean;measured:boolean;sourceClosed?:boolean;compactPaved?:boolean};
 
 /** Require explicit archived identity, not merely a closed ordinary road. */

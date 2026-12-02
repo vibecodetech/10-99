@@ -11,9 +11,9 @@ import {resolveCharacterSpawnLocation} from './characterSpawnLocation.ts';
 import {
   ecefToGeodetic,
   geodeticToEcef,
-  getEnuBasis,
-  setEnuQuaternion,
-} from '../geodesy/wgs84.ts';
+  getEnuBasis} from '../geodesy/wgs84.ts';
+// Renderer ENU orientation uses geodesy/enuQuaternion.ts; numerical WGS84 math stays in wgs84.ts.
+import {setEnuQuaternion} from '../geodesy/enuQuaternion.ts';
 import {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
 import {
   CameraPerspective,

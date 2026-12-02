@@ -3,9 +3,9 @@ import * as THREE from 'three';
 import {FloatingOrigin} from '../geodesy/floatingOrigin.ts';
 import {
   ecefToGeodetic,
-  geodeticToEcef,
-  setEnuQuaternion,
-} from '../geodesy/wgs84.ts';
+  geodeticToEcef} from '../geodesy/wgs84.ts';
+// Renderer ENU orientation uses geodesy/enuQuaternion.ts; numerical WGS84 math stays in wgs84.ts.
+import {setEnuQuaternion} from '../geodesy/enuQuaternion.ts';
 import {EcefVec3, GeodeticCoord} from '../types.ts';
 
 /**

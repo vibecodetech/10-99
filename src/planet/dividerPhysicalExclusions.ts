@@ -1,9 +1,10 @@
 /**
  * File: src/planet/dividerPhysicalExclusions.ts — finite physical exclusions.
- * L3 pure local metre polygon topology. Depends on three ShapeUtils,
+ * L3 pure local metre polygon topology. Depends on civilFootprintGeometry.ts,
  * chunkCorridorTypes.ts, measuredCorridorPavements.ts, medianPolygonBudget.ts,
  * finitePolygonDifference.ts. Consumer chunkRoadBuilder.ts/dividerAreaPlan.ts.
- * Public dividerPhysicalExclusions. Open water/banks and evidenced measured
+ * Measured exclusions use the same numeric triangulation as
+ * measuredPavementGeometry.ts. Public dividerPhysicalExclusions. Open water/banks and evidenced measured
  * pavement remove only their actual finite polygons, not an entire candidate.
  * v0.1.109 building-only query shares the same finite corrected ground ring
  * polygons with ordinary pavement/paint/support and junction blockers.
@@ -15,7 +16,7 @@
  * Tests divider-road-edge-reconstruction.ts; knowledge core-dependencies.md;
  * CHANGELOG v0.1.102 candidate.
  */
-import {ShapeUtils,Vector2} from 'three';
+import {triangulateCivilRing} from './civilFootprintGeometry.ts';
 import type {ResolvedWaterwaySegment} from './chunkCorridorTypes.ts';
 import type {MeasuredPavement} from './measuredCorridorPavements.ts';
 import {polygonBounds,type BoundedPolygon} from './medianPolygonBudget.ts';
@@ -38,9 +39,9 @@ export function dividerPhysicalExclusions(water:readonly ResolvedWaterwaySegment
    {x:w.b.e+nx,z:w.b.s+nz},{x:w.b.e-nx,z:w.b.s-nz}]);
  }
  for(const p of measured){
-  const indices=ShapeUtils.triangulateShape(p.ring.map(v=>new Vector2(v.x,v.z)),[]);
-  if(!indices.length)throw Error('Untriangulable divider exclusion '+p.id);
-  for(const [a,b,c] of indices)append([p.ring[a],p.ring[b],p.ring[c]]);
+  // Use the exact same triangle partition as the measured pavement emitter.
+  try{for(const tri of triangulateCivilRing(p.ring))append(tri);}
+  catch(error){throw Error('Untriangulable divider exclusion '+p.id,{cause:error});}
  }
  // Protect actual source building footprints, including reviewed corrected
  // frontages. The building builder ignores sub-6m² rings; preserve that gate.
@@ -52,9 +53,9 @@ export function dividerPhysicalExclusions(water:readonly ResolvedWaterwaySegment
    const b=resolveAlbertFrontage(raw).building;
    const ring=cleanPolygonRing(b.footprint.map(([a,o])=>({x:(o-lon)*mx,z:(lat-a)*my})));
    if(Math.abs(signedPolygonArea(ring))<6)continue;
-   const indices=ShapeUtils.triangulateShape(ring.map(v=>new Vector2(v.x,v.z)),[]);
-   if(!indices.length)throw Error('Untriangulable divider building exclusion '+b.id);
-   for(const [a,c,d] of indices)append([ring[a],ring[c],ring[d]]);
+   // Fail with source identity for malformed physical exclusion boundaries.
+   try{for(const tri of triangulateCivilRing(ring))append(tri);}
+   catch(error){throw Error('Untriangulable divider building exclusion '+b.id,{cause:error});}
   }
  }
  return out;

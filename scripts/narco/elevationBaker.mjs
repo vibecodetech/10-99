@@ -9,6 +9,10 @@
  * Responsibilities:
  *   - Decode archived Terrarium PNGs into exact meters-above-sea-level heights.
  *   - Resample into deterministic Float32 binary grids with compact metadata.
+ *   - terrariumSampler.mjs owns continuous explicit-zoom interpolation;
+ *     missing/corrupt tiles cannot become zero elevation or a lower zoom.
+ *     elevationDetailPolicy.mjs owns city grid spacing and acquisition zoom.
+ *     Tests terrain-source-detail.mjs; staged, source packs not regenerated.
  *   - Bake realistic regional landcover/bathymetry albedo and hillshaded relief
  *     PNGs directly into Layer 2 for zero-external-call Earth Atlas, Minimap,
  *     and local 3D terrain draping.
@@ -28,6 +32,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {decodePng, encodePngRgba} from './pngCodec.mjs';
+import {TerrariumSampler} from './terrariumSampler.mjs';
+import {NATIONAL_TERRARIUM_ZOOM,CITY_TERRARIUM_ZOOM,CITY_GRID_SAMPLES} from './elevationDetailPolicy.mjs';
 import {
   BELIZE_BOUNDS,
   BELIZE_CITY_INSET_BOUNDS,
@@ -37,77 +43,6 @@ import {
 
 const BIN_MAGIC = 0x4e415245; // 'NARE' (NARCO Elevation)
 const BIN_HEADER_BYTES = 48;
-
-function latLonToPixelFloat(lat, lon, zoom) {
-  const n = 2 ** zoom;
-  const x = ((lon + 180) / 360) * n * 256;
-  const latRad = (lat * Math.PI) / 180;
-  const y =
-    ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) *
-    n *
-    256;
-  return {x, y};
-}
-
-class TerrariumSampler {
-  constructor(demTiles) {
-    this.byZoom = new Map();
-    for (const tile of demTiles) {
-      try {
-        const decoded = decodePng(fs.readFileSync(tile.filePath));
-        if (!this.byZoom.has(tile.z)) this.byZoom.set(tile.z, new Map());
-        this.byZoom.get(tile.z).set(`${tile.x}_${tile.y}`, decoded);
-      } catch (err) {
-        console.warn(`[ElevationBaker] Skipped corrupt DEM tile ${tile.z}/${tile.x}/${tile.y}: ${err.message}`);
-      }
-    }
-    this.zoomsDesc = [...this.byZoom.keys()].sort((a, b) => b - a);
-  }
-
-  sampleZoom(lat, lon, zoom) {
-    const map = this.byZoom.get(zoom);
-    if (!map) return null;
-    const {x, y} = latLonToPixelFloat(lat, lon, zoom);
-    const tx = Math.floor(x / 256);
-    const ty = Math.floor(y / 256);
-    const tile = map.get(`${tx}_${ty}`);
-    if (!tile) return null;
-
-    const lx = Math.max(0, Math.min(255, x - tx * 256));
-    const ly = Math.max(0, Math.min(255, y - ty * 256));
-    const x0 = Math.floor(lx);
-    const y0 = Math.floor(ly);
-    const x1 = Math.min(255, x0 + 1);
-    const y1 = Math.min(255, y0 + 1);
-    const fx = lx - x0;
-    const fy = ly - y0;
-
-    const readH = (px, py) => {
-      const idx = (py * tile.width + px) * 4;
-      const r = tile.data[idx];
-      const g = tile.data[idx + 1];
-      const b = tile.data[idx + 2];
-      return r * 256 + g + b / 256 - 32768;
-    };
-
-    const h00 = readH(x0, y0);
-    const h10 = readH(x1, y0);
-    const h01 = readH(x0, y1);
-    const h11 = readH(x1, y1);
-    return (
-      (h00 * (1 - fx) + h10 * fx) * (1 - fy) +
-      (h01 * (1 - fx) + h11 * fx) * fy
-    );
-  }
-
-  sample(lat, lon) {
-    for (const z of this.zoomsDesc) {
-      const h = this.sampleZoom(lat, lon, z);
-      if (h !== null && Number.isFinite(h)) return h;
-    }
-    return 0;
-  }
-}
 
 function writeIfChanged(filePath, buffer) {
   const nextSha = sha256Buffer(buffer);
@@ -122,7 +57,7 @@ function writeIfChanged(filePath, buffer) {
   return {written: true, sha256: nextSha, byteSize: buffer.length};
 }
 
-function buildElevationGrid(sampler, bounds, width, height) {
+function buildElevationGrid(sampler, bounds, width, height, requiredZoom) {
   const samples = new Float32Array(width * height);
   let minElev = Infinity;
   let maxElev = -Infinity;
@@ -134,7 +69,7 @@ function buildElevationGrid(sampler, bounds, width, height) {
     for (let col = 0; col < width; col++) {
       const u = col / (width - 1);
       const lon = bounds.minLon + u * (bounds.maxLon - bounds.minLon);
-      const h = sampler.sample(lat, lon);
+      const h = sampler.sample(lat, lon, requiredZoom);
       samples[row * width + col] = h;
       if (h < minElev) minElev = h;
       if (h > maxElev) maxElev = h;
@@ -350,10 +285,10 @@ function bakeRegionalRasters(nationalGrid, settlements, outWidth, outHeight) {
  * Compiles persistent Layer 2 elevation grids and baked regional rasters.
  */
 export function bakeBelizeElevationAndRasters(demTiles, settlements, outputDir) {
-  const sampler = new TerrariumSampler(demTiles);
-
-  const nationalGrid = buildElevationGrid(sampler, BELIZE_BOUNDS, 384, 512);
-  const cityGrid = buildElevationGrid(sampler, BELIZE_CITY_INSET_BOUNDS, 256, 256);
+  // Decode every requested source tile; corruption fails before output writes.
+  const sampler=new TerrariumSampler(demTiles.map(tile=>({...tile,...decodePng(fs.readFileSync(tile.filePath))})));
+  const nationalGrid=buildElevationGrid(sampler,BELIZE_BOUNDS,384,512,NATIONAL_TERRARIUM_ZOOM);
+  const cityGrid=buildElevationGrid(sampler,BELIZE_CITY_INSET_BOUNDS,CITY_GRID_SAMPLES,CITY_GRID_SAMPLES,CITY_TERRARIUM_ZOOM);
 
   const nationalBin = encodeElevationBinary(nationalGrid);
   const cityBin = encodeElevationBinary(cityGrid);

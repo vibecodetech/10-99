@@ -9,9 +9,13 @@
  * Limitation: local corridor candidates are scored, not globally reconciled.
   * v0.1.33 shared exact elevation memo; signature supplemented by actual builder trace.
  * Tests construction-elevation-dependencies.ts.
+ * Pending resident civil evidence is an explicit signature input so changes
+ * or owner handoff cannot retain stale crossing paint. Tests
+ * resident-civil-crossings.ts; uncommitted.
  */
 import {GAME_VERSION} from '../releaseVersion.ts';
 import type {NarcoChunkData} from '../world/worldRegistryTypes.ts';
+import type {CivilSourceEvidence} from '../world/civilSourceEvidence.ts';
 import type {ResolvedChunkCorridor} from './chunkCorridorTypes.ts';
 import type {ElevationSampler} from './constructionElevationMemo.ts';
 
@@ -39,6 +43,7 @@ export function chunkAssetSignature(
   chunk: NarcoChunkData, corridor: ResolvedChunkCorridor,
   roadOwners: ReadonlyMap<string,string>, junctionOwners: ReadonlyMap<string,string>,
   waterOwners: ReadonlyMap<string,string>, pipeline: ElevationSampler,
+  civilEvidence: readonly CivilSourceEvidence[] = chunk.civilFeatures??[],
 ): string {
   // Baseline signature samples. The manager separately records and validates
   // actual construction dependencies via constructionElevationTrace.ts.
@@ -50,7 +55,10 @@ export function chunkAssetSignature(
   // Explicit version makes every affected runtime signature invalidate on a
   // construction release. This is not a persisted L2 assembly migration.
   return JSON.stringify([
-    GAME_VERSION,chunk,
+    // Include the active shared evidence because the same road may be
+    // emitted by a different resident chunk. This conservatively invalidates
+    // all active signatures when that evidence set changes.
+    GAME_VERSION,chunk,civilEvidence,
     chunk.roads.filter(r=>roadOwners.get(r.id)===chunk.id).map(r=>r.id),
     [...corridor.junctions.keys()].filter(k=>junctionOwners.get(k)===chunk.id),
     chunk.waterways.filter(w=>waterOwners.get(w.id)===chunk.id).map(w=>w.id),

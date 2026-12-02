@@ -1,7 +1,7 @@
 /**
  * File: src/planet/dividerAreaMesh.ts — production divider polygon-area emitter.
  * L3 rendering/support, caller owns material buffers and support arrays.
- * Depends on dividerAreaPlan.ts, chunkGeometryUtils.ts, roadSurfaceTriangles.ts,
+ * Depends on dividerAreaPlan.ts, meshQuadBuffer.ts, roadSurfaceTriangles.ts,
  * pedestrianDeckSupport.ts, worldCollisionSystem.ts and corridor types.
  * Consumer chunkRoadBuilder.ts. Public emitDividerAreas.
  * Local east/up/south metres, WGS84/ASL support. Deterministic append only.
@@ -22,7 +22,7 @@ import {faceCenter} from './dividerGradeWeld.ts';
 import {FiniteBoundsIndex} from './finiteBoundsIndex.ts';
 import type {MedianStripSpec,ResolvedRoadCorridor,RoundaboutEnvelope} from './chunkCorridorTypes.ts';
 import type {FootprintContext} from './medianRoadFootprint.ts';
-import {pushQuadUV,type PosNormUvBuf} from './chunkGeometryUtils.ts';
+import {pushQuadUV,type PosNormUvBuf} from './meshQuadBuffer.ts';
 import type {RoadSurfacePoint as P,createRoadSurfaceProjector} from './roadSurfaceTriangles.ts';
 import type {SurfaceStripCollider} from './worldCollisionSystem.ts';
 import type {DeckTriangle} from './pedestrianDeckSupport.ts';

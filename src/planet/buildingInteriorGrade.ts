@@ -12,7 +12,8 @@
  * Invariants: preserve original footprint, external total envelope and ceiling;
  * no terrain edits, wet-area fill, fabricated foundations or unsafe access.
  * A bounded sampled grid is not proof of every terrain triangle; larger conflicts
- * remain unresolved and retain prior shell until a measured reconstruction.
+ * remain unresolved; typed status prevents admission of unsafe occupied space.
+ * Preserve mapped opening offset during any approved floor adjustment.
  * Tests tests/reality-first.ts, tests/coastal-building-ground.ts, tests/building-ground-access.ts; owner issue #1.
  * v0.1.46 denser bounded footprint probes and explicit limited-coverage outcome.
  * Knowledge world-reconstruction.md; CHANGELOG.md v0.1.16-alpha.
@@ -23,7 +24,7 @@ import {resolveGroundInterior} from './buildingEntryPolicy.ts';
 import {createInteriorShell,type InteriorPoint,type InteriorShell} from './buildingInteriorShell.ts';
 import {WGS84_MEAN_RADIUS} from '../constants.ts';
 
-type Result={shell:InteriorShell;note:string;sampleCount:number;wetCount:number;maxPenetrationM:number|null};
+type Result={status:'clear'|'raised'|'unresolved';shell:InteriorShell;note:string;sampleCount:number;wetCount:number;maxPenetrationM:number|null};
 const CLEARANCE_M=.025,MAX_ADJUSTMENT_M=.25,MAX_CHECKED_ADJUSTMENT_M=.80;
 
 /** Probe only points on/in the real polygon, including its concave boundaries.
@@ -47,24 +48,24 @@ export function resolveInteriorGrade(ring:readonly InteriorPoint[],shell:Interio
  const metrics=coverage.sampleCount+' samples, '+wetCount+' wet';
  // Never use a terrain raise to conceal a hydrology or bad source problem.
  if(!coverage.triangleCount||invalidCount||wetCount||maxPenetrationM===null)
-  return {...base,note:'floor grade unresolved ('+metrics+', '+invalidCount+' invalid)'};
+  return {...base,status:'unresolved',note:'floor grade unresolved ('+metrics+', '+invalidCount+' invalid)'};
  // A coarse grid cannot authorize new occupied levels or a floor raise.
- if(coverage.limited)return {...base,note:'floor grade unresolved; sampling budget limited ('+metrics+')'};
+ if(coverage.limited)return {...base,status:'unresolved',note:'floor grade unresolved; sampling budget limited ('+metrics+')'};
  const delta=highest+CLEARANCE_M-shell.floorY;
- if(delta<=0)return {...base,note:'sampled floor grade clear ('+metrics+'; not surveyed)'};
+ if(delta<=0)return {...base,status:'clear',note:'sampled floor grade clear ('+metrics+'; not surveyed)'};
  if(delta>(hasPhysicalApproach?MAX_CHECKED_ADJUSTMENT_M:MAX_ADJUSTMENT_M))
-  return {...base,note:'floor grade conflict '+delta.toFixed(2)+' m; measured foundation/approach required ('+metrics+')'};
+  return {...base,status:'unresolved',note:'floor grade conflict '+delta.toFixed(2)+' m; measured foundation/approach required ('+metrics+')'};
  // Preserve the ceiling and overall building dimensions; only raise the floor
  // if the same ordinary doorway remains reachable and headroom remains valid.
  const candidate=resolveGroundInterior({ring,edge:shell.entryEdge,floorY:shell.floorY+delta,
   ceilingY:shell.ceilingY,lat:shell.lat,lon:shell.lon,my:shell.my,mx:shell.mx,name:shell.name,
-  doorWidth:shell.doorWidth,doorHeight:shell.doorHeight,sampleElevation});
+  doorWidth:shell.doorWidth,doorHeight:shell.doorHeight,doorCenterM:shell.doorCenterM,sampleElevation});
  // Larger adjustments or non-flush thresholds require caller-owned physical
  // approach validation. Reuse the same opening/headroom contract and do not
  // change the external envelope. Never approve a merely decorative stair.
- if(delta<=MAX_ADJUSTMENT_M&&candidate.shell)return {...base,shell:candidate.shell,note:'sampled floor raised '+delta.toFixed(3)+' m; threshold/headroom checked ('+metrics+'; provisional)'};
+ if(delta<=MAX_ADJUSTMENT_M&&candidate.shell)return {...base,status:'raised',shell:candidate.shell,note:'sampled floor raised '+delta.toFixed(3)+' m; threshold/headroom checked ('+metrics+'; provisional)'};
  const raised=createInteriorShell(ring,shell.entryEdge,shell.floorY+delta,shell.ceilingY,
-  shell.lat,shell.lon,shell.my,shell.mx,shell.name,shell.doorWidth,shell.doorHeight);
- if(raised&&hasPhysicalApproach?.(raised))return {...base,shell:raised,note:'sampled floor raised '+delta.toFixed(3)+' m; physical threshold approach checked ('+metrics+'; provisional)'};
- return {...base,note:'floor grade conflict; safe threshold/headroom unavailable ('+metrics+')'};
+  shell.lat,shell.lon,shell.my,shell.mx,shell.name,shell.doorWidth,shell.doorHeight,shell.doorCenterM);
+ if(raised&&hasPhysicalApproach?.(raised))return {...base,status:'raised',shell:raised,note:'sampled floor raised '+delta.toFixed(3)+' m; physical threshold approach checked ('+metrics+'; provisional)'};
+ return {...base,status:'unresolved',note:'floor grade conflict; safe threshold/headroom unavailable ('+metrics+')'};
 }

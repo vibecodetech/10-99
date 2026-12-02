@@ -12,7 +12,7 @@
  * Tests: tests/urban-detail-repair.ts; knowledge recording-audit-register.md; CHANGELOG.md.
  * Status: implemented, visual acceptance pending.
  */
-import {pushQuadUV,type PosNormUvBuf} from './chunkGeometryUtils.ts';
+import {pushQuadUV,type PosNormUvBuf} from './meshQuadBuffer.ts';
 import type {RoadSurfacePoint as P} from './roadSurfaceTriangles.ts';
 export const CURB_LIP_M=.12;
 const LIFT=.002;

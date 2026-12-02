@@ -3,7 +3,11 @@
  * L3 topology; caller owns resolved roads/junctions. Mutates only finite
  * sidewalk/path breaks and qualifying T-junction nodes. Depends on
  * chunkCorridorTypes.ts, corridorGradeOverlap.ts, roadCrossingIntervals.ts,
- * finiteBoundsIndex.ts. Consumer chunkCorridorTopology.ts.
+ * finiteBoundsIndex.ts, finiteSidewalkVehicleCut.ts, northFrontLanding.ts. Consumer chunkCorridorTopology.ts.
+ * Uncommitted: exact ordinary ground triangle intersections and local grade
+ * replace expanded rectangles; protected structures retain legacy cut policy.
+ * Tests finite-sidewalk-vehicle-cuts.ts, finite-sidewalk-polygon-mesh.ts; retain
+ * conservative station cuts for other consumers, with exact polygon metadata.
  * Public resolveSidewalkCrossingBreaks; local metres and normalized stations,
  * WGS84 degrees at junctions. Deterministic, no IO/source mutation.
  * Same grade, continuation and finite cut predicates; bounded exact broad
@@ -17,11 +21,14 @@ import {pointToSegmentDist2D,quantizeCoordKey,segmentIntersect2D,type ResolvedRo
 import {surfaceGradesMayMeet} from './corridorGradeOverlap.ts';
 import {footwayVehicleCut,sidewalkVehicleCut} from './roadCrossingIntervals.ts';
 import {FiniteBoundsIndex} from './finiteBoundsIndex.ts';
+import {createFiniteSidewalkCharts,finiteSidewalkIntersections} from './finiteSidewalkVehicleCut.ts';
+import type {LandingSections} from './northFrontLanding.ts';
 
 /** Resolve all same-grade finite pedestrian/vehicle overlaps. */
 export function resolveSidewalkCrossingBreaks(
   roads: ResolvedRoadCorridor[],
-  junctions: Map<string, JunctionNodeInfo>
+  junctions: Map<string, JunctionNodeInfo>,
+  landings: LandingSections = new Map()
 ): void {
   interface SegEntry {
     rIdx: number;
@@ -39,6 +46,9 @@ export function resolveSidewalkCrossingBreaks(
   }
 
   const allSegs: SegEntry[] = [],vehicles:SegEntry[]=[];
+  // Use one immutable chart per segment. Exact miter tips can extend
+  // beyond the old expanded chord box, so index their union as well.
+  const charts=createFiniteSidewalkCharts(roads,junctions,landings);
 
   for (let rIdx = 0; rIdx < roads.length; rIdx++) {
     const rc = roads[rIdx];
@@ -50,6 +60,7 @@ export function resolveSidewalkCrossingBreaks(
       const len = Math.hypot(b.e - a.e, b.s - a.s);
       if (len < 0.05) continue;
       const pad = rc.halfW + 2.4;
+      const exact=charts.get(rc.road.id)?.get(sIdx)?.bounds;
       const entry: SegEntry = {
         rIdx,
         sIdx,
@@ -59,10 +70,10 @@ export function resolveSidewalkCrossingBreaks(
         bz: b.s,
         len,
         halfW: rc.halfW,
-        minX: Math.min(a.e, b.e) - pad,
-        maxX: Math.max(a.e, b.e) + pad,
-        minZ: Math.min(a.s, b.s) - pad,
-        maxZ: Math.max(a.s, b.s) + pad,
+        minX: Math.min(Math.min(a.e, b.e) - pad,exact?.minX??Infinity),
+        maxX: Math.max(Math.max(a.e, b.e) + pad,exact?.maxX??-Infinity),
+        minZ: Math.min(Math.min(a.s, b.s) - pad,exact?.minZ??Infinity),
+        maxZ: Math.max(Math.max(a.s, b.s) + pad,exact?.maxZ??-Infinity),
       };
       allSegs.push(entry);
       if(rc.isFootway)continue;
@@ -112,20 +123,30 @@ export function resolveSidewalkCrossingBreaks(
             if(cut)rA.footwayVehicleCuts[sA.sIdx].push(cut);
             continue;
           }
-          // Parallel vehicle ribbons also own any actual overlapping raised
-          // sidewalk. Use a slight inset so mere edge contact is not a cut.
+          // Ordinary ground roads use the actual mitered footprint. The
+          // old rectangles remain only for protected or unresolved charts.
+          const ca=charts.get(rA.road.id)?.get(sA.sIdx),cb=charts.get(rB.road.id)?.get(sB.sIdx);
           const swWidth=rA.isMajor?1.55:1.15;
-          if(dot>=.92){
-            const left=hasLeft?sidewalkVehicleCut(sA,sB,-1,swWidth,-.025):null;
-            const right=hasRight?sidewalkVehicleCut(sA,sB,1,swWidth,-.025):null;
-            if(left)rA.leftSidewalkBreaks[sA.sIdx].push(left);
-            if(right)rA.rightSidewalkBreaks[sA.sIdx].push(right);
-            continue;
-          }
-          const left=hasLeft?sidewalkVehicleCut(sA,sB,-1,swWidth):null;
-          const right=hasRight?sidewalkVehicleCut(sA,sB,1,swWidth):null;
-          if(left)rA.leftSidewalkBreaks[sA.sIdx].push(left);
-          if(right)rA.rightSidewalkBreaks[sA.sIdx].push(right);
+          const cuts=(side:-1|1,enabled:boolean):[number,number][]=>{
+            if(!enabled)return [];
+            if(ca&&cb){
+              const exact=finiteSidewalkIntersections(ca,cb,side===-1);
+              if(exact.length){
+                // Record paired ownership without replacing unrelated cuts.
+                // The arrays are transient resolved topology, not L2 data.
+                const key=side===-1?'leftSidewalkPolygons':'rightSidewalkPolygons';
+                const entries=rA[key]??(rA[key]=Array.from({length:rA.pts.length-1},()=>[]));
+                entries[sA.sIdx].push(...exact);
+              }
+              return exact.map(c=>c.interval);
+            }
+            const cut=sidewalkVehicleCut(sA,sB,side,swWidth,dot>=.92?-.025:.2);
+            return cut?[cut]:[];
+          };
+          const left=cuts(-1,hasLeft),right=cuts(1,hasRight);
+          rA.leftSidewalkBreaks[sA.sIdx].push(...left);
+          rA.rightSidewalkBreaks[sA.sIdx].push(...right);
+          if(dot>=.92)continue;
           const hit=segmentIntersect2D(sA.ax,sA.az,sA.bx,sA.bz,sB.ax,sB.az,sB.bx,sB.bz);
           if(hit)continue;
 
@@ -139,7 +160,7 @@ export function resolveSidewalkCrossingBreaks(
             const sideVal = (ox - projX) * nx + (oz - projZ) * nz;
             // A nearby endpoint does not establish a physical intersection.
             // The exact finite rectangle cuts above already own the opening.
-            if (!(sideVal<=0.4&&left)&&!(sideVal>=-0.4&&right))return;
+            if (!(sideVal<=0.4&&left.length)&&!(sideVal>=-0.4&&right.length))return;
             if (dist < sA.halfW * 0.65) {
               // Ensure an asphalt junction pad exists at mid-segment T-intersections
               if (t > 0.08 && t < 0.92) {

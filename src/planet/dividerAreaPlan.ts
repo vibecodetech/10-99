@@ -1,13 +1,16 @@
 /**
  * File: src/planet/dividerAreaPlan.ts — replacement physical divider area planner.
  * L3 pure local-metre topology; owns transient convex faces, not source data,
- * rendering or persistence. Depends on corridor types, medianTaperProfile.ts,
- * medianRoadFootprint.ts, medianFootprintIndex.ts, roundaboutCurvePlan.ts,
+ * rendering or persistence. Depends on corridor types,
+ * dividerReservationBounds.ts, medianRoadFootprint.ts, medianFootprintIndex.ts, roundaboutCurvePlan.ts,
  * finitePolygonDifference.ts, medianPolygonBudget.ts, finiteBoundsIndex.ts.
  * Consumers dividerAreaMesh.ts and divider-area-reconstruction.ts.
  * Public planDividerAreas, DividerFace, DividerAreaPlan. WGS84 metadata retained.
  * Build uncapped finite envelopes, subtract real compatible road/core polygons,
  * union overlapping same-grade faces, then inset turf from the complete exterior.
+ * roadSidewalkConstruction.ts supplies exact ordinary sidewalk tops; clip
+ * their finite same-grade overlap before union and finish selection.
+ * nativeCrossingPassage.ts supplies physical mapped pedestrian residuals via FootprintContext.
  * No arbitrary bridging of uncovered land or genuine crossings. Deterministic
  * stable order; exact bounded spatial queries. Typed budget overflow explicitly
  * reported and fails the plan rather than reverting to independently rounded strips.
@@ -28,7 +31,7 @@
  * core-dependencies.md; CHANGELOG v0.1.101-alpha. Candidate.
  */
 import type {MedianStripSpec,ResolvedRoadCorridor,RoundaboutEnvelope} from './chunkCorridorTypes.ts';
-import {medianWidthAt} from './medianTaperProfile.ts';
+import {dividerEnvelope} from './dividerReservationBounds.ts';
 import {dividerAreaComponents,landscapedComponents} from './dividerAreaComponents.ts';
 import {medianRoadOverlap,roadTopFootprints,type FootprintContext} from './medianRoadFootprint.ts';
 import {MedianFootprintIndex} from './medianFootprintIndex.ts';
@@ -46,22 +49,6 @@ export type DividerFace=FiniteBounds&{ring:P[];source:MedianStripSpec;index:numb
 export type DividerAreaPlan={concrete:DividerFace[];turf:DividerFace[];concreteEdges:readonly (readonly[P,P])[];turfEdges:readonly (readonly[P,P])[]};
 const polygon=(ring:readonly XZ[]):BoundedPolygon=>({ring,bounds:polygonBounds(ring)});
 const EPS=1e-8;
-/** The raw finite section has straight ends: these are construction stations,
- * not finished physical island ends. No old cap emitter participates. */
-function envelope(m:MedianStripSpec):P[]{
- const dx=m.bx-m.ax,dz=m.bz-m.az,len=Math.hypot(dx,dz);
- // The inference gate is not a material-span gate: threshold clipping can
- // legitimately leave less than 5cm of turf before the perimeter inset.
- if(len<=EPS)return [];
- const nx=m.taper?.nx??-dz/len,nz=m.taper?.nz??dx/len;
- const p=(end:boolean,side:number):P=>{
-  const t=end?1:0,w=medianWidthAt(m,t)/2;
-  return {x:(end?m.bx:m.ax)+side*nx*w,z:(end?m.bz:m.az)+side*nz*w,y:(end?m.yEnd:m.yStart)+.10};
- };
- // Clockwise in east/south coordinates produces upward top triangles.
- const ring=[p(false,-1),p(false,1),p(true,1),p(true,-1)];
- return signedPolygonArea(ring)<0?ring:ring.reverse();
-}
 /** Grade in the original finite owner frame; do not use a flat island plane. */
 function elevation(m:MedianStripSpec,p:XZ):number{
  const dx=m.bx-m.ax,dz=m.bz-m.az,len=Math.hypot(dx,dz);
@@ -111,11 +98,13 @@ function curbBand(edge:readonly[P,P]):XZ[]{
  * The global per-chunk work/vertex budget prevents unbounded polygon growth. */
 export function planDividerAreas(candidates:readonly MedianStripSpec[],roads:readonly ResolvedRoadCorridor[],context:FootprintContext,roundabouts:readonly RoundaboutEnvelope[]=[],exclusions:readonly BoundedPolygon[]=[]):DividerAreaPlan{
  const budget=new MedianPolygonBudget(8_000_000,120_000);
- const roadIndex=new MedianFootprintIndex(roads.flatMap(r=>roadTopFootprints(r,context)));
+ // Native crossing residuals own the same grade-compatible finite area as their rendered path.
+ const roadIndex=new MedianFootprintIndex([...roads.flatMap(r=>roadTopFootprints(r,context)),...context.pedestrianPassages??[]]);
+ const sidewalkIndex=new MedianFootprintIndex(context.sidewalkTops??[]);
  const physicalIndex=new FiniteBoundsIndex(exclusions.map(p=>({...p.bounds,polygon:p})));
  const concreteRaw:DividerFace[]=[];
  for(const m of candidates){
-  const outline=envelope(m);if(outline.length<3)continue;
+  const outline=dividerEnvelope(m);if(outline.length<3)continue;
   const bounds=polygonBounds(outline),pad=.25;
   const dx=m.bx-m.ax,dz=m.bz-m.az,len=Math.hypot(dx,dz),nx=m.taper?.nx??-dz/len,nz=m.taper?.nz??dx/len;
   const physical=physicalIndex.query(bounds);budget.charge(physical.length);
@@ -128,6 +117,13 @@ export function planDividerAreas(candidates:readonly MedianStripSpec[],roads:rea
    // source subdivisions and crossing roads. The old 20cm transverse
    // reserve cut artificial strips through continuous islands.
    const overlap=medianRoadOverlap(m,r,0,0);
+   if(overlap){const ring=overlap.map(v=>({x:m.ax+dx*v.t+nx*v.l,z:m.az+dz*v.t+nz*v.l}));if(Math.abs(signedPolygonArea(ring))>EPS)obstacles.push(polygon(ring));}
+  }
+  // Raised sidewalk tops are separate from the road datum. Clip only
+  // their finite area at compatible median-top grade, without a buffer.
+  const walks=sidewalkIndex.query(bounds);budget.charge(walks.length);
+  for(const walk of walks){
+   const overlap=medianRoadOverlap(m,walk,0,0,.10);
    if(overlap){const ring=overlap.map(v=>({x:m.ax+dx*v.t+nx*v.l,z:m.az+dz*v.t+nz*v.l}));if(Math.abs(signedPolygonArea(ring))>EPS)obstacles.push(polygon(ring));}
   }
   for(const rb of roundabouts){

@@ -36,14 +36,15 @@ export function unresolvedBuildingConstruction(levels:number):ConstructionOutcom
 }
 /** Central gate for all ordinary occupied building forms, including corrected
  * frontage. A source overlay supplies constraints, not an older builder.
- * Retain existing ground shell when a full stack fails, but report why. */
+ * Retain a grade-approved ground shell when only the full stack fails.
+ * Unsafe/unknown grade retains a solid unresolved envelope; no doors or support. */
 export function planBuildingConstruction(c:Input):Plan{
  let stack:MultiStoreyPlan|null=null;
  let reason:ConstructionOutcome['reason']='levels-constructed';
  const shell=c.candidate;
  if(!shell)reason='entry-unresolved';
- else if(c.compoundUnresolved)reason='compound-unresolved';
  else if(!c.gradeClear)reason='grade-unresolved';
+ else if(c.compoundUnresolved)reason='compound-unresolved';
  else if(c.levels>=2){
   if(c.reportedLevels!==null&&c.reportedLevels!==c.levels)reason='level-evidence-conflict';
   else if(c.footprintConflict())reason='footprint-conflict';
@@ -54,7 +55,8 @@ export function planBuildingConstruction(c:Input):Plan{
    if(!stack)reason='stairs-unresolved';
   }
  }
- const interior=stack?.ground??shell,partitions:RoomPartition[]=[];
+ // A failed grade assessment is not permission to remove solid collision.
+ const interior=c.gradeClear?(stack?.ground??shell):null,partitions:RoomPartition[]=[];
  // An open hall may be intentional; never claim this pilot is a full room
  // program. Reserve actual adjacent flights on each occupied level.
  if(interior&&c.gradeClear&&!c.compoundUnresolved&&!['church','industrial'].includes(c.semantic)){

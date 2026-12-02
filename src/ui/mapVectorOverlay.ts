@@ -12,7 +12,10 @@
  *     screen-space bounding-box collision checks.
  * Dependencies:
  *   - `../geospatial/americasAtlas.ts`, `../geospatial/worldVectorData.ts`,
- *     `../world/narcoWorldRepo.ts`, `../types.ts`.
+ *     `../world/narcoWorldRepo.ts`, `../types.ts`, reconstructionCorrections.ts
+ *     and subsurfaceWaterwayPolicy.ts (surface-only map lines).
+ * Uncommitted: exact buried-only overview migration; no source edits.
+ * Tests archived-subsurface-migration.ts; consolidated-repair-working.md.
  * Invariants:
  *   - Pure 2D canvas drawing from in-memory persistent Layer 2 / embedded data.
  *   - Zero external network requests.
@@ -20,6 +23,8 @@
  *   - Street-level building footprints cover constructed Belize chunks.
  */
 
+import {isArchivedBuriedOverview,isSubsurfaceWaterway} from '../world/subsurfaceWaterwayPolicy.ts';
+import {reconstructWaterway} from '../world/reconstructionCorrections.ts';
 import {getSettlementsInRadius} from '../geospatial/americasAtlas.ts';
 import {
   INFRASTRUCTURE_POIS,
@@ -107,7 +112,7 @@ export function drawBelizeOverviewLayer(
   if (layers.rivers && zoom >= 7.0) {
     ctx.strokeStyle = style === 'street' ? '#58a8d8' : '#4cc2f0';
     ctx.lineWidth = (zoom > 11 ? 2.2 : 1.4) * dpr;
-    for (const rw of ov.waterways) strokeLatLonPath(ctx, rw.coords, w, h, project);
+    for (const rw of ov.waterways) if(!isArchivedBuriedOverview(rw)) strokeLatLonPath(ctx, rw.coords, w, h, project);
   }
 
   if (layers.highways && zoom >= 6.5 && zoom < 12.2) {
@@ -165,7 +170,8 @@ export function drawBelizeChunksLayer(
 
   for (const chunk of chunks) {
     for (const ww of chunk.waterways) {
-      if (seenWater.has(ww.id)) continue;
+      // Underground drains are source records, not exposed surface map lines.
+      if (seenWater.has(ww.id)||isSubsurfaceWaterway(reconstructWaterway(ww))) continue;
       seenWater.add(ww.id);
       ctx.strokeStyle =
         ww.kind === 'coastline'

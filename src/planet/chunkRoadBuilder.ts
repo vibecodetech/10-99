@@ -1,6 +1,8 @@
 /**
  * 10-99 System B — Connected Mitered Road Network, Sidewalk, Median & Collider Builder
  *
+ * Native crossing tops and divider exclusions share nativeCrossingPassage.ts;
+ * protected or ambiguous paths retain legacy geometry and explicit audit.
  * Purpose:
  *   Consumes the authoritative `ResolvedChunkCorridor` topology to construct
  *   1:1 synchronized visual 3D road infrastructure AND physical colliders:
@@ -50,7 +52,7 @@
  * Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/world-reconstruction.md; CHANGELOG.md (0.1.13-alpha).
  * Status: implemented, owner acceptance and complete junction fidelity pending.
  * Global standalone path cuts: roadFootwaySpans.ts; tests/reality-first.ts; CHANGELOG.md (0.1.14-alpha).
- * Sidewalk spans delegated to roadSidewalkSpans.ts; exact North Front endpoint miters from northFrontLanding.ts.
+ * Sidewalk spans delegated via roadSidewalkConstruction.ts to roadSidewalkSpans.ts; exact North Front endpoint miters from northFrontLanding.ts.
  * Albert legacy way uses continuous lowered crossing aprons and provisional red curb lip only;
  * concrete walking surface remains unpainted; source identity gate src/world/albertStreetEvidence.ts. Tests: tests/albert-frontage-repair.ts.
  * Retains short positive road and sidewalk spans; no invented junction filling.
@@ -61,6 +63,8 @@
  *   - Multi-level stacked motorway interchanges use standard grade decks.
   * v0.1.33: structural ElevationSampler supports exact revision memo and dependency tracing;
  * tests/construction-elevation-dependencies.ts. No change to terrain coordinates or units.
+ * Uncommitted: roadSidewalkBoundary.ts and throughSidewalkContinuity.ts share
+ * finite sidewalk boundary/trim contracts with sidewalkCrossingTopology.ts.
  * v0.1.65 shared cross-way road/sidewalk miter from roadContinuationSection.ts;
  * tests/curved-road-continuation.ts. True junction corner reconstruction remains open.
  * v0.1.100 roadMarkingPolicy.ts suppresses unsupported same-direction lane
@@ -70,6 +74,8 @@
  * v0.1.66 junctionGapGeometry.ts emits only residual junction footprint after
  * ordinary top construction; throughSidewalkContinuity.ts preserves uncut through side.
  * tests/junction-gap-surfaces.ts. Road-road union remains open.
+ * Uncommitted: roadSidewalkConstruction.ts emits ordinary sidewalks and
+ * reserves exact tops for dividerAreaPlan.ts before local ownership filtering.
  * v0.1.69 sidewalkCornerPlan.ts/sidewalkCornerGeometry.ts: finite tangent returns
  * for qualifying ordinary junctions; tests sidewalk-corner-returns.ts. Existing
  * oversized builder remains decomposition debt; no corner algorithm embedded here.
@@ -90,7 +96,16 @@
  * material selection includes yellow island support triangles. Unknown remains neutral.
  * v0.1.84 belcanMedianFinishEvidence.ts routes only eligible western approach
  * median concrete to the yellowCurb batch; identical turf and support.
- * Existing oversized builder remains decomposition debt; no new geometry algorithm here.
+ * Existing oversized builder remains decomposition debt; geometry delegated.
+ * civilCrossingMesh.ts projects zebra/ladder native crossing lines onto
+ * source-node-associated emitted ground road support; provisional paint widths
+ * audited separately; tests native-crossing-ladder.ts. Native evidence coverage disables generic
+ * major-junction crosswalk guessing. Legacy packs retain prior behavior.
+ * Pending civilGroundReplacement.ts admits only complete reviewed native
+ * ground batches, swaps legacy ground buffers/support together, rejects
+ * structures and ownership conflicts. Native asset has its own paint inventory.
+ * Tests resident-civil-crossings.ts, civil-ground-replacement.ts;
+ * world-reconstruction.md; uncommitted.
  * v0.1.83 roundaboutApproachTop.ts removes duplicate same-grade approach
  * pavement over measured cores; support uses identical residual triangles.
  */
@@ -101,6 +116,9 @@ import {WGS84_MEAN_RADIUS} from '../constants.ts';
 import type {ElevationSampler} from './constructionElevationMemo.ts';
 import type {WalkableBridgeDeck} from '../types.ts';
 import type {NarcoChunkData} from '../world/worldRegistryTypes.ts';
+import type {CivilSourceEvidence} from '../world/civilSourceEvidence.ts';
+import {emitCivilCrossingPaint,type CivilCrossingAudit} from './civilCrossingMesh.ts';
+import {replaceReviewedCivilGround,type CivilGroundAudit} from './civilGroundReplacement.ts';
 import {emitCulvertStructures} from './chunkCulvertStructures.ts';
 import {buildContinuousBridge} from './chunkBridgeBuilder.ts';
 import {ownsRoundaboutCore} from './roundaboutCurvePlan.ts';
@@ -108,21 +126,22 @@ import {clipApproachTop,emitClippedApproachTop} from './roundaboutApproachTop.ts
 import {drapeRoadPaintTail} from './roadPaintDrape.ts';
 import {resolveJunctionFinishes} from './junctionSurfacePolicy.ts';
 import {createJunctionGapIndex,emitJunctionGap} from './junctionGapGeometry.ts';
-import {uncutThroughSide,uncutSharedEndpointSide} from './throughSidewalkContinuity.ts';
+import {constructRoadSidewalks} from './roadSidewalkConstruction.ts';
+import {dividerSidewalkFootprints} from './dividerSidewalkFootprints.ts';
+import {createDividerReservationBounds} from './dividerReservationBounds.ts';
 import {createRoadSurfaceProjector,createRoadSurfaceVertexProjector} from './roadSurfaceTriangles.ts';
 import {planSidewalkCorners} from './sidewalkCornerPlan.ts';
 import {emitSidewalkCorners} from './sidewalkCornerGeometry.ts';
 import {emitJunctionCornerAprons} from './junctionCornerApron.ts';
-import {northFrontLandingSections,isNorthFrontLandingSegment,NORTH_FRONT_BEFORE,NORTH_FRONT_AFTER} from './northFrontLanding.ts';
+import {northFrontLandingSections,NORTH_FRONT_BEFORE,NORTH_FRONT_AFTER} from './northFrontLanding.ts';
 import {emitOpenFootway} from './roadFootwaySpans.ts';
-import {emitRoadSidewalkSpans} from './roadSidewalkSpans.ts';
 import {createRoadBoundaryPlan} from './roadBoundaryPlan.ts';
-import {isAlbertContinuousApron} from '../world/albertStreetEvidence.ts';
 import {roadSurfaceFinish} from './roadSurfaceAppearance.ts';
 import {emitCircularCarriageway,islandSupportTriangles} from './roundaboutSurface.ts';
 import {emitMeasuredPavement} from './measuredPavementGeometry.ts';
-import {resolveCurbFinish,resolveMedianFinish} from '../world/curbFinishPolicy.ts';
+import {resolveMedianFinish} from '../world/curbFinishPolicy.ts';
 import {emitDividerAreas} from './dividerAreaMesh.ts';
+import {planNativeCrossingPassages,nativeBridgePassageExclusions} from './nativeCrossingPassage.ts';
 import {dividerPhysicalExclusions} from './dividerPhysicalExclusions.ts';
 import {createPavementExclusionIndex,clipPavementTop} from './civilPavementClip.ts';
 import {archivedBelcanCarriageway} from '../world/belcanCarriagewayEvidence.ts';
@@ -182,6 +201,8 @@ export interface ChunkRoadGeometries {
   disks: SurfaceDiskCollider[];
   barriers: BarrierSegmentCollider[];
   monumentColliders: BuildingCollider[];
+  civilCrossingAudit: CivilCrossingAudit;
+  civilGroundAudit: CivilGroundAudit;
 }
 
 export function buildChunkRoadsGeometry(
@@ -193,18 +214,26 @@ export function buildChunkRoadsGeometry(
   pipeline: ElevationSampler,
   preResolved?: ResolvedChunkCorridor,
   ownsRoad: (id: string) => boolean = () => true,
-  ownsJunction: (key: string) => boolean = () => true
+  ownsJunction: (key: string) => boolean = () => true,
+  civilEvidence: readonly CivilSourceEvidence[] = chunk.civilFeatures??[]
 ): ChunkRoadGeometries {
   const corridor =
     preResolved ??
     resolveChunkCorridorTopology(chunk, anchorLat, anchorLon, metersPerLat, metersPerLon, pipeline);
 
-  // Resolve partner way identity once for exact shared pedestrian seams.
-  const roadById=new Map(corridor.roads.map(r=>[r.road.id,r]));
   // The existing corrected finite building-ring policy also protects road tops.
   const buildingPolygons=dividerPhysicalExclusions([],[],{records:chunk.buildings,lat:anchorLat,lon:anchorLon,my:metersPerLat,mx:metersPerLon});
   const groundExclusions=createPavementExclusionIndex(buildingPolygons);
   const landingSections=northFrontLandingSections(chunk.roads,metersPerLat,metersPerLon);
+  // Share one complete path/median plan before filtering local road ownership.
+  const physicalExclusions=[...dividerPhysicalExclusions(corridor.waterwaySegments,corridor.measuredPavements??[]),...buildingPolygons];
+  // Recovered sidewalk wedges must not invade a measured apron, open
+  // channel or building that the earlier station reservation protected.
+  const sidewalkExclusions=createPavementExclusionIndex(physicalExclusions);
+  const footprintContext={junctions:corridor.junctions,landings:landingSections,roundabouts:corridor.roundabouts,groundExclusions,metric:{metersPerLat,metersPerLon}};
+  const passageExclusions=civilEvidence.some(r=>r.geometryKind==='line'&&r.roles.includes('crossing'))
+    ?[...physicalExclusions,...nativeBridgePassageExclusions(chunk.roads,{lat:anchorLat,lon:anchorLon,my:metersPerLat,mx:metersPerLon})]:physicalExclusions;
+  const nativePassages=planNativeCrossingPassages(corridor.roads,civilEvidence,footprintContext,passageExclusions);
   const supportTriangles = createRoadSurfaceProjector(anchorLat,anchorLon,metersPerLat,metersPerLon);
   // Plan whole returns before shortening either straight sidewalk. The plan
   // admits only local, compatible, unobstructed finite corners.
@@ -274,6 +303,14 @@ export function buildChunkRoadsGeometry(
     junctionCandidates.push(node);
   }
 
+  // Reserve ordinary sidewalk tops for every resolved source before divider
+  // finishes. Only the assigned road owner emits visible mesh and support.
+  const sidewalkChart={lat:anchorLat,lon:anchorLon,my:metersPerLat,mx:metersPerLon};
+  // Bound foreign scratch work and retained reservations by the actual divider envelopes.
+  const dividerReservationBounds=createDividerReservationBounds(corridor.dividerCandidates??[]);
+  const sidewalkTops=constructRoadSidewalks(corridor,sidewalkChart,landingSections,cornerPlans,sidewalkExclusions,
+    {curb,redCurb,yellowCurb,asphalt,laneWhite},strips,ownsRoad,dividerReservationBounds);
+
   // Pass 3: Mitered road ribbons, continuous outer sidewalks, markings & roundabouts
   for (const rc of corridor.roads) {
     if (!ownsRoad(rc.road.id)) continue;
@@ -287,42 +324,9 @@ export function buildChunkRoadsGeometry(
 
     // The median edge and road footprint consumers share this exact plan.
     const boundary=createRoadBoundaryPlan(rc,corridor.junctions,landingSections);
-    const leftOuterSw: Array<{x: number; y: number; z: number; lat: number; lon: number; asl: number}> = [];
-    const rightOuterSw: Array<{x: number; y: number; z: number; lat: number; lon: number; asl: number}> = [];
     const arcDist: number[] = [0];
-
-    const albertApron=isAlbertContinuousApron(road);
-    const swW = isMajor ? 1.55 : 1.15;
-    const swStepH = 0.16;
-
     for (let i = 1; i < nPts; i++) {
       arcDist.push(arcDist[i - 1] + Math.hypot(pts[i].e - pts[i - 1].e, pts[i].s - pts[i - 1].s));
-    }
-
-    for (let i = 0; i < nPts; i++) {
-      const p = pts[i];
-      // Shared cross-section keeps topology clipping and emitted geometry identical.
-      const {nx:mx,nz:mz,scale:miterFactor}=boundary.sections[i];
-
-      const ry = p.y + layerY;
-      const asl = p.rawElev + layerY;
-      const swScale = (halfW + swW) * miterFactor;
-      leftOuterSw.push({
-        x: p.e - mx * swScale,
-        y: ry + swStepH,
-        z: p.s - mz * swScale,
-        lat: p.lat + (mz * (halfW + swW * 0.5)) / metersPerLat,
-        lon: p.lon - (mx * (halfW + swW * 0.5)) / metersPerLon,
-        asl: asl + swStepH,
-      });
-      rightOuterSw.push({
-        x: p.e + mx * swScale,
-        y: ry + swStepH,
-        z: p.s + mz * swScale,
-        lat: p.lat - (mz * (halfW + swW * 0.5)) / metersPerLat,
-        lon: p.lon + (mx * (halfW + swW * 0.5)) / metersPerLon,
-        asl: asl + swStepH,
-      });
     }
 
     // Select the road finish from explicit source evidence without changing
@@ -351,6 +355,14 @@ export function buildChunkRoadsGeometry(
       // Top asphalt/pavement ribbon (+Y upward normal) + downward shoulder skirts
       const skirtDrop = rc.segIsCulvert[i] ? 0.45 : 0.30;
       // A pedestrian line across asphalt is not a second physical sidewalk.
+      // A complete native passage replaces the expanded legacy station cut.
+      // Use identical actual triangles for visible top and physical support.
+      const nativePassage=nativePassages.byRoad.get(road.id)?.get(i);
+      if(nativePassage){
+        emitClippedApproachTop(targetRoadBuf,nativePassage,[ta,tb,tc,td],v0,v1,skirtDrop);
+        if(nativePassage.length)strips.push({lat1:a.lat,lon1:a.lon,lat2:b.lat,lon2:b.lon,halfWidthM:halfW+.12,startElevM:a.rawElev+layerY,endElevM:b.rawElev+layerY,kind:'sidewalk',roadName,roadWidthM:width,sourceRoadIds:[road.id],triangles:nativePassage.map(([p,q,r])=>supportTriangles(p,q,r,r)[0])});
+        continue;
+      }
       const footCuts=rc.footwayVehicleCuts?.[i];
       if(isFootway&&footCuts?.length){
         emitOpenFootway({buf:targetRoadBuf,strips,support:supportTriangles,quad:[lA,rA,rB,lB],cuts:footCuts,v0,v1,drop:skirtDrop,
@@ -379,6 +391,7 @@ export function buildChunkRoadsGeometry(
         startElevM: a.rawElev + layerY,
         endElevM: b.rawElev + layerY,
         kind: isRoundabout ? 'roundabout' : rc.segIsCulvert[i] ? 'culvert' : isFootway ? 'sidewalk' : 'road',
+        sourceRoadIds:[road.id],
         roadName,
         roadWidthM: width,
         triangles: residual?residual.map(([p,q,r])=>supportTriangles(p,q,r,r)[0]):supportTriangles(ta,tb,tc,td),
@@ -403,23 +416,6 @@ export function buildChunkRoadsGeometry(
         ? Math.min(segLen * 0.42, (endJunc?.maxHalfW ?? halfW) * 0.95)
         : 0;
       const usableLen = segLen - trimStart - trimEnd;
-
-      // The same emitter owns ordinary interrupted sidewalks and continuous
-      // lowered landing aprons, including the exact visible support triangles.
-      if(!isRoundabout&&(!rc.segInRoundaboutZone[i]||rc.roundaboutSidewalkIntervals?.[i])&&(rc.leftEdgeMode[i]==='sidewalk'||rc.rightEdgeMode[i]==='sidewalk')){
-        // A through street's uncut opposite sidewalk does not terminate at
-        // a side-street junction. Explicit crossing cuts retain precedence.
-        const keep=(idx:number,left:boolean)=>!albertApron&&!corridor.bridgeAbutments.has(pts[idx].key)&&(uncutThroughSide(rc,idx,left)||uncutSharedEndpointSide(rc,idx,left,corridor.junctions.get(pts[idx].key),roadById));
-        emitRoadSidewalkSpans({rc,i,segLen,trimStart,trimEnd,step:swStepH,width:swW,v0,v1,
-          sideTrimStart:[cornerPlans.trim(road.id,i,true,true,keep(i,true)?0:trimStart),cornerPlans.trim(road.id,i,true,false,keep(i,false)?0:trimStart)],
-          sideTrimEnd:[cornerPlans.trim(road.id,i,false,true,keep(i+1,true)?0:trimEnd),cornerPlans.trim(road.id,i,false,false,keep(i+1,false)?0:trimEnd)],
-          left:[lA,lB,leftOuterSw[i],leftOuterSw[i+1]],right:[rA,rB,rightOuterSw[i],rightOuterSw[i+1]],
-          // Fill sidewalk breaks with lowered, grade-following crossing aprons.
-          // Paint is a narrow road-facing curb overlay, not a second pavement.
-          // Collider triangles originate from the concrete top quads.
-          landing:albertApron||isNorthFrontLandingSegment(road.id,i,nPts-1,landingSections),
-          curb,sidePaint:(left)=>{const finish=resolveCurbFinish(road,left?'left':'right',[a,b]).finish;return finish==='red'?redCurb:finish==='yellow'?yellowCurb:undefined;},crossingAsphalt:albertApron?asphalt:undefined,crossingPaint:albertApron?laneWhite:undefined,strips,supportTriangles});
-      }
 
       // Clean post-junction lane markings & zebra crosswalks (NEVER inside roundabout approaches!)
       // Small tangent-arc sectors retain continuous whole-way paint phase.
@@ -454,10 +450,13 @@ export function buildChunkRoadsGeometry(
               emitEdgeLine(laneWhite, a, b, segLen, markStart, markEnd, nx, nz, halfW - 0.36, yMark, 0.11);
               emitEdgeLine(laneWhite, a, b, segLen, markStart, markEnd, nx, nz, -(halfW - 0.36), yMark, 0.11);
             }
-            if (!archivedApproach && startIsJunction && usableLen > 6.8) {
+            // New source packs explicitly retain crossing evidence. Unknown
+            // is not an observed zebra; the legacy inference applies only
+            // to older packs with unknown source coverage.
+            if (chunk.civilFeatures===undefined && !archivedApproach && startIsJunction && usableLen > 6.8) {
               emitCrosswalk(laneWhite, a, b, segLen, trimStart + 1.6, nx, nz, halfW - 0.6, yMark + 0.004);
             }
-            if (!archivedApproach && endIsJunction && usableLen > 6.8) {
+            if (chunk.civilFeatures===undefined && !archivedApproach && endIsJunction && usableLen > 6.8) {
               emitCrosswalk(laneWhite, a, b, segLen, segLen - trimEnd - 1.6, nx, nz, halfW - 0.6, yMark + 0.004);
             }
           } else if (width >= 5.8 && usableLen > 5.5 && shouldDrawOpposingCenterline(road)) {
@@ -471,7 +470,8 @@ export function buildChunkRoadsGeometry(
 
     // Compact mapped loops retain one paved core, without invented raised
     // island, curb ring, monument, vegetation or a second support disk.
-    if (roundabout && !roundabout.curve?.compactPaved) {
+    // Irregular source ribbons also cannot authorize a circular island.
+    if (roundabout && ownsRoundaboutCore(roundabout.curve) && !roundabout.curve.compactPaved) {
       const islandParts=[curb,redCurb,yellowCurb,turf].map(buf=>({buf,start:buf.pos.length}));
       const island = buildRoundaboutIsland(
         road,
@@ -511,7 +511,10 @@ export function buildChunkRoadsGeometry(
 
   // The coordinated returns own their exact raised surface before residual
   // junction pavement is evaluated; no duplicate asphalt over the curb.
+  const cornerStripStart=strips.length;
   emitSidewalkCorners(cornerPlans.corners,curb,strips,supportTriangles,createRoadSurfaceVertexProjector(anchorLat,anchorLon,metersPerLat,metersPerLon));
+
+  sidewalkTops.push(...dividerSidewalkFootprints(strips.slice(cornerStripStart),sidewalkChart,undefined,dividerReservationBounds));
 
   // The road-facing wedge shares the curb's exact boundary and material
   // transitions. Emit before indexing residual disk pavement.
@@ -525,9 +528,9 @@ export function buildChunkRoadsGeometry(
   const medianRoads=new Map(chunk.roads.map(r=>[r.id,r]));
   if(!corridor.dividerCandidates)throw Error('Missing authoritative divider candidates');
   emitDividerAreas(corridor.dividerCandidates,corridor.roads,
-    {junctions:corridor.junctions,landings:landingSections,roundabouts:corridor.roundabouts,groundExclusions,metric:{metersPerLat,metersPerLon}},
+    {...footprintContext,pedestrianPassages:nativePassages.footprints,sidewalkTops},
     corridor.roundabouts,m=>{const finish=resolveMedianFinish(m,medianRoads.get(m.roadId)).finish;return finish==='red'?redCurb:finish==='yellow'?yellowCurb:curb;},
-    turf,strips,supportTriangles,[...dividerPhysicalExclusions(corridor.waterwaySegments,corridor.measuredPavements??[]),...buildingPolygons],m=>ownsRoad(m.roadId));
+    turf,strips,supportTriangles,physicalExclusions,m=>ownsRoad(m.roadId));
 
   // Fill only residual junction pavement not already supplied by the actual
   // local road/sidewalk tops. Avoid duplicate round patches and phantom support.
@@ -547,6 +550,33 @@ export function buildChunkRoadsGeometry(
   // whole-way road ownership. The archive locates these in bz_r90_c57.
   if(chunk.id==='bz_r90_c57')for(const p of corridor.measuredPavements??[])
     emitMeasuredPavement(p,concreteRoad,strips,anchorLat,anchorLon,metersPerLat,metersPerLon);
+
+  // Reviewed native ground replaces the entire eligible legacy batch at
+  // once, including paint, walls, strips and disks. Protected structures,
+  // incomplete ownership and missing review cannot authorize removal.
+  const chart={lat:anchorLat,lon:anchorLon,my:metersPerLat,mx:metersPerLon,radiusM:WGS84_MEAN_RADIUS};
+  const groundRoadIds=[...new Set([...chunk.roads.map(r=>r.id),...corridor.roads.map(r=>r.road.id)])];
+  const groundJunctionKeys=[...corridor.junctions.values()].filter(n=>n.count>=2).map(n=>n.key);
+  const groundRoundaboutIds=[...new Set(corridor.roundabouts.map(r=>r.roadId))];
+  const protectedGround=chunk.roads.some(r=>r.bridge)||corridor.roads.some(r=>r.road.bridge)||
+    chunk.waterways.length>0||corridor.waterwaySegments.length>0||corridor.culverts.length>0||
+    Boolean(corridor.measuredPavements?.length)||roundabouts.some(r=>r.hasMonument)||
+    walkableBridges.length>0||barriers.length>0||monumentColliders.length>0||
+    [bridgeWalkways,yellowGuardrail,concrete,steel,pedestrianRail,pedestrianFence,flagCloth].some(b=>b.pos.length>0);
+  const civilGroundAudit=replaceReviewedCivilGround<SurfaceStripCollider,SurfaceDiskCollider>(chunk.nativeGroundAssembly,{
+    chunkId:chunk.id,roadIds:groundRoadIds,junctionKeys:groundJunctionKeys,roundaboutIds:groundRoundaboutIds,
+    foreignOwners:groundRoadIds.some(id=>!ownsRoad(id))||groundJunctionKeys.some(key=>!ownsJunction(key)),
+    protectedStructures:protectedGround,bounds:chunk.bounds,obstacles:buildingPolygons.map(p=>p.ring)
+  },chart,{buffers:{asphalt,unpaved,concreteRoad,curb,redCurb,yellowCurb,turf,laneWhite,laneYellow},strips,disks},s=>s);
+  // Native assets carry their own reviewed marking inventory. Do not overlay
+  // another crossing plan or legacy circular landscaping on those surfaces.
+  if(civilGroundAudit.status==='replaced')roundabouts.length=0;
+  const civilCrossingAudit:CivilCrossingAudit=civilGroundAudit.status==='replaced'?
+    {sourceRecords:0,paintedSourceIds:[],paintTriangles:0,issues:[]}:
+    emitCivilCrossingPaint(laneWhite,civilEvidence,strips,chart,(lat,lon)=>pipeline.sampleElevation(lat,lon),chunk.roads);
+
+  // Expose declined passage replacements through the existing developer audit.
+  if(civilGroundAudit.status!=='replaced')civilCrossingAudit.issues.push(...nativePassages.issues);
 
   // Clipped structure support and positively identified pedestrian crossing rails.
   emitCulvertStructures(corridor.culverts,{concrete,yellowGuardrail,barriers,metersPerLat,metersPerLon,ownsRoad});
@@ -575,5 +605,7 @@ export function buildChunkRoadsGeometry(
     disks,
     barriers,
     monumentColliders,
+    civilCrossingAudit,
+    civilGroundAudit,
   };
 }

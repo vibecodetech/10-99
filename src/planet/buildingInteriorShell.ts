@@ -20,7 +20,9 @@
  * building-room-partitions.ts. Limits: inferred shell/entrance; terrain and
  * doorway approach require owner validation. No runtime access controls.
  * Tests: tests/hotel-crossings.ts; knowledge world-reconstruction.md; CHANGELOG.md.
- * Status: experimental, not accepted.
+ * Shared finite aperture: buildingAperture.ts owns shell and exact position;
+ * mapped/off-center opening consumed identically by walls and door leaf.
+ * Tests building-native-entry.ts; status experimental, not accepted.
  */
 import {ShapeUtils,Vector2} from 'three';
 import {pushColoredBox,type PosNormUvColBuf} from './chunkGeometryUtils.ts';
@@ -29,17 +31,11 @@ import type {BarrierSegmentCollider,SurfaceStripCollider} from './worldCollision
 import type {DeckTriangle,DeckVertex} from './pedestrianDeckSupport.ts';
 import {WGS84_MEAN_RADIUS} from '../constants.ts';
 import type {GroundWindow} from './buildingGroundWindows.ts';
-export type InteriorPoint={e:number;s:number};
-export type InteriorShell={entryEdge:number;doorWidth:number;doorHeight:number;floorY:number;ceilingY:number;lat:number;lon:number;my:number;mx:number;name:string};
+import {doorInterval,type InteriorPoint,type InteriorShell} from './buildingAperture.ts';
+// Keep existing consumers on the same exported contract while separating geometry.
+export {createInteriorShell} from './buildingAperture.ts';
+export type {InteriorPoint,InteriorShell} from './buildingAperture.ts';
 const THICKNESS=.18,GROUND_SLAB=.15;
-/** Gate the pilot on an adequate edge and real headroom; never remove solid collision
- * from an unusable shell. The doorway is a provisional engineering placement. */
-export function createInteriorShell(ring:readonly InteriorPoint[],entryEdge:number,floorY:number,ceilingY:number,lat:number,lon:number,my:number,mx:number,name:string,doorWidth=2,doorHeight=2.35):InteriorShell|null{
- const a=ring[entryEdge],b=ring[(entryEdge+1)%ring.length];
- // A non-finite or undersized opening cannot replace solid collision safely.
- if(!a||!b||!Number.isFinite(doorWidth)||!Number.isFinite(doorHeight)||doorWidth<.95||doorHeight<2.05||Math.hypot(b.e-a.e,b.s-a.s)<doorWidth+1.2||ceilingY-floorY<Math.max(2.65,doorHeight+.25)-1e-8)return null;
- return {entryEdge,doorWidth,doorHeight,floorY,ceilingY,lat,lon,my,mx,name};
-}
 function geo(s:InteriorShell,e:number,y:number,z:number):DeckVertex{
  return [s.lat-z/s.my,s.lon+e/s.mx,y+(e*e+z*z)/(2*WGS84_MEAN_RADIUS)];
 }
@@ -60,7 +56,7 @@ export function emitInteriorWallEdge(buf:PosNormUvColBuf,barriers:BarrierSegment
  // Decompose wall into non-overlapping jambs, sills and lintels. The window
  // assembly owns the physical glass; the door runtime owns the movable leaf.
  const apertures=[...windows];
- if(index===s.entryEdge){const start=(len-s.doorWidth)/2;apertures.push({start,end:start+s.doorWidth,low:s.floorY,high:s.floorY+s.doorHeight});}
+ if(index===s.entryEdge){const d=doorInterval(len,s.doorWidth,s.doorCenterM);if(!d)throw Error('Invalid wall door aperture');apertures.push({start:d.start,end:d.end,low:s.floorY,high:s.floorY+s.doorHeight});}
  apertures.sort((a,b)=>a.start-b.start);
  let cursor=0;
  for(const opening of apertures){

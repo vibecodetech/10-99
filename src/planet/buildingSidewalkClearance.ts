@@ -10,6 +10,8 @@
  * measured/bridge/culvert landings. Bounded recursive subdivision, conservative
  * full-width cut at <=0.25m or depth 5; no new path, survey or source changes.
  * Mesh/collision and drain-cover policies consume the same break arrays.
+ * Exact vehicle polygon candidates are checked before potential partial
+ * restoration; unrelated building cuts retain independent interval identity.
  * Tests building-corridor-clearance.ts; knowledge recording-audit-register.md;
  * CHANGELOG v0.1.100-alpha candidate.
  */
@@ -41,7 +43,11 @@ export function cutBuildingSidewalkConflicts(roads:readonly ResolvedRoadCorridor
     const a=edge(i,r.halfW),b=edge(i+1,r.halfW),c=edge(i,r.halfW+width),d=edge(i+1,r.halfW+width);
     // Only already open intervals need additional tests. Query the complete
     // finite quad, then bisect conflicts to bound unnecessary removed area.
-    const pending=pedestrianOpenSpans(breaks).map(([lo,hi])=>({lo,hi,depth:0}));
+    // Exact vehicle cuts may be partially restored by the polygon emitter.
+    // Check their whole candidate station range too; a building veto stays
+    // a separate full-width cut and cannot be reclaimed by that emitter.
+    const exact=new Set((left?r.leftSidewalkPolygons:r.rightSidewalkPolygons)?.[i]?.map(c=>c.interval)??[]);
+    const pending=pedestrianOpenSpans(breaks.filter(c=>!exact.has(c))).map(([lo,hi])=>({lo,hi,depth:0}));
     for(let n=0;n<pending.length;n++){
      const {lo,hi,depth}=pending[n];
      if(!conflicts([mix(a,b,lo),mix(a,b,hi),mix(c,d,hi),mix(c,d,lo)],''))continue;

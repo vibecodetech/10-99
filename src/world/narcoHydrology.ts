@@ -41,10 +41,12 @@
  * frame construction for empty candidate envelopes. Tests hydrology-metric-scale.ts.
  * v0.1.39: inlandRiverDatum.ts supplies DEM-relative stage after ranking.
  * Status: implementation changed, exact CI and owner acceptance pending.
+  * querySurfaceWaterway excludes explicit buried culverts before ranking; diagnostic queryWaterway retains them.
  */
 
 import {COLD_DETAIL_COASTS,resolveCoastOwnership,type CoastOwnership} from './coastlineSourcePolicy.ts';
 import {reconstructWaterway, reconstructOverviewWaterway} from './reconstructionCorrections.ts';
+import {isSubsurfaceWaterway,isArchivedBuriedOverview} from './subsurfaceWaterwayPolicy.ts';
 import {resolveWaterwayDimensions} from './waterwayDimensions.ts';
 import {channelBedAsl} from './channelTerrainProfile.ts';
 import {inlandRiverOffset} from './inlandRiverDatum.ts';
@@ -71,6 +73,8 @@ interface WaterwaySegment extends HydrologyMetricEndpoints {
   depthM: number;
   kind: 'river' | 'canal' | 'drain';
   overviewKey?: string;
+  /** Explicit underground source; retained for diagnostic queries only. */
+  subsurface?:true;
   /** Lower seed segment superseded by the exact hydrated Haulover way. */
   seedLowerHaulover?:boolean;
 }
@@ -91,6 +95,7 @@ export interface WaterwayQuery {
   bedElevM: number;
   /** Provisional elevated river stage; absent for legacy coastal channels. */
   waterSurfaceElevM?:number;
+  subsurface?:true;
   kind: 'river' | 'canal' | 'drain';
 }
 
@@ -194,6 +199,8 @@ export class NarcoHydrologyIndex {
       if (this.addCoastPolyline(`ov_c_${i}`, overview.coastlines[i])) added++;
     }
     for (let i = 0; i < overview.waterways.length; i++) {
+      // Frozen buried-only overview chords must not compete with surface channels.
+      if(isArchivedBuriedOverview(overview.waterways[i]))continue;
       const ww = reconstructOverviewWaterway(overview.waterways[i], i);
       const {kind,halfW} = resolveWaterwayDimensions(ww);
       const depth = channelBedAsl(kind);
@@ -218,7 +225,7 @@ export class NarcoHydrologyIndex {
         // Once the exact named detailed feature is present, its simplified
         // overview chord must not compete in terrain-carving distance queries.
         const key=namedWaterwayIdentity(ww);
-        if (this.addWaterwayPolyline(ww.id, ww.coords, halfW, depth, kind)) {
+        if (this.addWaterwayPolyline(ww.id, ww.coords, halfW, depth, kind,undefined,isSubsurfaceWaterway(ww))) {
           if(key)this.detailedKeys.add(key);
           added++;
         }
@@ -249,7 +256,7 @@ export class NarcoHydrologyIndex {
     halfWidthM: number,
     depthM: number,
     kind: 'river' | 'canal' | 'drain',
-    overviewKey?:string
+    overviewKey?:string,subsurface=false
   ): boolean {
     if (this.ingestedIds.has(id) || coords.length < 2) return false;
     this.ingestedIds.add(id);
@@ -258,7 +265,7 @@ export class NarcoHydrologyIndex {
       const [lat2, lon2] = coords[i + 1];
       // The lower seed begins at the rounded start of detailed rw_947451685.
       // It remains available until that exact source way has hydrated.
-      const seg: WaterwaySegment = {lat1, lon1, lat2, lon2, halfWidthM, depthM, kind,overviewKey,
+      const seg: WaterwaySegment = {lat1, lon1, lat2, lon2, halfWidthM, depthM, kind,overviewKey, ...(subsurface?{subsurface:true as const}:{}),
         seedLowerHaulover:id==='seed_haulover'&&i>=8,...hydrologyMetricEndpoints(lat1,lon1,lat2,lon2)};
       this.waterGrid.insert(lat1,lon1,lat2,lon2,seg);
       this.maxWaterHalfWidthM=Math.max(this.maxWaterHalfWidthM,halfWidthM);
@@ -287,6 +294,15 @@ export class NarcoHydrologyIndex {
 
   /** Find the mapped channel with the nearest effective bank, not merely centreline. */
   queryWaterway(latDeg:number,lonDeg:number,maxSearchM=55):WaterwayQuery|null{
+    return this.queryWaterwayMode(latDeg,lonDeg,maxSearchM,false);
+  }
+
+  /** Only exposed waterways participate in surface terrain and collision. */
+  querySurfaceWaterway(latDeg:number,lonDeg:number,maxSearchM=55):WaterwayQuery|null{
+    return this.queryWaterwayMode(latDeg,lonDeg,maxSearchM,true);
+  }
+
+  private queryWaterwayMode(latDeg:number,lonDeg:number,maxSearchM:number,surfaceOnly:boolean):WaterwayQuery|null{
     if(!Number.isFinite(maxSearchM)||maxSearchM<0)throw new RangeError('Invalid waterway search radius');
     // A wide channel may contain the query even outside the default radius.
     // Preserve the existing width eligibility rule in the spatial candidate search.
@@ -297,6 +313,8 @@ export class NarcoHydrologyIndex {
     let bestScore=Infinity,best:WaterwayQuery|null=null;
     let selected:WaterwaySegment|null=null,selectedT=0;
     for(const s of candidates){
+      // Filter before ranking so a nearby exposed channel remains discoverable.
+      if(surfaceOnly&&s.subsurface)continue;
       if(s.overviewKey&&this.detailedKeys.has(s.overviewKey))continue;
       if(s.seedLowerHaulover&&this.ingestedIds.has('rw_947451685'))continue;
       const hit=frame.distance(s,scratch);
@@ -304,7 +322,7 @@ export class NarcoHydrologyIndex {
       const distM=Math.sqrt(hit.distSq),score=distM-s.halfWidthM;
       if(score<bestScore){
         bestScore=score;selected=s;selectedT=hit.t;
-        best={distM,halfWidthM:s.halfWidthM,bedElevM:s.depthM,kind:s.kind};
+        best={distM,halfWidthM:s.halfWidthM,bedElevM:s.depthM,kind:s.kind,...(s.subsurface?{subsurface:true as const}:{})};
       }
     }
     // Only sample the raw DEM for the winning river, avoiding per-candidate

@@ -14,7 +14,9 @@ import * as THREE from 'three';
 
 import {WGS84_A} from '../constants.ts';
 import {FloatingOrigin} from '../geodesy/floatingOrigin.ts';
-import {geodeticToEcef, setEnuQuaternion} from '../geodesy/wgs84.ts';
+import {geodeticToEcef} from '../geodesy/wgs84.ts';
+// Renderer ENU orientation uses geodesy/enuQuaternion.ts; numerical WGS84 math stays in wgs84.ts.
+import {setEnuQuaternion} from '../geodesy/enuQuaternion.ts';
 import {GeodeticCoord} from '../types.ts';
 
 const RADIAL_SEGMENTS = 104;

@@ -2,11 +2,13 @@
  * File: src/planet/roadSidewalkSpans.ts — road sidewalk intervals and support.
  * Purpose: emit ordinary sidewalks and continuous lowered North Front landing and Albert commercial
  * crossing aprons using the same road edges and top triangles.
- * Responsibilities: finite cut intervals, curb-height transitions and registration.
+ * Responsibilities: finite cut intervals, residual polygon tops, curb-height transitions and registration.
+ * finiteSidewalkPolygonMesh.ts restores exact ordinary vehicle-cut residuals;
+ * other interval owners and protected landing policies retain precedence.
  * Non-responsibilities: identify new roads, survey driveways, edit source coordinates.
  * Layer: L3 geometry construction; caller owns buffers and collider arrays.
  * Depends on: chunkRoadMarkings.ts, chunkCorridorTypes.ts, roadSurfaceTriangles.ts,
- * chunkGeometryUtils.ts, worldCollisionSystem.ts, curbEdgePaint.ts. Consumer: chunkRoadBuilder.ts.
+ * meshQuadBuffer.ts (type), worldCollisionSystem.ts, curbEdgePaint.ts. Consumer: chunkRoadBuilder.ts.
  * Units: local metres, normalized arc parameter, WGS84 degrees, metres ASL.
  * Contract: ordinary segments retain existing exclusions; a recognized short bridge
  * landing or identified commercial way replaces missing trimmed spans with flush pavement and short curb ramps.
@@ -24,9 +26,11 @@
 import {emitCrossingPaint} from './roadCrossingPaint.ts';
 import {pedestrianOpenSpans} from './roadCrossingIntervals.ts';
 import {emitCurbEdgePaint} from './curbEdgePaint.ts';
+import {planFiniteSidewalkMesh,emitFiniteSidewalkMesh} from './finiteSidewalkPolygonMesh.ts';
+import type {PavementExclusionIndex} from './civilPavementClip.ts';
 import {emitContinuousSidewalkRibbon,lerpPt} from './chunkRoadMarkings.ts';
 import type {ResolvedRoadCorridor} from './chunkCorridorTypes.ts';
-import type {PosNormUvBuf} from './chunkGeometryUtils.ts';
+import type {PosNormUvBuf} from './meshQuadBuffer.ts';
 import type {SurfaceStripCollider} from './worldCollisionSystem.ts';
 import type {RoadSurfacePoint,createRoadSurfaceProjector} from './roadSurfaceTriangles.ts';
 
@@ -37,6 +41,7 @@ type Span={u0:number;u1:number;step0:number;step1:number};
 type Inputs={rc:ResolvedRoadCorridor;i:number;segLen:number;trimStart:number;trimEnd:number;
   step:number;width:number;v0:number;v1:number;left:Side;right:Side;landing:boolean;
   sideTrimStart?:readonly [number,number];sideTrimEnd?:readonly [number,number];
+  groundExclusions?:PavementExclusionIndex;
   curb:PosNormUvBuf;edgePaint?:PosNormUvBuf;sidePaint?:(left:boolean)=>PosNormUvBuf|undefined;crossingAsphalt?:PosNormUvBuf;crossingPaint?:PosNormUvBuf;strips:SurfaceStripCollider[];supportTriangles:ReturnType<typeof createRoadSurfaceProjector>};
 
 /** Cover the whole normalized landing, using zero curb height inside actual cut
@@ -67,6 +72,21 @@ export function emitRoadSidewalkSpans(c:Inputs):void{
     const [inA,inB,outA,outB]=isLeft?c.left:c.right;
     // A selected neutral/unknown side must not fall back to another side's paint.
     const paint=c.sidePaint?c.sidePaint(isLeft):c.edgePaint;
+    // Exact finite vehicle overlaps can restore the unaffected portion of an
+    // oblique cut. Use the original full-span diagonal, and retain every
+    // other cut (building, median, mapped path, apron, pruning) as a veto.
+    const exact=(isLeft?rc.leftSidewalkPolygons:rc.rightSidewalkPolygons)?.[i]??[];
+    const raisedA={...inA,y:inA.y+step},raisedB={...inB,y:inB.y+step};
+    const q=isLeft?[outA,raisedA,raisedB,outB] as const:[raisedA,outA,outB,raisedB] as const;
+    const polygon=!landing?planFiniteSidewalkMesh(q,step,start,end,cuts,exact,v0,v1,c.groundExclusions):null;
+    if(polygon){
+      emitFiniteSidewalkMesh(polygon,c.curb,step,isLeft,paint);
+      // The exact rendered triangles, never the analytic strip, own support.
+      if(polygon.triangles.length)c.strips.push({lat1:outA.lat,lon1:outA.lon,lat2:outB.lat,lon2:outB.lon,halfWidthM:width*.55,
+        startElevM:outA.asl,endElevM:outB.asl,kind:'sidewalk',roadName:(rc.road.name||'Urban Street')+' Sidewalk',roadWidthM:width,
+        triangles:polygon.triangles.map(([a,b,d])=>c.supportTriangles(a,b,d,d)[0])});
+      continue;
+    }
     const spans=landing?landingSidewalkSpans([...cuts,[0,start],[end,1]],segLen,step):
       sidewalkOpenSpans(start,end,cuts).map(([u0,u1])=>({u0,u1,step0:step,step1:step}));
     for(const {u0,u1,step0,step1} of spans){

@@ -14,7 +14,7 @@
  * core-dependencies.md; CHANGELOG v0.1.97-alpha candidate.
  */
 import {hasRoundaboutIdentity,planRoundaboutCurve,type RoundaboutCurvePlan} from './roundaboutCurvePlan.ts';
-import type {DetectedRoundabout} from './chunkRoundaboutBuilder.ts';
+import type {DetectedRoundabout} from './roundaboutDetection.ts';
 import type {CorridorVertex} from './chunkCorridorTypes.ts';
 import type {NarcoRoad} from '../world/worldRegistryTypes.ts';
 

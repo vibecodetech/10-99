@@ -15,9 +15,9 @@ import {
   ecefToGeodetic,
   geodesicDistanceMeters,
   geodeticToEcef,
-  getGeodeticNormal,
-  setEnuQuaternion,
-} from '../geodesy/wgs84.ts';
+  getGeodeticNormal} from '../geodesy/wgs84.ts';
+// Renderer ENU orientation uses geodesy/enuQuaternion.ts; numerical WGS84 math stays in wgs84.ts.
+import {setEnuQuaternion} from '../geodesy/enuQuaternion.ts';
 import {
   AMERICAS_ATLAS,
   resolveLocationContext,

@@ -31,6 +31,10 @@
  * v0.1.42 registers explicit unpaved road geometry in the same physical probe and disposal lifecycle.
  * v0.1.43 chunkMilepostBuilder.ts contributes source-backed signs and solid collision.
  * File: src/planet/narcoChunk3dManager.ts; L3 GPU and active collider ownership.
+ * Pending nativeGroundClearance.ts / chunkPhysicalOccupancy.ts own finite
+ * foliage occupancy and preserve legacy water/building clearance.
+ * Native assembly admission audit and geometry clearance are per residency;
+ * no permanent world mutation. Tests civil-native-occupancy.ts; uncommitted.
  * New dependencies: buildingNameSigns.ts, propBuildingClearance.ts; full resolved corridor passed to prop clearance.
  * Cached polygon clearance also protects generic biome foliage in visible resident chunks.
  * Units: WGS84 degrees, ECEF and chunk local metres. Tests: urban-detail-repair.ts.
@@ -53,9 +57,12 @@
  */
 
 import * as THREE from 'three';
+import {WGS84_MEAN_RADIUS} from '../constants.ts';
 
 import {FloatingOrigin} from '../geodesy/floatingOrigin.ts';
-import {geodeticToEcef, setEnuQuaternion} from '../geodesy/wgs84.ts';
+import {geodeticToEcef} from '../geodesy/wgs84.ts';
+// Renderer ENU orientation uses geodesy/enuQuaternion.ts; numerical WGS84 math stays in wgs84.ts.
+import {setEnuQuaternion} from '../geodesy/enuQuaternion.ts';
 import {localWgs84Metric} from '../geodesy/localWgs84Metric.ts';
 import {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
 import type {
@@ -89,6 +96,12 @@ import {buildChunkRoadsGeometry} from './chunkRoadBuilder.ts';
 import {ChunkGeodeticProjection} from './chunkGeodeticProjection.ts';
 import {probeChunkSurface} from './chunkSurfaceProbe.ts';
 import {assignWaterwayOwners, chunkAssetSignature} from './chunkResidencyPlan.ts';
+import {mergeResidentCivilEvidence} from './residentCivilEvidence.ts';
+import type {CivilSourceEvidence} from '../world/civilSourceEvidence.ts';
+import type {CivilCrossingAudit} from './civilCrossingMesh.ts';
+import type {CivilGroundAudit} from './civilGroundReplacement.ts';
+import {createNativeGroundClearance,type NativeGroundClearance} from './nativeGroundClearance.ts';
+import {isChunkPointOccupied} from './chunkPhysicalOccupancy.ts';
 import {ResidentCorridorCache} from './residentCorridorCache.ts';
 import {RevisionElevationMemo} from './constructionElevationMemo.ts';
 import {createConstructionElevationTrace,elevationTraceChanged,type ElevationTrace} from './constructionElevationTrace.ts';
@@ -120,6 +133,10 @@ interface LoadedChunkGpu {
   buildingRecords: BuildingInspectRecord[];
   corridor: ResolvedChunkCorridor;
   ownedCanals: ResolvedChunkCorridor['waterwaySegments'];
+  /** Native crossing evidence diagnostics, not a new permanent world asset. */
+  civilCrossingAudit:CivilCrossingAudit;
+  civilGroundAudit:CivilGroundAudit;
+  nativeGroundClear?:NativeGroundClearance;
   collisionBundle: ChunkCollisionBundle;
   debugOverlays: ChunkDebugOverlays | null;
   geometries: THREE.BufferGeometry[];
@@ -215,6 +232,18 @@ export class NarcoChunk3dManager extends THREE.Group {
     return probeChunkSurface([...this.loaded.values()].filter(e => e.group.visible).map(e => e.group), coord, origin);
   }
 
+  /** Expose actual resident crossing construction reports for developer
+   * inspection. No assertion of surveyed or complete crossing coverage. */
+  getCivilCrossingAudits():ReadonlyArray<{chunkId:string;audit:CivilCrossingAudit}>{
+    return [...this.loaded.values()].filter(e=>e.group.visible).map(e=>({chunkId:e.id,audit:e.civilCrossingAudit}));
+  }
+
+  /** Native ground admission is explicit; an absent or blocked review is
+   * not an implemented physical replacement. Read-only active diagnostics. */
+  getCivilGroundAudits():ReadonlyArray<{chunkId:string;audit:CivilGroundAudit}>{
+    return [...this.loaded.values()].filter(e=>e.group.visible).map(e=>({chunkId:e.id,audit:e.civilGroundAudit}));
+  }
+
   /** Only mask terrain where an actual visible channel mesh has been emitted. */
   getVisibleCanalSegments():ResolvedChunkCorridor['waterwaySegments']{
     if(!this.visible)return [];
@@ -273,6 +302,9 @@ export class NarcoChunk3dManager extends THREE.Group {
     if (signature !== this.ownershipSignature||chunks.some(c=>this.sourceInputs.get(c.id)!==c)) {
       const corridors = new Map<string, ResolvedChunkCorridor>();
       const roadOwners = assignRoadOwners(chunks);
+      // Evidence follows the active road owner even if the tagged crossing
+      // originally belongs to another resident source chunk.
+      const civilEvidence=mergeResidentCivilEvidence(chunks);
       const junctionOwners = new Map<string, string>();
       const junctionScores = new Map<string, number>();
       const ordered = [...chunks].sort((a, b) => a.id.localeCompare(b.id));
@@ -298,7 +330,7 @@ export class NarcoChunk3dManager extends THREE.Group {
       const next = new Map<string, string>();
       for (const chunk of ordered) {
         const corridor = corridors.get(chunk.id)!;
-        next.set(chunk.id, chunkAssetSignature(chunk, corridor, roadOwners, junctionOwners, waterOwners, this.constructionElevation));
+        next.set(chunk.id, chunkAssetSignature(chunk, corridor, roadOwners, junctionOwners, waterOwners, this.constructionElevation,civilEvidence));
       }
       for (const [id, entry] of this.loaded) {
         // The signature covers the resolved topology and source/ownership.
@@ -320,6 +352,7 @@ export class NarcoChunk3dManager extends THREE.Group {
           (id) => roadOwners.get(id) === chunk.id,
           (key) => junctionOwners.get(key) === chunk.id,
           (id) => waterOwners.get(id) === chunk.id,
+          civilEvidence,
         );
         this.assetSignatures.set(chunk.id, next.get(chunk.id)!);
       }
@@ -344,6 +377,7 @@ export class NarcoChunk3dManager extends THREE.Group {
     ownsRoad: (id: string) => boolean = () => true,
     ownsJunction: (key: string) => boolean = () => true,
     ownsWaterway: (id: string) => boolean = () => true,
+    civilEvidence: readonly CivilSourceEvidence[] = chunk.civilFeatures??[],
   ): void {
     const anchorLat = (chunk.bounds.minLat + chunk.bounds.maxLat) * 0.5;
     const anchorLon = (chunk.bounds.minLon + chunk.bounds.maxLon) * 0.5;
@@ -407,8 +441,13 @@ export class NarcoChunk3dManager extends THREE.Group {
 
     // 2. Build synchronized road/sidewalk/median/culvert/bridge meshes & colliders
     const roads = buildChunkRoadsGeometry(
-      chunk, anchorLat, anchorLon, metersPerLat, metersPerLon, trace, tracedCorridor, ownsRoad, ownsJunction
+      chunk, anchorLat, anchorLon, metersPerLat, metersPerLon, trace, tracedCorridor, ownsRoad, ownsJunction,civilEvidence
     );
+    // Index the actual accepted ground triangles once per GPU residency,
+    // not the obsolete mapped centerline or a separate speculative shape.
+    const nativeGroundClear=roads.civilGroundAudit.status==='replaced'?
+      createNativeGroundClearance(roads.strips.flatMap(s=>s.triangles??[]),
+        {lat:anchorLat,lon:anchorLon,my:metersPerLat,mx:metersPerLon,radiusM:WGS84_MEAN_RADIUS}):undefined;
     addMesh(roads.asphalt, this.materials.asphaltMat, false, true, true);
     addMesh(roads.unpaved, this.materials.unpavedMat, false, true, true);
     addMesh(roads.concreteRoad,this.materials.concreteRoadMat,false,true,true);
@@ -451,7 +490,7 @@ export class NarcoChunk3dManager extends THREE.Group {
 
     // 4. Build coordinated canals, anchored railings (+ barriers), lamps & greenery
     const props = buildChunkUrbanProps(
-      chunk, roads.roundabouts, anchorLat, anchorLon, metersPerLat, metersPerLon, trace, {...tracedCorridor, roads: corridor.roads.filter((road) => ownsRoad(road.road.id))}, ownsWaterway,tracedCorridor
+      chunk, roads.roundabouts, anchorLat, anchorLon, metersPerLat, metersPerLon, trace, {...tracedCorridor, roads: roads.civilGroundAudit.status==='replaced'?[]:corridor.roads.filter((road) => ownsRoad(road.road.id))}, ownsWaterway,tracedCorridor,nativeGroundClear
     );
     addMesh(props.waterSurface, this.materials.canalWaterMat, false, true);
     addMesh(props.embankmentConcrete, this.materials.concreteStructMat, false, true);
@@ -509,6 +548,9 @@ export class NarcoChunk3dManager extends THREE.Group {
       buildingRecords: buildings.inspectRecords,
       corridor,
       ownedCanals:corridor.waterwaySegments.filter(s=>s.kind==='canal'&&ownsWaterway(s.waterwayId)),
+      civilCrossingAudit:roads.civilCrossingAudit,
+      civilGroundAudit:roads.civilGroundAudit,
+      nativeGroundClear,
       collisionBundle,
       debugOverlays: null,
       geometries,
@@ -579,44 +621,13 @@ export class NarcoChunk3dManager extends THREE.Group {
     return best ? {...best, distanceM: bestDist} : null;
   }
 
+  /** Query active physical occupancy; native reviewed surfaces supersede raw
+   * road-width heuristics. The pure query owns neither GPU nor L2 state. */
   isPointOccupied(lat: number, lon: number): boolean {
     if(!this.visible||this.loaded.size===0)return false;
     const {metersPerLat:mLat,metersPerLon:mLon}=localWgs84Metric(lat);
-
-    for (const entry of this.loaded.values()) {
-      if (!entry.group.visible) continue;
-      const b = entry.data.bounds;
-      // Adjacent visible chunks may have roof envelopes crossing the cell boundary.
-      if (lat < b.minLat-6/mLat || lat > b.maxLat+6/mLat || lon < b.minLon-6/mLon || lon > b.maxLon+6/mLon) continue;
-      if(!entry.buildingClear((lon-entry.anchorLon)*entry.metersPerLon,-(lat-entry.anchorLat)*entry.metersPerLat,5.4))return true;
-      for (const road of entry.data.roads) {
-        const half = Math.max(3.5, (road.width || 6) * 0.5) + 2.4;
-        for (let i = 0; i < road.coords.length - 1; i++) {
-          const ax = (road.coords[i][1] - lon) * mLon;
-          const ay = (road.coords[i][0] - lat) * mLat;
-          const bx = (road.coords[i + 1][1] - lon) * mLon;
-          const by = (road.coords[i + 1][0] - lat) * mLat;
-          const dx = bx - ax;
-          const dy = by - ay;
-          const lenSq = dx * dx + dy * dy;
-          const t = lenSq > 1e-4 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / lenSq)) : 0;
-          if (Math.hypot(ax + t * dx, ay + t * dy) <= half) return true;
-        }
-      }
-      for (const ww of entry.data.waterways) {
-        const half = Math.max(3.0, (ww.width || 10) * 0.5) + 1.5;
-        for (let i = 0; i < ww.coords.length - 1; i++) {
-          const ax = (ww.coords[i][1] - lon) * mLon;
-          const ay = (ww.coords[i][0] - lat) * mLat;
-          const bx = (ww.coords[i + 1][1] - lon) * mLon;
-          const by = (ww.coords[i + 1][0] - lat) * mLat;
-          const dx = bx - ax;
-          const dy = by - ay;
-          const lenSq = dx * dx + dy * dy;
-          const t = lenSq > 1e-4 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / lenSq)) : 0;
-          if (Math.hypot(ax + t * dx, ay + t * dy) <= half) return true;
-        }
-      }
+    for(const entry of this.loaded.values()){
+      if(entry.group.visible&&isChunkPointOccupied(entry,lat,lon,mLat,mLon))return true;
     }
     return false;
   }

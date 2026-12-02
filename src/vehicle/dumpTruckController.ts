@@ -21,7 +21,9 @@ import {DumpTruckMesh} from './dumpTruckMesh.ts';
 import {offsetTruck,TruckWorld,type TruckPose} from './dumpTruckWorld.ts';
 import {FixedStepClock} from '../character/fixedStepClock.ts';
 import {clearCameraFraction} from '../character/cameraArm.ts';
-import {geodeticToEcef,ecefToGeodetic,setEnuQuaternion,geodesicDistanceMeters} from '../geodesy/wgs84.ts';
+import {geodeticToEcef,ecefToGeodetic,geodesicDistanceMeters} from '../geodesy/wgs84.ts';
+// Renderer ENU orientation uses geodesy/enuQuaternion.ts; numerical WGS84 math stays in wgs84.ts.
+import {setEnuQuaternion} from '../geodesy/enuQuaternion.ts';
 import type {FloatingOrigin} from '../geodesy/floatingOrigin.ts';
 import type {GeodeticCoord,PlayerTelemetry} from '../types.ts';
 export class DumpTruckController{

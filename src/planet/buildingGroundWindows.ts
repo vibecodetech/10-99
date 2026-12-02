@@ -6,11 +6,13 @@
  * Public planGroundWindows and emitWindowAssembly. Local east/up/south metres, WGS84 ASL.
  * Deterministic; no IO. Openings reserve jambs, lintel, sill and door clearance;
  * glass and frames are physical, not opaque texture painted on masonry.
+ * buildingAperture.ts supplies the exact reserved door interval.
  * Fixed glazing only; inferred placement, no source-survey or breakage/sash mechanic.
  * Eligible upper storeys reuse this same physical opening emitter; other
  * upper solid proxies remain explicitly incomplete. tests/building-two-storeys.ts. Knowledge world-reconstruction.md;
  * CHANGELOG.md v0.1.17-alpha. Status experimental, CI/owner acceptance pending.
  */
+import {doorInterval} from './buildingAperture.ts';
 import type {InteriorPoint,InteriorShell} from './buildingInteriorShell.ts';
 import type {BarrierSegmentCollider} from './worldCollisionSystem.ts';
 import {WGS84_MEAN_RADIUS} from '../constants.ts';
@@ -31,7 +33,7 @@ export function planGroundWindows(len:number,s:InteriorShell,index:number,wide:b
   const mid=.55+(i+.5)/count*(len-1.1),start=mid-width/2,end=mid+width/2;
   // Retain genuine structural masonry at corners and between the door/windows.
   if(start<.25||end>len-.25)continue;
-  if(index===s.entryEdge&&end>len/2-s.doorWidth/2-.25&&start<len/2+s.doorWidth/2+.25)continue;
+  if(index===s.entryEdge){const d=doorInterval(len,s.doorWidth,s.doorCenterM);if(!d)throw Error('Invalid glazing door aperture');if(end>d.start-.25&&start<d.end+.25)continue;}
   result.push({start,end,low,high});
  }
  return result;

@@ -6,13 +6,16 @@
  * Non-responsibilities: runtime events, dynamic nonliteral imports, Python
  * module resolution, full symbol/API graph, governed-LOC certification.
  * Architecture: build-time engineering tooling; no runtime dependency.
- * State: writes only generated-file-map.md. Requires Git and compatible JS AST parser.
+ * State: writes only generated-file-map.md. Requires compatible JS AST parser;
+ * tracked Git mode or explicit --archive-base=<frozen commit> local archive mode.
  * Parser: KNOWLEDGE_TYPESCRIPT_MODULE points to isolated TypeScript 5.9.3; app compiler unchanged.
  * Depends on: TypeScript parser, Node fs/path/child_process, tracked repository.
  * Consumers: .gitlab/ci/knowledge.yml, historical .github/workflows/knowledge-map.yml, .aistudio/knowledge/project_engineering_reference/README.md.
- * Public surface: node scripts/generateKnowledgeMap.mjs.
+ * Public surface: node scripts/generateKnowledgeMap.mjs [--archive-base=<sha>].
  * Invariants: deterministic sorted paths, no external requests; no fabricated edges.
- * Failure modes: missing checkout/dependency or unreadable tracked file fails.
+ * Failure modes: missing checkout/dependency, invalid archive identity or
+ * unreadable source fails. Archive mode maps present authored source and does
+ * not assert Git history, verify the supplied SHA, stage or commit changes.
  * Tests/evidence: prior CI 46091185252 failed on TS7 ScriptTarget; rerun workflow after repair.
  * Knowledge/ADR: .aistudio/knowledge/project_engineering_reference/artifacts/decision-log.md.
  * Units: physical lines, repository-relative paths; no geographic units.
@@ -22,7 +25,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
-import {pathToFileURL} from 'node:url';
+import {pathToFileURL,fileURLToPath} from 'node:url';
 
 // TypeScript 7 is the application compiler; the knowledge tool needs the JS AST API.
 // Use an isolated, pinned compatible parser supplied by CI or the local reviewer.
@@ -31,9 +34,23 @@ const parserModule=parserPath?await import(pathToFileURL(path.resolve(parserPath
 const ts=parserModule.default??parserModule;
 if(typeof ts.createSourceFile!=='function'||!ts.ScriptTarget)throw new Error('Knowledge map requires the TypeScript JS compiler API. Set KNOWLEDGE_TYPESCRIPT_MODULE to an isolated TypeScript 5.9.3 lib/typescript.js; see knowledge hub.');
 
-// Resolve from Git's actual root rather than assuming the caller's cwd.
-const root=execFileSync('git',['rev-parse','--show-toplevel'],{encoding:'utf8'}).trim();
-const tracked=execFileSync('git',['ls-files','-z'],{cwd:root,encoding:'utf8'}).split('\0').filter(Boolean).sort();
+// Default Git mode is unchanged. A downloaded repository archive has no
+// .git directory, so allow an explicit frozen-base label and enumerate the
+// real authored tree, including uncommitted additions, without staging files.
+const args=process.argv.slice(2),archiveArg=args.find(a=>a.startsWith('--archive-base='));
+if(args.some(a=>!a.startsWith('--archive-base='))||args.length>1)throw Error('Unknown knowledge map argument');
+const archiveBase=archiveArg?.slice('--archive-base='.length);
+if(archiveArg&&!/^[0-9a-f]{40}$/.test(archiveBase??''))throw Error('Invalid frozen archive base SHA');
+const root=archiveBase?path.resolve(fileURLToPath(new URL('..',import.meta.url))):execFileSync('git',['rev-parse','--show-toplevel'],{encoding:'utf8'}).trim();
+function walk(dir){
+  // Follow no symlinks; the source inventory is confined to authored roots.
+  return fs.readdirSync(path.join(root,dir),{withFileTypes:true}).flatMap(entry=>{
+    const relative=path.posix.join(dir,entry.name);
+    if(entry.isSymbolicLink())throw Error('Symlink in archive source inventory: '+relative);
+    return entry.isDirectory()?walk(relative):entry.isFile()?[relative]:[];
+  });
+}
+const tracked=archiveBase?['src','scripts','tests'].flatMap(walk).sort():execFileSync('git',['ls-files','-z'],{cwd:root,encoding:'utf8'}).split('\0').filter(Boolean).sort();
 const known=new Set(tracked);
 const authored=tracked.filter(p=>/^(src|scripts|tests)\//.test(p)&&/\.(?:[cm]?[jt]sx?|py|css)$/.test(p));
 const records=new Map();
@@ -89,8 +106,8 @@ const output='.aistudio/knowledge/project_engineering_reference/artifacts/genera
 const link=p=>'['+p+']('+path.posix.relative(path.posix.dirname(output),p)+')';
 const links=set=>[...(set??[])].sort().map(link).join('; ')||'—';
 const cell=s=>s.replace(/\|/g,'\\|').replace(/\r?\n/g,' ');
-const revision=execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim();
-const lines=['# Generated static dependency map','','HEAD at generation: '+revision+'. Working-tree source is read; review git status for uncommitted changes.','Physical LOC includes comments/blanks. Python/CSS and runtime relationships need manual analysis. Empty edges do not prove independence.','',
+const revision=archiveBase??execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim();
+const lines=['# Generated static dependency map','',archiveBase?'Uncommitted archive working tree; declared frozen base: '+revision+'. Present authored files scanned, no Git history or commit created.':'HEAD at generation: '+revision+'. Working-tree source is read; review git status for uncommitted changes.','Physical LOC includes comments/blanks. Python/CSS and runtime relationships need manual analysis. Empty edges do not prove independence.','',
 '| File | Physical LOC | Parser coverage | Imports | Imported by | External/unresolved | Named exports | Nonliteral calls |','|---|---:|---|---|---|---|---|---:|'];
 for(const [file,r] of records)lines.push('| '+link(file)+' | '+r.lines+' | '+r.coverage+' | '+links(r.direct)+' | '+links(reverse.get(file))+' | '+cell([...r.other].sort().join('; ')||'—')+' | '+cell([...r.declarations].sort().join('; ')||'—')+' | '+r.nonliteral+' |');
 lines.push('','## Physical-LOC review candidates','');

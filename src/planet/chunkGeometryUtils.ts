@@ -11,7 +11,7 @@
  *     flat numeric arrays with verified FrontSide CCW winding (`u × v`).
  *   - Convert flat buffers into GPU `THREE.BufferGeometry` instances cleanly.
  * Dependencies:
- *   - `three`.
+ *   - `three`, meshQuadBuffer.ts (numeric quad append re-export).
  * Invariants:
  *   - Right-handed counter-clockwise triangle winding (`FrontSide` outward).
  *   - Horizontal quads ordered `(leftA, rightA, rightB, leftB)` ALWAYS yield
@@ -23,11 +23,8 @@
 
 import * as THREE from 'three';
 
-export interface PosNormUvBuf {
-  pos: number[];
-  norm: number[];
-  uv: number[];
-}
+import {pushQuadUV,type PosNormUvBuf} from './meshQuadBuffer.ts';
+export {pushQuadUV,type PosNormUvBuf} from './meshQuadBuffer.ts';
 
 export interface PosNormUvColBuf extends PosNormUvBuf {
   col: number[];
@@ -62,46 +59,6 @@ export function toColoredBufferGeometry(
   geo.setAttribute('color', new THREE.Float32BufferAttribute(buf.col, 3));
   geo.computeBoundingSphere();
   return geo;
-}
-
-/**
- * Emits a 2-triangle counter-clockwise quad `(a, b, c)` + `(a, c, d)` with
- * exact outward normal `(b - a) × (d - a)`.
- * Horizontal road/water quads ordered `leftA -> rightA -> rightB -> leftB`
- * produce exact `+Y` upward normals.
- */
-export function pushQuadUV(
-  buf: PosNormUvBuf,
-  ax: number, ay: number, az: number,
-  bx: number, by: number, bz: number,
-  cx: number, cy: number, cz: number,
-  dx: number, dy: number, dz: number,
-  u0 = 0, v0 = 0, u1 = 1, v1 = 1
-): void {
-  const ux = bx - ax;
-  const uy = by - ay;
-  const uz = bz - az;
-  const vx = dx - ax;
-  const vy = dy - ay;
-  const vz = dz - az;
-  // Cross(u, v) = (b - a) × (d - a) matches CCW winding (a, b, c) + (a, c, d)
-  let nx = uy * vz - uz * vy;
-  let ny = uz * vx - ux * vz;
-  let nz = ux * vy - uy * vx;
-  const len = Math.hypot(nx, ny, nz) || 1;
-  nx /= len;
-  ny /= len;
-  nz /= len;
-
-  buf.pos.push(
-    ax, ay, az, bx, by, bz, cx, cy, cz,
-    ax, ay, az, cx, cy, cz, dx, dy, dz
-  );
-  for (let i = 0; i < 6; i++) buf.norm.push(nx, ny, nz);
-  buf.uv.push(
-    u0, v0, u1, v0, u1, v1,
-    u0, v0, u1, v1, u0, v1
-  );
 }
 
 /**

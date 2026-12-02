@@ -20,7 +20,9 @@ import {ChunkGeodeticProjection} from '../src/planet/chunkGeodeticProjection.ts'
 import {finiteBarrierContact} from '../src/planet/finiteBarrierContact.ts';
 import {WorldCollisionSystem} from '../src/planet/worldCollisionSystem.ts';
 import {FloatingOrigin} from '../src/geodesy/floatingOrigin.ts';
-import {geodeticToEcef,setEnuQuaternion} from '../src/geodesy/wgs84.ts';
+import {geodeticToEcef} from '../src/geodesy/wgs84.ts';
+// Renderer ENU orientation uses geodesy/enuQuaternion.ts; numerical WGS84 math stays in wgs84.ts.
+import {setEnuQuaternion} from '../src/geodesy/enuQuaternion.ts';
 import {WGS84_MEAN_RADIUS} from '../src/constants.ts';
 import {probeChunkSurface} from '../src/planet/chunkSurfaceProbe.ts';
 import type {NarcoChunkData} from '../src/world/worldRegistryTypes.ts';

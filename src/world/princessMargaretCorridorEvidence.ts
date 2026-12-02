@@ -1,7 +1,7 @@
 /**
  * File: src/world/princessMargaretCorridorEvidence.ts — exact corridor evidence.
  * L2 read-only historical/recording overlay, not a survey or source mutation.
- * Depends on worldRegistryTypes.ts. Consumers roadMarkingPolicy.ts and
+ * Depends on worldRegistryTypes.ts and reconciledCivilWayEvidence.ts. Consumers roadMarkingPolicy.ts and
  * canalTerminalGeometry.ts. Public princessMargaretDividedCarriageway,
  * observedPrincessMargaretTerminal. WGS84 degrees, deterministic, no IO.
  * Cisco Construction Main Street Works 9A (1996–98) identifies four lanes;
@@ -13,17 +13,14 @@
  * CHANGELOG v0.1.51-alpha. Candidate; dimensions and present-day paint open.
  */
 import type {NarcoRoad} from './worldRegistryTypes.ts';
-const endpoints:Readonly<Record<string,readonly[number,number,number,number]>>={
- w_25977641:[17.504466,-88.196158,17.507572,-88.196996],
- w_376125506:[17.507537,-88.197052,17.504521,-88.196483]
-};
-/** Restrict the historical four-lane inference to the exact mapped pair. */
+import {matchesReconciledCivilWay} from './reconciledCivilWayEvidence.ts';
+const pairedWays=new Set(['w_25977641','w_376125506']);
+/** Historical lane inference is bound to the complete reconciled pair. */
 export function princessMargaretDividedCarriageway(r:NarcoRoad):boolean{
- const v=endpoints[r.id],a=r.coords[0],b=r.coords.at(-1);
- if(!v||r.name!=='Princess Margaret Drive'||r.bridge||r.highway!=='secondary'||r.surface!=='concrete')return false;
+ if(!pairedWays.has(r.id)||!matchesReconciledCivilWay(r)||r.junction!==undefined)return false;
  if(r.lanes!==undefined&&r.lanes!==2)return false;
  if(r.oneway!==undefined&&!['yes','true','1','-1'].includes(r.oneway.toLowerCase()))return false;
- return a?.[0]===v[0]&&a[1]===v[1]&&b?.[0]===v[2]&&b[1]===v[3];
+ return true;
 }
 /** The observed transverse protection at the main canal's north end.
  * Match the existing derived endpoint, never create a new canal extent. */

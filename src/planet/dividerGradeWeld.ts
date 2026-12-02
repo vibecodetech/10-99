@@ -14,6 +14,8 @@
  * multi-height contact or impossible height query fails explicitly.
  * v0.1.114 uses metre-space edge projection for numerical contact witnesses;
  * thin faces no longer depend on a dimensionless barycentric tolerance.
+ * Uncommitted: preserve tiny finite original edges after sidewalk clipping;
+ * do not collapse a positive-area residual at the weld tolerance.
  * v0.1.115 shares finite contact membership with dividerFaceContact.ts.
  * Tests divider-area-reconstruction.ts; knowledge core-dependencies.md,
  * recording-audit-register.md; CHANGELOG v0.1.112 candidate.
@@ -36,7 +38,9 @@ export function compatibleReservationGrade(a:DividerFace,b:DividerFace,points:re
 /** Split only at actual finite contact points on this original edge. */
 function splitEdge(a:P,b:P,points:readonly XZ[]):XZ[]{
  const dx=b.x-a.x,dz=b.z-a.z,ls=dx*dx+dz*dz;
- if(ls<EPS*EPS)return [];
+ // A short but finite source edge can bound a narrow positive-area
+ // residual. Do not discard its original vertex at the weld tolerance.
+ if(ls<EPS*EPS)return [{x:a.x,z:a.z}];
  const len=Math.sqrt(ls),ts=[0];
  for(const p of points){
   const t=((p.x-a.x)*dx+(p.z-a.z)*dz)/ls;

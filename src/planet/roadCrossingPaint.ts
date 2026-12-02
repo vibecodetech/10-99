@@ -2,14 +2,14 @@
  * File: src/planet/roadCrossingPaint.ts
  * Purpose: render road-level provisional pedestrian marking across a lowered Albert crossing.
  * Layer L3 presentation; caller owns buffers, no collision or source data mutation.
- * Depends on chunkGeometryUtils.ts, roadSurfaceTriangles.ts. Consumer roadSidewalkSpans.ts.
+ * Depends on meshQuadBuffer.ts, roadSurfaceTriangles.ts. Consumer roadSidewalkSpans.ts.
  * Public: emitCrossingPaint. Units local metres, normalized span parameters.
  * Contract: paint lies on existing asphalt apron, no extra support; 2 mm lift.
  * Limits: inferred crossing markings, not a survey; only selected vehicle cut spans.
  * Tests: tests/hotel-crossings.ts; knowledge world-reconstruction.md; CHANGELOG.md.
  * Status: implemented, validation pending.
  */
-import {pushQuadUV,type PosNormUvBuf} from './chunkGeometryUtils.ts';
+import {pushQuadUV,type PosNormUvBuf} from './meshQuadBuffer.ts';
 import type {RoadSurfacePoint as P} from './roadSurfaceTriangles.ts';
 const mix=(a:P,b:P,t:number):P=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t+.002,z:a.z+(b.z-a.z)*t});
 /** Paint short zebra bands across the pedestrian direction on the asphalt itself. */

@@ -13,9 +13,13 @@
  * Tests: tests/inland-terrain-continuity.ts, tests/terrain-atlas-query-parity.ts.
  * Knowledge: artifacts/geodesy-physics.md, recording-audit-register.md; CHANGELOG.md.
  * v0.1.113: observedDryTerrain.ts applies bounded owner dry-ground evidence before channel carving; tests/recorded-dry-ground.ts.
- * Status: implemented candidate, runtime performance/owner acceptance unverified.
+ * Recorded dry-ground policy corrects height and mask independently; owner
+ * observations and synthesized urban fallback are not surveyed elevations.
+ * Tests recorded-dry-ground-policy.ts. Mapped channel carving retains precedence.
+ * Status: staged correction, full runtime/owner acceptance unverified.
+  * Surface carving uses narcoHydrology.querySurfaceWaterway; buried culverts are not exposed water.
  */
-import {observedDryTerrain} from './observedDryTerrain.ts';
+import {applyObservedDryGround} from './observedDryTerrain.ts';
 import {DEFAULT_SPAWN_BELIZE} from '../constants.ts';
 import type {DataProvenance} from '../types.ts';
 import {narcoElevationGrid} from '../world/narcoElevationGrid.ts';
@@ -170,7 +174,7 @@ export function sampleTerrainCore(latDeg:number,lonDeg:number,highDetail:boolean
   const inBelizeCityBox=inBelizeCityTerrainRegion(latDeg,lonDeg);
 
   const coastQuery = urbanDetail ? narcoHydrology.queryCoastline(latDeg, lonDeg) : null;
-  const waterQuery = urbanDetail ? narcoHydrology.queryWaterway(latDeg, lonDeg) : null;
+  const waterQuery = urbanDetail ? narcoHydrology.querySurfaceWaterway(latDeg, lonDeg) : null;
 
   if (coastQuery && coastQuery.absDistM < 620) {
     if (coastQuery.signedLandDistM < 0) {
@@ -242,10 +246,9 @@ export function sampleTerrainCore(latDeg:number,lonDeg:number,highDetail:boolean
   // Owner-confirmed dry residential ground overrides contradictory low DEM
   // or provisional coast classification only inside the documented envelope.
   // Genuine mapped channels retain priority and are carved below this step.
-  const correctedDry=observedDryTerrain(latDeg,lonDeg,elevationMeters);
-  if(correctedDry!==elevationMeters){
-    elevationMeters=correctedDry;landMask=Math.max(landMask,.06);
-  }
+  const correctedDry=applyObservedDryGround(latDeg,lonDeg,elevationMeters,landMask);
+  elevationMeters=correctedDry.elevation;landMask=correctedDry.landMask;
+  if(correctedDry.changed)provenance='procedural-detail';
 
   // Carve mapped rivers, canals, and urban drainage channels cleanly into terrain
   let insideWaterway = false;
@@ -280,7 +283,8 @@ export function sampleTerrainCore(latDeg:number,lonDeg:number,highDetail:boolean
     (!coastQuery || coastQuery.signedLandDistM >= -1.0)
   ) {
     isUrbanBelize = true;
-    if (persistedDemElev === null) provenance = 'surveyed-landmark';
+    // A synthetic fallback height has no survey provenance.
+    if (persistedDemElev === null) provenance = 'procedural-detail';
   }
 
   return {nx,ny,nz,elevationMeters,landMask,detailNoise,isUrbanBelize,isInlandWaterway,waterSurfaceElevM,provenance};

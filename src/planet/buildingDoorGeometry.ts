@@ -7,11 +7,13 @@
  * doorInteractionDistance, doorSweepClear. Local east/up/south metres, WGS84 ASL.
  * Deterministic, no IO. A single pose determines visible leaf and finite collider.
  * Inferred exterior and interior partition doors; no surveyed style, lock or animation.
+ * buildingAperture.ts supplies identical wall/leaf opening interval, including mapped offset.
  * Door remains initially open for compatibility. buildingRoomPartitions.ts supplies
  * distinct per-floor IDs and actual wall openings; tests building-room-partitions.ts.
  * Fail invalid geometry explicitly. Knowledge gameplay.md/world-reconstruction.md;
  * CHANGELOG.md v0.1.18-alpha; batched consumer buildingDoorBatch.ts. Status experimental.
  */
+import {doorInterval} from './buildingAperture.ts';
 import {WGS84_MEAN_RADIUS} from '../constants.ts';
 import type {InteriorPoint,InteriorShell} from './buildingInteriorShell.ts';
 import {createPosNormUvColBuf,pushColoredBox,toColoredBufferGeometry,type PosNormUvColBuf} from './chunkGeometryUtils.ts';
@@ -25,8 +27,9 @@ export const DOOR_THICKNESS_M=.08;
 export function createEntryDoor(id:string,ring:readonly InteriorPoint[],shell:InteriorShell):DoorDefinition{
  const a=ring[shell.entryEdge],b=ring[(shell.entryEdge+1)%ring.length];
  const dx=b.e-a.e,dz=b.s-a.s,len=Math.hypot(dx,dz),ux=dx/len,uz=dz/len;
- if(!Number.isFinite(len)||len<shell.doorWidth+1.2)throw Error('Invalid physical door '+id);
- const start=(len-shell.doorWidth)/2;
+ const interval=doorInterval(len,shell.doorWidth,shell.doorCenterM);
+ if(!interval)throw Error('Invalid physical door '+id);
+ const {start}=interval;
  return {id:id+':entry:'+shell.entryEdge,name:shell.name,hinge:{e:a.e+ux*start,s:a.s+uz*start},
   ux,uz,width:shell.doorWidth,height:shell.doorHeight,floorY:shell.floorY,
   lat:shell.lat,lon:shell.lon,my:shell.my,mx:shell.mx};

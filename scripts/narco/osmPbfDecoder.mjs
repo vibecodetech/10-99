@@ -12,8 +12,13 @@
  *   - Node.js built-in `node:fs` and `node:zlib` only.
  * Invariants:
  *   - Latitude/longitude returned in WGS84 decimal degrees.
- *   - Stream-oriented block callbacks keep peak memory bounded for country extracts.
+ *   - Block callbacks; the current implementation reads the complete PBF
+ *     file into memory before decoding (not bounded streaming IO).
+ *   - Optional includeUntaggedWays callback contract preserves multipolygon
+ *     members; consumer belizeOsmExtractor.mjs. Tests civil-relations.mjs.
  * Limitations:
+ *   - Validate complete blob framing, compressed size and signed offsets;
+ *     tests/osm-pbf-extraction.mjs exercises the actual decoder and extractor.
  *   - Supports standard raw and zlib OSM PBF blobs (used by Geofabrik extracts);
  *     LZMA/bzip2 PBF extensions are intentionally unsupported.
  */
@@ -22,6 +27,8 @@ import fs from 'node:fs';
 import zlib from 'node:zlib';
 
 const NANO_DEGREE = 1e-9;
+const MAX_HEADER_BYTES = 64 * 1024;
+const MAX_BLOB_BYTES = 32 * 1024 * 1024;
 
 function readVarint(buf, state) {
   let result = 0n;
@@ -90,29 +97,44 @@ function parseBlobHeader(buf, start, end) {
   return {type, datasize};
 }
 
+/** Decode only complete, supported OSM data blobs. A corrupt archive must
+ * not silently become a partial world. Enforce the PBF size ceilings before
+ * allocation and check the decompressed byte count against raw_size. */
 function extractBlobData(buf, start, end) {
   const state = {pos: start, end};
-  let rawSlice = null;
-  let zlibSlice = null;
+  let rawSlice = null, zlibSlice = null, rawSize = null;
   while (state.pos < state.end) {
-    const tag = readVarintNum(buf, state);
-    const field = tag >>> 3;
-    const wire = tag & 7;
-    if (field === 1 && wire === 2) {
+    const tag = readVarintNum(buf, state), field = tag >>> 3, wire = tag & 7;
+    if (field === 2 && wire === 0) {
+      rawSize = readVarintNum(buf, state);
+    } else if ((field === 1 || field === 3) && wire === 2) {
       const len = readVarintNum(buf, state);
-      rawSlice = buf.subarray(state.pos, state.pos + len);
+      if (!Number.isSafeInteger(len) || len < 1 || state.pos + len > end) throw Error('Invalid PBF blob payload length');
+      const bytes = buf.subarray(state.pos, state.pos + len);
       state.pos += len;
-    } else if (field === 3 && wire === 2) {
-      const len = readVarintNum(buf, state);
-      zlibSlice = buf.subarray(state.pos, state.pos + len);
-      state.pos += len;
+      if (field === 1) {
+        if (rawSlice) throw Error('Duplicate PBF raw payload');
+        rawSlice = bytes;
+      } else {
+        if (zlibSlice) throw Error('Duplicate PBF zlib payload');
+        zlibSlice = bytes;
+      }
+    } else if (field >= 4 && field <= 7) {
+      throw Error('Unsupported PBF blob compression');
     } else {
       skipField(buf, state, wire);
+      if (state.pos > end) throw Error('Truncated PBF blob field');
     }
   }
-  if (rawSlice) return rawSlice;
-  if (zlibSlice) return zlib.inflateSync(zlibSlice);
-  return null;
+  if (rawSlice && zlibSlice) throw Error('Conflicting PBF blob payloads');
+  if (rawSlice) {
+    if (rawSlice.length > MAX_BLOB_BYTES || rawSize !== null && rawSize !== rawSlice.length) throw Error('Invalid PBF raw payload size');
+    return rawSlice;
+  }
+  if (!zlibSlice || !Number.isSafeInteger(rawSize) || rawSize < 1 || rawSize > MAX_BLOB_BYTES) throw Error('Missing or invalid PBF compressed payload size');
+  const data = zlib.inflateSync(zlibSlice, {maxOutputLength: rawSize});
+  if (data.length !== rawSize) throw Error('PBF decompressed size mismatch');
+  return data;
 }
 
 function parseStringTable(buf, start, end) {
@@ -280,7 +302,10 @@ function parseWay(buf, start, end, ctx, handlers) {
     }
   }
 
-  if (keys.length === 0 || refDeltas.length < 2) return;
+  // Relation member geometry may be intentionally untagged. Preserve it
+  // only for consumers that explicitly request it; ordinary callers keep
+  // the previous tagged-way contract.
+  if ((!handlers.includeUntaggedWays && keys.length === 0) || refDeltas.length < 2) return;
   const tags = {};
   for (let i = 0; i < keys.length; i++) {
     tags[ctx.strings[keys[i]]] = ctx.strings[vals[i]];
@@ -396,9 +421,9 @@ function parsePrimitiveBlock(buf, handlers) {
     } else if (field === 17 && wire === 0) {
       granularity = readVarintNum(buf, state);
     } else if (field === 19 && wire === 0) {
-      latOffset = readVarintNum(buf, state);
+      latOffset = Number(BigInt.asIntN(64, readVarint(buf, state)));
     } else if (field === 20 && wire === 0) {
-      lonOffset = readVarintNum(buf, state);
+      lonOffset = Number(BigInt.asIntN(64, readVarint(buf, state)));
     } else {
       skipField(buf, state, wire);
     }
@@ -419,14 +444,15 @@ export function decodeOsmPbfFile(filePath, handlers) {
   let offset = 0;
   let blockCount = 0;
 
-  while (offset + 4 <= buf.length) {
+  while (offset < buf.length) {
+    if (offset + 4 > buf.length) throw Error('Truncated PBF frame length');
     const headerLen = buf.readUInt32BE(offset);
     offset += 4;
-    if (offset + headerLen > buf.length) break;
+    if (!headerLen || headerLen > MAX_HEADER_BYTES || offset + headerLen > buf.length) throw Error('Invalid or truncated PBF header');
 
     const header = parseBlobHeader(buf, offset, offset + headerLen);
     offset += headerLen;
-    if (offset + header.datasize > buf.length) break;
+    if (!Number.isSafeInteger(header.datasize) || header.datasize < 1 || header.datasize > MAX_BLOB_BYTES || offset + header.datasize > buf.length) throw Error('Invalid or truncated PBF blob');
 
     if (header.type === 'OSMData') {
       const data = extractBlobData(buf, offset, offset + header.datasize);
@@ -437,5 +463,6 @@ export function decodeOsmPbfFile(filePath, handlers) {
     }
     offset += header.datasize;
   }
+  if (!blockCount) throw Error('PBF archive has no OSMData blocks');
   return {blockCount, byteLength: buf.length};
 }

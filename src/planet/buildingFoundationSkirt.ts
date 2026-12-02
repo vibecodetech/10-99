@@ -9,11 +9,13 @@
  * Deterministic bounded sampling. Only close dry gaps under an existing
  * physical shell, leave its complete entrance aperture unchanged. Wet, buried,
  * nonfinite or >1.2 m inferred foundations stay explicitly unresolved.
+ * buildingAperture.ts supplies the same opening interval as the door and walls.
  * Mesh and barrier endpoints match; sampled terrain is not a survey, no
  * bearing capacity or true structural engineering claim. Issue #1;
  * knowledge world-reconstruction.md; CHANGELOG.md v0.1.23-alpha.
  * Status experimental; live terrain and owner acceptance pending.
  */
+import {doorInterval} from './buildingAperture.ts';
 import type {InteriorPoint,InteriorShell} from './buildingInteriorShell.ts';
 import type {PosNormUvColBuf} from './chunkGeometryUtils.ts';
 import type {BarrierSegmentCollider} from './worldCollisionSystem.ts';
@@ -41,7 +43,9 @@ export function emitDryFoundationSkirt(buf:PosNormUvColBuf,barriers:BarrierSegme
   if(len<.25)continue;
   // Preserve exact door opening, including jamb margins. No new threshold
   // collision is allowed to invalidate the existing entrance route.
-  const spans=i===s.entryEdge?[[0,Math.max(0,(len-s.doorWidth)/2-.12)],[Math.min(len,(len+s.doorWidth)/2+.12),len]]:[[0,len]];
+  const d=i===s.entryEdge?doorInterval(len,s.doorWidth,s.doorCenterM):null;
+  if(i===s.entryEdge&&!d)throw Error('Invalid foundation door aperture');
+  const spans=d?[[0,Math.max(0,d.start-.12)],[Math.min(len,d.end+.12),len]]:[[0,len]];
   const at=(d:number)=>({e:a.e+(b.e-a.e)*d/len,s:a.s+(b.s-a.s)*d/len});
   for(const [start,end] of spans){
    if(end-start<.05)continue;

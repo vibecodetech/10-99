@@ -29,6 +29,8 @@
  *   - Uses analytic WGS84 tangent-plane 2D capsules/strips/disks/polygons for
  *     local queries over active spatial cells; actual time depends on candidates.
  * File: src/planet/worldCollisionSystem.ts; owns L3 collider registry.
+ * Optional sourceRoadIds associates emitted vehicle tops with native crossing
+ * paint; civilCrossingMesh.ts consumes it, collision queries unchanged.
  * Consumers include characterController.ts, narcoChunk3dManager.ts and diagnostics.
  * Public camera query uses radius/altitude, not player body extents.
  * Tests: camera-clearance.ts, geodetic-bridge-traversal.ts, road-surface-parity.ts.
@@ -49,6 +51,7 @@
  * conservative latitude-bound padding; local planar contact remains approximate.
  * Tests: tests/world-metric-scale.ts; polar and antimeridian indexing not implemented.
  * Status: implemented, browser camera acceptance pending.
+  * Surface collision uses querySurfaceWaterway, excluding explicitly buried culverts.
  */
 
 import {narcoHydrology} from '../world/narcoHydrology.ts';
@@ -66,6 +69,8 @@ const CELL_LAT = 0.00036; // ~40 m spatial hash cell height
 const CELL_LON = 0.00038; // ~40 m spatial hash cell width at Belize latitude
 
 export interface SurfaceStripCollider {
+  /** Exact source road owners of native ground tops; paint association only. */
+  sourceRoadIds?:readonly string[];
   lat1: number;
   lon1: number;
   lat2: number;
@@ -524,7 +529,7 @@ export class WorldCollisionSystem {
     const cellKey = packCellKey(Math.floor(latDeg / CELL_LAT), Math.floor(lonDeg / CELL_LON));
 
     let bestColliderElev = -Infinity;
-    const waterway = rawTerrainElevM < 0 ? narcoHydrology.queryWaterway(latDeg, lonDeg) : null;
+    const waterway = rawTerrainElevM < 0 ? narcoHydrology.querySurfaceWaterway(latDeg, lonDeg) : null;
     let bestKind: SurfaceKind = 'terrain';
     if (rawTerrainElevM < 0) {
       bestKind = 'water_bed';

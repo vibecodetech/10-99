@@ -1,0 +1,6 @@
+Local TypeScript 5.8.3. Expanded six-root strict check exit 2, BLOCKED_DEPENDENCY:
+src/planet/buildingInteriorShell.ts(27,34): error TS2307: Cannot find module 'three' or its corresponding type declarations.
+src/planet/chunkBuildingSurfaces.ts(16,34): error TS2307: Cannot find module 'three' or its corresponding type declarations.
+src/planet/chunkGeometryUtils.ts(24,24): error TS2307: Cannot find module 'three' or its corresponding type declarations.
+src/planet/chunkRoadBuilder.ts(113,24): error TS2307: Cannot find module 'three' or its corresponding type declarations.
+Standalone civilFootprintGeometry.ts strict check exit 0 PASS.

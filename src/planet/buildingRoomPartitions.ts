@@ -5,6 +5,7 @@
  * Depends on buildingInteriorShell.ts, buildingDoorGeometry.ts, buildingStairPlan.ts,
  * buildingGroundWindows.ts, chunkGeometryUtils.ts and worldCollisionSystem.ts types.
  * Consumers: chunkBuildingBuilder.ts, tests/building-room-partitions.ts.
+ * buildingAperture.ts reserves mapped exterior positions; new room doors remain centered.
  * Public planRoomPartition, emitRoomPartition; east/up/south metres, WGS84 ASL.
  * Strict convex four-edge footprint, two clear regions, genuine hinged door,
  * reserved exterior apertures, entry sweep, stairs and landings. No cut through
@@ -14,6 +15,7 @@
  * Knowledge world-reconstruction.md; Issue #1; CHANGELOG v0.1.26-alpha.
  * Status experimental, inferred layout; CI/live acceptance pending.
  */
+import {doorInterval} from './buildingAperture.ts';
 import {emitInteriorWallEdge,type InteriorPoint,type InteriorShell} from './buildingInteriorShell.ts';
 import {createEntryDoor,type DoorDefinition} from './buildingDoorGeometry.ts';
 import {stairPoint,type TwoStoreyPlan} from './buildingStairPlan.ts';
@@ -39,7 +41,7 @@ function convex(ring:readonly InteriorPoint[]):boolean{
 }
 function openingClear(c:Input,index:number,along:number,len:number):boolean{
  // The same facade planner owns actual apertures; reserve jamb clearance.
- if(index===c.shell.entryEdge&&Math.abs(along-len/2)<c.shell.doorWidth/2+.35)return false;
+ if(index===c.shell.entryEdge){const d=doorInterval(len,c.shell.doorWidth,c.shell.doorCenterM);if(!d||along>d.start-.35&&along<d.end+.35)return false;}
  return planGroundWindows(len,c.shell,index,c.wideWindows).every(w=>along<w.start-.30||along>w.end+.30);
 }
 function flightClear(a:InteriorPoint,b:InteriorPoint,flight:TwoStoreyPlan):boolean{
@@ -70,7 +72,7 @@ export function planRoomPartition(c:Input):RoomPartition|null{
    if(c.level===0&&Math.abs(cross(a,b,entry)/len)<d.width+1.10)continue;
    // Reuse the existing finite wall and hinged door contracts. A full-width
    // door opening is reserved in the middle of the actual partition.
-   const divider={...shell,entryEdge:0,doorWidth:WIDTH,doorHeight:HEIGHT};
+   const divider={...shell,entryEdge:0,doorCenterM:undefined,doorWidth:WIDTH,doorHeight:HEIGHT};
    const leaf=createEntryDoor(c.id+':room:'+c.level,[a,b],divider);
    return {a,b,shell:divider,door:leaf};
   }

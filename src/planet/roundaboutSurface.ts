@@ -1,16 +1,18 @@
 /**
  * File: src/planet/roundaboutSurface.ts — circular road and exact island support.
- * L3 geometry; caller owns buffers and registry. Depends on chunkGeometryUtils.ts,
+ * L3 geometry; caller owns buffers and registry. Depends on meshQuadBuffer.ts,
  * roadSurfaceTriangles.ts, chunkCorridorTypes.ts, worldCollisionSystem.ts,
  * pedestrianDeckSupport.ts. Consumer chunkRoadBuilder.ts.
  * Local metres and WGS84 degrees; deterministic bounded tessellation.
+ * Source road IDs on strips preserve stitched-ring paint association;
+ * civilCrossingMesh.ts consumer, native-crossing-ladder.ts regression.
  * Road top/support share annular quads; island support reads actual upward faces.
  * No survey, approach widening, navigation or terrain mutation.
  * v0.1.96 compact paved core emits one nondegenerate triangle per sector;
  * no invented island, radial overlapping strips or analytic disk support.
  * Tests roundabout-curves.ts; world-reconstruction.md; CHANGELOG v0.1.55.
  */
-import {pushQuadUV,type PosNormUvBuf} from './chunkGeometryUtils.ts';
+import {pushQuadUV,type PosNormUvBuf} from './meshQuadBuffer.ts';
 import {createRoadSurfaceVertexProjector,createRoadSurfaceProjector} from './roadSurfaceTriangles.ts';
 import type {RoundaboutEnvelope} from './chunkCorridorTypes.ts';
 import type {SurfaceStripCollider} from './worldCollisionSystem.ts';
@@ -32,7 +34,7 @@ export function emitCircularCarriageway(buf:PosNormUvBuf,strips:SurfaceStripColl
   // Outer skirt follows the same chords; vertical faces confer no support.
   pushQuadUV(buf,w.x,w.y-.3,w.z,w.x,w.y,w.z,v.x,v.y,v.z,v.x,v.y-.3,v.z);
   const p=vertex(point(mid,a)),r=vertex(point(mid,b));
-  strips.push({lat1:p[0],lon1:p[1],lat2:r[0],lon2:r[1],halfWidthM:(outer-inner)/2,startElevM:p[2],endElevM:r[2],kind:'roundabout',roadName:name,roadWidthM:outer-inner,triangles:plan.compactPaved?[[vertex(u),vertex(v),vertex(w)]]:project(...q)});
+  strips.push({lat1:p[0],lon1:p[1],lat2:r[0],lon2:r[1],halfWidthM:(outer-inner)/2,startElevM:p[2],endElevM:r[2],kind:'roundabout',sourceRoadIds:rb.sourceRoadIds??[rb.roadId],roadName:name,roadWidthM:outer-inner,triangles:plan.compactPaved?[[vertex(u),vertex(v),vertex(w)]]:project(...q)});
  }
 }
 /** Read exact upward-facing island triangles, including dome height. */

@@ -84,6 +84,9 @@
  * v0.1.28: buildingRoofGeometry.ts consumes explicit or provisional ridge profile;
  * gable infill uses wall buffer and same wall/roof datum. tests/building-ridge-roofs.ts.
  *   - Tests: urban-engine-continuity.ts; parcel/architecture accuracy remains unverified.
+ * Native mappedBuildingEntrance.ts selects shared source positions; buildingEntryClearance.ts
+ * checks access, and typed grade status blocks unsafe occupied shells.
+ * Tests building-native-entry-mesh.ts. Uncommitted; actual Belize source not regenerated.
  * Limitations:
  *   - Procedurally approximates facades from OSM footprints, levels, and tags.
   * v0.1.33: structural ElevationSampler supports exact revision memo and dependency tracing;
@@ -95,6 +98,8 @@ import * as THREE from 'three';
 import {leoBradleyPublicFrontage} from '../world/leoBradleyFrontageEvidence.ts';
 import {buildStreetFrontageRanker} from './buildingStreetFrontage.ts';
 import {buildingGroundDatum} from './buildingGroundDatum.ts';
+import {normalizeMappedWallRing,selectMappedBuildingEntrance} from './mappedBuildingEntrance.ts';
+import {checkedBuildingEntryClearance} from './buildingEntryClearance.ts';
 import {resolveAlternateBuildingEntry} from './buildingAlternateEntry.ts';
 import {reportedBuildingLevels} from '../world/reportedBuildingLevels.ts';
 import {resolvePrincessHotelEvidence} from '../world/princessHotelEvidence.ts';
@@ -272,10 +277,13 @@ export function buildChunkBuildingsGeometry(
 
     if (
       ring.length > 3 &&
-      Math.hypot(ring[0].e - ring[ring.length - 1].e, ring[0].s - ring[ring.length - 1].s) < 0.2
+      Math.hypot(ring[0].e - ring[ring.length - 1].e, ring[0].s - ring[ring.length - 1].s) < (source.mappedEntrances!==undefined?1e-6:0.2)
     ) {
       ring.pop();
     }
+    // Native entrance nodes may subdivide a straight wall. Coalesce only
+    // redundant collinear wall vertices while retaining immutable source data.
+    if(source.mappedEntrances?.length&&!corrected)ring=normalizeMappedWallRing(ring);
     // Use the same source ASL datum as the compound construction pass.
     const datum=buildingGroundDatum(b,anchorLat,anchorLon,metersPerLat,metersPerLon,pipeline);
     if(ring.length<3||!datum)continue;
@@ -372,12 +380,24 @@ export function buildChunkBuildingsGeometry(
     // Exact Albert frontage chooses a wall facing the finite street segments.
     if(corrected)primaryEdgeIdx=findAlbertFrontageEdge(ring,chunk.roads,anchorLat,anchorLon,metersPerLat,metersPerLon)??primaryEdgeIdx;
 
-    // Apply generic entrance eligibility worldwide. Preserve the existing hotel
-    // fixture while its actual entrance and annex geometry remain unresolved.
+    // Prefer an exact shared source node to any inferred facade midpoint.
+    // A source restriction or ambiguous placement never authorizes an invented door.
+    const mapped=selectMappedBuildingEntrance(source.mappedEntrances,ring,
+      ([la,lo])=>({e:(lo-anchorLon)*metersPerLon,s:-(la-anchorLat)*metersPerLat}),hotel?2:spec.doorWidthM,hotel?2.35:spec.doorHeightM);
+    if(mapped.status==='mapped')primaryEdgeIdx=mapped.edge;
     const sampleElevation=(la:number,lo:number)=>pipeline.sampleElevation(la,lo);
-    const opening=createInteriorShell(ring,primaryEdgeIdx,plinthTopY,plinthTopY+spec.floorHeightM,anchorLat,anchorLon,metersPerLat,metersPerLon,b.name,hotel?2:spec.doorWidthM,hotel?2.35:spec.doorHeightM);
-    const entry=hotel?{shell:opening,note:'hotel pilot; approach unverified'}:
-      resolveGroundInterior({ring,edge:primaryEdgeIdx,floorY:plinthTopY,ceilingY:plinthTopY+spec.floorHeightM,lat:anchorLat,lon:anchorLon,my:metersPerLat,mx:metersPerLon,name:b.name,doorWidth:spec.doorWidthM,doorHeight:spec.doorHeightM,sampleElevation});
+    const doorWidth=mapped.status==='mapped'?mapped.widthM:hotel?2:spec.doorWidthM;
+    const doorHeight=mapped.status==='mapped'?mapped.heightM:hotel?2.35:spec.doorHeightM;
+    const doorCenterM=mapped.status==='mapped'?mapped.centerM:undefined;
+    const proposed=mapped.status==='unresolved'?null:createInteriorShell(ring,primaryEdgeIdx,plinthTopY,plinthTopY+spec.floorHeightM,anchorLat,anchorLon,metersPerLat,metersPerLon,b.name,doorWidth,doorHeight,doorCenterM);
+    const doorClear=(door:DoorDefinition)=>checkedBuildingEntryClearance(door,ring,
+      entryClearance(door.hinge.e+door.ux*door.width/2,door.hinge.s+door.uz*door.width/2,door.ux,door.uz,door.width/2),
+      sampleElevation,(e,z)=>buildingClearance(e,z,.025,b.id));
+    // Explicit source positions must pass both finite clearance and terrain access.
+    const opening=proposed&&(mapped.status!=='mapped'||doorClear(createEntryDoor(b.id,ring,proposed)))?proposed:null;
+    const entry=!opening?{shell:null,note:mapped.status==='absent'?'opening/headroom unresolved; solid proxy retained':mapped.note+'; physical opening/clearance unresolved'}:
+      hotel&&mapped.status==='absent'?{shell:opening,note:'hotel pilot; approach unverified'}:
+      resolveGroundInterior({ring,edge:primaryEdgeIdx,floorY:plinthTopY,ceilingY:plinthTopY+spec.floorHeightM,lat:anchorLat,lon:anchorLon,my:metersPerLat,mx:metersPerLon,name:b.name,doorWidth,doorHeight,doorCenterM,sampleElevation});
     // Admit an otherwise unreachable opening only with a complete dry physical
     // threshold plan, never through an overlapping building or mapped corridor.
     const approachFor=(door:DoorDefinition)=>{
@@ -390,7 +410,7 @@ export function buildChunkBuildingsGeometry(
       entry.shell=opening;entry.note='provisional physical threshold steps; surveyed access/layout unresolved';
     }
     // Retry only failed ordinary inferred entrances; reviewed frontage retains its policy.
-    if(!entry.shell&&!hotel&&!corrected){
+    if(!entry.shell&&!hotel&&!corrected&&mapped.status==='absent'){
       const fallback=resolveAlternateBuildingEntry({id:b.id,ring,preferred:primaryEdgeIdx,
         floorY:plinthTopY,ceilingY:plinthTopY+spec.floorHeightM,lat:anchorLat,lon:anchorLon,my:metersPerLat,mx:metersPerLon,
         name:b.name,doorWidth:spec.doorWidthM,doorHeight:spec.doorHeightM,sampleElevation,
@@ -399,6 +419,8 @@ export function buildChunkBuildingsGeometry(
         approachFor,rankedEdges});
       if(fallback){entry.shell=fallback.shell;entry.note=fallback.note;primaryEdgeIdx=fallback.shell.entryEdge;}
     }
+    // Keep explicit source provenance even after checked threshold or step construction.
+    if(mapped.status==='mapped')entry.note=mapped.note+' · '+entry.note;
     // Check actual terrain inside eligible shells, not only the entrance/center.
     // Never bury or fill real water or compromise the current access to hide a conflict.
     const grade=entry.shell?resolveInteriorGrade(ring,entry.shell,sampleElevation,
@@ -409,7 +431,7 @@ export function buildChunkBuildingsGeometry(
     // a claim of finished upper spaces. Corrected Albert rings use the same gate.
     const reportedLevels=reportedBuildingLevels(source);
     const plan=planBuildingConstruction({id:b.id,ring,candidate,wallTopY,levels:spec.levels,reportedLevels,
-      semantic:spec.semantic,gradeClear:Boolean(grade?.note.startsWith('sampled floor grade clear')||grade?.note.startsWith('sampled floor raised')),
+      semantic:spec.semantic,gradeClear:grade?.status==='clear'||grade?.status==='raised',
       compoundUnresolved:Boolean(hotel),footprintConflict:()=>footprintConflict(ring,b.id),clear:p=>buildingClearance(p.e,p.s,.10,b.id)});
     const {interior,stack:storeyStack,outcome}=plan;
     let approachNote='',foundationNote='';

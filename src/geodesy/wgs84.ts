@@ -1,5 +1,15 @@
-import * as THREE from 'three';
-
+/**
+ * File: src/geodesy/wgs84.ts — numerical geodesy independent of rendering.
+ * Shared engineering math; owns no state. WGS84 degrees/ECEF SI metres.
+ * Depends on ../constants.ts and ../types.ts; consumers include terrain,
+ * hydrologySegmentMetric.ts, localEnuOffset.ts, physicalMeasurements.ts,
+ * americasAtlas.ts, floatingOrigin.ts, and enuQuaternion.ts. Static map
+ * enumerates the full dependency set. Public conversion, ENU, cube-sphere,
+ * Vincenty distance and arc helpers. No Three.js, GPU state, IO or survey.
+ * Deterministic; Vincenty nonconvergence uses spherical distance fallback.
+ * Tests local-physical-offsets.ts, hydrology-metric-scale.ts, recorded-dry-ground.ts.
+ * Knowledge geodesy-physics.md. Uncommitted extraction: formulas unchanged.
+ */
 import {
   EARTH_MEAN_RADIUS,
   WGS84_A,
@@ -7,7 +17,7 @@ import {
   WGS84_E2,
   WGS84_F,
 } from '../constants.ts';
-import {EcefVec3, EnuBasis, GeodeticCoord} from '../types.ts';
+import type {EcefVec3, EnuBasis, GeodeticCoord} from '../types.ts';
 
 const DEG_TO_RAD = Math.PI / 180.0;
 const RAD_TO_DEG = 180.0 / Math.PI;
@@ -122,38 +132,6 @@ export function getEnuBasis(latDeg: number, lonDeg: number): EnuBasis {
     north: {x: -sinLat * cosLon, y: -sinLat * sinLon, z: cosLat},
     up: {x: cosLat * cosLon, y: cosLat * sinLon, z: sinLat},
   };
-}
-
-/**
- * Builds a Three.js Quaternion aligning local +X -> East, +Y -> Up, +Z -> South
- * (right-handed basis where -Z faces North and +Y points along outward geodetic normal).
- */
-export function setEnuQuaternion(
-  latDeg: number,
-  lonDeg: number,
-  outQuat: THREE.Quaternion,
-): THREE.Quaternion {
-  const basis = getEnuBasis(latDeg, lonDeg);
-  const m = _tempMat4.set(
-    basis.east.x,
-    basis.up.x,
-    -basis.north.x,
-    0,
-    basis.east.y,
-    basis.up.y,
-    -basis.north.y,
-    0,
-    basis.east.z,
-    basis.up.z,
-    -basis.north.z,
-    0,
-    0,
-    0,
-    0,
-    1,
-  );
-  outQuat.setFromRotationMatrix(m);
-  return outQuat;
 }
 
 /**
@@ -364,5 +342,3 @@ export function greatCircleArcEcef(
   }
   return points;
 }
-
-const _tempMat4 = new THREE.Matrix4();

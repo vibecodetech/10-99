@@ -33,6 +33,11 @@ for(const [patch,reason] of [
  const p=planBuildingConstruction({...input,...patch});assert.equal(p.outcome.reason,reason);
  assert.equal(p.stack,null);assert.ok(p.outcome.constructedLevels<2);
 }
+// A failed grade assessment must not emit even a provisional ground shell.
+const unsafe=planBuildingConstruction({...input,gradeClear:false});
+assert.equal(unsafe.interior,null);assert.equal(unsafe.outcome.constructedLevels,0);assert.equal(unsafe.outcome.status,'unresolved');
+const unsafeCompound=planBuildingConstruction({...input,gradeClear:false,compoundUnresolved:true});
+assert.equal(unsafeCompound.interior,null);assert.equal(unsafeCompound.outcome.reason,'grade-unresolved');
 assert.equal(unresolvedBuildingConstruction(6).constructedLevels,0);
 // Preserve a plausible occupied wall zone inside the existing short envelope,
 // not by scaling the world or silently raising the roof.

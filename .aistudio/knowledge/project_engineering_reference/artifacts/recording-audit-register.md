@@ -687,3 +687,7 @@ Inspection stations (rounded HUD camera/player positions, not surveyed defect bo
 ## 2026-12-01 — owner maximum-detail map and 3D comparison recordings
 
 See [mandatory maximum-detail reference acquisition](world-reconstruction.md#2026-12-01--mandatory-maximum-detail-reference-acquisition-and-physical-feature-reconstruction) for evidence timestamps, source audit, repair requirements and acceptance gates. No new gameplay code or source dataset changed in this documentation update.
+
+### Uncommitted repair continuation 8
+
+See [consolidated repair working record](consolidated-repair-working.md) and [priority source audit](uncommitted-priority-source-audit.json) for verified existing pack records and actual local integration. None of the nine owner priority locations has received completed native geometry or visual acceptance.

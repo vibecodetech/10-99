@@ -1,9 +1,17 @@
+import {isBuriedSourceWaterway,waterwayOverviewRecord} from './surfaceWaterwayOverview.mjs';
+import {rememberBuildingEntrance,buildingEntranceEvidence} from './buildingEntranceEvidence.mjs';
 import {sourceMilepost} from './sourceMilepost.mjs';
 import {buildingHeight} from './buildingHeight.mjs';
 import {waterwayWidth} from './waterwayWidth.mjs';
 import {roadSemantics} from './roadSemantics.mjs';
+import {captureCivilNode,captureCivilWay,roadSourceGeometry} from './civilSourceEvidence.mjs';
+import {sourceCoverageCells} from './civilSourceCoverage.mjs';
+import {createCivilRelationCollector,relationCoverage} from './civilRelationEvidence.mjs';
+import {captureSiteNode,captureSiteWay,siteCoverage,siteTags} from './siteSourceEvidence.mjs';
+import {createSiteRelationCollector} from './siteRelationEvidence.mjs';
 import {fallbackRoadWidthM} from '../../src/world/roadWidthDefaults.mjs';
 import {namedFacilityKind} from './namedFacilityKind.mjs';
+import {validSiteRing} from './siteRingGeometry.mjs';
 /**
  * NARCO System A — Belize OpenStreetMap Feature Extractor & Chunker
  *
@@ -14,15 +22,28 @@ import {namedFacilityKind} from './namedFacilityKind.mjs';
  *   0.02 deg x 0.02 deg NARCO chunk buckets, overview vectors, and search index.
  * Responsibilities:
  *   - Classify OSM nodes and ways into NARCO-native geographical structures.
- *   - Round coordinates to 6 decimal places (~0.1 m) for deterministic hashes.
- *   - Insert polylines into every touched chunk to eliminate chunk-boundary gaps.
+ *   - Preserve native PBF node coordinates in detailed records; round only
+ *     existing presentation/metadata coordinates where explicitly requested.
+ *   - Assign road segments to every actually intersected chunk, not only
+ *     chunks containing a vertex. Civil area coverage is conservative.
+ *   - Retain crossing/kerb/refuge/island/area tags and native source refs.
+ *   - Preserve local land-cover rings and finite waterway coverage; only
+ *     overview vectors are simplified. Cycleways retain actual path class.
+ *     Reject incomplete areas; tests/osm-pbf-extraction.mjs exercises import.
+ *     Incomplete civil evidence is not geometry; no inferred source detail.
  * Dependencies:
  *   - ./osmPbfDecoder.mjs, ./sourceArchive.mjs, ./roadSemantics.mjs.
  *   - Road widths retain provenance, lane count, service subtype and direction.
  *   - v0.1.50 uses src/world/roadWidthDefaults.mjs for missing source widths.
  *     Existing persisted packages require a reviewed reconstruction run.
  * File: scripts/narco/belizeOsmExtractor.mjs; L1 -> L2 data extraction.
- * Depends also on namedFacilityKind.mjs; consumer belizeWorldBuilder.mjs.
+ * Depends also on namedFacilityKind.mjs, civilSourceEvidence.mjs and
+ * civilSourceCoverage.mjs, civilRelationEvidence.mjs, siteSourceEvidence.mjs
+ * and siteRelationEvidence.mjs; consumer belizeWorldBuilder.mjs.
+ * Native architecture/water evidence is preserved separately; incomplete
+ * building outlines cannot become solid geometry. Tests site-source-evidence.mjs.
+ * Tests civil-source-evidence.mjs; world-reconstruction.md. Uncommitted
+ * acquisition/schema repair; source packs not regenerated.
  * New named facility/milepost metadata is preserved; no guessed identities.
  * Building footprints retain every source vertex in new imports.
  * Tests: urban-detail-repair.ts; CHANGELOG.md (0.1.11-alpha).
@@ -31,6 +52,7 @@ import {namedFacilityKind} from './namedFacilityKind.mjs';
  *   - Output ordering is deterministic across identical source inputs.
  * Limitations:
  *   - Processes nodes and ways within `BELIZE_BOUNDS`.
+  * surfaceWaterwayOverview.mjs excludes explicit buried culverts from exposed overview; detailed source retained.
  */
 
 import {decodeOsmPbfFile} from './osmPbfDecoder.mjs';
@@ -41,7 +63,7 @@ export const CHUNK_DEG = 0.02;
 const VALID_HIGHWAYS = new Set([
   'motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'unclassified',
   'residential', 'living_street', 'service', 'pedestrian', 'footway', 'track',
-  'path', 'trunk_link', 'primary_link', 'secondary_link', 'tertiary_link',
+  'path', 'cycleway', 'motorway_link', 'trunk_link', 'primary_link', 'secondary_link', 'tertiary_link',
 ]);
 const OVERVIEW_HIGHWAYS = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary']);
 const VALID_PLACES = new Set([
@@ -74,6 +96,12 @@ function inBelize(lat, lon) {
 function ensureChunk(chunkMap, lat, lon) {
   const row = Math.floor((lat - BELIZE_BOUNDS.minLat) / CHUNK_DEG);
   const col = Math.floor((lon - BELIZE_BOUNDS.minLon) / CHUNK_DEG);
+  return ensureChunkAtCell(chunkMap,row,col);
+}
+
+/** Source coverage already resolves exact indices; do not re-round a grid
+ * edge through a geographic midpoint and accidentally select another cell. */
+function ensureChunkAtCell(chunkMap,row,col) {
   const id = `bz_r${row}_c${col}`;
   let bucket = chunkMap.get(id);
   if (!bucket) {
@@ -92,12 +120,40 @@ function ensureChunk(chunkMap, lat, lon) {
       waterways: [],
       naturalAreas: [],
       pois: [],
+      civilFeatures: [],
+      siteFeatures: [],
     };
     chunkMap.set(id, bucket);
   }
   return bucket;
 }
 
+const sourceGrid={...BELIZE_BOUNDS,size:CHUNK_DEG};
+
+/** Source identities stay unique across chunk copies. Missing references
+ * remain explicit and unlocated source records are counted, not invented. */
+function recordCivilEvidence(record,chunkMap,stats) {
+  if(!record)return;
+  const cells=record.sourceType==='relation'?relationCoverage(record,sourceGrid):sourceCoverageCells(record.coordinates,sourceGrid,record.geometryKind);
+  if(!cells.length){stats.civilUnlocatedRecords++;return;}
+  stats.civilSourceRecords++;
+  if(record.geometryKind==='incomplete')stats.civilIncompleteRecords++;
+  for(const [row,col] of cells)ensureChunkAtCell(chunkMap,row,col).civilFeatures.push(record);
+}
+
+/** Preserve native buildings, entrances, interior tags and water-area
+ * records independently of legacy solid proxies and generalized land cover. */
+function recordSiteEvidence(record,chunkMap,stats){
+  if(!record)return;
+  const cells=siteCoverage(record,sourceGrid);
+  if(!cells.length){stats.siteUnlocatedRecords++;return;}
+  stats.siteSourceRecords++;
+  if(record.geometryKind==='incomplete'||record.relation?.issue)stats.siteIncompleteRecords++;
+  for(const [row,col] of cells)ensureChunkAtCell(chunkMap,row,col).siteFeatures.push(record);
+}
+
+/** Overview simplification is presentation only; detailed source records
+ * must never pass through this function. */
 function simplifyPolyline(pts, minDistDeg) {
   if (pts.length <= 2) return pts;
   const out = [pts[0]];
@@ -116,6 +172,9 @@ function simplifyPolyline(pts, minDistDeg) {
 
 export function extractBelizeOsm(pbfPath) {
   const nodeCoords = new Map();
+  const entranceNodes = new Map();
+  const civilRelations=createCivilRelationCollector();
+  const siteRelations=createSiteRelationCollector();
   const searchEntries = [];
   const overviewPeaks = [];
   const chunkMap = new Map();
@@ -131,14 +190,29 @@ export function extractBelizeOsm(pbfPath) {
     pois: 0,
     places: 0,
     peaks: 0,
+    civilSourceRecords: 0,
+    civilIncompleteRecords: 0,
+    civilUnlocatedRecords: 0,
+    roadPartialWays: 0,
+    siteSourceRecords: 0,
+    siteIncompleteRecords: 0,
+    siteUnlocatedRecords: 0,
+    buildingIncompleteOutlines: 0,
+    naturalIncompleteAreas: 0,
   };
 
   decodeOsmPbfFile(pbfPath, {
+    onRelation(id,members,tags){civilRelations.onRelation(id,members,tags);siteRelations.onRelation(id,members,tags);},
     onNode(id, lat, lon, tags) {
       stats.nodesParsed++;
       if (!inBelize(lat, lon)) return;
-      nodeCoords.set(id, [round6(lat), round6(lon)]);
+      // Native PBF precision is construction evidence, not map zoom.
+      nodeCoords.set(id, [lat, lon]);
       if (!tags) return;
+      // Shared boundary nodes persist with their owning building across chunk boundaries.
+      rememberBuildingEntrance(entranceNodes,id,lat,lon,tags);
+      recordCivilEvidence(captureCivilNode(id,lat,lon,tags),chunkMap,stats);
+      recordSiteEvidence(captureSiteNode(id,lat,lon,tags),chunkMap,stats);
 
       const name = tags.name || tags['name:en'] || '';
       const {place, natural, aeroway, amenity, tourism, historic} = tags;
@@ -241,8 +315,21 @@ export function extractBelizeOsm(pbfPath) {
   const namedRoadsSeen = new Set();
 
   decodeOsmPbfFile(pbfPath, {
+    includeUntaggedWays:true,
     onWay(id, refs, tags) {
+      civilRelations.onWay(id,refs,tags,nodeCoords);
+      siteRelations.onWay(id,refs,tags,nodeCoords);
+      // Untagged member ways supply geometry, not independent road records.
+      if(!Object.keys(tags).length)return;
       stats.waysParsed++;
+      // Capture explicit semantics even if the source way cannot yet form
+      // a complete shape. Never turn missing refs into a connecting chord.
+      const civil=captureCivilWay(id,refs,nodeCoords,tags);
+      recordCivilEvidence(civil,chunkMap,stats);
+      const site=captureSiteWay(id,refs,nodeCoords,tags);
+      recordSiteEvidence(site,chunkMap,stats);
+      // A missing/invalid outline remains source evidence, not a closed solid.
+      if(site?.roles.includes('building_outline')&&site.geometryKind!=='area')stats.buildingIncompleteOutlines++;
       const pts = [];
       for (const ref of refs) {
         const c = nodeCoords.get(ref);
@@ -253,7 +340,12 @@ export function extractBelizeOsm(pbfPath) {
       const {highway, building, waterway, natural, landuse, aeroway} = tags;
       const name = tags.name || tags['name:en'] || '';
 
-      if ((highway && VALID_HIGHWAYS.has(highway)) || aeroway === 'runway' || aeroway === 'taxiway') {
+      const explicitArea=civil?.roles.some(role=>role==='island_area'||role==='pavement_area');
+      if (!explicitArea && ((highway && VALID_HIGHWAYS.has(highway)) || aeroway === 'runway' || aeroway === 'taxiway')) {
+        // Explicit mapped areas are retained above, not extruded as a
+        // closed centerline ribbon. The future area planner owns surfaces.
+        const sourceGeometry=roadSourceGeometry(id,refs,nodeCoords);
+        if(!sourceGeometry.sourceGeometryComplete)stats.roadPartialWays++;
         const cls = highway || aeroway;
         const isBridge = Boolean(tags.bridge && tags.bridge !== 'no');
         const roadRecord = {
@@ -265,18 +357,16 @@ export function extractBelizeOsm(pbfPath) {
           ...roadSemantics(tags,fallbackRoadWidthM(cls,tags.service,tags.oneway)),
           bridge: isBridge,
           surface: tags.surface || '',
-          coords: pts,
+          ...sourceGeometry,
+          sourceTags:siteTags(tags),
         };
         stats.roads++;
         if (isBridge) stats.bridges++;
 
-        const touched = new Set();
-        for (const p of pts) {
-          const chunk = ensureChunk(chunkMap, p[0], p[1]);
-          if (!touched.has(chunk.id)) {
-            touched.add(chunk.id);
-            chunk.roads.push(roadRecord);
-          }
+        // Long straight source ways may cross a chunk without a vertex.
+        // Persist the same source identity in every intersected cell.
+        for(const [row,col] of sourceCoverageCells(roadRecord.coords,sourceGrid)) {
+          ensureChunkAtCell(chunkMap,row,col).roads.push(roadRecord);
         }
         if (OVERVIEW_HIGHWAYS.has(cls) || aeroway === 'runway') {
           overviewHighways.push({
@@ -305,7 +395,10 @@ export function extractBelizeOsm(pbfPath) {
         return;
       }
 
-      if (building && building !== 'no' && pts.length >= 3) {
+      if (building && building !== 'no') {
+        // Keep the prior incomplete record for repair; never bridge missing
+        // vertices, or close an unclosed source outline into a phantom wall.
+        if(site?.geometryKind!=='area')return;
         let sumLat = 0;
         let sumLon = 0;
         for (const p of pts) {
@@ -324,6 +417,7 @@ export function extractBelizeOsm(pbfPath) {
           center: [cLat, cLon],
           // Preserve mapped architecture vertices, not overview simplification.
           footprint: pts,
+          mappedEntrances: buildingEntranceEvidence(refs,entranceNodes),
         });
         stats.buildings++;
         // Named building ways participate in the internal Atlas immediately.
@@ -333,20 +427,18 @@ export function extractBelizeOsm(pbfPath) {
 
       if (natural === 'coastline') {
         stats.coastlines++;
-        overviewCoastlines.push(simplifyPolyline(pts, 0.0007));
-        const touched = new Set();
-        for (const p of pts) {
-          const chunk = ensureChunk(chunkMap, p[0], p[1]);
-          if (!touched.has(chunk.id)) {
-            touched.add(chunk.id);
-            chunk.waterways.push({id: `c_${id}`, name: name || 'Coastline', kind: 'coastline', width: 3, coords: pts});
-          }
-        }
+        const geometry=roadSourceGeometry(id,refs,nodeCoords);
+        overviewCoastlines.push(simplifyPolyline(geometry.coords, 0.0007));
+        // Retain full coastline chords in every intersected cell, including
+        // cells with no original coastline vertex. Overview stays generalized.
+        const record={id:`c_${id}`,name:name||'Coastline',kind:'coastline',width:3,coords:geometry.coords};
+        for(const [row,col] of sourceCoverageCells(record.coords,sourceGrid))ensureChunkAtCell(chunkMap,row,col).waterways.push(record);
         return;
       }
 
       if (waterway && VALID_WATERWAYS.has(waterway)) {
         stats.waterways++;
+        const geometry=roadSourceGeometry(id,refs,nodeCoords);
         const wRec = {
           id: `rw_${id}`,
           name,
@@ -354,18 +446,13 @@ export function extractBelizeOsm(pbfPath) {
           ...waterwayWidth(tags),
           // Preserve explicit enclosure evidence; unknown is not an open/closed assertion.
           ...(tags.covered==='yes'||tags.covered==='no'?{enclosure:{kind:tags.covered==='yes'?'covered':'open',source:'osm_covered',value:tags.covered}}:tags.tunnel==='culvert'?{enclosure:{kind:'covered',source:'osm_tunnel',value:tags.tunnel}}:{}),
-          coords: pts,
+          coords: geometry.coords,
         };
-        const touched = new Set();
-        for (const p of pts) {
-          const chunk = ensureChunk(chunkMap, p[0], p[1]);
-          if (!touched.has(chunk.id)) {
-            touched.add(chunk.id);
-            chunk.waterways.push(wRec);
-          }
-        }
-        if (waterway === 'river' || waterway === 'canal') {
-          overviewWaterways.push({name, kind: waterway, coords: simplifyPolyline(pts, 0.0022)});
+        // The physical channel uses the complete finite source run, never a
+        // synthetic chord over missing interior nodes or vertex-only coverage.
+        for(const [row,col] of sourceCoverageCells(wRec.coords,sourceGrid))ensureChunkAtCell(chunkMap,row,col).waterways.push(wRec);
+        if ((waterway === 'river' || waterway === 'canal')&&!isBuriedSourceWaterway(wRec)) {
+          overviewWaterways.push(waterwayOverviewRecord(wRec));
         }
         return;
       }
@@ -374,22 +461,26 @@ export function extractBelizeOsm(pbfPath) {
         (natural && VALID_NATURAL.has(natural) && natural) ||
         (landuse && VALID_LANDUSE.has(landuse) && landuse) ||
         '';
-      if (areaKind && pts.length >= 3) {
+      if (areaKind) {
+        // Local land cover is physical input. The former 0.00035-degree
+        // simplification dropped features spaced ~39 m apart in Belize City.
+        // Reject incomplete rings before constructing a false closing chord.
+        const native=refs.map(ref=>nodeCoords.get(ref)??null);
+        if(!validSiteRing(refs,native)){stats.naturalIncompleteAreas++;return;}
         stats.naturalAreas++;
-        const simplified = simplifyPolyline(pts, 0.00035);
-        if (areaKind === 'reef' || areaKind === 'shoal') {
-          overviewReefs.push(simplifyPolyline(pts, 0.0015));
-        }
-        const mid = simplified[Math.floor(simplified.length / 2)];
-        ensureChunk(chunkMap, mid[0], mid[1]).naturalAreas.push({
-          id: `na_${id}`,
-          name,
-          kind: areaKind,
-          coords: simplified,
-        });
+        if (areaKind === 'reef' || areaKind === 'shoal') overviewReefs.push(simplifyPolyline(pts, 0.0015));
+        const mid = native[Math.floor(native.length / 2)];
+        // Single owner preserves existing vegetation ownership. Exact area
+        // clipping/props across multiple chunks remains a separate task.
+        ensureChunk(chunkMap, mid[0], mid[1]).naturalAreas.push({id:`na_${id}`,name,kind:areaKind,coords:native});
       }
     },
   });
+
+  // Resolve selected relations only after all member ways have arrived.
+  // No member is treated as an independent surface simply because it closes.
+  for(const relation of civilRelations.records())recordCivilEvidence(relation,chunkMap,stats);
+  for(const relation of siteRelations.records(nodeCoords))recordSiteEvidence(relation,chunkMap,stats);
 
   const rankKind = (e) => {
     if (e.kind === 'city') return 0;

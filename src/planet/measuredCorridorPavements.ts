@@ -5,6 +5,7 @@
  * measuredPavementGeometry.ts, corridorPropClearance.ts, chunkResidencyPlan.ts.
  * Depends on princessMargaretMeasuredEvidence.ts, princessMargaretCorridorEvidence.ts,
  * chunkCorridorTypes.ts. Local east/south/up metres and WGS84 degrees.
+ * Depends also on reconciledCivilWayEvidence.ts for exact native station correspondence.
  * Public resolveMeasuredPavements, suppressMeasuredMedians, cutMeasuredPedestrianSpans,
  * pointInMeasuredPavement. Deterministic. Preserve actual wet intervals,
  * do not alter raw centerlines; finite scope and approximate georegistration.
@@ -19,6 +20,7 @@
 import {sliceMedianTaper} from './medianTaperProfile.ts';
 import {canRetainMedianCandidate} from './medianSpanLengthPolicy.ts';
 import {PM_MEASURED,PM_PAIR} from '../world/princessMargaretMeasuredEvidence.ts';
+import {reconciledCivilStation} from '../world/reconciledCivilWayEvidence.ts';
 import {princessMargaretDividedCarriageway} from '../world/princessMargaretCorridorEvidence.ts';
 import {pointToSegmentDist2D,type ResolvedRoadCorridor,type MedianStripSpec,type ResolvedChunkCorridor} from './chunkCorridorTypes.ts';
 import type {NarcoChunkData} from '../world/worldRegistryTypes.ts';
@@ -66,7 +68,8 @@ export function resolveMeasuredPavements(chunk:NarcoChunkData,roads:ResolvedRoad
  // east of the shared junction; taper to the existing ribbon at 24 m.
  const side=roads.find(r=>r.road.id==='w_113653030');
  if(side){
-  const origin=side.pts.find(p=>p.lat===17.505975&&p.lon===-88.196173);
+  const station=reconciledCivilStation(side.road,[17.505975,-88.196173]);
+  const origin=station?side.pts.find(p=>p.lat===station[0]&&p.lon===station[1]):undefined;
   const next=side.pts.filter(p=>p.e>(origin?.e??Infinity)).sort((a,b)=>a.e-b.e)[0];
   if(origin&&next){
    const dx=next.e-origin.e,dz=next.s-origin.s,len=Math.hypot(dx,dz);
@@ -86,8 +89,10 @@ export function resolveMeasuredPavements(chunk:NarcoChunkData,roads:ResolvedRoad
  }
  // Digitize the actual concave paved apron, not a rectangular parking lot.
  // Source location is a provisional registration at the lower service entry.
- if(chunk.roads.some(r=>r.id==='w_295699817'&&r.coords.some(p=>p[0]===PM_MEASURED.apronAnchor[0]&&p[1]===PM_MEASURED.apronAnchor[1]))){
-  const anchor=local(...PM_MEASURED.apronAnchor),scale=PM_MEASURED.apronPixelScaleM;
+ const service=chunk.roads.find(r=>r.id==='w_295699817');
+ const apronStation=service?reconciledCivilStation(service,PM_MEASURED.apronAnchor):null;
+ if(apronStation){
+  const anchor=local(...apronStation),scale=PM_MEASURED.apronPixelScaleM;
   const ring=PM_MEASURED.apronPixels.map(([px,py])=>{
    // The resolved chart returns east/south, not CorridorVertex e/s.
    const x=anchor.east+east.halfW+(px-832)*scale,z=anchor.south+(py-596)*scale;

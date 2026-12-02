@@ -1,7 +1,7 @@
 /**
  * File: src/planet/buildingFootprintConflictIndex.ts — indexed storey overlap candidates.
  * L3 construction; owns transient projected footprint buckets per chunk.
- * Depends on buildingStairPlan.ts (exact overlap predicate),
+ * Depends on buildingFootprintConflict.ts (exact overlap predicate),
  * buildingInteriorShell.ts and ../world/worldRegistryTypes.ts types.
  * Consumer chunkBuildingBuilder.ts; tests/building-footprint-index.ts.
  * Public buildFootprintConflictIndex. Local east/south metres, WGS84 degrees at input.
@@ -13,7 +13,7 @@
  * Knowledge core-dependencies.md, world-reconstruction.md; CHANGELOG v0.1.27-alpha.
  * Status experimental, CI and measured performance pending.
  */
-import {hasStoreyFootprintConflict} from './buildingStairPlan.ts';
+import {hasStoreyFootprintConflict} from './buildingFootprintConflict.ts';
 import type {InteriorPoint} from './buildingInteriorShell.ts';
 import type {NarcoBuilding} from '../world/worldRegistryTypes.ts';
 

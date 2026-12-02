@@ -296,3 +296,22 @@ Keep WGS84 source coordinates and building footprint dimensions immutable. For e
 ### v0.1.101 production divider-area replacement (2026-12-01)
 
 Owner rejected repeated/new median splits after v0.1.100. Recording 216.5s inspected at ten-second intervals; repeated cap/fragment pattern near roundabouts and recurring browser stall visible. Exact prior Cloudflare 9eae5199-3969-434e-8ef2-015575f5f569 100/100, 5382 records zero failures. Replaced live chunkRoadBuilder.ts per-strip emitMedianGeometry call with dividerAreaMesh.ts -> dividerAreaPlan.ts; raw dry/measured-filtered dividerCandidates from chunkCorridorTopology.ts and chunkCorridorTypes.ts. Planner consumes medianRoadFootprint.ts, medianFootprintIndex.ts, medianTaperProfile.ts, finitePolygonDifference.ts, medianPolygonBudget.ts, finiteBoundsIndex.ts, roundaboutCurvePlan.ts, polygonResidualBoundary.ts; emitter uses exact Float32 roadSurfaceTriangles.ts and material buffers. Union before exterior curb/turf inset; no old rounded emitter fallback. Legacy clipped/capped diagnostics and regression fixtures intentionally retained; full removal requires migrating diagnostic consumers and historical tests. New tests/divider-area-reconstruction.ts registered in validateGeometry.mjs; independent union area, perimeter and mesh/support, actual archive diagnostics, crossing and separate grade controls. No source gaps filled without evidence; no cross-chunk union, surveyed completeness or runtime acceptance. Budget failure explicitly aborts plan rather than generating split fallback; new runtime cost not measured. Full dependency inventory regeneration outstanding; Cloudflare/owner pending.
+
+### Uncommitted native acquisition and construction batch — continuation 8
+
+The exact frozen repository archive is now available locally and all accumulated guarded edits are applied. See [consolidated repair working record](consolidated-repair-working.md) for native binary import, archive source audit and integration evidence. Current world assets remain unchanged; actual detailed source acquisition, surveyed geometry and runtime acceptance are not complete.
+
+### Uncommitted mapped entrance integration
+Native building entries now have a shared-node L2 binding and a common L3 finite aperture across door/wall/foundation/window/threshold consumers in the local repair batch. Typed unsafe grade blocks occupancy; missing/ambiguous mapped geometry is unresolved. See [consolidated repair working record](consolidated-repair-working.md) for exact modules, tests and limitations. No surveyed building interiors, new Belize pack, or deployed repair is claimed.
+
+### Actual native source import (uncommitted)
+
+See [continuation 10](consolidated-repair-working.md#continuation-10--actual-native-belize-pbf-import-and-source-catalogue), [native source manifest](uncommitted-native-source-manifest.json), and [nine-corridor source evidence](uncommitted-native-priority-source-audit.json). Native source catalogue verified, construction-only; not runtime packs or accepted physical geometry.
+
+### Uncommitted exact sidewalk polygon refinement (continuation 15)
+
+See [consolidated-repair-working.md](consolidated-repair-working.md) for the verified native Cleghorn regression, finite polygon and grade-plane construction, current consumers, and blocked acceptance gates. The new path is ordinary-ground-only; conservative interval ownership remains for corner planning, drainage admission and protected structures. Actual source and tests are authoritative; this entry is not deployed or accepted.
+
+### Uncommitted median / sidewalk finite ownership (continuation 16)
+
+See [consolidated repair working log](consolidated-repair-working.md#continuation-16--coordinated-finite-median-and-sidewalk-ownership) and [validation results](uncommitted-repair-validation.json). Ordinary sidewalks now reserve actual numeric support triangles in the divider union before finishes; measured pavement and exclusions share validated finite triangulation. Archived native-context overlap tests PASS; complete rendering, cross-chunk ownership, performance, actual location accuracy and accessibility are not verified.
