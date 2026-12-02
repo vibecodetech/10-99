@@ -3,7 +3,8 @@
  * L3 pure geometry; owns immutable local-metre opening/shell records, not
  * meshes, collision registration, survey, access permissions or source data.
  * Depends on no modules. Consumers buildingInteriorShell.ts (compatibility
- * exports), buildingEntryPolicy.ts, buildingDoorGeometry.ts, buildingGroundWindows.ts,
+ * exports), buildingEntryPolicy.ts, buildingDoorDefinition.ts, buildingGradeSampling.ts,
+ * buildingGroundWindows.ts,
  * buildingFoundationSkirt.ts, buildingInteriorGrade.ts, buildingRoomPartitions.ts.
  * Public InteriorPoint, InteriorShell, createInteriorShell, doorInterval.
  * Local east/up/south metres, WGS84 degrees and ASL chart. Deterministic; no IO.

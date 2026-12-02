@@ -424,7 +424,19 @@ export function buildChunkBuildingsGeometry(
     // Check actual terrain inside eligible shells, not only the entrance/center.
     // Never bury or fill real water or compromise the current access to hide a conflict.
     const grade=entry.shell?resolveInteriorGrade(ring,entry.shell,sampleElevation,
-      raised=>approachFor(createEntryDoor(b.id,ring,raised))!==null):null;
+      raised=>approachFor(createEntryDoor(b.id,ring,raised))!==null,
+      // Only the inferred hotel pilot has an unbuilt upper mass available for
+      // a ceiling adjustment. Never relocate a mapped or corrected entrance.
+      hotel&&mapped.status==='absent'&&!corrected?{ceilingLimitY:wallTopY-.15,resolve:(floorY,ceilingY)=>{
+        const ranked=rankStreetFrontage(ring,Math.max(2.6,doorWidth+1.2));
+        if(!ranked.length)return null;
+        return resolveAlternateBuildingEntry({id:b.id,ring,preferred:primaryEdgeIdx,floorY,ceilingY,
+          lat:anchorLat,lon:anchorLon,my:metersPerLat,mx:metersPerLon,name:b.name,doorWidth,doorHeight,sampleElevation,
+          clear:(e,z)=>buildingClearance(e,z,.025,b.id),
+          externalClearance:d=>entryClearance(d.hinge.e+d.ux*d.width/2,d.hinge.s+d.uz*d.width/2,d.ux,d.uz,d.width/2),
+          approachFor,rankedEdges:ranked})?.shell??null;
+      }}:undefined):null;
+    if(grade?.status==='raised')primaryEdgeIdx=grade.shell.entryEdge;
     const candidate=grade?.shell??entry.shell;
     // All ordinary buildings share one occupied-space decision. Named
     // compound evidence supplies an explicit unresolved constraint, never

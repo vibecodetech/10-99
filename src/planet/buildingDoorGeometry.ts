@@ -1,7 +1,7 @@
 /**
  * File: src/planet/buildingDoorGeometry.ts — physical hinged door contract.
  * L3 construction; owns immutable door definitions, not interaction or persistence.
- * Depends on buildingInteriorShell.ts types, chunkGeometryUtils.ts, ../constants.ts,
+ * Depends on buildingDoorDefinition.ts, buildingAperture.ts types, chunkGeometryUtils.ts, ../constants.ts,
  * worldCollisionSystem.ts types; consumers chunkBuildingBuilder.ts, buildingDoorRuntime.ts,
  * tests/building-openings.ts. Public createEntryDoor, doorPose, doorBarrier, emitDoorGeometry, doorMesh,
  * doorInteractionDistance, doorSweepClear. Local east/up/south metres, WGS84 ASL.
@@ -13,27 +13,15 @@
  * Fail invalid geometry explicitly. Knowledge gameplay.md/world-reconstruction.md;
  * CHANGELOG.md v0.1.18-alpha; batched consumer buildingDoorBatch.ts. Status experimental.
  */
-import {doorInterval} from './buildingAperture.ts';
 import {WGS84_MEAN_RADIUS} from '../constants.ts';
-import type {InteriorPoint,InteriorShell} from './buildingInteriorShell.ts';
+import type {InteriorPoint} from './buildingAperture.ts';
 import {createPosNormUvColBuf,pushColoredBox,toColoredBufferGeometry,type PosNormUvColBuf} from './chunkGeometryUtils.ts';
 import type {BarrierSegmentCollider} from './worldCollisionSystem.ts';
 import type {GeodeticCoord} from '../types.ts';
 
-export type DoorDefinition={id:string;name:string;hinge:InteriorPoint;ux:number;uz:number;
- width:number;height:number;floorY:number;lat:number;lon:number;my:number;mx:number};
+export {createEntryDoor,type DoorDefinition} from './buildingDoorDefinition.ts';
+import type {DoorDefinition} from './buildingDoorDefinition.ts';
 export const DOOR_THICKNESS_M=.08;
-
-export function createEntryDoor(id:string,ring:readonly InteriorPoint[],shell:InteriorShell):DoorDefinition{
- const a=ring[shell.entryEdge],b=ring[(shell.entryEdge+1)%ring.length];
- const dx=b.e-a.e,dz=b.s-a.s,len=Math.hypot(dx,dz),ux=dx/len,uz=dz/len;
- const interval=doorInterval(len,shell.doorWidth,shell.doorCenterM);
- if(!interval)throw Error('Invalid physical door '+id);
- const {start}=interval;
- return {id:id+':entry:'+shell.entryEdge,name:shell.name,hinge:{e:a.e+ux*start,s:a.s+uz*start},
-  ux,uz,width:shell.doorWidth,height:shell.doorHeight,floorY:shell.floorY,
-  lat:shell.lat,lon:shell.lon,my:shell.my,mx:shell.mx};
-}
 
 /** Clockwise footprint: right-hand normal points inward in east/south axes. */
 export function doorPose(d:DoorDefinition,open:boolean){

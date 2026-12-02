@@ -4,7 +4,8 @@
  * elevation, material, rendering, persistence, network or runtime state.
  * Depends on no modules. Consumers civilConstructionPlan.ts,
  * civilCrossingProjection.ts, dividerPhysicalExclusions.ts and
- * measuredPavementGeometry.ts; tests/civil-physical-footprints.ts.
+ * measuredPavementGeometry.ts, buildingGradeSampling.ts;
+ * tests/civil-physical-footprints.ts, tests/building-compound-grade.ts.
  * Generic triangulation retains original vertex objects, including grade.
  * Public CivilXZ, CivilTriangle, civilArea, triangulateCivilRing,
  * intersectCivilConvex. East/south metres; negative winding is upward.

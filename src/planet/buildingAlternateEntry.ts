@@ -1,20 +1,21 @@
 /**
  * File: src/planet/buildingAlternateEntry.ts — alternate physical entrance.
  * L3 read-only plan; no survey, geometry, source mutation, runtime state or IO.
- * Depends on buildingEntryClearance.ts, buildingEntryPolicy.ts, buildingInteriorShell.ts, buildingDoorGeometry.ts,
+ * Depends on buildingEntryClearance.ts, buildingEntryPolicy.ts, buildingAperture.ts, buildingDoorDefinition.ts,
  * buildingEntryApproach.ts, propBuildingClearance.ts. Consumer chunkBuildingBuilder.ts.
  * Public resolveAlternateBuildingEntry; local metres, WGS84 ASL.
  * Only failed inferred ordinary entrances, max 12 alternate edges; v0.1.47
  * prioritize and restrict to street-facing candidates when evidence exists;
  * longest first only without a street ranking.
  * Require dry checked threshold/physical steps and exterior/inward swing clearance;
- * do not replace reviewed hotel or corrected Albert frontage. Deterministic.
+ * do not replace mapped or corrected frontage; caller may replan inferred
+ * unbuilt hotel hall only within checked grade/envelope limits. Deterministic.
  * Tests building-ground-access.ts; knowledge world-reconstruction.md;
  * CHANGELOG v0.1.46-alpha. Candidate; actual entrance locations unverified.
  */
 import {resolveGroundInterior} from './buildingEntryPolicy.ts';
-import {createInteriorShell,type InteriorPoint,type InteriorShell} from './buildingInteriorShell.ts';
-import {createEntryDoor,type DoorDefinition} from './buildingDoorGeometry.ts';
+import {createInteriorShell,type InteriorPoint,type InteriorShell} from './buildingAperture.ts';
+import {createEntryDoor,type DoorDefinition} from './buildingDoorDefinition.ts';
 import type {EntryApproach} from './buildingEntryApproach.ts';
 import {checkedBuildingEntryClearance} from './buildingEntryClearance.ts';
 type Input={id:string;ring:readonly InteriorPoint[];preferred:number;floorY:number;ceilingY:number;
