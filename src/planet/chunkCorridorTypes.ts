@@ -28,6 +28,8 @@
  * caller clips the complete core before caps/joins. Without ring evidence,
  * retain old exclusion. No source movement, survey or IO. Candidate.
  * v0.1.111 carries upstream pairedSinglePassage evidence to marking policy.
+ * legacyPairedWidthPeers carries reciprocal broad identity to physical divider
+ * grouping and finite side ownership, separate from narrow passage/traffic semantics.
  * v0.1.105 distinguishes physical through sections from non-junction continuations.
  * roadContinuationNodes.ts assigns; roadMiterSection.ts selects by actual owner.
  * v0.1.102 production dividerEdgeCells.ts owns area inference; the legacy
@@ -233,6 +235,8 @@ export interface ResolvedRoadCorridor {
   pairedCarriagewayIntervals?:Array<Array<[number,number]>>;
   /** Upstream corroborated narrow paired source, independent of physical divider coverage. */
   pairedSinglePassage?:boolean;
+  /** Reciprocal admitted broad source IDs; transient evidence, not lane count. */
+  legacyPairedWidthPeers?:ReadonlySet<string>;
   /** Measured circular approach: finite side cuts permit exterior sidewalk emission. */
   roundaboutSidewalkIntervals?:boolean[];
 }

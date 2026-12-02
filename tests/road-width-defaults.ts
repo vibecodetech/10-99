@@ -9,7 +9,19 @@
  * v0.1.111 tests short connected source subdivision width and mesh/support parity.
  * v0.1.110 paired width inference with arbitrary identity, actual emitted mesh/support,
  * negative source controls and exact archived witnesses. Knowledge world-reconstruction.md; CHANGELOG v0.1.50. Candidate.
+ * Imports broad-paired-widths.ts for separate broad width context and native boundaries;
+ * reciprocal-width-coverage.ts, reciprocal-segment-coverage.ts and
+ * reciprocal-station-coverage.ts reject unilateral or non-shared station
+ * evidence before admission. narrow-mutual-stations.ts checks the same
+ * finite geometry in the legacy narrow-width path and archived source group.
+ * integrated-carriageway-reconciliation.ts covers combined physical fits and source protections.
  */
+import './broad-paired-widths.ts';
+import './reciprocal-width-coverage.ts';
+import './reciprocal-segment-coverage.ts';
+import './reciprocal-station-coverage.ts';
+import './narrow-mutual-stations.ts';
+import './integrated-carriageway-reconciliation.ts';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as T from 'three';

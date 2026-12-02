@@ -1,7 +1,7 @@
 /**
  * File: src/planet/roadDimensionPolicy.ts — canonical detailed road/deck width.
  * L2-derived engineering policy; owns immutable width result and provenance.
- * Depends on ../world/worldRegistryTypes.ts, ../world/reconstructionCorrections.ts,
+ * Depends on roadProvisionalWidthEvidence.ts, ../world/worldRegistryTypes.ts, ../world/reconstructionCorrections.ts,
  * swingBridgeAssembly.ts. Consumers chunkCorridorTypes.ts (compatibility export),
  * chunkBridgeBuilder.ts, chunkPedestrianBridge.ts, tests/road-dimension-policy.ts.
  * Public resolveRoadDimensions, getEffectiveRoadWidth, isPedestrianOverpass.
@@ -18,12 +18,15 @@
  * v0.1.111 explicit one-lane/one-way narrow estimates also bypass two-way
  * class minima, independent of median presence. v0.1.110 accepts global finite opposing-carriageway context from pairedCarriagewayDimensions.ts;
  * avoids unsupported two-way class expansion for corroborated narrow legacy estimates.
+ * Milestone 1: separate broad paired legacy context preserves the raw width
+ * without claiming a single passage; no explicit/measured width is replaced.
  * v0.1.100 exact archived Central American Boulevard transverse connector
  * retains its 4m estimate; tests civil-finish-paint.ts. Not a surveyed width.
  * Invalid explicit source width fails; missing legacy width uses a provisional
  * fallback. No surveyed road width, grade, lane geometry or L2 persistence claim.
  * Knowledge unified-construction.md; CHANGELOG v0.1.32-alpha. CI pending.
  */
+import {broadPairedWidthCandidate,legacyCarriagewayClassMinimumM} from './roadProvisionalWidthEvidence.ts';
 import {archivedBoulevardCrossingWidth} from '../world/boulevardCrossingWidthEvidence.ts';
 import {measuredSaintJosephConnectorWidth} from '../world/princessMargaretMeasuredEvidence.ts';
 import {archivedNorthernApproachWidth} from '../world/roundaboutApproachWidthEvidence.ts';
@@ -42,7 +45,7 @@ export function isPedestrianOverpass(road:NarcoRoad):boolean{
 }
 /** Resolve one width for topology, actual surface mesh and collision. Local
  * evidence overlays remain guarded inputs rather than hidden renderer rules. */
-export function resolveRoadDimensions(road:NarcoRoad,pairedSinglePassage=false):RoadDimensionResult{
+export function resolveRoadDimensions(road:NarcoRoad,pairedSinglePassage=false,pairedLegacyWidth=false):RoadDimensionResult{
  const pedestrianDeck=road.bridge&&isPedestrianOverpass(road);
  const result=(widthM:number,basis:RoadDimensionResult['basis']):RoadDimensionResult=>{
   if(!Number.isFinite(widthM)||widthM<=0)throw Error('Invalid resolved road width: '+road.id);
@@ -78,11 +81,13 @@ export function resolveRoadDimensions(road:NarcoRoad,pairedSinglePassage=false):
  const oneWay=['yes','true','1','-1'].includes((road.oneway??'').trim().toLowerCase());
  const singlePassage=road.lanes===1||oneWay&&road.lanes===undefined||pairedSinglePassage&&!road.bridge&&road.lanes===undefined;
  if(singlePassage&&!FOOTWAYS.includes(road.highway)&&!road.widthEvidence&&base>=3&&base<=4.5)return result(base,'legacy-estimate');
+ // A corroborated broad estimate retains its source value, not a guessed
+ // narrower target or the single-passage classification used by paint.
+ if(pairedLegacyWidth&&broadPairedWidthCandidate(road))return result(base,'legacy-estimate');
+ const floor=legacyCarriagewayClassMinimumM(road.highway);
+ if(floor!==null)return result(Math.max(floor,base),'legacy-estimate');
  let width:number;
  switch(road.highway){
-  case 'primary':case 'trunk':case 'motorway':width=Math.max(8.4,base);break;
-  case 'secondary':width=Math.max(7.4,base);break;
-  case 'tertiary':width=Math.max(6.4,base);break;
   case 'footway':case 'path':case 'steps':case 'cycleway':width=Math.min(2.6,Math.max(1.8,base));break;
   default:width=Math.max(4,base);
  }

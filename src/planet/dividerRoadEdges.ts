@@ -1,9 +1,12 @@
 /**
  * File: src/planet/dividerRoadEdges.ts — authoritative facing pavement edges.
  * L3 pure geometry. Depends on roadBoundaryPlan.ts, chunkCorridorTypes.ts,
- * medianRoadFootprint.ts (context type), belcanCarriagewayEvidence.ts.
- * Consumers dividerEdgeCells.ts and tests/divider-road-edge-reconstruction.ts.
- * Public dividerRoadGroups, groupAxis, roadBoundaryChords, projectDividerEdge,
+ * medianRoadFootprint.ts (context type), belcanCarriagewayEvidence.ts,
+ * roadProvisionalWidthEvidence.ts (broad-peer direction).
+ * Consumers dividerEdgeCells.ts and tests/divider-road-edge-reconstruction.ts,
+ * tests/broad-divider-side-ownership.ts.
+ * Public dividerRoadGroups, dividerRoadKey, mutualLegacyWidthPeers, groupAxis,
+ * roadBoundaryChords, projectDividerEdge,
  * pairStationAxis, sampleDividerEdge. Local east/south/up metres.
  * v0.1.112 removes major-road-only admission; all named ground vehicle
  * corridors use identical physical evidence. v0.1.111 removes group-wide edge omission: index unprojected chords first,
@@ -14,17 +17,24 @@
  * paint and sidewalk ownership fractions. Does not
  * infer a median from a minimum centreline gap, round a cap, alter source
  * coordinates, infer a road name alias without evidence, or perform IO.
+ * Preserve original name/ref groups; connect groups only by actual reciprocal
+ * broad peers. The consumer must still check original key or mutual peer for
+ * every pair, so transitive connectivity is not inferred road identity.
  * Explicit two-way roads, bridges, paths and roundabout rings are excluded.
  * Principal direction is only a preferred chart; curved pairs may use a local
  * tangent chart. A folded chord is rejected explicitly. This is not surveyed
  * alignment or a complete curvilinear corridor solver. Deterministic.
- * Knowledge core-dependencies.md/recording-audit-register.md; v0.1.102 candidate.
+ * For admitted broad peers use the same raw/parsed direction as source
+ * width evidence; other road directions preserve existing behavior.
+ * Tests divider-peer-grouping.ts (mixed identity physical cells).
+ * Knowledge core-dependencies.md/recording-audit-register.md; uncommitted M1.
  */
 import type {ResolvedRoadCorridor} from './chunkCorridorTypes.ts';
 import type {FootprintContext} from './medianRoadFootprint.ts';
 import type {RoadSurfacePoint as P} from './roadSurfaceTriangles.ts';
 import type {FiniteBounds} from './finiteBoundsIndex.ts';
 import {createRoadBoundaryPlan} from './roadBoundaryPlan.ts';
+import {broadSourceDirection} from './roadProvisionalWidthEvidence.ts';
 import {archivedBelcanCarriageway} from '../world/belcanCarriagewayEvidence.ts';
 export type DividerAxis={ux:number;uz:number;nx:number;nz:number};
 export type IndexedDividerRoad={r:ResolvedRoadCorridor;order:number};
@@ -39,22 +49,57 @@ const norm=(s:string|undefined)=>(s??'').trim().toLowerCase().replace(/\s+/g,' '
 export const station=(p:P,axis:DividerAxis)=>p.x*axis.ux+p.z*axis.uz;
 export const lateral=(p:P,axis:DividerAxis)=>p.x*axis.nx+p.z*axis.nz;
 
-/** Exact recorded alias: the two differently named Freetown ways share
- * a verified source endpoint. Do not generalize Street/Road substitutions. */
+/** Original grouping identity. Exact recorded Belcan alias only; no generic
+ * Street/Road substitution or name inference from a reference. */
+export function dividerRoadKey(r:ResolvedRoadCorridor):string{
+ const alias=archivedBelcanCarriageway(r.road)&&r.road.name==='Freetown Street';
+ const name=alias?'freetown road':norm(r.road.name),ref=norm(r.road.ref);
+ return name?'name:'+name:ref?'ref:'+ref:'';
+}
+/** Reuse the dimension pass's actual reciprocal edge, not membership in a
+ * transitive group or a newly invented alias. */
+export function mutualLegacyWidthPeers(a:ResolvedRoadCorridor,b:ResolvedRoadCorridor):boolean{
+ return Boolean(a.legacyPairedWidthPeers?.has(b.road.id)&&b.legacyPairedWidthPeers?.has(a.road.id));
+}
+/** Link base groups only where reciprocal broad evidence crosses their keys.
+ * Keep the original key for every candidate pair and its existing preferred
+ * station chart. Component membership permits finite land connectivity, not
+ * pair inference; the physical builder must independently check each pair. */
 export function dividerRoadGroups(roads:readonly ResolvedRoadCorridor[]):Map<string,IndexedDividerRoad[]>{
- const groups=new Map<string,IndexedDividerRoad[]>();
+ const original=new Map<string,IndexedDividerRoad[]>(),byId=new Map<string,{r:ResolvedRoadCorridor;key:string}>();
  for(const [order,r] of roads.entries()){
   // A central reservation is a physical relationship, not a highway class.
-  // Tertiary, residential and other named vehicle passages qualify on the
-  // same finite geometry/grade/identity evidence as major roads.
   if(r.isFootway||r.road.bridge||r.roundabout||
     ['no','false','0'].includes(norm(r.road.oneway)))continue;
-  const alias=archivedBelcanCarriageway(r.road)&&r.road.name==='Freetown Street';
-  const name=alias?'freetown road':norm(r.road.name),ref=norm(r.road.ref);
-  const key=name?'name:'+name:ref?'ref:'+ref:'';
-  if(!key)continue;
-  const group=groups.get(key)??[];group.push({r,order});groups.set(key,group);
+  const key=dividerRoadKey(r);if(!key)continue;
+  const group=original.get(key)??[];group.push({r,order});original.set(key,group);
+  byId.set(r.road.id,{r,key});
  }
+ // Without cross-key evidence retain the original grouping and insertion
+ // order. Union by size bounds path depth; peer traversal is explicitly bounded.
+ const parent=new Map([...original.keys()].map(k=>[k,k])),sizes=new Map([...original.keys()].map(k=>[k,1]));
+ const root=(key:string):string=>{
+  let x=key;
+  while(parent.get(x)!==x){const next=parent.get(parent.get(x)!)!;parent.set(x,next);x=next;}
+  return x;
+ };
+ let work=0,merged=false;
+ for(const {r,key} of byId.values())for(const id of r.legacyPairedWidthPeers??[]){
+  if(++work>2_000_000)throw Error('Divider peer grouping budget exceeded');
+  const peer=byId.get(id);if(!peer||peer.key===key||!mutualLegacyWidthPeers(r,peer.r))continue;
+  let a=root(key),b=root(peer.key);if(a===b)continue;
+  if(sizes.get(a)!<sizes.get(b)!)[a,b]=[b,a];
+  parent.set(b,a);sizes.set(a,sizes.get(a)!+sizes.get(b)!);merged=true;
+ }
+ if(!merged)return original;
+ const groups=new Map<string,IndexedDividerRoad[]>();
+ // Preserve input ordering for ownership and equal-cost candidate choices.
+ for(const [key,members] of original){
+  const k=root(key),group=groups.get(k)??[];
+  for(const member of members)group.push(member);
+  groups.set(k,group);
+ }
+ for(const group of groups.values())group.sort((a,b)=>a.order-b.order);
  return groups;
 }
 
@@ -79,7 +124,11 @@ export function roadBoundaryChords(group:readonly IndexedDividerRoad[],context:F
   const {r}=item,boundary=createRoadBoundaryPlan(r,context.junctions,context.landings);
   for(let i=0;i+1<r.pts.length;i++){
    const span=boundary.span(i);if(!span)continue;
-   const {ux,uz,quad}=span,direction=r.road.oneway==='-1'?-1:1;
+   // Broad peer admission already validated the raw and parsed direction.
+   // Do not lose reversed raw-only travel orientation at the edge consumer.
+   const direction=r.legacyPairedWidthPeers?.size?broadSourceDirection(r.road):r.road.oneway==='-1'?-1:1;
+   if(direction===null)throw Error('Contradictory broad peer direction '+r.road.id);
+   const {ux,uz,quad}=span;
    for(const side of [-1,1] as const){
     const k=side<0?'left':'right',sourceA=boundary.sections[i][k],sourceB=boundary.sections[i+1][k];
     const a=quad[side<0?0:1],b=quad[side<0?3:2];

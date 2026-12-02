@@ -3,7 +3,11 @@
  * L3 pure finite road-edge area construction. Depends on dividerRoadEdges.ts,
  * dividerCellContinuity.ts, finiteBoundsIndex.ts, roundaboutCurvePlan.ts,
  * chunkCorridorTypes.ts, medianRoadFootprint.ts (context), constants.ts.
- * Consumer chunkCorridorTopology.ts. Public deriveRoadEdgeDividers and
+ * Consumer chunkCorridorTopology.ts. Original name/ref keys and mutual
+ * broad peers are checked per pair even inside a linked identity component.
+ * Original same-key preferred axes remain unchanged. Cross-key peers share
+ * finite cell retention across the actual connected reservation.
+ * Public deriveRoadEdgeDividers and
  * applyDividerEdgeOwnership (re-export of dividerSideOwnership.ts).
  * Owns temporary cells; semantic side claims are caller-owned optional output. Local metres, WGS84.
  * Opposing, same-identity actual facing miter edges define the whole area
@@ -26,10 +30,10 @@
  * same owned roundabout core. v0.1.112 removes whole approach-zone rejection;
  * actual road/core polygons own physical exclusion, not an inferred zone.
  * Deterministic. Tests divider-road-edge-reconstruction.ts, civil-corridor-integration.ts,
- * divider-short-overlap.ts. Candidate: integrated/native validation outstanding.
+ * divider-short-overlap.ts, divider-peer-grouping.ts. Candidate: integrated/native validation outstanding.
  * Knowledge core-dependencies.md/recording-audit-register.md; v0.1.102 candidate.
  */
-import {dividerRoadGroups,groupAxis,roadBoundaryChords,projectDividerEdge,pairStationAxis,sampleDividerEdge,lateral,type DividerAxis,type DividerEdge,type BoundaryChord} from './dividerRoadEdges.ts';
+import {dividerRoadGroups,dividerRoadKey,mutualLegacyWidthPeers,groupAxis,roadBoundaryChords,projectDividerEdge,pairStationAxis,sampleDividerEdge,lateral,type DividerAxis,type DividerEdge,type BoundaryChord} from './dividerRoadEdges.ts';
 import {retainAnchoredDividerCells,type DividerEdgeCell} from './dividerCellContinuity.ts';
 import {FiniteBoundsIndex} from './finiteBoundsIndex.ts';
 import {ownsRoundaboutCore} from './roundaboutCurvePlan.ts';
@@ -104,6 +108,13 @@ export function deriveRoadEdgeDividers(roads:readonly ResolvedRoadCorridor[],con
  for(const group of dividerRoadGroups(roads).values()){
   if(group.length<2)continue;
   const preferred=groupAxis(group),edges=roadBoundaryChords(group,context).map((edge,ordinal)=>({...edge,ordinal})),index=new FiniteBoundsIndex(edges);
+  // Linked identity components retain each original group's chart. A newly
+  // admitted cross-key pair uses the component chart, but no existing
+  // same-key pair changes its preferred direction solely due to grouping.
+  const keys=new Map(group.map(item=>[item.r,dividerRoadKey(item.r)]));
+  const bases=new Map<string,typeof group>();
+  for(const item of group){const k=keys.get(item.r)!,base=bases.get(k)??[];base.push(item);bases.set(k,base);}
+  const axes=new Map([...bases].map(([k,base])=>[k,bases.size===1?preferred:groupAxis(base)]));
   // A documented flared approach has two finite facing edges that diverge
   // before joining the same measured ring. Do not apply a parallel-chord
   // assumption or an arbitrary 18m cutoff to that exact archived pair.
@@ -117,11 +128,17 @@ export function deriveRoadEdgeDividers(roads:readonly ResolvedRoadCorridor[],con
    for(const second of near){
     // Each actual unordered edge pair is considered once, regardless of chart.
     if(second.ordinal<=first.ordinal||first.r===second.r)continue;
+    // Transitive group connectivity is not evidence that arbitrary roads
+    // form a pair. Preserve every original same-key pair and add only the
+    // exact reciprocal cross-key relationship admitted upstream.
+    const key=keys.get(first.r)!,sameKey=key===keys.get(second.r);
+    if(!sameKey&&!mutualLegacyWidthPeers(first.r,second.r))continue;
+    const pairPreferred=sameKey?axes.get(key)!:preferred;
     const knownPair=Boolean(ring&&archivedBelcanOpposingPair(first.r.road,second.r.road));
     if(!knownPair&&first.tx*second.tx+first.tz*second.tz>-.75)continue;
     // A reviewed flared ring pair may need the historical common approach
     // direction. This is evidence of geometry, not a new renderer fallback.
-    const axis=knownPair?preferred:pairStationAxis(first,second,preferred);
+    const axis=knownPair?pairPreferred:pairStationAxis(first,second,pairPreferred);
     const u=projectDividerEdge(first,axis),v=projectDividerEdge(second,axis);
     if(!u||!v||u.kind===v.kind)continue;
     const [a,b]=u.kind==='high'?[u,v]:[v,u];

@@ -76,9 +76,10 @@
  * physical gap coverage, via dividerSideOwnership.ts.
  * v0.1.113 delegates finite bank-specific crossing ownership to channelCrossingOwnership.ts.
  * v0.1.111 preserves corroborated single-passage semantics for paint across divider openings.
- * v0.1.110 pairedCarriagewayDimensions.ts supplies upstream paired width evidence.
- * provisional straight widths with source building rings; buildingSidewalkClearance.ts
- * excludes inferred sidewalks entering source rings. No source coordinate changes.
+ * pairedCarriagewayDimensions.ts supplies separate narrow passage and broad
+ * legacy paired-width evidence before roadBuildingWidthFit.ts handles provisional
+ * straight building clearance; buildingSidewalkClearance.ts excludes inferred
+ * sidewalks entering source rings. No source coordinate changes.
  * Tests civil-bounded-index.ts, building-corridor-clearance.ts.
  * v0.1.85 inferredSidewalkFragments.ts runs after ownership cuts and before
  * drain covers; suppress only short internally disconnected inferred components.
@@ -99,7 +100,7 @@ import {isNonVehiclePath,cutInferredSidewalkOverlaps} from './roadPathOwnership.
 import {roadSidewalkSides} from './roadSidewalkPolicy.ts';
 import {restoreRoundaboutApproachSidewalks} from './roundaboutApproachSidewalks.ts';
 import {resolveSidewalkCrossingBreaks} from './sidewalkCrossingTopology.ts';
-import {inferNarrowCarriageways} from './pairedCarriagewayDimensions.ts';
+import {inferCarriagewayDimensionContext} from './pairedCarriagewayDimensions.ts';
 import {createBuildingCorridorClearance} from './roadBuildingWidthFit.ts';
 import {cutBuildingSidewalkConflicts} from './buildingSidewalkClearance.ts';
 import {isIntegratedSwingWalkway} from './swingBridgeAssembly.ts';
@@ -333,8 +334,9 @@ export function resolveChunkCorridorTopology(
 
   // Resolve the corridor's dimensional evidence before either carriageway is
   // sampled, mitered or assigned drainage/sidewalk/median ownership.
-  const pairedSinglePassages=inferNarrowCarriageways(chunk.roads,anchorLat,anchorLon,metersPerLat,metersPerLon);
-  const buildingClearance=createBuildingCorridorClearance(chunk,anchorLat,anchorLon,metersPerLat,metersPerLon,pairedSinglePassages);
+  const dimensions=inferCarriagewayDimensionContext(chunk.roads,anchorLat,anchorLon,metersPerLat,metersPerLon);
+  const pairedSinglePassages=dimensions.singlePassages;
+  const buildingClearance=createBuildingCorridorClearance(chunk,anchorLat,anchorLon,metersPerLat,metersPerLon,pairedSinglePassages,dimensions.legacyPairedWidths);
   for (const road of chunk.roads) {
     // Integral Swing Bridge footways must not generate independent abutments or water breaks.
     if (road.coords.length < 2 || isIntegratedSwingWalkway(road)) continue;
@@ -667,6 +669,8 @@ export function resolveChunkCorridorTopology(
       isResidential,
       // Corroborated narrow paired direction survives a physical median opening.
       pairedSinglePassage:pairedSinglePassages.has(r.road.id),
+      // Preserve actual mutual broad peers for physical grouping and local side claims.
+      legacyPairedWidthPeers:dimensions.legacyPairedPeers.get(r.road.id),
       roundabout: rbSelf,
       leftEdgeMode,
       rightEdgeMode,

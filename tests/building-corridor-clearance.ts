@@ -6,8 +6,10 @@
  * Local metres and WGS84; independent mesh/support probes and archived
  * source roads. v0.1.109 exact emitted road/paint/support building exclusion.
  * Explicit width and incompatible source controls; not survey.
+ * Imports straight-corridor-clearance.ts: subdivision and protected-grade controls.
  * Changelog v0.1.100; recording-audit-register.md.
  */
+import './straight-corridor-clearance.ts';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as T from 'three';

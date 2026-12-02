@@ -2,27 +2,32 @@
  * File: src/planet/dividerSideOwnership.ts — central reservation semantics.
  * L3 finite source-interval ownership. Owns transient side claims; applies
  * only caller-owned resolved road modes and cuts, never source or mesh.
- * Depends on dividerRoadEdges.ts, dividerCellContinuity.ts (type),
- * chunkCorridorTypes.ts and roadCrossingIntervals.ts.
+ * Depends on dividerRoadEdges.ts (including shared mutual peer predicate),
+ * dividerCellContinuity.ts (type),
+ * chunkCorridorTypes.ts, roadCrossingIntervals.ts, roadSidewalkPolicy.ts.
  * Consumers dividerEdgeCells.ts, chunkCorridorTopology.ts.
  * Public DividerSideClaim, recordCorroboratedSideClaims, applyDividerEdgeOwnership.
  * East/south/up metres, normalized source intervals. Deterministic, no IO.
  * Pairing is not a pedestrian sidewalk. Union all finite claims per side
  * before deciding full ownership, including independently subdivided ways.
- * For corroborated narrow passages, zero/negative pavement gap does not
- * create a sidewalk: require finite opposing ordered centerline evidence.
+ * For corroborated narrow passages or mutually witnessed broad legacy peers,
+ * zero/negative pavement gap does not create an inferred sidewalk. Require
+ * finite opposing ordered centerline evidence and compatible grade. Explicit
+ * positive sidewalk evidence survives inferred side claims; other physical
+ * conflict checks still apply. Broad peers do not infer lane count.
  * This semantic evidence cannot itself emit a median or invent a crossing.
  * Grade/separation are clipped within finite piecewise-affine station spans;
  * incompatible tails remain unclaimed. Thresholds provisional; no survey claim.
  * Tests paired-carriageway-paint.ts, divider-road-edge-reconstruction.ts,
- * divider-local-grade-claims.ts.
+ * divider-local-grade-claims.ts, broad-divider-side-ownership.ts.
  * Knowledge core-dependencies.md/recording-audit-register.md and
- * world-reconstruction.md; uncommitted v0.1.117 continuation candidate.
+ * world-reconstruction.md; uncommitted Milestone 1 candidate.
  */
-import {station,lateral,sampleDividerEdge,type DividerEdge,type DividerAxis} from './dividerRoadEdges.ts';
+import {station,lateral,sampleDividerEdge,mutualLegacyWidthPeers,type DividerEdge,type DividerAxis} from './dividerRoadEdges.ts';
 import type {DividerEdgeCell} from './dividerCellContinuity.ts';
 import type {ResolvedRoadCorridor} from './chunkCorridorTypes.ts';
 import {pedestrianOpenSpans} from './roadCrossingIntervals.ts';
+import {roadSidewalkSides} from './roadSidewalkPolicy.ts';
 const EPS=1e-6;
 export type DividerSideClaim={edge:DividerEdge;lo:number;hi:number};
 const sourceLo=(e:DividerEdge)=>Math.min(e.sourceS0,e.sourceS1);
@@ -38,7 +43,10 @@ function centerAt(e:DividerEdge,s:number,axis:DividerAxis):number{
 /** Preserve central reservation side ownership even if malformed pavement
  * temporarily consumes the physical gap. Never label outer edges as inner. */
 export function recordCorroboratedSideClaims(a:DividerEdge,b:DividerEdge,axis:DividerAxis,out:DividerSideClaim[]):void{
- if(!a.r.pairedSinglePassage&&!b.r.pairedSinglePassage)return;
+ // Broad width admission is independent of single-passage semantics. Only
+ // the actual mutual peer relationship can authorize extra finite claims.
+ const broad=mutualLegacyWidthPeers(a.r,b.r);
+ if(!a.r.pairedSinglePassage&&!b.r.pairedSinglePassage&&!broad)return;
  if(![a.tx,a.tz,b.tx,b.tz].every(Number.isFinite))throw Error('Invalid divider side evidence direction');
  if(a.tx*b.tx+a.tz*b.tz>-.94)return;
  const lo=Math.max(sourceLo(a),sourceLo(b)),hi=Math.min(sourceHi(a),sourceHi(b));
@@ -105,6 +113,10 @@ export function applyDividerEdgeOwnership(roads:readonly ResolvedRoadCorridor[],
   (e.side<0?target.left:target.right)[e.segment].push([a,b]);
  }
  for(const [r,claims] of byRoad)for(const side of ['left','right'] as const){
+  // Explicit positive pedestrian evidence is not overwritten by inferred
+  // reservation semantics. Keep the paint intervals recorded above, and
+  // let the actual sidewalk/vehicle/physical exclusions resolve conflicts.
+  if(roadSidewalkSides(r.road,false)[side])continue;
   const mode=side==='left'?r.leftEdgeMode:r.rightEdgeMode,breaks=side==='left'?r.leftSidewalkBreaks:r.rightSidewalkBreaks;
   for(const [i,spans] of claims[side].entries()){
    if(!spans.length)continue;

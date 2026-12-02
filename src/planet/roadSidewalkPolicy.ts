@@ -1,7 +1,8 @@
 /**
  * File: src/planet/roadSidewalkPolicy.ts — sidewalk evidence policy.
  * L3 pure source interpretation; depends on worldRegistryTypes.ts and
- * roadSurfaceAppearance.ts. Consumer chunkCorridorTopology.ts; tests
+ * roadSurfaceAppearance.ts. Consumers chunkCorridorTopology.ts and
+ * dividerSideOwnership.ts (explicit positive evidence with fallback=false); tests
  * road-surface-appearance.ts. Public roadSidewalkSides, unitless source tags.
  * Explicit side-specific yes/no wins; separate/no suppress synthetic curb.
  * Unpaved ways without evidence get no automatic concrete sidewalk.
