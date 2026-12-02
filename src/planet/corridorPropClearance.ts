@@ -24,7 +24,8 @@ export function corridorPropClear(corridor:ResolvedChunkCorridor|undefined,x:num
  // reserve their surface plus conservative shoulder space.
  for(const r of corridor.roads)for(let i=0;i<r.pts.length-1;i++){
   const a=r.pts[i],b=r.pts[i+1];
-  if(pointToSegmentDist2D(x,z,a.e,a.s,b.e,b.s).dist<=r.halfW+radius)return false;
+  const h=Math.max(r.halfW,r.medianLaneProfile?.halfWidths[i]??0,r.medianLaneProfile?.halfWidths[i+1]??0);
+  if(pointToSegmentDist2D(x,z,a.e,a.s,b.e,b.s).dist<=h+radius)return false;
  }
  for(const n of corridor.junctions.values())if(n.count>=2&&Math.hypot(x-n.e,z-n.s)<=n.maxHalfW*1.1+radius)return false;
  for(const r of corridor.roundabouts){

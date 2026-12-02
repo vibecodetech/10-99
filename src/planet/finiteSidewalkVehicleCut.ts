@@ -113,7 +113,7 @@ function station(q:RoadSurfaceQuad,p:CivilXZ):number{
 /** Preserve every finite compatible intersection. Boundary-only contact
  * leaves the sidewalk intact; positive overlap cuts just its station span.
  * Multiple disjoint cuts remain separate for the existing interval union. */
-export function finiteSidewalkIntersections(a:FiniteSidewalkChart,b:FiniteSidewalkChart,left:boolean):FiniteSidewalkIntersection[]{
+export function finiteSidewalkIntersections(a:FiniteSidewalkChart,b:Pick<FiniteSidewalkChart,'vehicle'>,left:boolean):FiniteSidewalkIntersection[]{
  const cuts:FiniteSidewalkIntersection[]=[],s=left?a.left:a.right;
  for(const t of s.triangles)for(const v of b.vehicle){
   const overlap=intersectCivilConvex(t,v);

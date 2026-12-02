@@ -14,6 +14,7 @@
  * Knowledge/decision/changelog: .aistudio/knowledge/project_engineering_reference/artifacts/dump-truck.md.
  * Status: implemented source; exact-build validation pending.
  */
+import './shared-vehicle-dynamics.ts';
 import assert from 'node:assert/strict';
 import {DUMP_TRUCK as S,truckMass} from '../src/vehicle/dumpTruckSpec.ts';
 import {initialTruck,stepTruck} from '../src/vehicle/dumpTruckDynamics.ts';

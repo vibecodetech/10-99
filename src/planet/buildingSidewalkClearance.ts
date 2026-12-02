@@ -1,7 +1,7 @@
 /**
  * File: src/planet/buildingSidewalkClearance.ts — inferred pedestrian source conflicts.
  * L3 topology; caller owns finite break arrays; returns diagnostic intervals.
- * Depends on roadBuildingWidthFit.ts (query), roadMiterSection.ts,
+ * Depends on roadBuildingWidthFit.ts (query), roadBoundaryPlan.ts,
  * roadCrossingIntervals.ts, chunkCorridorTypes.ts, northFrontLanding.ts,
  * albertStreetEvidence.ts. Consumer chunkCorridorTopology.ts.
  * Public cutBuildingSidewalkConflicts. East/south metres, normalized stations.
@@ -16,7 +16,7 @@
  * CHANGELOG v0.1.100-alpha candidate.
  */
 import type {BuildingConflictQuery} from './roadBuildingWidthFit.ts';
-import {roadMiterSection} from './roadMiterSection.ts';
+import {createRoadBoundaryPlan} from './roadBoundaryPlan.ts';
 import {pedestrianOpenSpans} from './roadCrossingIntervals.ts';
 import type {ResolvedRoadCorridor,JunctionNodeInfo} from './chunkCorridorTypes.ts';
 import {NORTH_FRONT_BEFORE,NORTH_FRONT_AFTER,type LandingSections} from './northFrontLanding.ts';
@@ -30,7 +30,7 @@ export function cutBuildingSidewalkConflicts(roads:readonly ResolvedRoadCorridor
  for(const r of roads){
   if(r.isFootway||r.roundabout||r.road.bridge||r.road.sidewalk||r.road.sidewalkLeft||r.road.sidewalkRight||
    isAlbertContinuousApron(r.road)||[NORTH_FRONT_BEFORE,NORTH_FRONT_AFTER].includes(r.road.id))continue;
-  const sections=r.pts.map((_,i)=>roadMiterSection(r.pts,i,r.road.id,junctions,landings)),width=r.isMajor?1.55:1.15;
+  const sections=createRoadBoundaryPlan(r,junctions,landings).sections,width=r.isMajor?1.55:1.15;
   for(let i=0;i+1<r.pts.length;i++){
    if(r.segIsCulvert[i]||r.pts[i].overCanal||r.pts[i+1].overCanal||
     (r.segInRoundaboutZone[i]&&!r.roundaboutSidewalkIntervals?.[i]))continue;
@@ -39,8 +39,8 @@ export function cutBuildingSidewalkConflicts(roads:readonly ResolvedRoadCorridor
    for(const left of [true,false]){
     if((left?r.leftEdgeMode[i]:r.rightEdgeMode[i])!=='sidewalk')continue;
     const side=left?-1:1,breaks=(left?r.leftSidewalkBreaks:r.rightSidewalkBreaks)[i];
-    const edge=(j:number,w:number):P=>({e:r.pts[j].e+side*sections[j].nx*sections[j].scale*w,s:r.pts[j].s+side*sections[j].nz*sections[j].scale*w});
-    const a=edge(i,r.halfW),b=edge(i+1,r.halfW),c=edge(i,r.halfW+width),d=edge(i+1,r.halfW+width);
+    const edge=(j:number,offset:number):P=>{const s=sections[j],w=(s.halfW??r.halfW)+offset;return {e:r.pts[j].e+side*s.nx*s.scale*w,s:r.pts[j].s+side*s.nz*s.scale*w};};
+    const a=edge(i,0),b=edge(i+1,0),c=edge(i,width),d=edge(i+1,width);
     // Only already open intervals need additional tests. Query the complete
     // finite quad, then bisect conflicts to bound unnecessary removed area.
     // Exact vehicle cuts may be partially restored by the polygon emitter.

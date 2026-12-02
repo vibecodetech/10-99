@@ -59,7 +59,9 @@ export function resolveSidewalkCrossingBreaks(
       const b = rc.pts[sIdx + 1];
       const len = Math.hypot(b.e - a.e, b.s - a.s);
       if (len < 0.05) continue;
-      const pad = rc.halfW + 2.4;
+      // Broad-phase and analytic fallbacks enclose the widened finite span.
+      const halfW=Math.max(rc.halfW,rc.medianLaneProfile?.halfWidths[sIdx]??0,rc.medianLaneProfile?.halfWidths[sIdx+1]??0);
+      const pad = halfW + 2.4;
       const exact=charts.get(rc.road.id)?.get(sIdx)?.bounds;
       const entry: SegEntry = {
         rIdx,
@@ -69,7 +71,7 @@ export function resolveSidewalkCrossingBreaks(
         bx: b.e,
         bz: b.s,
         len,
-        halfW: rc.halfW,
+        halfW,
         minX: Math.min(Math.min(a.e, b.e) - pad,exact?.minX??Infinity),
         maxX: Math.max(Math.max(a.e, b.e) + pad,exact?.maxX??-Infinity),
         minZ: Math.min(Math.min(a.s, b.s) - pad,exact?.minZ??Infinity),

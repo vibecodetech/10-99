@@ -1,7 +1,7 @@
 /**
  * File: src/planet/roundaboutApproachSidewalks.ts — retain finite approach sidewalks.
  * L3 topology; mutates only caller-owned resolved edge modes and interval cuts.
- * Depends on chunkCorridorTypes.ts, roadMiterSection.ts, northFrontLanding.ts,
+ * Depends on chunkCorridorTypes.ts, roadBoundaryPlan.ts, northFrontLanding.ts,
  * including shared endpoint half-width overrides in the same finite chart;
  * roadSidewalkPolicy.ts, roadCrossingIntervals.ts,
  * albertStreetEvidence.ts, worldRegistryTypes.ts, corridorObstacleIndex.ts. Consumer chunkCorridorTopology.ts;
@@ -22,7 +22,7 @@
  */
 import {ownsRoundaboutCore} from './roundaboutCurvePlan.ts';
 import {pointToSegmentDist2D,type ResolvedRoadCorridor,type RoundaboutEnvelope,type JunctionNodeInfo,type ResolvedWaterwaySegment} from './chunkCorridorTypes.ts';
-import {roadMiterSection} from './roadMiterSection.ts';
+import {createRoadBoundaryPlan} from './roadBoundaryPlan.ts';
 import {northFrontLandingSections,NORTH_FRONT_BEFORE,NORTH_FRONT_AFTER} from './northFrontLanding.ts';
 import {roadSidewalkSides} from './roadSidewalkPolicy.ts';
 import {pedestrianOpenSpans} from './roadCrossingIntervals.ts';
@@ -58,7 +58,7 @@ export function restoreRoundaboutApproachSidewalks(roads:ResolvedRoadCorridor[],
   const sides=roadSidewalkSides(r.road,r.isMajor||r.isResidential);
   if(!sides.left&&!sides.right)continue;
   const width=r.isMajor?1.55:1.15;
-  const sections=r.pts.map((_,i)=>roadMiterSection(r.pts,i,r.road.id,junctions,landing));
+  const sections=createRoadBoundaryPlan(r,junctions,landing).sections;
   const flags=new Array<boolean>(r.pts.length-1).fill(false);
   for(let i=0;i+1<r.pts.length;i++){
    if(!r.segInRoundaboutZone[i]||r.segIsCulvert[i])continue;

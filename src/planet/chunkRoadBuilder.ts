@@ -42,6 +42,8 @@
  * bridges and independent paths retain prior finish. Resolved sidewalk sides govern ribbons.
  * v0.1.111 upstream pairedSinglePassage suppresses false opposing paint even across physical divider openings.
  * v0.1.110 roadBoundaryPlan.ts replaces duplicated pavement cross-section/quad math.
+ * Finite median lane profiles share the pavement/support chart and supply
+ * certified N-1 lane separator strips independent of highway class.
  * v0.1.109 civilPavementClip.ts shares exact building occupancy across ordinary
  * road tops, paint, support and junction exclusions; divider ownership after union.
  * v0.1.108 dividerPhysicalExclusions subtracts finite building rings and actual uncovered drains.
@@ -138,6 +140,7 @@ import {emitJunctionCornerAprons} from './junctionCornerApron.ts';
 import {northFrontLandingSections,NORTH_FRONT_BEFORE,NORTH_FRONT_AFTER} from './northFrontLanding.ts';
 import {emitOpenFootway} from './roadFootwaySpans.ts';
 import {createRoadBoundaryPlan} from './roadBoundaryPlan.ts';
+import {medianLanePaintQuads,medianLaneEdgePaintQuads} from './medianLanePaint.ts';
 import {roadSurfaceFinish} from './roadSurfaceAppearance.ts';
 import {emitCircularCarriageway,islandSupportTriangles} from './roundaboutSurface.ts';
 import {emitMeasuredPavement} from './measuredPavementGeometry.ts';
@@ -398,7 +401,7 @@ export function buildChunkRoadsGeometry(
         kind: isRoundabout ? 'roundabout' : rc.segIsCulvert[i] ? 'culvert' : isFootway ? 'sidewalk' : 'road',
         sourceRoadIds:[road.id],
         roadName,
-        roadWidthM: width,
+        roadWidthM: 2*Math.min(boundary.sections[i].halfW??halfW,boundary.sections[i+1].halfW??halfW),
         triangles: residual?residual.map(([p,q,r])=>supportTriangles(p,q,r,r)[0]):supportTriangles(ta,tb,tc,td),
       });
 
@@ -434,6 +437,38 @@ export function buildChunkRoadsGeometry(
           const yMark = (a.y + b.y) * 0.5 + layerY + 0.018;
           if (isRoundabout) {
             emitDashedLine(laneWhite, a, b, segLen, markStart, markEnd, nx, nz, yMark, 0.13, 3.2, 2.8, arcDist[i]);
+          } else if ((rc.medianLaneProfile?.requiredLaneCounts[i]??0)>0) {
+            // Do not paint invented lanes on an unresolved physical section.
+            // This branch is independent of highway class (including tertiary).
+            const profile=rc.medianLaneProfile!,n=profile.requiredLaneCounts[i];
+            for(const [u,v,w,x] of medianLanePaintQuads(boundary.sections[i],boundary.sections[i+1],segLen,n,profile.laneIntervals[i],markStart,markEnd,arcDist[i]))
+              pushQuadUV(laneWhite,u.x,u.y,u.z,v.x,v.y,v.z,w.x,w.y,w.z,x.x,x.y,x.z);
+            // Keep the old finite opposing-line complement: partial median
+            // evidence cannot erase paint on the unpaired part of a road.
+            const wholeDivided=rc.pairedSinglePassage||archivedBelcanCarriageway(road)||princessMargaretDividedCarriageway(road)||
+              rc.leftEdgeMode[i]==='median'||rc.rightEdgeMode[i]==='median';
+            if(!wholeDivided&&shouldDrawOpposingCenterline(road)){
+              for(const [u,v] of opposingCenterlineSpans(segLen,markStart,markEnd,rc.pairedCarriagewayIntervals?.[i])){
+                if(isMajor)emitDashedLine(laneYellow,a,b,segLen,u,v,nx,nz,yMark,.12,4.5,3.2,arcDist[i]);
+                else if(width>=5.8&&usableLen>5.5)emitDashedLine(laneWhite,a,b,segLen,u,v,nx,nz,yMark,.1,3,4,arcDist[i]);
+              }
+            }
+            if(isMajor&&shouldDrawProvisionalEdgeLines(road)){
+              const changed=[i,i+1].some(j=>Math.abs((boundary.sections[j].halfW??halfW)-halfW)>1e-7);
+              if(changed){
+                for(const [u,v,w,x] of medianLaneEdgePaintQuads(boundary.sections[i],boundary.sections[i+1],segLen,markStart,markEnd))
+                  pushQuadUV(laneWhite,u.x,u.y,u.z,v.x,v.y,v.z,w.x,w.y,w.z,x.x,x.y,x.z);
+              }else{
+                emitEdgeLine(laneWhite,a,b,segLen,markStart,markEnd,nx,nz,halfW-.36,yMark,.11);
+                emitEdgeLine(laneWhite,a,b,segLen,markStart,markEnd,nx,nz,-(halfW-.36),yMark,.11);
+              }
+            }
+            // Preserve existing crossing policy and use the minimum real width.
+            const markHalfW=Math.min(boundary.sections[i].halfW??halfW,boundary.sections[i+1].halfW??halfW);
+            if(isMajor&&chunk.civilFeatures===undefined&&!archivedBelcanCarriageway(road)&&usableLen>6.8){
+              if(startIsJunction)emitCrosswalk(laneWhite,a,b,segLen,trimStart+1.6,nx,nz,markHalfW-.6,yMark+.004);
+              if(endIsJunction)emitCrosswalk(laneWhite,a,b,segLen,segLen-trimEnd-1.6,nx,nz,markHalfW-.6,yMark+.004);
+            }
           } else if (isMajor) {
             // A mapped divided road remains divided even where its island
             // opens for a junction; use the exact historical pair evidence.

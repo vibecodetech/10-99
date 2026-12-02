@@ -40,7 +40,7 @@ const mix=(a:number,b:number,t:number)=>a+(b-a)*t;
 const sw=(l:Leg)=>l.r.isMajor?1.55:1.15;
 /** Preserve the existing reach except where a real taper expands it. */
 function obstacleReach(l:Leg,c:ResolvedChunkCorridor):number{
- const sidewalk=l.r.isFootway?0:sw(l),base=l.r.halfW+sidewalk;
+ const sidewalk=l.r.isFootway?0:sw(l),base=Math.max(l.r.halfW,l.r.medianLaneProfile?.halfWidths[l.index]??0,l.r.medianLaneProfile?.halfWidths[l.index+1]??0)+sidewalk;
  return Math.max(base,...[l.p,l.q].map(p=>{const s=roadSharedSection(c.junctions.get(p.key),l.r.road.id);return s?.halfW===undefined?base:(s.halfW+sidewalk)*s.scale;}));
 }
 const dist=(x:number,z:number,a:CorridorVertex,b:CorridorVertex)=>pointToSegmentDist2D(x,z,a.e,a.s,b.e,b.s).dist;
@@ -57,7 +57,7 @@ function straight(l:Leg,c:ResolvedChunkCorridor):boolean{
  for(const j of [index,index+1]){
   const p=r.pts[j];
   const node=c.junctions.get(p.key);
-  if(c.bridgeAbutments.has(p.key)||node?.continuation||roadSharedSection(node,r.road.id)?.halfW!==undefined)return false;
+  if(c.bridgeAbutments.has(p.key)||node?.continuation||roadSharedSection(node,r.road.id)?.halfW!==undefined||Math.abs((r.medianLaneProfile?.halfWidths[j]??r.halfW)-r.halfW)>1e-7)return false;
   if(j===0||j===r.pts.length-1)continue;
   const a=r.pts[j-1],b=r.pts[j+1],dx=b.e-p.e,dz=b.s-p.s,ex=p.e-a.e,ez=p.s-a.s;
   const la=Math.hypot(dx,dz),lb=Math.hypot(ex,ez);

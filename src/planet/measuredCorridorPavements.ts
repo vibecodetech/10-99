@@ -11,6 +11,8 @@
  * do not alter raw centerlines; finite scope and approximate georegistration.
  * Tests measured-princess-margaret.ts; recording-audit-register.md;
  * v0.1.54 conservative segment bounds and merged contiguous pedestrian cut samples.
+ * Widened median profiles use canonical road/sidewalk cross-sections for the
+ * existing sampled measured-pavement cut; ordinary spans retain legacy behavior.
  * CHANGELOG v0.1.52–0.1.54. v0.1.53 corrects Local chart coordinate fields
  * after exact Cloudflare typecheck failure. Candidate, survey and owner acceptance open.
  * v0.1.63 measured median cuts discard station provenance on new endpoints.
@@ -18,6 +20,10 @@
  * v0.1.68 medianTaperProfile.ts interpolates finite clipped widths; tests narrow-median-taper.ts.
  */
 import {sliceMedianTaper} from './medianTaperProfile.ts';
+import {createRoadBoundaryPlan} from './roadBoundaryPlan.ts';
+import {sidewalkOuterPoint} from './roadSidewalkBoundary.ts';
+import type {JunctionNodeInfo} from './chunkCorridorTypes.ts';
+import type {LandingSections} from './northFrontLanding.ts';
 import {canRetainMedianCandidate} from './medianSpanLengthPolicy.ts';
 import {PM_MEASURED,PM_PAIR} from '../world/princessMargaretMeasuredEvidence.ts';
 import {reconciledCivilStation} from '../world/reconciledCivilWayEvidence.ts';
@@ -143,25 +149,34 @@ export function pointInMeasuredPavement(p:MeasuredPavement,x:number,z:number,rad
 }
 /** Cut raised pedestrian geometry on the measured pavement, at <=0.25m
  * resolution. Only finite overlaps are removed; no whole-way deletion. */
-export function cutMeasuredPedestrianSpans(roads:ResolvedRoadCorridor[],pavements:MeasuredPavement[]){
+export function cutMeasuredPedestrianSpans(roads:ResolvedRoadCorridor[],pavements:MeasuredPavement[],junctions:ReadonlyMap<string,JunctionNodeInfo>=new Map(),landings:LandingSections=new Map()){
  if(!pavements.length)return;
  // Reject remote road segments before expensive sub-metre polygon sampling.
  // Conservative bounds include full sidewalk/footway width and tolerance.
  const bounds=pavements.map(p=>({p,minX:Math.min(...p.ring.map(v=>v.x)),maxX:Math.max(...p.ring.map(v=>v.x)),minZ:Math.min(...p.ring.map(v=>v.z)),maxZ:Math.max(...p.ring.map(v=>v.z))}));
- for(const r of roads)for(let i=1;i<r.pts.length;i++){
+ for(const r of roads){
+  const profile=r.medianLaneProfile?.halfWidths;
+  const plan=profile?.some(h=>Math.abs(h-r.halfW)>1e-7)?createRoadBoundaryPlan(r,junctions,landings):undefined;
+  for(let i=1;i<r.pts.length;i++){
   const a=r.pts[i-1],b=r.pts[i],len=Math.hypot(b.e-a.e,b.s-a.s);if(len<.05)continue;
-  const pad=r.halfW+1.56;
+  const changed=!!plan&&[i-1,i].some(j=>Math.abs((profile?.[j]??r.halfW)-r.halfW)>1e-7);
+  const sections=changed?plan!.sections:undefined;
+  const pad=sections?Math.max(...[i-1,i].map(j=>((sections[j].halfW??r.halfW)+1.56)*sections[j].scale)):r.halfW+1.56;
   const candidates=bounds.filter(q=>q.maxX>=Math.min(a.e,b.e)-pad&&q.minX<=Math.max(a.e,b.e)+pad&&q.maxZ>=Math.min(a.s,b.s)-pad&&q.minZ<=Math.max(a.s,b.s)+pad);
   if(!candidates.length)continue;
   const nx=-(b.s-a.s)/len,nz=(b.e-a.e)/len,k=i-1;
   const n=Math.ceil(len/.25);
-  const cut=(offset:number,half:number,output:[number,number][])=>{
+  const cut=(offset:number,half:number,output:[number,number][],left?:boolean)=>{
+   // The widened sidewalk follows the real mitered section, not a constant
+   // offset from the old centreline. Keep the legacy sampling for other spans.
+   const edges=sections&&left!==undefined?[i-1,i].map(j=>{const s=sections[j],inner=left?s.left:s.right,outer=sidewalkOuterPoint(s,left,half*2);return {x:(inner.x+outer.x)/2,z:(inner.z+outer.z)/2,radius:Math.hypot(inner.x-outer.x,inner.z-outer.z)/2};}):undefined;
    // Merge adjacent hit cells as they are found; exact same sample union,
    // fewer interval objects and less downstream sorting/serialization work.
    let start=-1;
    for(let j=0;j<n;j++){
-    const t=(j+.5)/n,x=mix(a.e,b.e,t)+nx*offset,z=mix(a.s,b.s,t)+nz*offset;
-    const hit=candidates.some(q=>pointInMeasuredPavement(q.p,x,z,half));
+    const t=(j+.5)/n,x=edges?mix(edges[0].x,edges[1].x,t):mix(a.e,b.e,t)+nx*offset,z=edges?mix(edges[0].z,edges[1].z,t):mix(a.s,b.s,t)+nz*offset;
+    const radius=edges?Math.max(edges[0].radius,edges[1].radius):half;
+    const hit=candidates.some(q=>pointInMeasuredPavement(q.p,x,z,radius));
     if(hit&&start<0)start=j;
     if(!hit&&start>=0){output.push([start/n,j/n]);start=-1;}
    }
@@ -169,7 +184,8 @@ export function cutMeasuredPedestrianSpans(roads:ResolvedRoadCorridor[],pavement
   };
   if(r.isFootway){if(r.footwayVehicleCuts)cut(0,r.halfW,r.footwayVehicleCuts[k]);continue;}
   const sw=r.isMajor?1.55:1.15;
-  if(r.leftEdgeMode[k]==='sidewalk')cut(-(r.halfW+sw/2),sw/2,r.leftSidewalkBreaks[k]);
-  if(r.rightEdgeMode[k]==='sidewalk')cut(r.halfW+sw/2,sw/2,r.rightSidewalkBreaks[k]);
+  if(r.leftEdgeMode[k]==='sidewalk')cut(-(r.halfW+sw/2),sw/2,r.leftSidewalkBreaks[k],true);
+  if(r.rightEdgeMode[k]==='sidewalk')cut(r.halfW+sw/2,sw/2,r.rightSidewalkBreaks[k],false);
+  }
  }
 }

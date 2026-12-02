@@ -79,7 +79,9 @@
  * pairedCarriagewayDimensions.ts supplies separate narrow passage and broad
  * legacy paired-width evidence before roadBuildingWidthFit.ts handles provisional
  * straight building clearance; buildingSidewalkClearance.ts excludes inferred
- * sidewalks entering source rings. Broad override provenance also authorizes
+ * sidewalks entering source rings. Divided-lane reconstruction proposes finite
+ * widths, checks physical obstacles and rederives actual median boundaries.
+ * Broad override provenance also authorizes
  * bounded shared junction-section tapers. No source coordinate changes.
  * Tests civil-bounded-index.ts, building-corridor-clearance.ts.
  * v0.1.85 inferredSidewalkFragments.ts runs after ownership cuts and before
@@ -94,6 +96,8 @@
 import {pruneIsolatedInferredSidewalks} from './inferredSidewalkFragments.ts';
 import {normalizeVehicleJunctions} from './roadContinuationNodes.ts';
 import {deriveRoadEdgeDividers} from './dividerEdgeCells.ts';
+import {proposeMedianLaneWidths,certifyMedianLanes,createMedianLaneObstacleQuery} from './medianLaneReconstruction.ts';
+import {dividerPhysicalExclusions} from './dividerPhysicalExclusions.ts';
 import {applyDividerEdgeOwnership,type DividerSideClaim} from './dividerSideOwnership.ts';
 import {roadGradeSubdivisionCount} from './roadGradeSubdivision.ts';
 import {tangentFillet} from './roadCurveFillets.ts';
@@ -692,7 +696,31 @@ export function resolveChunkCorridorTopology(
   const landings=northFrontLandingSections(chunk.roads,metersPerLat,metersPerLon);
   const context={junctions,landings,roundabouts,metric:{metersPerLat,metersPerLon}};
   const sideClaims:DividerSideClaim[]=[];
-  const cells=deriveRoadEdgeDividers(resolvedRoads,context,roundabouts,{lat:anchorLat,lon:anchorLon,my:metersPerLat,mx:metersPerLon},sideClaims);
+  const metric={lat:anchorLat,lon:anchorLon,my:metersPerLat,mx:metersPerLon};
+  let cells=deriveRoadEdgeDividers(resolvedRoads,context,roundabouts,metric,sideClaims);
+  // Two-pass reconstruction: actual facing boundaries establish median evidence;
+  // provisional station widths must fit the physical obstacles before rebuilding.
+  // Existing ring and bridge geometry is deliberately a conservative veto.
+  let medianLaneDecisions:ReturnType<typeof certifyMedianLanes>=[];
+  if(cells.length){
+  const fixed=dividerPhysicalExclusions(waterwaySegments,measuredPavements,{records:chunk.buildings,...metric}).map(p=>p.ring);
+  const box=(x0:number,z0:number,x1:number,z1:number)=>[{x:x0,z:z0},{x:x1,z:z0},{x:x1,z:z1},{x:x0,z:z1}];
+  for(const rb of roundabouts){const h=rb.outerRadiusM+2;fixed.push(box(rb.info.cx-h,rb.info.cz-h,rb.info.cx+h,rb.info.cz+h));}
+  for(const road of chunk.roads)if(road.bridge){
+    const h=getEffectiveRoadWidth(road)/2+1.55;
+    for(let i=1;i<road.coords.length;i++){
+      const a=toLocalRaw(...road.coords[i-1]),b=toLocalRaw(...road.coords[i]);
+      fixed.push(box(Math.min(a.east,b.east)-h,Math.min(a.south,b.south)-h,Math.max(a.east,b.east)+h,Math.max(a.south,b.south)+h));
+    }
+  }
+  const overlapsFixed=createMedianLaneObstacleQuery(fixed);
+  const blocked=(ring:readonly {x:number;y:number;z:number}[])=>overlapsFixed(ring)||buildingClearance.conflicts(ring.map(p=>({e:p.x,s:p.z})), '');
+  if(proposeMedianLaneWidths(resolvedRoads,cells,context,blocked)){
+    sideClaims.length=0;
+    cells=deriveRoadEdgeDividers(resolvedRoads,context,roundabouts,metric,sideClaims);
+  }
+  medianLaneDecisions=certifyMedianLanes(resolvedRoads,cells,context,blocked);
+  }
   const dividerCandidates=cells.map(c=>c.source);
   // Both roadway paint and inner sidewalk ownership are derived from the
   // same actual facing boundaries as the new finite physical area.
@@ -706,9 +734,9 @@ export function resolveChunkCorridorTopology(
   // measured pavement and mapped path cuts which still take precedence.
   restoreRoundaboutApproachSidewalks(resolvedRoads,roundabouts,junctions,waterwaySegments,chunk,anchorLat,anchorLon,metersPerLat,metersPerLon);
   resolveSidewalkCrossingBreaks(resolvedRoads, junctions, landings);
-  cutMeasuredPedestrianSpans(resolvedRoads,measuredPavements);
+  cutMeasuredPedestrianSpans(resolvedRoads,measuredPavements,junctions,landings);
   // Resolve ownership only after all vehicle and measured pavement cuts.
-  cutInferredSidewalkOverlaps(resolvedRoads);
+  cutInferredSidewalkOverlaps(resolvedRoads,junctions,landings);
   const buildingSidewalkCuts=chunk.buildings.length?cutBuildingSidewalkConflicts(resolvedRoads,junctions,landings,buildingClearance.conflicts):[];
   const inferredSidewalkRemovals=pruneIsolatedInferredSidewalks(resolvedRoads,junctions,landings);
   // Infer drainage covers only from the final finite pedestrian intervals.
@@ -725,6 +753,7 @@ export function resolveChunkCorridorTopology(
     measuredPavements,
     inferredSidewalkRemovals,
     buildingRoadWidthDecisions:buildingClearance.decisions,
+    medianLaneDecisions,
     buildingSidewalkCuts,
     culverts,
     bridgeAbutments,

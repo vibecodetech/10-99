@@ -237,6 +237,8 @@ export interface ResolvedRoadCorridor {
   pairedSinglePassage?:boolean;
   /** Reciprocal admitted broad source IDs; transient evidence, not lane count. */
   legacyPairedWidthPeers?:ReadonlySet<string>;
+  /** Finite provisional width and certified divided-lane intervals. */
+  medianLaneProfile?:import('./medianLaneReconstruction.ts').MedianLaneProfile;
   /** Measured circular approach: finite side cuts permit exterior sidewalk emission. */
   roundaboutSidewalkIntervals?:boolean[];
 }
@@ -256,6 +258,8 @@ export interface ResolvedChunkCorridor {
   inferredSidewalkRemovals?:import('./inferredSidewalkFragments.ts').InferredSidewalkRemoval[];
   /** Provisional fit or unresolved minimum clearance against source building rings. */
   buildingRoadWidthDecisions?:import('./roadBuildingWidthFit.ts').BuildingRoadWidthDecision[];
+  /** Unresolved physical lane capacity is retained for audit. */
+  medianLaneDecisions?:import('./medianLaneReconstruction.ts').MedianLaneDecision[];
   /** Inferred sidewalk intervals removed because they enter source building rings. */
   buildingSidewalkCuts?:import('./buildingSidewalkClearance.ts').BuildingSidewalkCut[];
   culverts: CulvertCrossingSpec[];

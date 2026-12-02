@@ -47,7 +47,8 @@ function clip(span:[number,number],value:number,slope:number,lo:number,hi:number
 function straight(road:ResolvedRoadCorridor,i:number,nx:number,nz:number,c:DrainPavementContext):boolean{
  return [i,i+1].every(j=>{
   const s=roadMiterSection(road.pts,j,road.road.id,c.junctions,c.landings);
-  return Math.abs(s.nx-nx)<EPS&&Math.abs(s.nz-nz)<EPS&&Math.abs(s.scale-1)<EPS;
+  const h=road.medianLaneProfile?.halfWidths[i]??road.halfW;
+  return Math.abs((s.halfW??road.medianLaneProfile?.halfWidths[j]??road.halfW)-h)<EPS&&Math.abs(s.nx-nx)<EPS&&Math.abs(s.nz-nz)<EPS&&Math.abs(s.scale-1)<EPS;
  });
 }
 
@@ -55,7 +56,7 @@ function straight(road:ResolvedRoadCorridor,i:number,nx:number,nz:number,c:Drain
  * Ordinary sidewalk endpoints at junctions may receive additional corner
  * trims, so do not infer enclosure from those uncertain intervals. */
 function ribbons(road:ResolvedRoadCorridor,i:number,len:number,c:DrainPavementContext):Ribbon[]{
- const h=road.halfW,result:Ribbon[]=[];
+ const h=road.medianLaneProfile?.halfWidths[i]??road.halfW,result:Ribbon[]=[];
  const append=(spans:readonly (readonly[number,number])[],left:number,right:number,step:number,minLength:number)=>{
   for(const [a,b] of spans)if((b-a)*len>=minLength)result.push({start:a*len,end:b*len,left,right,step});
  };
@@ -85,7 +86,7 @@ export function drainPavementCandidates(w:ResolvedWaterwaySegment,roads:readonly
    if(len<.05||road.segInRoundaboutZone[i]||road.halfW<=0)continue;
    // Cheap finite bounds before miter calculations, including the complete
    // possible sidewalk and slab bearing rather than midpoint-only search.
-   const pad=road.halfW+1.55+h;
+   const pad=Math.max(road.halfW,road.medianLaneProfile?.halfWidths[i]??0,road.medianLaneProfile?.halfWidths[i+1]??0)+1.55+h;
    if(Math.max(w.a.e,w.b.e)+pad<Math.min(a.e,b.e)||Math.min(w.a.e,w.b.e)-pad>Math.max(a.e,b.e)||
       Math.max(w.a.s,w.b.s)+pad<Math.min(a.s,b.s)||Math.min(w.a.s,w.b.s)-pad>Math.max(a.s,b.s))continue;
    const ux=(b.e-a.e)/len,uz=(b.s-a.s)/len,nx=-uz,nz=ux;
