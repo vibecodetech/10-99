@@ -5,6 +5,8 @@
  * chunkRoadBuilder.ts, localWgs84Metric.ts, worldRegistryTypes.ts.
  * Consumer validateGeometry.mjs. Preserve explicit widths and legacy estimates,
  * verify actual emitted top vertices against the new provisional fallback.
+ * v0.1.120 separates measured one-lane and default two-lane physical widths;
+ * preserves original explicit narrow probes, tests new pavement edges and lane paint.
  * v0.1.112 tests tertiary source subdivision and non-pedestrian reservation.
  * v0.1.111 tests short connected source subdivision width and mesh/support parity.
  * v0.1.110 paired width inference with arbitrary identity, actual emitted mesh/support,
@@ -80,21 +82,34 @@ console.log('Reference-based provisional carriageway widths, source priority and
  assert.equal(resolveRoadDimensions({...a,width:7,widthEvidence:{source:'osm_width',value:'7'}},true).widthM,7);
  for(const other of [{...b,oneway:'no'},{...b,name:'Other street'},{...b,coords:[coord(0,8.2),coord(60,8.2)]},{...b,coords:[coord(30,-20),coord(30,20)]},{...b,coords:[coord(60,0),coord(0,0)]}])
   assert.equal(inferNarrowCarriageways([a,other],lat,lon,my,mx).has(a.id),false);
- const rendered=buildChunkRoadsGeometry(input,lat,lon,my,mx,{sampleElevation:()=>2});
+ // The owner's revised rule supersedes the unknown-width four-metre
+ // rendered expectation, not the measured single-lane protection.
+ // Exercise both with the same geography and independent physical ray probes.
+ const measuredSingle=(r:NarcoRoad):NarcoRoad=>({...r,lanes:1,widthEvidence:{source:'osm_width',value:'4'}});
+ for(const measured of [false,true]){
+ const rendered=buildChunkRoadsGeometry(measured?{...input,roads:input.roads.map(measuredSingle)}:input,lat,lon,my,mx,{sampleElevation:()=>2});
  assert.ok(rendered.concreteRoad&&rendered.turf);
- assert.ok(rendered.corridor.roads.every(r=>r.width===4));
+ assert.ok(rendered.corridor.roads.every(r=>r.width===4),'source estimate stays unchanged');
+ assert.ok(rendered.corridor.roads.every(r=>r.medianLaneProfile&&r.medianLaneProfile.laneCounts.every(n=>n===(measured?1:2))));
  const material=new T.MeshBasicMaterial({side:T.DoubleSide});
  const roadMesh=new T.Mesh(rendered.concreteRoad,material),grassMesh=new T.Mesh(rendered.turf,material);
- for(const x of [5,24.99,25.01,40,55])for(const [z,roadExpected] of [[0,true],[1.9,true],[2.1,false],[4.1,false],[6.1,false],[6.3,true],[8.2,true]] as const){
+ const h=measured?2:3.2;
+ for(const x of [5,24.99,25.01,40,55])for(const [z,roadExpected] of [[0,true],[1.9,true],[2.1,!measured],[4.1,false],[6.1,!measured],[6.3,true],[8.2,true],[-h-.1,false],[-h+.1,true],[h-.1,true],[h+.1,false],[8.2-h-.1,false],[8.2-h+.1,true],[8.2+h-.1,true],[8.2+h+.1,false]] as const){
   const ray=new T.Raycaster(new T.Vector3(x,10,z),new T.Vector3(0,-1,0));
   const hit=ray.intersectObject(roadMesh).find(h=>h.face&&h.face.normal.y>.5);
   const [la,lo]=coord(x,z);
   const support=rendered.strips.some(s=>s.kind==='road'&&deckTriangleElevation(s.triangles??[],la,lo)!==null);
-  assert.equal(Boolean(hit),roadExpected,'paired road mesh '+x+','+z);assert.equal(support,roadExpected,'paired road support');
+  assert.equal(Boolean(hit),roadExpected,'paired road mesh '+measured+' '+x+','+z);assert.equal(support,roadExpected,'paired road support');
   if(z===4.1)assert.ok(ray.intersectObject(grassMesh).some(h=>h.face&&h.face.normal.y>.5),'full seam turf');
  }
- assert.equal(rendered.laneYellow,null,'narrow paired roads must not acquire opposing paint');
+ assert.equal(rendered.laneYellow,null,'paired roads must not acquire opposing paint');
+ if(!measured)assert.ok(rendered.laneWhite,'two-lane separators must be emitted');
+ if(rendered.laneWhite){
+  const paint=new T.Mesh(rendered.laneWhite,material);
+  for(const z of [0,8.2])assert.equal(new T.Raycaster(new T.Vector3(30,10,z),new T.Vector3(0,-1,0)).intersectObject(paint).length>0,!measured,'lane separator at centre of carriageway');
+ }
  for(const v of Object.values(rendered))if(v instanceof T.BufferGeometry)v.dispose();material.dispose();
+ }
  const pack=JSON.parse(fs.readFileSync('public/narco-world/regions/belize/chunk_packs/pack_r8_c5.json','utf8')) as Record<string,NarcoChunkData>;
  const actual=Object.values(pack).find(c=>['w_979913182','w_30753322'].every(id=>c.roads.some(r=>r.id===id)));
  assert.ok(actual,'recording corridor source chunk');
@@ -119,7 +134,7 @@ console.log('Reference-based provisional carriageway widths, source priority and
  const splitMesh=buildChunkRoadsGeometry({...chunk,roads:split},lat,lon,my,mx,{sampleElevation:()=>2});
  assert.ok(splitMesh.concreteRoad&&splitMesh.corridor.roads.every(r=>r.width===4&&r.pairedSinglePassage));
  const splitMat=new T.MeshBasicMaterial({side:T.DoubleSide}),splitRoad=new T.Mesh(splitMesh.concreteRoad,splitMat);
- for(const x of [1,2.99,3,3.01,8])for(const [z,expected] of [[1.9,true],[2.1,false],[4.1,false],[6.1,false],[6.3,true]] as const){
+ for(const x of [1,2.99,3,3.01,8,40,55])for(const [z,expected] of [[1.9,true],[2.1,x>=40],[4.1,false],[6.1,x>=40],[6.3,true]] as const){
   const hit=new T.Raycaster(new T.Vector3(x,10,z),new T.Vector3(0,-1,0)).intersectObject(splitRoad).find(h=>h.face&&h.face.normal.y>.5);
   assert.equal(Boolean(hit),expected,'width discontinuity at split '+x+','+z);
   const [la,lo]=coord(x,z);
@@ -137,20 +152,23 @@ console.log('Reference-based provisional carriageway widths, source priority and
  // Source class is not pedestrian semantics. Different subdivisions of the
  // opposite tertiary road cannot leave synthetic inner sidewalks.
  const ta={...a,id:'tertiary-a',highway:'tertiary' as const},tb={...b,id:'tertiary-b',highway:'tertiary' as const};
- const tertiary=buildChunkRoadsGeometry({...chunk,roads:[ta,tb]},lat,lon,my,mx,{sampleElevation:()=>2});
+ for(const measured of [false,true]){
+ const tertiary=buildChunkRoadsGeometry({...chunk,roads:measured?[ta,tb].map(measuredSingle):[ta,tb]},lat,lon,my,mx,{sampleElevation:()=>2});
+ assert.ok(tertiary.corridor.roads.every(r=>r.medianLaneProfile?.laneCounts.every(n=>n===(measured?1:2))));
  assert.ok(tertiary.turf&&tertiary.concreteRoad);
  const tm=new T.MeshBasicMaterial({side:T.DoubleSide}),grass=new T.Mesh(tertiary.turf,tm);
  for(const x of [5,24.99,25.01,55]){
-  for(const z of [2.2,4.1,6]){
+  for(const z of measured?[2.2,4.1,6]:[3.4,4.1,4.8]){
    const [la,lo]=coord(x,z);
    assert.ok(tertiary.strips.some(s=>s.kind==='median'&&deckTriangleElevation(s.triangles??[],la,lo)!==null),'tertiary median support');
    assert.ok(!tertiary.strips.some(s=>s.kind==='sidewalk'&&deckTriangleElevation(s.triangles??[],la,lo)!==null),'inner tertiary sidewalk');
   }
   assert.ok(new T.Raycaster(new T.Vector3(x,10,4.1),new T.Vector3(0,-1,0)).intersectObject(grass).length);
-  for(const z of [-2.6,10.8]){
+  for(const z of measured?[-2.6,10.8]:[-3.8,12]){
    const [la,lo]=coord(x,z);
    assert.ok(tertiary.strips.some(s=>s.kind==='sidewalk'&&deckTriangleElevation(s.triangles??[],la,lo)!==null),'outer pedestrian route preserved');
   }
  }
  assert.ok(tertiary.corridor.roads.every(r=>r.leftEdgeMode.includes('median')||r.rightEdgeMode.includes('median')),'tertiary side classification');
  for(const g of Object.values(tertiary))if(g instanceof T.BufferGeometry)g.dispose();tm.dispose();
+ }
