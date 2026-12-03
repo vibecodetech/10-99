@@ -81,6 +81,8 @@
  * v0.1.30: buildingConstructionPolicy.ts centralizes storey/room decisions and
  * records explicit incomplete reasons; minimum occupied wall height reserved for
  * inferred buildings when existing envelope permits. tests/building-construction-policy.ts.
+ * v0.1.122 corrective: count-estimator consistency gate preserves measured and
+ * ambiguous legacy totals; tests/building-envelope-source-contract.ts. No XY rescaling.
  * v0.1.28: buildingRoofGeometry.ts consumes explicit or provisional ridge profile;
  * gable infill uses wall buffer and same wall/roof datum. tests/building-ridge-roofs.ts.
  *   - Tests: urban-engine-continuity.ts; parcel/architecture accuracy remains unverified.
@@ -117,7 +119,7 @@ import {createEntryDoor,type DoorDefinition} from './buildingDoorGeometry.ts';
 import {planGroundWindows,emitWindowAssembly} from './buildingGroundWindows.ts';
 import {planEntryApproach,emitEntryApproach} from './buildingEntryApproach.ts';
 import {buildPropBuildingClearance,pointInLocalRing} from './propBuildingClearance.ts';
-import {fitBuildingEnvelope,fitLevelEstimatedBuildingEnvelope} from './buildingEnvelope.ts';
+import {fitBuildingEnvelope,fitLevelEstimatedBuildingEnvelope,isCanonicalLevelHeightEstimate} from './buildingEnvelope.ts';
 import {buildFacadeClearance} from './buildingRoadClearance.ts';
 import {albertSourceConflictNote} from '../world/albertStreetEvidence.ts';
 import {resolveAlbertFrontage} from '../world/albertFrontageOverlay.ts';
@@ -323,10 +325,14 @@ export function buildChunkBuildingsGeometry(
     // Source and category estimates are total envelopes, never wall height plus extra roof.
     const totalHeight = reportedHeight ?? spec.heightM;
     const knownLevels=Boolean(hotel||clinic||reportedBuildingLevels(b)!==null);
-    // The archived levels*3.4m value is an estimate, not a surveyed total.
-    // Reserve full provisional storeys; measured and reviewed envelopes stay fixed.
-    const inferredIntegerLevels=reportedHeight===null&&!hotel&&!clinic&&!corrected&&
-      b.heightEvidence?.source==='osm_levels_estimate'&&Number.isInteger(reportedBuildingLevels(b));
+    // A level tag alone does not prove the archived total came from the current
+    // estimator. Require agreement between the raw tag, reported integer count
+    // and numeric value before expanding the provisional wall/roof budget.
+    // Measured, reviewed and ambiguous legacy totals retain the fixed envelope.
+    const ordinaryLevelEstimate=reportedHeight===null&&!hotel&&!clinic&&!corrected&&
+      b.heightEvidence?.source==='osm_levels_estimate';
+    const inferredIntegerLevels=ordinaryLevelEstimate&&
+      isCanonicalLevelHeightEstimate(totalHeight,reportedBuildingLevels(b),b.heightEvidence!.value);
     const envelope = inferredIntegerLevels
       ? fitLevelEstimatedBuildingEnvelope(totalHeight,spec.levels,spec.floorHeightM,spec.plinthHeightM,desiredRoofRise)
       : fitBuildingEnvelope(totalHeight, spec.heightM, spec.plinthHeightM, desiredRoofRise,knownLevels?spec.levels*2.65:2.65);
@@ -600,7 +606,7 @@ export function buildChunkBuildingsGeometry(
         ? b.heightEvidence.source === 'osm_height'
           ? `OSM height tag: ${b.heightEvidence.value}`
           : b.heightEvidence.source === 'osm_levels_estimate'
-            ? `Estimated from ${b.heightEvidence.value} OSM levels`
+            ? `Estimated from ${b.heightEvidence.value} OSM levels${ordinaryLevelEstimate?(inferredIntegerLevels?' · count-estimator-consistent provisional wall/roof budget; not surveyed':' · retained legacy total; estimator/count agreement unresolved'):''}`
             : `Estimated from OSM building type: ${b.heightEvidence.value}`
         : 'height provenance unavailable'} · WGS84 source-derived extents (not surveyed) · ${roof.note} · procedural facade${identity?' · name from '+identity.source+' '+identity.sourceId:''}${albertSourceConflictNote(b.id)}${resolved.note}${libraryEdge!==null?' · public east frontage inferred from May 2024 Street View and archived ring; actual architecture unresolved':''}${podium?' · '+podium.note+' · six levels reported for hotel overall, not podium':hotel?.note??''}${' · '+entry.note}${approachNote}${foundationNote}${' · '+partitionedLevels+' levels with provisional physical room divider; detailed layout unverified'}${storeyStack?' · '+(storeyStack.upper.length+1)+' connected provisional storeys; '+(reportedLevels===null?'inferred count':'OSM reported count')+'; stairs/glazing, layout not surveyed':interior?' · physical ground entry/door and fixed glazing; unconstructed upper volumes have no simulated openings':' · unresolved solid envelope; no simulated doors/windows/steps'}${grade?' · '+grade.note:''} · construction outcome: ${outcome.reason}${spec.floorHeightM<2.65?' · incompatible headroom; needs reconstruction':''}`,
       lat: b.center[0],
