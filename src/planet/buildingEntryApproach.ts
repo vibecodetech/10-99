@@ -3,12 +3,14 @@
  * L3 construction; caller owns buffers and support registry; no terrain/source edits.
  * Depends on buildingDoorGeometry.ts types, constants.ts, chunkGeometryUtils.ts,
  * roadSurfaceTriangles.ts, worldCollisionSystem.ts types. Consumer chunkBuildingBuilder.ts.
- * Public planEntryApproach, emitEntryApproach. Local east/up/south metres, WGS84 ASL.
+ * Public planEntryApproach (re-export), emitEntryApproach. Local east/up/south metres, WGS84 ASL.
+ * R37: buildingEntryApproachPlan.ts owns clearance-derived flight sizing and
+ * shared footprint points. Existing mesh, support and side barriers unchanged.
  * Deterministic sampled dry-terrain policy; no IO. Steps respect available road
  * clearance and source building occupancy, max .18 m riser, .36 m tread.
  * Unresolved or wet approaches produce no speculative structure. Inferred geometry
  * is not surveyed accessibility compliance, parcel approval or full stair design.
- * Tests tests/building-openings.ts; owner MS02-08; knowledge world-reconstruction.md;
+ * Tests tests/building-openings.ts, tests/building-entry-vertical-access.ts; owner MS02-08; knowledge world-reconstruction.md;
  * CHANGELOG.md v0.1.17-alpha. Status experimental, CI/live/owner validation pending.
  */
 import {WGS84_MEAN_RADIUS} from '../constants.ts';
@@ -17,51 +19,9 @@ import {pushColoredBox,type PosNormUvColBuf} from './chunkGeometryUtils.ts';
 import {createRoadSurfaceProjector,type RoadSurfacePoint} from './roadSurfaceTriangles.ts';
 import type {SurfaceStripCollider,BarrierSegmentCollider} from './worldCollisionSystem.ts';
 
-const TREAD=.36,MAX_RISE=.18;
-export type EntryApproach={count:number;baseY:number;rise:number;depth:number;bottomY:number};
-type Terrain=(lat:number,lon:number)=>number;
-type Clear=(e:number,z:number)=>boolean;
-
-function point(d:DoorDefinition,along:number,out:number,y:number):RoadSurfacePoint{
- return {x:d.hinge.e+d.ux*along-d.uz*out,z:d.hinge.s+d.uz*along+d.ux*out,y};
-}
-function terrain(d:DoorDefinition,p:RoadSurfacePoint,sample:Terrain){
- const asl=sample(d.lat-p.z/d.my,d.lon+p.x/d.mx);
- if(!Number.isFinite(asl)||asl<0)return null;
- return asl-(p.x*p.x+p.z*p.z)/(2*WGS84_MEAN_RADIUS);
-}
-/** Sample both edges and center, including between treads. Reject a plan if
- * its surface would be buried, the bottom transition excessive, or another
- * footprint/public corridor conflicts. No filling or lowering terrain. */
-export function planEntryApproach(d:DoorDefinition,clearance:number,sample:Terrain,clear:Clear):EntryApproach|null{
- const along=[.08,d.width/2,d.width-.08];
- const near=along.map(a=>terrain(d,point(d,a,.35,0),sample));
- if(near.some(v=>v===null))return null;
- const nearRise=d.floorY-Math.min(...near as number[]);
- if(nearRise<=.25||nearRise>.75)return null;
- for(let count=2;count<=4;count++){
-  const depth=count*TREAD;
-  if(clearance<depth+.06)continue;
-  const outer=along.map(a=>terrain(d,point(d,a,depth+.08,0),sample));
-  if(outer.some(v=>v===null))continue;
-  const baseY=Math.min(...outer as number[]),rise=(d.floorY-baseY)/count;
-  if(rise<.06||rise>MAX_RISE||Math.max(...outer as number[])-baseY>.10)continue;
-  let bottomY=baseY,valid=true;
-  for(let i=0;i<count&&valid;i++){
-   const top=d.floorY-i*rise;
-   for(const out of [Math.max(.06,i*TREAD),(i+.5)*TREAD,(i+1)*TREAD]){
-    for(const a of along){
-     const p=point(d,a,out,top),ground=terrain(d,p,sample);
-     if(ground===null||ground>top+.005||!clear(p.x,p.z)){valid=false;break;}
-     bottomY=Math.min(bottomY,ground);
-    }
-    if(!valid)break;
-   }
-  }
-  if(valid)return {count,baseY,rise,depth,bottomY:bottomY-.04};
- }
- return null;
-}
+// The plan and emitter share the same tread dimension and oriented footprint.
+import {ENTRY_TREAD_M as TREAD,entryApproachPoint as point,type EntryApproach} from './buildingEntryApproachPlan.ts';
+export {planEntryApproach,type EntryApproach} from './buildingEntryApproachPlan.ts';
 
 /** Each tread is an actual box and exact two-triangle support. Finite sides
  * block high lateral penetration while the successive risers stay climbable. */
