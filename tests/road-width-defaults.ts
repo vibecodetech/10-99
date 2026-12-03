@@ -139,7 +139,10 @@ console.log('Reference-based provisional carriageway widths, source priority and
  for(const reverse of [false,true])for(const measured of [false,true]){
  const roads=measured?split.map(measuredSingle):[...split];
  const splitMesh=buildChunkRoadsGeometry({...chunk,roads:reverse?roads.reverse():roads},lat,lon,my,mx,{sampleElevation:()=>2});
- assert.ok(splitMesh.concreteRoad&&splitMesh.corridor.roads.every(r=>r.width===4&&r.pairedSinglePassage));
+ assert.ok(splitMesh.concreteRoad,'split pavement mesh');
+ // pairedSinglePassage is the unsourced-width inference flag, not a
+ // physical median membership flag. Explicit dimensions bypass inference.
+ assert.ok(splitMesh.corridor.roads.every(r=>r.width===4&&r.pairedSinglePassage===!measured),'split source width/inference: '+JSON.stringify({measured,reverse,roads:splitMesh.corridor.roads.map(r=>({id:r.road.id,width:r.width,inferred:r.pairedSinglePassage,lanes:r.medianLaneProfile?.laneCounts}))}));
  assert.ok(splitMesh.corridor.roads.every(r=>r.medianLaneProfile?.laneCounts.every(n=>n===(measured?1:2))),'split lane capacity');
  const splitMat=new T.MeshBasicMaterial({side:T.DoubleSide}),splitRoad=new T.Mesh(splitMesh.concreteRoad,splitMat);
  const h=measured?2:3.2;
