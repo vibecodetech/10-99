@@ -5,6 +5,7 @@
  * chunkRoadBuilder.ts, localWgs84Metric.ts, worldRegistryTypes.ts.
  * Consumer validateGeometry.mjs. Preserve explicit widths and legacy estimates,
  * verify actual emitted top vertices against the new provisional fallback.
+ * v0.1.121 checks normalized short-way split width, measured controls and both source orders.
  * v0.1.120 separates measured one-lane and default two-lane physical widths;
  * preserves original explicit narrow probes, tests new pavement edges and lane paint.
  * v0.1.112 tests tertiary source subdivision and non-pedestrian reservation.
@@ -131,17 +132,26 @@ console.log('Reference-based provisional carriageway widths, source priority and
  const split=[shortA,longA,shortB,longB];
  assert.equal(inferNarrowCarriageways([shortA,shortB],lat,lon,my,mx).size,0);
  assert.equal(inferNarrowCarriageways(split,lat,lon,my,mx).size,4);
- const splitMesh=buildChunkRoadsGeometry({...chunk,roads:split},lat,lon,my,mx,{sampleElevation:()=>2});
+ // A normalized ordinary continuation is not a junction. Unknown divided
+ // ways retain the full 6.4m cross-section across the short link; independently
+ // measured 4m single-lane ways remain unchanged. Probe the same positions
+ // in both source orders, and check actual rendered and physical road edges.
+ for(const reverse of [false,true])for(const measured of [false,true]){
+ const roads=measured?split.map(measuredSingle):[...split];
+ const splitMesh=buildChunkRoadsGeometry({...chunk,roads:reverse?roads.reverse():roads},lat,lon,my,mx,{sampleElevation:()=>2});
  assert.ok(splitMesh.concreteRoad&&splitMesh.corridor.roads.every(r=>r.width===4&&r.pairedSinglePassage));
+ assert.ok(splitMesh.corridor.roads.every(r=>r.medianLaneProfile?.laneCounts.every(n=>n===(measured?1:2))),'split lane capacity');
  const splitMat=new T.MeshBasicMaterial({side:T.DoubleSide}),splitRoad=new T.Mesh(splitMesh.concreteRoad,splitMat);
- for(const x of [1,2.99,3,3.01,8,40,55])for(const [z,expected] of [[1.9,true],[2.1,x>=40],[4.1,false],[6.1,x>=40],[6.3,true]] as const){
+ const h=measured?2:3.2;
+ for(const x of [1,2.99,3,3.01,8,40,55])for(const [z,expected] of [[1.9,true],[2.1,!measured],[4.1,false],[6.1,!measured],[6.3,true],[-h-.1,false],[-h+.1,true],[h-.1,true],[h+.1,false],[8.2-h-.1,false],[8.2-h+.1,true],[8.2+h-.1,true],[8.2+h+.1,false]] as const){
   const hit=new T.Raycaster(new T.Vector3(x,10,z),new T.Vector3(0,-1,0)).intersectObject(splitRoad).find(h=>h.face&&h.face.normal.y>.5);
-  assert.equal(Boolean(hit),expected,'width discontinuity at split '+x+','+z);
+  assert.equal(Boolean(hit),expected,'width discontinuity at split '+measured+','+reverse+' '+x+','+z);
   const [la,lo]=coord(x,z);
   assert.equal(splitMesh.strips.some(s=>s.kind==='road'&&deckTriangleElevation(s.triangles??[],la,lo)!==null),expected,'split physical support');
  }
  assert.equal(splitMesh.laneYellow,null);
  for(const v of Object.values(splitMesh))if(v instanceof T.BufferGeometry)v.dispose();splitMat.dispose();
+ }
  assert.equal(resolveRoadDimensions({...a,oneway:'yes'}).widthM,4);
  assert.equal(resolveRoadDimensions({...a,lanes:1}).widthM,4);
  assert.equal(resolveRoadDimensions({...a,lanes:2,oneway:'yes'}).widthM,7.4);
