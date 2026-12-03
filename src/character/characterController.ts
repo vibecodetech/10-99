@@ -175,6 +175,8 @@ export class CharacterController {
   togglePerspective(): void {
     this.perspective =
       this.perspective === 'third-person' ? 'first-person' : 'third-person';
+    // A camera mode handoff must not reuse an earlier chase-arm position.
+    this.camInitialized = false;
     this.rig.visible = this.perspective === 'third-person';
     this.onPerspectiveChange?.(this.perspective);
   }
@@ -702,7 +704,8 @@ export class CharacterController {
         this.localCamOffset.set(0, eyeH, 0).applyQuaternion(this.enuQuat);
         camera.position.copy(this.rig.position).add(this.localCamOffset);
         camera.quaternion.copy(this.worldCamQuat);
-        this.camInitialized = true;
+        // First-person does not own a valid damped chase-arm state.
+        this.camInitialized = false;
       } else {
         // Third-person shoulder-height target + damped chase offset
         this.localCamOffset.set(0, eyeH * 0.9, 0).applyQuaternion(this.enuQuat);

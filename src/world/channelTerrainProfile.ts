@@ -6,6 +6,8 @@
  * Depends on: none. Consumers: narcoHydrology.ts, ../geospatial/geospatialPipeline.ts,
  * ../planet/chunkChannelGeometry.ts and tests/channel-road-continuity.ts.
  * Units: metres ASL and horizontal metres; all source widths/positions unchanged.
+ * R31: channelWaterAsl is the common legacy datum for all channel types.
+ * Inland construction adds the same source-derived offset to bed and stage.
  * Contract: retained banks reach original terrain elevation at mapped channel edge;
  * natural rivers retain their wider transition; never artificially raise raw land.
  * Failure/limits: provisional depth; cannot fix erroneous source DEM or surveyed banks.
@@ -14,6 +16,10 @@
 type ChannelKind='river'|'canal'|'drain';
 export function channelBedAsl(kind:ChannelKind):number{
   return kind==='river'?-3.4:kind==='canal'?-2:-.75;
+}
+/** Legacy coastal water stage in metres; a local inland offset is additive. */
+export function channelWaterAsl(kind:ChannelKind):number{
+  return kind==='drain'?-.18:.04;
 }
 export function carveChannelTerrain(raw:number,distance:number,halfWidth:number,bed:number,retained:boolean):{elev:number;inside:boolean}{
   // A retained vertical bank must not carve a second trough outside its visible wall.

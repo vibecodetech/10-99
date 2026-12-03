@@ -92,12 +92,15 @@
  * detects core intersections; no radial endpoint relocation for compact loops.
  * Tests compact-roundabout-ownership.ts; visual acceptance pending.
   * Explicit tunnel culverts excluded from surface waterway topology via subsurfaceWaterwayPolicy.ts.
+ * R29 candidate: verify transactional narrow/wide seams before final side ownership.
+ * R31 candidate: all inland channel stages interpolate the original DEM source endpoints.
+ * R35 candidate: smooth bank freeboard independently of stage, retain shared endpoint bank grades.
  */
 
 import {pruneIsolatedInferredSidewalks} from './inferredSidewalkFragments.ts';
 import {normalizeVehicleJunctions} from './roadContinuationNodes.ts';
 import {deriveRoadEdgeDividers} from './dividerEdgeCells.ts';
-import {proposeMedianLaneWidths,certifyMedianLanes,createMedianLaneObstacleQuery} from './medianLaneReconstruction.ts';
+import {proposeMedianLaneWidths,certifyMedianLanes,createMedianLaneObstacleQuery,reconcileMedianWidthTransitions} from './medianLaneReconstruction.ts';
 import {dividerPhysicalExclusions} from './dividerPhysicalExclusions.ts';
 import {applyDividerEdgeOwnership,type DividerSideClaim} from './dividerSideOwnership.ts';
 import {roadGradeSubdivisionCount} from './roadGradeSubdivision.ts';
@@ -114,6 +117,7 @@ import {markWaterwayCrossings} from './channelCrossingOwnership.ts';
 import {clipRoadToChannel} from './channelCrossingSpan.ts';
 import {resolveWaterwayRail} from '../world/waterwayRailPolicy.ts';
 import {inlandRiverOffset} from '../world/inlandRiverDatum.ts';
+import {channelWaterAsl} from '../world/channelTerrainProfile.ts';
 import {resolveMeasuredPavements,cutMeasuredPedestrianSpans} from './measuredCorridorPavements.ts';
 import {isSubsurfaceWaterway} from '../world/subsurfaceWaterwayPolicy.ts';
 import {hasObservedYellowCanalRail,reconstructWaterway} from '../world/reconstructionCorrections.ts';
@@ -181,24 +185,30 @@ export function resolveChunkCorridorTopology(
     if (ww.kind === 'coastline' || ww.coords.length < 2 || isSubsurfaceWaterway(ww)) continue;
     const rail=resolveWaterwayRail(ww);
     const {kind, halfW} = classifyWaterway(ww);
-    const waterAsl = kind === 'drain' ? -0.18 : 0.04;
+    const waterAsl = channelWaterAsl(kind);
 
     // Sample local coordinates & raw bank elevations per vertex, then smooth along polyline
     // so adjacent canal wall segments never stair-step vertically.
     // Short drain spans allow targeted covers where a walkable corridor overlaps.
     const coords: [number,number][] = [ww.coords[0]];
+    // Derive the datum once per original source node, before drain subdivision.
+    const sourceOffsets=ww.coords.map(([lat,lon])=>inlandRiverOffset(lat,lon));
+    const riverOffsets=[sourceOffsets[0]];
     for (let i=1;i<ww.coords.length;i++) {
       const [la,lo]=ww.coords[i-1], [lb,lob]=ww.coords[i];
       const n=kind==='drain' ? Math.max(1,Math.ceil(Math.hypot((lb-la)*metersPerLat,(lob-lo)*metersPerLon)/6)) : 1;
-      for(let j=1;j<=n;j++) coords.push([la+(lb-la)*j/n,lo+(lob-lo)*j/n]);
+      for(let j=1;j<=n;j++){
+        const t=j/n;
+        coords.push([la+(lb-la)*t,lo+(lob-lo)*t]);
+        riverOffsets.push(sourceOffsets[i-1]+(sourceOffsets[i]-sourceOffsets[i-1])*t);
+      }
     }
     const wwVerts = coords.map(([lat, lon]) => ({
       lat,
       lon,
       loc: toLocalRaw(lat, lon),
     }));
-    // Use uncarved raw DEM stages at the original river source vertices.
-    const riverOffsets=wwVerts.map(v=>kind==='river'?inlandRiverOffset(v.lat,v.lon):0);
+    // Offsets share the exact original source segments with hydrology queries.
     const rawBankAsl: number[] = new Array(wwVerts.length).fill(1.40);
     for (let i = 0; i < wwVerts.length; i++) {
       if (kind === 'river') {
@@ -223,11 +233,13 @@ export function resolveChunkCorridorTopology(
           v.lon - (nx * (halfW + 3.5)) / metersPerLon
         )
       );
-      rawBankAsl[i] = kind === 'drain' ? Math.max(0.32, Math.min(2.22, probe)) : Math.max(1.36, Math.min(2.22, probe > 0.8 ? probe + 0.12 : 1.44));
+      const offset=riverOffsets[i],localProbe=probe-offset;
+      rawBankAsl[i] = offset+(kind === 'drain' ? Math.max(0.32, Math.min(2.22, localProbe)) : Math.max(1.36, Math.min(2.22, localProbe > 0.8 ? localProbe + 0.12 : 1.44)));
     }
 
-    // Two-pass 1D smoothing along the waterway polyline for continuous coping caps
-    let smoothedBank = rawBankAsl;
+    // Smooth freeboard, not absolute bank height: an inland stage change must
+    // never pull a neighboring bank top below its own water surface.
+    let smoothedBank = rawBankAsl.map((height,i)=>height-riverOffsets[i]);
     for (let pass = 0; pass < 2; pass++) {
       const nextArr = [...smoothedBank];
       for (let i = 1; i < smoothedBank.length - 1; i++) {
@@ -235,6 +247,7 @@ export function resolveChunkCorridorTopology(
       }
       smoothedBank = nextArr;
     }
+    smoothedBank=smoothedBank.map((height,i)=>height+riverOffsets[i]);
 
     for (let i = 0; i < wwVerts.length - 1; i++) {
       const va = wwVerts[i];
@@ -268,6 +281,9 @@ export function resolveChunkCorridorTopology(
         halfW,
         waterY: (startAsl+endAsl)*.5 - curveDrop,
         ...(elevated?{inlandRiver:{startAsl,endAsl,startWaterY:startAsl-va.loc.curveDrop,endWaterY:endAsl-vb.loc.curveDrop}}:{}),
+        // Adjacent elevated segments share the same source-vertex coping height.
+        ...(elevated?{bankProfile:{startTopY:smoothedBank[i]-va.loc.curveDrop,
+          endTopY:smoothedBank[i+1]-vb.loc.curveDrop,startTopAsl:smoothedBank[i],endTopAsl:smoothedBank[i+1]}}:{}),
         bankTopY: bankTopAsl - curveDrop,
         bankTopAsl,
         curveDrop,
@@ -721,6 +737,13 @@ export function resolveChunkCorridorTopology(
     cells=deriveRoadEdgeDividers(resolvedRoads,context,roundabouts,metric,sideClaims);
   }
   medianLaneDecisions=certifyMedianLanes(resolvedRoads,cells,context,blocked);
+  // Admit only a transactionally certified physical shared transition. Final
+  // cells and side claims must describe the accepted pavement, not the trial.
+  if(reconcileMedianWidthTransitions(resolvedRoads,context,medianLaneDecisions,(r,c)=>deriveRoadEdgeDividers(r,c,roundabouts,metric),blocked)){
+    sideClaims.length=0;
+    cells=deriveRoadEdgeDividers(resolvedRoads,context,roundabouts,metric,sideClaims);
+    medianLaneDecisions=certifyMedianLanes(resolvedRoads,cells,context,blocked);
+  }
   }
   const dividerCandidates=cells.map(c=>c.source);
   // Both roadway paint and inner sidewalk ownership are derived from the

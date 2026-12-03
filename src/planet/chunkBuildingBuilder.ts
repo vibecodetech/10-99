@@ -117,7 +117,7 @@ import {createEntryDoor,type DoorDefinition} from './buildingDoorGeometry.ts';
 import {planGroundWindows,emitWindowAssembly} from './buildingGroundWindows.ts';
 import {planEntryApproach,emitEntryApproach} from './buildingEntryApproach.ts';
 import {buildPropBuildingClearance,pointInLocalRing} from './propBuildingClearance.ts';
-import {fitBuildingEnvelope} from './buildingEnvelope.ts';
+import {fitBuildingEnvelope,fitLevelEstimatedBuildingEnvelope} from './buildingEnvelope.ts';
 import {buildFacadeClearance} from './buildingRoadClearance.ts';
 import {albertSourceConflictNote} from '../world/albertStreetEvidence.ts';
 import {resolveAlbertFrontage} from '../world/albertFrontageOverlay.ts';
@@ -323,7 +323,13 @@ export function buildChunkBuildingsGeometry(
     // Source and category estimates are total envelopes, never wall height plus extra roof.
     const totalHeight = reportedHeight ?? spec.heightM;
     const knownLevels=Boolean(hotel||clinic||reportedBuildingLevels(b)!==null);
-    const envelope = fitBuildingEnvelope(totalHeight, spec.heightM, spec.plinthHeightM, desiredRoofRise,knownLevels?spec.levels*2.65:2.65);
+    // The archived levels*3.4m value is an estimate, not a surveyed total.
+    // Reserve full provisional storeys; measured and reviewed envelopes stay fixed.
+    const inferredIntegerLevels=reportedHeight===null&&!hotel&&!clinic&&!corrected&&
+      b.heightEvidence?.source==='osm_levels_estimate'&&Number.isInteger(reportedBuildingLevels(b));
+    const envelope = inferredIntegerLevels
+      ? fitLevelEstimatedBuildingEnvelope(totalHeight,spec.levels,spec.floorHeightM,spec.plinthHeightM,desiredRoofRise)
+      : fitBuildingEnvelope(totalHeight, spec.heightM, spec.plinthHeightM, desiredRoofRise,knownLevels?spec.levels*2.65:2.65);
     spec.plinthHeightM = envelope.plinthM;
     spec.heightM = envelope.wallM;
     if (!knownLevels) spec.levels = Math.max(1, Math.min(Math.round(spec.heightM / spec.floorHeightM),Math.floor(spec.heightM/2.65)));

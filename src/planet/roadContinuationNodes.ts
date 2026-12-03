@@ -21,9 +21,12 @@
  * roadDimensionPolicy.ts, roadProvisionalWidthEvidence.ts, roundaboutCurvePlan.ts.
  * A previously equal-width seam may retain its wider endpoint only when
  * the narrower leg carries a verified broad provisional override and has
- * room for a bounded transition. Other unequal widths remain independent.
+ * room for a bounded transition. Other unequal widths remain independent
+ * unless the bounded, non-expanding straight transition below qualifies.
  * v0.1.102 exact archived Freetown alias shares an existing endpoint miter;
  * no general name alias inference. Tests divider-road-edge-reconstruction.ts.
+ * R28 candidate: straight distinct provisional two-lane-capable widths share
+ * a non-expanding endpoint section; finite wider-leg taper, ordinary nodes only.
  * v0.1.82 equal-width compatible paved finishes share geometry, not material.
  * Tests curved-road-continuation.ts; candidate.
  */
@@ -34,7 +37,7 @@ import {planRoadContinuationSection,type RoadContinuation} from './roadContinuat
 import {roadSurfaceFinish} from './roadSurfaceAppearance.ts';
 import {archivedBelcanCarriageway} from '../world/belcanCarriagewayEvidence.ts';
 import {resolveRoadDimensions} from './roadDimensionPolicy.ts';
-import {broadPairedWidthCandidate,permitsGroundCorridorEvidence} from './roadProvisionalWidthEvidence.ts';
+import {broadPairedWidthCandidate,permitsGroundCorridorEvidence,permitsProvisionalGroundFit} from './roadProvisionalWidthEvidence.ts';
 import {hasRoundaboutIdentity} from './roundaboutCurvePlan.ts';
 
 type Road={road:NarcoRoad;pts:CorridorVertex[];halfW:number;layerY:number;legacyPairedWidth?:boolean};
@@ -44,7 +47,7 @@ const identity=(s:string|undefined)=>(s??'').trim().toLowerCase().replace(/\s+/g
 /** Match two exact endpoint rays before constructing a common miter.
  * Paved finish changes may share a seam; unpaved changes, water crossings
  * and closed/roundabout ways remain independent. */
-function continuation(a:Incident,b:Incident):RoadContinuation|null{
+function continuation(a:Incident,b:Incident,ordinary=false):RoadContinuation|null{
   if(a.r.road.id===b.r.road.id||!a.neighbor||!b.neighbor)return null;
   const ar=a.r.road,br=b.r.road;
   const an=identity(ar.name),bn=identity(br.name),af=identity(ar.ref),bf=identity(br.ref);
@@ -62,6 +65,26 @@ function continuation(a:Incident,b:Incident):RoadContinuation|null{
   const leg=(i:Incident)=>({id:i.r.road.id,end:i.end,dx:i.neighbor!.e-i.p.e,dz:i.neighbor!.s-i.p.s});
   const delta=Math.abs(a.r.halfW-b.r.halfW);
   if(delta<=1e-6)return planRoadContinuationSection(leg(a),leg(b),a.r.halfW+1.55);
+  // Distinct, unmeasured, already-wide straight source records can meet at
+  // the narrower existing cross-section without enlarging either footprint.
+  // Do not turn a true junction, a bend, a measured width, or a capacity
+  // deficit into an invented transition. Exclude widths capable of three
+  // provisional lanes. The wider finite leg owns the taper.
+  if(ordinary&&Math.min(a.r.halfW,b.r.halfW)>=3.2&&Math.max(a.r.halfW,b.r.halfW)<4.8&&Math.abs(ar.width-br.width)>1e-6&&
+    [a,b].every(({r})=>{
+      const d=resolveRoadDimensions(r.road,false,r.legacyPairedWidth);
+      return !r.road.widthEvidence&&r.road.lanes===undefined&&permitsProvisionalGroundFit(r.road)&&
+        !hasRoundaboutIdentity(r.road)&&r.road.sourceTags?.junction!=='roundabout'&&
+        ['legacy-estimate','class-default'].includes(d.basis)&&Math.abs(d.widthM-2*r.halfW)<=1e-6;
+    })){
+    const u=leg(a),v=leg(b),la=Math.hypot(u.dx,u.dz),lb=Math.hypot(v.dx,v.dz);
+    const wider=a.r.halfW>b.r.halfW?la:lb;
+    if(la>=.05&&lb>=.05&&Math.abs(u.dx*v.dz-u.dz*v.dx)/(la*lb)<=1e-8&&
+      (u.dx*v.dx+u.dz*v.dz)/(la*lb)<0&&delta<=.25*wider){
+      const halfW=Math.min(a.r.halfW,b.r.halfW),common=planRoadContinuationSection(u,v,halfW+1.55);
+      if(common){common.a.halfW=common.b.halfW=halfW;return common;}
+    }
+  }
   // A broad paired override is a provisional whole-way width, not permission
   // to tear an existing equal-width through seam. Preserve that seam at the
   // wider resolved half-width; interpolate back to the nominal width on the
@@ -124,7 +147,7 @@ export function normalizeVehicleJunctions(nodes:Map<string,JunctionNodeInfo>,roa
     node.y=highest.p.y;node.rawElev=highest.p.rawElev;
     // Both owners receive the same physical section; the count alone would
     // leave independently oriented road/sidewalk edges disconnected.
-    const joined=list.length===2?continuation(list[0],list[1]):null;
+    const joined=list.length===2?continuation(list[0],list[1],true):null;
     if(joined){node.count=1;node.continuation=joined;}
     else if(list.length>=3){
       // Shared geometry is not permission to erase a true intersection.

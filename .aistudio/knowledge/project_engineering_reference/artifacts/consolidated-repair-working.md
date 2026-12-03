@@ -398,3 +398,44 @@ Parent 2154a3f4c46a06fb922f59fdc372d7175a74c69d, deployed 0.1.119-alpha: 132/132
 ### Continuation 21 release-gate reconciliation
 
 Deployment gate audit: build 6d2525b8-b30b-4dc2-b9a3-3de5df2e0a69 reached 131/132 geometry suites; sole failure road-width-defaults paired road mesh 5,2.1 was the superseded 4m rendered width expectation for unmeasured median roads. Preserve original physical ray expectations under explicit measured single-lane inputs; independently require the new 6.4m default, both lane separators, median gap, support parity, protected split seam and widened far spans, and tertiary outer pedestrian continuity. Exact same synthetic canonical source-quad checks pass locally; full renderer checks pending on corrective test-only commit. No production source changes or skipped gates.
+
+
+## 2026-12-03 — Owner-authorized R28–R35 checkpoint (v0.1.122-alpha)
+Parent: `33ba6f496b45eca6198f7ce8cbb2d5ed52e48fd2`. Exact cumulative patch reconstructed from all 25 parent/new paths; candidate SHA-1 Git blob identities verified on both reconstruction and upload. Full preserved [Master Repair Register R35](milestone-1-master-repair-register-r35.txt) (4130 lines; 125 requirements, 118 aliases; blob e42921aad1ebb64542defcbec3b98120bcfde314). Original R35 register is historical candidate evidence, not proof of deployment. No archived geography rescaling or mutation. New build and gameplay acceptance pending.
+
+### Exact changed-source inventory (candidate blob)
+| Path | Blob |
+| --- | --- |
+| `src/geospatial/terrainSampleCore.ts` | `0e743250603594268bb04a55d5c20c884c000199` |
+| `src/planet/buildingEnvelope.ts` | `37282a674e172629ec4df86949af03d4431ebf90` |
+| `src/planet/medianLaneReconstruction.ts` | `eb00829fef63238bc098d8775f9fc878ce822abe` |
+| `src/planet/roadContinuationNodes.ts` | `ded7517dc03b753c1cc6494eccd1f0220ed9223c` |
+| `src/world/channelTerrainProfile.ts` | `05fa0797fbf8ce0ef271ec515d357965ae479ff9` |
+| `src/world/inlandRiverDatum.ts` | `90d0ecea5c9cdda3985320e32d0006683eaef0bc` |
+| `tests/broad-width-continuation.ts` | `02c8aa41171117ca39196a2f217642480beff29a` |
+| `tests/building-envelope.ts` | `54099f14360d8df1940399e30e4773fbcb4e6763` |
+| `tests/inland-terrain-continuity.ts` | `560b73955e1edc3ebd6d9414f515e44a8f6e5f81` |
+| `tests/median-lane-paint.ts` | `e7209066436ee45171409a60ef4a51176421a0dc` |
+| `tests/median-lane-reconstruction.ts` | `46fc4a7971f0498743a7d8f40835cecd5d708fa2` |
+| `src/planet/chunkRoadBuilder.ts` | `e7143c42c8120149fd3d4995a07f538b537c1e81` |
+| `src/world/narcoHydrology.ts` | `01879106303139711cce9015db4b923fb4e88d10` |
+| `src/planet/chunkCorridorTopology.ts` | `9adcac0a5a42eb88a7a6e835016ce2229c17245d` |
+| `src/planet/chunkChannelGeometry.ts` | `6227ed779d411d14aa9dffec4487dd40034d20be` |
+| `src/planet/chunkCorridorTypes.ts` | `df553f9a1d7d44ce96e9dc959efe6905c92694ed` |
+| `src/planet/chunkBuildingBuilder.ts` | `056660241e638db5834e1763a9ecbb0d95daecd4` |
+| `src/planet/terrainQuadtree.ts` | `998fa433d68ace6e09811bc82f6eff8c77058b6a` |
+| `src/character/characterController.ts` | `d1e5645c3cc1d207c4519422068b44e10d96f26e` |
+| `src/geospatial/americasAtlas.ts` | `1a38df619bae638cdf8ed01a05c88af456a9db0c` |
+| `scripts/validateGeometry.mjs` | `f70cb2c8464aaeb037af777b25cefed071d517ac` |
+| `src/geospatial/atlasSpatialMetric.ts` | `9dcb02501e025b0f98e07b8d3632e401df2ad216` |
+| `tests/atlas-national-scale.ts` | `699f5f40a3d83667f7608cae7de11e4f2e5b4058` |
+| `src/planet/channelBankProfile.ts` | `4dc7c7a0b413ac6f3e6d01c9c3c553c529752e5b` |
+| `tests/channel-bank-grade.ts` | `f1128128d007f238f7a77501bbecb6a9e3b271ea` |
+
+### Scoped dependency and verification delta
+- Road continuation and lane reconciliation: roadContinuationNodes.ts and medianLaneReconstruction.ts feed chunkCorridorTopology.ts; chunkRoadBuilder.ts consumes resolved corridor dimensions/paint. Existing broad-width-continuation, median-lane-paint and median-lane-reconstruction tests retained. Full native topology/road collision still pending.
+- Physical terrain: terrainSampleCore.ts consumes channelTerrainProfile.ts and narcoHydrology.ts; inlandRiverDatum.ts provides DEM-derived provisional offsets to hydrology/topology. terrainQuadtree.ts and characterController.ts integration changes remain subject to native validation; inland-terrain-continuity.ts covers scoped terrain/hydrology. Building envelope and chunkBuildingBuilder.ts use inferred storey fit; building-envelope.ts tests the contract, not surveyed heights.
+- Atlas: atlasSpatialMetric.ts depends on ../geodesy/wgs84.ts; americasAtlas.ts delegates spatial queries, consumed by settlementBuilder.ts and earthSceneScript.ts. tests/atlas-national-scale.ts registered in scripts/validateGeometry.mjs. Exact seams, polar and local ENU controls; no national polygon certification or exact antipodal guarantee.
+- Channel bank: channelBankProfile.ts consumes meshQuadBuffer.ts, used by chunkChannelGeometry.ts; chunkCorridorTopology.ts supplies optional bankProfile via chunkCorridorTypes.ts. tests/channel-bank-grade.ts registered in scripts/validateGeometry.mjs. Graded bed/foundation/coping and finite cut controls; actual native rail/collision, coastal/inland joints, surveyed stage and clearance unresolved.
+- Fresh delivery preflight: archive 390/390; delivery 7/7; inherited R27–R32 scoped replay and R33 metric prefix passed; full combined replay stopped at execution timeout after R33 scoped metric output. R35 channel 472 mesh/submergence, 20 smoothing, 5 interface, 3 invalid controls and scoped strict TS passed. Previous archived complete replay remains historical. No native build or owner smoke result yet. Full repository checkout blocked by DNS; this is a scoped map update, not complete static/dynamic reverse inventory regeneration.
+- Existing oversized files (including atlas data, corridor topology) remain documented refactor obligations. No requirement accepted or deleted. 0/125 accepted; 8 partial; no credible ETA. Overnight timer paused; only owner-authorized engineering branch checkpoint.

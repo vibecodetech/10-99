@@ -270,9 +270,10 @@ export class TerrainQuadtree extends THREE.Group {
       const tile=this.tileCache.get(id);if(!tile)continue;
       // A tile may sample mapped city hydrology even when its centre is outside
       // the correction envelope or its level is below the detailed threshold.
-      // Inland cached tiles must acquire newly hydrated national relief too.
-      // DEM-specific revision avoids rebuilding the country on every canal load.
-      if(needsUrbanTileRefresh(tile.elevationRevision,revision,tile.samplesUrbanTerrain)||
+      // All currently registered national/urban source coverage now uses mapped
+      // hydrology independent of render LOD. Refresh its cached physical vertices
+      // on source revisions, within the existing bounded build scheduler.
+      if(needsUrbanTileRefresh(tile.elevationRevision,revision,tile.samplesUrbanTerrain||tile.samplesNationalTerrain)||
          needsNationalTerrainRefresh(tile.demRevision,demRevision,tile.samplesNationalTerrain))stale.push(tile.key);
     }
     // Limit main-thread work by elapsed time as well as tile count. Root

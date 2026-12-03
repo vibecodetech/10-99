@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {deriveRoadEdgeDividers} from '../src/planet/dividerEdgeCells.ts';
 import {createRoadBoundaryPlan} from '../src/planet/roadBoundaryPlan.ts';
-import {proposeMedianLaneWidths,certifyMedianLanes,medianLaneSeparatorFractions,createMedianLaneObstacleQuery} from '../src/planet/medianLaneReconstruction.ts';
+import {proposeMedianLaneWidths,certifyMedianLanes,reconcileMedianWidthTransitions,medianLaneSeparatorFractions,createMedianLaneObstacleQuery} from '../src/planet/medianLaneReconstruction.ts';
 import {roadGradeSubdivisionCount} from '../src/planet/roadGradeSubdivision.ts';
 import {inferCarriagewayDimensionContext} from '../src/planet/pairedCarriagewayDimensions.ts';
 import {resolveRoadDimensions} from '../src/planet/roadDimensionPolicy.ts';
@@ -253,4 +253,85 @@ for(const mode of ['culvert','water','landing','unknown-ring'] as const){
  assert.ok(d.some(v=>v.certifiedLanes===2),mode+' unaffected capacity retained');
  assert.ok(r.medianLaneProfile!.halfWidths.every(w=>w===r.halfW),'measured dimensions preserved');
  console.log('final structural certification',mode,'PASS');
+}
+
+import {sidewalkOuterPoint} from '../src/planet/roadSidewalkBoundary.ts';
+import {signedPolygonArea,subtractConvexPolygon} from '../src/planet/finitePolygonDifference.ts';
+// R29: a provisional 4m/7m source split may become a common 6.4m seam
+// only after independently rebuilding and certifying actual reciprocal cells.
+const transitional=(distance=9,bend=0)=>[
+ road('transition-a',[p(0,0),p(40,0)]),
+ road('transition-b',[p(40,0),p(80,bend)],{width:7}),
+ road('transition-peer',[p(80,distance+bend),p(40,distance),p(0,distance)])
+];
+function transitionTrial(input:NarcoRoad[],mode:string){
+ const original=JSON.stringify(input),{roads,context}=resolved(input);
+ normalizeVehicleJunctions(context.junctions,roads,new Set());
+ const first=deriveRoadEdgeDividers(roads,context,[],metric);
+ proposeMedianLaneWidths(roads,first,context,()=>false);
+ const initial=deriveRoadEdgeDividers(roads,context,[],metric),before=certifyMedianLanes(roads,initial,context);
+ const snap=JSON.stringify({roads,nodes:[...context.junctions]});
+ const key=p(40,0).join(','),node=context.junctions.get(key)!;
+ if(mode==='landing')context.landings.set(key,{} as never);
+ if(mode==='zone')roads.find(r=>r.road.id==='transition-a')!.segInRoundaboutZone.fill(true);
+ if(mode==='third')node.count=3;
+ const stable=JSON.stringify({roads,nodes:[...context.junctions]});
+ const aa0=roads.find(r=>r.road.id==='transition-a')!,bb0=roads.find(r=>r.road.id==='transition-b')!;
+ const cap=(r:ResolvedRoadCorridor,i:number)=>createRoadBoundaryPlan(r,context.junctions,context.landings).span(i)!.quad;
+ const overlap=(a:ReturnType<typeof cap>,b:ReturnType<typeof cap>)=>Math.abs(signedPolygonArea(a))-subtractConvexPolygon(a,b).reduce((sum,q)=>sum+Math.abs(signedPolygonArea(q)),0);
+ if(mode==='clear'){assert.equal(node.count,2);assert.ok(overlap(cap(aa0,aa0.pts.length-2),cap(bb0,0))>.1,'old competing road endpoints');}
+ const accepted=reconcileMedianWidthTransitions(roads,context,before,(r,c)=>deriveRoadEdgeDividers(r,c,[],metric),mode==='blocked'?()=>true:()=>false);
+ const should=mode==='clear';assert.equal(accepted,should,mode);
+ assert.equal(JSON.stringify(input),original,'source unchanged');
+ if(!should){assert.equal(JSON.stringify({roads,nodes:[...context.junctions]}),stable,'rejected trial leaves all state unchanged');return;}
+ assert.equal(node.count,1);assert.ok(node.continuation);assert.notEqual(snap,JSON.stringify({roads,nodes:[...context.junctions]}),'accepted trial changes topology');
+ const aa=roads.find(r=>r.road.id==='transition-a')!,bb=roads.find(r=>r.road.id==='transition-b')!;
+ const a=createRoadBoundaryPlan(aa,context.junctions,context.landings).sections.at(-1)!,b=createRoadBoundaryPlan(bb,context.junctions,context.landings).sections[0];
+ for(const side of ['left','right'] as const)assert.ok(Math.hypot(a[side].x-b[side].x,a[side].z-b[side].z)<1e-6,'same seam vertices');
+ assert.equal(a.halfW,3.2);assert.equal(b.halfW,3.2);
+ assert.ok(Math.abs(overlap(cap(aa,aa.pts.length-2),cap(bb,0)))<1e-7,'no positive-area endpoint overlap');
+ for(const left of [true,false]){const u=sidewalkOuterPoint(a,left,1.15),v=sidewalkOuterPoint(b,left,1.15);assert.ok(Math.hypot(u.x-v.x,u.z-v.z)<1e-6,'shared sidewalk outer edge');}
+ const after=certifyMedianLanes(roads,deriveRoadEdgeDividers(roads,context,[],metric),context),known=new Map(after.map(d=>[`${d.roadId}:${d.segment}`,d]));
+ for(const d of before)if(d.certifiedLanes===d.requiredLanes)assert.equal(known.get(`${d.roadId}:${d.segment}`)?.certifiedLanes,d.certifiedLanes);
+ assert.equal(known.get(`${aa.road.id}:${aa.pts.length-2}`)?.certifiedLanes,2);assert.equal(known.get(`${bb.road.id}:0`)?.certifiedLanes,2);
+ console.log('R29 transition certified',mode,before.filter(d=>d.certifiedLanes===2).length,after.filter(d=>d.certifiedLanes===2).length);
+}
+for(const reverse of [false,true]){const input=transitional();transitionTrial(reverse?input.reverse():input,'clear');}
+for(const reverse of [false,true]){const input=transitional(9,4);transitionTrial(reverse?input.reverse():input,'clear');}
+for(const mode of ['blocked','landing','zone','third'])transitionTrial(transitional(),mode);
+transitionTrial(transitional(6),'tight');
+const protectedInput=transitional();protectedInput[0]={...protectedInput[0],lanes:1,widthEvidence:{source:'osm_width',value:'4'}};transitionTrial(protectedInput,'measured');
+console.log('R29 four straight/curved accepted input-order controls and six transactional negative controls PASS');
+
+// R30: a dense chunk must not suppress every valid transition because an
+// unrelated ninth candidate exists. Distinct corridor groups are spatially
+// disjoint. Preserve physical caps, rejection state and deterministic budget.
+for(const mode of ['clear','blocked','budget'] as const)for(const reverse of [false,true]){
+ const count=mode==='budget'?33:9;
+ const input=Array.from({length:count},(_,i)=>{
+  const x=i*120,name=`Independent divided corridor ${i}`;
+  return [road(`dense-${i}-a`,[p(x,0),p(x+40,0)],{name}),road(`dense-${i}-b`,[p(x+40,0),p(x+80,0)],{name,width:7}),road(`dense-${i}-peer`,[p(x+80,9),p(x+40,9),p(x,9)],{name})];
+ }).flat();if(reverse)input.reverse();
+ const original=JSON.stringify(input),{roads,context}=resolved(input);normalizeVehicleJunctions(context.junctions,roads,new Set());
+ const blocked=mode==='blocked'?createMedianLaneObstacleQuery([[{x:518,z:2.5},{x:519,z:2.5},{x:519,z:3},{x:518,z:3}]]):()=>false;
+ const initial=deriveRoadEdgeDividers(roads,context,[],metric);proposeMedianLaneWidths(roads,initial,context,blocked);
+ const before=certifyMedianLanes(roads,deriveRoadEdgeDividers(roads,context,[],metric),context,blocked);
+ const keys=Array.from({length:count},(_,i)=>p(i*120+40,0).join(','));assert.ok(keys.every(k=>context.junctions.get(k)?.count===2));
+ const capOverlap=(i:number)=>{
+  const a=roads.find(r=>r.road.id===`dense-${i}-a`)!,b=roads.find(r=>r.road.id===`dense-${i}-b`)!;
+  const x=createRoadBoundaryPlan(a,context.junctions,context.landings).span(a.pts.length-2)!.quad,y=createRoadBoundaryPlan(b,context.junctions,context.landings).span(0)!.quad;
+  return Math.abs(signedPolygonArea(x))-subtractConvexPolygon(x,y).reduce((sum,q)=>sum+Math.abs(signedPolygonArea(q)),0);
+ };
+ const overlaps=keys.map((_,i)=>capOverlap(i));assert.ok(overlaps.every(v=>v>.1));
+ let trials=0;
+ const accepted=reconcileMedianWidthTransitions(roads,context,before,(r,c)=>{trials++;return deriveRoadEdgeDividers(r,c,[],metric);},blocked);
+ const after=certifyMedianLanes(roads,deriveRoadEdgeDividers(roads,context,[],metric),context,blocked),known=new Map(after.map(d=>[`${d.roadId}:${d.segment}`,d]));
+ const limit=Math.min(32,Math.max(1,Math.floor(24000/roads.reduce((sum,r)=>sum+r.pts.length-1,0))));
+ const expected=mode==='budget'?keys.slice().sort().slice(0,limit):keys.filter((_,i)=>mode!=='blocked'||i!==4);
+ const actual=keys.filter(k=>context.junctions.get(k)?.continuation);
+ console.log('R30 dense transition candidates',mode,reverse,'accepted',actual.length,'trials',trials,'limit',limit,'certified before/after',before.filter(d=>d.certifiedLanes===2).length,after.filter(d=>d.certifiedLanes===2).length);
+ assert.ok(accepted);assert.deepEqual(actual.slice().sort(),expected.slice().sort());assert.ok(trials<=limit);
+ for(let i=0;i<count;i++)assert.ok(Math.abs(capOverlap(i)-(expected.includes(keys[i])?0:overlaps[i]))<1e-6,'physical cap overlap parity '+i);
+ for(const d of before)if(d.certifiedLanes===d.requiredLanes)assert.equal(known.get(`${d.roadId}:${d.segment}`)?.certifiedLanes,d.certifiedLanes);
+ assert.equal(JSON.stringify(input),original);
 }

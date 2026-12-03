@@ -106,3 +106,40 @@ const contains=(q:readonly {x:number;z:number}[],p:{x:number;z:number})=>{const 
 const supported=parts[1].r.pts.slice(0,-1).some((_,i)=>{const span=parts[1].plan.span(i);return !!span&&contains(span.quad,second);});
 assert.ok(supported,'preserve prior Freetown second source-boundary pavement witness');
 console.log('Exact prior Freetown second source-boundary witness retained (flat chart, not rendered ray)');
+
+// An actual two-owner straight transition between distinct provisional widths
+// must have one physical cross-section, not two independently extended caps.
+// Both nominal widths already fit the two-lane minimum; no footprint growth.
+import {signedPolygonArea,subtractConvexPolygon} from '../src/planet/finitePolygonDifference.ts';
+const narrowT=fixture('transition-narrow',[[-24,0],[0,0]],{highway:'tertiary',width:6.4});
+const wideT=fixture('transition-wide',[[0,0],[24,0]],{highway:'tertiary',width:8.4});
+const intersectionArea=(a:readonly {x:number;z:number}[],b:readonly {x:number;z:number}[])=>Math.abs(signedPolygonArea(a))-subtractConvexPolygon(a,b).reduce((sum,p)=>sum+Math.abs(signedPolygonArea(p)),0);
+for(const reverseA of [false,true])for(const reverseB of [false,true])for(const swap of [false,true]){
+ const na=resolved(reverseA?{...narrowT,coords:[...narrowT.coords].reverse()}:narrowT,6.4),wi=resolved(reverseB?{...wideT,coords:[...wideT.coords].reverse()}:wideT,8.4);
+ const rs:[R,R]=[na,wi],empty=new Map<string,JunctionNodeInfo>();
+ const cap=(r:R,nodes:Map<string,JunctionNodeInfo>)=>{const i=r.pts[0].key===key?0:r.pts.length-2;return createRoadBoundaryPlan(r as unknown as ResolvedRoadCorridor,nodes,new Map()).span(i)!.quad;};
+ const old=rs.map(r=>cap(r,empty));close(intersectionArea(old[0],old[1]),1.536);
+ const {node,nodes}=classify(swap?[wi,na]:rs,key);
+ assert.equal(node.count,1,'ordinary unequal-width source split must not be a junction');assert.ok(node.continuation);
+ const parts=seam(rs,nodes,key);
+ for(const part of parts)close(distance(part.s.left,part.s.right),6.4);
+ const repaired=rs.map(r=>cap(r,nodes));close(intersectionArea(repaired[0],repaired[1]),0);
+ for(const [i,q] of repaired.entries())close(Math.abs(signedPolygonArea(q))-intersectionArea(q,old[i]),0);
+ close(distance(parts[1].plan.sections[parts[1].i===0?1:wi.pts.length-2].left,parts[1].plan.sections[parts[1].i===0?1:wi.pts.length-2].right),8.4);
+ assert.equal(na.halfW,3.2);assert.equal(wi.halfW,4.2);
+}
+for(const [label,n,w,extra,bridge] of [
+ ['measured',resolved({...narrowT,widthEvidence:{source:'osm_width',value:'6.4'}},6.4),resolved(wideT,8.4),[],false],
+ ['raw-lanes',resolved({...narrowT,sourceTags:{lanes:'2'}},6.4),resolved(wideT,8.4),[],false],
+ ['grade',resolved(narrowT,6.4),{...resolved(wideT,8.4),layerY:1},[],false],
+ ['bridge-node',resolved(narrowT,6.4),resolved(wideT,8.4),[],true],
+ ['tunnel',resolved(narrowT,6.4),resolved({...wideT,sourceTags:{tunnel:'yes'}},8.4),[],false],
+ ['short-taper',resolved(narrowT,6.4),resolved(fixture('transition-wide',[[0,0],[2,0]],{highway:'tertiary',width:8.4}),8.4),[],false],
+ ['bent',resolved(narrowT,6.4),resolved(fixture('transition-wide',[[0,0],[24,3]],{highway:'tertiary',width:8.4}),8.4),[],false],
+ ['true-junction',resolved(narrowT,6.4),resolved(wideT,8.4),[resolved(third,4)],false],
+ ['narrow-capacity',resolved({...narrowT,width:4},4),resolved(wideT,8.4),[],false],
+ ['three-lane-capacity',resolved(narrowT,6.4),resolved({...wideT,width:9.6},9.6),[],false],
+ ['water',resolved(narrowT,6.4),{...resolved(wideT,8.4),pts:resolved(wideT,8.4).pts.map(p=>({...p,overCanal:true}))},[],false],
+ ['raw-roundabout',resolved(narrowT,6.4),resolved({...wideT,sourceTags:{junction:'roundabout'}},8.4),[],false],
+] as [string,R,R,R[],boolean][]){const {node}=classify([n,w,...extra],key,bridge);assert.equal(node.continuation??node.throughSection,undefined,label);}
+console.log('Unequal provisional straight seam: 8 orientation/order controls; 1.536m² -> 0m² overlap, no added pavement, exact sidewalk/support seam, 12 negative controls PASS');

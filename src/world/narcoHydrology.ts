@@ -48,7 +48,7 @@ import {COLD_DETAIL_COASTS,resolveCoastOwnership,type CoastOwnership} from './co
 import {reconstructWaterway, reconstructOverviewWaterway} from './reconstructionCorrections.ts';
 import {isSubsurfaceWaterway,isArchivedBuriedOverview} from './subsurfaceWaterwayPolicy.ts';
 import {resolveWaterwayDimensions} from './waterwayDimensions.ts';
-import {channelBedAsl} from './channelTerrainProfile.ts';
+import {channelBedAsl,channelWaterAsl} from './channelTerrainProfile.ts';
 import {inlandRiverOffset} from './inlandRiverDatum.ts';
 import {namedWaterwayIdentity} from './waterwayIdentity.ts';
 import {HydrologySegmentGrid} from './hydrologySegmentGrid.ts';
@@ -325,12 +325,12 @@ export class NarcoHydrologyIndex {
         best={distM,halfWidthM:s.halfWidthM,bedElevM:s.depthM,kind:s.kind,...(s.subsurface?{subsurface:true as const}:{})};
       }
     }
-    // Only sample the raw DEM for the winning river, avoiding per-candidate
-    // extra work. Interpolate the same source vertices as rendered ribbons.
-    if(best&&selected?.kind==='river'){
+    // Any exposed inland channel requires a local datum, not sea level.
+    // Sample only the winning source segment; interpolate original endpoints.
+    if(best&&selected){
       const a=inlandRiverOffset(selected.lat1,selected.lon1),b=inlandRiverOffset(selected.lat2,selected.lon2);
       const offset=a+(b-a)*selectedT;
-      if(offset>0){best.bedElevM+=offset;best.waterSurfaceElevM=.04+offset;}
+      if(offset>0){best.bedElevM+=offset;best.waterSurfaceElevM=channelWaterAsl(best.kind)+offset;}
     }
     return best;
   }

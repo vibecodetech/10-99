@@ -16,7 +16,10 @@
  * Recorded dry-ground policy corrects height and mask independently; owner
  * observations and synthesized urban fallback are not surveyed elevations.
  * Tests recorded-dry-ground-policy.ts. Mapped channel carving retains precedence.
- * Status: staged correction, full runtime/owner acceptance unverified.
+ * R31: physical elevation and mapped water are independent of requested rendering LOD.
+ * Preserve source DEM metres without synthetic high-detail displacement; the
+ * existing provisional urban/coastal and mapped water corrections still apply.
+ * Status: R31 candidate, full runtime/owner acceptance unverified.
   * Surface carving uses narcoHydrology.querySurfaceWaterway; buried culverts are not exposed water.
  */
 import {applyObservedDryGround} from './observedDryTerrain.ts';
@@ -24,7 +27,7 @@ import {DEFAULT_SPAWN_BELIZE} from '../constants.ts';
 import type {DataProvenance} from '../types.ts';
 import {narcoElevationGrid} from '../world/narcoElevationGrid.ts';
 import {carveChannelTerrain} from '../world/channelTerrainProfile.ts';
-import {inBelizeCityTerrainRegion,useMappedHydrology} from './urbanTerrainPolicy.ts';
+import {inBelizeCityTerrainRegion} from './urbanTerrainPolicy.ts';
 import {narcoHydrology} from '../world/narcoHydrology.ts';
 import {evaluateLandMask,RELIEF_FEATURES} from './continentData.ts';
 import {fbm3D,ridged3D,smoothstep} from './noise.ts';
@@ -39,7 +42,7 @@ export interface TerrainSampleCore {
 }
 
 /** Preserve the same physical sampler for rendering and collision; callers select presentation separately. */
-export function sampleTerrainCore(latDeg:number,lonDeg:number,highDetail:boolean):TerrainSampleCore {
+export function sampleTerrainCore(latDeg:number,lonDeg:number,_highDetail:boolean):TerrainSampleCore {
   const latRad = latDeg * DEG_TO_RAD;
   const lonRad = lonDeg * DEG_TO_RAD;
   const cosLat = Math.cos(latRad);
@@ -71,11 +74,10 @@ export function sampleTerrainCore(latDeg:number,lonDeg:number,highDetail:boolean
   let elevationMeters: number;
   let provenance: DataProvenance = 'embedded-real-world';
 
-  // Urban hydrological corrections must not change with rendering LOD.
-  const urbanDetail=useMappedHydrology(highDetail,latDeg,lonDeg);
-  const detailNoise = urbanDetail
-    ? fbm3D(nx * 240.0, ny * 240.0, nz * 240.0, 3)
-    : 0;
+  // A render quality request cannot select a different physical surface.
+  // The same deterministic detail field is used by fallback and urban policy;
+  // persisted elevations retain their source metre values before corrections.
+  const detailNoise = fbm3D(nx * 240.0, ny * 240.0, nz * 240.0, 3);
 
   if (persistedDemElev !== null) {
     elevationMeters = persistedDemElev;
@@ -83,10 +85,6 @@ export function sampleTerrainCore(latDeg:number,lonDeg:number,highDetail:boolean
       landMask = Math.max(0.06, Math.abs(maskEval.signedDistDeg) + 0.06);
     } else if (elevationMeters <= -0.15) {
       landMask = Math.min(-0.06, -Math.abs(maskEval.signedDistDeg) - 0.06);
-    }
-    if (urbanDetail && elevationMeters > 6.0) {
-      const micro = fbm3D(nx * 1800.0, ny * 1800.0, nz * 1800.0, 2);
-      elevationMeters += micro * 0.42;
     }
     provenance = 'narco-persistent-dem';
   } else {
@@ -156,14 +154,13 @@ export function sampleTerrainCore(latDeg:number,lonDeg:number,highDetail:boolean
       }
     }
 
-    if (urbanDetail) {
-      const localReliefAmp =
-        elevationMeters > 350 ? 28.0 : elevationMeters > 5 ? 4.2 : 1.2;
-      elevationMeters +=
-        detailNoise * localReliefAmp * (1.0 - belizeBlend * 0.85);
-      const microNoise = fbm3D(nx * 1800.0, ny * 1800.0, nz * 1800.0, 2);
-      elevationMeters += microNoise * 0.75 * (1.0 - belizeBlend * 0.9);
-    }
+    // Provisional fallback relief is deterministic at every rendering LOD.
+    const localReliefAmp =
+      elevationMeters > 350 ? 28.0 : elevationMeters > 5 ? 4.2 : 1.2;
+    elevationMeters +=
+      detailNoise * localReliefAmp * (1.0 - belizeBlend * 0.85);
+    const microNoise = fbm3D(nx * 1800.0, ny * 1800.0, nz * 1800.0, 2);
+    elevationMeters += microNoise * 0.75 * (1.0 - belizeBlend * 0.9);
   }
 
   // 3. Authoritative OSM Coastline & Waterway Hydrological Alignment
@@ -173,8 +170,9 @@ export function sampleTerrainCore(latDeg:number,lonDeg:number,highDetail:boolean
   let isUrbanBelize = false;
   const inBelizeCityBox=inBelizeCityTerrainRegion(latDeg,lonDeg);
 
-  const coastQuery = urbanDetail ? narcoHydrology.queryCoastline(latDeg, lonDeg) : null;
-  const waterQuery = urbanDetail ? narcoHydrology.querySurfaceWaterway(latDeg, lonDeg) : null;
+  // The spatial source index, not render LOD, decides mapped water availability.
+  const coastQuery = narcoHydrology.queryCoastline(latDeg, lonDeg);
+  const waterQuery = narcoHydrology.querySurfaceWaterway(latDeg, lonDeg);
 
   if (coastQuery && coastQuery.absDistM < 620) {
     if (coastQuery.signedLandDistM < 0) {

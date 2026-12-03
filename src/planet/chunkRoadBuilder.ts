@@ -94,6 +94,8 @@
  * v0.1.71 roadMiterSection.ts shares exact section math with measured
  * roundabout approach finite sidewalk cuts; tests roundabout-approach-sidewalks.ts.
  * v0.1.82 guarded archived Belcan approach paint policy; civil-corridor-integration.ts.
+ * R28 candidate: all ordinary continuous edge paint follows canonical miter sections;
+ * remove independent segment-normal offsets, preserving existing paint admission.
  * v0.1.96 finite paired-carriageway paint intervals preserve yellow only
  * outside corroborated pairing; tests paired-carriageway-paint.ts.
  * v0.1.96 compact and explicit closed roundabout core ownership shared with
@@ -169,7 +171,6 @@ import {
 import {
   emitCrosswalk,
   emitDashedLine,
-  emitEdgeLine,
 } from './chunkRoadMarkings.ts';
 import {
   buildRoundaboutIsland,
@@ -459,14 +460,9 @@ export function buildChunkRoadsGeometry(
               }
             }
             if(isMajor&&shouldDrawProvisionalEdgeLines(road)){
-              const changed=[i,i+1].some(j=>Math.abs((boundary.sections[j].halfW??halfW)-halfW)>1e-7);
-              if(changed){
-                for(const [u,v,w,x] of medianLaneEdgePaintQuads(boundary.sections[i],boundary.sections[i+1],segLen,markStart,markEnd))
-                  pushQuadUV(laneWhite,u.x,u.y,u.z,v.x,v.y,v.z,w.x,w.y,w.z,x.x,x.y,x.z);
-              }else{
-                emitEdgeLine(laneWhite,a,b,segLen,markStart,markEnd,nx,nz,halfW-.36,yMark,.11);
-                emitEdgeLine(laneWhite,a,b,segLen,markStart,markEnd,nx,nz,-(halfW-.36),yMark,.11);
-              }
+              // Same canonical cross-sections on constant and varying widths.
+              for(const [u,v,w,x] of medianLaneEdgePaintQuads(boundary.sections[i],boundary.sections[i+1],segLen,markStart,markEnd))
+                pushQuadUV(laneWhite,u.x,u.y,u.z,v.x,v.y,v.z,w.x,w.y,w.z,x.x,x.y,x.z);
             }
             // Preserve existing crossing policy and use the minimum real width.
             const markHalfW=Math.min(boundary.sections[i].halfW??halfW,boundary.sections[i+1].halfW??halfW);
@@ -493,8 +489,9 @@ export function buildChunkRoadsGeometry(
             }
             // Do not invent continuous white gutters on the photographed downtown corridor.
             if(shouldDrawProvisionalEdgeLines(road)){
-              emitEdgeLine(laneWhite, a, b, segLen, markStart, markEnd, nx, nz, halfW - 0.36, yMark, 0.11);
-              emitEdgeLine(laneWhite, a, b, segLen, markStart, markEnd, nx, nz, -(halfW - 0.36), yMark, 0.11);
+              // The same boundary chart owns ordinary non-median edge paint.
+              for(const [u,v,w,x] of medianLaneEdgePaintQuads(boundary.sections[i],boundary.sections[i+1],segLen,markStart,markEnd))
+                pushQuadUV(laneWhite,u.x,u.y,u.z,v.x,v.y,v.z,w.x,w.y,w.z,x.x,x.y,x.z);
             }
             // New source packs explicitly retain crossing evidence. Unknown
             // is not an observed zebra; the legacy inference applies only

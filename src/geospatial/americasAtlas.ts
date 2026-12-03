@@ -1,4 +1,22 @@
-import {geodesicDistanceMeters} from '../geodesy/wgs84.ts';
+/**
+ * File: src/geospatial/americasAtlas.ts — embedded gazetteer and legacy layouts.
+ * Purpose: offline source anchors, fallback layouts and location context.
+ * Layer/state: immutable reference atlas; no mesh, collision or source ownership.
+ * Responsibilities: gazetteer, labels, provisional settlement layout, HUD context.
+ * Non-responsibilities: surveyed boundaries, terrain, road geometry or routing.
+ * Depends on ../types.ts, ./worldVectorData.ts, ./atlasSpatialMetric.ts.
+ * Consumers: ../planet/settlementBuilder.ts and ../planet/earthSceneScript.ts;
+ * remaining static consumers require full checkout inventory regeneration.
+ * Public: existing atlas, layout and location query contracts.
+ * Units: WGS84 degrees, ellipsoid distances, local ENU metres.
+ * Deterministic; no runtime network or persistent mutation.
+ * Failures: invalid spatial queries throw; antipodal distance fallback inherited.
+ * Limits: source anchors and fallback layouts are provisional; country polygon
+ * and surveyed terrain are outside this module's remit.
+ * Tests: tests/atlas-national-scale.ts; geodesy-physics.md; R33 register.
+ * Status: uncommitted query extraction; legacy data decomposition outstanding.
+ */
+import {createAtlasSpatialFrame,projectAtlasPoint,measureAtlasPoint,nearestAtlasPoint,atlasPointsInRadius} from './atlasSpatialMetric.ts';
 import {
   ArchitecturalStyle,
   LandmarkSpec,
@@ -10,8 +28,6 @@ import {
 } from '../types.ts';
 import {findNearestHighway} from './worldVectorData.ts';
 
-const DEG_TO_RAD = Math.PI / 180.0;
-const METERS_PER_LAT = 111_132.0;
 
 /**
  * Compact tuple format to keep the embedded offline Americas & Global Gazetteer
@@ -1482,40 +1498,18 @@ export function getGlobalCityLightAnchors(): CityLightAnchor[] {
 
 /**
  * Returns the nearest settlement record to any WGS84 coordinate along with
- * exact geodesic distance and compass bearing.
+ * ellipsoid surface distance and local tangent compass bearing.
  */
 export function findNearestSettlement(
   latDeg: number,
   lonDeg: number,
   includeLandmarks = true,
 ): {settlement: SettlementRecord; distanceMeters: number; bearingDeg: number} {
-  let best = AMERICAS_ATLAS[0];
-  let bestDistSq = Infinity;
-  const cosLat = Math.max(0.15, Math.cos(latDeg * DEG_TO_RAD));
-
-  for (let i = 0; i < AMERICAS_ATLAS.length; i++) {
-    const s = AMERICAS_ATLAS[i];
-    if (!includeLandmarks && s.kind === 'natural_landmark') continue;
-    const dLat = s.latDeg - latDeg;
-    let dLon = s.lonDeg - lonDeg;
-    if (dLon > 180) dLon -= 360;
-    if (dLon < -180) dLon += 360;
-    const dSq = dLat * dLat + (dLon * cosLat) * (dLon * cosLat);
-    if (dSq < bestDistSq) {
-      bestDistSq = dSq;
-      best = s;
-    }
-  }
-
-  const dist = geodesicDistanceMeters(
-    {latDeg, lonDeg},
-    {latDeg: best.latDeg, lonDeg: best.lonDeg},
-  );
-  const dEast = (best.lonDeg - lonDeg) * 111_320 * cosLat;
-  const dNorth = (best.latDeg - latDeg) * METERS_PER_LAT;
-  const bearingDeg = ((Math.atan2(dEast, dNorth) * (180 / Math.PI)) + 360) % 360;
-
-  return {settlement: best, distanceMeters: dist, bearingDeg};
+  // Use finite ellipsoid distance for ranking and a common tangent compass.
+  const frame=createAtlasSpatialFrame({latDeg,lonDeg});
+  const {point,measurement}=nearestAtlasPoint(frame,AMERICAS_ATLAS,
+    s=>includeLandmarks||s.kind!=='natural_landmark');
+  return {settlement:point,distanceMeters:measurement.distanceMeters,bearingDeg:measurement.bearingDeg};
 }
 
 /**
@@ -1528,42 +1522,15 @@ export function getSettlementsInRadius(
   radiusMeters: number,
   maxCount = 24,
 ): Array<{settlement: SettlementRecord; eastM: number; northM: number; distM: number}> {
-  const metersPerLon = Math.max(10_000, 111_320 * Math.cos(latDeg * DEG_TO_RAD));
-  const results: Array<{
-    settlement: SettlementRecord;
-    eastM: number;
-    northM: number;
-    distM: number;
-    rank: number;
-  }> = [];
-
-  for (let i = 0; i < AMERICAS_ATLAS.length; i++) {
-    const s = AMERICAS_ATLAS[i];
-    const northM = (s.latDeg - latDeg) * METERS_PER_LAT;
-    if (Math.abs(northM) > radiusMeters * 1.15) continue;
-    let dLon = s.lonDeg - lonDeg;
-    if (dLon > 180) dLon -= 360;
-    if (dLon < -180) dLon += 360;
-    const eastM = dLon * metersPerLon;
-    if (Math.abs(eastM) > radiusMeters * 1.15) continue;
-    const distM = Math.hypot(eastM, northM);
-    if (distM <= radiusMeters) {
-      const rank =
-        s.kind === 'capital'
-          ? 0
-          : s.kind === 'city'
-            ? 1
-            : s.kind === 'town'
-              ? 2
-              : s.kind === 'village'
-                ? 3
-                : 4;
-      results.push({settlement: s, eastM, northM, distM, rank});
-    }
-  }
-
-  results.sort((a, b) => a.rank - b.rank || a.distM - b.distM);
-  return results.slice(0, maxCount);
+  const frame=createAtlasSpatialFrame({latDeg,lonDeg});
+  if(!Number.isSafeInteger(maxCount)||maxCount<0)throw new RangeError('Invalid atlas result count');
+  // Preserve source order and the existing settlement priority contract.
+  const results=atlasPointsInRadius(frame,AMERICAS_ATLAS,radiusMeters).map(({point:s,measurement:m})=>{
+    const rank=s.kind==='capital'?0:s.kind==='city'?1:s.kind==='town'?2:s.kind==='village'?3:4;
+    return {settlement:s,eastM:m.eastM,northM:m.northM,distM:m.distanceMeters,rank};
+  });
+  results.sort((a,b)=>a.rank-b.rank||a.distM-b.distM);
+  return results.slice(0,maxCount);
 }
 
 /** Distance from point (px, py) to segment (x1, y1)-(x2, y2). */
@@ -1667,15 +1634,13 @@ export function resolveLocationContext(
   altitudeAglMeters = 0,
 ): LocationContext {
   const nearest = findNearestSettlement(latDeg, lonDeg, false);
-  const activeDist = activeSettlement
-    ? geodesicDistanceMeters(
-        {latDeg, lonDeg},
-        {latDeg: activeSettlement.latDeg, lonDeg: activeSettlement.lonDeg},
-      )
-    : Infinity;
-  const useActive = Boolean(activeSettlement && activeDist <= nearest.distanceMeters + 250);
-  const settlement = useActive && activeSettlement ? activeSettlement : nearest.settlement;
-  const distToSettlement = useActive ? activeDist : nearest.distanceMeters;
+  // Distance, direction and local layout must belong to the same settlement.
+  const queryFrame=createAtlasSpatialFrame({latDeg,lonDeg});
+  const activeMeasurement=activeSettlement?measureAtlasPoint(queryFrame,activeSettlement):null;
+  const useActive=activeMeasurement!==null&&activeMeasurement.distanceMeters<=nearest.distanceMeters+250;
+  const settlement=useActive&&activeSettlement?activeSettlement:nearest.settlement;
+  const distToSettlement=useActive&&activeMeasurement?activeMeasurement.distanceMeters:nearest.distanceMeters;
+  const bearingToSettlement=useActive&&activeMeasurement?activeMeasurement.bearingDeg:nearest.bearingDeg;
 
   const boundsRadius =
     settlement.kind === 'capital' || settlement.kind === 'city'
@@ -1702,19 +1667,16 @@ export function resolveLocationContext(
   }
 
   const streetsToCheck =
-    activeStreets.length > 0
+    useActive && activeStreets.length > 0
       ? activeStreets
       : inSettlementBounds
         ? getDeterministicStreetGridForSettlement(settlement)
         : [];
 
   if (streetsToCheck.length > 0 && distToSettlement < 2_200) {
-    const metersPerLon = Math.max(
-      10_000,
-      111_320 * Math.cos(settlement.latDeg * DEG_TO_RAD),
-    );
-    const localEast = (lonDeg - settlement.lonDeg) * metersPerLon;
-    const localNorth = (latDeg - settlement.latDeg) * METERS_PER_LAT;
+    // Match settlementBuilder's reference ellipsoid ENU chart, including seam.
+    const local=projectAtlasPoint(createAtlasSpatialFrame(settlement),{latDeg,lonDeg});
+    const localEast=local.eastM,localNorth=local.northM;
 
     // Report street-level road & intersection names near ground level (<= 110 m AGL)
     if (altitudeAglMeters <= 110) {
@@ -1759,7 +1721,8 @@ export function resolveLocationContext(
       }
     }
 
-    for (let i = 0; i < activeLandmarks.length; i++) {
+    // Active landmark coordinates belong to the active settlement's chart only.
+    for (let i = 0; useActive && i < activeLandmarks.length; i++) {
       const lm = activeLandmarks[i];
       const d = Math.hypot(localEast - lm.eastM, localNorth - lm.northM);
       if (nearestLandmarkDistM === null || d < nearestLandmarkDistM) {
@@ -1794,7 +1757,7 @@ export function resolveLocationContext(
     nearestLandmarkDistM,
     settlement,
     distanceToSettlementM: distToSettlement,
-    bearingToSettlementDeg: nearest.bearingDeg,
+    bearingToSettlementDeg: bearingToSettlement,
     inSettlementBounds,
     provenanceLabel,
   };

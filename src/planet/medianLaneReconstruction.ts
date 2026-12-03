@@ -21,9 +21,13 @@
  * Bounded broad phase; conservative all-grade road and external obstacle veto
  * for both changed geometry and final lane certification. No claim of native
  * junction ownership; competing pavement is unresolved, not silently certified.
+ * R29: transactional narrow/wide shared transitions after reciprocal certification.
+ * R30: bounded ordered transition admission replaces global eight-candidate veto.
  * Tests median-lane-reconstruction.ts; full integration and native mesh pending.
  */
 import {createRoadBoundaryPlan} from './roadBoundaryPlan.ts';
+import {planRoadContinuationSection} from './roadContinuationSection.ts';
+import {roadSurfaceFinish} from './roadSurfaceAppearance.ts';
 import {permitsGroundCorridorEvidence,permitsProvisionalGroundFit,broadSourceDirection,hasRawDirectionalLaneEvidence} from './roadProvisionalWidthEvidence.ts';
 import {hasRoundaboutIdentity} from './roundaboutCurvePlan.ts';
 import {resolveRoadDimensions} from './roadDimensionPolicy.ts';
@@ -351,6 +355,89 @@ export function certifyMedianLanes(roads:readonly ResolvedRoadCorridor[],cells:r
  }
  return decisions;
 }
+/** Reconcile a narrow/wide source split only after both carriageways have
+ * real median evidence. Trial the shared miter on a detached topology and
+ * publish it only if the actual new pavement and reciprocal divider cells
+ * pass the same physical certification, with no loss of existing capacity.
+ * R30: bounded deterministic per-candidate admission, not an all-or-nothing
+ * candidate-count cliff. Work beyond the scan budget remains unresolved.
+ * No source geometry or dimensional evidence is modified. */
+export function reconcileMedianWidthTransitions(roads:readonly ResolvedRoadCorridor[],context:FootprintContext,baseline:readonly MedianLaneDecision[],rebuild:(roads:readonly ResolvedRoadCorridor[],context:FootprintContext)=>readonly DividerEdgeCell[],blocked:(ring:readonly P[])=>boolean):boolean{
+ type End={r:ResolvedRoadCorridor;i:number;segment:number;end:boolean};
+ const ends=new Map<string,End[]>();
+ for(const r of roads){if(r.isFootway)continue;for(const i of [0,r.pts.length-1]){if(r.pts.length<2)continue;const key=r.pts[i].key;if(!context.junctions.has(key))continue;const row=ends.get(key)??[];row.push({r,i,segment:i===0?0:i-1,end:i!==0});ends.set(key,row);}}
+ const normalized=(s:string|undefined)=>(s??'').trim().toLowerCase().replace(/\s+/g,' ');
+ const target=MEDIAN_LANE_WIDTH_M;
+ const candidates=[...ends].filter(([key,row])=>{
+  const node=context.junctions.get(key)!;
+  if(row.length!==2||node.count!==2||node.continuation||node.throughSection||node.insideRoundabout||context.landings.has(key))return false;
+  const [a,b]=row,n=a.r.halfW<b.r.halfW?a:b,w=n===a?b:a;
+  if(n.r===w.r||n.r.halfW<1.5||n.r.halfW>=target-EPS||w.r.halfW<target||w.r.halfW>=target*1.5||Math.abs(n.r.road.width-2*n.r.halfW)>EPS)return false;
+  if(!row.every(e=>canExpand(e.r)&&!e.r.road.widthEvidence&&!laneEvidence(e.r).explicit&&e.r.medianLaneProfile?.requiredLaneCounts[e.segment]===2&&safeSegment(e.r,e.segment,context)&&!e.r.segInRoundaboutZone[e.segment]))return false;
+  const ar=a.r.road,br=b.r.road,an=normalized(ar.name),bn=normalized(br.name),af=normalized(ar.ref),bf=normalized(br.ref);
+  if(ar.highway!==br.highway||!((an&&an===bn)||(af&&af===bf))||roadSurfaceFinish(ar)==='unpaved'||roadSurfaceFinish(br)==='unpaved')return false;
+  const ad=broadSourceDirection(ar),bd=broadSourceDirection(br);
+  if(ad===null||bd===null||(a.end?1:-1)*ad!==-(b.end?1:-1)*bd)return false;
+  const ap=a.r.pts[a.i],bp=b.r.pts[b.i];
+  return Math.hypot(ap.e-bp.e,ap.s-bp.s)<=EPS&&Math.abs(ap.y+a.r.layerY-bp.y-b.r.layerY)<=EPS;
+ }).sort(([a],[b])=>a<b?-1:a>b?1:0);
+ // Each trial rebuilds the complete local topology. Bound the number of
+ // full scans by both a hard trial cap and an estimated span-visit budget.
+ // Do not discard eligible independent seams merely because more exist.
+ const totalSpans=roads.reduce((sum,r)=>sum+Math.max(0,spanCount(r)),0);
+ const maxTrials=Math.min(32,Math.max(1,Math.floor(24000/Math.max(1,totalSpans))));
+ const physical=withRoundaboutClearance(context,blocked);
+ const keyOf=(d:MedianLaneDecision)=>`${d.roadId}:${d.segment}`;
+ let accepted=false,prior=baseline;
+ for(const [key,row] of candidates.slice(0,maxTrials)){
+  const [a,b]=row;
+  const leg=(e:End)=>{const p=e.r.pts[e.i],q=e.r.pts[e.end?e.i-1:1];return {id:e.r.road.id,end:e.end,dx:q.e-p.e,dz:q.s-p.s};};
+  const common=planRoadContinuationSection(leg(a),leg(b),target+1.55);if(!common)continue;
+  common.a.halfW=common.b.halfW=target;
+  const junctions=new Map(context.junctions),node=context.junctions.get(key)!;
+  junctions.set(key,{...node,count:1,continuation:common});
+  const trialContext={...context,junctions};
+  const copy=new Map(roads.map(r=>[r,{...r,medianLaneProfile:r.medianLaneProfile?{...r.medianLaneProfile,halfWidths:[...r.medianLaneProfile.halfWidths],requiredLaneCounts:[...r.medianLaneProfile.requiredLaneCounts],laneCounts:[...r.medianLaneProfile.laneCounts],laneIntervals:r.medianLaneProfile.laneIntervals.map(s=>s.map(([a,b])=>[a,b] as Span))}:undefined}]));
+  const changed=new Map<ResolvedRoadCorridor,Set<number>>();let valid=true;
+  for(const e of row){
+   const r=copy.get(e.r)!,h=r.medianLaneProfile!.halfWidths,old=createRoadBoundaryPlan(e.r,context.junctions,context.landings);
+   const neighbor=e.end?e.i-1:1;
+   // A full two-lane span needs both end sections, not merely a wider seam.
+   // Do not change another shared or protected endpoint to obtain it.
+   if(h[neighbor]<target-EPS){if(!safeStation(e.r,neighbor,context,new Map())||context.junctions.get(e.r.pts[neighbor].key)?.continuation){valid=false;break;}h[neighbor]=target;}
+   h[e.i]=target;
+   const plan=createRoadBoundaryPlan(r,junctions,context.landings),affected=new Set<number>();
+   for(let i=0;i<spanCount(r);i++){
+    const x=old.span(i),y=plan.span(i);if(!x||!y)continue;
+    if(x.quad.some((p,j)=>Math.hypot(p.x-y.quad[j].x,p.z-y.quad[j].z)>EPS)){
+     affected.add(i);
+     const width=(s:number)=>plan.sections[s].halfW??r.halfW;
+     if(!safeSegment(r,i,trialContext)||r.segInRoundaboutZone[i]||Math.abs(width(i)-width(i+1))>.25*y.len+EPS||spanWidth(r,plan,i)<target*2-EPS||physical(y.quad)||triangles(y.quad).some((t,j)=>Math.abs(area(t))<EPS||area(t)*area(triangles(x.quad)[j])<=0)){valid=false;break;}
+    }
+   }
+   if(!valid)break;changed.set(r,affected);
+  }
+  if(!valid)continue;
+  const trial=[...copy.values()],entries:Entry[]=[];
+  for(const r of trial){const plan=createRoadBoundaryPlan(r,junctions,context.landings);for(let i=0;i<spanCount(r);i++){const q=plan.span(i)?.quad;if(q)entries.push({r,i,q,changed:changed.get(r)?.has(i)??false,...bounds(q)});}}
+  const index=new FiniteBoundsIndex(entries);let work=0;
+  for(const e of entries)if(e.changed){const near=index.query(e);work+=near.length;if(work>MAX_WORK||near.some(o=>o!==e&&quadsOverlap(e.q,o.q))){valid=false;break;}}
+  if(!valid)continue;
+  const cells=rebuild(trial,trialContext);
+  // Preserve the same minimum physical median reserve as the widening pass.
+  if(cells.some(c=>actualPair(c)&&c.edges.some(e=>changed.get(e.r)?.has(e.segment))&&Math.min(c.high0-c.low0,c.high1-c.low1)<MIN_MEDIAN_M-EPS))continue;
+  const next=certifyMedianLanes(trial,cells,trialContext,blocked),byKey=new Map(next.map(d=>[keyOf(d),d]));
+  if(prior.some(d=>byKey.get(keyOf(d))?.requiredLanes!==d.requiredLanes||d.certifiedLanes===d.requiredLanes&&byKey.get(keyOf(d))?.certifiedLanes!==d.certifiedLanes))continue;
+  if(row.some(e=>byKey.get(`${e.r.road.id}:${e.segment}`)?.certifiedLanes!==2)||[...changed].some(([r,spans])=>[...spans].some(i=>byKey.get(`${r.road.id}:${i}`)?.certifiedLanes!==2)))continue;
+  // Commit only the checked seam and profiles. The caller re-derives all
+  // production side claims and certificates from the accepted geometry.
+  node.count=1;node.continuation=common;
+  for(const [original,r] of copy)if(r.medianLaneProfile)original.medianLaneProfile=r.medianLaneProfile;
+  prior=next;accepted=true;
+ }
+ return accepted;
+}
+
 /** Fractions of the actual canonical cross-section for all N-1 separators. */
 export function medianLaneSeparatorFractions(count:number):number[]{
  if(!Number.isSafeInteger(count)||count<1||count>16)throw RangeError('Invalid median lane count');

@@ -23,3 +23,26 @@ console.log('Variable-width continuous edge paint: both real pavement offsets an
 let gateCases=0;for(const zone of [false,true])for(const ring of [false,true])for(const clip of [false,true])for(const count of [0,1,2,3,16,17])for(const intervals of [[],[[.25,.75]]] as [number,number][][]){
  assert.equal(allowsCertifiedApproachSeparators(zone,ring,clip,count,intervals),zone&&!ring&&!clip&&count>=2&&count<=16&&intervals.length>0);gateCases++;
 }console.log('Certified approach separator gate:',gateCases,'cases PASS');
+
+// Edge paint must meet at the actual miter even when both road widths are
+// identical. Independent segment normals previously leave separated ends.
+import {planRoadContinuationSection} from '../src/planet/roadContinuationSection.ts';
+const distance3=(a:{x:number;y:number;z:number},b:{x:number;y:number;z:number})=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
+let maximumOldGap=0,controls=0;
+for(const deg of [0,10,20,30,40])for(const reversed of [false,true]){
+ const angle=deg*Math.PI/180,ux=Math.cos(angle),uz=Math.sin(angle),width=3.2;
+ const m=planRoadContinuationSection({id:'in',end:true,dx:-20,dz:0},{id:'out',end:reversed,dx:20*ux,dz:20*uz},width+1.55);assert.ok(m);
+ const cross=(x:number,y:number,z:number,nx:number,nz:number,scale:number)=>({left:{x:x-nx*width*scale,y,z:z-nz*width*scale},right:{x:x+nx*width*scale,y,z:z+nz*width*scale}});
+ const aa=cross(-20,1,0,0,1,1),ss=cross(0,2,0,m.a.nx,m.a.nz,m.a.scale);
+ const tt=cross(0,2,0,m.b.nx,m.b.nz,m.b.scale),bb=cross(20*ux,3,20*uz,reversed?uz:-uz,reversed?-ux:ux,1);
+ const left=medianLaneEdgePaintQuads(aa,ss,20,0,20),right=medianLaneEdgePaintQuads(reversed?bb:tt,reversed?tt:bb,20,0,20);
+ assert.equal(left.length,2);assert.equal(right.length,2);
+ const near=left.flatMap(q=>[q[2],q[3]]),far=right.flatMap(q=>reversed?[q[2],q[3]]:[q[0],q[1]]);
+ assert.ok(near.every(p=>far.some(q=>distance3(p,q)<1e-8)),'canonical edge paint meets exact shared miter');
+ for(const p of near)assert.ok(Math.abs(p.y-2.018)<1e-8);
+ // Independently compute the original segment-normal endpoint centre mismatch.
+ const d=width-.36,gap=Math.hypot(d*uz,d*(1-ux));maximumOldGap=Math.max(maximumOldGap,gap);
+ if(deg)assert.ok(gap>.49,'old segment-normal offset leaves a nonzero seam gap');else assert.equal(gap,0);
+ controls++;
+}
+console.log('Constant-width edge paint shared miter: '+controls+' controls, legacy endpoint-centre gap up to '+maximumOldGap.toFixed(6)+'m, canonical mismatch <1e-8m PASS');

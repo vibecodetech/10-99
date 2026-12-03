@@ -187,8 +187,10 @@ export interface ResolvedWaterwaySegment {
   nz: number;
   halfW: number;
   waterY: number;
-  /** Elevated natural river endpoints; legacy coastal ribbon otherwise. */
+  /** Elevated channel endpoints (legacy field name); coastal ribbon otherwise. */
   inlandRiver?:{startWaterY:number;endWaterY:number;startAsl:number;endAsl:number};
+  /** Shared elevated-bank vertex heights; legacy flat segment fixtures omit this. */
+  bankProfile?:{startTopY:number;endTopY:number;startTopAsl:number;endTopAsl:number};
   bankTopY: number;
   bankTopAsl: number;
   curveDrop: number;

@@ -21,18 +21,22 @@
  * v0.1.64 drainCoverPlan.ts and chunkDrainCoverGeometry.ts share mitered
  * finite slab boundaries, thickness and recovery support; tests drain-cover-continuity.ts.
  * v0.1.113 removes longitudinal box overhang and overlapping lower/upper wall volumes.
- * Tests finite-channel-ownership.ts, inland-terrain-continuity.ts. Channel stages and bank geometry provisional.
+ * Tests finite-channel-ownership.ts, inland-terrain-continuity.ts, channel-bank-grade.ts.
+ * R35: channelBankProfile.ts owns variable-height retaining sections; rail bases
+ * and coping follow the same endpoint profile. Source bank stages provisional.
+ * Wall collision, plan joins and native integration remain unverified.
  */
 import {emitObservedCanalTerminal} from './canalTerminalGeometry.ts';
 import {railForSegment} from '../world/waterwayRailPolicy.ts';
 import {emitPhysicalMetalRailing} from './physicalMetalRailing.ts';
-import {channelBedAsl} from '../world/channelTerrainProfile.ts';
+import {channelBedAsl,channelWaterAsl} from '../world/channelTerrainProfile.ts';
 import {bankWallWidth} from './channelRoadClearance.ts';
 import {pedestrianOpenSpans} from './roadCrossingIntervals.ts';
 import {planDrainCoverJoins} from './drainCoverPlan.ts';
 import {emitDrainCover} from './chunkDrainCoverGeometry.ts';
 import type {ResolvedWaterwaySegment} from './chunkCorridorTypes.ts';
-import {pushBox,pushQuadUV,type PosNormUvBuf} from './chunkGeometryUtils.ts';
+import {pushQuadUV,type PosNormUvBuf} from './meshQuadBuffer.ts';
+import {bankGrade,emitBankPrism,type BankGrade} from './channelBankProfile.ts';
 import type {BarrierSegmentCollider,SurfaceStripCollider} from './worldCollisionSystem.ts';
 interface Context {
  waterBuf:PosNormUvBuf;bankBuf:PosNormUvBuf;coverBuf:PosNormUvBuf;railBuf:PosNormUvBuf;steelRailBuf?:PosNormUvBuf;
@@ -74,70 +78,55 @@ export function emitChannelGeometry(waterSegs:readonly ResolvedWaterwaySegment[]
       0, v0, 1, v1
     );
 
-    // Natural inland banks are terrain, not an invented continuous concrete wall.
-    if(seg.inlandRiver)continue;
+    // Natural inland rivers use terrain banks. Engineered canals and drains
+    // retain their existing structure at the local channel datum.
+    if(seg.inlandRiver&&seg.kind==='river')continue;
+    const bedOffset=channelBedAsl(seg.kind)-channelWaterAsl(seg.kind);
+    const bedStartY=seg.inlandRiver?startY+bedOffset:channelBedAsl(seg.kind)-seg.curveDrop;
+    const bedEndY=seg.inlandRiver?endY+bedOffset:bedStartY;
     // Concrete U-channel floor slab beneath shallow urban canals/drains
     if (isCanalOrDrain) {
       // Shared bed ASL, rather than a second shallower decorative channel floor.
-      const bedY = channelBedAsl(seg.kind)-seg.curveDrop;
       pushQuadUV(
         bankBuf,
-        seg.a.e - seg.nx * seg.halfW, bedY, seg.a.s - seg.nz * seg.halfW,
-        seg.a.e + seg.nx * seg.halfW, bedY, seg.a.s + seg.nz * seg.halfW,
-        seg.b.e + seg.nx * seg.halfW, bedY, seg.b.s + seg.nz * seg.halfW,
-        seg.b.e - seg.nx * seg.halfW, bedY, seg.b.s - seg.nz * seg.halfW,
+        seg.a.e - seg.nx * seg.halfW, bedStartY, seg.a.s - seg.nz * seg.halfW,
+        seg.a.e + seg.nx * seg.halfW, bedStartY, seg.a.s + seg.nz * seg.halfW,
+        seg.b.e + seg.nx * seg.halfW, bedEndY, seg.b.s + seg.nz * seg.halfW,
+        seg.b.e - seg.nx * seg.halfW, bedEndY, seg.b.s - seg.nz * seg.halfW,
         0, v0, 1, v1
       );
     }
 
     // Lower retaining walls run continuously below road decks; upper coping & yellow railings
     // ONLY appear on open unobstructed spans (cleanly broken across every road/bridge crossing!).
-    const wallBot = channelBedAsl(seg.kind)-seg.curveDrop-.05;
     const wallW = bankWallWidth(seg);
-    // Each bank combines real transverse openings with only its own
-    // parallel-road conflicts. A missing optional field is legacy input.
-    // Upper retaining geometry begins at the submerged foundation top, not the bed.
-    const mxFull = (seg.a.e + seg.b.e) * 0.5;
-    const mzFull = (seg.a.s + seg.b.s) * 0.5;
-
+    // Retain source-relative freeboard; topology supplies shared endpoint bank
+    // elevations. Legacy fixtures may lack endpoint bank evidence.
+    const freeboard=seg.bankTopY-seg.waterY;
+    const startTop=seg.bankProfile?.startTopY??(seg.inlandRiver?startY+freeboard:seg.bankTopY);
+    const endTop=seg.bankProfile?.endTopY??(seg.inlandRiver?endY+freeboard:seg.bankTopY);
+    const grade:BankGrade={start:{waterY:startY,bedY:bedStartY,topY:startTop},
+      end:{waterY:endY,bedY:bedEndY,topY:endTop}};
+    const start=bankGrade(grade,0),end=bankGrade(grade,1);
     for (const side of [-1, 1]) {
       const bank=side===1?'right':'left';
       const subSpans=pedestrianOpenSpans([...seg.crossingBreaks,...(seg.bankBreaks?.[bank]??[])]);
-      const wallOff = seg.halfW + wallW * 0.45;
-      // Submerged/lower retaining concrete bank wall (kept below culvert road soffit)
-      // Crossing breaks must not leave a concrete lower wall above water across
-      // a low approach. Only the submerged retaining foundation stays continuous.
-      const lowerTop = Math.min(seg.bankTopY - 0.18, seg.waterY - .05);
-      const lowerH = Math.max(.05, lowerTop - wallBot);
-      pushBox(
-        bankBuf,
-        mxFull + side * seg.nx * wallOff,
-        wallBot + lowerH * 0.5,
-        mzFull + side * seg.nz * wallOff,
-        seg.ux,
-        seg.uz,
-        wallW,
-        lowerH,
-        seg.len
-      );
-
-      // Upper bank wall coping + anchored yellow canal safety railings on unobstructed spans ONLY
-      for (const [t0, t1] of subSpans) {
-        const subLen = (t1 - t0) * seg.len;
-        if (subLen < 0.08) continue;
-        const tMid = (t0 + t1) * 0.5;
-        const sx = seg.a.e + (seg.b.e - seg.a.e) * tMid;
-        const sz = seg.a.s + (seg.b.s - seg.a.s) * tMid;
-        const wallX = sx + side * seg.nx * wallOff;
-        const wallZ = sz + side * seg.nz * wallOff;
-
-        // Upper retaining wall + coping cap flush with ground/sidewalk
-        const upperBottom=wallBot+lowerH,upperH=seg.bankTopY-upperBottom;
-        if(upperH<=0)throw Error('Invalid upper bank height '+seg.waterwayId);
-        // Exact finite ends prevent the former overlapping wall tongues from
-        // projecting into adjacent openings. Lower and upper volumes meet once.
-        pushBox(bankBuf, wallX, upperBottom + upperH * 0.5, wallZ, seg.ux, seg.uz, wallW, upperH, subLen);
-        pushBox(bankBuf, wallX, seg.bankTopY + 0.06, wallZ, seg.ux, seg.uz, wallW + 0.14, 0.12, subLen);
+      const wallOff=seg.halfW+wallW*.45;
+      // The lower foundation is a graded prism: its top stays below the
+      // water at every station, even across a crossing on a steep segment.
+      const center=(t:number)=>({x:seg.a.e+(seg.b.e-seg.a.e)*t+side*seg.nx*wallOff,
+        z:seg.a.s+(seg.b.s-seg.a.s)*t+side*seg.nz*wallOff});
+      emitBankPrism(bankBuf,center(0),center(1),wallW,
+        {bottom:start.bottom,top:start.lowerTop},{bottom:end.bottom,top:end.lowerTop});
+      // Upper walls and coping use the exact cut endpoints and common grade.
+      for(const [t0,t1] of subSpans){
+        const subLen=(t1-t0)*seg.len;
+        if(subLen<.08)continue;
+        const a=center(t0),b=center(t1),g0=bankGrade(grade,t0),g1=bankGrade(grade,t1);
+        emitBankPrism(bankBuf,a,b,wallW,
+          {bottom:g0.lowerTop,top:g0.top},{bottom:g1.lowerTop,top:g1.top});
+        emitBankPrism(bankBuf,a,b,wallW+.14,
+          {bottom:g0.top,top:g0.top+.12},{bottom:g1.top,top:g1.top+.12});
 
         // In east/south coordinates the positive normal is geographic right.
         // Bank evidence is independent of waterway ID and material selection.
@@ -147,10 +136,11 @@ export function emitChannelGeometry(waterSegs:readonly ResolvedWaterwaySegment[]
           const point=(t:number)=>({
             x:seg.a.e+(seg.b.e-seg.a.e)*t+side*seg.nx*wallOff,
             z:seg.a.s+(seg.b.s-seg.a.s)*t+side*seg.nz*wallOff,
-            y:seg.bankTopY+.12,
+            y:bankGrade(grade,t).top+.12,
             lat:seg.a.lat+(seg.b.lat-seg.a.lat)*t-side*seg.nz*wallOff/metersPerLat,
             lon:seg.a.lon+(seg.b.lon-seg.a.lon)*t+side*seg.nx*wallOff/metersPerLon,
-            asl:seg.bankTopAsl+.12
+            asl:(seg.bankProfile?seg.bankProfile.startTopAsl+(seg.bankProfile.endTopAsl-seg.bankProfile.startTopAsl)*t:
+              seg.bankTopAsl+(seg.inlandRiver?(seg.inlandRiver.endAsl-seg.inlandRiver.startAsl)*(t-.5):0))+.12
           });
           emitPhysicalMetalRailing(target,barriers,{a:point(t0),b:point(t1),heightM:rail.heightM,postSpacingM:rail.postSpacingM});
         }
