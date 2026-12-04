@@ -6,7 +6,7 @@
  * Public BuildingDoorBatch, DoorRange; metres east/up/south projected into chunk ENU.
  * Deterministic, no IO. Each leaf and its handles occupy a stable nonindexed
  * vertex range; changing one pose leaves all other vertices untouched.
- * GPU owner disposes batch on eviction. Pose staging verifies attributes before
+ * GPU owner disposes batch on eviction; R87 releases failed constructor geometry. Pose staging verifies attributes before
  * physical registry replacement; changed temporary geometry is always disposed.
  * One draw call per nonempty chunk (material pass), not one per leaf. Bounds
  * recomputed on toggle; no animation or visibility-culling subdivisions.
@@ -36,12 +36,14 @@ export class BuildingDoorBatch{
   this.ranges=ranges;
   this.geometry=toColoredBufferGeometry(buffer);
   if(this.geometry){
+   try{
    projection.geometry(this.geometry);
    for(const name of ATTRIBUTES){
     const attr=this.geometry.getAttribute(name);
     if(!(attr instanceof T.BufferAttribute))throw Error('Invalid door batch attribute '+name);
     attr.setUsage(T.DynamicDrawUsage);
    }
+   }catch(error){this.geometry.dispose();throw error;}
   }
  }
 
@@ -59,6 +61,8 @@ export class BuildingDoorBatch{
       !(dst.array instanceof Float32Array)||!(src.array instanceof Float32Array)||
       src.itemSize!==dst.itemSize||src.count!==range.count||range.start+range.count>dst.count)
      throw Error('Door batch attribute mismatch: '+name);
+    // Reject nonfinite encoded poses before collision replacement.
+    for(const value of src.array)if(!Number.isFinite(value))throw Error("Nonfinite door pose "+name);
     const offset=range.start*dst.itemSize;
     return {dst,offset,data:src.array.slice()};
    });

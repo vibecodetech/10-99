@@ -7,3 +7,7 @@ coverage/
 .env*
 !.env.example
 narco-source-archive/
+
+# Offline Python geographical construction caches are generated, never source.
+__pycache__/
+*.py[cod]

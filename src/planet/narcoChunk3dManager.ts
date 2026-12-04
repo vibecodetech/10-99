@@ -1,72 +1,50 @@
 /**
- * 10-99 System B — Layer 3 GPU Chunk & Physical Collision Manager
- *
- * Purpose:
- *   Streams permanently persisted Layer 2 spatial chunks from `narcoWorldRepo`
- *   into 3D Three.js chunk groups anchored on the WGS84 curved tangent frame,
- *   while registering 1:1 synchronized physical colliders in
- *   `WorldCollisionSystem` and enforcing bounded GPU memory disposal.
- * Responsibilities:
- *   - Maintain up to 16 resident GPU chunk groups around the active camera.
- *   - Resolve unified corridor topology once per chunk (`resolveChunkCorridorTopology`)
- *     without legacy median diagnostics; dividerEdgeCells.ts supplies physical areas.
- *     and feed it to both `chunkRoadBuilder` and `chunkUrbanPropsBuilder`.
- *   - Register, activate/deactivate, evict, and flush `ChunkCollisionBundle`s
- *     in strict lockstep with rendered chunk visibility.
- *   - Provide toggleable 3D Infrastructure Diagnostic Overlays (collision,
- *     topology centerlines, road wireframe, waterway boundaries).
- * Dependencies:
- *   - `three`, `../geodesy/floatingOrigin.ts`, `../geodesy/wgs84.ts`,
- *     `../geospatial/geospatialPipeline.ts`, `../types.ts`,
- *     `../world/narcoWorldRepo.ts`, `./worldMaterialLibrary.ts`,
- *     `./chunkCorridorTopology.ts`, `./chunkRoadBuilder.ts`,
- *     `./chunkBuildingBuilder.ts`, `./chunkUrbanPropsBuilder.ts`,
- *     `./chunkDebugOverlayBuilder.ts`, `./worldCollisionSystem.ts`.
- * Invariants:
- *   - ZERO external geographical network calls.
- *   - All geometries, overlays, sign atlas materials/textures and colliders are cleaned up on eviction/flush.
- * v0.1.49 concrete carriageways join the physical probe, visibility, wireframe and disposal lifecycle.
- * v0.1.84 yellowCurb uses the same physical mesh probe and disposal path as curb;
- * shared material owned by worldMaterialLibrary.ts. Existing size debt unchanged.
- * v0.1.42 registers explicit unpaved road geometry in the same physical probe and disposal lifecycle.
- * v0.1.43 chunkMilepostBuilder.ts contributes source-backed signs and solid collision.
- * File: src/planet/narcoChunk3dManager.ts; L3 GPU and active collider ownership.
- * Pending nativeGroundClearance.ts / chunkPhysicalOccupancy.ts own finite
- * foliage occupancy and preserve legacy water/building clearance.
- * Native assembly admission audit and geometry clearance are per residency;
- * no permanent world mutation. Tests civil-native-occupancy.ts; uncommitted.
- * New dependencies: buildingNameSigns.ts, propBuildingClearance.ts; full resolved corridor passed to prop clearance.
- * Cached polygon clearance also protects generic biome foliage in visible resident chunks.
- * Units: WGS84 degrees, ECEF and chunk local metres. Tests: urban-detail-repair.ts.
- * CHANGELOG.md (0.1.13-alpha); interior floor and wall registration from building constructor; source nameplates provisional.
- * buildingDoorRuntime.ts owns door pose/session state; manager owns GPU resources and exact collision refresh.
- * Physical glazing uses interiorGlassMat; tests/building-openings.ts, CHANGELOG.md v0.1.17-alpha.
- * Revision tracks actual visible geometry/ownership transitions, not repository events.
- * Tests: tests/chunk-ram-cache.ts; knowledge persistence.md.
- * Limitations:
- *   - Active 3D street/building streaming operates below 4,500 m camera ASL.
-  * v0.1.33: constructionElevationMemo.ts shares exact samples; constructionElevationTrace.ts
- * captures builder/projection dependencies and revalidates on DEM/hydrology revision.
- * Source object replacement also triggers reconciliation; no change to L2 storage.
- * v0.1.108 ResidentCorridorCache reuses exact unchanged active topology;
- * turf participates in independent visible support alongside its physical triangles.
- * Tests construction-elevation-dependencies.ts. Runtime timing not yet measured.
- * v0.1.34: detailed topology, mesh construction and local inspection use
- * localWgs84Metric.ts; preserves source coordinates, not surveyed dimensions.
- * Tests: tests/world-metric-scale.ts; legacy fallback and polar charts remain open.
+ * File: src/planet/narcoChunk3dManager.ts — L3 detailed physical residency controller.
+ * Purpose: reconcile the ready 3x3 regional neighborhood and retain synchronized
+ * rendered chunk groups, indexed colliders, doors, debug overlays and revision state.
+ * Responsibilities: plan topology/feature ownership, stage replacement bundles,
+ * publish prepared physical indexes and door instances, rebase floating origin,
+ * retire superseded resources, expose support and occupancy/inspection queries.
+ * Non-responsibilities: building/road geometry authoring, source acquisition/admission,
+ * permanent world persistence, GPU upload completion, surveyed accuracy.
+ * Depends on ../world/narcoWorldRepo.ts (ready immutable source demand),
+ * ../world/worldRegistryTypes.ts, ../geospatial/geospatialPipeline.ts,
+ * ../geodesy/floatingOrigin.ts, ../geodesy/localWgs84Metric.ts, ../types.ts,
+ * ./chunkGpuCandidate.ts, ./chunkGpuResources.ts, ./chunkCorridorTopology.ts,
+ * ./residentCorridorCache.ts, ./chunkResidencyPlan.ts, ./chunkRoadOwnership.ts,
+ * ./residentCivilEvidence.ts, ./constructionElevationMemo.ts,
+ * ./constructionElevationTrace.ts, ./chunkDebugOverlayBuilder.ts,
+ * ./chunkGeodeticProjection.ts, ./worldCollisionSystem.ts, ./worldCollisionIndex.ts,
+ * ./buildingDoorRuntime.ts, ./worldMaterialLibrary.ts, ./chunkUrbanPropsBuilder.ts,
+ * ./chunkBuildingBuilder.ts (inspection type), ./civilCrossingMesh.ts,
+ * ./civilGroundReplacement.ts, ./chunkPhysicalOccupancy.ts, ./chunkSurfaceProbe.ts,
+ * three. Consumer ./localEnvironment.ts and production scene/developer queries.
+ * Public class NarcoChunk3dManager: syncAround, flushGpuCache, dispose,
+ * collision, revision/visibility/geometry, diagnostics, door and inspection APIs.
+ * Units: WGS84 degrees, ECEF and local metres; existing legacy elevation reference.
+ * Deterministic synchronous reconciliation; no network requests from builders.
+ * Invariants: retain complete resident physical bundles until all candidates are
+ * built/indexed/attached invisibly at one source revision; publish before retiring;
+ * no callback-based build step during CPU commit. Guard reentrant reconciliation,
+ * door interaction, flush and diagnostic option changes during that transaction.
+ * Failure: discard detached candidates, preserve prior publication; rebase to
+ * current origin; clear derived construction caches. After successful publication
+ * a retirement/diagnostic error is explicit but does not roll back new physics.
+ * Limits: ready RAM set only, existing Belize/4500m admission; staging temporarily
+ * retains both neighborhoods; no GPU upload/OOM or arbitrary external mutation
+ * rollback. Diagnostics, physical source/LOD acceptance remain independent gates.
+ * Tests chunk-replacement-transaction.ts, chunk-ram-cache.ts, building-openings.ts,
+ * construction-elevation-dependencies.ts; knowledge unified-construction.md,
+ * geodesy-physics.md, persistence.md, complete R87 register and CHANGELOG.md.
+ * Status: R87 uncommitted, locally validated; browser/deployed acceptance pending.
  */
 
 import * as THREE from 'three';
-import {WGS84_MEAN_RADIUS} from '../constants.ts';
 
 import {FloatingOrigin} from '../geodesy/floatingOrigin.ts';
-import {geodeticToEcef} from '../geodesy/wgs84.ts';
-// Renderer ENU orientation uses geodesy/enuQuaternion.ts; numerical WGS84 math stays in wgs84.ts.
-import {setEnuQuaternion} from '../geodesy/enuQuaternion.ts';
 import {localWgs84Metric} from '../geodesy/localWgs84Metric.ts';
 import {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
 import type {
-  EcefVec3,
   GeodeticCoord,
   InfrastructureDebugOptions,
   WalkableBridgeDeck,
@@ -74,75 +52,40 @@ import type {
 import {narcoWorldRepo} from '../world/narcoWorldRepo.ts';
 import type {NarcoChunkData} from '../world/worldRegistryTypes.ts';
 import {
-  buildChunkBuildingsGeometry,
   type BuildingInspectRecord,
 } from './chunkBuildingBuilder.ts';
 import {
-  resolveChunkCorridorTopology,
   type ResolvedChunkCorridor,
 } from './chunkCorridorTopology.ts';
 import {
   buildChunkDebugOverlays,
   createInfraDebugMaterials,
-  type ChunkDebugOverlays,
   type InfraDebugMaterials,
 } from './chunkDebugOverlayBuilder.ts';
-import {buildChunkLandmarks} from './chunkLandmarkBuilder.ts';
-import {buildChunkMileposts} from './chunkMilepostBuilder.ts';
-import {buildBuildingSignBatches,type BuildingSignBatch} from './buildingNameSigns.ts';
-import {buildPropBuildingClearance} from './propBuildingClearance.ts';
-import {buildChunkRoadsGeometry} from './chunkRoadBuilder.ts';
 // Exact render-frame conversion preserves the source coordinates used by collision.
 import {ChunkGeodeticProjection} from './chunkGeodeticProjection.ts';
 import {probeChunkSurface} from './chunkSurfaceProbe.ts';
 import {assignWaterwayOwners, chunkAssetSignature} from './chunkResidencyPlan.ts';
 import {mergeResidentCivilEvidence} from './residentCivilEvidence.ts';
-import type {CivilSourceEvidence} from '../world/civilSourceEvidence.ts';
 import type {CivilCrossingAudit} from './civilCrossingMesh.ts';
 import type {CivilGroundAudit} from './civilGroundReplacement.ts';
-import {createNativeGroundClearance,type NativeGroundClearance} from './nativeGroundClearance.ts';
 import {isChunkPointOccupied} from './chunkPhysicalOccupancy.ts';
 import {ResidentCorridorCache} from './residentCorridorCache.ts';
 import {RevisionElevationMemo} from './constructionElevationMemo.ts';
-import {createConstructionElevationTrace,elevationTraceChanged,type ElevationTrace} from './constructionElevationTrace.ts';
+import {elevationTraceChanged} from './constructionElevationTrace.ts';
 import {assignRoadOwners} from './chunkRoadOwnership.ts';
 import {
-  buildChunkUrbanProps,
   createSharedUrbanFoliageGeos,
   type SharedUrbanFoliageGeos,
 } from './chunkUrbanPropsBuilder.ts';
 import {
   WorldCollisionSystem,
-  type ChunkCollisionBundle,
 } from './worldCollisionSystem.ts';
 import {createWorldMaterialSet, type WorldMaterialSet} from './worldMaterialLibrary.ts';
 import {BuildingDoorRuntime} from './buildingDoorRuntime.ts';
-
-interface LoadedChunkGpu {
-  id: string;
-  data: NarcoChunkData;
-  elevationTrace:ElevationTrace;
-  elevationRevision:number;
-  group: THREE.Group;
-  anchorLat: number;
-  anchorLon: number;
-  metersPerLat: number;
-  metersPerLon: number;
-  anchorEcef: EcefVec3;
-  walkableBridges: WalkableBridgeDeck[];
-  buildingRecords: BuildingInspectRecord[];
-  corridor: ResolvedChunkCorridor;
-  ownedCanals: ResolvedChunkCorridor['waterwaySegments'];
-  /** Native crossing evidence diagnostics, not a new permanent world asset. */
-  civilCrossingAudit:CivilCrossingAudit;
-  civilGroundAudit:CivilGroundAudit;
-  nativeGroundClear?:NativeGroundClearance;
-  collisionBundle: ChunkCollisionBundle;
-  debugOverlays: ChunkDebugOverlays | null;
-  geometries: THREE.BufferGeometry[];
-  signBatches:BuildingSignBatch[];
-  buildingClear:ReturnType<typeof buildPropBuildingClearance>;
-}
+import {buildChunkGpuCandidate,type LoadedChunkGpu} from './chunkGpuCandidate.ts';
+import {releaseChunkResources,releaseChunkDebugOverlays} from './chunkGpuResources.ts';
+import {buildSpatialIndex,type IndexedChunk} from './worldCollisionIndex.ts';
 
 export class NarcoChunk3dManager extends THREE.Group {
   readonly collision = new WorldCollisionSystem();
@@ -159,6 +102,7 @@ export class NarcoChunk3dManager extends THREE.Group {
     waterwayOverlay: false,
   };
   private revision = 0;
+  private reconciling=false;
   private ownershipSignature = '';
   private readonly assetSignatures = new Map<string, string>();
   private sourceInputs=new Map<string,NarcoChunkData>();
@@ -180,6 +124,7 @@ export class NarcoChunk3dManager extends THREE.Group {
   }
 
   setInfraDebugOptions(next: Partial<InfrastructureDebugOptions>): void {
+    if(this.reconciling)throw Error("Debug options during chunk reconciliation");
     this.debugOptions = {...this.debugOptions, ...next};
     this.materials.asphaltMat.wireframe = this.materials.unpavedMat.wireframe = this.materials.concreteRoadMat.wireframe = this.debugOptions.roadWireframe;
     this.materials.curbMat.wireframe = this.debugOptions.roadWireframe;
@@ -201,7 +146,7 @@ export class NarcoChunk3dManager extends THREE.Group {
     if (!anyOverlay && !entry.debugOverlays) return;
 
     if (anyOverlay && !entry.debugOverlays) {
-      entry.debugOverlays = buildChunkDebugOverlays(
+      const debug = buildChunkDebugOverlays(
         entry.collisionBundle,
         entry.corridor,
         entry.anchorLat,
@@ -210,14 +155,16 @@ export class NarcoChunk3dManager extends THREE.Group {
         entry.metersPerLon,
         this.debugMats
       );
-      // Debug geometry must use the same exact frame as the visible infrastructure.
-      const projection=new ChunkGeodeticProjection(entry.anchorLat,entry.anchorLon,entry.metersPerLat,entry.metersPerLon);
-      for(const geo of entry.debugOverlays.geometries)projection.geometry(geo);
-      entry.group.add(
-        entry.debugOverlays.collisionGroup,
-        entry.debugOverlays.topologyGroup,
-        entry.debugOverlays.waterwayGroup
-      );
+      try{
+        // Keep diagnostics detached until every projection has succeeded.
+        const projection=new ChunkGeodeticProjection(entry.anchorLat,entry.anchorLon,entry.metersPerLat,entry.metersPerLon);
+        for(const geo of debug.geometries)projection.geometry(geo);
+        entry.group.add(debug.collisionGroup,debug.topologyGroup,debug.waterwayGroup);
+        entry.debugOverlays=debug;
+      }catch(error){
+        try{releaseChunkDebugOverlays(debug);}catch(cleanup){throw new AggregateError([error,cleanup],'Diagnostic construction and cleanup failed');}
+        throw error;
+      }
     }
     if (entry.debugOverlays) {
       entry.debugOverlays.collisionGroup.visible = this.debugOptions.collisionOverlay;
@@ -268,15 +215,28 @@ export class NarcoChunk3dManager extends THREE.Group {
     origin: FloatingOrigin,
     cameraAltMeters: number
   ): void {
+    if(this.reconciling)throw Error("Reentrant chunk residency reconciliation");
+    this.reconciling=true;
+    try{
+      // Rebase old physical support before any fallible source/build step.
+      for(const entry of this.loaded.values())origin.ecefToLocal(entry.anchorEcef,entry.group.position);
+      this.reconcileAround(latDeg,lonDeg,origin,cameraAltMeters);
+    }catch(error){
+      // A failed plan may have cached samples from a superseded revision.
+      this.constructionElevation.clear();this.corridorCache.clear();throw error;
+    }finally{this.reconciling=false;}
+  }
+
+  private reconcileAround(latDeg:number,lonDeg:number,origin:FloatingOrigin,cameraAltMeters:number):void{
     const show =
       cameraAltMeters < 4_500 && narcoWorldRepo.isInsideBelize(latDeg, lonDeg);
     const visibilityChanged=this.visible!==show;
-    this.visible = show;
     if (!show) {
       // Parent visibility alone does not hide data from physical queries.
       // Keep warm GPU bundles but deactivate every child and the RAM demand.
       if(visibilityChanged){
         narcoWorldRepo.releaseActiveDemand();
+        this.visible=false;
         for(const [id,entry] of this.loaded){entry.group.visible=false;this.collision.setChunkActive(id,false);}
         this.revision++;
       }
@@ -332,265 +292,102 @@ export class NarcoChunk3dManager extends THREE.Group {
         const corridor = corridors.get(chunk.id)!;
         next.set(chunk.id, chunkAssetSignature(chunk, corridor, roadOwners, junctionOwners, waterOwners, this.constructionElevation,civilEvidence));
       }
-      for (const [id, entry] of this.loaded) {
-        // The signature covers the resolved topology and source/ownership.
-        // Actual off-centre builder dependencies cover foundations, entrances,
-        // foliage and bridge samples omitted by centre-only signatures.
+      // Build and index the entire next neighborhood before touching resident state.
+      const retained=new Map<string,LoadedChunkGpu>();
+      for(const [id,entry] of this.loaded){
         if(next.has(id)&&next.get(id)===this.assetSignatures.get(id)&&
-           (entry.elevationRevision===elevationRevision||!elevationTraceChanged(entry.elevationTrace,this.constructionElevation))){
-          entry.elevationRevision=elevationRevision;
-          continue;
+           (entry.elevationRevision===elevationRevision||!elevationTraceChanged(entry.elevationTrace,this.constructionElevation)))retained.set(id,entry);
+      }
+      const staged:LoadedChunkGpu[]=[];
+      const prepared:IndexedChunk[]=[];
+      try{
+        for(const chunk of ordered){
+          if(retained.has(chunk.id))continue;
+          const entry=this.buildChunkGpu(chunk,corridors.get(chunk.id),
+            id=>roadOwners.get(id)===chunk.id,key=>junctionOwners.get(key)===chunk.id,
+            id=>waterOwners.get(id)===chunk.id,civilEvidence);
+          staged.push(entry);
+          this.applyDebugOverlaysToEntry(entry);
+          prepared.push(buildSpatialIndex(entry.collisionBundle));
+          origin.ecefToLocal(entry.anchorEcef,entry.group.position);
         }
-        this.disposeEntry(entry);
-        this.loaded.delete(id);
-        this.assetSignatures.delete(id);
+        // New children remain invisible during attachment (Three.js emits events).
+        for(const entry of staged)this.add(entry.group);
+        if(this.pipeline.getElevationRevision()!==elevationRevision)throw Error('Elevation revision changed during chunk construction');
+      }catch(error){
+        const failures:unknown[]=[error];
+        for(const entry of staged)try{this.disposeEntry(entry);}catch(cleanup){failures.push(cleanup);}
+        if(failures.length>1)throw new AggregateError(failures,'Chunk staging and cleanup failed');
+        throw error;
       }
-      for (const chunk of ordered) {
-        if (this.loaded.has(chunk.id)) continue;
-        this.buildChunkGpu(
-          chunk, corridors.get(chunk.id),
-          (id) => roadOwners.get(id) === chunk.id,
-          (key) => junctionOwners.get(key) === chunk.id,
-          (id) => waterOwners.get(id) === chunk.id,
-          civilEvidence,
-        );
-        this.assetSignatures.set(chunk.id, next.get(chunk.id)!);
+      // Commit uses only prepared registries and synchronous assignments, with
+      // no builder, projection or event callbacks between ownership changes.
+      const retired=[...this.loaded.values()].filter(entry=>!retained.has(entry.id));
+      for(const entry of retired){entry.group.visible=false;this.collision.unregisterChunk(entry.id);this.doorRuntime.unregister(entry.id);this.loaded.delete(entry.id);}
+      for(let i=0;i<staged.length;i++){
+        const entry=staged[i];this.collision.installPrepared(prepared[i]);
+        this.doorRuntime.installPrepared(entry.id,entry.doorResident);this.loaded.set(entry.id,entry);
       }
+      for(const entry of this.loaded.values())entry.elevationRevision=elevationRevision;
+      this.assetSignatures.clear();for(const [id,value] of next)this.assetSignatures.set(id,value);
       this.sourceInputs=new Map(chunks.map(c=>[c.id,c]));
-      this.ownershipSignature = signature;
+      this.ownershipSignature=signature;
       this.revision++;
+      this.visible=true;
+      for(const [id,entry] of this.loaded){entry.group.visible=true;this.collision.setChunkActive(id,true);}
+      // Dispose only after the new physical neighborhood is complete. Report
+      // cleanup failures without undoing the already committed replacement.
+      const failures:unknown[]=[];
+      for(const entry of retired)try{this.disposeEntry(entry);}catch(error){failures.push(error);}
+      if(failures.length)throw new AggregateError(failures,'Committed chunk replacement cleanup failed');
     }else if(visibilityChanged){
       // Re-entering an unchanged warm neighborhood changes visible support.
       this.revision++;
     }
+    this.visible=true;
     for (const [id, entry] of this.loaded) {
       const isActive = activeIds.has(id);
       entry.group.visible = isActive;
       this.collision.setChunkActive(id, isActive);
-      if (isActive) origin.ecefToLocal(entry.anchorEcef, entry.group.position);
+
     }
   }
 
-  private buildChunkGpu(
-    chunk: NarcoChunkData,
-    preResolved?: ResolvedChunkCorridor,
-    ownsRoad: (id: string) => boolean = () => true,
-    ownsJunction: (key: string) => boolean = () => true,
-    ownsWaterway: (id: string) => boolean = () => true,
-    civilEvidence: readonly CivilSourceEvidence[] = chunk.civilFeatures??[],
-  ): void {
-    const anchorLat = (chunk.bounds.minLat + chunk.bounds.maxLat) * 0.5;
-    const anchorLon = (chunk.bounds.minLon + chunk.bounds.maxLon) * 0.5;
-    const anchorEcef: EcefVec3 = {x: 0, y: 0, z: 0};
-    geodeticToEcef(anchorLat, anchorLon, 0, anchorEcef);
-
-    // Authored offsets are physical metres; invert through the same local metric.
-    const {metersPerLat,metersPerLon}=localWgs84Metric(anchorLat);
-
-    const group = new THREE.Group();
-    group.name = `NarcoChunk_${chunk.id}`;
-    setEnuQuaternion(anchorLat, anchorLon, this.tempQuat);
-    group.quaternion.copy(this.tempQuat);
-
-    // Preserve source WGS84 positions across the whole chunk rather than treating
-    // approximate builder offsets as exact ENU coordinates.
-    const projection=new ChunkGeodeticProjection(anchorLat,anchorLon,metersPerLat,metersPerLon);
-    const geometries: THREE.BufferGeometry[] = [];
-    const addMesh = (
-      geo: THREE.BufferGeometry | null,
-      mat: THREE.Material,
-      castShadow: boolean,
-      receiveShadow = true,
-      walkableProbe = false,
-    ): void => {
-      if (!geo) return;
-      projection.geometry(geo);
-      geometries.push(geo);
-      const mesh = new THREE.Mesh(geo, mat);
-      mesh.userData.walkableProbe = walkableProbe;
-      mesh.castShadow = castShadow && !this.isSoftwareGl;
-      mesh.receiveShadow = receiveShadow;
-      group.add(mesh);
-    };
-
-    const addInstanced = (
-      geo: THREE.BufferGeometry,
-      mat: THREE.Material,
-      matrices: readonly THREE.Matrix4[],
-      castShadow: boolean
-    ): void => {
-      if (matrices.length === 0) return;
-      const inst = new THREE.InstancedMesh(geo, mat, matrices.length);
-      const projected=new THREE.Matrix4();
-      for (let i = 0; i < matrices.length; i++) inst.setMatrixAt(i, projection.matrix(matrices[i],projected));
-      inst.instanceMatrix.needsUpdate = true;
-      inst.castShadow = castShadow && !this.isSoftwareGl;
-      inst.receiveShadow = true;
-      group.add(inst);
-    };
-
-    // 1. Resolve topology once; trace actual builder samples including the
-    // bridge/roundabout projection closure, not just the building centres.
-    const trace=createConstructionElevationTrace(this.constructionElevation);
-    const corridor = preResolved ?? resolveChunkCorridorTopology(
-      chunk, anchorLat, anchorLon, metersPerLat, metersPerLon, this.constructionElevation
-    );
-    const tracedCorridor:ResolvedChunkCorridor={...corridor,toLocalRaw:(lat,lon)=>{
-      const p=corridor.toLocalRaw(lat,lon);trace.record(lat,lon,p.rawElev);return p;
-    }};
-
-    // 2. Build synchronized road/sidewalk/median/culvert/bridge meshes & colliders
-    const roads = buildChunkRoadsGeometry(
-      chunk, anchorLat, anchorLon, metersPerLat, metersPerLon, trace, tracedCorridor, ownsRoad, ownsJunction,civilEvidence
-    );
-    // Index the actual accepted ground triangles once per GPU residency,
-    // not the obsolete mapped centerline or a separate speculative shape.
-    const nativeGroundClear=roads.civilGroundAudit.status==='replaced'?
-      createNativeGroundClearance(roads.strips.flatMap(s=>s.triangles??[]),
-        {lat:anchorLat,lon:anchorLon,my:metersPerLat,mx:metersPerLon,radiusM:WGS84_MEAN_RADIUS}):undefined;
-    addMesh(roads.asphalt, this.materials.asphaltMat, false, true, true);
-    addMesh(roads.unpaved, this.materials.unpavedMat, false, true, true);
-    addMesh(roads.concreteRoad,this.materials.concreteRoadMat,false,true,true);
-    addMesh(roads.curb, this.materials.curbMat, false, true, true);
-    addMesh(roads.redCurb, this.materials.redCurbMat, false, true, true);
-    // Painted median retains identical visible-support and residency ownership.
-    addMesh(roads.yellowCurb, this.materials.yellowCurbMat, false, true, true);
-    addMesh(roads.laneWhite, this.materials.laneWhiteMat, false, true);
-    addMesh(roads.laneYellow, this.materials.laneYellowMat, false, true);
-    addMesh(roads.bridgeWalkways, this.materials.concreteStructMat, true, true, true);
-    addMesh(roads.yellowGuardrail, this.materials.guardrailYellowMat, true, true);
-    addMesh(roads.concrete, this.materials.concreteStructMat, true, true);
-    addMesh(roads.steel, this.materials.steelTrussMat, true, true);
-    addMesh(roads.pedestrianRail, this.materials.pedestrianRailMat, true, true);
-    addMesh(roads.pedestrianFence, this.materials.pedestrianFenceMat, false, true);
-    // Median/roundabout turf already owns physical support triangles; the
-    // independent visible mesh probe must include the corresponding top.
-    addMesh(roads.turf, this.materials.roundaboutTurfMat, false, true, true);
-    addMesh(roads.flagCloth, this.materials.flagClothMat, true, false);
-
-    // 3. Build 1:1 architectural buildings
-    const buildings = buildChunkBuildingsGeometry(
-      chunk, anchorLat, anchorLon, metersPerLat, metersPerLon, trace
-    );
-    addMesh(buildings.walls, this.materials.buildingWallMat, true, true);
-    addMesh(buildings.roofs, this.materials.buildingRoofMat, true, true, true);
-    addMesh(buildings.windows, this.materials.buildingWindowMat, false, false);
-    addMesh(buildings.doorsTrim, this.materials.doorTrimMat, false, true);
-    addMesh(buildings.accentPainted, this.materials.accentPaintedMat, false, true);
-    addMesh(buildings.concreteSteps, this.materials.concreteStructMat, false, true);
-    // Interior floors participate in the same visible-support query as roads.
-    addMesh(buildings.interiorFloors,this.materials.concreteStructMat,false,true,true);
-    addMesh(buildings.interiorGlass,this.materials.interiorGlassMat,false,true);
-    // Batched physical wall signs use the same geodetic projection as walls.
-    const mileposts=buildChunkMileposts(chunk,anchorLat,anchorLon,metersPerLat,metersPerLon,trace,tracedCorridor);
-    addMesh(mileposts.geometry,this.materials.steelTrussMat,true,true);
-    if(mileposts.unresolved.length)console.warn('Unresolved mapped mileposts',chunk.id,mileposts.unresolved);
-    const signBatches=buildBuildingSignBatches([...buildings.nameSigns,...mileposts.signs]);
-    for(const batch of signBatches)addMesh(batch.geometry,batch.material,false,false);
-
-    // 4. Build coordinated canals, anchored railings (+ barriers), lamps & greenery
-    const props = buildChunkUrbanProps(
-      chunk, roads.roundabouts, anchorLat, anchorLon, metersPerLat, metersPerLon, trace, {...tracedCorridor, roads: roads.civilGroundAudit.status==='replaced'?[]:corridor.roads.filter((road) => ownsRoad(road.road.id))}, ownsWaterway,tracedCorridor,nativeGroundClear
-    );
-    addMesh(props.waterSurface, this.materials.canalWaterMat, false, true);
-    addMesh(props.embankmentConcrete, this.materials.concreteStructMat, false, true);
-    addMesh(props.drainCovers, this.materials.concreteStructMat, false, true, true);
-    addMesh(props.steelFurniture, this.materials.steelTrussMat, true, true);
-    addMesh(props.yellowGuardrail, this.materials.guardrailYellowMat, true, true);
-    addMesh(props.lampHeadGeo, this.foliage.lampHeadMat, false, false);
-
-    // 5. Build civic & coastal landmarks
-    const landmarks = buildChunkLandmarks(
-      chunk, anchorLat, anchorLon, metersPerLat, metersPerLon, trace
-    );
-    addMesh(landmarks.painted, this.materials.accentPaintedMat, true, true);
-    addMesh(landmarks.concrete, this.materials.concreteStructMat, true, true);
-    addMesh(landmarks.steel, this.materials.steelTrussMat, true, true);
-    addMesh(landmarks.glass, this.materials.buildingWindowMat, false, false);
-    addMesh(landmarks.beacon, this.foliage.lampHeadMat, false, false);
-
-    addInstanced(this.foliage.palmTrunk, this.foliage.palmTrunkMat, props.palmMatrices, true);
-    addInstanced(this.foliage.palmCrown, this.foliage.palmCrownMat, props.palmMatrices, true);
-    addInstanced(this.foliage.treeTrunk, this.foliage.treeTrunkMat, props.treeMatrices, true);
-    addInstanced(this.foliage.treeCrown, this.foliage.treeCrownMat, props.treeMatrices, true);
-    if (!this.isSoftwareGl) addInstanced(this.foliage.shrub, this.foliage.shrubMat, props.shrubMatrices, false);
-
-    // 6. Register 1:1 synchronized physical collision bundle in WorldCollisionSystem
-    // Register physical leaf poses alongside the static wall/window assembly.
-    this.doorRuntime.register(chunk.id,group,buildings.entryDoors,
-      [...roads.barriers,...props.barriers,...buildings.interiorBarriers],projection,this.materials.doorTrimMat,geometries);
-    const collisionBundle: ChunkCollisionBundle = {
-      chunkId: chunk.id,
-      minLat: chunk.bounds.minLat,
-      maxLat: chunk.bounds.maxLat,
-      minLon: chunk.bounds.minLon,
-      maxLon: chunk.bounds.maxLon,
-      strips: [...roads.strips, ...props.promenadeStrips,...buildings.interiorStrips],
-      disks: roads.disks,
-      barriers: this.doorRuntime.barriers(chunk.id),
-      buildings: [...buildings.colliders, ...roads.monumentColliders,...mileposts.colliders],
-      culvertCount: corridor.culverts.length,
-    };
-    this.collision.registerChunk(collisionBundle);
-
-    const entry: LoadedChunkGpu = {
-      id: chunk.id,
-      data: chunk,
-      elevationTrace:trace.finish(),
-      elevationRevision:this.pipeline.getElevationRevision(),
-      group,
-      anchorLat,
-      anchorLon,
-      metersPerLat,
-      metersPerLon,
-      anchorEcef,
-      walkableBridges: roads.walkableBridges,
-      buildingRecords: buildings.inspectRecords,
-      corridor,
-      ownedCanals:corridor.waterwaySegments.filter(s=>s.kind==='canal'&&ownsWaterway(s.waterwayId)),
-      civilCrossingAudit:roads.civilCrossingAudit,
-      civilGroundAudit:roads.civilGroundAudit,
-      nativeGroundClear,
-      collisionBundle,
-      debugOverlays: null,
-      geometries,
-      signBatches,
-      buildingClear:buildPropBuildingClearance(chunk.buildings,anchorLat,anchorLon,metersPerLat,metersPerLon),
-    };
-    this.applyDebugOverlaysToEntry(entry);
-
-    this.add(group);
-    this.loaded.set(chunk.id, entry);
+  private buildChunkGpu(...args:Parameters<typeof buildChunkGpuCandidate>):LoadedChunkGpu {
+    return buildChunkGpuCandidate.call({pipeline:this.pipeline,constructionElevation:this.constructionElevation,
+      isSoftwareGl:this.isSoftwareGl,tempQuat:this.tempQuat,materials:this.materials,foliage:this.foliage,doorRuntime:this.doorRuntime},...args);
   }
 
-  private disposeEntry(entry: LoadedChunkGpu): void {
-    this.remove(entry.group);
-    for (const g of entry.geometries) g.dispose();
-    // Atlas geometries are already in the owned geometry list; release the
-    // per-chunk materials/textures as well on eviction and flush.
-    for(const batch of entry.signBatches){batch.material.dispose();batch.texture.dispose();}
-    if (entry.debugOverlays) {
-      for (const g of entry.debugOverlays.geometries) g.dispose();
-    }
-    this.doorRuntime.unregister(entry.id);
-    this.collision.unregisterChunk(entry.id);
+  /** Retire a detached/superseded bundle without removing a same-ID replacement. */
+  private disposeEntry(entry:LoadedChunkGpu):void {
+    releaseChunkResources(entry.group,entry.geometries,entry.signBatches,entry.debugOverlays);
   }
 
-  /** Ordinary player interaction; update exact leaf barrier and rebuild stale debug geometry. */
+  /** Complete the door pose and physical index before refreshing diagnostics. */
   interactDoor(player:GeodeticCoord):string{
+    if(this.reconciling)throw Error('Door interaction during chunk reconciliation');
     if(!this.visible)return 'No physical door within reach.';
-    return this.doorRuntime.interact(player,(id,barriers)=>{
-      const entry=this.loaded.get(id);
-      if(!entry?.group.visible)throw Error('Door chunk no longer active');
-      entry.collisionBundle.barriers=barriers;
-      this.collision.registerChunk(entry.collisionBundle);
-      if(entry.debugOverlays){
-        entry.group.remove(entry.debugOverlays.collisionGroup,entry.debugOverlays.topologyGroup,entry.debugOverlays.waterwayGroup);
-        for(const g of entry.debugOverlays.geometries)g.dispose();
-        entry.debugOverlays=null;
+    this.reconciling=true;
+    try{
+      let changed:LoadedChunkGpu|undefined;
+      const result=this.doorRuntime.interact(player,(id,barriers)=>{
+        const entry=this.loaded.get(id);
+        if(!entry?.group.visible)throw Error('Door chunk no longer active');
+        const bundle={...entry.collisionBundle,barriers};
+        // A failed index construction must not mutate the old bundle or pose.
+        const index=buildSpatialIndex(bundle);
+        this.collision.installPrepared(index);entry.collisionBundle=bundle;changed=entry;
+      });
+      // The runtime has now applied the validated pose and persisted session state.
+      // Diagnostic failures must not interrupt that physical transaction.
+      if(changed){
+        const entry:LoadedChunkGpu=changed;
+        const stale=entry.debugOverlays;entry.debugOverlays=null;
+        if(stale)releaseChunkDebugOverlays(stale);
+        this.applyDebugOverlaysToEntry(entry);
       }
-      this.applyDebugOverlaysToEntry(entry);
-    });
+      return result;
+    }finally{this.reconciling=false;}
   }
 
   getWalkableBridges(): WalkableBridgeDeck[] {
@@ -633,9 +430,11 @@ export class NarcoChunk3dManager extends THREE.Group {
   }
 
   flushGpuCache(): void {
-    for (const entry of this.loaded.values()) {
-      this.disposeEntry(entry);
-    }
+    if(this.reconciling)throw Error("Flush during chunk reconciliation");
+    this.reconciling=true;
+    try{
+    const retired=[...this.loaded.values()];
+    for(const entry of retired){entry.group.visible=false;this.doorRuntime.unregister(entry.id);}
     this.loaded.clear();
     this.ownershipSignature = '';
     this.assetSignatures.clear();
@@ -644,6 +443,10 @@ export class NarcoChunk3dManager extends THREE.Group {
     this.corridorCache.clear();
     this.collision.clear();
     this.revision++;
+    const failures:unknown[]=[];
+    for(const entry of retired)try{this.disposeEntry(entry);}catch(error){failures.push(error);}
+    if(failures.length)throw new AggregateError(failures,"Chunk flush cleanup failed");
+    }finally{this.reconciling=false;}
   }
 
   dispose(): void {

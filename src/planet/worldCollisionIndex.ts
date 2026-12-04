@@ -10,7 +10,8 @@
  * Public buildSpatialIndex, IndexedChunk, SpatialCell; WGS84 degrees/metres.
  * Deterministic index creation, no mutation of supplied bundle. Existing finite
  * nonpolar chart and padding preserved exactly. No antimeridian redesign.
- * Failure: malformed metric input throws; source validation remains caller-owned.
+ * Failure: malformed metric or nonfinite/reversed chunk bounds throw (R87);
+ * individual collider validation remains caller-owned.
  * Tests tests/chunk-traversal.ts, finite-barrier-sweep.ts, camera-clearance.ts;
  * knowledge consolidated-repair-working.md; CHANGELOG.md. R42 extraction.
  */
@@ -43,6 +44,10 @@ function getOrCreateCell(cells: Map<number, SpatialCell>, row: number, col: numb
 }
 
 export function buildSpatialIndex(bundle: ChunkCollisionBundle): IndexedChunk {
+  // Reject malformed chunk envelopes before metric selection can hide a NaN
+  // in the unused branch of the conservative padding calculation.
+  if(![bundle.minLat,bundle.maxLat,bundle.minLon,bundle.maxLon].every(Number.isFinite)||
+    bundle.minLat>bundle.maxLat||bundle.minLon>bundle.maxLon)throw Error("Invalid collision chunk bounds");
   const cells = new Map<number, SpatialCell>();
   // Use conservative metric minima over chunk latitude bounds so finite
   // metre padding is not reduced at the edges of the local spatial index.

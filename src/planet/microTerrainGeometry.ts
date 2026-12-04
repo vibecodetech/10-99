@@ -6,47 +6,49 @@
  * Non-responsibilities: chart selection, shader masks, terrain persistence,
  * terrain datum conversion, collision construction or scheduling.
  * Layer/state: L3; mutates caller-owned BufferGeometry only.
- * Depends on: localTerrainFrame.ts, three BufferGeometry, src/types.ts.
- * Consumers: localEnvironment.ts; tests/local-terrain-scale.ts.
+ * Depends on: localTerrainFrame.ts, microTerrainMeshTransaction.ts, three BufferGeometry, src/types.ts, world/legacyTerrainSupport.ts.
+ * Consumers: localEnvironment.ts; tests/local-terrain-scale.ts, tests/micro-terrain-transaction.ts.
  * Public: rebuildMicroTerrainGeometry. Units: metres, degrees, RGB.
  * Contract: aMicroXZ remains immutable; no cumulative projection; raw
- * negative terrain retained; infrastructure support only caps dry terrain.
+ * wet beds retained regardless of height sign; dry terrain can be seated below
+ * zero. Explicit stage must agree with bed and land classification. Untagged
+ * negative wet samples retain the legacy zero-stage compatibility path;
+ * positive wet samples without stage reject; no datum promotion.
  * Determinism: fixed grid and callbacks yield same positions/colors.
- * Failure: malformed grid or nonfinite elevation fails explicitly.
+ * R86: stage every sampled position/color, normal and bound before publication.
+ * Failure: malformed grid, callback failure or nonfinite vertex leaves resident mesh unchanged.
  * Tests: tests/local-terrain-scale.ts; knowledge planetary-continuity.md,
- * geodesy-physics.md; CHANGELOG.md v0.1.36-alpha. CI pending.
+ * geodesy-physics.md; CHANGELOG.md; R86/R89 registers; tests/micro-terrain-seating.ts. Candidate.
  */
 import type {BufferGeometry} from 'three';
 import type {TerrainSample} from '../types.ts';
+import {terrainWaterStage} from '../world/legacyTerrainSupport.ts';
 import {LocalTerrainFrame} from './localTerrainFrame.ts';
+import {writeMicroTerrainTransaction} from './microTerrainMeshTransaction.ts';
 
 export function rebuildMicroTerrainGeometry(geometry:BufferGeometry,frame:LocalTerrainFrame,
  sampleTerrain:(lat:number,lon:number)=>TerrainSample,
  supportElevation?:(lat:number,lon:number)=>number|null):void{
- const pos=geometry.getAttribute('position'),col=geometry.getAttribute('color');
- const grid=geometry.getAttribute('aMicroXZ');
- if(!pos||!col||!grid||grid.itemSize!==2||pos.count!==grid.count||col.count!==grid.count)
-  throw new Error('Invalid immutable micro-terrain grid');
- const projected={x:0,y:0,z:0};
- for(let i=0;i<pos.count;i++){
-  // Both terrain sampling and visible output use the same physical chart.
-  const coord=frame.coordinate(grid.getX(i),grid.getY(i));
-  const sample=sampleTerrain(coord.latDeg,coord.lonDeg);
-  let elev=sample.elevationMeters;
-  if(!Number.isFinite(elev))throw new Error('Nonfinite micro-terrain elevation');
-  if(supportElevation&&elev>-.25){
-   const support=supportElevation(coord.latDeg,coord.lonDeg);
-   if(support!==null){
-    if(!Number.isFinite(support))throw new Error('Nonfinite infrastructure support');
-    // Preserve the existing 8 cm visual seating policy, not a terrain datum change.
-    elev=Math.min(elev,support-.08);
+ writeMicroTerrainTransaction(geometry,(grid,pos,col)=>{
+  const projected={x:0,y:0,z:0};
+  for(let i=0;i<grid.length/2;i++){
+   // Both terrain sampling and visible output use the same physical chart.
+   const coord=frame.coordinate(grid[i*2],grid[i*2+1]);
+   const sample=sampleTerrain(coord.latDeg,coord.lonDeg);
+   let elev=sample.elevationMeters;
+   // Validate the same bed/stage contract used by coarse terrain and players.
+   const stage=terrainWaterStage(sample);
+   if(supportElevation&&stage===null){
+    const support=supportElevation(coord.latDeg,coord.lonDeg);
+    if(support!==null){
+     if(!Number.isFinite(support))throw new Error('Nonfinite infrastructure support');
+     // Preserve the existing 8 cm visual seating policy, not a terrain datum change.
+     elev=Math.min(elev,support-.08);
+    }
    }
+   frame.point(coord.latDeg,coord.lonDeg,elev,projected);
+   pos[i*3]=projected.x;pos[i*3+1]=projected.y;pos[i*3+2]=projected.z;
+   col[i*3]=sample.colorR;col[i*3+1]=sample.colorG;col[i*3+2]=sample.colorB;
   }
-  frame.point(coord.latDeg,coord.lonDeg,elev,projected);
-  pos.setXYZ(i,projected.x,projected.y,projected.z);
-  col.setXYZ(i,sample.colorR,sample.colorG,sample.colorB);
- }
- pos.needsUpdate=true;col.needsUpdate=true;
- geometry.computeVertexNormals();
- geometry.computeBoundingBox();geometry.computeBoundingSphere();
+ });
 }

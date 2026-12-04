@@ -5,12 +5,15 @@ quantized research pack. No runtime HTTP, datum conversion, DTM inference, repro
 terrain carving or publishing. Depends on GDAL-backed rasterio, numpy, Python stdlib;
 consumer src/world/regionalHeightfield.ts, tests/regional-heightfield.ts, R46 audit.
 R53 case-insensitive datum-tag enumeration rejects contradictory declarations;
+R79: optional exact reviewed integer encoding only for masked consumer; dense default unchanged.
+R80 partitionMaskedTerrainSource.py may inspect a bounded larger parent; single-pack admission unchanged.
 R50 shared grid admission, digest and archive also consumed by
 scripts/narco/importMaskedRegionalElevation.py; R52 shared native-axis admission.
 WGS84 sample-centre degrees, declared vertical datum metres. R49: explicit
 cell-centre admission for pixel-is-area; embedded datum must agree with declaration. Windowed processing,
 row-major overlap nodes, shared quantization lattice across every internal tile.
 R57: reject ambiguous primary raster directories; internal overviews remain admissible.
+R82: terrainSourceFileContract.py forces dependency discovery for every archive caller.
 Reject external raster dependencies, nonmetre/undeclared units, invalid provenance,
 nonfinite/masked/unsupported raster, precision over budget, unsafe overwrite.
 R47: process immutable snapshot, explicit metre declaration for untagged sources;
@@ -34,6 +37,7 @@ import tempfile
 import numpy as np
 import rasterio
 from rasterio.windows import Window
+from terrainSourceFileContract import check_primary_source
 
 
 def digest(path):
@@ -96,8 +100,12 @@ def validate_axis_resolution(origin, end, count):
         raise ValueError('Native terrain axis cannot resolve sample positions')
 
 
-def inspect_grid(ds, assume_metres, area_centres, vertical_datum):
+def inspect_grid(ds, assume_metres, area_centres, vertical_datum, *, reviewed_encoding=None, max_source_nodes=100_000_000):
     """Admit native north-up point or explicitly reviewed area-centre grids."""
+    # R80: a bounded partition planner may inspect a larger parent raster, but
+    # every individual encoder retains the default 100M-node limit.
+    if type(max_source_nodes) is not int or not 4 <= max_source_nodes <= 64 * 100_000_000:
+        raise ValueError("Invalid source inspection budget")
     t = ds.transform
     # Untagged files need a conscious product-documentation assertion; a tagged
     # nonmetre raster must be normalized in a separate source-derived stage.
@@ -113,10 +121,15 @@ def inspect_grid(ds, assume_metres, area_centres, vertical_datum):
     # path shifts the affine grid or claims measured point elevations.
     if registration != 'Point' and not (registration == 'Area' and area_centres):
         raise ValueError('Unsupported source registration; Area requires --area-centres')
+    # R79: only the masked importer supplies an hash-pinned, explicit integer
+    # encoding review; the legacy dense importer retains its strict default.
+    if reviewed_encoding is not None:
+        from reviewedTerrainEncoding import check_encoding_tags
+        check_encoding_tags(ds, reviewed_encoding)
     if (ds.driver != "GTiff" or ds.count != 1 or np.dtype(ds.dtypes[0]).kind not in 'iuf' or ds.crs is None or ds.crs.to_epsg() != 4326 or
         t.b != 0 or t.d != 0 or t.a <= 0 or t.e >= 0 or
-        ds.width < 2 or ds.height < 2 or ds.width * ds.height > 100_000_000 or
-        ds.scales[0] != 1 or ds.offsets[0] != 0):
+        ds.width < 2 or ds.height < 2 or ds.width * ds.height > max_source_nodes or
+        (reviewed_encoding is None and (ds.scales[0] != 1 or ds.offsets[0] != 0))):
         raise ValueError('Expected bounded north-up EPSG:4326 unit-scale metre raster')
     evidence = datum_evidence(ds, vertical_datum)
     west, north = ds.xy(0, 0)
@@ -150,14 +163,8 @@ def archive_source(src, archive, sha):
     hashing the primary file does not preserve those dependencies. This native
     importer intentionally accepts self-contained TIFFs only.
     """
-    with rasterio.open(src) as ds:
-        if ds.driver != 'GTiff' or {Path(f).resolve() for f in ds.files} != {src.resolve()}:
-            raise ValueError('Expected self-contained GeoTIFF; external raster dependencies unsupported')
-        # Multiple primary TIFF directories are different datasets, not an
-        # internal reduced-resolution overview. Opening the default directory
-        # silently would lose source identity and potentially select a wrong model.
-        if ds.subdatasets:
-            raise ValueError('Ambiguous GeoTIFF primary raster directories; review and extract one grid explicitly')
+    # Discover source dependencies before any isolation of the archived bytes.
+    check_primary_source(src)
     archived = archive / sha / src.name
     archived.parent.mkdir(parents=True, exist_ok=True)
     if not archived.exists():
@@ -177,7 +184,7 @@ def archive_source(src, archive, sha):
         finally:
             if at is not None:
                 at.unlink(missing_ok=True)
-    if digest(archived) != sha:
+    if archived.is_symlink() or not archived.is_file() or digest(archived) != sha:
         raise ValueError('Existing content-addressed source differs')
     return archived
 

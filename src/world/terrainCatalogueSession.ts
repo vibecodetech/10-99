@@ -11,7 +11,8 @@
  * Bounded descriptor fetch through shared budget, sequential admission, rollback all ranges
  * on any failure; returned close cancels and releases volatile resources. No permanent writes.
  * WGS84 degrees/metres, exact identities; at most 64 terrain packs and one reviewed geoid.
- * No automatic LOD, mixed grids, player priority, collision or production promotion.
+ * R73 optional explicit source-SHA resolution tiers; no automatic LOD, player
+ * priority, collision or production promotion. Depends on maskedTerrainResolutionTiers.ts.
  * R66 register, world-reconstruction.md. Tests terrain-asset-catalogue.ts.
  */
 import {isTerrainAssetCatalogue,verifyCatalogueTerrainMetadata,type TerrainAssetCatalogue,type TerrainAssetEntry} from './terrainAssetCatalogue.ts';
@@ -24,14 +25,18 @@ import {createAsyncMaskedRegionalHeightfieldMosaic} from './asyncMaskedRegionalH
 import {openAsyncGeoidUndulationGrid} from './asyncGeoidUndulationGrid.ts';
 import {createAsyncEllipsoidalTerrainSampler} from './asyncEllipsoidalTerrainSampler.ts';
 
+import {captureResolutionTiers,type ResolutionTiers} from './maskedTerrainResolutionTiers.ts';
+
 const fail=(why:string):never=>{throw new RangeError('Terrain catalogue session: '+why);};
 export interface TerrainCatalogueSessionOptions {
  readonly budget:TerrainStreamingBudget;readonly origin?:string;readonly timeoutMs?:number;
+ readonly resolutionTiers?:ResolutionTiers;
  readonly maxCachedChunks?:number;readonly maxPendingChunks?:number;readonly signal?:AbortSignal;
 }
 /** Compose existing validated readers; on error no partial sampler or stranded reader is published. */
 export async function openTerrainCatalogueSession(catalogue:TerrainAssetCatalogue,terrainIds:readonly string[],geoidId:string|null,options:TerrainCatalogueSessionOptions){
  if(!isTerrainAssetCatalogue(catalogue)||!Array.isArray(terrainIds))return fail('invalid catalogue or selection');
+ const resolutionTiers=captureResolutionTiers(options.resolutionTiers);
  const count=terrainIds.length;
  if(!Number.isSafeInteger(count)||count<1||count>64)return fail('invalid catalogue or selection');
  const {budget,origin=globalThis.location?.origin,timeoutMs=15000,maxCachedChunks=4,maxPendingChunks=4,signal}=options;
@@ -47,6 +52,11 @@ export async function openTerrainCatalogueSession(catalogue:TerrainAssetCatalogu
  const selected=ids.map(id=>catalogue.entries.find(e=>e.id===id));
  if(new Set(ids).size!==ids.length||selected.some(e=>!e||e.kind!=='rhe2'))return fail('unknown or duplicate terrain selection');
  const terrains=selected as Extract<TerrainAssetEntry,{kind:'rhe2'}>[];
+ // The explicit policy must cover exactly the authenticated catalogue selection.
+ if(resolutionTiers){
+  const hashes=resolutionTiers.flat(),expected=new Set(terrains.map(e=>e.sourceSha256));
+  if(hashes.length!==terrains.length||hashes.some(h=>!expected.has(h)))return fail('resolution tier selection differs from catalogue');
+ }
  const geoid=geoidId===null?undefined:catalogue.entries.find(e=>e.id===geoidId);
  const datum=terrains[0].verticalDatum;
  if(terrains.some(e=>e.verticalDatum!==datum)||(datum==='EPSG:4979'?geoidId!==null:geoid?.kind!=='geoid'||geoid.review.verticalDatum!==datum))return fail('incompatible geoid or terrain datum selection');
@@ -74,13 +84,13 @@ export async function openTerrainCatalogueSession(catalogue:TerrainAssetCatalogu
   for(const entry of terrains){const range=await open(entry);terrainRanges.push(range);}
   // Compare each actual native header before returning even a single-pack sampler.
   const readers=[];for(let i=0;i<terrains.length;i++){const reader=await openAsyncMaskedRegionalHeightfield(terrainRanges[i],s);verifyCatalogueTerrainMetadata(terrains[i],reader.meta);readers.push(reader);}
-  const terrain=readers.length===1?readers[0]:await createAsyncMaskedRegionalHeightfieldMosaic(terrainRanges,budget,s);
+  const terrain=readers.length===1?readers[0]:await createAsyncMaskedRegionalHeightfieldMosaic(terrainRanges,budget,s,resolutionTiers);
   const grid=geoid?.kind==='geoid'?await openAsyncGeoidUndulationGrid(await open(geoid),geoid.review,s):undefined;
   const sampler=createAsyncEllipsoidalTerrainSampler(terrain,grid);s.throwIfAborted();
   // Do not leak the raw sampler: session close and opening signal also cover later queries.
   const combine=(q?:AbortSignal)=>q?AbortSignal.any([s,q]):s;
   const {sample:_,sampleBatch:__,sampleReference:___,sampleReferenceBatch:____,...metadata}=sampler;
-  return Object.freeze({catalogueSha256:catalogue.sha256,meta:Object.freeze(metadata),
+  return Object.freeze({catalogueSha256:catalogue.sha256,meta:Object.freeze({...metadata,...(resolutionTiers?{resolutionTiers,sourceSha256:Object.freeze(terrains.map(e=>e.sourceSha256).sort())}:{})}),
    sample:(lat:number,lon:number,q?:AbortSignal)=>sampler.sample(lat,lon,combine(q)),
    sampleBatch:(queries:Parameters<typeof sampler.sampleBatch>[0],q?:AbortSignal)=>sampler.sampleBatch(queries,combine(q)),
    sampleReference:(lat:number,lon:number,q?:AbortSignal)=>sampler.sampleReference(lat,lon,combine(q)),

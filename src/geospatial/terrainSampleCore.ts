@@ -6,6 +6,7 @@
  * Layer: L2 sampling; reads DEM and hydrology singleton stores; owns no mutable state.
  * Depends on constants.ts, types.ts, world/narcoElevationGrid.ts, channelTerrainProfile.ts,
  * narcoHydrology.ts, urbanTerrainPolicy.ts, continentData.ts and noise.ts.
+ * R88: legacyTerrainSupport.ts owns provisional bed/stage classification.
  * Consumer: geospatialPipeline.ts; public sampleTerrainCore and TerrainSampleCore.
  * Units: WGS84 degrees, metres in current game datum; unit direction and dimensionless mask/noise.
  * Deterministic for fixed source revision; no network, writes or coordinate quantization.
@@ -26,7 +27,8 @@ import {applyObservedDryGround} from './observedDryTerrain.ts';
 import {DEFAULT_SPAWN_BELIZE} from '../constants.ts';
 import type {DataProvenance} from '../types.ts';
 import {narcoElevationGrid} from '../world/narcoElevationGrid.ts';
-import {carveChannelTerrain} from '../world/channelTerrainProfile.ts';
+import {carveChannelTerrain,usesRetainedChannelBanks} from '../world/channelTerrainProfile.ts';
+import {classifyLegacyTerrainSupport,type LegacyTerrainSupport} from '../world/legacyTerrainSupport.ts';
 import {inBelizeCityTerrainRegion} from './urbanTerrainPolicy.ts';
 import {narcoHydrology} from '../world/narcoHydrology.ts';
 import {evaluateLandMask,RELIEF_FEATURES} from './continentData.ts';
@@ -38,7 +40,7 @@ export interface TerrainSampleCore {
   nx:number; ny:number; nz:number;
   elevationMeters:number; landMask:number; detailNoise:number;
   isUrbanBelize:boolean; isInlandWaterway:boolean;
-  waterSurfaceElevM:number|undefined; provenance:DataProvenance;
+  groundSupport:LegacyTerrainSupport; provenance:DataProvenance;
 }
 
 /** Preserve the same physical sampler for rendering and collision; callers select presentation separately. */
@@ -249,20 +251,18 @@ export function sampleTerrainCore(latDeg:number,lonDeg:number,_highDetail:boolea
   if(correctedDry.changed)provenance='procedural-detail';
 
   // Carve mapped rivers, canals, and urban drainage channels cleanly into terrain
-  let insideWaterway = false;
-  let waterSurfaceElevM:number|undefined;
   if (waterQuery) {
     // The constructed urban retaining walls define the wet footprint. Natural
     // rivers outside the city retain the broad bank slope, without changing raw DEM.
-    const retained=waterQuery.kind!=='river'||inBelizeCityBox;
+    const retained=usesRetainedChannelBanks(waterQuery.kind,inBelizeCityBox);
     const profile=carveChannelTerrain(elevationMeters,waterQuery.distM,waterQuery.halfWidthM,waterQuery.bedElevM,retained);
     elevationMeters=profile.elev;
-    // Positive-altitude river beds are wet only below their local stage.
-    waterSurfaceElevM=waterQuery.waterSurfaceElevM;
-    insideWaterway=profile.inside&&(waterSurfaceElevM===undefined||elevationMeters<waterSurfaceElevM);
-    if(!insideWaterway)waterSurfaceElevM=undefined;
-    if(insideWaterway&&elevationMeters<0)landMask=Math.min(landMask,-.05);
   }
+  // Classify the completed bed against the same provisional stage used by
+  // channel meshes and physical queries, including elevated inland rivers.
+  const groundSupport=classifyLegacyTerrainSupport(elevationMeters,waterQuery,inBelizeCityBox);
+  const insideWaterway=groundSupport.kind==='river_bed'||groundSupport.kind==='canal_bed';
+  if(insideWaterway&&elevationMeters<0)landMask=Math.min(landMask,-.05);
 
   const onLandSideOfCoast = Boolean(coastQuery && coastQuery.signedLandDistM >= -1.0);
   const clearlyOffshoreSea = Boolean(
@@ -270,7 +270,7 @@ export function sampleTerrainCore(latDeg:number,lonDeg:number,_highDetail:boolea
   );
   const isInlandWaterway =
     insideWaterway ||
-    (elevationMeters < 0 &&
+    (groundSupport.kind==='water_bed' &&
       !clearlyOffshoreSea &&
       (onLandSideOfCoast ||
         (inBelizeCityBox && (lonDeg < -88.176 || !coastQuery || maskEval.signedDistDeg >= 0))));
@@ -285,5 +285,5 @@ export function sampleTerrainCore(latDeg:number,lonDeg:number,_highDetail:boolea
     if (persistedDemElev === null) provenance = 'procedural-detail';
   }
 
-  return {nx,ny,nz,elevationMeters,landMask,detailNoise,isUrbanBelize,isInlandWaterway,waterSurfaceElevM,provenance};
+  return {nx,ny,nz,elevationMeters,landMask,detailNoise,isUrbanBelize,isInlandWaterway,groundSupport,provenance};
 }

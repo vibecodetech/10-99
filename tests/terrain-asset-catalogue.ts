@@ -128,5 +128,23 @@ try{
  await rejected(openReviewedTerrainSession(dsmConfig,origin,new AbortController().signal),/requires reviewed DTM/);
  assert.equal(requests,priorRequests+1);fs.writeFileSync(diskCatalogue,raw);
 
- assert.equal(rangeHeaders,0);console.log('TERRAIN_ASSET_CATALOGUE_PASS',JSON.stringify({packs:3,objects:3,negative,requests,rangeHeaders,compressedDescriptors,normalizedSeam:111.5,resourceDrain:true}));
+ // R73: explicit reviewed research-session selection reaches authenticated
+ // mixed-resolution readers and still normalizes via the existing geoid.
+ const fineMeta={...a.meta,sourceSha256:'e'.repeat(64),width:3,height:3};
+ const fineHeader=encode(fineMeta),fineBytes=Buffer.alloc(8+fineHeader.length+36);
+ fineBytes.write('RHE2');fineBytes.writeUInt32LE(fineHeader.length,4);fineHeader.copy(fineBytes,8);
+ for(let r=0;r<3;r++)for(let c=0;c<3;c++)fineBytes.writeFloatLE(100+10*(1-r/2)+c/2+(r===1&&c===1?4:0),8+fineHeader.length+4*(r*3+c));
+ const fineEntry=publish('fine',fineBytes,{...meta(a),sourceSha256:fineMeta.sourceSha256});
+ fs.cpSync(path.join(objects,fineEntry.manifestSha256),path.join(stagedRoot,fineEntry.manifestSha256),{recursive:true});
+ const mixedRaw=encode({...document,entries:[...entries,fineEntry]}),mixedTrusted=await verifyTerrainAssetCatalogue(ab(mixedRaw),sha(mixedRaw));
+ const mixedPolicy=[[fineMeta.sourceSha256],[a.meta.sourceSha256]];
+ const beforeTier=requests;
+ await rejected(openTerrainCatalogueSession(mixedTrusted,['west','fine'],'geoid',{...opts,resolutionTiers:[[fineMeta.sourceSha256],[b.meta.sourceSha256]]}),/differs from catalogue/);
+ assert.equal(requests,beforeTier);assert.deepEqual(sessionBudget.stats(),empty);
+ const mixed=await openTerrainCatalogueSession(mixedTrusted,['west','fine'],'geoid',{...opts,resolutionTiers:mixedPolicy});
+ assert.deepEqual(mixed.meta.resolutionTiers,mixedPolicy);assert.deepEqual(mixed.meta.sourceSha256,[a.meta.sourceSha256,fineMeta.sourceSha256].sort());
+ assert.deepEqual(await mixed.sampleBatch([[.5,.5],[1,0],[2,0]]),[114.5,115,null]);
+ assert.deepEqual(await mixed.sampleReference(.5,.5),{sourceDatum:'EPSG:3855',sourceHeightM:109.5,undulationM:5,ellipsoidHeightM:114.5});
+ mixed.close();assert.deepEqual(sessionBudget.stats(),empty);
+ assert.equal(rangeHeaders,0);console.log('TERRAIN_ASSET_CATALOGUE_PASS',JSON.stringify({packs:4,objects:4,negative,requests,rangeHeaders,compressedDescriptors,normalizedSeam:111.5,mixedResolutionSession:true,resourceDrain:true}));
 }finally{server.closeAllConnections();if(server.listening)await new Promise<void>((resolve,reject)=>server.close(e=>e?reject(e):resolve()));fs.rmSync(temp,{recursive:true,force:true});}

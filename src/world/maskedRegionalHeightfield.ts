@@ -6,6 +6,11 @@
  * R59: layout, coordinate and node decode contracts shared with asyncMaskedRegionalHeightfield.ts.
  * Public openMaskedRegionalHeightfield, MaskedHeightfieldMeta, TerrainRangeSource.
  * R55: shared nativeTerrainBilinear.ts; consumer maskedRegionalHeightfieldMosaic.ts.
+ * R74: verify coincident full-span endpoints on each contributing seam query;
+ * raw node access remains native storage for mosaic admission. R76 maps only
+ * the proved virtual closing column to its stored original. R77 validates bounded
+ * exact polar rows at admission via maskedTerrainLayout.ts; R78 uses contiguous
+ * tile rows via maskedTerrainPolarValidation.ts, retaining whole touched-tile validation.
  * R54: sampleBatch delegates bounded locality ordering to maskedTerrainQueryBatch.ts;
  * consumer tests/masked-terrain-query-batch.ts; no additional tile cache.
  * WGS84 sample-centre degrees, metres in declared datum. Single node ownership,
@@ -17,6 +22,7 @@
  */
 import {maskedTerrainMetadataLength,parseMaskedTerrainLayout,decodeMaskedTerrainNode,invalidMaskedTerrain as fail} from './maskedTerrainLayout.ts';
 export type {MaskedHeightfieldMeta} from './maskedTerrainLayout.ts';
+import {maskedPoleSpans,validateMaskedPoleSpan} from './maskedTerrainPolarValidation.ts';
 import {sampleNativeTerrainBilinear} from './nativeTerrainBilinear.ts';
 import {sampleMaskedTerrainBatch,type MaskedTerrainQuery} from './maskedTerrainQueryBatch.ts';
 
@@ -55,13 +61,28 @@ export function openMaskedRegionalHeightfield(source:TerrainRangeSource,maxCache
   const a=layout.address(row,col);
   return decodeMaskedTerrainNode(tile(a.r,a.k),a.inside);
  };
+ // Validate every physical pole representation before geographic lookup is exposed.
+ for(const {row} of layout.polarRows){
+  let first:number|null|undefined;
+  for(const span of maskedPoleSpans(layout,row))first=validateMaskedPoleSpan(tile(span.r,span.k),span.inside,span.length,first);
+ }
  // Both scalar and batch queries use identical admission and index arithmetic.
- const sampleNative=(x:number,y:number):number|null=>sampleNativeTerrainBilinear(x,y,node);
+ const periodic=m.bounds[2]===-180&&m.bounds[3]===180;
+ // Validate only contributing endpoints for a standalone query; avoid an eager
+ // global payload scan. Mosaic admission independently validates all shared rows.
+ const sampleNode=(row:number,col:number):number|null=>{
+  col=layout.storageColumn(col);
+  if(!periodic||(col!==0&&col!==m.width-1))return node(row,col);
+  const west=node(row,0),east=node(row,m.width-1);
+  if(west!==east)return fail('conflicting shared source node at periodic endpoint');
+  return west;
+ };
+ const sampleNative=(x:number,y:number):number|null=>sampleNativeTerrainBilinear(x,y,sampleNode);
  // Reuse exact scalar interpolation, including the zero-weight missing-data contract.
  const sample=(lat:number,lon:number):number|null=>{
   const q=locate(lat,lon);return q===null?null:sampleNative(q[0],q[1]);
  };
  const sampleBatch=(queries:readonly MaskedTerrainQuery[])=>
-  sampleMaskedTerrainBatch(queries,c,cols,locate,sampleNative);
+  sampleMaskedTerrainBatch(queries,c,cols,locate,sampleNative,layout.storageColumn);
  return Object.freeze({meta:m,node,sample,sampleBatch});
 }

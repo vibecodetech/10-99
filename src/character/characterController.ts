@@ -1,3 +1,38 @@
+/**
+ * File: src/character/characterController.ts — player simulation and orchestration.
+ * v0.1.54: characterFlight.ts provides independent Q player flight velocity.
+ * Shared ECEF integration and collision remain in this controller;
+ * tests/character-flight.ts. No developer-camera coupling or collision bypass.
+ * v0.1.22-alpha: rising head uses WorldCollisionSystem.queryInteriorCeiling;
+ * physical slab/ceiling query clamps upward player velocity before horizontal contact.
+ * Tests building-two-storeys.ts; Issue #1; no full swept capsule/owner acceptance.
+ * Playable 1.8 m Human Character Physics Controller; input and camera are sibling owners.
+ * Depends on characterCamera.ts, characterInput.ts, characterSpawnLocation.ts,
+ * characterFlight.ts, humanRig.ts, constants.ts, geospatial/geospatialPipeline.ts,
+ * geodesy/{floatingOrigin,wgs84,enuQuaternion,localEnuOffset}.ts, types.ts,
+ * world/legacyTerrainSupport.ts, planet/worldCollisionSystem.ts, three.
+ * Dry-player chase endpoints stay above sampled water; submerged gameplay remains permitted.
+ * Consumers: earthSceneScript.ts, HUD via telemetry. Owns player motion, intent and rig state; delegates camera state.
+ * R90: water-state, buoyancy, spawn and camera use validated legacyTerrainSupport.ts
+ * bed/stage classification; explicit dry ground never acquires a zero water plane.
+ * v0.1.35: spawn search delegated to src/character/characterSpawnLocation.ts;
+ * slope probe uses src/geodesy/localEnuOffset.ts (metres, ECEF tangent frame).
+ * Tests: tests/local-physical-offsets.ts; physical terrain datum remains unresolved.
+ * Non-responsibilities: world construction, persistence and network authority.
+ * R90: extracted camera and DOM event ownership; controller owns locomotion,
+ * player intent and rig updates. Remaining continuous physics work tracked in quality-register.md.
+ * Camera sweep is presentation only; no player mutation. Solid registered envelopes
+ * only, not all render geometry. Tests: camera-clearance.ts, browser smoke.
+ * Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/planetary-continuity.md.
+ * Status: partial, full camera and locomotion acceptance pending.
+ *
+ * Physics operates in the local tangent East-North-Up (ENU) frame computed from
+ * the exact WGS84 geodetic normal at the player's 64-bit ECEF position:
+ * - Gravity g = 9.80665 m/s² acts along local negative geodetic Up
+ * - Orientation adapts seamlessly at Equator, Northern/Southern Hemispheres & Poles
+ * - Supports WASD, Shift sprint, Space jump (coyote + buffer), Ctrl crouch,
+ *   swimming buoyancy, V perspective switch (3rd / 1st person), mouse look, and wheel zoom.
+ */
 import * as THREE from 'three';
 
 import {
@@ -7,6 +42,7 @@ import {
 } from '../constants.ts';
 import {FloatingOrigin} from '../geodesy/floatingOrigin.ts';
 import {offsetLocalEnu} from '../geodesy/localEnuOffset.ts';
+import {terrainWaterStage} from '../world/legacyTerrainSupport.ts';
 import {resolveCharacterSpawnLocation} from './characterSpawnLocation.ts';
 import {
   ecefToGeodetic,
@@ -26,40 +62,9 @@ import {
 import type {WorldCollisionSystem} from '../planet/worldCollisionSystem.ts';
 import {PLAYER_FLIGHT,playerFlightVelocity} from './characterFlight.ts';
 import {HumanRig} from './humanRig.ts';
-import {clearCameraFraction} from './cameraArm.ts';
-import {cameraSurfaceFloor} from './cameraSurfaceFloor.ts';
+import {CharacterCamera} from './characterCamera.ts';
+import {CharacterInput} from './characterInput.ts';
 
-/**
- * v0.1.54: characterFlight.ts provides independent Q player flight velocity.
- * Shared ECEF integration, collision and camera remain in this controller;
- * tests/character-flight.ts. No developer-camera coupling or collision bypass.
- * v0.1.22-alpha: rising head uses WorldCollisionSystem.queryInteriorCeiling;
- * physical slab/ceiling query clamps upward player velocity before horizontal contact.
- * Tests building-two-storeys.ts; Issue #1; no full swept capsule/owner acceptance.
- * File: src/character/characterController.ts — player simulation and camera.
- * Playable 1.8 m Human Character Physics & Camera Controller.
- * Depends on cameraArm.ts, cameraSurfaceFloor.ts and worldCollisionSystem.ts for third-person clearance.
- * Dry-player chase endpoints stay above sampled water; submerged gameplay remains permitted.
- * Consumers: earthSceneScript.ts, HUD via telemetry. Owns player motion/camera state.
- * v0.1.39: water-state, buoyancy, spawn and camera use sampled local water stage.
- * v0.1.35: spawn search delegated to src/character/characterSpawnLocation.ts;
- * slope probe uses src/geodesy/localEnuOffset.ts (metres, ECEF tangent frame).
- * Tests: tests/local-physical-offsets.ts; physical terrain datum remains unresolved.
- * Non-responsibilities: world construction, persistence and network authority.
- * Oversized legacy controller: spawn policy extracted; remaining camera/input/
- * locomotion decomposition tracked in quality-register.md.
- * Camera sweep is presentation only; no player mutation. Solid registered envelopes
- * only, not all render geometry. Tests: camera-clearance.ts, browser smoke.
- * Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/planetary-continuity.md.
- * Status: partial, full camera and locomotion acceptance pending.
- *
- * Physics operates in the local tangent East-North-Up (ENU) frame computed from
- * the exact WGS84 geodetic normal at the player's 64-bit ECEF position:
- * - Radial gravity g = 9.80665 m/s² acts strictly toward Earth's center (-Up)
- * - Orientation adapts seamlessly at Equator, Northern/Southern Hemispheres & Poles
- * - Supports WASD, Shift sprint, Space jump (coyote + buffer), Ctrl crouch,
- *   swimming buoyancy, V perspective switch (3rd / 1st person), mouse look, and wheel zoom.
- */
 export class CharacterController {
   readonly rig = new HumanRig();
   readonly positionEcef: EcefVec3 = {x: 0, y: 0, z: 0};
@@ -73,8 +78,7 @@ export class CharacterController {
   private pitchRad = -0.06;
   private characterFacingYaw = -0.14;
 
-  private camDistance = CHARACTER_CONSTANTS.defaultCamDistance;
-  private targetCamDistance = CHARACTER_CONSTANTS.defaultCamDistance;
+  private readonly view=new CharacterCamera();
   private perspective: CameraPerspective = 'third-person';
   private locomotion: LocomotionState = 'idle';
 
@@ -84,27 +88,11 @@ export class CharacterController {
   private jumpBufferTimer = 0;
   private isSubmerged = false;
 
-  private readonly keys = new Set<string>();
-  private isDraggingLook = false;
-  private lastPointerX = 0;
-  private lastPointerY = 0;
+  private readonly input=new CharacterInput();
   private enabled = false;
 
   private readonly enuQuat = new THREE.Quaternion();
   private readonly yawQuat = new THREE.Quaternion();
-  private readonly camEuler = new THREE.Euler(0, 0, 0, 'YXZ');
-  private readonly camLocalQuat = new THREE.Quaternion();
-  private readonly worldCamQuat = new THREE.Quaternion();
-  private readonly localCamOffset = new THREE.Vector3();
-  private readonly worldCamTarget = new THREE.Vector3();
-  private readonly backVec = new THREE.Vector3();
-  private readonly desiredCamPos = new THREE.Vector3();
-  private readonly currentCamPos = new THREE.Vector3();
-  private readonly camSweepPoint=new THREE.Vector3();
-  private readonly camCheckEcef: EcefVec3 = {x: 0, y: 0, z: 0};
-  private readonly camCheckGeo: GeodeticCoord = {latDeg: 0, lonDeg: 0, altMeters: 0};
-  private camInitialized = false;
-
   private lastTerrainElev = 2.0;
   private lastBiome: PlayerTelemetry['biome'] = 'urban_coastal';
   private lastProvenance: PlayerTelemetry['provenance'] = 'procedural-detail';
@@ -151,8 +139,7 @@ export class CharacterController {
   }
 
   clearHeldInputs(): void {
-    this.keys.clear();
-    this.isDraggingLook = false;
+    this.input.clear();
   }
 
   /** Toggle only the playable body; scene owns modal/vehicle input gating. */
@@ -176,7 +163,7 @@ export class CharacterController {
     this.perspective =
       this.perspective === 'third-person' ? 'first-person' : 'third-person';
     // A camera mode handoff must not reuse an earlier chase-arm position.
-    this.camInitialized = false;
+    this.view.reset();
     this.rig.visible = this.perspective === 'third-person';
     this.onPerspectiveChange?.(this.perspective);
   }
@@ -186,13 +173,7 @@ export class CharacterController {
    * rebase so third-person damping never experiences a 1-frame visual jump.
    */
   shiftLocalCamera(dx: number, dy: number, dz: number): void {
-    if (!this.camInitialized) return;
-    this.currentCamPos.x += dx;
-    this.currentCamPos.y += dy;
-    this.currentCamPos.z += dz;
-    this.desiredCamPos.x += dx;
-    this.desiredCamPos.y += dy;
-    this.desiredCamPos.z += dz;
+    this.view.shift(dx,dy,dz);
   }
 
   /**
@@ -204,10 +185,10 @@ export class CharacterController {
     const {latDeg:targetLat,lonDeg:targetLon,sample,surfaceElev}=
       resolveCharacterSpawnLocation(latDeg,lonDeg,this.pipeline,this.collisionSystem??undefined,explicitAltMeters);
 
-    const spawnAlt =
-      explicitAltMeters !== undefined
-        ? Math.max(surfaceElev, explicitAltMeters)
-        : Math.max(surfaceElev, (sample.waterSurfaceElevM??0)-1.08);
+    // Dry ground can be below sea level. Only classified water owns buoyancy.
+    const stage=terrainWaterStage(sample);
+    const spawnAlt=explicitAltMeters!==undefined?explicitAltMeters:
+      stage===null?surfaceElev:Math.max(surfaceElev,stage-1.08);
 
     this.geodetic.latDeg = targetLat;
     this.geodetic.lonDeg = targetLon;
@@ -219,12 +200,14 @@ export class CharacterController {
     this.vNorth = 0;
     this.vUp = 0;
     this.grounded = spawnAlt <= surfaceElev + 0.15;
+    // A teleport must not carry the previous location's underwater eye state.
+    this.isSubmerged=stage!==null&&spawnAlt+CHARACTER_CONSTANTS.eyeHeightStanding<stage;
     this.locomotion = this.grounded ? 'idle' : 'fall';
     this.lastTerrainElev = surfaceElev;
     this.lastSurfaceSample = this.queryEffectiveSurface(targetLat, targetLon, sample.elevationMeters, spawnAlt);
     this.lastBiome = sample.biome;
     this.lastProvenance = sample.provenance;
-    this.camInitialized = false;
+    this.view.reset();
   }
 
   /**
@@ -235,7 +218,7 @@ export class CharacterController {
   regroundIfSettling(): void {
     const horizSpeed = Math.hypot(this.vEast, this.vNorth);
     // Do not snap a descending/jumping/swimming player to a distant surface when an unrelated chunk hydrates.
-    if (this.playerFlight || !this.grounded || horizSpeed > 0.15 || this.keys.size > 0 || Math.abs(this.vUp) > 0.3) return;
+    if (this.playerFlight || !this.grounded || horizSpeed > 0.15 || this.input.keys.size > 0 || Math.abs(this.vUp) > 0.3) return;
     const rawElev = this.pipeline.sampleElevation(this.geodetic.latDeg, this.geodetic.lonDeg);
     const hit = this.queryEffectiveSurface(
       this.geodetic.latDeg,
@@ -270,96 +253,15 @@ export class CharacterController {
     }
   }
 
-  bindInputEvents(domElement: HTMLElement): () => void {
-    const isTypingTarget = (target: EventTarget | null): boolean => {
-      if (!(target instanceof HTMLElement)) return false;
-      const tag = target.tagName;
-      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
-    };
-
-    const onKeyDown = (e: KeyboardEvent): void => {
-      if (!this.enabled || isTypingTarget(e.target)) return;
-      const code = e.code;
-      if (code === 'Space' && !e.repeat && !this.playerFlight) {
-        this.jumpBufferTimer = CHARACTER_CONSTANTS.jumpBufferSec;
-        e.preventDefault();
-      }
-      if (code === 'KeyV' && !e.repeat) {
-        this.togglePerspective();
-      }
-      this.keys.add(code);
-    };
-
-    const onKeyUp = (e: KeyboardEvent): void => {
-      this.keys.delete(e.code);
-    };
-
-    const onMouseDown = (e: MouseEvent): void => {
-      if (!this.enabled || e.target !== domElement) return;
-      if (e.button === 0) {
-        this.isDraggingLook = true;
-        this.lastPointerX = e.clientX;
-        this.lastPointerY = e.clientY;
-      }
-    };
-
-    const onMouseUp = (): void => {
-      this.isDraggingLook = false;
-    };
-
-    const onMouseMove = (e: MouseEvent): void => {
-      if (!this.enabled) return;
-      if (document.pointerLockElement === domElement) {
-        this.yawRad -= e.movementX * 0.0024;
-        this.pitchRad = THREE.MathUtils.clamp(
-          this.pitchRad - e.movementY * 0.0022,
-          -1.35,
-          1.25,
-        );
-      } else if (this.isDraggingLook) {
-        const dx = e.clientX - this.lastPointerX;
-        const dy = e.clientY - this.lastPointerY;
-        this.lastPointerX = e.clientX;
-        this.lastPointerY = e.clientY;
-        this.yawRad -= dx * 0.0042;
-        this.pitchRad = THREE.MathUtils.clamp(
-          this.pitchRad - dy * 0.0038,
-          -1.35,
-          1.25,
-        );
-      }
-    };
-
-    const onWheel = (e: WheelEvent): void => {
-      if (!this.enabled || e.target !== domElement) return;
-      this.targetCamDistance = THREE.MathUtils.clamp(
-        this.targetCamDistance + e.deltaY * 0.004,
-        CHARACTER_CONSTANTS.minCamDistance,
-        CHARACTER_CONSTANTS.maxCamDistance,
-      );
-    };
-
-    const onBlur = (): void => {
-      this.clearHeldInputs();
-    };
-
-    window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('keyup', onKeyUp);
-    domElement.addEventListener('mousedown', onMouseDown);
-    window.addEventListener('mouseup', onMouseUp);
-    window.addEventListener('mousemove', onMouseMove);
-    domElement.addEventListener('wheel', onWheel, {passive: true});
-    window.addEventListener('blur', onBlur);
-
-    return () => {
-      window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('keyup', onKeyUp);
-      domElement.removeEventListener('mousedown', onMouseDown);
-      window.removeEventListener('mouseup', onMouseUp);
-      window.removeEventListener('mousemove', onMouseMove);
-      domElement.removeEventListener('wheel', onWheel);
-      window.removeEventListener('blur', onBlur);
-    };
+  /** Map input gestures to player intent; listener ownership stays in CharacterInput. */
+  bindInputEvents(domElement:HTMLElement):()=>void{
+    return this.input.bind(domElement,{
+      enabled:()=>this.enabled,canJump:()=>!this.playerFlight,
+      jump:()=>{this.jumpBufferTimer=CHARACTER_CONSTANTS.jumpBufferSec;},
+      perspective:()=>this.togglePerspective(),
+      look:(yaw,pitch)=>{this.yawRad-=yaw;this.pitchRad=THREE.MathUtils.clamp(this.pitchRad-pitch,-1.35,1.25);},
+      zoom:delta=>this.view.zoom(delta),
+    });
   }
 
   /**
@@ -429,10 +331,10 @@ export class CharacterController {
     let moveRight = 0;
     // Camera ownership must not suppress held movement input during physics substeps.
     if (this.enabled) {
-      if (this.keys.has('KeyW') || this.keys.has('ArrowUp')) moveForward += 1;
-      if (this.keys.has('KeyS') || this.keys.has('ArrowDown')) moveForward -= 1;
-      if (this.keys.has('KeyD') || this.keys.has('ArrowRight')) moveRight += 1;
-      if (this.keys.has('KeyA') || this.keys.has('ArrowLeft')) moveRight -= 1;
+      if (this.input.keys.has('KeyW') || this.input.keys.has('ArrowUp')) moveForward += 1;
+      if (this.input.keys.has('KeyS') || this.input.keys.has('ArrowDown')) moveForward -= 1;
+      if (this.input.keys.has('KeyD') || this.input.keys.has('ArrowRight')) moveRight += 1;
+      if (this.input.keys.has('KeyA') || this.input.keys.has('ArrowLeft')) moveRight -= 1;
     }
 
     const inputLen = Math.hypot(moveForward, moveRight);
@@ -443,19 +345,20 @@ export class CharacterController {
 
     const sprinting =
       this.enabled &&
-      (this.keys.has('ShiftLeft') || this.keys.has('ShiftRight')) &&
+      (this.input.keys.has('ShiftLeft') || this.input.keys.has('ShiftRight')) &&
       moveForward > 0;
     const crouching =
       this.enabled &&
-      (this.keys.has('ControlLeft') ||
-        this.keys.has('ControlRight') ||
-        this.keys.has('KeyC'));
+      (this.input.keys.has('ControlLeft') ||
+        this.input.keys.has('ControlRight') ||
+        this.input.keys.has('KeyC'));
 
     // Check swimming state (deep enough water to float/swim)
     // Swimming and buoyancy share the rendered local river stage.
-    const waterSurface=sample.waterSurfaceElevM??0;
-    const waterDepth = waterSurface-groundElev;
-    const waterPresent = sample.isInlandWaterway === true || !sample.isLand;
+    const stage=terrainWaterStage(sample);
+    const waterPresent=stage!==null;
+    const waterSurface=stage??groundElev;
+    const waterDepth=waterSurface-groundElev;
     const inWater = !this.playerFlight && waterPresent &&
       this.geodetic.altMeters <= waterSurface+0.15 &&
       waterDepth >= Math.abs(CHARACTER_CONSTANTS.waterEntryDepth);
@@ -508,8 +411,8 @@ export class CharacterController {
 
     if(this.playerFlight){
       // Flight uses the same ENU body movement and collision path as walking.
-      const vertical=(this.enabled&&this.keys.has('Space')?1:0)-(crouching?1:0);
-      const boost=this.enabled&&(this.keys.has('ShiftLeft')||this.keys.has('ShiftRight'));
+      const vertical=(this.enabled&&this.input.keys.has('Space')?1:0)-(crouching?1:0);
+      const boost=this.enabled&&(this.input.keys.has('ShiftLeft')||this.input.keys.has('ShiftRight'));
       const v=playerFlightVelocity({east:this.vEast,north:this.vNorth,up:this.vUp},wishEast,wishNorth,vertical,boost,dt);
       this.vEast=v.east;this.vNorth=v.north;this.vUp=v.up;
       this.grounded=false;this.coyoteTimer=0;this.jumpBufferTimer=0;
@@ -532,7 +435,7 @@ export class CharacterController {
     if (inWater) {
       this.grounded = false;
       let swimVert = 0;
-      if (this.enabled && this.keys.has('Space')) swimVert += 2.2;
+      if (this.enabled && this.input.keys.has('Space')) swimVert += 2.2;
       if (crouching) swimVert -= 2.2;
       // Gentle buoyancy near sea surface (-1.08 m keeps 1.80 m player head/shoulders cleanly above waterline)
       const surfaceBuoyancy =
@@ -683,90 +586,12 @@ export class CharacterController {
     if (controlCamera) this.updateCamera(dt, origin, camera);
   }
 
-  /** Render-frame camera update, independent of the number of physics steps. */
-  updateCamera(dt: number, origin: FloatingOrigin, camera: THREE.PerspectiveCamera): void {
-      this.camDistance = THREE.MathUtils.damp(
-        this.camDistance,
-        this.targetCamDistance,
-        12,
-        dt,
-      );
-      const eyeH =
-        this.locomotion === 'crouch'
-          ? CHARACTER_CONSTANTS.eyeHeightCrouching
-          : CHARACTER_CONSTANTS.eyeHeightStanding;
-
-      this.camEuler.set(this.pitchRad, this.yawRad, 0, 'YXZ');
-      this.camLocalQuat.setFromEuler(this.camEuler);
-      this.worldCamQuat.copy(this.enuQuat).multiply(this.camLocalQuat);
-
-      if (this.perspective === 'first-person') {
-        this.localCamOffset.set(0, eyeH, 0).applyQuaternion(this.enuQuat);
-        camera.position.copy(this.rig.position).add(this.localCamOffset);
-        camera.quaternion.copy(this.worldCamQuat);
-        // First-person does not own a valid damped chase-arm state.
-        this.camInitialized = false;
-      } else {
-        // Third-person shoulder-height target + damped chase offset
-        this.localCamOffset.set(0, eyeH * 0.9, 0).applyQuaternion(this.enuQuat);
-        this.worldCamTarget.copy(this.rig.position).add(this.localCamOffset);
-
-        this.backVec
-          .set(0, 0.25, this.camDistance)
-          .applyQuaternion(this.worldCamQuat);
-        this.desiredCamPos.copy(this.worldCamTarget).add(this.backVec);
-
-        this.clampCameraEndpoint(this.desiredCamPos,origin);
-
-        // Contract before damping, then check the damped position as well:
-        // a previous-frame camera may lie behind a newly encountered wall.
-        this.limitCameraArm(this.worldCamTarget,this.desiredCamPos,origin);
-        if (!this.camInitialized) {
-          this.currentCamPos.copy(this.desiredCamPos);
-          this.camInitialized = true;
-        } else {
-          const alpha = 1 - Math.exp(-16 * dt);
-          this.currentCamPos.lerp(this.desiredCamPos, alpha);
-        }
-        // Damping can otherwise leave the camera below water after exiting a vehicle.
-        this.clampCameraEndpoint(this.currentCamPos,origin);
-        this.limitCameraArm(this.worldCamTarget,this.currentCamPos,origin);
-        camera.position.copy(this.currentCamPos);
-        camera.quaternion.copy(this.worldCamQuat);
-      }
-
-      // Subtle dynamic FOV cue when sprinting
-      const targetFov = this.locomotion === 'sprint' ? 68 : 62;
-      if (Math.abs(camera.fov - targetFov) > 0.05) {
-        camera.fov = THREE.MathUtils.damp(camera.fov, targetFov, 7, dt);
-        camera.updateProjectionMatrix();
-      }
-  }
-
-  /** Clamp chase endpoint before obstacle contraction; never move the player. */
-  private clampCameraEndpoint(point:THREE.Vector3,origin:FloatingOrigin):void {
-    origin.localToEcef(point,this.camCheckEcef);
-    const geo=ecefToGeodetic(this.camCheckEcef.x,this.camCheckEcef.y,this.camCheckEcef.z,this.camCheckGeo);
-    const sample=this.pipeline.sampleTerrain(geo.latDeg,geo.lonDeg,true);
-    const ground=this.getEffectiveGroundHeight(geo.latDeg,geo.lonDeg,sample.elevationMeters);
-    const floor=cameraSurfaceFloor(ground,sample.isInlandWaterway===true||!sample.isLand,this.isSubmerged,sample.waterSurfaceElevM??0);
-    if(geo.altMeters<floor){
-      geodeticToEcef(geo.latDeg,geo.lonDeg,floor,this.camCheckEcef);
-      origin.ecefToLocal(this.camCheckEcef,point);
-    }
-  }
-
-  /** Camera-only sweep; does not change player collision or geodetic state. */
-  private limitCameraArm(anchor:THREE.Vector3,end:THREE.Vector3,origin:FloatingOrigin):void {
-    const collision=this.collisionSystem;
-    if(!collision)return;
-    const fraction=clearCameraFraction(anchor.distanceTo(end),t=>{
-      this.camSweepPoint.copy(anchor).lerp(end,t);
-      origin.localToEcef(this.camSweepPoint,this.camCheckEcef);
-      const geo=ecefToGeodetic(this.camCheckEcef.x,this.camCheckEcef.y,this.camCheckEcef.z,this.camCheckGeo);
-      return collision.isCameraObstructed(geo.latDeg,geo.lonDeg,geo.altMeters);
-    });
-    if(fraction<1)end.lerp(anchor,1-fraction);
+  /** Supply current immutable player view state to the camera owner. */
+  updateCamera(dt:number,origin:FloatingOrigin,camera:THREE.PerspectiveCamera):void{
+    this.view.update(dt,origin,camera,{locomotion:this.locomotion,pitchRad:this.pitchRad,
+      yawRad:this.yawRad,enuQuat:this.enuQuat,perspective:this.perspective,rigPosition:this.rig.position,
+      playerAltitude:this.geodetic.altMeters,isSubmerged:this.isSubmerged,pipeline:this.pipeline,
+      collision:this.collisionSystem});
   }
 
   getTelemetry(): PlayerTelemetry {

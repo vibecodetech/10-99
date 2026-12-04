@@ -51,5 +51,14 @@ const nan=good.slice(0);new DataView(nan).setUint32(start,0x7fc00001,true);asser
 assert.throws(()=>open(good).sample(NaN,0));assert.throws(()=>open(good).node(-1,0));negative+=2;
 // A nominally ordered but numerically collapsed fine grid must fail at admission.
 assert.throws(()=>open(make([60,60+1e-12,-179,-179+1e-12])),/cannot resolve sample positions/);negative++;
+// R79: reviewed integer provenance is optional, immutable, and never changes
+// metre-valued payload decoding. Reject all malformed review descriptors.
+const review={rawDataType:'int32',scaleToMetres:.1,offsetM:0,reference:'fixture review',reviewSha256:'a'.repeat(64)} as const;
+const reviewed=open(make(bounds,{sourceEncoding:review}));
+assert.deepEqual(reviewed.meta.sourceEncoding,review);assert.ok(Object.isFrozen(reviewed.meta.sourceEncoding));
+assert.equal(reviewed.node(0,0),value(0,0));
+for(const e of [null,{...review,rawDataType:'float32'},{...review,scaleToMetres:0},{...review,offsetM:'0'},{...review,reference:''},{...review,reviewSha256:'bad'},{...review,extra:1},{...review,scaleToMetres:1}]){
+ assert.throws(()=>open(make(bounds,{sourceEncoding:e as MaskedHeightfieldMeta['sourceEncoding']})),/reviewed source encoding/);negative++;
+}
 assert.ok(maxRead<=c*c*4);
 console.log('MASKED_READER_PASS',JSON.stringify({native,interior,holes,edges,negative,maxRead,charts:5}));

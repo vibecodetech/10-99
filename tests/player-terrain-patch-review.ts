@@ -5,13 +5,17 @@
  * Independently computes WGS84 ECEF and tangent projection; uses actual 64/128 segment plane
  * layout. Checks coverage, bounded batches, mutation isolation, stale completion, supersession,
  * suspended/closed sessions, and explicit failure. No browser or live collision/visual claims.
- * R67 register and world-reconstruction.md. Fail assertions propagate; no persistent mutation.
+ * R67/R70/R71 register and world-reconstruction.md. R71 reentrant lifecycle controls
+ * are delegated to player-terrain-patch-lifecycle-reentry.ts. R70 tests transactional demand
+ * admission, bounded indexed snapshots, invalid-input preservation and same-key retry.
+ * Fail assertions propagate; no persistent mutation.
  */
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {createMicroTerrainGrid} from '../src/planet/microTerrainGrid.ts';
 import {buildNativeTerrainPatch} from '../src/planet/nativeTerrainPatch.ts';
 import {PlayerTerrainPatchReview} from '../src/planet/playerTerrainPatchReview.ts';
+import {runPlayerTerrainPatchReentryControls} from './player-terrain-patch-lifecycle-reentry.ts';
 import {parseTerrainReviewConfig} from '../src/world/terrainReviewSession.ts';
 const signal=new AbortController().signal;
 function grid(segs:number){
@@ -66,4 +70,27 @@ controller.suspend();assert.equal(closes,1);assert.equal(controller.status().sta
 let finishOpen:(v:{close:()=>void;sampleBatch:(q:readonly (readonly [number,number])[])=>Promise<number[]>})=>void=()=>{};let lateClosed=0;
 const late=new PlayerTerrainPatchReview(async()=>new Promise(r=>{finishOpen=r;}));late.request('pending',17,-88,xz,legacy);late.dispose();finishOpen({close(){lateClosed++;},async sampleBatch(q){return q.map(()=>3);}});await until(()=>lateClosed===1);assert.equal(late.status().state,'disposed');
 const failed=new PlayerTerrainPatchReview(async()=>{throw Error('fixture admission failed');});failed.request('fail',0,0,xz,legacy);await until(()=>failed.status().state==='failed');assert.match(failed.status().detail,/fixture admission failed/);failed.dispose();
-console.log('PLAYER_TERRAIN_PATCH_REVIEW_PASS',JSON.stringify({vertices,maxError,negatives,superseded:2,opens:openCount,closes,lateClosed,completeOnly:true}));
+// An invalid replacement must not clear a ready candidate or poison a corrected retry.
+let admissionCalls=0;
+const admission=new PlayerTerrainPatchReview(async()=>({close(){},async sampleBatch(q){admissionCalls++;return q.map(()=>42);}}));
+const single=Float32Array.of(0,0),singleLegacy=Float32Array.of(0,2,0);
+admission.request('old',17,-88,single,singleLegacy);await until(()=>admission.status().state==='ready');
+const prior=admission.copyCandidatePositions();assert.ok(prior);
+const broken={length:2,get 0():number{throw Error('snapshot failure');},1:0};
+assert.throws(()=>admission.request('new',18,-88,broken,singleLegacy),/snapshot failure/);negatives++;
+// All malformed input fails synchronously, with no change to the ready candidate.
+for(const [la,lo,badGrid,badLegacy] of [
+ [91,0,single,singleLegacy],[0,181,single,singleLegacy],[NaN,0,single,singleLegacy],
+ [0,0,[NaN,0],singleLegacy],[0,0,[1e40,0],singleLegacy],[0,0,[1001,0],singleLegacy],
+ [0,0,[0],singleLegacy],[0,0,single,[0,Infinity,0]],[0,0,single,[0,2]],
+] as const){
+ assert.throws(()=>admission.request('new',la,lo,badGrid,badLegacy));negatives++;
+ assert.equal(admission.status().state,'ready');assert.deepEqual(admission.copyCandidatePositions(),prior);
+}
+assert.equal(admissionCalls,1);assert.deepEqual(admission.copyCandidatePositions(),prior);
+// ArrayLike admission is bounded by its indexed extent, not an arbitrary iterator.
+const indexed={length:2,0:0,1:0,*[Symbol.iterator](){throw Error('unexpected iterator');}};
+admission.request('new',18,-88,indexed,singleLegacy);await until(()=>admissionCalls===2&&admission.status().state==='ready');
+assert.equal(admission.copyCandidatePositions()?.length,3);admission.dispose();
+const reentryControls=await runPlayerTerrainPatchReentryControls();
+console.log('PLAYER_TERRAIN_PATCH_REVIEW_PASS',JSON.stringify({vertices,maxError,negatives,reentryControls,superseded:2,opens:openCount,closes,lateClosed,completeOnly:true}));

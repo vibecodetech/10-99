@@ -22,6 +22,8 @@
  *     `../world/narcoWorldRepo.ts`, `./biomeClassifier.ts`, `./continentData.ts`.
  * v0.1.39: separate DEM revision for national tile refresh and local elevated
  * river stages from narcoHydrology.ts, not absolute sea level.
+ * R88: shared provisional bed/stage support from terrainSampleCore.ts and
+ * world/legacyTerrainSupport.ts; sampleTerrain exposes a local stage for wet ground.
  * v0.1.40: terrainSampleCore.ts owns height/hydrology; this facade owns
  * presentation classification and revision access. No duplicate height algorithm.
  * Tests: tests/inland-terrain-continuity.ts, tests/terrain-atlas-query-parity.ts.
@@ -76,7 +78,7 @@ export class GeospatialPipeline {
    * WGS84 coordinate on Planet Earth.
    */
   sampleTerrain(latDeg: number, lonDeg: number, highDetail = true): TerrainSample {
-    const {nx,ny,nz,elevationMeters,landMask,detailNoise,isUrbanBelize,isInlandWaterway,waterSurfaceElevM,provenance}=
+    const {nx,ny,nz,elevationMeters,landMask,detailNoise,isUrbanBelize,isInlandWaterway,groundSupport,provenance}=
       sampleTerrainCore(latDeg,lonDeg,highDetail);
     // 4. Biome & Surface PBR Albedo Classification
     const climateNoise = fbm3D(nx * 7.5 + 3.1, ny * 7.5 - 1.7, nz * 7.5 + 2.3, 2);
@@ -88,13 +90,13 @@ export class GeospatialPipeline {
       climateNoise,
       detailNoise,
       isUrbanBelize,
-      isInlandWaterway&&(elevationMeters<0||waterSurfaceElevM!==undefined)
+      isInlandWaterway&&groundSupport.kind!=='terrain'
     );
 
     return {
       elevationMeters,
-      isLand: elevationMeters >= 0 && waterSurfaceElevM===undefined,
-      ...(waterSurfaceElevM===undefined?{}:{waterSurfaceElevM}),
+      isLand: groundSupport.kind==='terrain',
+      ...(groundSupport.waterSurfaceElevM===null?{}:{waterSurfaceElevM:groundSupport.waterSurfaceElevM}),
       isInlandWaterway,
       landMask,
       biome: biomeResult.biome,

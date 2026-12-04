@@ -40,6 +40,11 @@
  * R67 optional build-anchored native patch review uses actual micro grid/focus and
  * playerTerrainPatchReview.ts, microTerrainGrid.ts, world/terrainReviewSession.ts.
  * R68 actual reviewed session supplies per-vertex explicit source/ellipsoid height references.
+ * R86: publish anchor/revision only after patch construction, hide failed patch and cutout;
+ * microTerrainMeshTransaction.ts stages mesh buffers via microTerrainGeometry.ts.
+ * R91 foliage instance writes are staged independently; mask and whole-patch
+ * cross-component rollback remain incomplete; render-state synchronization after errors
+ * remains unverified. Tests: tests/local-patch-publication.ts (CPU-only fixture).
  * No live authority change.
  * Tests player-terrain-patch-review.ts; status: experimental review, live browser unverified.
  * Status: implementation changed; rendered canal alignment needs independent smoke.
@@ -315,12 +320,25 @@ export class LocalEnvironment extends THREE.Group {
       chunkRev !== this.lastChunkRev ||
       hasRasterNow !== this.bakedRasterLoaded
     ) {
-      this.lastSettlementId = activeSettlementId;
-      this.lastDemRev = demRev;
-      this.lastChunkRev = chunkRev;
-      this.bakedRasterLoaded = hasRasterNow;
-      this.rebuildLocalPatch(focusGeo.latDeg, focusGeo.lonDeg);
-      this.refreshBakedRegionalDrape(focusGeo.latDeg, focusGeo.lonDeg);
+      // Publish revision identity only after all patch components are built.
+      // Mesh and foliage instance writes are independently transactional; canvas is not.
+      // If either fails, withdraw the entire patch and its ocean/terrain cutout
+      // rather than displaying inconsistent components at a new anchor.
+      try {
+        this.rebuildLocalPatch(focusGeo.latDeg, focusGeo.lonDeg);
+        this.refreshBakedRegionalDrape(focusGeo.latDeg, focusGeo.lonDeg);
+        this.lastSettlementId = activeSettlementId;
+        this.lastDemRev = demRev;
+        this.lastChunkRev = chunkRev;
+        this.bakedRasterLoaded = hasRasterNow;
+      } catch(error) {
+        this.invalidate();
+        this.patchGroup.visible=false;
+        try{this.nativeReview?.suspend();}catch(cleanupError){
+          throw new AggregateError([error,cleanupError],'Local patch construction and review cleanup failed');
+        }
+        throw error;
+      }
     }
 
     // Review exactly the current constructed grid, only while the player/flight owns demand.
@@ -378,11 +396,6 @@ export class LocalEnvironment extends THREE.Group {
   }
 
   private rebuildLocalPatch(centerLat: number, centerLon: number): void {
-    this.lastAnchorLat = centerLat;
-    this.lastAnchorLon = centerLon;
-    geodeticToEcef(centerLat, centerLon, 0, this.patchOriginEcef);
-    setEnuQuaternion(centerLat, centerLon, this.patchQuat);
-
     // Rebuild the immutable metre grid, canal mask and foliage in one
     // orthographic ellipsoid chart. No longitude clamp or pole overflow.
     const frame=new LocalTerrainFrame(centerLat,centerLon);
@@ -399,6 +412,10 @@ export class LocalEnvironment extends THREE.Group {
         this.chunk3d.isPointOccupied(lat, lon) ||
         (!this.chunk3d.hasActiveGeometry() && this.settlements.isPointOnRoadOrPlot(lat, lon))
     );
+    // Anchor follows the complete mesh/mask/foliage build, never a partial sample pass.
+    geodeticToEcef(centerLat, centerLon, 0, this.patchOriginEcef);
+    setEnuQuaternion(centerLat, centerLon, this.patchQuat);
+    this.lastAnchorLat=centerLat;this.lastAnchorLon=centerLon;
   }
 
   getNativeTerrainReviewStatus():string{

@@ -9,7 +9,8 @@
  * manager owns mesh geometry disposal and collision index; no L2 mutation.
  * Depends on three, buildingDoorGeometry.ts, buildingDoorBatch.ts, chunkGeodeticProjection.ts, types.ts.
  * Consumer narcoChunk3dManager.ts; tests/building-openings.ts.
- * Public register, barriers, interact, unregister, clear. Metres/WGS84 ASL.
+ * Public register, prepare, installPrepared, preparedBarriers, barriers, interact, unregister, clear.
+ * R87: detached preparation preserves old door instances during neighborhood staging. Metres/WGS84 ASL.
  * Deterministic pose transition; no network. Only visible resident chunks eligible.
  * Exterior and per-floor partition leaves initially open to preserve established access. Changed state survives GPU
  * eviction within the same session, not app restart. No claim of surveyed style.
@@ -26,10 +27,10 @@ import type {ChunkGeodeticProjection} from './chunkGeodeticProjection.ts';
 import {BuildingDoorBatch} from './buildingDoorBatch.ts';
 
 type Instance={definition:DoorDefinition;open:boolean;index:number};
-type Resident={group:THREE.Group;doors:Instance[];base:readonly BarrierSegmentCollider[];batch:BuildingDoorBatch};
+export type PreparedDoorChunk={group:THREE.Group;doors:Instance[];base:readonly BarrierSegmentCollider[];batch:BuildingDoorBatch};
 
 export class BuildingDoorRuntime{
- private readonly resident=new Map<string,Resident>();
+ private readonly resident=new Map<string,PreparedDoorChunk>();
  private readonly changed=new Map<string,boolean>();
 
  /** One current-pose batch is projected and disposed by the chunk owner. */
@@ -37,6 +38,10 @@ export class BuildingDoorRuntime{
   base:readonly BarrierSegmentCollider[],projection:ChunkGeodeticProjection,
   material:THREE.Material,geometries:THREE.BufferGeometry[]):void{
   if(this.resident.has(id))throw Error('Duplicate door chunk '+id);
+  this.installPrepared(id,this.prepare(id,group,definitions,base,projection,material,geometries));
+ }
+ /** Build detached poses without modifying the current resident map. */
+ prepare(id:string,group:THREE.Group,definitions:readonly DoorDefinition[],base:readonly BarrierSegmentCollider[],projection:ChunkGeodeticProjection,material:THREE.Material,geometries:THREE.BufferGeometry[]):PreparedDoorChunk{
   const doors=definitions.map((definition,index)=>({definition,index,open:this.changed.get(definition.id)??true}));
   const batch=new BuildingDoorBatch(doors,projection);
   if(batch.geometry){
@@ -45,12 +50,17 @@ export class BuildingDoorRuntime{
    mesh.name='physical-doors:'+id;mesh.receiveShadow=true;
    group.add(mesh);
   }
-  this.resident.set(id,{group,doors,base,batch});
+  return {group,doors,base,batch};
+ }
+ /** Publish a previously prepared chunk after its physical index is ready. */
+ installPrepared(id:string,chunk:PreparedDoorChunk):void{this.resident.set(id,chunk);}
+ preparedBarriers(chunk:PreparedDoorChunk):BarrierSegmentCollider[]{
+  return [...chunk.base,...chunk.doors.map(d=>doorBarrier(d.definition,d.open))];
  }
  barriers(id:string):BarrierSegmentCollider[]{
   const chunk=this.resident.get(id);
   if(!chunk)throw Error('Unregistered door chunk '+id);
-  return [...chunk.base,...chunk.doors.map(d=>doorBarrier(d.definition,d.open))];
+  return this.preparedBarriers(chunk);
  }
  unregister(id:string):void{this.resident.delete(id);}
  clear():void{this.resident.clear();this.changed.clear();}

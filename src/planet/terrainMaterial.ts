@@ -10,7 +10,9 @@
  * Invariants: no source mutation, no external calls, no tile ownership.
  * Determinism: fixed shader for supplied textures and uniforms.
  * Failure/limits: GLSL compilation requires browser validation; coarse
- * imagery and water surface interpolation are not surveyed geometry.
+ * imagery and water surface interpolation are not surveyed geometry. R90
+ * aSeaLift encodes supplied local-stage displacement from terrainTile.ts;
+ * the legacy attribute name is retained for compatibility.
  * Tests: browser smoke, terrain coverage integration; knowledge:
  * .aistudio/knowledge/project_engineering_reference/artifacts/planetary-continuity.md.
  * Status: extracted from existing implementation; exact build verification pending.
@@ -74,7 +76,7 @@ export function createTerrainMaterial(earthTextures:BakedEarthTextures):{materia
         .replace(
           '#include <begin_vertex>',
           `#include <begin_vertex>
-          // Lift only submerged vertices into the distant water representation.
+          // Lift only classified wet vertices to their supplied local water stage.
           // Physical bathymetry stays unchanged; local ocean owns near water.
           // Outside the clipped urban micro-patch, tiles own the water representation.
           transformed += aSeaLift * max(uUrbanWaterHandoff,smoothstep(700.0, 1400.0, uCamAlt));

@@ -3,16 +3,17 @@
  * Purpose: emit local-origin terrain and distant water render attributes.
  * Responsibilities: sampling, vertices, normals, colors, skirts and bounds.
  * Non-responsibilities: selection, persistence, player collision.
- * Depends on: geodesy/wgs84.ts, geospatial/geospatialPipeline.ts, geospatial/urbanTerrainPolicy.ts, types.ts, three.
+ * Depends on: geodesy/wgs84.ts, geospatial/geospatialPipeline.ts, geospatial/urbanTerrainPolicy.ts, world/legacyTerrainSupport.ts, types.ts, three.
  * Consumers: terrainQuadtree.ts; tests/urban-engine-continuity.ts.
  * Public: TerrainTileKey, BuiltTerrainTile, TILE_GRID_SEGMENTS, makeTileId, buildTerrainTile.
  * State/lifecycle: caller owns emitted buffers; deterministic for fixed sampler.
  * Units: geodetic degrees, ECEF metres, tile-grid indices.
- * Contracts: sea lift only for negative elevation, skirts inherit edge lift,
+ * Contracts: lift only classified wet terrain to its local stage; skirts inherit edge lift,
  * source elevations unchanged; record whether any grid vertex uses urban policy;
  * no external IO.
  * Limitations: coarse triangulation and sampler accuracy limit shore detail.
- * Tests: tests/urban-engine-continuity.ts and tests/inland-terrain-continuity.ts.
+ * Tests: tests/urban-engine-continuity.ts, tests/inland-terrain-continuity.ts,
+ * tests/terrain-stage-eligibility.ts; R90 register.
  * v0.1.39: persistentTerrainRefresh.ts records national DEM coverage and revision.
  * Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/planetary-continuity.md;
  * CHANGELOG.md (0.1.7-alpha).
@@ -29,6 +30,7 @@ import {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
 import {inBelizeCityTerrainRegion} from '../geospatial/urbanTerrainPolicy.ts';
 import {inPersistentNationalTerrain} from '../geospatial/persistentTerrainRefresh.ts';
 import {EcefVec3} from '../types.ts';
+import {terrainWaterStage} from '../world/legacyTerrainSupport.ts';
 
 export const TILE_GRID_SEGMENTS = 20;
 
@@ -110,10 +112,9 @@ export function buildTerrainTile(
     centerGeo.lonDeg,
     highDetail,
   );
-  const centerAlt =
-    !highDetail && centerSample.elevationMeters < 0
-      ? 0.0
-      : centerSample.elevationMeters;
+  // The coarse visual surface follows the local stage, not datum zero.
+  const centerStage=terrainWaterStage(centerSample);
+  const centerAlt=highDetail?centerSample.elevationMeters:centerStage??centerSample.elevationMeters;
   const centerEcef = geodeticToEcef(
     centerGeo.latDeg,
     centerGeo.lonDeg,
@@ -155,8 +156,9 @@ export function buildTerrainTile(
       if(inPersistentNationalTerrain(latDeg,lonDeg))samplesNationalTerrain=true;
       const sample = pipeline.sampleTerrain(latDeg, lonDeg, highDetail);
 
-      const isOrbitalOcean = !highDetail && sample.elevationMeters < 0;
-      const vertexAlt = isOrbitalOcean ? 0.0 : sample.elevationMeters;
+      const stage=terrainWaterStage(sample);
+      const isOrbitalOcean=!highDetail&&stage===0&&!sample.isInlandWaterway;
+      const vertexAlt=highDetail?sample.elevationMeters:stage??sample.elevationMeters;
       geodeticToEcef(latDeg, lonDeg, vertexAlt, tempEcef);
 
       const lx = tempEcef.x - centerEcef.x;
@@ -176,9 +178,9 @@ export function buildTerrainTile(
       unitDirs[i3] = tempDir.x;
       unitDirs[i3 + 1] = tempDir.y;
       unitDirs[i3 + 2] = tempDir.z;
-      // WGS84 altitude offset along the geodetic normal. Coarse water
-      // already sits at zero; detailed negative terrain retains bathymetry.
-      const lift=Math.max(0,-vertexAlt);
+      // The geodetic normal is the height axis. Detailed tiles retain bed
+      // geometry until the existing render handoff; dry terrain never lifts.
+      const lift=stage===null?0:stage-vertexAlt;
       seaLift[i3]=tempDir.x*lift;seaLift[i3+1]=tempDir.y*lift;seaLift[i3+2]=tempDir.z*lift;
 
       let cr = sample.colorR;
@@ -215,8 +217,10 @@ export function buildTerrainTile(
         colors[i3 + 2] = cb;
       }
 
-      const dSq = lx * lx + ly * ly + lz * lz;
-      if (dSq > maxDistSq) maxDistSq = dSq;
+      // Include the full shader displacement in the conservative culling bound.
+      const dSq=lx*lx+ly*ly+lz*lz;
+      const liftedSq=(lx+seaLift[i3])**2+(ly+seaLift[i3+1])**2+(lz+seaLift[i3+2])**2;
+      maxDistSq=Math.max(maxDistSq,dSq,liftedSq);
     }
   }
 

@@ -12,6 +12,7 @@
  * Tests: tests/hotel-crossings.ts; knowledge world-reconstruction.md; CHANGELOG.md.
  * R67 StreamingDiagnostics carries optional native patch review status; consumers
  * earthSceneScript.ts and ui/devDiagnosticsTab.ts. Research only, not active collision.
+ * R88: optional underlying water stage on SurfaceCollisionSample; legacyTerrainSupport.ts.
  * Status: interior-floor surface contract implemented; upper-floor access not implemented.
  */
 
@@ -105,6 +106,8 @@ export interface SurfaceCollisionSample {
   elevM: number;
   /** Physical surface category supporting the character. */
   surfaceKind: SurfaceKind;
+  /** Provisional local water plane over the underlying bed, if wet (legacy game metres). */
+  waterSurfaceElevM?: number;
   /** Rendered visible mesh elevation at this location (metres ASL). */
   visibleElevM: number | null;
   /** Physical collider elevation at this location (metres ASL). */
@@ -127,13 +130,13 @@ export interface InfrastructureDebugOptions {
 }
 
 export interface TerrainSample {
-  /** Elevation relative to mean sea level (WGS84 geoid approx) in metres. */
+  /** Existing positive-up legacy-game-asl metres; not a reviewed geoid or ellipsoid datum. */
   elevationMeters: number;
-  /** True when elevation >= 0 or inland landmask is positive. */
+  /** True when the shared provisional bed/stage contract classifies dry terrain. */
   isLand: boolean;
   /** True when coordinate lies inside a mapped inland river, canal, or urban drain. */
   isInlandWaterway?: boolean;
-  /** Provisional elevated water surface in the terrain datum; absent means legacy sea level. */
+  /** Provisional local water surface in the legacy game datum; absent for dry terrain. */
   waterSurfaceElevM?:number;
   /** Distance-like coastal indicator (positive inland, negative offshore). */
   landMask: number;

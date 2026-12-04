@@ -6,7 +6,9 @@
  * Inputs WGS84 [latitude, longitude] degrees; locate returns [column,row] indices
  * or null for uncovered geography. Results source-datum metres or null, original order.
  * Validate every query before reading payload; group by anchor tile, stable ties.
- * No extra cache, extrapolation, persistence, HTTP, geoid conversion or GPU/physics.
+ * R76 optional stored-column mapping preserves actual tile locality for the
+ * virtual closing column. No extra cache, extrapolation, persistence, HTTP,
+ * geoid conversion or GPU/physics.
  * Explicit RangeError for malformed or oversized batch; sampling errors propagate.
  * Deterministic bounded synchronous planning; O(n log n) order, O(n) temporary state.
  * R59 shared tile plan historically fed both readers; R65 async readers now use asyncNativeTerrainBatch.ts. R63 shared admission remains.
@@ -20,9 +22,9 @@ type NativeIndex=readonly [column:number,row:number];
 /** Order by the existing native tile locality while sharing global batch validation. */
 export function planMaskedTerrainBatch(
  queries:readonly MaskedTerrainQuery[],tileCells:number,tileColumns:number,
- locate:(lat:number,lon:number)=>NativeIndex|null,
+ locate:(lat:number,lon:number)=>NativeIndex|null,storageColumn:(column:number)=>number=column=>column,
 ){
- const {count,pending}=planNativeTerrainQueries(queries,locate,native=>Math.floor(native[1]/tileCells)*tileColumns+Math.floor(native[0]/tileCells));
+ const {count,pending}=planNativeTerrainQueries(queries,locate,native=>Math.floor(native[1]/tileCells)*tileColumns+Math.floor(storageColumn(Math.floor(native[0]))/tileCells));
  // Preserve the historical public plan shape for existing terrain callers.
  return {results:new Array<number|null>(count).fill(null),pending:pending.map(({index,key,native})=>({index,tile:key,native}))};
 }
@@ -30,8 +32,9 @@ export function planMaskedTerrainBatch(
 export function sampleMaskedTerrainBatch(
  queries:readonly MaskedTerrainQuery[],tileCells:number,tileColumns:number,
  locate:(lat:number,lon:number)=>NativeIndex|null,sample:(column:number,row:number)=>number|null,
+ storageColumn?:(column:number)=>number,
 ): (number|null)[]{
- const {results,pending}=planMaskedTerrainBatch(queries,tileCells,tileColumns,locate);
+ const {results,pending}=planMaskedTerrainBatch(queries,tileCells,tileColumns,locate,storageColumn);
  for(const q of pending)results[q.index]=sample(q.native[0],q.native[1]);
  return results;
 }

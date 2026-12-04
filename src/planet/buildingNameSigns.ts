@@ -9,7 +9,7 @@
  * Non-responsibilities: exact brand logos, occupant validation, surveyed signs, collision.
  * Invariants: only supplied real names; bounded wall surface, 128 entries per atlas;
  * 0.095 m wall offset, no billboard or artificial floating label.
- * Failure: unavailable canvas context throws explicitly; empty inputs allocate nothing.
+ * Failure: unavailable canvas context throws explicitly; R87 releases completed pages on failure. Empty inputs allocate nothing.
  * Limits: neutral nameplates, not exact signage or current operating status.
  * Tests: tests/urban-detail-repair.ts; CHANGELOG.md; world-reconstruction.md.
  * Status: implemented, browser acceptance pending.
@@ -27,6 +27,7 @@ export type BuildingSignBatch={geometry:T.BufferGeometry;material:T.MeshBasicMat
 /** One texture and merged geometry per bounded atlas, no per-building draw calls. */
 export function buildBuildingSignBatches(signs:readonly BuildingNameSign[]):BuildingSignBatch[]{
  const batches:BuildingSignBatch[]=[];
+ try{
  for(let start=0;start<signs.length;start+=CAPACITY){
    const page=signs.slice(start,start+CAPACITY),canvas=document.createElement('canvas');
    // Allocate only occupied rows/columns; sparse rural chunks must not pay
@@ -55,4 +56,11 @@ export function buildBuildingSignBatches(signs:readonly BuildingNameSign[]):Buil
    batches.push({geometry,material,texture});
  }
  return batches;
+ }catch(error){
+   // A later canvas page can fail after earlier pages have been allocated.
+   const failures:unknown[]=[error];
+   for(const batch of batches)for(const resource of [batch.geometry,batch.material,batch.texture])try{resource.dispose();}catch(cleanup){failures.push(cleanup);}
+   if(failures.length>1)throw new AggregateError(failures,"Sign atlas construction and cleanup failed");
+   throw error;
+ }
 }

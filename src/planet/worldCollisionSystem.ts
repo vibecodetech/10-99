@@ -25,6 +25,8 @@
  *     ./buildingSlabCollision.ts; ./collisionFootprintMath.ts;
  *     ../geodesy/localWgs84Metric.ts; ../world/narcoHydrology.ts; ../types.ts.
  * R43 horizontal admission clips graded barrier heights before finite contact.
+ * R87: installPrepared accepts prebuilt worldCollisionIndex.ts data for
+ * detached neighborhood construction; registerChunk remains compatible.
  * Invariants:
  *   - No global flat-city collision override; registered source/derived geometry
  *     and the terrain fallback determine physical queries.
@@ -68,10 +70,18 @@
  * fixed-height finite first entry, initial overlap gate, no within-step slide.
  * Tests: ordered-barrier-entry.ts; residual polygon/multi-overlap recovery pending.
  * Status: R44 candidate; pinned validation and browser acceptance pending.
+ * R88: legacyTerrainSupport.ts shares provisional mapped bed/stage classification
+ * with terrainSampleCore.ts; retain stage alongside elevated collider support.
  * Surface collision uses querySurfaceWaterway, excluding explicitly buried culverts.
+ * R89: surfaceTopElevation.ts shares physical top containment with terrain
+ * seating, removing the separate analytic seating apron; lowest ground top
+ * vs reachable highest collider ownership remains intentionally distinct.
+ * Tests: tests/micro-terrain-seating.ts; R89 register. Local candidate.
  */
 
 import {narcoHydrology} from '../world/narcoHydrology.ts';
+import {classifyLegacyTerrainSupport} from '../world/legacyTerrainSupport.ts';
+import {inBelizeCityTerrainRegion} from '../geospatial/urbanTerrainPolicy.ts';
 import {localWgs84Metric} from '../geodesy/localWgs84Metric.ts';
 import type {SurfaceCollisionSample, SurfaceKind} from '../types.ts';
 
@@ -80,7 +90,7 @@ import {cameraPointBlocked} from './cameraObstruction.ts';
 import {ContactEvidenceStore} from './horizontalContactEvidence.ts';
 import {roofSupportAt,roofVolumeTopAt} from './buildingRoofSupport.ts';
 import {ceilingCrossing,slabBlocksCamera} from './buildingSlabCollision.ts';
-import {deckTriangleElevation} from './pedestrianDeckSupport.ts';
+import {diskTopElevation,stripTopElevation} from './surfaceTopElevation.ts';
 
 
 import {buildSpatialIndex,type IndexedChunk} from './worldCollisionIndex.ts';
@@ -97,8 +107,13 @@ export class WorldCollisionSystem {
   private readonly activeChunkIds = new Set<string>();
 
   registerChunk(bundle: ChunkCollisionBundle): void {
-    this.indexed.set(bundle.chunkId, buildSpatialIndex(bundle));
-    this.activeChunkIds.add(bundle.chunkId);
+    this.installPrepared(buildSpatialIndex(bundle));
+  }
+
+  /** Publish a fully constructed detached index without further geometry work. */
+  installPrepared(index:IndexedChunk):void {
+    this.indexed.set(index.bundle.chunkId,index);
+    this.activeChunkIds.add(index.bundle.chunkId);
   }
 
   setChunkActive(chunkId: string, active: boolean): void {
@@ -180,7 +195,7 @@ export class WorldCollisionSystem {
   }
 
   /**
-   * Fast O(1) road/junction/roundabout/sidewalk surface elevation lookup used by
+   * Spatially indexed ground-top elevation lookup used by
    * `LocalEnvironment` so micro-terrain cleanly supports infrastructure without
    * poking through constructed asphalt or curbing.
    */
@@ -198,38 +213,17 @@ export class WorldCollisionSystem {
       const cell = entry.cells.get(cellKey);
       if (!cell) continue;
 
-      for (let i = 0; i < cell.disks.length; i++) {
-        const d = cell.disks[i];
-        if(d.triangles){
-          const elev=deckTriangleElevation(d.triangles,latDeg,lonDeg);
-          if(elev!==null&&(best===null||elev<best))best=elev;
-          continue;
-        }
-        const dist = Math.hypot((lonDeg - d.centerLon) * mPerLon, (latDeg - d.centerLat) * mPerLat);
-        if (dist <= d.outerRadiusM + 0.4 && dist >= d.innerRadiusM) {
-          if (best === null || d.elevM < best) best = d.elevM;
-        }
+      // Use the same top footprint as physical grounding. Select the lowest
+      // eligible ground top so terrain cannot poke through a stacked ground surface.
+      for (const d of cell.disks) {
+        const elev=diskTopElevation(d,latDeg,lonDeg,mPerLat,mPerLon);
+        if(elev!==null&&(best===null||elev<best))best=elev;
       }
-      for (let i = 0; i < cell.strips.length; i++) {
-        const s = cell.strips[i];
-        if (s.isElevated || s.kind === 'bridge' || s.kind === 'overpass' || s.kind === 'culvert') continue;
-        // Terrain draping must not infer support outside the actual road top.
-        if(s.triangles){
-          const elev=deckTriangleElevation(s.triangles,latDeg,lonDeg);
-          if(elev!==null&&(best===null||elev<best))best=elev;
-          continue;
-        }
-        const px = (lonDeg - s.lon1) * mPerLon;
-        const py = (latDeg - s.lat1) * mPerLat;
-        const dx = (s.lon2 - s.lon1) * mPerLon;
-        const dy = (s.lat2 - s.lat1) * mPerLat;
-        const lenSq = dx * dx + dy * dy;
-        if (lenSq < 0.04) continue;
-        const t = Math.max(0, Math.min(1, (px * dx + py * dy) / lenSq));
-        if (Math.hypot(px - dx * t, py - dy * t) <= s.halfWidthM + 0.5) {
-          const elev = s.startElevM + (s.endElevM - s.startElevM) * t;
-          if (best === null || elev < best) best = elev;
-        }
+      for (const s of cell.strips) {
+        // Grade-separated decks and culvert covers do not own the underlying bed.
+        if(s.isElevated||s.kind==='bridge'||s.kind==='overpass'||s.kind==='culvert')continue;
+        const elev=stripTopElevation(s,latDeg,lonDeg,mPerLat,mPerLon);
+        if(elev!==null&&(best===null||elev<best))best=elev;
       }
     }
     return best;
@@ -312,14 +306,11 @@ export class WorldCollisionSystem {
     const cellKey = packCellKey(Math.floor(latDeg / CELL_LAT), Math.floor(lonDeg / CELL_LON));
 
     let bestColliderElev = -Infinity;
-    const waterway = rawTerrainElevM < 0 ? narcoHydrology.querySurfaceWaterway(latDeg, lonDeg) : null;
-    let bestKind: SurfaceKind = 'terrain';
-    if (rawTerrainElevM < 0) {
-      bestKind = 'water_bed';
-      if (waterway && waterway.distM <= waterway.halfWidthM) {
-        bestKind = waterway.kind === 'river' ? 'river_bed' : 'canal_bed';
-      }
-    }
+    // Never infer water from the absolute bed sign in a mapped inland channel.
+    // Raw elevations remain in the same legacy game datum as all colliders.
+    const ground=classifyLegacyTerrainSupport(rawTerrainElevM,
+      narcoHydrology.querySurfaceWaterway(latDeg,lonDeg),inBelizeCityTerrainRegion(latDeg,lonDeg));
+    let bestKind: SurfaceKind = ground.kind;
     let bestName: string | null = null;
     let bestWidth: number | null = null;
     let hasCollider = false;
@@ -333,18 +324,8 @@ export class WorldCollisionSystem {
       // 1. Check circular junction & roundabout ring colliders
       for (let i = 0; i < cell.disks.length; i++) {
         const d = cell.disks[i];
-        let elev:number;
-        if(d.triangles){
-          const hit=deckTriangleElevation(d.triangles,latDeg,lonDeg);
-          if(hit===null)continue;
-          elev=hit;
-        }else{
-          const dx = (lonDeg - d.centerLon) * mPerLon;
-          const dy = (latDeg - d.centerLat) * mPerLat;
-          const dist = Math.hypot(dx, dy);
-          if (dist > d.outerRadiusM || dist < d.innerRadiusM) continue;
-          elev=d.elevM;
-        }
+        const elev=diskTopElevation(d,latDeg,lonDeg,mPerLat,mPerLon);
+        if(elev===null)continue;
         // Junctions obey the same upward reach as strips.
         if (!forSpawn && elev > currentAltM + 0.32) continue;
         if (!hasCollider || elev > bestColliderElev) {
@@ -360,21 +341,8 @@ export class WorldCollisionSystem {
       for (let i = 0; i < cell.strips.length; i++) {
         const s = cell.strips[i];
         if(forSpawn&&s.excludeFromSpawn)continue;
-        let elev:number;
-        if(s.triangles){
-          const y=deckTriangleElevation(s.triangles,latDeg,lonDeg);
-          if(y===null)continue;
-          elev=y;
-        }else{
-          const px=(lonDeg-s.lon1)*mPerLon,py=(latDeg-s.lat1)*mPerLat;
-          const dx=(s.lon2-s.lon1)*mPerLon,dy=(s.lat2-s.lat1)*mPerLat;
-          const lenSq=dx*dx+dy*dy;if(lenSq<0.04)continue;
-          const len=Math.sqrt(lenSq),tRaw=(px*dx+py*dy)/lenSq,endSlack=0.28/len;
-          if(tRaw< -endSlack||tRaw>1+endSlack)continue;
-          const tc=Math.max(0,Math.min(1,tRaw));
-          if(Math.hypot(px-dx*tc,py-dy*tc)>s.halfWidthM)continue;
-          elev=s.startElevM+(s.endElevM-s.startElevM)*tc;
-        }
+        const elev=stripTopElevation(s,latDeg,lonDeg,mPerLat,mPerLon);
+        if(elev===null)continue;
 
         // Only explicitly non-enterable, triangle-backed drainage covers recover
         // a body trapped underneath. Real bridges/interior slabs keep step reach.
@@ -410,6 +378,7 @@ export class WorldCollisionSystem {
     return {
       elevM: finalElev,
       surfaceKind: bestKind,
+      ...(ground.waterSurfaceElevM===null?{}:{waterSurfaceElevM:ground.waterSurfaceElevM}),
       visibleElevM: null,
       colliderElevM: hasCollider ? finalElev : null,
       deltaM: null,

@@ -137,3 +137,7 @@ Default game build remains disabled. Explicit research configuration only: `VITE
 
 ## R68 — explicit catalogue extent verification
 Shared verifyTerrainReviewSelection checks the authenticated catalogue byteLength as well as hash; direct wrong-size caller is rejected before any asset selection. Actual review config still research-only, no change to default activation or asset staging. R68 commit requested by owner; remote branch update requires exact cumulative tree and expected R37 parent, no main/force/paid manual build. Commit and Cloudflare preview status are verified separately after local validation; candidate record does not imply a remote update or deployment.
+
+
+## R92 — interim engineering release identity
+Owner explicitly requested Commit after R91. Prepare one cumulative engineering checkpoint from exact R69 parent, preserving complete historical registers and existing world assets. Version `0.1.124-alpha` identifies the gameplay update; exact published SHA and Cloudflare release identity remain separate postpublication gates. No forced ref update, independent mirror write, main promotion, automation resume or acceptance claim.
