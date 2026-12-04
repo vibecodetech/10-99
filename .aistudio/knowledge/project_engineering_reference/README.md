@@ -124,3 +124,6 @@ R66: [complete historical register](artifacts/milestone-1-master-repair-register
 
 ### R68 — explicit physical vertical-reference candidate
 [Complete R68 register](artifacts/milestone-1-master-repair-register-r68.txt) · [Geodesy and physics](artifacts/geodesy-physics.md) · [World reconstruction](artifacts/world-reconstruction.md). Preserve source H, signed N and normalized h through the actual reviewed player-demand construction path; exact catalogue extent admission repair. Production authority transfer, infrastructure seating, hydrology and collision remain pending. Owner explicitly authorized cumulative engineering branch commit; check separately verified remote commit and CI evidence.
+
+### R69 — release identity correction
+[Complete R69 register](artifacts/milestone-1-master-repair-register-r69.txt) · [Release operations](artifacts/operations.md). Owner observed the R68 branch release still identified as 0.1.122-alpha; align the game, package, lockfile and changelog at 0.1.123-alpha. Runtime world assets and physical authority remain unchanged; deployment and interactive acceptance require independent verification.

@@ -2,6 +2,10 @@
 
 The latest heading is the exact version displayed in the game title and HUD and in release.json. Each gameplay-affecting update increments the version. Commit SHA distinguishes exact builds, including documentation-only commits. No entry implies owner acceptance.
 
+## [0.1.123-alpha] — R68 engineering release identity correction
+- Advance the release identity across the game, package, lockfile and changelog after the owner observed that the R68 commit still served 0.1.122-alpha. The R68 source-height, signed-geoid and ellipsoidal-height construction candidate and authenticated terrain catalogue extent repair remain in the engineering branch.
+- The existing game world manifest and runtime terrain authority are unchanged. Deployment, browser/player acceptance and physical terrain, water, road and collision alignment must be verified separately against this commit.
+
 ## [0.1.122-alpha] — Owner-authorized cumulative R28–R35 world-engine checkpoint
 - R67 uncommitted: bind direct staged-catalogue verification to actual bytes; explicit reviewed DTM/geoid build selection, shared live micro-terrain grid, player-demand asynchronous candidate construction and F2 diagnostics. Actual 37,507 source/PROJ controls and 32 candidate mesh ray probes PASS; no live surface/collision installation. Full 169-suite execution PASS with final release-selection test/lint and opt-in isolated staging gate separately PASS; see register for timing qualification. No asset/version/commit/deploy change.
 - R65 uncommitted: replace asynchronous RHE2 anchor-tile batch ordering with a shared bounded authenticated corner frontier for single packs and mosaics, preserve dependency/short-circuit and arithmetic. Actual 5018 exact parity, terrain 1484 distinct chunks once (388800840 bytes versus R64 944849552); combined 392120436 bytes, 73.8485% less than scalar. 669-query fixture, actual 23440 cross-pack controls and 13 affected suites/core PASS; full 167 NOT RUN; no asset/version/commit/deploy change.

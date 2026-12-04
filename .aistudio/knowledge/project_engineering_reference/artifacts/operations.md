@@ -1,5 +1,9 @@
 # Engineering operations, releases and hourly reporting
 
+## R69 release identity correction — 2026-12-04
+
+The owner observed R68 engineering SHA `1aa9873e0158c4d918a59fb3af2e524b3ac5f79a` reporting `0.1.122-alpha`. R69 changes the game version literal, package and lockfile root versions, and first changelog heading to `0.1.123-alpha`. The preflight compares all four exact values; `preparePagesRelease.mjs` uses the same preflight before writing `release.json`, and separately binds the checkout SHA. This version change does not activate reviewed terrain or establish deployed gameplay acceptance. Verify branch head and served `release.json` after publishing.
+
 ## Active execution policy — GitHub direct to Cloudflare; GitLab independent mirror (2026-11-30)
 
 Owner directed Cloudflare builds directly from GitHub vibecodetech/10-99. Existing Worker 10-99 git_repository provider github and automatic engineering preview engineering/smoke-remediation independently verified via Cloudflare API. Build npm run build:pages; preview npx wrangler preview; production main command npx wrangler versions upload --assets ./dist --name 10-99 (upload-only, no promotion); existing production deployment preserved at cutover. GitLab 10-99-group/10-99 project 89599650 is a backup mirror only; its lag does not gate GitHub commits or direct Cloudflare builds. Verify current GitHub HEAD, prior exact Cloudflare validation and no concurrent writer before writing with expected-head non-force guard. On a failed build, repair root cause without weakening assertions; do not stack unvalidated gameplay revisions. No GitHub Actions, GitLab CI, independent GitLab writes, force pushes or main/production promotion. Automatic push-trigger behavior remains to be verified on next commit. Source reconciliation history below is retained, but earlier GitLab-trigger and mirror-parity prerequisites are superseded. All owner and physical acceptance gates remain.
