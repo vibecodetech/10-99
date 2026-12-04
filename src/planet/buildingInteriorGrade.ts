@@ -7,7 +7,7 @@
  * No approval of a larger raise from direct threshold samples alone.
  * Layer L3 construction; owns no terrain or source data. Depends on buildingGradeSampling.ts,
  * buildingAperture.ts, buildingEntryPolicy.ts, ../constants.ts.
- * Consumer chunkBuildingBuilder.ts. Public resolveInteriorGrade.
+ * Consumer buildingAccessResolution.ts. Public resolveInteriorGrade.
  * Units east/up/south metres, WGS84 degrees, ASL. Deterministic sample callback.
  * Invariants: preserve original footprint, external total envelope and ordinary ceilings;
  * unbuilt compound hall may replan within its explicit envelope only.
@@ -15,6 +15,8 @@
  * A bounded sampled grid is not proof of every terrain triangle; larger conflicts
  * remain unresolved; typed status prevents admission of unsafe occupied space.
  * Preserve mapped opening offset during any approved floor adjustment.
+ * R39: use full bounded direct threshold check for any floor adjustment;
+ * caller revalidates final access before occupied-space construction.
  * Tests tests/reality-first.ts, tests/coastal-building-ground.ts, tests/building-ground-access.ts; owner issue #1.
  * v0.1.46 denser bounded footprint probes and explicit limited-coverage outcome.
  * Tests building-compound-grade.ts; knowledge world-reconstruction.md;
@@ -22,7 +24,7 @@
  * Status experimental; independent live terrain/owner acceptance pending.
  */
 import {sampleBuildingGrade} from './buildingGradeSampling.ts';
-import {resolveGroundInterior} from './buildingEntryPolicy.ts';
+import {resolveCheckedGroundInterior} from './buildingEntryPolicy.ts';
 import {createInteriorShell,type InteriorPoint,type InteriorShell} from './buildingAperture.ts';
 import {WGS84_MEAN_RADIUS} from '../constants.ts';
 
@@ -62,7 +64,7 @@ export function resolveInteriorGrade(ring:readonly InteriorPoint[],shell:Interio
   return {...base,status:'unresolved',note:'floor grade conflict '+delta.toFixed(2)+' m; measured foundation/approach required ('+metrics+')'};
  // Preserve the ceiling and overall building dimensions; only raise the floor
  // if the same ordinary doorway remains reachable and headroom remains valid.
- const candidate=resolveGroundInterior({ring,edge:shell.entryEdge,floorY:shell.floorY+delta,
+ const candidate=resolveCheckedGroundInterior({ring,edge:shell.entryEdge,floorY:shell.floorY+delta,
   ceilingY:shell.ceilingY,lat:shell.lat,lon:shell.lon,my:shell.my,mx:shell.mx,name:shell.name,
   doorWidth:shell.doorWidth,doorHeight:shell.doorHeight,doorCenterM:shell.doorCenterM,sampleElevation});
  // Larger adjustments or non-flush thresholds require caller-owned physical

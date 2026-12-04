@@ -38,6 +38,16 @@ Historical migration repository: [10-99-group/10-99](https://gitlab.com/10-99-gr
 | Actual local data models, storage, ERD and residency | [persistence.md](artifacts/persistence.md) |
 | Future backend, networking and security (planned) | [backend.md](artifacts/backend.md) |
 | Full scoped file/import/export snapshot and graphs | [source-inventory.md](artifacts/source-inventory.md) |
+| Current R64 static source map (uncommitted candidate) | [generated-file-map.md](artifacts/generated-file-map.md) |
+| Complete R49 Master Repair Register (candidate, includes R48 geodata) | [milestone-1-master-repair-register-r49.txt](artifacts/milestone-1-master-repair-register-r49.txt) |
+| Complete R47 Master Repair Register (candidate) | [milestone-1-master-repair-register-r47.txt](artifacts/milestone-1-master-repair-register-r47.txt) |
+| Historical R46 Master Repair Register (candidate) | [milestone-1-master-repair-register-r46.txt](artifacts/milestone-1-master-repair-register-r46.txt) |
+| Historical R45 Master Repair Register (candidate) | [milestone-1-master-repair-register-r45.txt](artifacts/milestone-1-master-repair-register-r45.txt) |
+| Historical R44 Master Repair Register (candidate) | [milestone-1-master-repair-register-r44.txt](artifacts/milestone-1-master-repair-register-r44.txt) |
+| Historical R43 Master Repair Register (candidate) | [milestone-1-master-repair-register-r43.txt](artifacts/milestone-1-master-repair-register-r43.txt) |
+| Historical R42 Master Repair Register (candidate) | [milestone-1-master-repair-register-r42.txt](artifacts/milestone-1-master-repair-register-r42.txt) |
+| Historical R41 Master Repair Register (candidate) | [milestone-1-master-repair-register-r41.txt](artifacts/milestone-1-master-repair-register-r41.txt) |
+| Historical R40 Master Repair Register (candidate) | [milestone-1-master-repair-register-r40.txt](artifacts/milestone-1-master-repair-register-r40.txt) |
 | Machine-readable snapshot | [source-inventory.json](artifacts/source-inventory.json) |
 | Full tracked-file catalog | [repository-catalog.md](artifacts/repository-catalog.md) |
 | Historical core dependency map | [core-dependencies.md](artifacts/core-dependencies.md) |
@@ -73,3 +83,44 @@ The static map is not a full semantic call/event/data-ownership graph. Python/CS
 ## Uncommitted consolidated repair batch — 2026-12-01
 
 See [consolidated repair working record](artifacts/consolidated-repair-working.md), [local validation evidence](artifacts/uncommitted-repair-validation.json), [actual priority source inventory](artifacts/uncommitted-priority-source-audit.json), and [generated static map](artifacts/generated-file-map.md). Owner authorized the cumulative local checkpoint and subsequently requested v0.1.117-alpha for play. The exact repair commit is `252e7cf0e193c2275a53c621f22d8a616f42e45a`; the candidate release identity follows it. Remote transfer and Cloudflare gates are not yet verified. Subsequent repair cycles remain uncommitted until separately authorized. No production promotion or owner acceptance.
+
+
+R50 uncommitted validity-aware native terrain: see [complete historical register and current gate](artifacts/milestone-1-master-repair-register-r50.txt) and [world reconstruction](artifacts/world-reconstruction.md). Research-only RHE2; no runtime acceptance.
+
+R51: [complete historical register](artifacts/milestone-1-master-repair-register-r51.txt); [regenerated static inventory](artifacts/generated-file-map.md), 613 authored files (available TS5.8.3 parser, lexical scope). Exact repository recovered; native dependency installation remains blocked. Research-only numerical terrain repair.
+
+R52: [complete historical register](artifacts/milestone-1-master-repair-register-r52.txt); [regenerated static inventory](artifacts/generated-file-map.md), 613 authored files. Exact 105 locked packages verified and installed offline; local typecheck/unit/world/build and 157 distinct geometry/source suite commands PASS on Node 22.16.0 (not exact .node-version); shared RHE1/RHE2 numerical axis repair, no production activation.
+
+R53: [complete historical register](artifacts/milestone-1-master-repair-register-r53.txt); shared native datum metadata casing repair and actual byte-identical GEDTM30 re-encoding. Offline lifecycle install passed; exact Node and browser physical acceptance remain open.
+
+R54: [complete historical register](artifacts/milestone-1-master-repair-register-r54.txt); [regenerated static inventory](artifacts/generated-file-map.md), 616 authored files; exact Node runtime recovered and offline locked lifecycle installation passed. Locality-ordered RHE2 batch queries preserve numerical results and reduce offline range reads; no production admission, browser acceptance or release increment.
+
+R55: [complete historical register](artifacts/milestone-1-master-repair-register-r55.txt); [regenerated static inventory](artifacts/generated-file-map.md), 620 authored files. Shared native axis endpoint repair, same-product RHE2 cross-pack research mosaic and actual source-derived seam validation; no production admission or physical gameplay acceptance.
+
+R56: [complete historical register](artifacts/milestone-1-master-repair-register-r56.txt); [regenerated static inventory](artifacts/generated-file-map.md). Explicit vertical reference preserved by both research mosaics; reviewed immutable global GTX sampler and WGS84 height normalization; actual EGM96 independently checked against PROJ. EGM2008 provider-grid acquisition/validation and production integration remain blocked/open; no release increment or gameplay acceptance.
+
+R57: [complete historical register](artifacts/milestone-1-master-repair-register-r57.txt); [static inventory](artifacts/generated-file-map.md). Validate one frozen geoid review snapshot; reject ambiguous primary TIFF directories in all three research importers. Actual EGM96 and terrain seams replayed; EGM2008 original still unavailable.
+
+R58: [complete historical register](artifacts/milestone-1-master-repair-register-r58.txt); [static inventory](artifacts/generated-file-map.md). Authentic EGM2008 imported via new explicit complete-grid GUG1 encoding; 37,333,440 native samples, 11,415 worldwide PROJ controls and 5,018 actual regional normalization controls PASS. No production wiring; authenticated streaming remains next.
+
+R59: [complete historical register](artifacts/milestone-1-master-repair-register-r59.txt); [regenerated static inventory](artifacts/generated-file-map.md). Reviewed source metadata captured once; authenticated chunk range descriptors and asynchronous RHE2 scalar/batch reader validated against actual regional pack. GUG1 range-byte witness only, full geoid sampler remains synchronous; no production integration or physical acceptance.
+
+R60: [complete historical register](artifacts/milestone-1-master-repair-register-r60.txt); [regenerated static inventory](artifacts/generated-file-map.md). Authenticated orphan-transport cancellation fixed; common geoid layout and signed height contract, range-backed GTX/GUG1 sampler, and fully asynchronous RHE2/EGM2008 normalization verified against actual reference controls. No production wiring, HTTP transport or physical acceptance.
+
+R61: [complete historical register](artifacts/milestone-1-master-repair-register-r61.txt); [regenerated static inventory](artifacts/generated-file-map.md). Project-owned strict HTTP 206 and static manifest-addressed 200 transport adapters, actual local 2054-object reconstruction and selected geographical replays PASS; no production asset activation, infrastructure change or owner acceptance.
+
+R62: [complete historical register](artifacts/milestone-1-master-repair-register-r62.txt); [regenerated static inventory](artifacts/generated-file-map.md). Shared session budget for admitted authenticated geographical readers, FIFO chunk work, cancellation and consistent HTTP extent validation; both local HTTP modes retain geographical results. Production integration remains outstanding.
+
+R63: [complete historical register](artifacts/milestone-1-master-repair-register-r63.txt); [regenerated static inventory](artifacts/generated-file-map.md). Pre-verification descriptor admission now uses shared reader/read leases; HTTP verifies one descriptor. Native query planning shared with geoid and asynchronous normalized batches. Actual regional scalar/batch parity and worldwide geoid reference replay PASS; production authority remains disconnected.
+
+R64: [complete historical register](artifacts/milestone-1-master-repair-register-r64.txt); shared asynchronous native mosaic ownership, cache-before-factory admission, actual source-derived seam and fresh independent PROJ normalization controls PASS. Production terrain authority remains disconnected.
+
+R65: [complete historical register](artifacts/milestone-1-master-repair-register-r65.txt); [static inventory](artifacts/generated-file-map.md). Shared authenticated corner-frontier scheduling replaces asynchronous RHE2 anchor-tile ordering in single packs and mosaics. Actual 5018 normalized results identical, 1484 distinct terrain chunks each read once, 73.8485% combined scalar-to-batch read reduction. Production terrain authority remains disconnected.
+
+R66: [complete historical register](artifacts/milestone-1-master-repair-register-r66.txt); [static inventory](artifacts/generated-file-map.md). Trusted geographical catalogue, checked static release staging, optional release gate, and catalogue-backed HTTP normalized terrain session; actual 2054-object reconstruction and 5018-query replay PASS. Research-only; production world activation and physical acceptance remain open.
+
+### R67 current candidate — player-demand terrain construction review
+[Complete R67 Master Repair Register](artifacts/milestone-1-master-repair-register-r67.txt); [world reconstruction](artifacts/world-reconstruction.md), [architecture](artifacts/architecture.md), [release operations](artifacts/operations.md). Exact shared local micro-grid now supports an explicitly configured research candidate; no production authority or live collision transfer. See evidence in cumulative R67 package.
+
+### R68 — explicit physical vertical-reference candidate
+[Complete R68 register](artifacts/milestone-1-master-repair-register-r68.txt) · [Geodesy and physics](artifacts/geodesy-physics.md) · [World reconstruction](artifacts/world-reconstruction.md). Preserve source H, signed N and normalized h through the actual reviewed player-demand construction path; exact catalogue extent admission repair. Production authority transfer, infrastructure seating, hydrology and collision remain pending. Owner explicitly authorized cumulative engineering branch commit; check separately verified remote commit and CI evidence.

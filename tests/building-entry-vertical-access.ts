@@ -5,7 +5,7 @@
  * Responsibilities: tread count, physical rise, dry landing, exact mesh/support
  * triangle parity and finite side barriers; no source/terrain mutation or survey.
  * Dependencies: buildingEntryApproach.ts, buildingEntryApproachPlan.ts,
- * buildingDoorDefinition.ts, buildingAperture.ts, chunkGeometryUtils.ts,
+ * buildingDoorDefinition.ts, buildingAperture.ts, meshPrimitiveBuffers.ts,
  * buildingFoundationSkirt.ts, localWgs84Metric.ts, constants.ts, node:assert.
  * Consumer scripts/validateGeometry.mjs. Local east/up/south metres, WGS84 ASL.
  * Deterministic transient fixtures. Failure: nonzero assertion, no relaxed oracle.
@@ -19,7 +19,7 @@ import {localWgs84Metric} from '../src/geodesy/localWgs84Metric.ts';
 import {createInteriorShell} from '../src/planet/buildingAperture.ts';
 import {createEntryDoor,type DoorDefinition} from '../src/planet/buildingDoorDefinition.ts';
 import {planEntryApproach,emitEntryApproach} from '../src/planet/buildingEntryApproach.ts';
-import {createPosNormUvColBuf} from '../src/planet/chunkGeometryUtils.ts';
+import {createPosNormUvColBuf} from '../src/planet/meshPrimitiveBuffers.ts';
 import {emitDryFoundationSkirt} from '../src/planet/buildingFoundationSkirt.ts';
 import type {SurfaceStripCollider,BarrierSegmentCollider} from '../src/planet/worldCollisionSystem.ts';
 

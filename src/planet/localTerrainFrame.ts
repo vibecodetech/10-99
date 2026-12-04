@@ -7,10 +7,12 @@
  * construction ownership, global terrain/collision topology or rendering.
  * Layer/state: L3 geometry math; immutable anchor and orthonormal basis.
  * Depends on: src/geodesy/wgs84.ts, src/types.ts, src/constants.ts.
- * Consumers: localEnvironment.ts, microTerrainGeometry.ts, localCanalMask.ts,
+ * Consumers: localEnvironment.ts, microTerrainGeometry.ts, nativeTerrainPatch.ts (R67), localCanalMask.ts,
  * biomeFoliageLayer.ts, settlementBuilder.ts via settlementGroundFrame.ts;
  * tests/local-terrain-scale.ts, tests/settlement-ground-scale.ts.
- * Public: LocalTerrainFrame.coordinate, point. Units: degrees, ECEF/ENU metres.
+ * R68: pointEllipsoidal admits explicit EPSG:4979 metre heights; legacy point retained.
+ * Depends also on geodesy/physicalVerticalReference.ts (type contract).
+ * Public: LocalTerrainFrame.coordinate, point, pointEllipsoidal. Units: degrees, ECEF/ENU metres.
  * Contract: finite local offsets within 1000 m of anchor; coordinate returns
  * reference ellipsoid height zero, point uses supplied height without bias.
  * Determinism: pure per call, no network or persistent mutation.
@@ -21,6 +23,7 @@
  */
 import {geodeticToEcef,ecefToGeodetic,getEnuBasis} from '../geodesy/wgs84.ts';
 import {WGS84_A,WGS84_B} from '../constants.ts';
+import type {ReferencedHeight} from '../geodesy/physicalVerticalReference.ts';
 import type {GeodeticCoord,EcefVec3} from '../types.ts';
 
 const IA2=1/(WGS84_A*WGS84_A),IB2=1/(WGS84_B*WGS84_B);
@@ -56,6 +59,12 @@ export class LocalTerrainFrame{
   const q=ecefToGeodetic(p.x+u*up.x,p.y+u*up.y,p.z+u*up.z);
   q.altMeters=0;
   return q;
+ }
+ /** Explicit reviewed projection; never pass raw gravity-related or legacy heights here. */
+ pointEllipsoidal(lat:number,lon:number,height:ReferencedHeight,out:EcefVec3):void{
+  const {datum,metres}=height;
+  if(datum!=='EPSG:4979'||!Number.isFinite(metres)||!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)throw RangeError('Ellipsoidal terrain projection requires valid EPSG:4979 coordinates and metres');
+  this.point(lat,lon,metres,out);
  }
  point(lat:number,lon:number,elev:number,out:EcefVec3):void{
   // Terrain elevations are passed through unchanged under the existing

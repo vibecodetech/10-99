@@ -32,6 +32,8 @@
  * v0.1.51 princessMargaretCorridorEvidence.ts retains divided marking semantics at median gaps.
  * v0.1.49 explicit concrete road/junction batch; same emitted support triangles.
  * Tests tests/library-concrete-frontage.ts. Bridge materials remain unchanged.
+ * R45: supply resolved surface river evidence to chunkBridgeBuilder.ts;
+ * tests/inland-bridge-grade.ts verifies both modes on archived source.
  * v0.1.42 roadSurfaceAppearance.ts routes tagged unpaved vehicle ribbons to a
  * separate shared material; same exact support, no invented longitudinal paint.
  * v0.1.45 passes whole-way arc distance to dash emitter; grade subdivisions
@@ -288,6 +290,8 @@ export function buildChunkRoadsGeometry(
       metersPerLat,
       metersPerLon,
       bridgeAbutments: corridor.bridgeAbutments,
+      // Pass actual surface crossing evidence, not a water-height heuristic.
+      waterwaySegments: corridor.waterwaySegments,
       landingSections,
       toLocal: corridor.toLocalRaw,
     });

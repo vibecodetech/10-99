@@ -51,6 +51,8 @@ import {XrSessionBridge} from './xrSessionBridge.ts';
  * vehicle/dumpTruckWorld.ts, existing character and world systems. Vehicle mode is exclusive
  * with player integration and developer flight. Tests: dump-truck.ts and browser smoke.
  * Knowledge: artifacts/dump-truck.md. Oversized existing orchestrator; further decomposition open.
+ * R67 forwards actual playing focus demand to LocalEnvironment native patch review;
+ * no live terrain authority transfer. Tests player-terrain-patch-review.ts.
  * Main XR Blocks Script orchestrating 10-99 — Full-Scale Planet Earth.
  * Connects runtime-independent WGS84 Geodesy, Floating Origin, Cube-Sphere
  * Quadtree Streaming, NARCO Layer 2 Persistent Belize Chunks & Binary DEM,
@@ -733,7 +735,7 @@ export class EarthSceneScript extends xb.Script {
     const envFocusGeo = this.freeFlight.isActive()
       ? this.activeCamGeo
       : this.truck.telemetry(this.character.getTelemetry()).geodetic;
-    this.localEnv.update(envFocusGeo, this.origin, this.activeCamGeo.altMeters);
+    this.localEnv.update(envFocusGeo, this.origin, this.activeCamGeo.altMeters,this.appMode==='playing');
 
     this.truck.sync(this.origin,this.appMode!=='title'&&this.activeCamGeo.altMeters<4500);
     this.truck.showHud(this.appMode==='playing'&&!this.freeFlight.isActive()&&!this.hud?.fullMap.isOpen()&&!this.hud?.devDrawer.isOpen());
@@ -940,6 +942,7 @@ export class EarthSceneScript extends xb.Script {
       terrainBuildMs:stats.terrainBuildMs,
       terrainBuildCount:stats.terrainBuildCount,
       terrainCoverageFailures:stats.terrainCoverageFailures,
+      nativeTerrainReview:this.localEnv.getNativeTerrainReviewStatus(),
       frameMs:this.lastFrameMs,
       maxFrameMs:this.maxFrameMs,
       flightDistanceM:this.freeFlight.isActive()?this.freeFlight.getTravelledMeters():undefined,

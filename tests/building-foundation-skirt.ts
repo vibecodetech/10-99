@@ -1,16 +1,16 @@
 /**
  * File: tests/building-foundation-skirt.ts — finite foundation gap regression.
  * Engineering layer; synthetic shell, dry/wet/buried/high-grade fixtures.
- * Depends on node:assert/strict, buildingFoundationSkirt.ts, buildingInteriorShell.ts,
- * chunkGeometryUtils.ts, worldCollisionSystem.ts. Consumer validateGeometry.mjs.
+ * Depends on node:assert/strict, buildingFoundationSkirt.ts, buildingAperture.ts,
+ * meshPrimitiveBuffers.ts, worldCollisionSystem.ts. Consumer validateGeometry.mjs.
  * Metres, WGS84 degrees, ASL. No IO, no surveyed building/terrain claim.
  * Invariants: mesh below shell, no foundation at entrance, finite collider
  * matching emitted faces, wet/high gaps are not filled. Issue #1; CI pending.
  */
 import assert from 'node:assert/strict';
 import {emitDryFoundationSkirt} from '../src/planet/buildingFoundationSkirt.ts';
-import {createInteriorShell} from '../src/planet/buildingInteriorShell.ts';
-import {createPosNormUvColBuf} from '../src/planet/chunkGeometryUtils.ts';
+import {createInteriorShell} from '../src/planet/buildingAperture.ts';
+import {createPosNormUvColBuf} from '../src/planet/meshPrimitiveBuffers.ts';
 import type {BarrierSegmentCollider} from '../src/planet/worldCollisionSystem.ts';
 import {WGS84_MEAN_RADIUS} from '../src/constants.ts';
 for(const [lat,lon] of [[17.5,-88.2],[-33,151]]){

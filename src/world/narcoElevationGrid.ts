@@ -1,12 +1,22 @@
 /**
- * NARCO System B — Persistent Binary Elevation & Bathymetry Grid Sampler
+ * File: src/world/narcoElevationGrid.ts — persistent binary elevation grid sampler
+ * Layer: L2 read-only sampled terrain; owns loaded grid references/revision.
+ * Consumers: narcoWorldRepo.ts, geospatial/terrainSampleCore.ts, inlandRiverDatum.ts,
+ * terrain and road construction via GeospatialPipeline. Public ParsedElevationGrid,
+ * parseNarcoElevationBinary, NarcoElevationGrid and narcoElevationGrid.
+ * Units WGS84 degrees and existing game vertical datum metres; no geoid conversion.
+ * R45: reject malformed version/dimensions/bounds/scale/payload and invalid queries;
+ * v2 Float32 metres and Float64 bounds preserve new source range/precision.
+ * Tests: tests/elevation-binary-contract.ts, tests/inland-terrain-continuity.ts.
+ * Knowledge: R45 Master Register, world-reconstruction.md, CHANGELOG.md.
+ * Status: R45 candidate; no source grid replacement or survey acceptance.
  *
  * Purpose:
  *   Loads and samples NARCO's pre-compiled Layer 2 binary elevation grids
  *   (`elevation_belize.bin` national grid + `elevation_belize_city.bin` coastal
  *   inset) with zero external runtime network requests.
  * Responsibilities:
- *   - Parse little-endian `NARE` binary elevation files into Int16 typed arrays.
+ *   - Parse little-endian NARE v1 Int16 and v2 Float32 terrain payloads.
  *   - Provide fast, zero-allocation synchronous bilinear elevation/bathymetry
  *     sampling in meters for terrain streaming, character grounding, and UI.
  *   - Prioritize higher-resolution Belize City inset seamlessly over national
@@ -26,7 +36,7 @@
 import type {GeoBounds} from './worldRegistryTypes';
 
 const BIN_MAGIC = 0x4e415245; // 'NARE'
-const BIN_HEADER_BYTES = 48;
+const V1_HEADER_BYTES=48,V2_HEADER_BYTES=64;
 
 export interface ParsedElevationGrid {
   id: string;
@@ -36,7 +46,7 @@ export interface ParsedElevationGrid {
   metersPerUnit: number;
   minElev: number;
   maxElev: number;
-  samples: Int16Array;
+  samples: Int16Array|Float32Array;
   byteLength: number;
 }
 
@@ -44,25 +54,34 @@ export function parseNarcoElevationBinary(
   id: string,
   buffer: ArrayBuffer
 ): ParsedElevationGrid | null {
-  if (buffer.byteLength < BIN_HEADER_BYTES) return null;
-  const view = new DataView(buffer);
-  const magic = view.getUint32(0, true);
-  if (magic !== BIN_MAGIC) return null;
-
-  const width = view.getUint32(8, true);
-  const height = view.getUint32(12, true);
-  const minLat = view.getFloat32(16, true);
-  const maxLat = view.getFloat32(20, true);
-  const minLon = view.getFloat32(24, true);
-  const maxLon = view.getFloat32(28, true);
-  const metersPerUnit = view.getFloat32(32, true);
-  const minElev = view.getFloat32(36, true);
-  const maxElev = view.getFloat32(40, true);
-
-  const expectedBytes = BIN_HEADER_BYTES + width * height * 2;
-  if (buffer.byteLength < expectedBytes) return null;
-
-  const samples = new Int16Array(buffer, BIN_HEADER_BYTES, width * height);
+  if(buffer.byteLength<V1_HEADER_BYTES)return null;
+  const view=new DataView(buffer),version=view.getUint32(4,true);
+  // Distinguish the legacy compact format from the full-range metre format.
+  if(view.getUint32(0,true)!==BIN_MAGIC||version!==1&&version!==2)return null;
+  const header=version===1?V1_HEADER_BYTES:V2_HEADER_BYTES,elementBytes=version===1?2:4;
+  if(buffer.byteLength<header)return null;
+  const width=view.getUint32(8,true),height=view.getUint32(12,true);
+  // V2 retains source coordinates as Float64 rather than quantizing longitude.
+  const minLat=version===1?view.getFloat32(16,true):view.getFloat64(16,true);
+  const maxLat=version===1?view.getFloat32(20,true):view.getFloat64(24,true);
+  const minLon=version===1?view.getFloat32(24,true):view.getFloat64(32,true);
+  const maxLon=version===1?view.getFloat32(28,true):view.getFloat64(40,true);
+  const metersPerUnit=version===1?view.getFloat32(32,true):1;
+  const minElev=view.getFloat32(version===1?36:48,true),maxElev=view.getFloat32(version===1?40:52,true);
+  // Reject malformed bounds, scale, dimensions and truncated or extra payload.
+  if(width<2||height<2||width>Math.floor((buffer.byteLength-header)/elementBytes/height)||
+    ![minLat,maxLat,minLon,maxLon,metersPerUnit,minElev,maxElev].every(Number.isFinite)||
+    minLat< -90||maxLat>90||minLon< -180||maxLon>180||minLat>=maxLat||minLon>=maxLon||
+    metersPerUnit<=0||minElev>maxElev||buffer.byteLength!==header+width*height*elementBytes)return null;
+  const samples=version===1?new Int16Array(buffer,header,width*height):new Float32Array(buffer,header,width*height);
+  // Historical v1 extrema can describe pre-quantization saturation; retain
+  // compatibility without silently claiming those depths were preserved.
+  // V2 has exact finite payload extrema and rejects corruption/no-data.
+  if(version===2){
+    let min=Infinity,max=-Infinity;
+    for(const h of samples){if(!Number.isFinite(h))return null;min=Math.min(min,h);max=Math.max(max,h);}
+    if(min!==minElev||max!==maxElev)return null;
+  }
   return {
     id,
     width,
@@ -82,6 +101,8 @@ function sampleSingleGrid(
   lon: number
 ): number | null {
   const {minLat, maxLat, minLon, maxLon} = grid.bounds;
+  // Invalid coordinates must not index a typed array with NaN.
+  if(!Number.isFinite(lat)||!Number.isFinite(lon))throw RangeError('Invalid elevation query coordinate');
   if (lat < minLat || lat > maxLat || lon < minLon || lon > maxLon) {
     return null;
   }
@@ -154,6 +175,9 @@ export class NarcoElevationGrid {
    * Blends smoothly along the Belize City inset boundary to eliminate steps.
    */
   sampleElevation(lat: number, lon: number): number | null {
+    // Validate even before any grid has hydrated; absence is not invalid input.
+    if(!Number.isFinite(lat)||!Number.isFinite(lon))
+      throw RangeError('Invalid elevation query coordinate');
     const nat = this.nationalGrid
       ? sampleSingleGrid(this.nationalGrid, lat, lon)
       : null;

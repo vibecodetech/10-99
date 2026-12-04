@@ -1,8 +1,8 @@
 /**
  * File: src/planet/buildingAlternateEntry.ts — alternate physical entrance.
  * L3 read-only plan; no survey, geometry, source mutation, runtime state or IO.
- * Depends on buildingEntryClearance.ts, buildingEntryPolicy.ts, buildingAperture.ts, buildingDoorDefinition.ts,
- * buildingEntryApproach.ts, propBuildingClearance.ts. Consumer chunkBuildingBuilder.ts.
+ * Depends on buildingEntryClearance.ts, buildingEntryAdmission.ts, buildingAperture.ts, buildingDoorDefinition.ts,
+ * buildingEntryApproach.ts (type). Consumer buildingAccessResolution.ts.
  * Public resolveAlternateBuildingEntry; local metres, WGS84 ASL.
  * Only failed inferred ordinary entrances, max 12 alternate edges; v0.1.47
  * prioritize and restrict to street-facing candidates when evidence exists;
@@ -11,11 +11,11 @@
  * do not replace mapped or corrected frontage; caller may replan inferred
  * unbuilt hotel hall only within checked grade/envelope limits. Deterministic.
  * Tests building-ground-access.ts; knowledge world-reconstruction.md;
- * CHANGELOG v0.1.46-alpha. Candidate; actual entrance locations unverified.
+ * CHANGELOG v0.1.46-alpha. R39 shared admission; actual entrance locations unverified.
  */
-import {resolveGroundInterior} from './buildingEntryPolicy.ts';
+import {resolvePhysicalBuildingEntry} from './buildingEntryAdmission.ts';
 import {createInteriorShell,type InteriorPoint,type InteriorShell} from './buildingAperture.ts';
-import {createEntryDoor,type DoorDefinition} from './buildingDoorDefinition.ts';
+import type {DoorDefinition} from './buildingDoorDefinition.ts';
 import type {EntryApproach} from './buildingEntryApproach.ts';
 import {checkedBuildingEntryClearance} from './buildingEntryClearance.ts';
 type Input={id:string;ring:readonly InteriorPoint[];preferred:number;floorY:number;ceilingY:number;
@@ -30,12 +30,12 @@ export function resolveAlternateBuildingEntry(c:Input):{shell:InteriorShell;note
  for(const {i} of edges){
   const shell=createInteriorShell(c.ring,i,c.floorY,c.ceilingY,c.lat,c.lon,c.my,c.mx,c.name,c.doorWidth,c.doorHeight);
   if(!shell)continue;
-  const d=createEntryDoor(c.id,c.ring,shell);
-  // Use the same sampled clearance contract as an explicitly mapped entry.
-  if(!checkedBuildingEntryClearance(d,c.ring,c.externalClearance(d),c.sampleElevation,c.clear))continue;
-  const direct=resolveGroundInterior({...c,edge:i});
-  if(direct.shell)return {shell:direct.shell,note:'alternate provisional dry entrance; actual location/layout unverified'};
-  if(c.approachFor(d))return {shell,note:'alternate provisional physical threshold steps; actual location/layout unverified'};
+  // Alternate edges use exactly the same finite route admission as the
+  // primary/mapped candidate; no unchecked fallback to a painted door.
+  const result=resolvePhysicalBuildingEntry({id:c.id,ring:c.ring,shell,sampleElevation:c.sampleElevation,
+   doorClear:d=>checkedBuildingEntryClearance(d,c.ring,c.externalClearance(d),c.sampleElevation,c.clear),
+   approachFor:c.approachFor});
+  if(result.shell)return {shell:result.shell,note:'alternate '+result.note};
  }
  return null;
 }

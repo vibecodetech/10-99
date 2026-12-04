@@ -10,6 +10,8 @@
  * SurfaceKind building_floor consumed by planet/worldCollisionSystem.ts,
  * planet/buildingInteriorShell.ts and player telemetry. Units: degrees, metres, ASL.
  * Tests: tests/hotel-crossings.ts; knowledge world-reconstruction.md; CHANGELOG.md.
+ * R67 StreamingDiagnostics carries optional native patch review status; consumers
+ * earthSceneScript.ts and ui/devDiagnosticsTab.ts. Research only, not active collision.
  * Status: interior-floor surface contract implemented; upper-floor access not implemented.
  */
 
@@ -285,6 +287,8 @@ export interface StreamingDiagnostics {
   terrainBuildMs?:number;
   terrainBuildCount?:number;
   terrainCoverageFailures?:number;
+  /** R67 opt-in native patch candidate diagnostics; never denotes live terrain. */
+  nativeTerrainReview?:string;
   frameMs?:number;
   maxFrameMs?:number;
   flightDistanceM?:number;

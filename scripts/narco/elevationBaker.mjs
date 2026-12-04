@@ -19,9 +19,9 @@
  * Dependencies:
  *   - `node:fs`, `node:path`, `./pngCodec.mjs`, `./sourceArchive.mjs`.
  * Invariants:
- *   - Binary elevation files use little-endian header + Int16 decimeter samples
- *     (0.1 m vertical precision, range -3276.8 m to +3276.7 m) for compact,
- *     zero-latency browser loading and IndexedDB storage.
+ *   - R45: elevationBinaryCodec.mjs writes NARE v2 Float32 metre samples
+ *     and Float64 bounds without signed-Int16 saturation. Legacy v1 is readable.
+ *     Tests elevation-binary-contract.ts; no archived assets rebaked.
  *   - Writes only when content SHA-256 changes (Idempotency Gate 2).
  * Limitations:
  *   - Regional albedo is synthesized from real DEM elevation, slope, bathymetry,
@@ -33,6 +33,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {decodePng, encodePngRgba} from './pngCodec.mjs';
 import {TerrariumSampler} from './terrariumSampler.mjs';
+import {encodeElevationBinary} from './elevationBinaryCodec.mjs';
 import {NATIONAL_TERRARIUM_ZOOM,CITY_TERRARIUM_ZOOM,CITY_GRID_SAMPLES} from './elevationDetailPolicy.mjs';
 import {
   BELIZE_BOUNDS,
@@ -40,9 +41,6 @@ import {
   sha256Buffer,
   sha256File,
 } from './sourceArchive.mjs';
-
-const BIN_MAGIC = 0x4e415245; // 'NARE' (NARCO Elevation)
-const BIN_HEADER_BYTES = 48;
 
 function writeIfChanged(filePath, buffer) {
   const nextSha = sha256Buffer(buffer);
@@ -76,29 +74,6 @@ function buildElevationGrid(sampler, bounds, width, height, requiredZoom) {
     }
   }
   return {samples, width, height, bounds, minElev, maxElev};
-}
-
-function encodeElevationBinary(grid) {
-  const {samples, width, height, bounds} = grid;
-  const buf = Buffer.alloc(BIN_HEADER_BYTES + width * height * 2);
-  buf.writeUInt32LE(BIN_MAGIC, 0);
-  buf.writeUInt32LE(1, 4); // version
-  buf.writeUInt32LE(width, 8);
-  buf.writeUInt32LE(height, 12);
-  buf.writeFloatLE(bounds.minLat, 16);
-  buf.writeFloatLE(bounds.maxLat, 20);
-  buf.writeFloatLE(bounds.minLon, 24);
-  buf.writeFloatLE(bounds.maxLon, 28);
-  buf.writeFloatLE(0.1, 32); // meters per Int16 unit (decimeter precision)
-  buf.writeFloatLE(grid.minElev, 36);
-  buf.writeFloatLE(grid.maxElev, 40);
-  buf.writeUInt32LE(0, 44);
-
-  for (let i = 0; i < samples.length; i++) {
-    const quantized = Math.max(-32768, Math.min(32767, Math.round(samples[i] * 10)));
-    buf.writeInt16LE(quantized, BIN_HEADER_BYTES + i * 2);
-  }
-  return buf;
 }
 
 function clampByte(v) {

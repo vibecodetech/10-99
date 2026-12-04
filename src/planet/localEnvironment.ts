@@ -37,6 +37,11 @@
  * Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/planetary-continuity.md.
  * v0.1.116 shares visible canal raster and local patch basis with oceanSystem.ts;
  * no independent wet footprint, no texture ownership transfer.
+ * R67 optional build-anchored native patch review uses actual micro grid/focus and
+ * playerTerrainPatchReview.ts, microTerrainGrid.ts, world/terrainReviewSession.ts.
+ * R68 actual reviewed session supplies per-vertex explicit source/ellipsoid height references.
+ * No live authority change.
+ * Tests player-terrain-patch-review.ts; status: experimental review, live browser unverified.
  * Status: implementation changed; rendered canal alignment needs independent smoke.
  */
 
@@ -67,11 +72,13 @@ import {NarcoChunk3dManager} from './narcoChunk3dManager.ts';
 import {LocalCanalMask} from './localCanalMask.ts';
 import {LocalTerrainFrame} from './localTerrainFrame.ts';
 import {rebuildMicroTerrainGeometry} from './microTerrainGeometry.ts';
+import {createMicroTerrainGrid,MICRO_TERRAIN_HALF_SIZE_M as PATCH_HALF_SIZE_M} from './microTerrainGrid.ts';
 import {SettlementBuilder} from './settlementBuilder.ts';
+import {PlayerTerrainPatchReview} from './playerTerrainPatchReview.ts';
+import {parseTerrainReviewConfig,openReviewedTerrainSession} from '../world/terrainReviewSession.ts';
 
 const PATCH_CUTOUT_RADIUS_M = 289.2;
 const PATCH_OUTER_CLIP_M = 290.0;
-const PATCH_HALF_SIZE_M = 310.0;
 
 export class LocalEnvironment extends THREE.Group {
   private readonly patchGroup = new THREE.Group();
@@ -91,6 +98,9 @@ export class LocalEnvironment extends THREE.Group {
   private readonly microTerrainMat: THREE.MeshStandardMaterial;
   private readonly microTerrainMesh: THREE.Mesh;
 
+  // Research review remains disabled unless an independently reviewed build explicitly opts in.
+  private readonly nativeReview:PlayerTerrainPatchReview|null;
+  private readonly nativeReviewConfigError:string|null;
   private readonly patchClip={value:PATCH_OUTER_CLIP_M};
   private lastAnchorLat = NaN;
   private lastAnchorLon = NaN;
@@ -110,9 +120,14 @@ export class LocalEnvironment extends THREE.Group {
   ) {
     super();
     this.name = 'LocalHighDetailEnvironment';
+    let nativeReview:PlayerTerrainPatchReview|null=null,reviewError:string|null=null;
+    try{
+      const raw=(import.meta as ImportMeta & {env?:{VITE_TERRAIN_REVIEW_CONFIG?:string}}).env?.VITE_TERRAIN_REVIEW_CONFIG;
+      const config=parseTerrainReviewConfig(raw);
+      if(config)nativeReview=new PlayerTerrainPatchReview(signal=>openReviewedTerrainSession(config,location.origin,signal));
+    }catch(error){reviewError=error instanceof Error?error.message:String(error);}
+    this.nativeReview=nativeReview;this.nativeReviewConfigError=reviewError;
 
-    const segs = isSoftwareGl ? 64 : 128;
-    const vertCount = (segs + 1) * (segs + 1);
     this.groundDetailTex = createGroundDetailTexture();
     this.bakedPatchCanvas = document.createElement('canvas');
     this.bakedPatchCanvas.width = 256;
@@ -123,23 +138,8 @@ export class LocalEnvironment extends THREE.Group {
     this.bakedPatchTex.wrapT = THREE.ClampToEdgeWrapping;
     this.drapeUniforms.uBakedMap.value = this.bakedPatchTex;
 
-    this.microTerrainGeo = new THREE.PlaneGeometry(
-      PATCH_HALF_SIZE_M * 2,
-      PATCH_HALF_SIZE_M * 2,
-      segs,
-      segs
-    );
-    this.microTerrainGeo.rotateX(-Math.PI * 0.5);
-    // Preserve construction coordinates for masks and repeatable rebuilds;
-    // actual rendered positions are projected into exact ENU.
-    const grid=this.microTerrainGeo.getAttribute('position');
-    const microXZ=new Float32Array(grid.count*2);
-    for(let i=0;i<grid.count;i++){microXZ[i*2]=grid.getX(i);microXZ[i*2+1]=grid.getZ(i);}
-    this.microTerrainGeo.setAttribute('aMicroXZ',new THREE.BufferAttribute(microXZ,2));
-    this.microTerrainGeo.setAttribute(
-      'color',
-      new THREE.BufferAttribute(new Float32Array(vertCount * 3), 3)
-    );
+    // Both live construction and candidate review use the exact shared immutable metre grid.
+    this.microTerrainGeo=createMicroTerrainGrid(isSoftwareGl);
     this.microTerrainMat = new THREE.MeshStandardMaterial({
       vertexColors: true,
       map: this.groundDetailTex,
@@ -276,7 +276,7 @@ export class LocalEnvironment extends THREE.Group {
       channelMask:{texture:this.canalMask.texture,east:this.patchEast,south:this.patchSouth,spanM:PATCH_HALF_SIZE_M*2}};
   }
 
-  update(focusGeo: GeodeticCoord, origin: FloatingOrigin, cameraAltMeters: number): void {
+  update(focusGeo: GeodeticCoord, origin: FloatingOrigin, cameraAltMeters: number, reviewPlayerDemand=false): void {
     this.pipeline.prefetchElevation(focusGeo.latDeg, focusGeo.lonDeg, cameraAltMeters < 18_000);
 
     this.chunk3d.syncAround(focusGeo.latDeg, focusGeo.lonDeg, origin, cameraAltMeters);
@@ -293,7 +293,7 @@ export class LocalEnvironment extends THREE.Group {
     const showLocalPatch=this.patchClip.value>1;
     this.patchGroup.visible=showLocalPatch;
     this.foliage.visible=cameraAltMeters<1200;
-    if (!showLocalPatch) return;
+    if (!showLocalPatch) {this.nativeReview?.suspend();return;}
 
     const activeSettlementId = this.settlements.getActiveSettlement()?.id ?? null;
     const settlementChanged = activeSettlementId !== this.lastSettlementId;
@@ -321,6 +321,17 @@ export class LocalEnvironment extends THREE.Group {
       this.bakedRasterLoaded = hasRasterNow;
       this.rebuildLocalPatch(focusGeo.latDeg, focusGeo.lonDeg);
       this.refreshBakedRegionalDrape(focusGeo.latDeg, focusGeo.lonDeg);
+    }
+
+    // Review exactly the current constructed grid, only while the player/flight owns demand.
+    // No asynchronous height may mutate the active synchronous terrain or collision.
+    if(this.nativeReview){
+      if(reviewPlayerDemand){
+        const grid=this.microTerrainGeo.getAttribute('aMicroXZ');
+        const positions=this.microTerrainGeo.getAttribute('position');
+        const key=JSON.stringify([this.lastAnchorLat,this.lastAnchorLon,demRev,chunkRev,this.bakedRasterLoaded,this.lastSettlementId]);
+        this.nativeReview.request(key,this.lastAnchorLat,this.lastAnchorLon,grid.array,positions.array);
+      }else this.nativeReview.suspend();
     }
 
     origin.ecefToLocal(this.patchOriginEcef, this.patchGroup.position);
@@ -390,11 +401,18 @@ export class LocalEnvironment extends THREE.Group {
     );
   }
 
+  getNativeTerrainReviewStatus():string{
+    if(this.nativeReviewConfigError)return 'Configuration error: '+this.nativeReviewConfigError;
+    const status=this.nativeReview?.status();
+    return status?`${status.state}: ${status.detail}`:'Disabled (research only)';
+  }
+
   inspectNearestBuilding(lat: number, lon: number) {
     return this.chunk3d.inspectNearestBuilding(lat, lon);
   }
 
   dispose(): void {
+    this.nativeReview?.dispose();
     this.settlements.dispose();
     this.chunk3d.dispose();
     this.foliage.dispose();

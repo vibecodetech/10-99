@@ -9,6 +9,9 @@
  * deterministic metres/ASL, no persistent mutation or external calls.
  * Tests/knowledge: tests/physical-corridor-surfaces.ts and geodetic-bridge-traversal.ts;
  * .aistudio/knowledge/belize_city_reference_reconstruction/artifacts/research.md.
+ * R45: accept caller-prepared inland river grade from riverBridgeGrade.ts;
+ * preserve pedestrian collision class and legacy non-river overpass behavior.
+ * Tests inland-bridge-grade.ts; no measured deck datum or structural claim.
  * v0.1.32 uses roadDimensionPolicy.ts, with the Pallotti variable-width
  * profile retained. Tests road-dimension-policy.ts. Status: provisional.
  */
@@ -30,15 +33,18 @@ export function buildPedestrianOverpass(
   pts: SpanPoint[],
   totalLen: number,
   maxGroundAsl: number,
-  ctx: BridgeBuildContext
+  ctx: BridgeBuildContext,
+  riverGradePrepared=false
 ): void {
   const deckW = getEffectiveRoadWidth(road);
   const halfW = deckW * 0.5;
   const clearanceAsl = Math.max(1.4, maxGroundAsl) + 5.35;
   const rampLen = Math.min(18.0, totalLen * 0.28);
 
-  const isPallotti=road.id==='w_295708238';
-  for (const p of pts) {
+  // A mapped elevated river walkway uses its prepared bridge grade, not an
+  // invented 5.35 m highway clearance. Pedestrian-only support kind is retained.
+  const isPallotti=!riverGradePrepared&&road.id==='w_295708238';
+  if(!riverGradePrepared)for (const p of pts) {
     const distFromEnd = Math.min(p.arcM, totalLen - p.arcM);
     const t = rampLen > 0.5 ? smoothstep01(distFromEnd / rampLen) : 1.0;
     const baseGroundAsl = Math.max(1.38, p.rawGroundAsl) + 0.16;
@@ -50,7 +56,7 @@ export function buildPedestrianOverpass(
   const railBuf=isPallotti?(ctx.pedestrianRail??ctx.steel):ctx.steel;
   let nextPostArc = 0;
   const {leftEdge, rightEdge} = computeBridgeEdges(pts,halfW,widths);
-  const name = road.name || 'Pedestrian Overpass';
+  const name = road.name || (riverGradePrepared?'Pedestrian River Bridge':'Pedestrian Overpass');
   // Use the same inset at each shared miter vertex; segment-specific normals
   // previously produced disconnected rail ends on tight switchbacks.
   const railPoint=(i:number,side:number)=>{

@@ -1,5 +1,5 @@
 /**
- * NARCO System B — Architectural 3D Building Mesh Builder (1:1 Semantic PBR)
+ * 10-99 — Architectural 3D Building Mesh Builder (1:1 Semantic PBR)
  *
  * Purpose:
  *   Converts persistent Layer 2 building footprints into grounded, 1:1
@@ -8,8 +8,8 @@
  *   building identity metadata for the Developer 1:1 Scale Inspector.
  * Responsibilities:
  *   - Project WGS84 building footprints into local ENU meters on curved WGS84.
- *   - Select each building's street-facing primary facade edge using Layer 2
- *     road vertices so physical entrances and steps face real streets.
+ *   - Select primary facade using Layer 2 finite street segments and reviewed
+ *     source openings; delegate checked final routes to buildingAccessResolution.ts.
  *   - Differentiate banks, schools, churches, civic halls, hotels, retail,
  *     warehouses, and residential Caribbean houses via `chunkBuildingDetails`.
  *   - Export `BuildingInspectRecord[]` with exact metric dimensions and
@@ -32,7 +32,8 @@
  * Tests: tests/albert-frontage-repair.ts, tests/albert-street-evidence.ts.
  * Knowledge: .aistudio/knowledge/belize_city_reference_reconstruction/artifacts/research.md; CHANGELOG.md (0.1.13-alpha).
  * Dependencies: src/world/princessHotelEvidence.ts, buildingInteriorShell.ts; tests/hotel-crossings.ts.
- * Global ground shell eligibility via buildingEntryPolicy.ts; unsafe approaches remain unresolved solid proxies.
+ * Global ground shell eligibility via buildingAccessResolution.ts and its checked
+ * admission dependencies; unsafe approaches remain unresolved solid proxies.
  * Tests: tests/reality-first.ts; CHANGELOG.md (0.1.14-alpha). No surveyed layout or elevator.
  * buildingInteriorGrade.ts reconciles modest sampled dry-terrain penetration only when
  * threshold/headroom remain valid. Larger conflicts are exposed in inspector provenance.
@@ -53,7 +54,10 @@
  * princessHotelMassing.ts and raisedBuildingMass.ts reconcile exact archived compound
  * into provisional podium and supported upper volumes; tests compound-building-massing.ts.
  * buildingFoundationSkirt.ts closes dry exterior gaps below physical ground walls,
- * preserves entry clearance and source terrain. Tests building-foundation-skirt.ts.
+ * preserves entry clearance and source terrain. R41 delegates bounded dry mixed
+ * grade planning to buildingFoundationPlan.ts; diagnostics distinguish grounded,
+ * unresolved and budget-limited intervals. Tests building-foundation-skirt.ts,
+ * building-foundation-continuity.ts, building-compound-grade.ts.
  * v0.1.24: buildingInteriorGrade.ts receives existing physical approach check;
  * all constructed shell ceilings register upward collision in existing cap index.
  * Tests reality-first.ts and building-two-storeys.ts; CHANGELOG.md.
@@ -81,6 +85,9 @@
  * v0.1.30: buildingConstructionPolicy.ts centralizes storey/room decisions and
  * records explicit incomplete reasons; minimum occupied wall height reserved for
  * inferred buildings when existing envelope permits. tests/building-construction-policy.ts.
+ * R39/R40: buildingAccessResolution.ts owns shared final entry/grade admission
+ * and exact approved flight; tests building-access-resolution.ts, building-entry-admission-native.ts.
+ * R40 buildingRoadClearance.ts uses the finite oriented facade sweep, not an isotropic distance.
  * v0.1.122 corrective: count-estimator consistency gate preserves measured and
  * ambiguous legacy totals; tests/building-envelope-source-contract.ts. No XY rescaling.
  * v0.1.28: buildingRoofGeometry.ts consumes explicit or provisional ridge profile;
@@ -101,24 +108,21 @@ import {leoBradleyPublicFrontage} from '../world/leoBradleyFrontageEvidence.ts';
 import {buildStreetFrontageRanker} from './buildingStreetFrontage.ts';
 import {buildingGroundDatum} from './buildingGroundDatum.ts';
 import {normalizeMappedWallRing,selectMappedBuildingEntrance} from './mappedBuildingEntrance.ts';
-import {checkedBuildingEntryClearance} from './buildingEntryClearance.ts';
-import {resolveAlternateBuildingEntry} from './buildingAlternateEntry.ts';
 import {reportedBuildingLevels} from '../world/reportedBuildingLevels.ts';
 import {resolvePrincessHotelEvidence} from '../world/princessHotelEvidence.ts';
 import {resolvePrincessHotelMassing} from '../world/princessHotelMassing.ts';
 import {emitRaisedBuildingMass} from './raisedBuildingMass.ts';
-import {createInteriorShell,emitInteriorWallEdge,emitInteriorFloorAndCeiling} from './buildingInteriorShell.ts';
+import {emitInteriorWallEdge,emitInteriorFloorAndCeiling} from './buildingInteriorShell.ts';
 import {buildFootprintConflictIndex} from './buildingFootprintConflictIndex.ts';
 import {planBuildingConstruction} from './buildingConstructionPolicy.ts';
 import {emitTwoStoreys} from './buildingTwoStoreys.ts';
 import {emitRoomPartition} from './buildingRoomPartitions.ts';
-import {resolveGroundInterior} from './buildingEntryPolicy.ts';
-import {resolveInteriorGrade} from './buildingInteriorGrade.ts';
+import {resolveBuildingAccess} from './buildingAccessResolution.ts';
 import {emitDryFoundationSkirt} from './buildingFoundationSkirt.ts';
 import {createEntryDoor,type DoorDefinition} from './buildingDoorGeometry.ts';
 import {planGroundWindows,emitWindowAssembly} from './buildingGroundWindows.ts';
-import {planEntryApproach,emitEntryApproach} from './buildingEntryApproach.ts';
-import {buildPropBuildingClearance,pointInLocalRing} from './propBuildingClearance.ts';
+import {emitEntryApproach} from './buildingEntryApproach.ts';
+import {buildPropBuildingClearance} from './propBuildingClearance.ts';
 import {fitBuildingEnvelope,fitLevelEstimatedBuildingEnvelope,isCanonicalLevelHeightEstimate} from './buildingEnvelope.ts';
 import {buildFacadeClearance} from './buildingRoadClearance.ts';
 import {albertSourceConflictNote} from '../world/albertStreetEvidence.ts';
@@ -396,66 +400,22 @@ export function buildChunkBuildingsGeometry(
     // A source restriction or ambiguous placement never authorizes an invented door.
     const mapped=selectMappedBuildingEntrance(source.mappedEntrances,ring,
       ([la,lo])=>({e:(lo-anchorLon)*metersPerLon,s:-(la-anchorLat)*metersPerLat}),hotel?2:spec.doorWidthM,hotel?2.35:spec.doorHeightM);
-    if(mapped.status==='mapped')primaryEdgeIdx=mapped.edge;
     const sampleElevation=(la:number,lo:number)=>pipeline.sampleElevation(la,lo);
-    const doorWidth=mapped.status==='mapped'?mapped.widthM:hotel?2:spec.doorWidthM;
-    const doorHeight=mapped.status==='mapped'?mapped.heightM:hotel?2.35:spec.doorHeightM;
-    const doorCenterM=mapped.status==='mapped'?mapped.centerM:undefined;
-    const proposed=mapped.status==='unresolved'?null:createInteriorShell(ring,primaryEdgeIdx,plinthTopY,plinthTopY+spec.floorHeightM,anchorLat,anchorLon,metersPerLat,metersPerLon,b.name,doorWidth,doorHeight,doorCenterM);
-    const doorClear=(door:DoorDefinition)=>checkedBuildingEntryClearance(door,ring,
-      entryClearance(door.hinge.e+door.ux*door.width/2,door.hinge.s+door.uz*door.width/2,door.ux,door.uz,door.width/2),
-      sampleElevation,(e,z)=>buildingClearance(e,z,.025,b.id));
-    // Explicit source positions must pass both finite clearance and terrain access.
-    const opening=proposed&&(mapped.status!=='mapped'||doorClear(createEntryDoor(b.id,ring,proposed)))?proposed:null;
-    const entry=!opening?{shell:null,note:mapped.status==='absent'?'opening/headroom unresolved; solid proxy retained':mapped.note+'; physical opening/clearance unresolved'}:
-      hotel&&mapped.status==='absent'?{shell:opening,note:'hotel pilot; approach unverified'}:
-      resolveGroundInterior({ring,edge:primaryEdgeIdx,floorY:plinthTopY,ceilingY:plinthTopY+spec.floorHeightM,lat:anchorLat,lon:anchorLon,my:metersPerLat,mx:metersPerLon,name:b.name,doorWidth,doorHeight,doorCenterM,sampleElevation});
-    // Admit an otherwise unreachable opening only with a complete dry physical
-    // threshold plan, never through an overlapping building or mapped corridor.
-    const approachFor=(door:DoorDefinition)=>{
-      const cx=door.hinge.e+door.ux*door.width/2,cz=door.hinge.s+door.uz*door.width/2;
-      const own=ring.map(p=>({x:p.e,z:p.s}));
-      return planEntryApproach(door,entryClearance(cx,cz,door.ux,door.uz,door.width/2),sampleElevation,
-        (e,z)=>!pointInLocalRing(e,z,own)&&buildingClearance(e,z,.025,b.id));
-    };
-    if(!entry.shell&&opening&&approachFor(createEntryDoor(b.id,ring,opening))){
-      entry.shell=opening;entry.note='provisional physical threshold steps; surveyed access/layout unresolved';
-    }
-    // Retry only failed ordinary inferred entrances; reviewed frontage retains its policy.
-    if(!entry.shell&&!hotel&&!corrected&&mapped.status==='absent'){
-      const fallback=resolveAlternateBuildingEntry({id:b.id,ring,preferred:primaryEdgeIdx,
-        floorY:plinthTopY,ceilingY:plinthTopY+spec.floorHeightM,lat:anchorLat,lon:anchorLon,my:metersPerLat,mx:metersPerLon,
-        name:b.name,doorWidth:spec.doorWidthM,doorHeight:spec.doorHeightM,sampleElevation,
-        clear:(e,z)=>buildingClearance(e,z,.025,b.id),
-        externalClearance:d=>entryClearance(d.hinge.e+d.ux*d.width/2,d.hinge.s+d.uz*d.width/2,d.ux,d.uz,d.width/2),
-        approachFor,rankedEdges});
-      if(fallback){entry.shell=fallback.shell;entry.note=fallback.note;primaryEdgeIdx=fallback.shell.entryEdge;}
-    }
-    // Keep explicit source provenance even after checked threshold or step construction.
-    if(mapped.status==='mapped')entry.note=mapped.note+' · '+entry.note;
-    // Check actual terrain inside eligible shells, not only the entrance/center.
-    // Never bury or fill real water or compromise the current access to hide a conflict.
-    const grade=entry.shell?resolveInteriorGrade(ring,entry.shell,sampleElevation,
-      raised=>approachFor(createEntryDoor(b.id,ring,raised))!==null,
-      // Only the inferred hotel pilot has an unbuilt upper mass available for
-      // a ceiling adjustment. Never relocate a mapped or corrected entrance.
-      hotel&&mapped.status==='absent'&&!corrected?{ceilingLimitY:wallTopY-.15,resolve:(floorY,ceilingY)=>{
-        const ranked=rankStreetFrontage(ring,Math.max(2.6,doorWidth+1.2));
-        if(!ranked.length)return null;
-        return resolveAlternateBuildingEntry({id:b.id,ring,preferred:primaryEdgeIdx,floorY,ceilingY,
-          lat:anchorLat,lon:anchorLon,my:metersPerLat,mx:metersPerLon,name:b.name,doorWidth,doorHeight,sampleElevation,
-          clear:(e,z)=>buildingClearance(e,z,.025,b.id),
-          externalClearance:d=>entryClearance(d.hinge.e+d.ux*d.width/2,d.hinge.s+d.uz*d.width/2,d.ux,d.uz,d.width/2),
-          approachFor,rankedEdges:ranked})?.shell??null;
-      }}:undefined):null;
-    if(grade?.status==='raised')primaryEdgeIdx=grade.shell.entryEdge;
-    const candidate=grade?.shell??entry.shell;
-    // All ordinary buildings share one occupied-space decision. Named
-    // compound evidence supplies an explicit unresolved constraint, never
-    // a claim of finished upper spaces. Corrected Albert rings use the same gate.
+    // The access resolver owns final admission and grade reconciliation; the
+    // mesh builder supplies only source-reviewed constraints and physical queries.
+    const access=resolveBuildingAccess({id:b.id,name:b.name,ring,preferredEdge:primaryEdgeIdx,mapped,
+      floorY:plinthTopY,ceilingY:plinthTopY+spec.floorHeightM,lat:anchorLat,lon:anchorLon,my:metersPerLat,mx:metersPerLon,
+      doorWidth:hotel?2:spec.doorWidthM,doorHeight:hotel?2.35:spec.doorHeightM,
+      compoundGradeSeed:Boolean(hotel),compoundCeilingLimitY:hotel&&!corrected?wallTopY-.15:undefined,
+      allowAlternate:!corrected&&libraryEdge===null,rankedEdges,
+      rankCompoundEdges:()=>rankStreetFrontage(ring,Math.max(2.6,(hotel?2:spec.doorWidthM)+1.2)),sampleElevation,
+      clear:(e,z)=>buildingClearance(e,z,.025,b.id),
+      externalClearance:d=>entryClearance(d.hinge.e+d.ux*d.width/2,d.hinge.s+d.uz*d.width/2,d.ux,d.uz,d.width/2)});
+    primaryEdgeIdx=access.primaryEdge;
+    const {candidate,gradeApproved}=access;
     const reportedLevels=reportedBuildingLevels(source);
     const plan=planBuildingConstruction({id:b.id,ring,candidate,wallTopY,levels:spec.levels,reportedLevels,
-      semantic:spec.semantic,gradeClear:grade?.status==='clear'||grade?.status==='raised',
+      semantic:spec.semantic,gradeClear:gradeApproved,
       compoundUnresolved:Boolean(hotel),footprintConflict:()=>footprintConflict(ring,b.id),clear:p=>buildingClearance(p.e,p.s,.10,b.id)});
     const {interior,stack:storeyStack,outcome}=plan;
     let approachNote='',foundationNote='';
@@ -465,9 +425,10 @@ export function buildChunkBuildingsGeometry(
       if(storeyStack)for(const [index,flight] of storeyStack.flights.entries())
         emitTwoStoreys(interiorFloors,walls,interiorStrips,interiorBarriers,ring,flight,index===storeyStack.flights.length-1);
       const foundation=emitDryFoundationSkirt(walls,interiorBarriers,ring,interior,sampleElevation);
-      foundationNote=' · dry foundation gap segments '+foundation.emitted+'; unresolved/grounded segments '+foundation.unresolved;
+      foundationNote=' · dry foundation faces '+foundation.emitted+'; grounded '+foundation.grounded+'; unresolved '+foundation.unresolved+(foundation.budgetLimited?' (sampling budget limited)':'');
       const door=createEntryDoor(b.id,ring,interior);entryDoors.push(door);
-      const approach=approachFor(door);
+      // Emit the exact plan admitted for this final doorway, not a new plan.
+      const approach=access.approach;
       if(approach){emitEntryApproach(interiorFloors,interiorStrips,interiorBarriers,door,approach);approachNote=' · physical provisional entry steps '+approach.count;}
       // Emit only the physical partitions approved by the shared plan.
       for(const partition of plan.partitions)entryDoors.push(emitRoomPartition(walls,interiorBarriers,partition));
@@ -608,7 +569,7 @@ export function buildChunkBuildingsGeometry(
           : b.heightEvidence.source === 'osm_levels_estimate'
             ? `Estimated from ${b.heightEvidence.value} OSM levels${ordinaryLevelEstimate?(inferredIntegerLevels?' · count-estimator-consistent provisional wall/roof budget; not surveyed':' · retained legacy total; estimator/count agreement unresolved'):''}`
             : `Estimated from OSM building type: ${b.heightEvidence.value}`
-        : 'height provenance unavailable'} · WGS84 source-derived extents (not surveyed) · ${roof.note} · procedural facade${identity?' · name from '+identity.source+' '+identity.sourceId:''}${albertSourceConflictNote(b.id)}${resolved.note}${libraryEdge!==null?' · public east frontage inferred from May 2024 Street View and archived ring; actual architecture unresolved':''}${podium?' · '+podium.note+' · six levels reported for hotel overall, not podium':hotel?.note??''}${' · '+entry.note}${approachNote}${foundationNote}${' · '+partitionedLevels+' levels with provisional physical room divider; detailed layout unverified'}${storeyStack?' · '+(storeyStack.upper.length+1)+' connected provisional storeys; '+(reportedLevels===null?'inferred count':'OSM reported count')+'; stairs/glazing, layout not surveyed':interior?' · physical ground entry/door and fixed glazing; unconstructed upper volumes have no simulated openings':' · unresolved solid envelope; no simulated doors/windows/steps'}${grade?' · '+grade.note:''} · construction outcome: ${outcome.reason}${spec.floorHeightM<2.65?' · incompatible headroom; needs reconstruction':''}`,
+        : 'height provenance unavailable'} · WGS84 source-derived extents (not surveyed) · ${roof.note} · procedural facade${identity?' · name from '+identity.source+' '+identity.sourceId:''}${albertSourceConflictNote(b.id)}${resolved.note}${libraryEdge!==null?' · public east frontage inferred from May 2024 Street View and archived ring; actual architecture unresolved':''}${podium?' · '+podium.note+' · six levels reported for hotel overall, not podium':hotel?.note??''}${' · '+access.entryNote}${approachNote}${foundationNote}${' · '+partitionedLevels+' levels with provisional physical room divider; detailed layout unverified'}${storeyStack?' · '+(storeyStack.upper.length+1)+' connected provisional storeys; '+(reportedLevels===null?'inferred count':'OSM reported count')+'; stairs/glazing, layout not surveyed':interior?' · physical ground entry/door and fixed glazing; unconstructed upper volumes have no simulated openings':' · unresolved solid envelope; no simulated doors/windows/steps'}${access.gradeNote?' · '+access.gradeNote:''} · construction outcome: ${outcome.reason}${spec.floorHeightM<2.65?' · incompatible headroom; needs reconstruction':''}`,
       lat: b.center[0],
       lon: b.center[1],
       // Measure source-coordinate extents on the WGS84 ellipsoid, not the

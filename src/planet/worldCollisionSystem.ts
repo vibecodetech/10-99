@@ -2,27 +2,32 @@
  * 10-99 System B — Unified Infrastructure & Solid Building Physical Collision System
  *
  * Purpose:
- *   Provides a single authoritative physical collision store synchronized 1:1
- *   with every rendered road, intersection pad, roundabout carriageway,
+ *   Provides the shared physical collision store for registered road,
+ *   intersection pad, roundabout carriageway,
  *   sidewalk, central median, culvert crossing, vehicular bridge, pedestrian
  *   overpass, canal/bridge safety railing, coastal seawall, and solid 3D
  *   building footprint streamed by Layer 2 chunks.
  * Responsibilities:
  *   - Register, activate, deactivate, and evict per-chunk collision bundles in
- *     lockstep with `NarcoChunk3dManager` (zero stale colliders after unload).
- *   - Index every chunk's strips, disks, barriers, and buildings into an O(1)
- *     spatial hash grid (~40 m cells) so frame collision queries never degrade
- *     in dense downtown Belize City chunks.
- *   - Resolve authoritative vertical grounding (`querySurface`) with exact 1:1
- *     analytical support; rendered-mesh parity requires independent measurement.
+ *     coordination with `NarcoChunk3dManager`; explicit unregister removes ownership.
+ *   - Index registered strips, disks, barriers and buildings into angular cells;
+ *     lookup is hash-based, total query work depends on active candidates.
+ *   - Resolve vertical grounding (`querySurface`) from registered analytic
+ *     and triangle support; mesh parity requires independent measurement.
  *   - Resolve 2-pass iterative horizontal capsule pushout against railings,
  *     bridge parapets, seawalls, and closed 2D solid building polygons so the
  *     character is constrained by registered solid footprints and finite rail contacts.
  * Dependencies:
- *   - ../types.ts; ./finiteBarrierContact.ts; ./pedestrianDeckSupport.ts; ./cameraObstruction.ts.
+ *   - ./horizontalCollisionResolution.ts; ./worldCollisionIndex.ts;
+ *     ./worldCollisionTypes.ts; ./collisionCellCoverage.ts;
+ *     ./pedestrianDeckSupport.ts; ./cameraObstruction.ts;
+ *     ./horizontalContactEvidence.ts; ./buildingRoofSupport.ts;
+ *     ./buildingSlabCollision.ts; ./collisionFootprintMath.ts;
+ *     ../geodesy/localWgs84Metric.ts; ../world/narcoHydrology.ts; ../types.ts.
+ * R43 horizontal admission clips graded barrier heights before finite contact.
  * Invariants:
- *   - NEVER uses a global flat city collision plane hack: every collider maps
- *     1:1 to a rendered structural primitive generated from the same geometry.
+ *   - No global flat-city collision override; registered source/derived geometry
+ *     and the terrain fallback determine physical queries.
  *   - Ground-level surfaces register analytical support; no guarantee of
  *     non-tunneling without regression evidence.
  * Limitations:
@@ -50,263 +55,41 @@
  * v0.1.34: localWgs84Metric.ts shared with detailed geometry and camera contact;
  * conservative latitude-bound padding; local planar contact remains approximate.
  * Tests: tests/world-metric-scale.ts; polar and antimeridian indexing not implemented.
- * Status: implemented, browser camera acceptance pending.
-  * Surface collision uses querySurfaceWaterway, excluding explicitly buried culverts.
+ * R42: worldCollisionTypes.ts owns data contracts, worldCollisionIndex.ts owns
+ * cell construction, horizontalCollisionResolution.ts owns finite movement
+ * contacts, collisionFootprintMath.ts owns the shared containment predicate.
+ * Registry owns activation, lifecycle and support/ceiling/camera queries;
+ * public types and movement API remain compatible. Short-step barrier coverage
+ * crosses cell seams and detects missed side/cap sweeps.
+ * Tests finite-barrier-sweep.ts; full polygon CCD and browser remain pending.
+ * Tests: graded-barrier-sweep.ts, finite-barrier-radius-coverage.ts.
+ * Knowledge: geodesy-physics.md, consolidated-repair-working.md; CHANGELOG.md.
+ * R44: global firstBarrierEntry.ts arbitration before horizontal recovery;
+ * fixed-height finite first entry, initial overlap gate, no within-step slide.
+ * Tests: ordered-barrier-entry.ts; residual polygon/multi-overlap recovery pending.
+ * Status: R44 candidate; pinned validation and browser acceptance pending.
+ * Surface collision uses querySurfaceWaterway, excluding explicitly buried culverts.
  */
 
 import {narcoHydrology} from '../world/narcoHydrology.ts';
 import {localWgs84Metric} from '../geodesy/localWgs84Metric.ts';
 import type {SurfaceCollisionSample, SurfaceKind} from '../types.ts';
 
-import {finiteBarrierContact} from './finiteBarrierContact.ts';
+import {CELL_LAT,CELL_LON,packCellKey} from './collisionCellCoverage.ts';
 import {cameraPointBlocked} from './cameraObstruction.ts';
-import {ContactEvidenceStore,type HorizontalContactEvidence} from './horizontalContactEvidence.ts';
+import {ContactEvidenceStore} from './horizontalContactEvidence.ts';
 import {roofSupportAt,roofVolumeTopAt} from './buildingRoofSupport.ts';
 import {ceilingCrossing,slabBlocksCamera} from './buildingSlabCollision.ts';
-import {deckTriangleElevation,type DeckTriangle} from './pedestrianDeckSupport.ts';
+import {deckTriangleElevation} from './pedestrianDeckSupport.ts';
 
-const CELL_LAT = 0.00036; // ~40 m spatial hash cell height
-const CELL_LON = 0.00038; // ~40 m spatial hash cell width at Belize latitude
 
-export interface SurfaceStripCollider {
-  /** Exact source road owners of native ground tops; paint association only. */
-  sourceRoadIds?:readonly string[];
-  lat1: number;
-  lon1: number;
-  lat2: number;
-  lon2: number;
-  halfWidthM: number;
-  startElevM: number;
-  endElevM: number;
-  kind: Exclude<SurfaceKind, 'terrain' | 'canal_bed' | 'river_bed' | 'water_bed' | 'building_roof'>;
-  roadName: string;
-  roadWidthM: number;
-  /** True only for elevated grade-separated pedestrian overpasses/flyovers. */
-  isElevated?: boolean;
-  /** Interior treads and upper slabs are not spawn destinations. */
-  excludeFromSpawn?:boolean;
-  /** Non-enterable drainage cover: recover below its actual top, not an underpass. */
-  nonEnterableCover?:boolean;
-  /** Actual slab thickness below triangle tops; finite overhead collision. */
-  solidThicknessM?:number;
-  /** Exact triangle footprint for switchback decks; legacy road strips omit this. */
-  triangles?: readonly DeckTriangle[];
-}
-
-export interface SurfaceDiskCollider {
-  centerLat: number;
-  centerLon: number;
-  outerRadiusM: number;
-  innerRadiusM: number;
-  elevM: number;
-  kind: 'junction' | 'roundabout' | 'sidewalk';
-  name: string;
-  /** Actual emitted top fan; legacy roundabout/fixture disks retain analytic support. */
-  triangles?:readonly DeckTriangle[];
-}
-
-export interface BarrierSegmentCollider {
-  lat1: number;
-  lon1: number;
-  lat2: number;
-  lon2: number;
-  baseElevM: number;
-  topElevM: number;
-  /** End heights for grade-following barriers; flat legacy barriers omit these. */
-  endBaseElevM?:number;
-  endTopElevM?:number;
-  thicknessM: number;
-  kind: 'canal_railing' | 'bridge_railing' | 'seawall' | 'vehicle_body' | 'building_wall';
-}
-
-export interface BuildingCollider {
-  id: string;
-  name: string;
-  /** Closed polygon footprint in WGS84 [latDeg, lonDeg] order. */
-  ring: ReadonlyArray<readonly [number, number]>;
-  minLat: number;
-  maxLat: number;
-  minLon: number;
-  maxLon: number;
-  baseElevM: number;
-  roofElevM: number;
-  /** Actual emitted roof faces; absence denotes legacy scalar fixture. */
-  roofTriangles?:readonly DeckTriangle[];
-  /** Constructed interior ceiling underneath the remaining solid roof volume. */
-  interiorCeilingM?:number;
-}
-
-export interface ChunkCollisionBundle {
-  chunkId: string;
-  minLat: number;
-  maxLat: number;
-  minLon: number;
-  maxLon: number;
-  strips: SurfaceStripCollider[];
-  disks: SurfaceDiskCollider[];
-  barriers: BarrierSegmentCollider[];
-  buildings: BuildingCollider[];
-  culvertCount: number;
-}
-
-export interface CollisionStats {
-  /** Historical last resolved contact, not necessarily a current obstruction. */
-  lastContact?:HorizontalContactEvidence|null;
-  activeChunks: number;
-  stripCount: number;
-  diskCount: number;
-  barrierCount: number;
-  buildingCount: number;
-  culvertCount: number;
-}
-
-export interface HorizontalResolveResult {
-  latDeg: number;
-  lonDeg: number;
-  blocked: boolean;
-  hitKind: BarrierSegmentCollider['kind'] | 'building' | null;
-  normalEast: number;
-  normalNorth: number;
-}
-
-interface SpatialCell {
-  strips: SurfaceStripCollider[];
-  slabs:SurfaceStripCollider[];
-  interiorCaps:BuildingCollider[];
-  disks: SurfaceDiskCollider[];
-  barriers: BarrierSegmentCollider[];
-  buildings: BuildingCollider[];
-}
-
-interface IndexedChunk {
-  bundle: ChunkCollisionBundle;
-  cells: Map<number, SpatialCell>;
-}
-
-function packCellKey(row: number, col: number): number {
-  return (row + 500_000) * 1_000_000 + (col + 500_000);
-}
-
-function getOrCreateCell(cells: Map<number, SpatialCell>, row: number, col: number): SpatialCell {
-  const key = packCellKey(row, col);
-  let cell = cells.get(key);
-  if (!cell) {
-    cell = {strips: [], slabs:[], interiorCaps:[], disks: [], barriers: [], buildings: []};
-    cells.set(key, cell);
-  }
-  return cell;
-}
-
-function buildSpatialIndex(bundle: ChunkCollisionBundle): IndexedChunk {
-  const cells = new Map<number, SpatialCell>();
-  // Use conservative metric minima over chunk latitude bounds so finite
-  // metre padding is not reduced at the edges of the local spatial index.
-  const nearEquator=bundle.minLat<=0&&bundle.maxLat>=0?0:
-    Math.abs(bundle.minLat)<Math.abs(bundle.maxLat)?bundle.minLat:bundle.maxLat;
-  const farEquator=Math.abs(bundle.minLat)>Math.abs(bundle.maxLat)?bundle.minLat:bundle.maxLat;
-  const mPerLat=localWgs84Metric(nearEquator).metersPerLat;
-  const mPerLon=localWgs84Metric(farEquator).metersPerLon;
-
-  for (let i = 0; i < bundle.strips.length; i++) {
-    const s = bundle.strips[i];
-    const padLat = (s.halfWidthM + 1.0) / mPerLat;
-    const padLon = (s.halfWidthM + 1.0) / mPerLon;
-    // Index triangle tips as well as legacy centreline envelopes: acute miters
-    // may extend beyond the nominal strip and even into the next spatial cell.
-    let minLat=Math.min(s.lat1,s.lat2),maxLat=Math.max(s.lat1,s.lat2);
-    let minLon=Math.min(s.lon1,s.lon2),maxLon=Math.max(s.lon1,s.lon2);
-    for(const tri of s.triangles??[])for(const [lat,lon] of tri){
-      minLat=Math.min(minLat,lat);maxLat=Math.max(maxLat,lat);
-      minLon=Math.min(minLon,lon);maxLon=Math.max(maxLon,lon);
-    }
-    const r0=Math.floor((minLat-padLat)/CELL_LAT),r1=Math.floor((maxLat+padLat)/CELL_LAT);
-    const c0=Math.floor((minLon-padLon)/CELL_LON),c1=Math.floor((maxLon+padLon)/CELL_LON);
-    for (let r = r0; r <= r1; r++) {
-      for (let c = c0; c <= c1; c++) {
-        const cell=getOrCreateCell(cells,r,c);
-        cell.strips.push(s);
-        // Hot camera/head queries never scan unrelated road strips.
-        if(s.solidThicknessM&&s.triangles)cell.slabs.push(s);
-      }
-    }
-  }
-
-  for (let i = 0; i < bundle.disks.length; i++) {
-    const d = bundle.disks[i];
-    const padLat = (d.outerRadiusM + 0.5) / mPerLat;
-    const padLon = (d.outerRadiusM + 0.5) / mPerLon;
-    let minLat=d.centerLat-padLat,maxLat=d.centerLat+padLat,minLon=d.centerLon-padLon,maxLon=d.centerLon+padLon;
-    // Exact fan vertices can extend beyond an approximate local radius at distant anchors.
-    for(const tri of d.triangles??[])for(const [lat,lon] of tri){minLat=Math.min(minLat,lat);maxLat=Math.max(maxLat,lat);minLon=Math.min(minLon,lon);maxLon=Math.max(maxLon,lon);}
-    const r0 = Math.floor(minLat / CELL_LAT);
-    const r1 = Math.floor(maxLat / CELL_LAT);
-    const c0 = Math.floor(minLon / CELL_LON);
-    const c1 = Math.floor(maxLon / CELL_LON);
-    for (let r = r0; r <= r1; r++) {
-      for (let c = c0; c <= c1; c++) {
-        getOrCreateCell(cells, r, c).disks.push(d);
-      }
-    }
-  }
-
-  for (let i = 0; i < bundle.barriers.length; i++) {
-    const bar = bundle.barriers[i];
-    const padLat = (bar.thicknessM + 1.2) / mPerLat;
-    const padLon = (bar.thicknessM + 1.2) / mPerLon;
-    const r0 = Math.floor((Math.min(bar.lat1, bar.lat2) - padLat) / CELL_LAT);
-    const r1 = Math.floor((Math.max(bar.lat1, bar.lat2) + padLat) / CELL_LAT);
-    const c0 = Math.floor((Math.min(bar.lon1, bar.lon2) - padLon) / CELL_LON);
-    const c1 = Math.floor((Math.max(bar.lon1, bar.lon2) + padLon) / CELL_LON);
-    for (let r = r0; r <= r1; r++) {
-      for (let c = c0; c <= c1; c++) {
-        getOrCreateCell(cells, r, c).barriers.push(bar);
-      }
-    }
-  }
-
-  for (let i = 0; i < bundle.buildings.length; i++) {
-    const b = bundle.buildings[i];
-    const padLat = 1.2 / mPerLat;
-    const padLon = 1.2 / mPerLon;
-    // Include physical eaves in support indexing without expanding wall footprint.
-    let minLat=b.minLat,maxLat=b.maxLat,minLon=b.minLon,maxLon=b.maxLon;
-    for(const tri of b.roofTriangles??[])for(const [lat,lon] of tri){
-      minLat=Math.min(minLat,lat);maxLat=Math.max(maxLat,lat);
-      minLon=Math.min(minLon,lon);maxLon=Math.max(maxLon,lon);
-    }
-    const r0 = Math.floor((minLat - padLat) / CELL_LAT);
-    const r1 = Math.floor((maxLat + padLat) / CELL_LAT);
-    const c0 = Math.floor((minLon - padLon) / CELL_LON);
-    const c1 = Math.floor((maxLon + padLon) / CELL_LON);
-    for (let r = r0; r <= r1; r++) {
-      for (let c = c0; c <= c1; c++) {
-        const cell=getOrCreateCell(cells,r,c);cell.buildings.push(b);
-        if(b.interiorCeilingM!==undefined)cell.interiorCaps.push(b);
-      }
-    }
-  }
-
-  return {bundle, cells};
-}
-
-function isPointInPolygonDeg(
-  lat: number,
-  lon: number,
-  ring: ReadonlyArray<readonly [number, number]>
-): boolean {
-  let inside = false;
-  const n = ring.length;
-  for (let i = 0, j = n - 1; i < n; j = i++) {
-    const yi = ring[i][0];
-    const xi = ring[i][1];
-    const yj = ring[j][0];
-    const xj = ring[j][1];
-    const intersect =
-      yi > lat !== yj > lat && lon < ((xj - xi) * (lat - yi)) / (yj - yi + 1e-15) + xi;
-    if (intersect) inside = !inside;
-  }
-  return inside;
-}
+import {buildSpatialIndex,type IndexedChunk} from './worldCollisionIndex.ts';
+import {isPointInPolygonDeg} from './collisionFootprintMath.ts';
+import {resolveHorizontalContact} from './horizontalCollisionResolution.ts';
+import type {ChunkCollisionBundle,CollisionStats,HorizontalResolveResult} from './worldCollisionTypes.ts';
+// Existing builders and tests import these contracts from the registry facade.
+export type {SurfaceStripCollider,SurfaceDiskCollider,BarrierSegmentCollider,BuildingCollider,
+  ChunkCollisionBundle,CollisionStats,HorizontalResolveResult} from './worldCollisionTypes.ts';
 
 export class WorldCollisionSystem {
   private readonly contactEvidence=new ContactEvidenceStore();
@@ -636,170 +419,10 @@ export class WorldCollisionSystem {
     };
   }
 
-  /**
-   * Resolves horizontal movement against vertical safety barriers (canal
-   * railings, bridge parapets, seawalls) AND solid 3D building footprints using
-   * 2-pass iterative 2D capsule pushout so the character slides cleanly along
-   * walls and railings. Limits: finite fixed-step contacts, not full 3D CCD.
-   */
-  resolveHorizontalMovement(
-    fromLat: number,
-    fromLon: number,
-    toLat: number,
-    toLon: number,
-    altM: number,
-    radiusM = 0.34
-  ): HorizontalResolveResult {
-    const {metersPerLat:mPerLat,metersPerLon:mPerLon}=this.activeChunkIds.size===0?
-      {metersPerLat:1,metersPerLon:1}:localWgs84Metric(toLat);
-    let curLat = toLat;
-    let curLon = toLon;
-    let blocked = false;
-    let hitKind: HorizontalResolveResult['hitKind'] = null;
-    let lastNx = 0;
-    let lastNy = 0;
-
-    const charFootY = altM + 0.14;
-    const charHeadY = altM + 1.68;
-
-    for (let pass = 0; pass < 2; pass++) {
-      let passHit = false;
-      const cellKey = packCellKey(Math.floor(curLat / CELL_LAT), Math.floor(curLon / CELL_LON));
-
-      for (const id of this.activeChunkIds) {
-        const entry = this.indexed.get(id);
-        if (!entry) continue;
-        const cell = entry.cells.get(cellKey);
-        if (!cell) continue;
-
-        // A. Linear barriers (canal railings, bridge parapets, coastal seawalls)
-        for (let i = 0; i < cell.barriers.length; i++) {
-          const bar = cell.barriers[i];
-          if(charHeadY<Math.min(bar.baseElevM,bar.endBaseElevM??bar.baseElevM)||charFootY>Math.max(bar.topElevM,bar.endTopElevM??bar.topElevM))continue;
-
-          const ax = (bar.lon1 - curLon) * mPerLon;
-          const ay = (bar.lat1 - curLat) * mPerLat;
-          const bx = (bar.lon2 - curLon) * mPerLon;
-          const by = (bar.lat2 - curLat) * mPerLat;
-          // Resolve finite contacts in metres. The original projected-endpoint
-          // plane test could use a different intersection than the actual step.
-          const fromX=(fromLon-curLon)*mPerLon,fromY=(fromLat-curLat)*mPerLat;
-          const stepDist=Math.hypot((toLon-fromLon)*mPerLon,(toLat-fromLat)*mPerLat);
-          const contact=finiteBarrierContact(ax,ay,bx,by,fromX,fromY,
-            radiusM+bar.thicknessM*.5,pass===0&&stepDist<4.5);
-          if(!contact)continue;
-          // Height must be evaluated at the actual finite contact, especially
-          // on adjacent switchback ramps at different elevations.
-          const base=bar.baseElevM+((bar.endBaseElevM??bar.baseElevM)-bar.baseElevM)*contact.t;
-          const top=bar.topElevM+((bar.endTopElevM??bar.topElevM)-bar.topElevM)*contact.t;
-          // A short masonry sill may nearly meet the capsule's 0.14 m foot clearance
-          // on a graded tread. Limit tangent tolerance to short masonry only.
-          const sillTolerance=(bar.kind==='building_wall'&&top-base<=.151)? .005:0;
-          if(charHeadY<base||charFootY>top||(sillTolerance>0&&charFootY>=top-sillTolerance))continue;
-          this.contactEvidence.record({chunkId:id,kind:bar.kind,source:'barrier segment',lat:curLat,lon:curLon,altM,baseM:base,topM:top});
-          blocked=true;passHit=true;hitKind=bar.kind;
-          curLon+=contact.nx*contact.push/mPerLon;
-          curLat+=contact.ny*contact.push/mPerLat;
-          lastNx=contact.nx;lastNy=contact.ny;
-        }
-
-        // B. Solid 3D building polygon footprints (prevent wall penetration & interior entry)
-        const bPadLat = (radiusM + 0.5) / mPerLat;
-        const bPadLon = (radiusM + 0.5) / mPerLon;
-        for (let i = 0; i < cell.buildings.length; i++) {
-          const b = cell.buildings[i];
-          if (charHeadY < b.baseElevM || charFootY > roofVolumeTopAt(b,curLat,curLon)) continue;
-          if (
-            curLat < b.minLat - bPadLat ||
-            curLat > b.maxLat + bPadLat ||
-            curLon < b.minLon - bPadLon ||
-            curLon > b.maxLon + bPadLon
-          ) {
-            continue;
-          }
-
-          const ring = b.ring;
-          const inside = isPointInPolygonDeg(curLat, curLon, ring);
-          let bestDist = Infinity;
-          let bestPushX = 0;
-          let bestPushY = 0;
-
-          for (let e = 0; e < ring.length; e++) {
-            const p0 = ring[e];
-            const p1 = ring[(e + 1) % ring.length];
-            const ax = (p0[1] - curLon) * mPerLon;
-            const ay = (p0[0] - curLat) * mPerLat;
-            const dx = (p1[1] - p0[1]) * mPerLon;
-            const dy = (p1[0] - p0[0]) * mPerLat;
-            const lenSq = dx * dx + dy * dy;
-            if (lenSq < 0.04) continue;
-
-            const t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / lenSq));
-            const cx = ax + t * dx;
-            const cy = ay + t * dy;
-            const dist = Math.hypot(cx, cy);
-
-            if (inside) {
-              if (dist < bestDist) {
-                bestDist = dist;
-                if (dist > 1e-4) {
-                  // Push from interior point outward across nearest edge
-                  bestPushX = (cx / dist) * (dist + radiusM + 0.04);
-                  bestPushY = (cy / dist) * (dist + radiusM + 0.04);
-                } else {
-                  const len = Math.sqrt(lenSq);
-                  bestPushX = (dy / len) * (radiusM + 0.05);
-                  bestPushY = (-dx / len) * (radiusM + 0.05);
-                }
-              }
-            } else if (dist < radiusM) {
-              blocked = true;
-              passHit = true;
-              hitKind = 'building';
-              this.contactEvidence.record({chunkId:id,kind:'building',source:b.id+' '+b.name,lat:curLat,lon:curLon,altM,baseM:b.baseElevM,topM:roofVolumeTopAt(b,curLat,curLon)});
-              let nx: number;
-              let ny: number;
-              if (dist > 1e-4) {
-                // Vector from closest edge point toward player
-                nx = -cx / dist;
-                ny = -cy / dist;
-              } else {
-                const len = Math.sqrt(lenSq);
-                nx = dy / len;
-                ny = -dx / len;
-              }
-              const push = radiusM - dist + 0.015;
-              curLon += (nx * push) / mPerLon;
-              curLat += (ny * push) / mPerLat;
-              lastNx = nx;
-              lastNy = ny;
-            }
-          }
-
-          if (inside && bestDist < Infinity) {
-            blocked = true;
-            passHit = true;
-            hitKind = 'building';
-            this.contactEvidence.record({chunkId:id,kind:'building',source:b.id+' '+b.name,lat:curLat,lon:curLon,altM,baseM:b.baseElevM,topM:roofVolumeTopAt(b,curLat,curLon)});
-            curLon += bestPushX / mPerLon;
-            curLat += bestPushY / mPerLat;
-            const pl = Math.hypot(bestPushX, bestPushY) || 1;
-            lastNx = bestPushX / pl;
-            lastNy = bestPushY / pl;
-          }
-        }
-      }
-
-      if (!passHit) break;
-    }
-
-    return {
-      latDeg: curLat,
-      lonDeg: curLon,
-      blocked,
-      hitKind,
-      normalEast: lastNx,
-      normalNorth: lastNy,
-    };
+  /** Delegate horizontal physics while retaining registry state ownership. */
+  resolveHorizontalMovement(fromLat:number,fromLon:number,toLat:number,toLon:number,
+    altM:number,radiusM=.34):HorizontalResolveResult {
+    return resolveHorizontalContact(this.indexed,this.activeChunkIds,this.contactEvidence,
+      fromLat,fromLon,toLat,toLon,altM,radiusM);
   }
 }

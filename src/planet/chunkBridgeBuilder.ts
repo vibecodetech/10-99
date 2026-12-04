@@ -29,9 +29,20 @@
  *   - Linear short connector preserves approach datum; no claim of full route acceptance.
  *   - v0.1.32 all detailed vehicle bridges use roadDimensionPolicy.ts with topology;
  *     named section evidence remains, tests road-dimension-policy.ts and bridge-parity.ts.
+ * R47: bounded fallback abutment stations; chunkBridgeProfile.ts owns station query validation.
+ * L3 derived geometry, caller-owned buffers; local metres/geographic degrees.
+ * Public buildContinuousBridge, BridgeBuildContext; no IO or source mutation.
+ * Deterministic source topology, explicit station errors; does not establish surveyed
+ * absolute elevation, structure/flood clearance or owner acceptance.
+ * Depends on riverBridgeGrade.ts, chunkBridgeProfile.ts, chunkPedestrianBridge.ts,
+ * shortBridgeSupportPlan.ts; tests/bridge-profile-range.ts, R47 register. Candidate.
  * File: src/planet/chunkBridgeBuilder.ts; consumer chunkRoadBuilder.ts.
  * Tests: bridge-parity.ts, north-front-truck.ts; knowledge artifacts/dump-truck.md.
  * v0.1.39: provisional inland foundation seating, not surveyed foundation design.
+ * R45: riverBridgeGrade.ts classifies finite elevated river crossings and
+ * prepares a shared bounded grade before either deck emitter. Legacy coastal
+ * section and structural approximations remain; no surveyed deck clearance.
+ * Tests: tests/inland-bridge-grade.ts; source evidence in R45 Master Register.
  * Short generic straight spans use a bounded visual foundation plan; reviewed
  * structures keep their existing foundation path. No surveyed design claim.
  * Limitations:
@@ -40,6 +51,8 @@
  */
 
 import {buildPedestrianOverpass} from './chunkPedestrianBridge.ts';
+import {findElevatedRiverCrossing,applyRiverBridgeGrade,RIVER_BRIDGE_GRADE_SPAN_M} from './riverBridgeGrade.ts';
+import type {ResolvedWaterwaySegment} from './chunkCorridorTypes.ts';
 import {planShortBridgeSupports} from './shortBridgeSupportPlan.ts';
 import {emitSwingBridgeSides} from './swingBridgeSideStructure.ts';
 import {emitSlopedBeam} from './chunkSlopedBeam.ts';
@@ -78,6 +91,8 @@ export interface BridgeBuildContext {
   metersPerLat: number;
   metersPerLon: number;
   bridgeAbutments?: Map<string, number>;
+  /** Actual resolved surface waterway topology, independent of render height. */
+  waterwaySegments?:readonly ResolvedWaterwaySegment[];
   landingSections?:LandingSections;
   toLocal: (lat: number, lon: number) => {
     east: number;
@@ -94,13 +109,18 @@ export function buildContinuousBridge(
 ): void {
   // Integral mapped sidewalks are emitted once by their physical parent bridge.
   if(isIntegratedSwingWalkway(road))return;
-  const {pts, totalLen, maxGroundAsl, minGroundAsl} = buildPolylinePoints(road,ctx.toLocal,isPedestrianOverpass(road)?2:Infinity);
+  // Highway footpaths and elevated river crossings require distinct grade
+  // policies. Use actual finite topology before interpreting source height.
+  const riverCrossing=findElevatedRiverCrossing(road,ctx);
+  const pedestrian=isPedestrianOverpass(road);
+  const {pts, totalLen, maxGroundAsl, minGroundAsl} = buildPolylinePoints(road,ctx.toLocal,pedestrian?2:riverCrossing?RIVER_BRIDGE_GRADE_SPAN_M:Infinity);
   if (pts.length < 2 || totalLen < 0.35) return;
+  if(riverCrossing)applyRiverBridgeGrade(pts,totalLen,ctx.bridgeAbutments);
 
-  if (isPedestrianOverpass(road)) {
-    buildPedestrianOverpass(road, pts, totalLen, maxGroundAsl, ctx);
+  if (pedestrian) {
+    buildPedestrianOverpass(road, pts, totalLen, maxGroundAsl, ctx,Boolean(riverCrossing));
   } else {
-    buildVehicularBridge(road, pts, totalLen, maxGroundAsl, minGroundAsl, ctx);
+    buildVehicularBridge(road, pts, totalLen, maxGroundAsl, minGroundAsl, ctx,Boolean(riverCrossing));
   }
 }
 
@@ -110,7 +130,8 @@ function buildVehicularBridge(
   totalLen: number,
   maxGroundAsl: number,
   minGroundAsl: number,
-  ctx: BridgeBuildContext
+  ctx: BridgeBuildContext,
+  riverGradePrepared:boolean
 ): void {
   // Use the same width policy as road topology, including historical section
   // evidence and ordinary class defaults. No independent bridge width guess.
@@ -121,7 +142,9 @@ function buildVehicularBridge(
   const lowerName = (road.name || '').toLowerCase();
   const isSwingBridge = lowerName.includes('swing');
   // A short mapped canal span may have only land-side endpoint DEM samples.
-  const spansWater = minGroundAsl < 0.35 || isSwingBridge || isNorthFront;
+  // Grade admission and section appearance are separate. Newly sampled
+  // inland spans must not acquire unsupported generic trusses or sidewalks.
+  const spansWater = !riverGradePrepared&&minGroundAsl < 0.35 || isSwingBridge || isNorthFront;
   const walkWidth=isMappedSwing?SWING_SECTION.walkwayM:1.15;
   const walkGap=isMappedSwing?SWING_SECTION.innerGapM:isNorthFront?0:.075;
   const walkStep=isNorthFront?.16:.24;
@@ -145,7 +168,9 @@ function buildVehicularBridge(
       ? Math.min(1.85, Math.max(0.75, totalLen * 0.028))
       : Math.min(1.0, Math.max(0.35, totalLen * 0.018));
 
-  for (const p of pts) {
+  // Preserve the legacy coastal and non-river profile. For a mapped inland
+  // crossing the shared endpoint-constrained grade is already prepared.
+  if(!riverGradePrepared)for (const p of pts) {
     const u = totalLen > 0.1 ? p.arcM / totalLen : 0.5;
     const camber = Math.sin(u * Math.PI);
     const linearEndAsl = startEndAsl * (1 - u) + endEndAsl * u;
@@ -324,8 +349,12 @@ function buildVehicularBridge(
     totalLen, spansWater ? walkOuter * 2 : width, pts.length,
     isNorthFront || isMappedSwing || isSwingBridge,
   );
+  // Even a very short nonstandard span must not request a station beyond
+  // its endpoint. Keep the existing setback on ordinary spans; the smaller
+  // midpoint-limited setback handles sub-metre fallback geometry.
+  const setbackM=Math.min(.5,totalLen/2);
   const abutments = shortSupports?.abutments ??
-    [0.5, Math.max(0.5, totalLen - 0.5)].map(stationM => ({stationM, depthM: 2.2, widthM: width + 2.4}));
+    [setbackM,totalLen-setbackM].map(stationM => ({stationM, depthM: 2.2, widthM: width + 2.4}));
   for (const ab of abutments) {
     const p = sampleSpanPoint(pts, ab.stationM), dir = sampleSpanTangent(pts, ab.stationM);
     // Inland foundations seat beneath local terrain, not ocean level.

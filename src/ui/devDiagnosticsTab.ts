@@ -21,6 +21,8 @@
  * Floor inspector reports emitted vs represented storeys; not owner accessibility acceptance.
  * Issue #1; tests building-two-storeys.ts; CHANGELOG.md v0.1.22-alpha.
  * Unreleased engineering diagnostics; tests/horizontal-contact-evidence.ts.
+ * R67 displays native patch review status from LocalEnvironment through StreamingDiagnostics;
+ * explicitly not installed in live terrain. Tests player-terrain-patch-review.ts.
  * Limitations:
  *   - Updated only when the developer drawer is open.
  */
@@ -54,6 +56,7 @@ export class DevDiagnosticsPanel {
   private diagMemEl!: HTMLSpanElement;
   private diagFrameEl!: HTMLSpanElement;
   private diagCoverageEl!: HTMLSpanElement;
+  private diagNativeTerrainReviewEl!: HTMLSpanElement;
   private diagBuildEl!: HTMLSpanElement;
   private diagFlightDistanceEl!: HTMLSpanElement;
   private diagTilesEl!: HTMLSpanElement;
@@ -106,6 +109,7 @@ export class DevDiagnosticsPanel {
     // CPU timing and structural frontier checks do not assert GPU visual parity.
     this.diagFrameEl.textContent=diag.frameMs===undefined?'N/A':diag.frameMs.toFixed(1)+' ms · session max '+(diag.maxFrameMs??0).toFixed(1)+' ms';
     this.diagCoverageEl.textContent=diag.terrainCoverageFailures===undefined?'N/A':diag.terrainCoverageFailures+' structural frontier failures';
+    this.diagNativeTerrainReviewEl.textContent=diag.nativeTerrainReview??'Disabled (research only)';
     this.diagBuildEl.textContent=diag.terrainBuildMs===undefined?'N/A':diag.terrainBuildMs.toFixed(1)+' ms · '+(diag.terrainBuildCount??0)+' tiles built';
     this.diagFlightDistanceEl.textContent=diag.flightDistanceM===undefined?'—':formatDistance(diag.flightDistanceM)+' integrated';
     this.diagMemEl.textContent =
@@ -205,6 +209,7 @@ export class DevDiagnosticsPanel {
     this.diagFrameEl=this.createMetricRow(perfSec,'Frame Time','N/A');
     this.diagCoverageEl=this.createMetricRow(perfSec,'Terrain Frontier','N/A');
     this.diagBuildEl=this.createMetricRow(perfSec,'Terrain CPU Build','N/A');
+    this.diagNativeTerrainReviewEl=this.createMetricRow(perfSec,'Native terrain review','Disabled (research only)');
     this.diagFlightDistanceEl=this.createMetricRow(perfSec,'Flight Distance','—');
     this.diagMemEl = this.createMetricRow(perfSec, 'JS Heap Memory', 'N/A');
     this.diagTilesEl = this.createMetricRow(perfSec, 'Terrain Tiles', '0');

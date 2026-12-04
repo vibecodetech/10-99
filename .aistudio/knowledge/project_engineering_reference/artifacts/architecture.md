@@ -98,3 +98,54 @@ System-level responsibility flow; exact calls and intermediate LocalEnvironment 
 ## v0.1.12-alpha — residency/query ownership correction
 
 [Repository](../../../../src/world/narcoWorldRepo.ts) separates renderer demand, explicit preload and read-only street inspection. Map/HUD inspection cannot alter active residency or trigger new IO. [Chunk GPU manager](../../../../src/planet/narcoChunk3dManager.ts) derives its revision from actual neighborhood/geometry and visibility transitions, not any unrelated repository notification; localEnvironment.ts and earthSceneScript.ts consume revision for patch rebuild, minimap and settling. Hidden manager deactivates child groups and collision and releases demand; canal, bridge, building and occupancy queries return empty while hidden; warm GPU assets retained, reentry reactivates existing compatible bundles. No change to 1:1 geometry, collision algorithms or data. Full GPU scheduling and frame timing remain unmeasured. See [persistence](persistence.md), [tests](../../../../tests/chunk-ram-cache.ts), CHANGELOG.md.
+
+## R61 — interchangeable project-owned delivery adapters (research)
+```mermaid
+flowchart TD
+  L2[Immutable RHE2/GUG1 packs] --> D[Reviewed descriptor and chunk hashes]
+  D --> H[Exact HTTP 206 transport]
+  D --> S[Manifest-addressed static 200 objects]
+  H --> V[Shared authenticated range cache]
+  S --> V
+  V --> T[Async terrain and geoid samplers]
+  T --> N[Shared ellipsoidal normalization]
+  N -. pending integration .-> W[Production terrain authority]
+```
+Transport paths are explicit alternatives, not fallback; no external geographical APIs. Only local loopback transport tested. Cloudflare static limits motivate bounded objects; no infrastructure mutation or deployment. [R61 register](milestone-1-master-repair-register-r61.txt).
+
+
+## R62 — shared geographical streaming resource admission (experimental)
+```mermaid
+flowchart TD
+  A[Reviewed HTTP or local pack descriptor] --> R[Authenticated range reader]
+  B[Explicitly shared session budget] --> R
+  R --> C[Per-reader cache reservation]
+  R --> O[Read output and borrowed-chunk lease]
+  R --> Q[Bounded FIFO chunk queue]
+  Q --> I[Aggregate active chunk and byte leases]
+  I --> V[Transport and checksum verification]
+  V --> C
+  C --> N[Native terrain and geoid queries]
+  N -. pending production wiring .-> W[World terrain authority]
+```
+`src/world/terrainStreamingBudget.ts` owns count and byte limits across admitted readers sharing one instance. `authenticatedTerrainRange.ts` reserves the maximum actual cache payload on admission, output plus a borrowed native chunk per active read, and twice each active chunk's byte extent through transport and verification. The range reader retains a closed reader's cache reservation until all pending chunks and reads settle. `httpAuthenticatedTerrainRange.ts` forwards the optional shared instance for both transport variants. Queue saturation explicitly rejects; queued cancellation removes work immediately, active cancellation keeps allocation until settlement. No cross-pack content deduplication, priority/preemption, pending manifest admission budget, GPU/scene memory, or global application wiring; caller-retained output and browser/crypto buffers outside these logical reservations. Both actual local HTTP modes passed 309 worldwide and 265 regional controls plus eight concurrent byte comparisons each. [R62 register](milestone-1-master-repair-register-r62.txt), [multi-pack regression](../../../../tests/terrain-streaming-budget.ts).
+
+## R63 — pre-hash admission and locality-ordered normalization (experimental)
+`terrainStreamingBudget.ts` now counts a pending descriptor admission as a reader plus an active read charged for the explicit descriptor snapshot. `authenticatedTerrainRange.ts` reserves before authentication, releases on all verification/factory failures and transfers synchronously to the cache lease without an intervening await. `httpAuthenticatedTerrainRange.ts` binds transport using the sole verified descriptor; eliminates the second digest. This supersedes R62's pending-manifest accounting gap. `nativeTerrainQueryBatch.ts` validates/captures all tuples once, orders by caller-defined locality and preserves original indices; `maskedTerrainQueryBatch.ts` keeps its native tile plan and public result shape. `asyncGeoidUndulationGrid.ts` groups by authenticated lower-corner chunk; `asyncEllipsoidalTerrainSampler.ts` uses an admitted source batch when available (sequential scalar fallback), preserves null/out-of-world coverage and batches only valid terrain's geoid requests. One bounded batch per sampler, no parallel fanout or new cache. Existing per-query limits and shared numerical contracts retained. No production session, cross-reader deduplication, priority, GPU or collision integration. [R63 register](milestone-1-master-repair-register-r63.txt).
+
+
+## R64 — shared masked source ownership before async query publication
+The verified range reader records actual budget identity in a private weak map. Cache reservation now precedes external transport factory invocation and rolls back on factory failure. Shared masked mosaic plan checks source contracts and overlap budget, then each sync/async caller compares every duplicate native node before exposing canonical ownership. Async mosaic reuses existing range/heightfield/geoid/budget infrastructure, supports scalar and bounded native-tile-ordered batches, no new cache. Caller owns range lifecycle; closed constituent invalidates the whole mosaic. No partial publication, session-wide automatic shutdown, production catalogue, renderer or collision integration. See [R64 register](milestone-1-master-repair-register-r64.txt).
+
+
+## R65 — shared authenticated corner frontier
+`asyncNativeTerrainBatch.ts` separates query dependency scheduling from range integrity, geographical layout and interpolation. Per query, only its first unresolved nonzero-weight corner is eligible; lowest ready chunk key is selected via a min-heap, and all ready corners in that key are processed sequentially. Single-pack `chunkIndex` exposes starting authenticated chunk; mosaic includes canonical owner ordinal and explicit no-owner key. Unaligned node bytes remain handled by the range reader. The frontier preserves original caller result positions, same-query null/error order and shared arithmetic; different queries may interleave, so earliest cross-query failure can differ. Logical transient query state O(n) for <=8192 queries/<=32768 corner visits; not part of payload accounting, no new geographical cache or unbounded parallel fanout. One batch counts as an active operation. Existing geoid locality unchanged. See [R65 register](milestone-1-master-repair-register-r65.txt).
+
+### R66 — reviewed catalogue/session composition boundary (experimental)
+The independently trusted catalogue SHA binds explicit immutable asset identities; catalogue parsing does not fetch or automatically choose geography. The release-stage verifier owns exact filesystem/byte verification only. Session composition owns selected range readers, descriptor retrieval under shared budget, metadata binding, same-product mosaic admission, geoid matching and lifetime closure. Existing readers retain numerical sampling and verified cache ownership. Production terrain authority still needs to own player-demand selection, priorities, region generation, mesh/collision and LOD; neither a successfully staged catalogue nor session admission grants gameplay authority. See world-reconstruction.md and R66 register.
+
+## R67 — player-demand local terrain candidate integration (experimental)
+`earthSceneScript.ts` supplies its actual playing focus to `localEnvironment.ts`; visible patch anchors/revisions select one bounded `PlayerTerrainPatchReview` demand. `microTerrainGrid.ts` owns the same 620 m square 64/128-segment topology, immutable chart inputs and colors as the former inline constructor. `nativeTerrainPatch.ts` builds candidate positions through `LocalTerrainFrame`, validating every coordinate before I/O, immutable coordinates, result snapshots, sequential <=8192-query batches, <=16641 vertices, 512-vertex cooperative CPU slices; publish only complete coverage. `playerTerrainPatchReview.ts` owns one worker, one latest pending request, cancellation/supersession, session lifetime and candidate buffer. On altitude/title/disposal suspend and close; failures explicit, no retry on identical failed demand, no stale publication. `terrainReviewSession.ts` admits explicit build configuration and independently trusted catalogue through bounded same-origin static HTTP, DTM-only ground selection and matching geoid; at most 8 terrain packs plus one geoid, shared 36 MiB cache reservation ceiling. `StreamingDiagnostics`/F2 show review status. Existing live `GeospatialPipeline`, infrastructure, hydrology, player support, render and collision remain authoritative. No live mesh install, automatic coverage index, production release, or actual browser execution. Existing oversized EarthSceneScript is a tracked orchestrator refactor candidate; R67 adds only forwarding and diagnostic wiring, extracts geometry/lifecycle rather than growing a second responsibility in the orchestrator.
+
+## R68 — shared vertical height contract and catalogue extent
+`physicalVerticalReference.ts` owns explicit datum records and relative height arithmetic (not source identity); `terrainVerticalContract.ts` owns reviewed source/geoid admission; sync/async adapters expose reference records, numeric wrappers preserve legacy public results. `terrainCatalogueSession.ts` owns cancellation lifetime. `nativeTerrainPatch.ts` uses `LocalTerrainFrame.pointEllipsoidal` and retains source/ellipsoid arrays on complete candidate, `playerTerrainPatchReview.ts` selects the detailed session method and isolates copies. No live authority transfer. `terrainAssetCatalogue.ts` retains authenticated byteLength, `terrainReviewSession.ts` binds config extent to it. Tests physical-vertical-reference.ts, terrain-asset-catalogue.ts, player-terrain-patch-review.ts. See R68 register/geodesy-physics.
