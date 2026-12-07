@@ -152,3 +152,13 @@ R97 final static map: 756 authored files; full local validation exit 0, 198/198 
 
 ### R98 — resource/lifecycle scope
 New modules `src/world/streaming/byteLeasePool.ts` and `src/planet/terrainBufferStorage.ts` isolate byte admission from renderer/cache policy. Sector cache identity and repository verification wiring audited. Scope excludes existing unrelated legacy oversize and full runtime semantic mapping. See R98 governed LOC evidence and regenerated map.
+
+
+### R99 — optional resource ownership and re-audit
+Actual R98 mirror backlog and map/actor demand conflicts reproduced. First map repair also reproduced repeated optional eviction churn, corrected with request-local retention and required eviction precedence. New narrowly scoped `chunkInspectionView.ts`; `deferredChunkMirror.ts` rewritten as one optional work owner, cache victim policy reused, repository/UI wiring and two regression files updated. Runtime source is frozen for final validation; actual governed LOC, static map and final evidence in R99 register. Existing legacy oversized modules, full semantic dependency graph, source hydrology lifecycle, physical construction and performance gates remain open.
+
+R99 final map: 762 authored files; changed runtime modules 27–337 governed lines (TS5.8.3 leaf-token method), no scoped file over 500.
+
+
+### R100 — title UI responsibility split
+Extract title-only spawn fields and callback gating from legacy HudController; separate pure catalogue projection, dropdown and destination list view, and title CSS. No new oversized runtime module. New static inventory and actual governed-line counts in release evidence. The DOM fixture validates UI behavior but does not prove GPU, live world entry or reconstruction. Prior R99 repairs and unresolved Task 17 defects remain preserved.

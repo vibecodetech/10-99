@@ -217,3 +217,11 @@ The explicit owner Commit command authorizes publication of the verified R70–R
 
 ### R98 — owner-authorized release checkpoint (0.1.125-alpha)
 The owner Commit command authorizes the exact cumulative R93–R98 candidate plus release metadata. [Complete R98 register](artifacts/milestone-1-master-repair-register-r98.txt) retains the original engineering evidence; GitHub ref, CI and served release identity are separate gates. No main merge, production promotion or final milestone acceptance is implied.
+
+
+### R99 — optional workload and map demand isolation (uncommitted)
+[Complete R99 Master Repair Register](artifacts/milestone-1-master-repair-register-r99.txt) · [Hierarchical streaming](artifacts/hierarchical-world-streaming.md) · [Persistence](artifacts/persistence.md) · [Validation](artifacts/validation.md). Verified R98 Cloudflare checkpoint. Bound optional mirrors, preserve required actor/destination demand during map inspection and prevent optional footprint churn. No new asset coverage, commit or deployment.
+
+
+### R100 — title destination entry
+See [gameplay](artifacts/gameplay.md), [architecture](artifacts/architecture.md), [validation](artifacts/validation.md), and [R100 repair register](artifacts/milestone-1-master-repair-register-r100.txt). Owner-authorized v0.1.126-alpha checkpoint includes R99 and new title country/destination selection; source/physical acceptance distinct.

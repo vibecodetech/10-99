@@ -2,9 +2,19 @@
 
 The latest heading is the exact version displayed in the game title and HUD and in release.json. Each gameplay-affecting update increments the version. Commit SHA distinguishes exact builds, including documentation-only commits. No entry implies owner acceptance.
 
+## [0.1.126-alpha] — 2026-12-07
+
+### R100 — title destination selection and accumulated R99 repairs
+- Add searchable country/territory/region dropdown, country-scoped destination search, Cities/Towns/Villages/POIs/Vistas/Other places filter, and 60-record paging of the existing offline atlas and verified native index. Preserve exact WGS84 source coordinates and manual entry; label atlas versus mapped records and cross-border membership. Exclude orbital and linear-way entries other than named bridges. Native detailed coverage remains Belize; other regions may have atlas anchors only.
+- Route ordinary and XR title entry through the same validated coordinate selection and existing destination preparation, reject invalid inputs, freeze during ordinary entry, and preserve native keyboard actions. No external geographical requests or changes to permanent world assets. DOM fixture/CPU validation is distinct from live physical spawn acceptance.
+- Include the previously validated R99 bounded optional storage work and actor/map demand isolation. Historical R99 register retained; full scientific, terrain and GOV-005 acceptance gates remain open.
+
 ## [0.1.125-alpha] — 2026-12-07
 
 Owner-authorized R98 cumulative engineering checkpoint (R93–R98). Includes stage-relative camera, detail and collision fixes, bounded streaming admission, resident terrain support, and terrain buffer accounting. R98 immutable-source 200/200 regression evidence retained; release preflight and deployment are separate gates. No scientific, browser or owner acceptance implied.
+
+### R99 — uncommitted engineering candidate (release identity unchanged)
+- Replace unbounded deferred optional browser mirrors with settlement-held work leases. Separate map inspection/warm prefetch from required actor demand, with explicit read headroom and admission-local footprint retention to avoid repeated optional evictions; required loads retain precedence. Extend sampled work diagnostics and actual-cache regression coverage. No permanent assets, release identity, browser or deployment acceptance change. See R99 register.
 
 ### R98 — cumulative engineering repair
 - Retire obsolete sector-pack request identities, suppress stale errors and preserve work leases until settlement; conditional integrity rejection cannot invalidate a newer same-key pack. Add reusable byte leases and fixed-layout terrain backing-buffer accounting including detached staging/scratch; expose logical byte telemetry and test pressure without reducing mandatory root coverage. Default count and permanent assets unchanged; not process RAM/GPU, universal streaming or visual acceptance. See R98 register.

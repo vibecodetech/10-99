@@ -10,7 +10,10 @@
  * Units: monotonic milliseconds, chunk counts. Deterministic for injected clock.
  * Invariants: at most capacity records; never evict demanded or reserved ready chunks;
  * Reservations protect pending destination preparation without activating GPU or changing demand.
- * Consumer spawnPreparation.ts via narcoWorldRepo.ts; CHANGELOG.md v0.1.18-alpha.
+ * Consumer spawnPreparation.ts via narcoWorldRepo.ts; R99 streaming/chunkInspectionView.ts
+ * reads peek/hasPending/getWorkStats and canAdmitWithRetention without mutation.
+ * Optional retention applies only to that admission, never to required loads;
+ * CHANGELOG.md v0.1.18-alpha; R99.
  * old generation cannot publish, remove newer requests or set failure status.
  * Failure: capacity or cooldown returns null; loader failure recorded and reported.
  * R97: outstanding work retains admission through actual settlement across flush;
@@ -46,6 +49,8 @@ export class ChunkRamCache {
  getFailure(id:string):ChunkLoadFailure|undefined{return this.failures.get(id);}
  // Inspection must not refresh LRU or change the active neighborhood.
  peek(id:string):NarcoChunkData|null{return this.records.get(id)?.data??null;}
+ /** Deduplication inspection: no recency, generation or demand mutation. */
+ hasPending(id:string):boolean{return this.requests.has(id);}
  setDemand(ids:readonly string[]):void{
    if(this.protectedIds(ids).size>this.capacity)throw Error('Chunk demand plus reservation exceeds residency capacity');
    this.demand=new Set(ids);
@@ -65,16 +70,25 @@ export class ChunkRamCache {
    for(const reserved of this.reservations.values())for(const id of reserved)result.add(id);
    return result;
  }
- private makeRoom():boolean{
-   if(this.records.size<this.capacity)return true;
-   // Prefer old, undemanded completed records; do not evict pending IO.
+ /** Only completed records outside required and request-local retention may retire. */
+ private evictionCandidate(retained?:ReadonlySet<string>):ChunkRuntimeRecord|null{
    const protectedIds=this.protectedIds();
-   const victim=selectResidentVictim(this.records.values(),r=>r.data!==null&&!protectedIds.has(r.id),r=>r.lastUsedMs,r=>r.id);
+   return selectResidentVictim(this.records.values(),r=>r.data!==null&&!protectedIds.has(r.id)&&!retained?.has(r.id),r=>r.lastUsedMs,r=>r.id);
+ }
+ /** Read-only pressure check for optional views, not a persistent pin or lease. */
+ canAdmitWithRetention(retained:ReadonlySet<string>):boolean{
+   return this.records.size<this.capacity||this.evictionCandidate(retained)!==null;
+ }
+ private makeRoom(retained?:ReadonlySet<string>):boolean{
+   if(this.records.size<this.capacity)return true;
+   // Keep required demand, reservations and the admitting view's ready footprint.
+   // Required loads pass no view retention and can still retire map-only data.
+   const victim=this.evictionCandidate(retained);
    if(!victim)return false;
    victim.memoryState='UNLOADING';this.records.delete(victim.id);return true;
  }
  load(id:string,loader:(isCurrent:()=>boolean)=>Promise<ChunkLoadResult>,
-  publish:(data:NarcoChunkData)=>void,onFailure:(failure:ChunkLoadFailure)=>void,onReady:()=>void=()=>{}):Promise<NarcoChunkData|null>{
+  publish:(data:NarcoChunkData)=>void,onFailure:(failure:ChunkLoadFailure)=>void,onReady:()=>void=()=>{},retainedDuringAdmission?:ReadonlySet<string>):Promise<NarcoChunkData|null>{
    const rec=this.records.get(id);
    if(rec?.data){rec.lastUsedMs=this.now();return Promise.resolve(rec.data);}
    const pending=this.requests.get(id);if(pending)return pending;
@@ -85,7 +99,7 @@ export class ChunkRamCache {
    // Charge before evicting any ready entry. A flush must not create free IO slots.
    const releaseWork=this.work.tryAcquire();
    if(!releaseWork)return Promise.resolve(null);
-   if(!this.makeRoom()){releaseWork();return Promise.resolve(null);}
+   if(!this.makeRoom(retainedDuringAdmission)){releaseWork();return Promise.resolve(null);}
    const generation=this.generation;
    const record:ChunkRuntimeRecord={id,memoryState:'LOADING',data:null,lastUsedMs:this.now(),source:'none'};
    this.records.set(id,record);

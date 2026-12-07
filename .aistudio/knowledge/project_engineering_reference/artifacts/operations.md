@@ -167,3 +167,11 @@ GitHub compared identical to R92, Cloudflare exact R92 build success reconfirmed
 
 ### R98 owner-authorized release checkpoint — 2026-12-07
 Advance release identity to 0.1.125-alpha after exact R98 replay. Historical R98 full validation applies to the unmodified candidate; the release-only preflight must be recorded independently. Branch engineering/smoke-remediation; expected parent d3731d460617b93892f55dde84d858a995b10f93. No forced ref update, main merge, production promotion or owner acceptance.
+
+
+### R99 — baseline and candidate, 2026-12-07
+GitHub engineering head independently identical to 2c032f492762f825b6ed9b81a4917f07f7fd975e, exact R98 release tree f59df9478f17e99bc486a7828c8c3a077b49e92d. Cloudflare build 99248a3e-b230-4b36-b76b-d3662e32f4ba stopped success 2026-12-07T14:05:51.437Z; prescribed Node22.23.5, 200/200 geometry, 5382 records zero failures, preview engineering-smoke-remediation-10-99.10-99.workers.dev, unique 2e50ecad-10-99.10-99.workers.dev. Direct release.json DNS exit6, served identity NOT VERIFIED. All seven reporting automations paused. Local Node22.16.0 and existing locked installation reused; archive 105 package hashes reverified, physical install npm ls exit0. Fresh Chromium WebGL2 false. No new commit/version/deployment/promotion. Task17 open; R99 complete evidence in candidate archive.
+
+
+### R100 — owner-authorized title selector checkpoint (2026-12-07)
+Candidate version 0.1.126-alpha, parent 2c032f492762f825b6ed9b81a4917f07f7fd975e (R98). Prior branch compared identical; exact R98 Cloudflare build 99248a3e-b230-4b36-b76b-d3662e32f4ba succeeded. Preserve R99 candidate and evidence; version bump only at authorized publication. Local Node22.16.0 versus prescribed 22.23.5. DOM fixture passed with actual modules; full live WebGL/XR and served release separate. No main merge, production promotion or automation changes. Release tree/commit/build identities and final validation to be recorded in publication receipt.

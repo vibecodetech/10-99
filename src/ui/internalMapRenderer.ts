@@ -1,5 +1,10 @@
 /**
- * NARCO System B — 100% Internal Native Vector + Baked Raster Map Renderer
+ * File: src/ui/internalMapRenderer.ts — internal vector and baked raster map renderer
+ * Layer UI; owns canvas caches and drawing only; consumers fullMapView.ts, minimapView.ts.
+ * Public InternalMapRenderer, InternalMapRenderParams; WGS84 degrees/pixels.
+ * R99: inspection prefetch never sets physical demand. Missing fine chunks use
+ * existing overview layers; no external map requests. Tests chunk-inspection-demand.ts;
+ * knowledge persistence.md, hierarchical-world-streaming.md; browser draw unverified.
  *
  * Purpose:
  *   Composes NARCO's global relief basemap, baked Layer 2 Belize regional
@@ -136,7 +141,8 @@ export class InternalMapRenderer {
 
     if (layers.localStreets && zoom >= 11.2 && narcoWorldRepo.isInsideBelize(centerLat, centerLon)) {
       const radiusCells = isMinimap ? 1 : zoom < 13.5 ? 2 : 1;
-      const chunks = narcoWorldRepo.getActiveChunksAround(centerLat, centerLon, radiusCells);
+      // Both atlas and minimap request optional detail, not physical ownership.
+      const chunks = narcoWorldRepo.getInspectionChunksAround(centerLat, centerLon, radiusCells);
       drawBelizeChunksLayer(
         ctx,
         w,

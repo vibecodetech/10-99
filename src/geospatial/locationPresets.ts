@@ -2,7 +2,7 @@
  * File: src/geospatial/locationPresets.ts — curated developer teleport catalogue.
  * L1 embedded reference data; no terrain generation, geodetic constants, or runtime IO.
  * Depends on ./americasAtlas.ts (ALL_LOCATION_PRESETS), ../types.ts (LocationPreset).
- * Consumer: ../ui/devDrawerView.ts. Exports GLOBAL_LOCATIONS, readonly ordered presets.
+ * Consumers: ../ui/devDrawerView.ts, ./titleDestinationCatalogue.ts (ground destinations only). Exports GLOBAL_LOCATIONS, readonly ordered presets.
  * WGS84 degrees and legacy view-altitude metres; preserve all historical entries/order.
  * Separates atlas-dependent initialization from foundational physical constants.
  * No state mutation or failure fallback; atlas import errors propagate.

@@ -5,19 +5,23 @@
  * Responsibilities: create shell, controls and live telemetry display; delegate atlas/minimap/dev.
  * Non-responsibilities: physics, world persistence or release deployment.
  * Layer: frontend UI; owns DOM nodes and input presentation; consumes callbacks and telemetry.
- * Depends on: ../releaseVersion.ts, ../constants.ts, ../types.ts, ../geospatial/geospatialPipeline.ts,
+ * Depends on: ../releaseVersion.ts, ../world/narcoWorldRepo.ts, ../types.ts, ../geospatial/geospatialPipeline.ts,
+ * ./titleSpawnView.ts, ../geospatial/titleDestinationCatalogue.ts (types),
  * ./devDrawerView.ts, ./fullMapView.ts, ./minimapView.ts, ../planet collision/building contracts.
  * Public surface: HudController, HudCallbacks; UI updates do not mutate physics directly.
  * Units: WGS84 degrees, SI telemetry; customaryUnits.ts formats player display. UI lifecycle follows app mode.
  * Failures: callbacks own action errors; no remote version lookup; baked release identity.
  * R97/R98: expose terrain resident count, capacity, per-frame deferral and logical owned buffer bytes in telemetry;
  * sceneDiagnostics.ts owns measurement; no byte or GPU acceptance claim.
- * Tests: tests/browser/run_smoke.py, tests/scene-simulation-routing.ts. Knowledge: artifacts/operations.md, CHANGELOG.md.
+ * R100: title destination and coordinate presentation delegated to titleSpawnView.ts.
+ * Tests: tests/browser/title_destination_ui.py, tests/browser/run_smoke.py, tests/scene-simulation-routing.ts. Knowledge: artifacts/operations.md, CHANGELOG.md.
  * Status: implemented; existing UI decomposition and runtime verification remain open.
  */
 import {formatDistance,formatMph} from '../geodesy/customaryUnits.ts';
 import {GAME_VERSION} from '../releaseVersion.ts';
-import {DEFAULT_SPAWN_BELIZE} from '../constants.ts';
+import {narcoWorldRepo} from '../world/narcoWorldRepo.ts';
+import {TitleSpawnView} from './titleSpawnView.ts';
+import type {SpawnCoordinate} from '../geospatial/titleDestinationCatalogue.ts';
 import {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
 import {
   AppMode,
@@ -36,7 +40,7 @@ import {FullMapCallbacks, FullMapView} from './fullMapView.ts';
 import {MinimapView} from './minimapView.ts';
 
 export interface HudCallbacks {
-  onStartWorld: (latDeg: number, lonDeg: number) => void;
+  onStartWorld: (latDeg: number, lonDeg: number) => void | Promise<void>;
   onResume: () => void;
   onReturnToTitle: () => void;
   onEnterXr: () => void;
@@ -63,8 +67,7 @@ export class HudController {
   private readonly root: HTMLElement;
 
   private titleOverlay!: HTMLDivElement;
-  private spawnLatInput!: HTMLInputElement;
-  private spawnLonInput!: HTMLInputElement;
+  private titleSpawn!: TitleSpawnView;
   private hudShell!: HTMLDivElement;
   private crosshairEl!: HTMLDivElement;
   private toastEl!: HTMLDivElement;
@@ -147,49 +150,10 @@ export class HudController {
       </p>
     `;
 
-    // Configurable initial spawn coordinates (defaulting to Belize City)
-    const spawnBox = document.createElement('div');
-    spawnBox.className = 'spawn-config';
-    const spawnHeader = document.createElement('div');
-    spawnHeader.className = 'spawn-config-label';
-    spawnHeader.innerHTML = `
-      <span>Initial Spawn Coordinate</span>
-      <span class="tabular" style="color: var(--accent-amber);">Belize City, Belize</span>
-    `;
-    const latGrp = document.createElement('div');
-    latGrp.className = 'field-group';
-    latGrp.innerHTML = '<label for="spawn-lat">Latitude (°)</label>';
-    this.spawnLatInput = document.createElement('input');
-    this.spawnLatInput.id = 'spawn-lat';
-    this.spawnLatInput.className = 'ui-input';
-    this.spawnLatInput.value = DEFAULT_SPAWN_BELIZE.latDeg.toFixed(4);
-    latGrp.appendChild(this.spawnLatInput);
-
-    const lonGrp = document.createElement('div');
-    lonGrp.className = 'field-group';
-    lonGrp.innerHTML = '<label for="spawn-lon">Longitude (°)</label>';
-    this.spawnLonInput = document.createElement('input');
-    this.spawnLonInput.id = 'spawn-lon';
-    this.spawnLonInput.className = 'ui-input';
-    this.spawnLonInput.value = DEFAULT_SPAWN_BELIZE.lonDeg.toFixed(4);
-    lonGrp.appendChild(this.spawnLonInput);
-
-    spawnBox.append(spawnHeader, latGrp, lonGrp);
-
-    const actionRow = document.createElement('div');
-    actionRow.className = 'title-actions';
-    const startBtn = document.createElement('button');
-    startBtn.className = 'btn btn-primary';
-    startBtn.textContent = 'Enter World';
-    startBtn.addEventListener('click', () => this.triggerStartFromInputs());
-
-    const xrBtn = document.createElement('button');
-    xrBtn.className = 'btn';
-    xrBtn.textContent = 'Enter XR';
-    xrBtn.addEventListener('click', () => this.callbacks.onEnterXr());
-
-    actionRow.append(startBtn, xrBtn);
-    hero.append(spawnBox, actionRow);
+    // Reuse the verified offline index; the title form owns selection, not physical spawning.
+    this.titleSpawn = new TitleSpawnView(narcoWorldRepo.getNativeDestinationIndex(),
+      (lat,lon)=>this.callbacks.onStartWorld(lat,lon),()=>this.callbacks.onEnterXr(),message=>this.showToast(message));
+    hero.append(this.titleSpawn.element);
 
     const titleFooter = document.createElement('div');
     titleFooter.className = 'title-footer';
@@ -369,17 +333,10 @@ export class HudController {
     );
   }
 
-  triggerStartFromInputs(): void {
-    const lat = parseFloat(this.spawnLatInput.value);
-    const lon = parseFloat(this.spawnLonInput.value);
-    const validLat = Number.isFinite(lat)
-      ? Math.max(-89.9, Math.min(89.9, lat))
-      : DEFAULT_SPAWN_BELIZE.latDeg;
-    const validLon = Number.isFinite(lon)
-      ? Math.max(-180, Math.min(180, lon))
-      : DEFAULT_SPAWN_BELIZE.lonDeg;
-    this.callbacks.onStartWorld(validLat, validLon);
-  }
+  /** Ordinary and XR world entry use the same validated title coordinates. */
+  getTitleSpawnCoordinates(): SpawnCoordinate | null { return this.titleSpawn.coordinates(); }
+
+  triggerStartFromInputs(): void { void this.titleSpawn.start(); }
 
   setMode(mode: AppMode): void {
     this.titleOverlay.classList.toggle('hidden', mode !== 'title');

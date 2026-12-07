@@ -6,6 +6,7 @@
  * Consumer: earthSceneScript.ts. Exports bindSceneShortcuts; route existing keys only.
  * DOM key codes, geodetic degrees/metres passed through unchanged. Mode sampled on each event.
  * Explicit listener cleanup; interaction errors propagate. No browser acceptance implied.
+ * R100: preserve title controls keyboard ownership, including focused buttons.
  * Tests: tests/scene-input-routing.ts; gameplay.md, quality-register.md, CHANGELOG R93.
  * Status: uncommitted candidate.
  */
@@ -38,7 +39,9 @@ export function bindSceneShortcuts(canvas:HTMLCanvasElement,ctx:SceneShortcutCon
 
     const onKeyDown = (e: KeyboardEvent): void => {
       if (ctx.getAppMode() === 'title') {
-        if ((e.code === 'Enter' || e.code === 'Space') && !isTyping(e.target)) {
+        // Focused native buttons and dropdowns must retain their own keyboard actions.
+        const button = e.target instanceof HTMLElement && e.target.tagName === 'BUTTON';
+        if (!e.defaultPrevented && !e.repeat && (e.code === 'Enter' || e.code === 'Space') && !isTyping(e.target) && !button) {
           e.preventDefault();
           ctx.getHud()?.triggerStartFromInputs();
         }

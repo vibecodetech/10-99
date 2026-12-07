@@ -29,7 +29,13 @@ try{
  });
  const press=(code:string,repeat=false)=>win.dispatchEvent(Object.assign(new Event('keydown',{cancelable:true}),{code,repeat}));
  const take=(expected:string[])=>{assert.deepEqual(calls.splice(0),expected);};
- press('KeyE');press('Enter');take(['start']);mode='playing';
+ press('KeyE');press('Enter');take(['start']);
+ // Native title controls own Enter/Space and repeated shortcuts must not dispatch a second start.
+ for(const tag of ['BUTTON','INPUT','SELECT','TEXTAREA']){
+  const key=Object.assign(new Event('keydown',{cancelable:true}),{code:'Enter',repeat:false});
+  Object.defineProperty(key,'target',{value:new Element(tag)});win.dispatchEvent(key);
+ }
+ press('Enter',true);take([]);mode='playing';
  press('KeyQ');press('KeyQ',true);press('KeyG');take(['flight']);press('KeyQ');press('KeyE');take(['flight','door']);
  // Flight and overlays retain exclusive ownership of character actions.
  flight=true;press('KeyQ');press('KeyE');press('KeyT');take([]);flight=false;

@@ -5,7 +5,7 @@
  * Non-responsibilities: transport, asset data, priorities, cancellation, bytes, GPU,
  * persistent storage, or cache generation management.
  * Layer/state: L3; owns only live work counts and cumulative admission denials.
- * Depends on: ECMAScript. Consumers: ../chunkRamCache.ts, ../sectorPackCache.ts.
+ * Depends on: ECMAScript. Consumers: ../chunkRamCache.ts, ../sectorPackCache.ts, ../deferredChunkMirror.ts, ./chunkInspectionView.ts.
  * Exports WorkLeasePool, WorkLeaseStats. Units: integer operation counts.
  * Contract: acquire before scheduling; release only after actual settlement (or
  * before starting rejected work); no reset that could forget abandoned operations.
@@ -13,7 +13,7 @@
  * Deterministic synchronous accounting; no IO or external side effects.
  * Failure: invalid capacity throws; exhausted capacity returns null and increments
  * diagnostic counter. Idempotent releases cannot underflow or release another lease.
- * Tests: tests/world-streaming-leases.ts, tests/chunk-ram-cache.ts.
+ * Tests: tests/world-streaming-leases.ts, tests/chunk-ram-cache.ts, tests/deferred-chunk-mirror.ts.
  * Knowledge: hierarchical-world-streaming.md, persistence.md; GOV-005; CHANGELOG R97.
  * Status: candidate implementation, not deployed; byte and GPU budgets remain open.
  */

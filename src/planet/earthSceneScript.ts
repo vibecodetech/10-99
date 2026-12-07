@@ -44,6 +44,7 @@ import {restoreParkedActor} from './sceneFlightReturn.ts';
 /**
  * v0.1.17-alpha: E routes physical door interaction to localEnvironment.ts only during
  * ordinary player control; no door state ownership in this orchestrator. Tests building-openings.ts.
+ * R100: XR title entry consumes the validated title destination.
  * File: src/planet/earthSceneScript.ts; scene lifecycle and mode orchestration.
  * Owns scene coordination, not vehicle physics. SpawnPreparation owns request/lease/deadline;
  * LocalEnvironment prepares only physical neighborhood before final patch build. v0.1.18-alpha. Depends on vehicle/dumpTruckController.ts,
@@ -267,10 +268,10 @@ export class EarthSceneScript extends xb.Script {
 
   onXRSessionStarted(): void {
     if (this.appMode === 'title') {
-      this.enterPlayableWorld(
-        DEFAULT_SPAWN_BELIZE.latDeg,
-        DEFAULT_SPAWN_BELIZE.lonDeg,
-      );
+      // Respect the same title destination in XR; never substitute Belize for an invalid target.
+      const target = this.hud ? this.hud.getTitleSpawnCoordinates() : DEFAULT_SPAWN_BELIZE;
+      if (target) void this.enterPlayableWorld(target.latDeg, target.lonDeg);
+      else this.hud?.showToast('Choose a valid destination before entering the world.');
     }
     this.xrBridge.onSessionStarted();
   }

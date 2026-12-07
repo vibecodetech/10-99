@@ -4,7 +4,7 @@
  * Purpose:
  *   Provides instant, 100% internal geographical search, active street
  *   proximity matching, and reverse-inspection for the NARCO Earth Atlas,
- *   Minimap, and Location Dossier without external Nominatim or geocoder APIs.
+ *   Minimap, Location Dossier and title catalogue (source-backed BelCan alias) without external geocoder APIs.
  * Responsibilities:
  *   - Rank and query NARCO's Layer 2 Belize `search_index.json` combined with
  *     the embedded global settlements gazetteer.
