@@ -2,7 +2,19 @@
 
 The latest heading is the exact version displayed in the game title and HUD and in release.json. Each gameplay-affecting update increments the version. Commit SHA distinguishes exact builds, including documentation-only commits. No entry implies owner acceptance.
 
+## [0.1.127-alpha] — 2026-12-07
+
+### R102 — audited in-world search and destination lifecycle release (owner-authorized candidate)
+- Publish R101 shared title/atlas destination search, preserving street search, exact coordinates, physical preparation, map-demand isolation and failure/retry.
+- Reject repeated, composed and already-consumed discrete scene shortcuts; ensure destination reservation release exactly once and reject superseded construction results. Retire atlas listener/frame ownership and suppress late travel callbacks on disposal.
+- Desktop/XR title entry now shares an immutable target and busy gate; use the locked XR Blocks session manager rather than bypassing its event lifecycle. Managed-session ownership prevents duplicate entry; headset and live physical acceptance remain unverified.
+- Permanent world assets and dependency versions unchanged. Physical reconstruction and GOV-005 acceptance remain open.
+
 ## [0.1.126-alpha] — 2026-12-07
+
+### R101 — in-world destination search (uncommitted candidate, release identity unchanged)
+- Reuse the title destination catalogue in the existing M atlas search bar: searchable country selector, categories, paging, exact/manual coordinates, Show on map and Travel here. Preserve native street search, inspector and camera action. Independent DOM namespaces and form state; one shared catalogue.
+- Keep atlas controls and underlying HUD blocked during asynchronous travel, retain target on refusal/error, and close only after explicit success from existing safe destination preparation. No external geographic IO, new constructed assets, release or deployment change. CPU/DOM evidence is not live physical or GPU acceptance.
 
 ### R100 — title destination selection and accumulated R99 repairs
 - Add searchable country/territory/region dropdown, country-scoped destination search, Cities/Towns/Villages/POIs/Vistas/Other places filter, and 60-record paging of the existing offline atlas and verified native index. Preserve exact WGS84 source coordinates and manual entry; label atlas versus mapped records and cross-border membership. Exclude orbital and linear-way entries other than named bridges. Native detailed coverage remains Belize; other regions may have atlas anchors only.

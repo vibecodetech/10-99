@@ -8,7 +8,8 @@
  * Responsibilities:
  *   - Support pan, cursor-centered zoom, switchable `Street` / `Satellite` /
  *     `Terrain` views, overlay toggles, and quick scale presets.
- *   - Coordinate internal search and click-to-inspect via `fullMapInspector.ts`.
+ *   - Delegate native search/country browsing to atlasDestinationSearch.ts and click-to-inspect to fullMapInspector.ts.
+ *   - Hold the modal during asynchronous travel via atlasTravelGate.ts; never own actor pose.
  * Dependencies:
  *   - `./internalMapRenderer.ts`, `./fullMapInspector.ts`,
  *     `../geospatial/mercatorMath.ts`, `../world/narcoWorldRepo.ts`,
@@ -16,14 +17,18 @@
  * Invariants:
  *   - ZERO external geographical network calls; displays mandatory ODbL & Open
  *     DEM attribution in footer.
+ * R102: retire event listeners, frame scheduling and travel callbacks on disposal.
  * v0.1.40: atlasDrawPolicy.ts suppresses unchanged marker redraws; source/interaction invalidations remain.
  * Test: tests/terrain-atlas-query-parity.ts; browser performance not accepted.
  * Limitations:
- *   - Street-level building & road detail is complete across Belize; outside
+ *   - Detailed native construction is incomplete and localized to Belize; outside
  *     Belize renders global borders, highways, rivers, settlements, and relief.
  */
 
 import {atlasMarkerChanged} from './atlasDrawPolicy.ts';
+import {AtlasDestinationSearch} from './atlasDestinationSearch.ts';
+import {AtlasTravelGate} from './atlasTravelGate.ts';
+import type {TitleDestination} from '../geospatial/titleDestinationCatalogue.ts';
 import {DEFAULT_SPAWN_BELIZE} from '../constants.ts';
 import {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
 import {
@@ -40,7 +45,6 @@ import {
   drawAtlasInspectedPin,
   drawAtlasPlayerMarker,
   inspectAtlasCoordinate,
-  renderAtlasSearchDropdown,
   type InspectedSpot,
 } from './fullMapInspector.ts';
 import {
@@ -53,8 +57,9 @@ const MAX_ZOOM = 18.2;
 
 export interface FullMapCallbacks {
   onClose: () => void;
-  onTeleportCamera: (latDeg: number, lonDeg: number, altMeters: number) => void;
-  onSpawnCharacter: (latDeg: number, lonDeg: number) => void;
+  onTeleportCamera: (latDeg: number, lonDeg: number, altMeters: number) => Promise<boolean>;
+  onSpawnCharacter: (latDeg: number, lonDeg: number) => Promise<boolean>;
+  onTravelError: (error: unknown) => void;
   onBasemapChange?: (style: MapBasemapStyle) => void;
 }
 
@@ -65,8 +70,8 @@ export class FullMapView {
   private readonly ctx: CanvasRenderingContext2D;
   private readonly renderer: InternalMapRenderer;
 
-  private readonly searchInput: HTMLInputElement;
-  private readonly searchResultsEl: HTMLDivElement;
+  private readonly search: AtlasDestinationSearch;
+  private readonly travel: AtlasTravelGate;
   private readonly inspectorEl: HTMLDivElement;
   private readonly cursorCoordsEl: HTMLDivElement;
   private readonly scaleBarLabelEl: HTMLSpanElement;
@@ -87,7 +92,9 @@ export class FullMapView {
   private playerCoord: GeodeticCoord = {...DEFAULT_SPAWN_BELIZE};
   private playerHeadingDeg = 0;
   private inspected: InspectedSpot | null = null;
-  private rafScheduled = false;
+  private drawFrame: number | null = null;
+  private readonly eventScope = new AbortController();
+  private disposed = false;
   private unsubscribeRepo: (() => void) | null = null;
 
   private readonly layers: InternalMapLayerFlags = {
@@ -102,12 +109,14 @@ export class FullMapView {
 
   constructor(
     private readonly pipeline: GeospatialPipeline,
+    catalogue: readonly TitleDestination[],
     private readonly callbacks: FullMapCallbacks
   ) {
     this.renderer = new InternalMapRenderer(pipeline);
     this.element = document.createElement('div');
     this.element.className = 'full-map-overlay hidden';
     this.element.setAttribute('role', 'dialog');
+    this.element.setAttribute('aria-modal','true');
     this.element.setAttribute('aria-label', '10-99 Earth Atlas');
 
     this.canvas = document.createElement('canvas');
@@ -122,17 +131,19 @@ export class FullMapView {
     brand.className = 'full-map-brand';
     brand.innerHTML = `<span class="hud-brand">10-99 ATLAS</span><span class="full-map-sub">PERSISTENT 1:1</span>`;
 
-    const searchWrap = document.createElement('div');
-    searchWrap.className = 'full-map-search-wrap';
-    this.searchInput = document.createElement('input');
-    this.searchInput.type = 'text';
-    this.searchInput.className = 'ui-input full-map-search-input';
-    this.searchInput.placeholder = 'Search Belize cities, towns, villages, streets, peaks…';
-    this.searchInput.addEventListener('input', () => this.updateSearch());
-    this.searchInput.addEventListener('focus', () => this.updateSearch());
-    this.searchResultsEl = document.createElement('div');
-    this.searchResultsEl.className = 'full-map-search-results hidden';
-    searchWrap.append(this.searchInput, this.searchResultsEl);
+    // Block pointer/focus access to all atlas controls while retaining the visible modal.
+    const blocker=document.createElement('div');blocker.className='atlas-travel-blocker';
+    blocker.hidden=true;blocker.setAttribute('role','status');blocker.textContent='Preparing destination…';
+    this.travel = new AtlasTravelGate(busy=>{
+      for(const node of [this.canvas,topBar,layerPanel,bottomLeft,this.inspectorEl])node.inert=busy;
+      blocker.hidden=!busy;this.isDragging=false;this.canvas.classList.remove('dragging');
+      if(busy)this.element.setAttribute('aria-busy','true');else this.element.removeAttribute('aria-busy');
+    },()=>this.callbacks.onClose(),error=>this.callbacks.onTravelError(error));
+    this.search = new AtlasDestinationSearch(catalogue,{
+      onQuickHit:hit=>this.focusDestination(hit.lat,hit.lon,hit.category==='road'?16.2:hit.kind==='city'?13.8:14.5),
+      onInspect:target=>this.focusDestination(target.latDeg,target.lonDeg,14.5),
+      onTravel:target=>{void this.travel.run(()=>this.callbacks.onSpawnCharacter(target.latDeg,target.lonDeg));},
+    });
 
     const basemapSwitch = document.createElement('div');
     basemapSwitch.className = 'full-map-basemap-switch';
@@ -192,7 +203,7 @@ export class FullMapView {
     closeBtn.textContent = 'Close (M)';
     closeBtn.addEventListener('click', () => this.callbacks.onClose());
     actionsRow.append(centerBtn, closeBtn);
-    topBar.append(brand, searchWrap, basemapSwitch, presetRow, actionsRow);
+    topBar.append(brand, this.search.element, basemapSwitch, presetRow, actionsRow);
 
     const layerPanel = buildAtlasLayerPanel(this.layers, () => this.scheduleDraw());
 
@@ -233,7 +244,7 @@ export class FullMapView {
 
     this.inspectorEl = document.createElement('div');
     this.inspectorEl.className = 'full-map-inspector hidden';
-    this.element.append(this.canvas, topBar, layerPanel, bottomLeft, this.inspectorEl);
+    this.element.append(this.canvas, topBar, layerPanel, bottomLeft, this.inspectorEl, blocker);
 
     this.syncBasemapButtons();
     this.bindEvents();
@@ -241,6 +252,8 @@ export class FullMapView {
       if (this.open) this.scheduleDraw();
     });
   }
+
+  isTravelPending(): boolean {return this.travel.isPending();}
 
   isOpen(): boolean {
     return this.open;
@@ -261,6 +274,7 @@ export class FullMapView {
   }
 
   openMap(playerCoord: GeodeticCoord, playerHeadingDeg: number): void {
+    if (this.disposed || this.travel.isPending()) return;
     this.playerCoord = {...playerCoord};
     this.playerHeadingDeg = playerHeadingDeg;
     this.centerLat = clampMercatorLat(playerCoord.latDeg);
@@ -268,18 +282,24 @@ export class FullMapView {
     this.zoom = playerCoord.altMeters > 500 ? 9.5 : 15.2;
     this.inspected = null;
     this.inspectorEl.classList.add('hidden');
+    this.search.close();
     this.open = true;
     this.element.classList.remove('hidden');
     this.resizeCanvas();
     this.draw();
   }
 
-  closeMap(): void {
-    if (!this.open) return;
+  closeMap(): boolean {
+    // The scene must not re-enable movement while infrastructure preparation is pending.
+    if (this.travel.isPending()) return false;
+    if (!this.open) return true;
     this.open = false;
     this.isDragging = false;
-    this.searchResultsEl.classList.add('hidden');
+    this.canvas.classList.remove('dragging');
+    this.cancelDraw();
+    this.search.close();
     this.element.classList.add('hidden');
+    return true;
   }
 
   syncPlayer(playerCoord: GeodeticCoord, playerHeadingDeg: number): void {
@@ -297,30 +317,31 @@ export class FullMapView {
   }
 
   private scheduleDraw(): void {
-    if (!this.open || this.rafScheduled) return;
-    this.rafScheduled = true;
-    requestAnimationFrame(() => {
-      this.rafScheduled = false;
+    if (!this.open || this.disposed || this.drawFrame !== null) return;
+    this.drawFrame = requestAnimationFrame(() => {
+      this.drawFrame = null;
       this.draw();
     });
   }
 
+  /** Pending draw work belongs to the current map lifetime. */
+  private cancelDraw(): void {
+    if (this.drawFrame !== null) cancelAnimationFrame(this.drawFrame);
+    this.drawFrame = null;
+  }
+
   private bindEvents(): void {
+    const signal = this.eventScope.signal;
     window.addEventListener('resize', () => {
       if (!this.open) return;
       this.resizeCanvas();
       this.scheduleDraw();
-    });
+    }, {signal});
     this.element.addEventListener('mousedown', (e) => {
       e.stopPropagation();
-      if (
-        !this.searchInput.contains(e.target as Node) &&
-        !this.searchResultsEl.contains(e.target as Node)
-      ) {
-        this.searchResultsEl.classList.add('hidden');
-      }
-    });
-    this.element.addEventListener('wheel', (e) => e.stopPropagation(), {passive: true});
+      if(!this.travel.isPending())this.search.dismissOutside(e.target);
+    }, {signal});
+    this.element.addEventListener('wheel', (e) => e.stopPropagation(), {passive: true, signal});
     this.canvas.addEventListener('mousedown', (e) => {
       if (e.button !== 0) return;
       this.isDragging = true;
@@ -328,7 +349,7 @@ export class FullMapView {
       this.lastDragX = e.clientX;
       this.lastDragY = e.clientY;
       this.canvas.classList.add('dragging');
-    });
+    }, {signal});
     window.addEventListener('mousemove', (e) => {
       if (!this.open) return;
       if (this.isDragging) {
@@ -348,7 +369,7 @@ export class FullMapView {
           `${Math.abs(geo.lat).toFixed(5)}° ${geo.lat >= 0 ? 'N' : 'S'} · ` +
           `${Math.abs(geo.lon).toFixed(5)}° ${geo.lon >= 0 ? 'E' : 'W'} · Z${this.zoom.toFixed(1)}`;
       }
-    });
+    }, {signal});
     window.addEventListener('mouseup', (e) => {
       if (!this.open || !this.isDragging) return;
       this.isDragging = false;
@@ -358,7 +379,7 @@ export class FullMapView {
         this.inspectAt(geo.lat, geo.lon);
         this.scheduleDraw();
       }
-    });
+    }, {signal});
     this.canvas.addEventListener(
       'wheel',
       (e) => {
@@ -366,7 +387,7 @@ export class FullMapView {
         e.stopPropagation();
         this.zoomByDelta(e.deltaY > 0 ? -0.45 : 0.45, e.clientX, e.clientY);
       },
-      {passive: false}
+      {passive: false, signal}
     );
   }
 
@@ -396,15 +417,13 @@ export class FullMapView {
     );
   }
 
-  private updateSearch(): void {
-    renderAtlasSearchDropdown(this.searchInput.value, this.searchResultsEl, (hit) => {
-      this.centerLat = hit.lat;
-      this.centerLon = hit.lon;
-      this.zoom = hit.category === 'road' ? 16.2 : hit.kind === 'city' ? 13.8 : 14.5;
-      this.searchResultsEl.classList.add('hidden');
-      this.inspectAt(hit.lat, hit.lon);
-      this.scheduleDraw();
-    });
+  /** Clamp only the map projection, never the exact inspected/travel coordinate. */
+  private focusDestination(lat:number,lon:number,zoom:number):void {
+    this.centerLat=clampMercatorLat(lat);
+    this.centerLon=normalizeLon(lon);
+    this.zoom=zoom;
+    this.inspectAt(lat,lon);
+    this.scheduleDraw();
   }
 
   private inspectAt(latDeg: number, lonDeg: number): void {
@@ -414,7 +433,10 @@ export class FullMapView {
       this.playerCoord,
       this.pipeline,
       this.inspectorEl,
-      this.callbacks
+      {
+        onSpawnCharacter:(lat,lon)=>{void this.travel.run(()=>this.callbacks.onSpawnCharacter(lat,lon));},
+        onTeleportCamera:(lat,lon,alt)=>{void this.travel.run(()=>this.callbacks.onTeleportCamera(lat,lon,alt));},
+      }
     );
   }
 
@@ -474,6 +496,10 @@ export class FullMapView {
   }
 
   dispose(): void {
-    this.unsubscribeRepo?.();
+    if(this.disposed)return;
+    // Retire callbacks first, then remove the visual/input owner and all global listeners.
+    this.disposed=true;this.travel.dispose();this.closeMap();
+    this.eventScope.abort();this.unsubscribeRepo?.();this.unsubscribeRepo=null;
+    this.element.inert=true;this.element.remove();
   }
 }

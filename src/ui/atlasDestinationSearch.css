@@ -1,0 +1,21 @@
+/* File: src/ui/atlasDestinationSearch.css — atlas search panel layout.
+ * Consumers atlasDestinationSearch.ts/fullMapView.ts; linked by index.html. Uses shared
+ * picker styles and index.css tokens. CSS pixels; local scroll only, no world state/IO.
+ * Tests tests/browser/atlas_destination_ui.py; knowledge gameplay.md; R101 candidate. */
+.atlas-search-row { display: flex; align-items: center; gap: 6px; }
+.atlas-search-row .full-map-search-input { flex: 1; min-width: 0; }
+.atlas-destination-toggle { flex-shrink: 0; }
+.atlas-destination-panel { position: absolute; top: calc(100% + 6px); left: 0; width: min(440px, calc(100vw - 56px)); max-height: min(460px, 56vh); overflow-y: auto; padding: 12px; box-sizing: border-box; background: #101620; border: 1px solid var(--border-strong); border-radius: 8px; box-shadow: 0 14px 36px #04070dc7; z-index: 6; display: grid; gap: 8px; }
+.atlas-destination-panel[hidden] { display: none; }
+.atlas-destination-coordinates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.atlas-destination-coordinates .field-group { min-width: 0; }
+.atlas-destination-target { font-size: 12px; color: var(--accent-amber); overflow-wrap: anywhere; }
+.atlas-destination-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.atlas-destination-actions button:disabled { opacity: .45; cursor: not-allowed; }
+/* On intermediate and narrow screens reserve a full search row, avoiding right-edge overflow. */
+@media (max-width: 900px) { .full-map-search-wrap { flex-basis: 100%; max-width: 100%; min-width: 0; } .atlas-destination-panel { max-height: min(440px, 50vh); } }
+/* The toast is a sibling of the atlas under HudController; keep failures visible above the modal. */
+.full-map-overlay:not(.hidden) ~ .hud-toast { z-index: 80; }
+
+.atlas-travel-blocker { position: absolute; inset: 0; z-index: 60; display: grid; place-items: center; background: #04070d99; color: var(--text-primary); font-size: 15px; pointer-events: auto; }
+.atlas-travel-blocker[hidden] { display: none; }

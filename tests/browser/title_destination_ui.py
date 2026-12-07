@@ -68,7 +68,17 @@ def run(chromium, screenshot):
             query.fill('Antigua'); expect(destinations.locator('option')).not_to_have_count(0)
             destinations.select_option(index=0); expect(entry).to_be_enabled()
             assert page.evaluate('window.titleFixture.view.coordinates().latDeg') != 17.504664
-            xr.click(); assert len(page.evaluate('window.titleFixture.state.xr')) == 1
+            # A pending XR permission/entry request captures the same exact target and
+            # blocks ordinary entry as well as duplicate XR activation.
+            target=page.evaluate('window.titleFixture.view.coordinates()')
+            xr.click(); expect(entry).to_be_disabled();expect(xr).to_be_disabled()
+            assert page.evaluate('window.titleFixture.state.xr') == [target]
+            page.evaluate('window.titleFixture.view.start();window.titleFixture.view.startXr()')
+            assert page.evaluate('window.titleFixture.state.calls.length') == 1
+            assert len(page.evaluate('window.titleFixture.state.xr')) == 1
+            page.evaluate('window.titleFixture.state.xrPending.reject(new Error("XR permission denied"))')
+            expect(entry).to_be_enabled();expect(xr).to_be_enabled()
+            xr.click();page.evaluate('window.titleFixture.state.xrPending.resolve()');expect(entry).to_be_enabled()
             # Search without a match shows explicit empty results and does not alter the chosen target.
             query.fill('not-a-real-place-1234'); expect(destinations).to_be_disabled()
             expect(page.locator('.title-destination-pagination')).to_contain_text('No matching destinations')

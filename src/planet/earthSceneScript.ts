@@ -44,7 +44,7 @@ import {restoreParkedActor} from './sceneFlightReturn.ts';
 /**
  * v0.1.17-alpha: E routes physical door interaction to localEnvironment.ts only during
  * ordinary player control; no door state ownership in this orchestrator. Tests building-openings.ts.
- * R100: XR title entry consumes the validated title destination.
+ * R102: managed XR session and title entry share a captured target and exclusive form gate.
  * File: src/planet/earthSceneScript.ts; scene lifecycle and mode orchestration.
  * Owns scene coordination, not vehicle physics. SpawnPreparation owns request/lease/deadline;
  * LocalEnvironment prepares only physical neighborhood before final patch build. v0.1.18-alpha. Depends on vehicle/dumpTruckController.ts,
@@ -206,8 +206,9 @@ export class EarthSceneScript extends xb.Script {
         onStartWorld: (lat, lon) => this.enterPlayableWorld(lat, lon),
         onResume: () => this.setAppMode('playing'),
         onReturnToTitle: () => this.returnToTitle(),
-        onEnterXr: () =>
-          void this.xrBridge.requestXrSession((msg) => this.hud?.showToast(msg)),
+        onEnterXr: async (lat,lon) => {
+          if(await this.xrBridge.requestXrSession(msg=>this.hud?.showToast(msg))&&this.appMode==='title')await this.enterPlayableWorld(lat,lon);
+        },
         onTogglePerspective: () => this.truck.isDriving()?this.truck.toggleCamera():this.character.togglePerspective(),
         onSetUtcHours: (h) => this.atmosphere.setUtcHours(h),
         onToggleMute: () => {
@@ -261,19 +262,20 @@ export class EarthSceneScript extends xb.Script {
         onClose: () => this.closeFullMap(),
         onTeleportCamera: (lat, lon, alt) => this.teleportDeveloper(lat, lon, alt, false),
         onSpawnCharacter: (lat, lon) => this.teleportDeveloper(lat, lon, 0, true),
+        onTravelError: error=>{console.error('Atlas travel failed',error);this.hud?.showToast('Travel failed. Retry or inspect developer diagnostics.');},
       },
     );
     this.hud.setMode('title');
   }
 
-  onXRSessionStarted(): void {
-    if (this.appMode === 'title') {
-      // Respect the same title destination in XR; never substitute Belize for an invalid target.
-      const target = this.hud ? this.hud.getTitleSpawnCoordinates() : DEFAULT_SPAWN_BELIZE;
-      if (target) void this.enterPlayableWorld(target.latDeg, target.lonDeg);
-      else this.hud?.showToast('Choose a valid destination before entering the world.');
-    }
+  onXRSessionStarted(session?:XRSession): void {
     this.xrBridge.onSessionStarted();
+    // Managed title requests already own their captured coordinates. External SDK
+    // starts (e.g. offerSession) use the normal title gate rather than a second spawn.
+    if(this.appMode==='title'&&!this.xrBridge.ownsEntrySession(session)){
+      if(this.hud)this.hud.triggerStartFromInputs();
+      else void this.enterPlayableWorld(DEFAULT_SPAWN_BELIZE.latDeg,DEFAULT_SPAWN_BELIZE.lonDeg);
+    }
   }
 
   onXRSessionEnded(): void {
@@ -387,7 +389,7 @@ export class EarthSceneScript extends xb.Script {
 
   private closeFullMap(): void {
     if (!this.hud) return;
-    this.hud.fullMap.closeMap();
+    if(!this.hud.fullMap.closeMap())return;
     this.hud.setFullMapIndicator(false);
     this.character.setEnabled(this.appMode === 'playing' && !this.freeFlight.isActive()&&!this.truck.isDriving());
   }
@@ -439,17 +441,17 @@ export class EarthSceneScript extends xb.Script {
     lonDeg: number,
     altMeters: number,
     moveCharacter: boolean,
-  ): Promise<void> {
-    if(this.truck.isDriving()){this.hud?.showToast('Exit dump truck before teleporting.');return;}
+  ): Promise<boolean> {
+    if(this.truck.isDriving()){this.hud?.showToast('Exit dump truck before teleporting.');return false;}
     const camera = xb.core.camera as THREE.PerspectiveCamera;
     this.pipeline.prefetchElevation(latDeg, lonDeg, true);
     let deviation = 0;
     if (moveCharacter) {
-      if (!(await this.prepareSpawn(latDeg, lonDeg))) return;
+      if (!(await this.prepareSpawn(latDeg, lonDeg))) return false;
       this.freeFlight.setActive(false);
       deviation = this.spawnCharacter(latDeg, lonDeg);
       this.origin.setOrigin(this.character.positionEcef);
-      this.character.setEnabled(this.appMode === 'playing');
+      this.character.setEnabled(this.appMode === 'playing'&&!this.hud?.fullMap.isOpen());
       this.character.update(0.016, this.origin, camera, true);
       this.localEnv.invalidate();
       this.prewarmTerrain(camera,this.character.geodetic,this.character.positionEcef,true);
@@ -476,6 +478,7 @@ export class EarthSceneScript extends xb.Script {
     this.hud?.setDevActiveIndicator(true);
     const actual = moveCharacter ? this.character.geodetic : this.freeFlight.geodetic;
     this.hud?.showToast(`${deviation > 0.5 ? 'Safe fallback ' + deviation.toFixed(1) + ' m away: ' : 'Teleported to '}${actual.latDeg.toFixed(6)}°, ${actual.lonDeg.toFixed(6)}°`);
+    return true;
   }
 
   private getCurrentPointOnSurface(): GeodeticCoord {
@@ -555,6 +558,7 @@ export class EarthSceneScript extends xb.Script {
   }
 
   dispose(): void {
+    this.xrBridge.dispose();
     this.spawnPreparation.cancel();
     this.cleanupInputFns.forEach((fn) => fn());
     this.cleanupInputFns = [];

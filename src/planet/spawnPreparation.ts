@@ -13,6 +13,8 @@
  * consumed by tests/browser/spawn_diagnostics.py; no raw error strings in trace.
  * Console diagnostics are generation-scoped and never claim actual player spawn.
  * Failure: timeout/load/construct failure explicitly reports, never claims spawn.
+ * R102: the coordinator releases each acquired reservation exactly once and
+ * rejects a generation superseded during synchronous construction.
  * Limit: cannot preempt synchronous construction or abort shared source fetch.
  * Knowledge continuous-repair-loop.md, persistence.md; CHANGELOG.md v0.1.20-alpha.
  * Status experimental, browser acceptance pending.
@@ -37,7 +39,9 @@ export class SpawnPreparation{
  cancel():void{
   this.generation++;
   if(this.pending){
-   this.pending.release();this.pending.cancelWait();this.pending=null;
+   // Detach before calling external cleanup; a callback may synchronously reenter.
+   const retired=this.pending;this.pending=null;
+   retired.cancelWait();retired.release();
   }
  }
  async prepare(input:Request):Promise<boolean>{
@@ -57,7 +61,11 @@ export class SpawnPreparation{
   report('begin');
   try{
    // A lease protects ready destination records while the old view still streams.
-   release=input.reserve(input.ids);
+   const acquired=input.reserve(input.ids);
+   let released=false;
+   // Both cancellation and finally may request cleanup; the lease is owned here.
+   release=()=>{if(!released){released=true;acquired();}};
+   if(!current()){report('cancelled','superseded');return false;}
    this.pending={generation,release,cancelWait};
    input.notify('Loading destination...',0);
    await yieldTask();
@@ -98,7 +106,11 @@ export class SpawnPreparation{
    await yieldTask();
    if(!current()){report('cancelled','superseded');return false;}
    phase='construct';report('construct_begin');
-   input.construct();report('construct_end');return true;
+   input.construct();
+   // Construction itself can notify subscribers that supersede this request.
+   // Do not authorize an obsolete actor relocation after that notification.
+   if(!current()){report('cancelled','superseded');return false;}
+   report('construct_end');return true;
   }catch(error){
    if(current()){
     report('failure','exception');

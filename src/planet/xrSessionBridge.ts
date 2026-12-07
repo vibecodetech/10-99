@@ -1,8 +1,19 @@
+/**
+ * File: src/planet/xrSessionBridge.ts — XR Blocks renderer configuration and spatial UI.
+ * L3 adapter; owns renderer configuration/listeners, spatial card and managed request
+ * adapter, not actor placement or session transport. Depends on three, xrblocks,
+ * ../types.ts and xrEntryRequest.ts; consumer earthSceneScript.ts. Metres and WGS84
+ * degrees for telemetry. SDK WebXRSessionManager owns session start/end and events.
+ * R102: explicit managed session result; no direct renderer setSession bypass.
+ * Disposal retires pending request; actual headset capability/acceptance unverified.
+ * Tests xr-entry-request.ts; gameplay.md, CHANGELOG R102. Implemented, scoped CPU/DOM evidence.
+ */
 import * as THREE from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import * as xb from 'xrblocks';
 
 import {GeodeticCoord} from '../types.ts';
+import {XrEntryRequest} from './xrEntryRequest.ts';
 
 export interface XrSpatialCallbacks {
   onBelizeSpawn: () => void;
@@ -19,6 +30,7 @@ export class XrSessionBridge {
   private xrCard: xb.UICard | null = null;
   private xrStatusText: xb.UIText | null = null;
   private inXrSession = false;
+  private readonly entryRequest = new XrEntryRequest();
 
   configureRenderer(
     renderer: THREE.WebGLRenderer,
@@ -127,25 +139,39 @@ export class XrSessionBridge {
     }
   }
 
-  async requestXrSession(onToast: (msg: string) => void): Promise<void> {
-    if (!navigator.xr) {
-      onToast(
-        'WebXR headset not detected — continuing in full 3D desktop mode.',
-      );
-      return;
+  /** Identify custom title sessions even when the SDK scene event is delayed. */
+  ownsEntrySession(session?:XRSession):boolean {return this.entryRequest.ownsSession(session);}
+
+  async requestXrSession(onToast: (msg: string) => void): Promise<boolean> {
+    const manager=xb.core.webXRSessionManager;
+    if (!manager?.isXRSupported()) {
+      onToast('Immersive WebXR not supported on this browser.');
+      return false;
     }
+    // A failed physical entry can be retried without requesting another headset session.
+    if(manager.currentSession)return true;
     try {
-      const supported = await navigator.xr.isSessionSupported('immersive-vr');
-      if (!supported) {
-        onToast('Immersive WebXR not supported on this browser.');
-        return;
-      }
-      const session = await navigator.xr.requestSession('immersive-vr', {
-        optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking'],
+      return await this.entryRequest.request(()=>manager.startSession(),(started,failed)=>{
+        const event=xb.WebXRSessionEventType;
+        const onStart=(data:{session:XRSession})=>started(data.session);
+        const onError=(data:{error:unknown})=>failed(data.error);
+        const onEnd=()=>failed(Error('XR session ended before entry'));
+        manager.addEventListener(event.SESSION_START,onStart);
+        manager.addEventListener(event.SESSION_ERROR,onError);
+        manager.addEventListener(event.SESSION_END,onEnd);
+        return ()=>{
+          manager.removeEventListener(event.SESSION_START,onStart);
+          manager.removeEventListener(event.SESSION_ERROR,onError);
+          manager.removeEventListener(event.SESSION_END,onEnd);
+        };
       });
-      await (xb.core.renderer as THREE.WebGLRenderer).xr.setSession(session);
-    } catch {
+    } catch(error) {
+      console.error('Managed XR session request failed',error);
       onToast('Could not start WebXR session on this device.');
+      return false;
     }
   }
+
+  /** Core owns transport cleanup; retire our pending promise/listeners. */
+  dispose():void {this.entryRequest.dispose();}
 }

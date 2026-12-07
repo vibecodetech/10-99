@@ -225,3 +225,9 @@ The owner Commit command authorizes the exact cumulative R93–R98 candidate plu
 
 ### R100 — title destination entry
 See [gameplay](artifacts/gameplay.md), [architecture](artifacts/architecture.md), [validation](artifacts/validation.md), and [R100 repair register](artifacts/milestone-1-master-repair-register-r100.txt). Owner-authorized v0.1.126-alpha checkpoint includes R99 and new title country/destination selection; source/physical acceptance distinct.
+
+
+### R101 — in-world destination selector (uncommitted)
+[Gameplay](artifacts/gameplay.md) · [Architecture](artifacts/architecture.md) · [Validation](artifacts/validation.md) · [Complete R101 Master Repair Register](artifacts/milestone-1-master-repair-register-r101.txt). Shared offline title/atlas catalogue, independent forms and gated travel; preserve existing street search and physical admission. R100 Cloudflare build succeeded. No new release or owner acceptance.
+
+R102: audited R101 destination lifecycle and release candidate v0.1.127-alpha. See [gameplay](artifacts/gameplay.md), [validation](artifacts/validation.md) and the [R102 complete register](artifacts/milestone-1-master-repair-register-r102.txt).

@@ -1,7 +1,7 @@
 /**
  * File: src/ui/titleCountryCombobox.ts — searchable country dropdown.
  * UI owns focus, expansion, filter and active option; no destination/spawn state or IO.
- * Depends on ../geospatial/titleDestinationCatalogue.ts; consumer titleDestinationPicker.ts.
+ * Depends on ../geospatial/titleDestinationCatalogue.ts; consumer titleDestinationPicker.ts (title and atlas namespaces).
  * Public TitleCountryCombobox.element; emits only explicit country selections.
  * No spatial units. Keyboard/pointing selection and Escape/focus-out restore committed label.
  * DOM lifecycle is subtree ownership; no global listeners. Empty results explicit.
@@ -20,16 +20,16 @@ export class TitleCountryCombobox {
   private active = -1;
   private opened = false;
 
-  constructor(private readonly countries: readonly string[], private selected: string, private readonly onSelect: (country: string) => void) {
+  constructor(private readonly countries: readonly string[], private selected: string, private readonly onSelect: (country: string) => void, private readonly idPrefix = 'spawn') {
     this.element.className = 'title-country-picker';
-    const label = document.createElement('label'); label.htmlFor = 'spawn-country'; label.textContent = 'Country / territory / region';
+    const label = document.createElement('label'); label.htmlFor = `${idPrefix}-country`; label.textContent = 'Country / territory / region';
     const row = document.createElement('div'); row.className = 'title-country-row';
-    this.input.id = 'spawn-country'; this.input.className = 'ui-input'; this.input.type = 'search'; this.input.autocomplete = 'off';
+    this.input.id = `${idPrefix}-country`; this.input.className = 'ui-input'; this.input.type = 'search'; this.input.autocomplete = 'off';
     this.input.value = selected; this.input.placeholder = 'Search countries…'; this.input.setAttribute('role','combobox');
-    this.input.setAttribute('aria-autocomplete','list'); this.input.setAttribute('aria-controls','spawn-country-list');
+    this.input.setAttribute('aria-autocomplete','list'); this.input.setAttribute('aria-controls',`${idPrefix}-country-list`);
     this.toggle.type = 'button'; this.toggle.className = 'btn title-country-toggle'; this.toggle.textContent = '▾';
-    this.toggle.setAttribute('aria-label','Show countries'); this.toggle.setAttribute('aria-controls','spawn-country-list');
-    this.list.id = 'spawn-country-list'; this.list.className = 'title-country-list'; this.list.setAttribute('role','listbox');
+    this.toggle.setAttribute('aria-label','Show countries'); this.toggle.setAttribute('aria-controls',`${idPrefix}-country-list`);
+    this.list.id = `${idPrefix}-country-list`; this.list.className = 'title-country-list'; this.list.setAttribute('role','listbox');
     this.empty.className = 'title-destination-status'; this.empty.textContent = 'No matching countries.'; this.empty.setAttribute('role','status');
     row.append(this.input,this.toggle); this.element.append(label,row,this.list,this.empty);
     // Clicking into the current committed label opens the full catalogue; typing filters it.
@@ -49,7 +49,7 @@ export class TitleCountryCombobox {
     this.list.replaceChildren(); this.active = -1;
     // Options retain input focus, so keyboard navigation and pointer selection use one state.
     for (const [index,country] of this.matches.entries()) {
-      const option = document.createElement('div'); option.id = `spawn-country-option-${index}`;
+      const option = document.createElement('div'); option.id = `${this.idPrefix}-country-option-${index}`;
       option.className = 'title-country-option'; option.setAttribute('role','option'); option.setAttribute('aria-selected','false'); option.textContent = country;
       option.addEventListener('pointerdown', event => event.preventDefault());
       option.addEventListener('click', () => this.select(country)); this.list.appendChild(option);
@@ -59,7 +59,8 @@ export class TitleCountryCombobox {
     this.input.removeAttribute('aria-activedescendant');
   }
 
-  private close(): void {
+  /** Restore the committed label when the containing search surface is dismissed. */
+  close(): void {
     this.opened = false; this.input.value = this.selected; this.list.hidden = true; this.empty.hidden = true;
     this.input.setAttribute('aria-expanded','false'); this.toggle.setAttribute('aria-expanded','false'); this.input.removeAttribute('aria-activedescendant');
   }

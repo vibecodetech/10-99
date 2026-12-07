@@ -13,7 +13,8 @@
  * Failures: callbacks own action errors; no remote version lookup; baked release identity.
  * R97/R98: expose terrain resident count, capacity, per-frame deferral and logical owned buffer bytes in telemetry;
  * sceneDiagnostics.ts owns measurement; no byte or GPU acceptance claim.
- * R100: title destination and coordinate presentation delegated to titleSpawnView.ts.
+ * R100/R101: title and atlas share one verified destination catalogue; each owns its own UI state.
+ * R102: title desktop/XR callbacks share the guarded immutable target contract.
  * Tests: tests/browser/title_destination_ui.py, tests/browser/run_smoke.py, tests/scene-simulation-routing.ts. Knowledge: artifacts/operations.md, CHANGELOG.md.
  * Status: implemented; existing UI decomposition and runtime verification remain open.
  */
@@ -21,7 +22,7 @@ import {formatDistance,formatMph} from '../geodesy/customaryUnits.ts';
 import {GAME_VERSION} from '../releaseVersion.ts';
 import {narcoWorldRepo} from '../world/narcoWorldRepo.ts';
 import {TitleSpawnView} from './titleSpawnView.ts';
-import type {SpawnCoordinate} from '../geospatial/titleDestinationCatalogue.ts';
+import {buildTitleDestinationCatalogue,type TitleDestination} from '../geospatial/titleDestinationCatalogue.ts';
 import {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
 import {
   AppMode,
@@ -43,7 +44,7 @@ export interface HudCallbacks {
   onStartWorld: (latDeg: number, lonDeg: number) => void | Promise<void>;
   onResume: () => void;
   onReturnToTitle: () => void;
-  onEnterXr: () => void;
+  onEnterXr: (latDeg:number,lonDeg:number) => void | Promise<void>;
   onTogglePerspective: () => void;
   onSetUtcHours: (hours: number) => void;
   onToggleMute: () => boolean;
@@ -65,6 +66,7 @@ export class HudController {
   readonly minimap: MinimapView;
   readonly fullMap: FullMapView;
   private readonly root: HTMLElement;
+  private readonly destinationCatalogue: readonly TitleDestination[];
 
   private titleOverlay!: HTMLDivElement;
   private titleSpawn!: TitleSpawnView;
@@ -95,13 +97,15 @@ export class HudController {
     fullMapCallbacks: FullMapCallbacks,
   ) {
     this.root = root;
+    // Both UI surfaces share one offline catalogue with distinct DOM namespaces.
+    this.destinationCatalogue=buildTitleDestinationCatalogue(narcoWorldRepo.getNativeDestinationIndex(),'Belize');
     this.devDrawer = new DevDrawerView(devActions);
     this.minimap = new MinimapView(
       pipeline,
       () => this.callbacks.onToggleFullMap(),
       (style: MapBasemapStyle) => this.fullMap.setBasemapStyle(style, false),
     );
-    this.fullMap = new FullMapView(pipeline, {
+    this.fullMap = new FullMapView(pipeline, this.destinationCatalogue, {
       ...fullMapCallbacks,
       onBasemapChange: (style: MapBasemapStyle) => {
         this.minimap.setBasemapStyle(style, false);
@@ -151,8 +155,8 @@ export class HudController {
     `;
 
     // Reuse the verified offline index; the title form owns selection, not physical spawning.
-    this.titleSpawn = new TitleSpawnView(narcoWorldRepo.getNativeDestinationIndex(),
-      (lat,lon)=>this.callbacks.onStartWorld(lat,lon),()=>this.callbacks.onEnterXr(),message=>this.showToast(message));
+    this.titleSpawn = new TitleSpawnView(this.destinationCatalogue,
+      (lat,lon)=>this.callbacks.onStartWorld(lat,lon),(lat,lon)=>this.callbacks.onEnterXr(lat,lon),message=>this.showToast(message));
     hero.append(this.titleSpawn.element);
 
     const titleFooter = document.createElement('div');
@@ -333,9 +337,7 @@ export class HudController {
     );
   }
 
-  /** Ordinary and XR world entry use the same validated title coordinates. */
-  getTitleSpawnCoordinates(): SpawnCoordinate | null { return this.titleSpawn.coordinates(); }
-
+  /** External SDK entry uses the same guarded title form as desktop entry. */
   triggerStartFromInputs(): void { void this.titleSpawn.start(); }
 
   setMode(mode: AppMode): void {
@@ -343,7 +345,7 @@ export class HudController {
     this.hudShell.classList.toggle('hidden', mode === 'title');
     this.pauseModal.classList.toggle('hidden', mode !== 'paused');
     // Opacity alone does not remove invisible buttons from keyboard focus.
-    this.titleOverlay.inert=mode!=='title';this.hudShell.inert=mode==='title';this.pauseModal.inert=mode!=='paused';
+    this.titleOverlay.inert=mode!=='title';this.hudShell.inert=mode==='title'||this.fullMap.isOpen();this.pauseModal.inert=mode!=='paused';
     this.hudShell.dataset.appMode=mode;
   }
 
@@ -381,6 +383,8 @@ export class HudController {
   }
 
   setFullMapIndicator(open: boolean): void {
+    // A modal atlas owns input; hidden/covered HUD buttons cannot supersede a pending travel.
+    this.hudShell.inert=open||this.hudShell.dataset.appMode==='title';
     this.mapBtn.classList.toggle('btn-active', open);
   }
 

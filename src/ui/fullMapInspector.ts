@@ -3,6 +3,7 @@
  * UI layer; owns search and inspector DOM; consumer src/ui/fullMapView.ts.
  * Public surface: layer panel, marker drawing, search dropdown, coordinate inspection.
  * Exact read-only dataset lat/lon use WGS84 degrees; no player state mutation except callbacks.
+ * R101: delegate travel lifecycle to fullMapView.ts/atlasTravelGate.ts; do not close on dispatch.
  * Tests: tests/browser/game_ui.py, run_smoke.py; docs/browser-smoke.md; CHANGELOG.md.
  * Status: implemented; browser validation pending.
  *
@@ -179,7 +180,6 @@ export function inspectAtlasCoordinate(
   actions: {
     onSpawnCharacter: (latDeg: number, lonDeg: number) => void;
     onTeleportCamera: (latDeg: number, lonDeg: number, altMeters: number) => void;
-    onClose: () => void;
   }
 ): InspectedSpot {
   const sample = pipeline.sampleTerrain(latDeg, lonDeg, true);
@@ -224,7 +224,6 @@ export function inspectAtlasCoordinate(
   spawnBtn.textContent = 'Spawn Character Here';
   spawnBtn.addEventListener('click', () => {
     actions.onSpawnCharacter(latDeg, lonDeg);
-    actions.onClose();
   });
 
   const flyBtn = document.createElement('button');
@@ -233,7 +232,6 @@ export function inspectAtlasCoordinate(
   flyBtn.textContent = 'Fly Camera Here';
   flyBtn.addEventListener('click', () => {
     actions.onTeleportCamera(latDeg, lonDeg, Math.max(85, sample.elevationMeters + 95));
-    actions.onClose();
   });
 
   btnRow.append(spawnBtn, flyBtn);

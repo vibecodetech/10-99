@@ -6,9 +6,10 @@
  * Consumer: earthSceneScript.ts. Exports bindSceneShortcuts; route existing keys only.
  * DOM key codes, geodetic degrees/metres passed through unchanged. Mode sampled on each event.
  * Explicit listener cleanup; interaction errors propagate. No browser acceptance implied.
- * R100: preserve title controls keyboard ownership, including focused buttons.
+ * R100/R101: preserve title controls keyboard ownership and pending atlas travel modal.
  * Tests: tests/scene-input-routing.ts; gameplay.md, quality-register.md, CHANGELOG R93.
- * Status: uncommitted candidate.
+ * R102: discrete global shortcuts ignore repeats, composed input and consumed events.
+ * Status: implemented; actual player/browser acceptance separate.
  */
 import type {CharacterController} from '../character/characterController.ts';
 import type {DumpTruckController} from '../vehicle/dumpTruckController.ts';
@@ -38,17 +39,22 @@ export function bindSceneShortcuts(canvas:HTMLCanvasElement,ctx:SceneShortcutCon
         target.tagName === 'SELECT');
 
     const onKeyDown = (e: KeyboardEvent): void => {
+      // Every command in this router is discrete. Movement held-key state belongs
+      // to the character, vehicle and flight controllers, not this modal router.
+      if (e.defaultPrevented || e.repeat || e.isComposing) return;
       if (ctx.getAppMode() === 'title') {
         // Focused native buttons and dropdowns must retain their own keyboard actions.
         const button = e.target instanceof HTMLElement && e.target.tagName === 'BUTTON';
-        if (!e.defaultPrevented && !e.repeat && (e.code === 'Enter' || e.code === 'Space') && !isTyping(e.target) && !button) {
+        if ((e.code === 'Enter' || e.code === 'Space') && !isTyping(e.target) && !button) {
           e.preventDefault();
           ctx.getHud()?.triggerStartFromInputs();
         }
         return;
       }
+      // Pending atlas travel owns the modal until preparation settles, including Escape/F2.
+      if(ctx.getHud()?.fullMap.isTravelPending())return;
       // Vehicle ownership and interaction are exclusive with player/free-flight input.
-      if(!e.repeat&&!isTyping(e.target)&&ctx.getAppMode()==='playing'&&!ctx.freeFlight.isActive()&&!ctx.getHud()?.fullMap.isOpen()&&!ctx.getHud()?.devDrawer.isOpen()){
+      if(!isTyping(e.target)&&ctx.getAppMode()==='playing'&&!ctx.freeFlight.isActive()&&!ctx.getHud()?.fullMap.isOpen()&&!ctx.getHud()?.devDrawer.isOpen()){
         // Physical door input is ordinary player-only, never vehicle or developer flight.
         // Q belongs to the playable character, never the F2 camera or truck.
         if(e.code==='KeyQ'&&!ctx.truck.isDriving()){

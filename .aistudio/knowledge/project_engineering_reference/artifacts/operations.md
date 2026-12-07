@@ -175,3 +175,10 @@ GitHub engineering head independently identical to 2c032f492762f825b6ed9b81a4917
 
 ### R100 — owner-authorized title selector checkpoint (2026-12-07)
 Candidate version 0.1.126-alpha, parent 2c032f492762f825b6ed9b81a4917f07f7fd975e (R98). Prior branch compared identical; exact R98 Cloudflare build 99248a3e-b230-4b36-b76b-d3662e32f4ba succeeded. Preserve R99 candidate and evidence; version bump only at authorized publication. Local Node22.16.0 versus prescribed 22.23.5. DOM fixture passed with actual modules; full live WebGL/XR and served release separate. No main merge, production promotion or automation changes. Release tree/commit/build identities and final validation to be recorded in publication receipt.
+
+
+### R101 — in-world destination UI candidate (2026-12-07)
+Remote engineering head identical to R100 c8aba0e82b8333a3cb1981ad86e9138a57cffc28; recovered archive reconstructs f071c990aeb1af0e2ca4d3855b0a2e08765f7e6f. Exact R100 Cloudflare build c433c599-c18f-4a9f-94c3-08593b43ce8e success 2026-12-07T15:14:13.325Z, release 0.1.126-alpha, 202/202 geometry, 5382 world records; preview engineering-smoke-remediation-10-99.10-99.workers.dev, unique 0f1a2022-10-99.10-99.workers.dev. Log endpoint reports truncated=true; summary lines confirm listed outcomes. Local Node22.16.0/npm10.9.2, 105 locked tarballs verified and offline install pass. No commit/release/deployment change, no production promotion, all seven automations paused. Candidate evidence and full prior repair history preserved. Task17 and scientific/physical/visual acceptance open.
+
+### R102 publication checkpoint
+Owner authorized commit after R101 audit. Candidate version 0.1.127-alpha, parent c8aba0e82b8333a3cb1981ad86e9138a57cffc28. Guarded non-force update of engineering/smoke-remediation only, exact source tree verification and Cloudflare build monitoring; no main promotion or automation changes. Publication and served release acceptance are independent.

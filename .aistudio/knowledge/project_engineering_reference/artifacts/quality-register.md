@@ -162,3 +162,10 @@ R99 final map: 762 authored files; changed runtime modules 27–337 governed lin
 
 ### R100 — title UI responsibility split
 Extract title-only spawn fields and callback gating from legacy HudController; separate pure catalogue projection, dropdown and destination list view, and title CSS. No new oversized runtime module. New static inventory and actual governed-line counts in release evidence. The DOM fixture validates UI behavior but does not prove GPU, live world entry or reconstruction. Prior R99 repairs and unresolved Task 17 defects remain preserved.
+
+
+### R101 — shared UI and pending-travel responsibility separation
+Extract `atlasDestinationSearch.ts` and `atlasTravelGate.ts` instead of expanding the legacy map/controller with form and promise lifecycle responsibilities. Reuse title catalogue/filter/dropdown with namespaced IDs. Preserve the existing map controls/legacy search and actor placement gate. All 11 touched TS runtime files within 500 AST leaf-token start lines (largest `earthSceneScript.ts` 492; `fullMapView.ts` 418; `hudController.ts` 362); new CSS isolated from legacy index.css. TS5.8.3 parser available instead of 5.9.3; static map 776 authored files, not a complete runtime dependency graph. Existing oversized unrelated modules remain recorded.
+
+### R102 — entry/atlas lifecycle scoped repair
+Replaced direct SDK bypass and unguarded repeated scene commands; scoped request ownership in xrEntryRequest.ts, existing atlasTravelGate.ts and spawnPreparation.ts. Source header and dependency-map audit required at release. No claim of repository-wide governance closure or completed terrain reconstruction.

@@ -8,12 +8,12 @@
 import {TitleSpawnView} from '../../src/ui/titleSpawnView.ts';
 import index from '../../public/narco-world/regions/belize/search_index.json';
 import type {NarcoSearchEntry} from '../../src/world/worldRegistryTypes.ts';
-import type {SpawnCoordinate} from '../../src/geospatial/titleDestinationCatalogue.ts';
+import {buildTitleDestinationCatalogue,type SpawnCoordinate} from '../../src/geospatial/titleDestinationCatalogue.ts';
 
-const state:{calls:number[][];notices:string[];xr:(SpawnCoordinate|null)[];pending:{resolve:()=>void;reject:(error:Error)=>void}|null}={calls:[],notices:[],xr:[],pending:null};
+const state:{calls:number[][];notices:string[];xr:SpawnCoordinate[];xrPending:{resolve:()=>void;reject:(error:Error)=>void}|null;pending:{resolve:()=>void;reject:(error:Error)=>void}|null}={calls:[],notices:[],xr:[],xrPending:null,pending:null};
 // Instrument the exact entry callback without constructing a fake game or moving a player.
-const view=new TitleSpawnView(index as NarcoSearchEntry[],(lat,lon)=>{
+const view=new TitleSpawnView(buildTitleDestinationCatalogue(index as NarcoSearchEntry[],'Belize'),(lat,lon)=>{
   state.calls.push([lat,lon]);return new Promise<void>((resolve,reject)=>{state.pending={resolve,reject};});
-},()=>state.xr.push(view.coordinates()),message=>state.notices.push(message));
+},(latDeg,lonDeg)=>{state.xr.push({latDeg,lonDeg});return new Promise<void>((resolve,reject)=>{state.xrPending={resolve,reject};});},message=>state.notices.push(message));
 Object.assign(window,{titleFixture:{state,view}});
 const host=document.querySelector('.title-hero');if(!host)throw Error('Fixture host missing');host.append(view.element);

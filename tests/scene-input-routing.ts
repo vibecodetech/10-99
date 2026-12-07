@@ -15,9 +15,9 @@ import type {AppMode} from '../src/types.ts';
 class Element extends EventTarget{constructor(readonly tagName:string){super();}requestPointerLock(){calls.push('lock');}}
 const calls:string[]=[],win=new EventTarget(),canvas=new Element('CANVAS');
 const old=Object.fromEntries(['window','document','HTMLElement'].map(k=>[k,Object.getOwnPropertyDescriptor(globalThis,k)]));
-let mode:AppMode='title',flight=false,driving=false,flying=false,map=false,drawer=false,exitAllowed=false,detach:(()=>void)|undefined;
+let mode:AppMode='title',flight=false,driving=false,flying=false,map=false,drawer=false,travelPending=false,exitAllowed=false,detach:(()=>void)|undefined;
 const geo={latDeg:17,lonDeg:-88,altMeters:2},rig=new THREE.Group();
-const hud={fullMap:{isOpen:()=>map},devDrawer:{isOpen:()=>drawer},triggerStartFromInputs:()=>calls.push('start'),showToast:()=>{},toggleDockCollapse:()=>calls.push('dock'),toggleLocationInfo:()=>calls.push('info')} as unknown as HudController;
+const hud={fullMap:{isOpen:()=>map,isTravelPending:()=>travelPending},devDrawer:{isOpen:()=>drawer},triggerStartFromInputs:()=>calls.push('start'),showToast:()=>{},toggleDockCollapse:()=>calls.push('dock'),toggleLocationInfo:()=>calls.push('info')} as unknown as HudController;
 try{
  // Instrument exact production routing without invoking unrelated game physics.
  for(const [key,value] of Object.entries({window:win,document:{pointerLockElement:null},HTMLElement:Element}))Object.defineProperty(globalThis,key,{configurable:true,writable:true,value});
@@ -36,10 +36,17 @@ try{
   Object.defineProperty(key,'target',{value:new Element(tag)});win.dispatchEvent(key);
  }
  press('Enter',true);take([]);mode='playing';
+ // Held modal keys must not toggle ownership repeatedly; consumed DOM events stay consumed.
+ press('KeyM');press('KeyM',true);assert.ok(map);take(['map']);press('Escape');press('Escape',true);assert.equal(mode,'playing');take(['close-map']);
+ press('F2');press('F2',true);assert.ok(drawer);take(['drawer']);press('Escape');take(['close-drawer']);
+ const consumed=Object.assign(new Event('keydown',{cancelable:true}),{code:'KeyM',repeat:false});consumed.preventDefault();win.dispatchEvent(consumed);take([]);
  press('KeyQ');press('KeyQ',true);press('KeyG');take(['flight']);press('KeyQ');press('KeyE');take(['flight','door']);
  // Flight and overlays retain exclusive ownership of character actions.
  flight=true;press('KeyQ');press('KeyE');press('KeyT');take([]);flight=false;
  press('KeyM');press('KeyE');press('F2');press('KeyG');press('Escape');take(['map','close-map','drawer','close-drawer']);
+ // While a travel is pending no global shortcut may close the modal or switch mode.
+ map=true;travelPending=true;press('Escape');press('F2');press('KeyM');press('KeyE');take([]);assert.ok(map);
+ travelPending=false;press('Escape');take(['close-map']);
  press('KeyT');press('KeyG');press('KeyE');press('KeyL');press('KeyV');take(['spawn-truck','enter','enabled:false','load','camera']);assert.equal(rig.visible,false);
  press('KeyT');press('KeyG');take(['exit','exit']);exitAllowed=true;press('KeyG');take(['exit','spawn-player','enabled:true']);assert.equal(rig.visible,true);
  press('KeyH');press('KeyI');canvas.dispatchEvent(new Event('dblclick'));press('Escape');press('Escape');take(['dock','info','lock','paused','playing']);

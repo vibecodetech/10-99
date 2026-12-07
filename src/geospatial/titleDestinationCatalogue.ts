@@ -1,8 +1,8 @@
 /**
- * File: src/geospatial/titleDestinationCatalogue.ts — offline spawn catalogue projection.
+ * File: src/geospatial/titleDestinationCatalogue.ts — shared offline destination catalogue projection.
  * L1/L2 reference adapter: owns immutable UI records and filters, not world loading,
  * geographic reconstruction, collision or spawn placement. Depends on locationPresets.ts,
- * ../world/narcoSearchIndex.ts and worldRegistryTypes.ts; consumer ../ui/titleDestinationPicker.ts.
+ * ../world/narcoSearchIndex.ts and worldRegistryTypes.ts; consumers ../ui/hudController.ts, titleDestinationPicker.ts, titleSpawnView.ts and atlasDestinationSearch.ts.
  * Exports catalogue, category and search contracts. WGS84 decimal degrees, no altitude override.
  * Source identities remain distinct; atlas anchors are not proof of constructed detail.
  * No IO, mutation of sources or invented locations. Invalid coordinates are not offered.

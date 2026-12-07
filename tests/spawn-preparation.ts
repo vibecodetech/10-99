@@ -38,4 +38,11 @@ const result=await Promise.race([
 ]);
 assert.equal(result,false);assert.equal(leases,0);assert.ok(!built.includes('multi'));
 finishHung(true);await wait();assert.ok(!built.includes('multi'));
+// The coordinator, not the caller, owns exactly-once reservation release.
+let releases=0;
+const cancelledOnce=spawn.prepare({...make('once',async()=>true),reserve:()=>()=>{releases++;}});
+spawn.cancel();assert.equal(await cancelledOnce,false);assert.equal(releases,1);
+// Construction can synchronously trigger cancellation through a subscriber.
+const superseded=await spawn.prepare({...make('reentrant',async()=>true),construct:()=>spawn.cancel()});
+assert.equal(superseded,false);
 console.log('Spawn reservation, cancellation, timeout and ready-only construction PASS');
