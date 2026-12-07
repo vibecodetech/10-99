@@ -2,7 +2,31 @@
 
 The latest heading is the exact version displayed in the game title and HUD and in release.json. Each gameplay-affecting update increments the version. Commit SHA distinguishes exact builds, including documentation-only commits. No entry implies owner acceptance.
 
+## [0.1.128-alpha] — 2026-12-07
+
+### R108 recovery / R109 — cumulative R103–R107 lifecycle and resource accounting release candidate
+- Recover R107 exact source; reconstruct missing R108 work independently, not byte-identical to the interrupted candidate. Guard diagnostic attachment against reentrant cache flush. Track unique returned chunk-owned CPU backing allocations across staged, resident and retired states; expose observed peak and combined bytes in developer telemetry. No hardware GPU-memory claim or new universal memory cap.
+- Preserve R103–R107 destination, RAM demand, physical publication, retirement and cache invalidation corrections. R107 snapshots all owned Three.js resources before callback-capable cleanup, and isolates diagnostic failure observers from source failure/cooldown results. No geography or dependency changes. Scope remains subject to the release validation and live owner acceptance.
+
 ## [0.1.127-alpha] — 2026-12-07
+
+### R106 — uncommitted postcommit retirement and cache callback ownership (release identity unchanged)
+- Isolate old Three.js resource disposal in a bounded one-batch retirement queue after synchronous actor admission. Keep precommit rollback synchronous and expose cleanup errors/counts independently of committed physics.
+- Revalidate RAM request identity after publication and readiness callbacks; log observer exceptions without deleting verified current records. Reproduce both failures against R105; expand actual manager and cache regressions. No permanent geography or dependency changes; arbitrary actor/prop rollback and physical/GPU acceptance remain open.
+
+### R105 — uncommitted physical residency admission (release identity unchanged)
+- Replace eager actor RAM demand with one-use reserved staging, generation/revision checks and demand commit at physical publication. Failed or cancelled staging retains old demand and visible/collision ownership; the existing candidate cleanup retires detached geometry.
+- Forward destination generation/control predicate to the actual physical manager before publication. Enforce absolute monotonic required-load and permit deadlines even when synchronous work blocks timers. Expand actual repository/cache/manager and deadline negative controls. No persistent geography or package changes; post-publication rollback, GPU and live gameplay acceptance remain open.
+
+### R104 — uncommitted destination publication replacement (release identity unchanged)
+- Defer infrastructure publication until the synchronous one-use permit claim, retain its live reservation through construction and dependent prop restoration, and bound abandoned permit lifetime. Reject stale/denied claims and discard changed parked poses.
+- Cancel outstanding destination entry before runtime cache invalidation or title XR termination; recheck active managed XR and occupied-vehicle eligibility. Expand negative controls and real ChunkRamCache integration. No permanent world assets or package changes; no cross-component rollback or physical gameplay acceptance claimed.
+- Complete the interrupted R103 serial validation and independently run every R104 registered geometry/source suite. See full register and validation evidence; no release increment or publication without owner authorization.
+
+### R103 — uncommitted continuation (release identity unchanged)
+- Reproduce and repair reentrant destination reservation retirement, cancellation during successful release, and stale readiness across the await boundary.
+- Require a generation-bound one-use authorization for actor entry/reset/teleport and parked-actor return; reject retired or already-consumed claims. Preserve world asset data and existing source authority. No synchronous geometry/prop rollback or physical gameplay acceptance claimed.
+- Expand spawn and flight-return regressions, regenerate static source map and preserve the complete R102 register as the R103 prefix. Final validation evidence in R103 register.
 
 ### R102 — audited in-world search and destination lifecycle release (owner-authorized candidate)
 - Publish R101 shared title/atlas destination search, preserving street search, exact coordinates, physical preparation, map-demand isolation and failure/retry.
@@ -914,3 +938,9 @@ See [complete R49 register](milestone-1-master-repair-register-r49.txt). R47 fai
 ### Uncommitted continuation 85 — consistent derived observation admission (2026-12-04 Belize)
 - Reproduce independent oracle acceptance of negative uncertainty, latitude -91 degrees and reserved `all` region overriding complete statistics. Extract narrow mirrored Python/TypeScript derived reference row contracts; reuse Python validation for reference preparation and raw audit, and TS for native replay. Reject malformed identities, coordinates, quality fields and reserved/duplicate region tags before arithmetic; bound region fanout.
 - Preserve conditional reference role, original source coordinates and masks. Add 18 full-audit negatives and 24 TS negative/three positive controls. New uploaded granule manifest is an exact duplicate, not HDF5. No credential retry, physical source admission, world asset, version or deployment change. See complete R85 register for evidence.
+
+
+### Uncommitted continuation R107 — immutable retirement ownership and failure reporting (2026-12-07 Belize)
+- Replace disposal during live Three.js traversal with a snapshot of original owned identities; preserve shared resources, aggregate failures after exhaustive cleanup.
+- Preserve ChunkRamCache null/cooldown source failure result when the reporting observer throws. Add two reproduced negative controls and repair fixtures.
+- Audit archived source extents for future byte-accounting policy; no hardware budget or geographical source/asset change. See complete R107 register and execution evidence.

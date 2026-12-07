@@ -28,6 +28,7 @@
  * explicitly not installed in live terrain. Tests player-terrain-patch-review.ts.
  * Limitations:
  *   - Updated only when the developer drawer is open.
+ * R108 recovery: reports unique chunk CPU buffer bytes, not GPU allocation.
  */
 
 import {formatDistance,formatFeet,formatArea} from '../geodesy/customaryUnits.ts';
@@ -121,7 +122,8 @@ export class DevDiagnosticsPanel {
     // Report logical CPU backing allocations separately from process RAM/GPU memory.
     this.diagCacheEl.textContent = diag.terrainCacheCapacity===undefined?`${diag.cachedTiles} tiles`:
       `${diag.cachedTiles}/${diag.terrainCacheCapacity} tiles · ${diag.terrainAdmissionDenials??0} deferred this frame`+
-      (diag.terrainBufferBytes===undefined?'':` · ${(diag.terrainBufferBytes/1048576).toFixed(2)}/${((diag.terrainBufferCapacityBytes??0)/1048576).toFixed(2)} MiB buffers`);
+      (diag.terrainBufferBytes===undefined?'':` · ${(diag.terrainBufferBytes/1048576).toFixed(2)}/${((diag.terrainBufferCapacityBytes??0)/1048576).toFixed(2)} MiB buffers`)+
+      (diag.chunkBufferStats?` · chunk CPU ${(diag.chunkBufferStats.uniqueBytes/1048576).toFixed(2)} MiB`:'');
     this.diagLodEl.textContent = `LOD ${diag.maxLodLevel}`;
     this.diagTrisEl.textContent = `${(diag.visibleTriangles / 1000).toFixed(1)}k`;
     this.diagOriginEl.textContent = `${diag.originShifts} shifts`;

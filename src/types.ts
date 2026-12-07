@@ -16,6 +16,7 @@
  * R97/R98 StreamingDiagnostics: optional terrain count/denial and logical owned-buffer metrics;
  * sceneDiagnostics.ts owns live sampling, devDiagnosticsTab.ts and hudController.ts
  * present it. Tests scene-simulation-routing.ts; hierarchical-world-streaming.md.
+ * R108 recovery: chunkBufferStats uses world/streaming/ownedBufferLedger.ts.
  * Status: interior-floor surface contract implemented; upper-floor access not implemented.
  */
 
@@ -300,6 +301,8 @@ export interface StreamingDiagnostics {
   terrainBufferBytes?:number;
   terrainBufferCapacityBytes?:number;
   terrainPeakBufferBytes?:number;
+  /** Physical chunk CPU backing extents, phase totals may share allocations. */
+  chunkBufferStats?:import('./world/streaming/ownedBufferLedger.ts').OwnedBufferStats;
   /** R67 opt-in native patch candidate diagnostics; never denotes live terrain. */
   nativeTerrainReview?:string;
   frameMs?:number;

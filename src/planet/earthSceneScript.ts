@@ -28,7 +28,7 @@ import {HudController} from '../ui/hudController.ts';
 import {narcoWorldRepo} from '../world/narcoWorldRepo.ts';
 import {AtmosphereSystem} from './atmosphereSystem.ts';
 import {LocalEnvironment} from './localEnvironment.ts';
-import {SpawnPreparation} from './spawnPreparation.ts';
+import {SpawnPreparation,type SpawnAuthorization} from './spawnPreparation.ts';
 import {OceanSystem} from './oceanSystem.ts';
 import {TerrainQuadtree} from './terrainQuadtree.ts';
 import {XrSessionBridge} from './xrSessionBridge.ts';
@@ -45,6 +45,8 @@ import {restoreParkedActor} from './sceneFlightReturn.ts';
  * v0.1.17-alpha: E routes physical door interaction to localEnvironment.ts only during
  * ordinary player control; no door state ownership in this orchestrator. Tests building-openings.ts.
  * R102: managed XR session and title entry share a captured target and exclusive form gate.
+ * R103: every asynchronous actor relocation claims a one-use destination authorization
+ * immediately before the handoff; sceneFlightReturn owns the parked-actor claim.
  * File: src/planet/earthSceneScript.ts; scene lifecycle and mode orchestration.
  * Owns scene coordination, not vehicle physics. SpawnPreparation owns request/lease/deadline;
  * LocalEnvironment prepares only physical neighborhood before final patch build. v0.1.18-alpha. Depends on vehicle/dumpTruckController.ts,
@@ -68,6 +70,9 @@ import {restoreParkedActor} from './sceneFlightReturn.ts';
  * Connects runtime-independent WGS84 Geodesy, Floating Origin, Cube-Sphere
  * Quadtree Streaming, NARCO Layer 2 Persistent Belize Chunks & Binary DEM,
  * Rayleigh/Mie Atmosphere, 3D Ocean, 1.8 m Playable Character, and Dev Tools.
+ * R104: cancel pending destination on RAM/GPU flush or title XR end; recheck
+ * occupied vehicle exclusion inside synchronous destination construction claim.
+ * R105 forwards generation/control ownership into the physical staging commit.
  */
 export class EarthSceneScript extends xb.Script {
   private readonly pipeline = new GeospatialPipeline();
@@ -207,7 +212,7 @@ export class EarthSceneScript extends xb.Script {
         onResume: () => this.setAppMode('playing'),
         onReturnToTitle: () => this.returnToTitle(),
         onEnterXr: async (lat,lon) => {
-          if(await this.xrBridge.requestXrSession(msg=>this.hud?.showToast(msg))&&this.appMode==='title')await this.enterPlayableWorld(lat,lon);
+          if(await this.xrBridge.requestXrSession(msg=>this.hud?.showToast(msg))&&this.xrBridge.isSessionActive()&&this.appMode==='title')await this.enterPlayableWorld(lat,lon);
         },
         onTogglePerspective: () => this.truck.isDriving()?this.truck.toggleCamera():this.character.togglePerspective(),
         onSetUtcHours: (h) => this.atmosphere.setUtcHours(h),
@@ -251,6 +256,8 @@ export class EarthSceneScript extends xb.Script {
             this.freeFlight.isActive()||this.truck.isDriving() ? null : this.localEnv.probeVisibleSupport(this.character.geodetic, this.origin),
           ),
         onFlushRamCache: () => {
+          // Invalidate pending destination capabilities before removing their source/support.
+          this.spawnPreparation.cancel();
           const flushed = narcoWorldRepo.flushLayer3RamCache();
           this.localEnv.flushChunkGpuCache();
           return flushed;
@@ -280,16 +287,19 @@ export class EarthSceneScript extends xb.Script {
 
   onXRSessionEnded(): void {
     this.xrBridge.onSessionEnded();
+    // Ending XR while the title still owns entry must retire its destination.
+    if(this.appMode==='title')this.spawnPreparation.cancel();
   }
 
   private readonly spawnPreparation=new SpawnPreparation();
 
-  private prepareSpawn(lat:number,lon:number):Promise<boolean>{
+  private prepareSpawn(lat:number,lon:number):Promise<SpawnAuthorization|null>{
     return this.spawnPreparation.prepare({
       ids:narcoWorldRepo.getNeighborhoodChunkIds(lat,lon,1),
       reserve:ids=>narcoWorldRepo.reserveSpawnChunks(ids),
       load:async id=>Boolean(await narcoWorldRepo.ensureChunkLoaded(id)),
-      construct:()=>this.localEnv.prepareSpawnInfrastructure(lat,lon,this.origin),
+      construct:canPublish=>this.localEnv.prepareSpawnInfrastructure(lat,lon,this.origin,canPublish),
+      canConstruct:()=>!this.truck.isDriving(),
       notify:(message,duration)=>this.hud?.showToast(message,duration),
     });
   }
@@ -307,7 +317,7 @@ export class EarthSceneScript extends xb.Script {
   private async enterPlayableWorld(latDeg: number, lonDeg: number): Promise<void> {
     if(this.truck.isDriving()){this.hud?.showToast('Exit dump truck before teleporting.');return;}
     this.audio.start();
-    if (!(await this.prepareSpawn(latDeg, lonDeg))) return;
+    if (!(await this.prepareSpawn(latDeg, lonDeg))?.claim()) return;
     this.freeFlight.setActive(false);
     const deviation = this.spawnCharacter(latDeg, lonDeg);
     this.origin.setOrigin(this.character.positionEcef);
@@ -358,7 +368,7 @@ export class EarthSceneScript extends xb.Script {
   private async resetToBelizeSpawn(): Promise<void> {
     if(this.truck.isDriving()){this.hud?.showToast('Exit dump truck before resetting position.');return;}
     const {latDeg, lonDeg} = DEFAULT_SPAWN_BELIZE;
-    if (!(await this.prepareSpawn(latDeg, lonDeg))) return;
+    if (!(await this.prepareSpawn(latDeg, lonDeg))?.claim()) return;
     this.freeFlight.setActive(false);
     const deviation = this.spawnCharacter(latDeg, lonDeg);
     this.origin.setOrigin(this.character.positionEcef);
@@ -447,7 +457,7 @@ export class EarthSceneScript extends xb.Script {
     this.pipeline.prefetchElevation(latDeg, lonDeg, true);
     let deviation = 0;
     if (moveCharacter) {
-      if (!(await this.prepareSpawn(latDeg, lonDeg))) return false;
+      if (!(await this.prepareSpawn(latDeg, lonDeg))?.claim()) return false;
       this.freeFlight.setActive(false);
       deviation = this.spawnCharacter(latDeg, lonDeg);
       this.origin.setOrigin(this.character.positionEcef);

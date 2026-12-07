@@ -39,3 +39,25 @@ Owner requested title country and POI browser within the game. Integrate into th
 
 ### R102 — SDK-managed XR and exactly-once entry ownership
 Use the existing locked XR Blocks session manager so its scene lifecycle stays authoritative, retaining the clicked coordinates until managed session and physical preparation finish. External SDK entry still uses the title guard. Retire atlas view callbacks without pretending to abort physical IO; preserve one lease release for every acquired reservation. Reentrant post-construction cancellation rejects actor admission, not a claim of construction rollback. No asset changes.
+
+
+### R103 — destination readiness is not relocation authority (uncommitted)
+Decision: replace the boolean handoff contract rather than repeatedly adding cancellation checks around asynchronous consumers. Evidence: R102 synchronous release reentry allowed two successful competing requests; a release could cancel during completion; even a corrected preparation boolean could become stale across a microtask. Claim generation before retiring the prior lease; revalidate after release; require one-use claim at each actual actor handoff. Scope: three runtime TS files and two tests. Alternatives rejected: location-specific patches, delaying callbacks arbitrarily, or claiming transaction rollback without implementation. Tests and limits in R103 register and validation.
+
+### R104 — relocate the construction boundary, not another asynchronous check (uncommitted)
+Negative control on the exact R103 production coordinator: one construction callback executed before actor authorization, versus required zero. The R103 permit could be discarded after physical neighborhood publication. Decision: replace the prepare/claim boundary; defer construction, retain reservation, and bound unclaimed lifetime. Reject stale or denied claims; run dependent props while the lease is held. Add actual L3 cache-pressure regression, preserve original failure, deadline and reentrant cancellation cases under the new contract. Conservative title XR termination retires any pending title entry rather than allowing unexpected entry after session loss. No new package, geography-specific branch, persistent asset or commit. Alternatives rejected: adding more checks after early construction, timing-based delays, weakening tests or asserting arbitrary rollback. See validation and R104 register.
+
+
+### R105 — staged physical residency and deadline ownership (uncommitted)
+R105 chooses a one-use demand transaction rather than reverting RAM snapshots after failed construction: a stale rollback could overwrite a newer owner. The previously eager `getActiveChunksAround` is removed. Check generation/revision and destination ownership while staged geometry remains reversible. Reject delayed timer races using monotonic deadlines, not longer timeouts. No geography-specific branch, persistent asset or dependency change. Retirement after publication and dependent prop/actor mutation are separate unresolved rollback boundaries.
+
+
+### R106 — postcommit retirement and callback generation ownership (uncommitted)
+R106 chooses bounded deferred postcommit cleanup over synchronous disposal or attempting to roll back already-published physical state. Failed precommit candidate cleanup remains synchronous. The next physical reconciliation drains the old batch under a reentry guard. Postcommit errors are logged/counted rather than represented as rejected construction. No change to L1/L2, regional coverage or dependency versions.
+
+
+### R107 — immutable retirement ownership and failure reporting (uncommitted)
+Use immutable cleanup identity snapshots rather than trying to repair a mutable Three.js traversal mid-event. Do not swallow actual resource errors: attempt all captured resources and preserve aggregate diagnostics. Source load failure observers cannot change the public null/cooldown contract. No geographical special case, build dependency changes, new scheduler policy or arbitrary byte limit.
+
+### R108 recovery / R109 — measurement before shared admission
+Decision: independently reconstruct the interrupted R108 scope from verified R107; use a separate generic allocation ledger and chunk-specific collector rather than enlarging the scene orchestrator or conflating serialized, CPU and GPU bytes. Guard existing diagnostic attachment with the physical reconciliation boundary. Measure returned fixed-size buffer identity and observed peaks, not speculative hardware capacity. No new cap or shared scheduler until measured and independently validated. Owner authorized cumulative commit; no main promotion. See GOV-005 and validation records.

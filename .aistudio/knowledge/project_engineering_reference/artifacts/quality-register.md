@@ -169,3 +169,20 @@ Extract `atlasDestinationSearch.ts` and `atlasTravelGate.ts` instead of expandin
 
 ### R102 — entry/atlas lifecycle scoped repair
 Replaced direct SDK bypass and unguarded repeated scene commands; scoped request ownership in xrEntryRequest.ts, existing atlasTravelGate.ts and spawnPreparation.ts. Source header and dependency-map audit required at release. No claim of repository-wide governance closure or completed terrain reconstruction.
+
+
+### R105 — staged physical residency and deadline ownership (uncommitted)
+R105 changed source/tests: six runtime files and four regression files; AST token governed lines 494 earthSceneScript, 365 localEnvironment, 362 narcoChunk3dManager, 160 spawnPreparation, 123 chunkRamCache, 340 narcoWorldRepo, 89 chunk-inspection-demand, 120 chunk-ram-cache, 203 chunk-replacement-transaction, 122 spawn-preparation. Zero parse diagnostics or changed files over 500 governed LOC. Static map regenerated for 778 authored files; parser TS 5.8.3 rather than pinned 5.9.3. Main scene controller remains near hard gate; no new responsibility added there beyond forwarding the existing contract.
+
+
+### R106 — postcommit retirement and callback generation ownership (uncommitted)
+R106 adds a narrow `chunkRetirementQueue.ts` sibling and extends the actual manager/cache regressions. No main scene controller change. Static import map regenerated. Changed-file AST governed counts in evidence; complete runtime event graph and standardized header coverage remain open.
+
+
+### R107 — immutable retirement ownership and failure reporting (uncommitted)
+Two runtime modules and two test modules modified. Governed AST token lines: chunkGpuResources 31, chunkRamCache 126, chunk-ram-cache 141, chunk-replacement-transaction 240. All changed-file parse diagnostics zero. Static map regenerated for 779 authored files (available JS parser 5.8.3, prescribed 5.9.3 unavailable in local environment). No main scene controller modification or new oversized modules.
+
+### R108 recovery / R109 — scope and modularity
+New `ownedBufferLedger.ts` and `chunkBufferAccounting.ts` have separate allocation-accounting and Three.js collection responsibilities. Existing manager owns only wiring and publication; the scene controller is not enlarged. Small cohesive modules below the preferred 150-line minimum are intentional. The regenerated static map is lexical, not a complete runtime call graph. Actual measured GPU memory, full actor/prop rollback, and world-wide asset coverage remain open.
+
+R109 governed-line audit: 24 cumulative changed authored source/test/tool files, zero parse errors and no file at or above 500 governed lines; main scene controller unchanged from R107 at 494. Static map 782 authored files with TS parser 5.8.3 rather than prescribed 5.9.3.

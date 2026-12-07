@@ -25,7 +25,10 @@
  *   - Inspection is read-only; preload does not modify active demand.
  * Layer: L2 artifact coordination; L3 transient cache composition. Units: WGS84 degrees, bytes, ms.
  * Consumers: src/planet/narcoChunk3dManager.ts, earthSceneScript.ts and Atlas/HUD.
- * Public: narcoWorldRepo singleton, initialization, demand/preload, query and flush APIs.
+ * Public: narcoWorldRepo singleton, initialization, staged demand/preload, query and flush APIs.
+ * R105: stageActiveChunksAround exposes a reserved ready snapshot and one-use
+ * demand commit to narcoChunk3dManager.ts; no early actor demand replacement.
+ * Tests chunk-replacement-transaction.ts and chunk-inspection-demand.ts.
  * Tests: tests/chunk-ram-cache.ts; knowledge persistence.md; CHANGELOG.md (0.1.12-alpha).
  * Status: implemented, validation pending. Pending IO can finish, but stale publication is rejected.
  * Dependencies:
@@ -44,7 +47,7 @@ import {
   parseNarcoElevationBinary,
 } from './narcoElevationGrid.ts';
 import {narcoHydrology} from './narcoHydrology.ts';
-import {ChunkRamCache,type ChunkLoadFailure} from './chunkRamCache.ts';
+import {ChunkRamCache,type ChunkLoadFailure,type ChunkDemandStage} from './chunkRamCache.ts';
 import {SectorPackCache} from './sectorPackCache.ts';
 import {ChunkInspectionView,type InspectionWorkStats} from './streaming/chunkInspectionView.ts';
 import type {WorkLeaseStats} from './streaming/workLeasePool.ts';
@@ -227,16 +230,22 @@ class NarcoWorldRepo {
     return ids;
   }
 
-  getActiveChunksAround(lat: number, lon: number, radiusCells = 1): NarcoChunkData[] {
-    const ids = this.getNeighborhoodChunkIds(lat, lon, radiusCells);
-    this.ramChunks.setDemand(ids);
-    const result:NarcoChunkData[]=[];
-    for(const id of ids){
-      const data=this.ramChunks.peek(id);
-      if(data)result.push(data);
-      else void this.ensureChunkLoaded(id);
-    }
-    return result;
+  /** Reserve the prospective physical neighborhood, preserving published RAM
+   * demand until the mesh/collision owner explicitly commits its staged plan. */
+  stageActiveChunksAround(lat:number,lon:number,radiusCells=1):ChunkDemandStage&{readonly chunks:readonly NarcoChunkData[]}{
+    const ids=this.getNeighborhoodChunkIds(lat,lon,radiusCells);
+    const stage=this.ramChunks.stageDemand(ids);
+    try{
+      const chunks:NarcoChunkData[]=[];
+      // Snapshot ready records; missing records may finish for a future frame.
+      // Reads start under the candidate reservation, not an early active demand.
+      for(const id of ids){
+        const data=this.ramChunks.peek(id);
+        if(data)chunks.push(data);
+        else void this.ensureChunkLoaded(id);
+      }
+      return {...stage,chunks};
+    }catch(error){stage.release();throw error;}
   }
 
   /** Map views can warm missing detail without replacing physical actor demand. */

@@ -182,3 +182,17 @@ Remote engineering head identical to R100 c8aba0e82b8333a3cb1981ad86e9138a57cffc
 
 ### R102 publication checkpoint
 Owner authorized commit after R101 audit. Candidate version 0.1.127-alpha, parent c8aba0e82b8333a3cb1981ad86e9138a57cffc28. Guarded non-force update of engineering/smoke-remediation only, exact source tree verification and Cloudflare build monitoring; no main promotion or automation changes. Publication and served release acceptance are independent.
+
+### R104 — audit and candidate continuity (2026-12-07, America/Belize)
+GitHub engineering branch remains exact R102 `d3bbe7240b90b207ddee5a788d1c5886e7e4b438`; no push workflows returned. Cloudflare build `9385b8ac-e9fb-40e0-91e9-be26edfe67bc` reconfirmed stopped/success against exact SHA, completed 2026-12-07T16:46:05.180Z. Fresh engineering preview release.json request blocked by DNS (curl exit 6); served SHA NOT VERIFIED. All seven existing project automations (including Hourly Engineering, America/Belize) independently confirmed paused; no duplicate, resume or schedule change. Verified 105 archive tarballs and 105 physically installed locked packages; actual installation `npm ls --all` exit 0. Linked-copy npm tree inspection was misleading (ELSPROBLEMS); physical install inspection passed. No release increment, commit, production promotion, or deployment initiated. Full prior register retained in R104 candidate. Local node/parser deviations and browser limits in validation.
+
+
+### R105 — staged physical residency and deadline ownership (uncommitted)
+R105 source reconstructed from R104 package, branch head independently still R102 `d3bbe7240b90b207ddee5a788d1c5886e7e4b438`; Cloudflare exact R102 build `9385b8ac-e9fb-40e0-91e9-be26edfe67bc` succeeded. Direct preview release.json DNS exit 6, served identity NOT VERIFIED. All seven existing 10-99 automations verified paused; no changes. Node 22.16.0 and map parser TS 5.8.3 differ from prescribed 22.23.5/5.9.3. Verified 105 locked tarballs and installed package entries. No commit, deployment, production promotion or version increment.
+
+
+### R107 — immutable retirement ownership and failure reporting (uncommitted)
+Remote engineering branch remains R102 d3bbe7240b90b207ddee5a788d1c5886e7e4b438. All seven existing project automations were checked and remain paused; no schedule changes or duplicates. Served engineering preview identity remains unverified (local DNS failure). R107 remains uncommitted, no deployment or production promotion.
+
+### R108 recovery / R109 — release identity
+Owner explicitly authorized cumulative publication after interrupted R108. Source recovered from exact R107 tree and independently reconstructed rather than misrepresenting unavailable R108 bytes. Candidate release version 0.1.128-alpha; preserve exact version/lock/changelog consistency, expected-head non-force engineering branch update, no production promotion. Cloudflare preview build remains the remote validation authority. Hourly automation remains paused unless explicitly changed. See validation and master repair register for actual results; this entry does not certify publication.

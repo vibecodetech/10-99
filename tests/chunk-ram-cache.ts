@@ -10,7 +10,11 @@
  * Consumer: package.json test:unit. Units: deterministic injected ms, counts.
  * No network or storage writes; fake IndexedDB tests only event contract.
  * Failure: nonzero exit; no skipped cases. Knowledge persistence.md, validation.md;
- * CHANGELOG.md (0.1.12-alpha). Status: CI pending.
+ * CHANGELOG.md (0.1.12-alpha, R105, R106).
+ * R106 verifies reentrant publication/readiness invalidation and diagnostic-only
+ * observer exceptions. R107 tests failure-observer isolation and cooldown.
+ * R105 staged physical demand, capacity,
+ * supersession, flush and exactly-once release. Status: CI pending.
  */
 import assert from 'node:assert/strict';
 import {ChunkRamCache,type ChunkLoadResult,type ChunkLoadFailure} from '../src/world/chunkRamCache.ts';
@@ -76,6 +80,33 @@ await load('late');staleError.reject(Error('stale failure'));
 assert.equal(await staleFailureReq,null);assert.equal(cache.getFailure('late'),undefined);assert.equal(cache.peek('late')?.id,'late');
 assert.deepEqual(failures,[]);
 
+// A real readiness subscriber may synchronously flush the cache. The caller
+// must not receive a ready record that no longer belongs to its generation.
+const invalidated=await cache.load('notify-flush',async()=>result('notify-flush'),publish,onFailure,()=>cache.flush());
+assert.equal(invalidated,null,'Readiness callback invalidated the load before settlement');
+assert.equal(cache.peek('notify-flush'),null);
+const publishInvalidated=await cache.load('publish-flush',async()=>result('publish-flush'),()=>cache.flush(),onFailure);
+assert.equal(publishInvalidated,null);assert.equal(cache.peek('publish-flush'),null);
+const oldObserverConsole=console.error;const observerErrors:unknown[][]=[];
+try{
+ console.error=(...args:unknown[])=>observerErrors.push(args);
+ const observed=await cache.load('observer-throws',async()=>result('observer-throws'),publish,onFailure,()=>{throw Error('fixture observer');});
+ assert.equal(observed?.id,'observer-throws');assert.equal(cache.peek('observer-throws'),observed);
+ assert.equal(cache.getFailure('observer-throws'),undefined);assert.equal(observerErrors.length,1);
+}finally{console.error=oldObserverConsole;}
+
+// Failure reporting is observational, not the owner's asynchronous failure
+// contract. A diagnostic exception must not turn a handled load into rejection.
+const oldFailureConsole=console.error;const failureObserverErrors:unknown[][]=[];
+try{
+ console.error=(...args:unknown[])=>failureObserverErrors.push(args);
+ const observedFailure=await cache.load('failure-observer',async()=>{throw Error('fixture source failed');},publish,()=>{throw Error('fixture failure observer');});
+ assert.equal(observedFailure,null,'Source failure must resolve null even if its diagnostic observer throws');
+ assert.equal(cache.getFailure('failure-observer')?.message,'fixture source failed');
+ assert.equal(cache.hasPending('failure-observer'),false);assert.equal(cache.getWorkStats().outstanding,0);
+ assert.equal(failureObserverErrors.length,1);
+}finally{console.error=oldFailureConsole;}
+
 // Hard admission bound protects demanded ready records and in-flight requests.
 cache.flush();cache.setDemand(['x','y','z']);
 await Promise.all(['x','y','z'].map(load));
@@ -93,6 +124,25 @@ release();await load('later');assert.equal(cache.peek('old'),null);
 const oldRelease=cache.reserve(['destination']);cache.flush();
 const newRelease=cache.reserve(['fresh']);oldRelease();
 await load('fresh');assert.equal(state('fresh'),'INACTIVE');newRelease();
+
+// Staged physical demand reserves both neighborhoods. A failure can discard
+// the candidate without restoring an obsolete snapshot over a newer actor.
+cache.flush();cache.setDemand(['actor']);await load('actor');
+const stage=cache.stageDemand(['candidate']);await load('candidate');
+assert.equal(state('actor'),'ACTIVE');assert.equal(state('candidate'),'INACTIVE');
+assert.throws(()=>cache.stageDemand(['too','many']),/capacity/);
+await load('optional-1');await load('optional-2');
+assert.ok(cache.peek('actor'));assert.ok(cache.peek('candidate'));
+stage.release();stage.release();assert.throws(()=>stage.commit(),/retired/);
+assert.equal(state('actor'),'ACTIVE');
+const first=cache.stageDemand(['candidate']);const competing=cache.stageDemand(['other']);
+first.commit();assert.equal(state('candidate'),'ACTIVE');assert.equal(state('actor'),'INACTIVE');
+assert.throws(()=>competing.commit(),/superseded/);assert.throws(()=>first.commit(),/retired/);
+const obsoleteDemand=cache.stageDemand(['actor']);cache.flush();
+cache.setDemand(['fresh']);await load('fresh');
+assert.throws(()=>obsoleteDemand.commit(),/superseded/);obsoleteDemand.release();
+assert.equal(state('fresh'),'ACTIVE');
+console.log('R105 physical demand stage PASS: reservations, abandonment, competing publication, capacity and flush');
 
 // Parsed packs are true LRU, exact capacity, and independently flush-safe.
 const packs=new SectorPackCache(2);

@@ -43,8 +43,9 @@ run({fullMapOpen:true},[]);assert.deepEqual(base.cameraEcef,flightEcef);
 flightActive=false;run({},['truck:true']);run({appMode:'paused'},['truck:false']);run({drawerOpen:true},['truck:false']);run({fullMapOpen:true},['truck:false']);
 // Diagnostics sample raw wall time independently of capped step integration.
 const diag=new SceneDiagnostics();diag.observe(.1);diag.observe(.02);diag.observe(Infinity);diag.observe(NaN);
-const snap=diag.snapshot({terrain:{getStats:()=>({activeTiles:1,cachedTiles:2,queuedBuilds:3,maxLodLevel:4,visibleTriangles:5,terrainBuildMs:6,terrainBuildCount:7,terrainCoverageFailures:0,terrainCacheCapacity:760,terrainAdmissionDenials:2,terrainBufferBytes:123,terrainBufferCapacityBytes:456,terrainPeakBufferBytes:234})},localEnv:{getNativeTerrainReviewStatus:()=> 'fixture'},freeFlight:{isActive:()=>true,getTravelledMeters:()=>12},clock,origin,location:null});
+const snap=diag.snapshot({terrain:{getStats:()=>({activeTiles:1,cachedTiles:2,queuedBuilds:3,maxLodLevel:4,visibleTriangles:5,terrainBuildMs:6,terrainBuildCount:7,terrainCoverageFailures:0,terrainCacheCapacity:760,terrainAdmissionDenials:2,terrainBufferBytes:123,terrainBufferCapacityBytes:456,terrainPeakBufferBytes:234})},localEnv:{getNativeTerrainReviewStatus:()=> 'fixture',getChunkBufferStats:()=>({stagedBytes:0,residentBytes:64,retiredBytes:0,uniqueBytes:64,peakBytes:128,owners:1})},freeFlight:{isActive:()=>true,getTravelledMeters:()=>12},clock,origin,location:null});
 assert.equal(snap.terrainCacheCapacity,760);assert.equal(snap.terrainAdmissionDenials,2);assert.equal(snap.terrainBufferBytes,123);assert.equal(snap.terrainBufferCapacityBytes,456);assert.equal(snap.terrainPeakBufferBytes,234);
+assert.equal(snap.chunkBufferStats?.uniqueBytes,64);assert.equal(snap.chunkBufferStats?.peakBytes,128);
 assert.equal(snap.frameMs,20);assert.equal(snap.maxFrameMs,100);assert.equal(snap.flightDistanceM,12);assert.equal(snap.simulationSeconds,4/60);
 // Entry/teleport prewarming preserves local cutout and the distinct height references.
 const cutout={center:new THREE.Vector3(1,2,3),radius:289.2,up:new THREE.Vector3(0,0,1)};let expectLocal=true;

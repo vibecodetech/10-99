@@ -147,3 +147,25 @@ Per-key invalidation now retires pending publication identity without releasing 
 
 ### R99 — optional mirror and map demand separation
 Replace `deferChunkMirror` with leased `DeferredChunkMirror` (12 production operations). Deferred timers and noncooperative started writes remain charged until settlement; omitted copies are observable and never block verified RAM. The source of truth remains native L2; manual full-region hydration is separate. `ChunkInspectionView` provides warm map reads with a four-operation pool and 18-read headroom, does not set active demand or own required reservations. `ChunkRamCache` optional retention excludes the current map footprint from optional eviction only; required admission ignores that footprint. Both map renderers consume the new inspection API. Unavailable detail uses overview. See GOV-005 and `tests/deferred-chunk-mirror.ts`, `tests/chunk-inspection-demand.ts`. Count limits are not byte budgets; no L2 deletion, GPU or browser acceptance.
+
+
+### R103 — generation and reservation lifetime (uncommitted)
+Claim the new generation before detaching and retiring the prior pending lease. Synchronous lease-release callbacks may initiate newer work; compare the original generation before reserve/construct and again after successful release. Each acquired lease is released once. Returned authorization is consumed by its actual actor-handoff consumer, not by the source repository; no permanent assets, cache format, or geographic data authority changed. Shared source IO can complete after cancellation; previously published synchronous construction cannot be undone by this gate. See `src/planet/spawnPreparation.ts` and `tests/spawn-preparation.ts`.
+
+### R104 — retain the destination reservation until synchronous publication (uncommitted)
+A live `SpawnAuthorization` holds the L3 source reservation between completed load and the consumer claim. Optional map/inspection requests cannot evict that reservation; they cannot replace old actor demand either. Discard, replacement, cancellation or permit expiry release exactly once; the expiry is bounded by the configured preparation timeout. Claim constructs while protected, restores dependent props where applicable, then releases and verifies generation. The actual `ChunkRamCache` integration test holds two records at capacity, denies inspection while old demand and new reservation are protected, makes the abandoned record evictable, then verifies claimed destination demand survives later inspection. No L1/L2 asset deletion or cache-schema changes. Source transport can still settle after invalidation. No rollback of already published synchronous construction or GPU resource authority is established.
+
+
+### R105 — staged physical residency and deadline ownership (uncommitted)
+R105 replaces immediate `getActiveChunksAround` with `stageActiveChunksAround`. `ChunkRamCache.stageDemand` takes a deduplicated candidate set, captures cache generation and demand revision, and reserves it alongside old demand. Commit checks both identities, sets demand and retires the stage; release without commit preserves existing demand. Repeated release is harmless; repeated/superseded commit throws. Missing ready records may load under the reservation for a subsequent frame. No change to permanent IndexedDB or packaged geographical assets; no RAM/GPU byte guarantee. Tests: `chunk-ram-cache.ts`, `chunk-replacement-transaction.ts`, `chunk-inspection-demand.ts`.
+
+
+### R106 — postcommit retirement and callback generation ownership (uncommitted)
+`ChunkRamCache.load` now rechecks generation/record identity after publishing data and after notifying readiness observers. Reentrant flush returns null, not a stale ready result. Observer exceptions log without invalidating a verified current record or setting a source failure cooldown. Source publication exceptions retain the existing failure contract. No permanent storage changes. Tests: `tests/chunk-ram-cache.ts`.
+
+
+### R107 — immutable retirement ownership and failure reporting (uncommitted)
+`ChunkRamCache.load` preserves its source-failure null/cooldown outcome when an injected failure observer throws. Report the observer exception separately and retain the source failure message, work-lease settlement and request cleanup. Actual `tests/chunk-ram-cache.ts` negative control failed on R106 and passes on R107. No source publication, eviction policy or L2 persistence change.
+
+### R108 recovery / R109 — transient byte identity
+The owned-buffer ledger tracks returned transient chunk backing-array identities, not L2 records, serialized extent sizes or IndexedDB ownership. It distinguishes warm/published resident bundles, staged candidates and deferred retired bundles; overlapping backing allocations count once in the total. Flushing or disposal releases logical owner references only. No persistent asset deletion, API fetching, physical memory reclamation or byte-budget admission claim.

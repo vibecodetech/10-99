@@ -25,6 +25,7 @@
  *     a local differential UV approximation, not a surveyed orthoimage.
  * Non-responsibilities: source datum conversion, global collision topology.
  * Tests: tests/local-terrain-scale.ts (actual vertices and sampled coordinates).
+ * R108 recovery: getChunkBufferStats forwards chunk-owned CPU byte diagnostics.
  * File: src/planet/localEnvironment.ts; consumers: earthSceneScript.ts.
  * State: owns local render patch, foliage, settlement and chunk manager lifecycles.
  * Units: WGS84 degrees, local metres; no persistent source mutations.
@@ -55,6 +56,8 @@
  * Tests player-terrain-patch-review.ts; status: experimental review, live browser unverified.
  * R96: localTerrainSurface.ts supplies revision-current dry triangle fallback to collision;
  * localCanalMask.ts publishes detached raster with CPU mask. See tests/local-terrain-surface.ts.
+ * R105 prepareSpawnInfrastructure forwards the destination publication guard
+ * into NarcoChunk3dManager.syncAround before physical ownership can change.
  * Status: implementation changed; rendered canal alignment needs independent smoke.
  */
 
@@ -262,9 +265,9 @@ export class LocalEnvironment extends THREE.Group {
 
   /** Only build the collision/mesh neighborhood before choosing spawn support.
    * The ordinary post-spawn update builds micro-terrain once at the final focus. */
-  prepareSpawnInfrastructure(lat:number,lon:number,origin:FloatingOrigin):void{
+  prepareSpawnInfrastructure(lat:number,lon:number,origin:FloatingOrigin,canPublish:()=>boolean):void{
     this.pipeline.prefetchElevation(lat,lon,true);
-    this.chunk3d.syncAround(lat,lon,origin,0,true);
+    this.chunk3d.syncAround(lat,lon,origin,0,true,canPublish);
   }
 
   getCollisionSystem() {
@@ -478,6 +481,9 @@ export class LocalEnvironment extends THREE.Group {
     this.physicalTerrain=new LocalTerrainSurface(this.microTerrainGeo,frame,dryVertices);
     this.lastAnchorLat=centerLat;this.lastAnchorLon=centerLon;
   }
+
+  /** Returned physical chunk CPU backing allocations; not process or GPU RAM. */
+  getChunkBufferStats(){return this.chunk3d.getBufferStats();}
 
   getNativeTerrainReviewStatus():string{
     if(this.nativeReviewConfigError)return 'Configuration error: '+this.nativeReviewConfigError;

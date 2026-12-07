@@ -170,3 +170,25 @@ L3 byte accounting: `byteLeasePool.ts` owns logical extents; `terrainBufferStora
 
 ### R102 — destination lifecycle ownership
 Title/atlas DOM → exclusive entry/travel gate → scene callback → SpawnPreparation → required chunk reservation and verified load → construction → current-generation authorization. XR title entry additionally traverses SDK session manager via xrSessionBridge.ts/xrEntryRequest.ts; managed-session events cannot independently initiate another spawn. Atlas view teardown aborts listeners and frame work, not physical transport. Spawn preparation cancellation releases its owned lease once and rejects stale post-construction success. Runtime source and linked tests remain authoritative; no new geographic content.
+
+
+### R103 — explicit actor handoff capability (uncommitted)
+L3 destination preparation owns generation and reservation lifecycle; scene orchestration owns actor relocation. `SpawnAuthorization` is a local generation-bound one-use capability, not a persistent world asset or networking credential. Consumer must claim synchronously after awaiting preparation, before publishing actor state. Parked-actor return checks readiness before props and claims afterward. Global across all destination coordinates. Existing construction and prop publication lack cross-component rollback; no transaction or scheduler unification is claimed.
+
+### R104 — destination publication at synchronous claim (uncommitted)
+`SpawnPreparation.prepare` transfers a bounded, live reservation to a one-use permit after verified loads and a task yield. It does not construct or promote destination geometry. `claim(afterConstruct?)` checks generation and optional physical owner predicate, constructs, optionally restores dependent props, detaches/releases the reservation, and rechecks generation before the synchronous caller publishes actor state. `discard()` retires only its current generation; an abandoned permit expires after the configured deadline. Existing source cache owns data residency and `LocalEnvironment` owns infrastructure. Developer RAM/GPU flush cancels before invalidation; title XR end retires pending entry. The prior destination remains resident during async preparation. The contract closes the async publication gap but cannot undo synchronous side effects if a construction or prop callback already published and then fails/reenters. No cross-component rollback, geometry-stage transaction or scheduler unification is claimed.
+
+
+### R105 — staged physical residency and deadline ownership (uncommitted)
+R105 stages RAM demand and the corresponding visible mesh/collider/door replacement in a single synchronous pre-publication boundary. `ChunkRamCache.stageDemand()` reserves candidate IDs without retiring the current actor's demand. `narcoWorldRepo.stageActiveChunksAround()` provides ready records plus a one-use commit/release contract. `NarcoChunk3dManager.reconcileReadyChunks()` commits demand only after detached builds, spatial indexing, invisible attachment, elevation revision and destination ownership checks. A failed stage discards candidates, retains the preceding neighborhood and releases the candidate reservation. A generation or demand revision mismatch rejects publication. Already committed changes, later prop failures and cleanup errors are not rolled back; full cross-component transactional publication remains open.
+
+
+### R106 — postcommit retirement and callback generation ownership (uncommitted)
+The physical publication transaction now queues obsolete bundles through `src/planet/chunkRetirementQueue.ts`, instead of executing Three.js disposal callbacks before the synchronous actor handoff. The bounded queue drains before another reconcile/flush or in a microtask. Reentry during disposal is rejected. Already-committed ownership is not reverted by cleanup failures; errors are logged and counted. Arbitrary actor/prop rollback remains open.
+
+
+### R107 — immutable retirement ownership and failure reporting (uncommitted)
+R107 makes physical retirement a fixed-identity cleanup operation. `chunkGpuResources.ts` enumerates all owned instanced meshes, geometries, sign materials/textures before detach or disposal dispatches Three.js events. The graph may be mutated by listeners without invalidating the retirement iteration. Shared base foliage/materials remain outside that ownership. `ChunkRamCache` isolates diagnostic failure observers as well as readiness observers. No source data, physical dimensions, registry publication or hardware release contract changes.
+
+### R108 recovery / R109 — allocation telemetry
+L3 chunk manager owns `OwnedBufferLedger<LoadedChunkGpu>` and calls `collectChunkBuffers` at returned staging and diagnostic refresh boundaries. Its logical resource phases follow the existing publication/retirement transaction. LocalEnvironment forwards snapshots to SceneDiagnostics; shared StreamingDiagnostics and HUD/developer consumers expose CPU buffer bytes. No new network or persistent data path; terrain and chunk budgets are not yet unified. No physical GPU accounting or whole-process RAM inference.

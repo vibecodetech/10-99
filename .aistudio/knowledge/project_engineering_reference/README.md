@@ -1,5 +1,8 @@
 # 10-99 — Permanent engineering knowledge base
 
+## R108 recovery / R109 — cumulative release candidate
+Exact R107 source recovered; interrupted R108 bytes were not available. Reconstructed diagnostic ownership and physical backing-store accounting with independent production tests. Candidate v0.1.128-alpha, GOV-005 partial. See [hierarchical streaming](artifacts/hierarchical-world-streaming.md), [validation](artifacts/validation.md), and [complete R109 master register](artifacts/milestone-1-master-repair-register-r109.txt). Prior registers remain unchanged; live physical and visual acceptance are separate.
+
 ## Active execution policy — GitHub direct to Cloudflare; GitLab independent mirror (2026-11-30)
 
 Owner directed Cloudflare builds directly from GitHub vibecodetech/10-99. Existing Worker 10-99 git_repository provider github and automatic engineering preview engineering/smoke-remediation independently verified via Cloudflare API. Build npm run build:pages; preview npx wrangler preview; production main command npx wrangler versions upload --assets ./dist --name 10-99 (upload-only, no promotion); existing production deployment preserved at cutover. GitLab 10-99-group/10-99 project 89599650 is a backup mirror only; its lag does not gate GitHub commits or direct Cloudflare builds. Verify current GitHub HEAD, prior exact Cloudflare validation and no concurrent writer before writing with expected-head non-force guard. On a failed build, repair root cause without weakening assertions; do not stack unvalidated gameplay revisions. No GitHub Actions, GitLab CI, independent GitLab writes, force pushes or main/production promotion. Automatic push-trigger behavior remains to be verified on next commit. Source reconciliation history below is retained, but earlier GitLab-trigger and mirror-parity prerequisites are superseded. All owner and physical acceptance gates remain.
@@ -231,3 +234,22 @@ See [gameplay](artifacts/gameplay.md), [architecture](artifacts/architecture.md)
 [Gameplay](artifacts/gameplay.md) · [Architecture](artifacts/architecture.md) · [Validation](artifacts/validation.md) · [Complete R101 Master Repair Register](artifacts/milestone-1-master-repair-register-r101.txt). Shared offline title/atlas catalogue, independent forms and gated travel; preserve existing street search and physical admission. R100 Cloudflare build succeeded. No new release or owner acceptance.
 
 R102: audited R101 destination lifecycle and release candidate v0.1.127-alpha. See [gameplay](artifacts/gameplay.md), [validation](artifacts/validation.md) and the [R102 complete register](artifacts/milestone-1-master-repair-register-r102.txt).
+
+
+### R103 — destination authorization re-audit (uncommitted)
+[Gameplay](artifacts/gameplay.md) · [Architecture](artifacts/architecture.md) · [Persistence](artifacts/persistence.md) · [Validation](artifacts/validation.md) · [Decision](artifacts/decision-log.md) · [Complete R103 Master Repair Register](artifacts/milestone-1-master-repair-register-r103.txt). Release identity remains v0.1.127-alpha pending explicit publication authorization. No physical or formal milestone acceptance added.
+
+### R104 — destination construction publication boundary (uncommitted)
+[Architecture](artifacts/architecture.md) · [Gameplay](artifacts/gameplay.md) · [Persistence](artifacts/persistence.md) · [Validation](artifacts/validation.md) · [Operations](artifacts/operations.md) · [Decision](artifacts/decision-log.md) · [Complete R104 Master Repair Register](artifacts/milestone-1-master-repair-register-r104.txt). R103 fresh full validation completed; R104 all 204 registered geometry/source suites plus separate release/typecheck/unit/world/build gates pass. Physical acceptance and formal milestone credit remain unchanged. Release v0.1.127-alpha retained until explicit Commit.
+
+
+### R105 — global physical residency admission (uncommitted)
+[Complete R105 Master Repair Register](artifacts/milestone-1-master-repair-register-r105.txt) · [Hierarchical streaming](artifacts/hierarchical-world-streaming.md) · [Persistence](artifacts/persistence.md) · [Architecture](artifacts/architecture.md) · [Gameplay](artifacts/gameplay.md) · [Validation](artifacts/validation.md). Staged source demand, guarded physical publication and monotonic destination deadlines. No new permanent assets, release or owner acceptance.
+
+
+### R106 — postcommit retirement and callback generation ownership (uncommitted)
+[Complete R106 Master Repair Register](artifacts/milestone-1-master-repair-register-r106.txt) · [Hierarchical streaming](artifacts/hierarchical-world-streaming.md) · [Unified construction](artifacts/unified-construction.md) · [Persistence](artifacts/persistence.md) · [Validation](artifacts/validation.md). No release increment or formal acceptance.
+
+
+### R107 — immutable retirement ownership and failure reporting (uncommitted)
+[Complete R107 Master Repair Register](artifacts/milestone-1-master-repair-register-r107.txt) · [Hierarchical streaming](artifacts/hierarchical-world-streaming.md) · [Unified construction](artifacts/unified-construction.md) · [Persistence](artifacts/persistence.md) · [Validation](artifacts/validation.md). No release increment, permanent world changes or formal acceptance.

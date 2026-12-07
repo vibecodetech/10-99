@@ -9,7 +9,8 @@
  * No browser, external network, actual geometry or permanent storage writes.
  * Uses actual repository API and cache composition with injected read boundary;
  * no claim of live map rendering or measured hardware performance. Failure:
- * assertion/nonzero process exit. Knowledge persistence.md, GOV-005, R99.
+ * assertion/nonzero process exit. R105 physical consumer stages demand before publication.
+ * Knowledge persistence.md, GOV-005, R99/R105.
  */
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -37,7 +38,7 @@ try{
  // Establish the actor neighborhood and a separate destination reservation.
  repo.ensureChunkLoaded=id=>cache.load(id,async()=>result(id),()=>{},()=>{});
  await Promise.all(actor.map(id=>repo.ensureChunkLoaded(id)));
- repo.getActiveChunksAround(17.5,-88.2,1);
+ repo.stageActiveChunksAround(17.5,-88.2,1).commit();
  assert.equal(active(actor),8);
  const destination=repo.getNeighborhoodChunkIds(17.24,-88.78,1).filter(id=>!actor.includes(id)&&!map.includes(id));
  assert.ok(destination.length>0);
@@ -113,6 +114,6 @@ try{
 // 3D manager. Static wiring is separate from the real repository controls above.
 const renderer=readFileSync(new URL('../src/ui/internalMapRenderer.ts',import.meta.url),'utf8');
 const manager=readFileSync(new URL('../src/planet/narcoChunk3dManager.ts',import.meta.url),'utf8');
-assert.match(renderer,/narcoWorldRepo\.getInspectionChunksAround\(/);assert.doesNotMatch(renderer,/narcoWorldRepo\.getActiveChunksAround\(/);
-assert.match(manager,/narcoWorldRepo\.getActiveChunksAround\(/);
+assert.match(renderer,/narcoWorldRepo\.getInspectionChunksAround\(/);assert.doesNotMatch(renderer,/narcoWorldRepo\.stageActiveChunksAround\(/);
+assert.match(manager,/narcoWorldRepo\.stageActiveChunksAround\(/);
 console.log(JSON.stringify({status:'PASS',archivedActorIds:8,archivedRemoteMapIds:23,actorActiveAfterPan:8,firstOptionalReads:4,warmMapRecords:4,flushIsolation:true,headroomReserved:3,requiredAdmissionRecovery:true,destinationPinsPreserved:true,pressureRedraws:12,pressureInitialReads:6,requiredCanEvictMap:true,panCanReplaceOptional:true}));

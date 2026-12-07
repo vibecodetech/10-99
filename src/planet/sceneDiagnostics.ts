@@ -11,6 +11,7 @@
  * R97 exposes terrain cache count capacity and per-frame admission denials.
  * R98 forwards logical owned terrain-buffer bytes, capacity and lifetime peak; not process/GPU memory.
  * Tests: tests/scene-simulation-routing.ts. Knowledge quality-register.md, CHANGELOG R94.
+ * R108 recovery forwards physical chunk buffer lifecycle stats from localEnvironment.
  * Status: candidate; hardware performance remains unverified.
  */
 import {MathUtils} from 'three';
@@ -23,7 +24,7 @@ import type {LocationContext,StreamingDiagnostics} from '../types.ts';
 import {runtimeNetworkGuard} from '../world/runtimeNetworkGuard.ts';
 import {AMERICAS_ATLAS} from '../geospatial/americasAtlas.ts';
 interface DiagnosticSystems {
- terrain:Pick<TerrainQuadtree,'getStats'>;localEnv:Pick<LocalEnvironment,'getNativeTerrainReviewStatus'>;
+ terrain:Pick<TerrainQuadtree,'getStats'>;localEnv:Pick<LocalEnvironment,'getNativeTerrainReviewStatus'|'getChunkBufferStats'>;
  freeFlight:Pick<FreeFlightController,'isActive'|'getTravelledMeters'>;clock:FixedStepClock;
  origin:FloatingOrigin;location:LocationContext|null;
 }
@@ -40,6 +41,7 @@ export class SceneDiagnostics {
  /** Snapshot real counters and optional browser memory without modifying owners. */
  snapshot(systems:DiagnosticSystems):StreamingDiagnostics {
     const stats = systems.terrain.getStats();
+    const chunk=systems.localEnv.getChunkBufferStats();
     const perf = performance as Performance & {memory?: {usedJSHeapSize: number}};
     return {
       activeTiles: stats.activeTiles,
@@ -55,6 +57,7 @@ export class SceneDiagnostics {
       terrainBufferBytes:stats.terrainBufferBytes,
       terrainBufferCapacityBytes:stats.terrainBufferCapacityBytes,
       terrainPeakBufferBytes:stats.terrainPeakBufferBytes,
+      chunkBufferStats:chunk,
       nativeTerrainReview:systems.localEnv.getNativeTerrainReviewStatus(),
       frameMs:this.lastFrameMs,
       maxFrameMs:this.maxFrameMs,

@@ -19,8 +19,15 @@
  * R97: outstanding work retains admission through actual settlement across flush;
  * bounded independently of the resident map. Admission denial returns null, with
  * observable work statistics; no byte-level memory claim.
+ * R105: stageDemand reserves both neighborhoods without changing active demand;
+ * generation and demand revision prevent superseded stage publication. Commit
+ * transfers protection only after successful physical staging (narcoChunk3dManager).
  * Limits: outstanding external IO can finish after flush, but cannot publish.
  * Tests: tests/chunk-ram-cache.ts, tests/world-streaming-leases.ts; knowledge persistence.md; CHANGELOG.md.
+ * R106: recheck generation after synchronous publication/readiness callbacks;
+ * observer failures are logged without deleting verified records.
+ * R107: source failure retains its original null/cooldown contract even when
+ * failure reporting itself throws; callback errors remain explicit diagnostics.
  * Status: implemented, exact-build validation pending.
  */
 import {WorkLeasePool,type WorkLeaseStats} from './streaming/workLeasePool.ts';
@@ -29,6 +36,12 @@ import type {ChunkRuntimeRecord,NarcoChunkData} from './worldRegistryTypes.ts';
 export type ChunkLoadResult={data:NarcoChunkData;source:'indexeddb'|'narco-repo'};
 export type ChunkLoadFailure={id:string;message:string;retryAtMs:number};
 
+/** One-use synchronous RAM demand transaction; release without commit preserves old demand. */
+export interface ChunkDemandStage {
+ readonly commit:()=>void;
+ readonly release:()=>void;
+}
+
 export class ChunkRamCache {
  private readonly records=new Map<string,ChunkRuntimeRecord>();
  private readonly requests=new Map<string,Promise<NarcoChunkData|null>>();
@@ -36,6 +49,7 @@ export class ChunkRamCache {
  private demand=new Set<string>();
  private readonly reservations=new Map<symbol,Set<string>>();
  private generation=0;
+ private demandRevision=0;
  private readonly work:WorkLeasePool;
  constructor(private readonly capacity=36,private readonly retryMs=3000,
   private readonly now:()=>number=()=>performance.now()){
@@ -54,9 +68,28 @@ export class ChunkRamCache {
  setDemand(ids:readonly string[]):void{
    if(this.protectedIds(ids).size>this.capacity)throw Error('Chunk demand plus reservation exceeds residency capacity');
    this.demand=new Set(ids);
+   this.demandRevision++;
    for(const rec of this.records.values()){
      if(rec.data){rec.memoryState=this.demand.has(rec.id)?'ACTIVE':'INACTIVE';if(this.demand.has(rec.id))rec.lastUsedMs=this.now();}
    }
+ }
+ /** Pin candidate records without changing the published actor's protection.
+  * A competing demand publication or cache flush invalidates this stage. */
+ stageDemand(ids:readonly string[]):ChunkDemandStage{
+   const requested=[...new Set(ids)],generation=this.generation,revision=this.demandRevision;
+   const retire=this.reserve(requested);
+   let open=true;
+   // Abandoning staging never restores a stale snapshot over newer demand.
+   const release=()=>{if(open){open=false;retire();}};
+   const commit=()=>{
+     if(!open)throw Error('Chunk demand stage already retired');
+     try{
+       if(generation!==this.generation||revision!==this.demandRevision)throw Error('Chunk demand stage superseded');
+       // Admission was reserved before expensive work; no eviction at publication.
+       this.setDemand(requested);
+     }finally{release();}
+   };
+   return {commit,release};
  }
  /** Reserve destination data without making it visible or changing active demand.
   * Leases are independent of render focus and are released explicitly. */
@@ -114,11 +147,15 @@ export class ChunkRamCache {
      if(!current()||result===null)return null;
      if(result.data.id!==id)throw Error('Chunk identity mismatch: '+id);
      publish(result.data);
+     // A synchronous publication callback may retire this request generation.
+     if(!current())return null;
      record.data=result.data;record.source=result.source;record.lastUsedMs=this.now();
      record.memoryState=this.demand.has(id)?'ACTIVE':'INACTIVE';
      this.failures.delete(id);
-     onReady();
-     return result.data;
+     // Readiness observers are diagnostic; a throwing observer must not delete
+     // an otherwise verified ready record. A flush still invalidates the result.
+     try{onReady();}catch(error){console.error('Chunk readiness observer failed',id,error);}
+     return current()?result.data:null;
    }).catch((error:unknown)=>{
      if(!current())return null;
      this.records.delete(id);
@@ -127,7 +164,11 @@ export class ChunkRamCache {
      if(this.failures.size>=this.capacity&&!this.failures.has(id)){
        const first=this.failures.keys().next().value;if(first!==undefined)this.failures.delete(first);
      }
-     this.failures.set(id,value);onFailure(value);return null;
+     this.failures.set(id,value);
+     // Keep the public null/cooldown contract: callers may fire-and-forget
+     // required prefetches. Diagnostic observers must not create rejections.
+     try{onFailure(value);}catch(observerError){console.error('Chunk failure observer failed',id,observerError);}
+     return null;
    }).finally(()=>{
      // Abandoned or failed reads are charged until this settlement, not flush.
      releaseWork();

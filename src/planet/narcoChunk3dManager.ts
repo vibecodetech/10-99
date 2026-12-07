@@ -40,7 +40,19 @@
  * R95: explicit physical actor demand retains the paired mesh/collider set,
  * not invisible collision. No second neighborhood or global geographic expansion.
  * Depends on localFrameTerrain.ts contract via caller; tests chunk-replacement-transaction.ts.
- * Status: R95 uncommitted; browser/deployed acceptance pending.
+ * R105: stage repository demand alongside mesh/collision replacement; commit
+ * only after successful invisible attachment and revision validation. Failed
+ * staging preserves old active RAM pins and retires the candidate reservation.
+ * Cache generation/demand revision and the optional destination owner predicate
+ * reject stale staging before physical publication.
+ * R106: chunkRetirementQueue.ts separates postcommit disposal events from actor
+ * admission; getRetirementStats exposes attempted/failed bundle counts. Flush
+ * drains pending cleanup before current resources. No guarantee of GPU release.
+ * R108 recovery: diagnostic attachment uses the reconciliation guard; owned
+ * backing-store accounting via ./chunkBufferAccounting.ts and
+ * ../world/streaming/ownedBufferLedger.ts (CPU bytes, not GPU memory).
+ * Tests: tests/owned-buffer-ledger.ts and tests/chunk-replacement-transaction.ts.
+ * Status: R108 recovery candidate; browser/deployed acceptance pending.
  */
 
 import * as THREE from 'three';
@@ -89,6 +101,9 @@ import {createWorldMaterialSet, type WorldMaterialSet} from './worldMaterialLibr
 import {BuildingDoorRuntime} from './buildingDoorRuntime.ts';
 import {buildChunkGpuCandidate,type LoadedChunkGpu} from './chunkGpuCandidate.ts';
 import {releaseChunkResources,releaseChunkDebugOverlays} from './chunkGpuResources.ts';
+import {ChunkRetirementQueue} from './chunkRetirementQueue.ts';
+import {OwnedBufferLedger} from '../world/streaming/ownedBufferLedger.ts';
+import {collectChunkBuffers} from './chunkBufferAccounting.ts';
 import {buildSpatialIndex,type IndexedChunk} from './worldCollisionIndex.ts';
 
 export class NarcoChunk3dManager extends THREE.Group {
@@ -107,6 +122,8 @@ export class NarcoChunk3dManager extends THREE.Group {
   };
   private revision = 0;
   private reconciling=false;
+  private readonly bufferLedger=new OwnedBufferLedger<LoadedChunkGpu>();
+  private readonly retirement=new ChunkRetirementQueue<LoadedChunkGpu>(entry=>this.disposeEntry(entry));
   private ownershipSignature = '';
   private readonly assetSignatures = new Map<string, string>();
   private sourceInputs=new Map<string,NarcoChunkData>();
@@ -128,7 +145,10 @@ export class NarcoChunk3dManager extends THREE.Group {
   }
 
   setInfraDebugOptions(next: Partial<InfrastructureDebugOptions>): void {
-    if(this.reconciling)throw Error("Debug options during chunk reconciliation");
+    if(this.reconciling||this.retirement.isDraining)throw Error("Debug options during chunk reconciliation");
+    // Attachment can dispatch user listeners; protect the owning physical registry.
+    this.reconciling=true;
+    try{
     this.debugOptions = {...this.debugOptions, ...next};
     this.materials.asphaltMat.wireframe = this.materials.unpavedMat.wireframe = this.materials.concreteRoadMat.wireframe = this.debugOptions.roadWireframe;
     this.materials.curbMat.wireframe = this.debugOptions.roadWireframe;
@@ -136,6 +156,7 @@ export class NarcoChunk3dManager extends THREE.Group {
     for (const entry of this.loaded.values()) {
       this.applyDebugOverlaysToEntry(entry);
     }
+    }finally{this.reconciling=false;}
   }
 
   getInfraDebugOptions(): InfrastructureDebugOptions {
@@ -165,7 +186,9 @@ export class NarcoChunk3dManager extends THREE.Group {
         for(const geo of debug.geometries)projection.geometry(geo);
         entry.group.add(debug.collisionGroup,debug.topologyGroup,debug.waterwayGroup);
         entry.debugOverlays=debug;
+        this.bufferLedger.refresh(entry,collectChunkBuffers(entry));
       }catch(error){
+        entry.debugOverlays=null;
         try{releaseChunkDebugOverlays(debug);}catch(cleanup){throw new AggregateError([error,cleanup],'Diagnostic construction and cleanup failed');}
         throw error;
       }
@@ -218,23 +241,27 @@ export class NarcoChunk3dManager extends THREE.Group {
     lonDeg: number,
     origin: FloatingOrigin,
     cameraClearanceM: number,
-    requirePhysicalSupport: boolean
+    requirePhysicalSupport: boolean,
+    canPublish:()=>boolean=()=>true
   ): void {
     if(!Number.isFinite(cameraClearanceM)||cameraClearanceM<0)throw new RangeError("Invalid chunk camera clearance");
     if(typeof requirePhysicalSupport!=='boolean')throw new TypeError("Explicit physical residency demand required");
-    if(this.reconciling)throw Error("Reentrant chunk residency reconciliation");
+    if(this.reconciling||this.retirement.isDraining)throw Error("Reentrant chunk residency reconciliation");
     this.reconciling=true;
     try{
+      // Drain at most one older batch before staging; the current batch must
+      // not dispatch callbacks inside its own synchronous actor handoff.
+      this.retirement.drain();
       // Rebase old physical support before any fallible source/build step.
       for(const entry of this.loaded.values())origin.ecefToLocal(entry.anchorEcef,entry.group.position);
-      this.reconcileAround(latDeg,lonDeg,origin,cameraClearanceM,requirePhysicalSupport);
+      this.reconcileAround(latDeg,lonDeg,origin,cameraClearanceM,requirePhysicalSupport,canPublish);
     }catch(error){
       // A failed plan may have cached samples from a superseded revision.
       this.constructionElevation.clear();this.corridorCache.clear();throw error;
     }finally{this.reconciling=false;}
   }
 
-  private reconcileAround(latDeg:number,lonDeg:number,origin:FloatingOrigin,cameraClearanceM:number,requirePhysicalSupport:boolean):void{
+  private reconcileAround(latDeg:number,lonDeg:number,origin:FloatingOrigin,cameraClearanceM:number,requirePhysicalSupport:boolean,canPublish:()=>boolean):void{
     // Physical actors retain the same bounded visible/physical neighborhood even
     // if their camera is high. Keep door, raycast and collision ownership paired.
     const show =
@@ -244,6 +271,8 @@ export class NarcoChunk3dManager extends THREE.Group {
       // Parent visibility alone does not hide data from physical queries.
       // Keep warm GPU bundles but deactivate every child and the RAM demand.
       if(visibilityChanged){
+        // A cancelled destination outside detail coverage must not hide old physics.
+        if(!canPublish())throw Error("Chunk publication superseded");
         narcoWorldRepo.releaseActiveDemand();
         this.visible=false;
         for(const [id,entry] of this.loaded){entry.group.visible=false;this.collision.setChunkActive(id,false);}
@@ -258,7 +287,20 @@ export class NarcoChunk3dManager extends THREE.Group {
     const radiusCells = 1;
     // Physical residency is identical for hardware and software rendering.
     // Software mode reduces optional decoration and shadows, not collision coverage.
-    const chunks = narcoWorldRepo.getActiveChunksAround(latDeg, lonDeg, radiusCells);
+    const demand=narcoWorldRepo.stageActiveChunksAround(latDeg,lonDeg,radiusCells);
+    try{
+      this.reconcileReadyChunks(demand.chunks,origin,visibilityChanged,()=>{
+        // Three.js attachment listeners can retire the destination synchronously.
+        // Validate ownership while all new groups remain invisible and reversible.
+        if(!canPublish())throw Error('Chunk publication superseded');
+        demand.commit();
+      });
+    }finally{demand.release();}
+  }
+
+  /** Prepare render/physics registries against a pinned ready snapshot. RAM
+   * demand is committed at the same publication boundary, before retirement. */
+  private reconcileReadyChunks(chunks:readonly NarcoChunkData[],origin:FloatingOrigin,visibilityChanged:boolean,commitDemand:()=>void):void{
 
     // Reconcile only chunks already available in the RAM cache. Feature ownership
     // is deterministic within this active set and transfers synchronously when
@@ -316,6 +358,7 @@ export class NarcoChunk3dManager extends THREE.Group {
             id=>roadOwners.get(id)===chunk.id,key=>junctionOwners.get(key)===chunk.id,
             id=>waterOwners.get(id)===chunk.id,civilEvidence);
           staged.push(entry);
+          this.bufferLedger.set(entry,'staged',collectChunkBuffers(entry));
           this.applyDebugOverlaysToEntry(entry);
           prepared.push(buildSpatialIndex(entry.collisionBundle));
           origin.ecefToLocal(entry.anchorEcef,entry.group.position);
@@ -323,6 +366,8 @@ export class NarcoChunk3dManager extends THREE.Group {
         // New children remain invisible during attachment (Three.js emits events).
         for(const entry of staged)this.add(entry.group);
         if(this.pipeline.getElevationRevision()!==elevationRevision)throw Error('Elevation revision changed during chunk construction');
+        // No fallible geometry work follows this admission before CPU publication.
+        commitDemand();
       }catch(error){
         const failures:unknown[]=[error];
         for(const entry of staged)try{this.disposeEntry(entry);}catch(cleanup){failures.push(cleanup);}
@@ -332,9 +377,9 @@ export class NarcoChunk3dManager extends THREE.Group {
       // Commit uses only prepared registries and synchronous assignments, with
       // no builder, projection or event callbacks between ownership changes.
       const retired=[...this.loaded.values()].filter(entry=>!retained.has(entry.id));
-      for(const entry of retired){entry.group.visible=false;this.collision.unregisterChunk(entry.id);this.doorRuntime.unregister(entry.id);this.loaded.delete(entry.id);}
+      for(const entry of retired){this.bufferLedger.transition(entry,'retired');entry.group.visible=false;this.collision.unregisterChunk(entry.id);this.doorRuntime.unregister(entry.id);this.loaded.delete(entry.id);}
       for(let i=0;i<staged.length;i++){
-        const entry=staged[i];this.collision.installPrepared(prepared[i]);
+        const entry=staged[i];this.bufferLedger.transition(entry,'resident');this.collision.installPrepared(prepared[i]);
         this.doorRuntime.installPrepared(entry.id,entry.doorResident);this.loaded.set(entry.id,entry);
       }
       for(const entry of this.loaded.values())entry.elevationRevision=elevationRevision;
@@ -344,14 +389,13 @@ export class NarcoChunk3dManager extends THREE.Group {
       this.revision++;
       this.visible=true;
       for(const [id,entry] of this.loaded){entry.group.visible=true;this.collision.setChunkActive(id,true);}
-      // Dispose only after the new physical neighborhood is complete. Report
-      // cleanup failures without undoing the already committed replacement.
-      const failures:unknown[]=[];
-      for(const entry of retired)try{this.disposeEntry(entry);}catch(error){failures.push(error);}
-      if(failures.length)throw new AggregateError(failures,'Committed chunk replacement cleanup failed');
-    }else if(visibilityChanged){
-      // Re-entering an unchanged warm neighborhood changes visible support.
-      this.revision++;
+      // Registry publication is complete; defer fallible disposal events until
+      // the synchronous caller has finished the corresponding actor handoff.
+      this.retirement.enqueue(retired);
+    }else{
+      // Even unchanged ready geometry may have a changed missing-record demand.
+      commitDemand();
+      if(visibilityChanged)this.revision++;
     }
     this.visible=true;
     for (const [id, entry] of this.loaded) {
@@ -367,14 +411,21 @@ export class NarcoChunk3dManager extends THREE.Group {
       isSoftwareGl:this.isSoftwareGl,tempQuat:this.tempQuat,materials:this.materials,foliage:this.foliage,doorRuntime:this.doorRuntime},...args);
   }
 
+  /** Read-only counts of deferred and attempted postcommit cleanup. */
+  getRetirementStats(){return this.retirement.stats();}
+
+  /** Read-only logical returned CPU backing bytes; excludes driver memory. */
+  getBufferStats(){return this.bufferLedger.stats();}
+
   /** Retire a detached/superseded bundle without removing a same-ID replacement. */
   private disposeEntry(entry:LoadedChunkGpu):void {
-    releaseChunkResources(entry.group,entry.geometries,entry.signBatches,entry.debugOverlays);
+    try{releaseChunkResources(entry.group,entry.geometries,entry.signBatches,entry.debugOverlays);}
+    finally{this.bufferLedger.release(entry);}
   }
 
   /** Complete the door pose and physical index before refreshing diagnostics. */
   interactDoor(player:GeodeticCoord):string{
-    if(this.reconciling)throw Error('Door interaction during chunk reconciliation');
+    if(this.reconciling||this.retirement.isDraining)throw Error('Door interaction during chunk reconciliation');
     if(!this.visible)return 'No physical door within reach.';
     this.reconciling=true;
     try{
@@ -392,7 +443,8 @@ export class NarcoChunk3dManager extends THREE.Group {
       if(changed){
         const entry:LoadedChunkGpu=changed;
         const stale=entry.debugOverlays;entry.debugOverlays=null;
-        if(stale)releaseChunkDebugOverlays(stale);
+        if(stale)try{releaseChunkDebugOverlays(stale);}
+        finally{this.bufferLedger.refresh(entry,collectChunkBuffers(entry));}
         this.applyDebugOverlaysToEntry(entry);
       }
       return result;
@@ -439,11 +491,12 @@ export class NarcoChunk3dManager extends THREE.Group {
   }
 
   flushGpuCache(): void {
-    if(this.reconciling)throw Error("Flush during chunk reconciliation");
+    if(this.reconciling||this.retirement.isDraining)throw Error("Flush during chunk reconciliation");
     this.reconciling=true;
     try{
+    this.retirement.drain();
     const retired=[...this.loaded.values()];
-    for(const entry of retired){entry.group.visible=false;this.doorRuntime.unregister(entry.id);}
+    for(const entry of retired){this.bufferLedger.transition(entry,'retired');entry.group.visible=false;this.doorRuntime.unregister(entry.id);}
     this.loaded.clear();
     this.ownershipSignature = '';
     this.assetSignatures.clear();
