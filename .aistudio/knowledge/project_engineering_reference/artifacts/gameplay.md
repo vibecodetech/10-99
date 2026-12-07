@@ -1,5 +1,13 @@
 # Gameplay mechanics encyclopedia — initial index
 
+## R116 — current scope
+
+R116 native physics64 point support is a numerical foundation, not implemented player movement. No new live controls, collision sweeps, vehicle behavior or deployed gameplay. [Native physical contract](native-physical64.md).
+
+## R114 — current native binary64 migration contract
+
+All existing browser controls and mechanics remain legacy reference behavior. Native port must preserve controls, dimensions, movement/contact, collision and state transitions; do not equate native renderer fixture results with gameplay. Developer telemetry must show actual binary64 global and body-relative coordinates and integrated flight, while UI display rounding must not modify state. No native gameplay is implemented. Read [native renderer ADR](native-renderer64.md), [precision audit](numeric-precision-audit.md), [terrain storage](native-terrain64.md) and [controlling roadmap](physical-world-roadmap.md). Earlier revision-specific evidence below remains historical; it does not describe a compliant native game.
+
 [Knowledge hub](../README.md) · [Architecture](architecture.md) · [Core dependencies](core-dependencies.md)
 
 | Mechanic | Source | Status |

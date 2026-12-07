@@ -1,5 +1,9 @@
 # 10-99 — G08 dump truck engineering vehicle
 
+## R114 — current native binary64 migration contract
+
+Existing truck mechanics are legacy reference. Native simulation must use binary64 dimensions, masses, velocities, suspension, contact and collision, with independent actual six-wheel support and traversal fixtures. No port or native driving acceptance claimed. Read [native renderer ADR](native-renderer64.md), [precision audit](numeric-precision-audit.md), [terrain storage](native-terrain64.md) and [controlling roadmap](physical-world-roadmap.md). Earlier revision-specific evidence below remains historical; it does not describe a compliant native game.
+
 Baseline 8c76442. Owner requested spawn, entry, driving with realistic weight and physics; real roads and geometry validation. Status: Partially Implemented, validation pending. Source is authoritative. No full simulator parity claim.
 
 ## Model and provenance

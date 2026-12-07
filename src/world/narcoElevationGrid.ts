@@ -5,18 +5,18 @@
  * terrain and road construction via GeospatialPipeline. Public ParsedElevationGrid,
  * parseNarcoElevationBinary, NarcoElevationGrid and narcoElevationGrid.
  * Units WGS84 degrees and existing game vertical datum metres; no geoid conversion.
- * R45: reject malformed version/dimensions/bounds/scale/payload and invalid queries;
- * v2 Float32 metres and Float64 bounds preserve new source range/precision.
+ * R114: dispatch NARE v3 binary64 via elevationBinary64.ts; v1/v2 legacy
+ * reads retained for current browser release, explicitly versioned and noncompliant.
  * Tests: tests/elevation-binary-contract.ts, tests/inland-terrain-continuity.ts.
  * Knowledge: R45 Master Register, world-reconstruction.md, CHANGELOG.md.
- * Status: R45 candidate; no source grid replacement or survey acceptance.
+ * Status: R114 codec integration; no deployed grid replacement or survey acceptance.
  *
  * Purpose:
  *   Loads and samples NARCO's pre-compiled Layer 2 binary elevation grids
  *   (`elevation_belize.bin` national grid + `elevation_belize_city.bin` coastal
  *   inset) with zero external runtime network requests.
  * Responsibilities:
- *   - Parse little-endian NARE v1 Int16 and v2 Float32 terrain payloads.
+ *   - Parse legacy v1/v2 and dispatch v3 binary64 terrain payloads.
  *   - Provide fast, zero-allocation synchronous bilinear elevation/bathymetry
  *     sampling in meters for terrain streaming, character grounding, and UI.
  *   - Prioritize higher-resolution Belize City inset seamlessly over national
@@ -34,19 +34,21 @@
  */
 
 import type {GeoBounds} from './worldRegistryTypes';
+import {parseElevationBinary64} from './elevationBinary64.ts';
 
 const BIN_MAGIC = 0x4e415245; // 'NARE'
 const V1_HEADER_BYTES=48,V2_HEADER_BYTES=64;
 
 export interface ParsedElevationGrid {
   id: string;
+  version: 1|2|3;
   width: number;
   height: number;
   bounds: GeoBounds;
   metersPerUnit: number;
   minElev: number;
   maxElev: number;
-  samples: Int16Array|Float32Array;
+  samples: Int16Array|Float32Array|Float64Array;
   byteLength: number;
 }
 
@@ -54,8 +56,11 @@ export function parseNarcoElevationBinary(
   id: string,
   buffer: ArrayBuffer
 ): ParsedElevationGrid | null {
-  if(buffer.byteLength<V1_HEADER_BYTES)return null;
+  if(buffer.byteLength<8)return null;
   const view=new DataView(buffer),version=view.getUint32(4,true);
+  // New L2 writes are binary64; existing browser assets remain explicitly legacy.
+  if(version===3)return parseElevationBinary64(id,buffer);
+  if(buffer.byteLength<V1_HEADER_BYTES)return null;
   // Distinguish the legacy compact format from the full-range metre format.
   if(view.getUint32(0,true)!==BIN_MAGIC||version!==1&&version!==2)return null;
   const header=version===1?V1_HEADER_BYTES:V2_HEADER_BYTES,elementBytes=version===1?2:4;
@@ -84,6 +89,7 @@ export function parseNarcoElevationBinary(
   }
   return {
     id,
+    version,
     width,
     height,
     bounds: {minLat, maxLat, minLon, maxLon},

@@ -1,5 +1,9 @@
 # 10-99 — permanent engineering constitution (unrestricted reference)
 
+## R114 — current native binary64 migration contract
+
+Mandatory binary64 for all authoritative geometry, coordinates, terrain, movement, physics, collision, celestial computations, persistence and numeric render processing. Audit actual operations and storage, not language names. No permanent 32-bit exception approved; encoded pixel/byte/integer/OS interfaces need explicit policy resolution. Strict gate remains failed. Review compiler FP flags, external libraries and hardware before acceptance. The seven-phase physical roadmap supersedes earlier scheduler-first ordering; retain all historical acceptance gates. Read [native renderer ADR](native-renderer64.md), [precision audit](numeric-precision-audit.md), [terrain storage](native-terrain64.md) and [controlling roadmap](physical-world-roadmap.md). Earlier revision-specific evidence below remains historical; it does not describe a compliant native game.
+
 ## Active execution policy — GitHub direct to Cloudflare; GitLab independent mirror (2026-11-30)
 
 Owner directed Cloudflare builds directly from GitHub vibecodetech/10-99. Existing Worker 10-99 git_repository provider github and automatic engineering preview engineering/smoke-remediation independently verified via Cloudflare API. Build npm run build:pages; preview npx wrangler preview; production main command npx wrangler versions upload --assets ./dist --name 10-99 (upload-only, no promotion); existing production deployment preserved at cutover. GitLab 10-99-group/10-99 project 89599650 is a backup mirror only; its lag does not gate GitHub commits or direct Cloudflare builds. Verify current GitHub HEAD, prior exact Cloudflare validation and no concurrent writer before writing with expected-head non-force guard. On a failed build, repair root cause without weakening assertions; do not stack unvalidated gameplay revisions. No GitHub Actions, GitLab CI, independent GitLab writes, force pushes or main/production promotion. Automatic push-trigger behavior remains to be verified on next commit. Source reconciliation history below is retained, but earlier GitLab-trigger and mirror-parity prerequisites are superseded. All owner and physical acceptance gates remain.
@@ -143,3 +147,12 @@ All new permanent building reconstructions must be designed as physically inhabi
 
 ## Owner clarification — planetary scope (2026-11-28)
 Reality-first reconstruction applies to all Earth. Belize City, Albert Street and Princess Hotel are validation examples only. Maps are evidence, not final physical dimensions or architecture. All buildings must ultimately be life-size and traversable; solid and single-hall approximations are unresolved backlog, not final acceptance. Vehicle intersections own asphalt; pedestrian markings are visual overlays, not additional slabs or colliders. Never invent measured dimensions or surveyed markings, and never apply a regional/global scale multiplier.
+
+
+## R112 — Mandatory binary64 precision gate
+
+Owner directive: 64-bit mandatory everywhere, no 32-bit exception approved. See [complete precision audit and migration gate](numeric-precision-audit.md). Phase 1 now includes explicit precision tracing and versioned data migration planning. Strict gate FAIL/BLOCKED; renderer replacement and nonphysical encoded-format scope require architectural decision. Preserve R110/R111 repairs and all 139 requirements/118 aliases. No runtime migration or physical acceptance claimed.
+
+### R113 native migration governance
+
+Owner authorizes native platform replacement. All new physical numerical contracts use binary64 or higher. Maintain independent CPU reference, validate native compute capability and actual operations; no silent legacy precision fallback, no unapproved display encoding exception. Preserve legacy game until native replacement meets gameplay/physical/performance gates. Native source/header/test modules governed by SRP, truthful headers and C/C++ include plus manual link/symbol maps. [ADR](native-renderer64.md).

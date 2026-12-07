@@ -12,7 +12,7 @@
  * ../geodesy/floatingOrigin.ts, ../geodesy/localWgs84Metric.ts, ../types.ts,
  * ./chunkGpuCandidate.ts, ./chunkGpuResources.ts, ./chunkCorridorTopology.ts,
  * ./residentCorridorCache.ts, ./chunkResidencyPlan.ts, ./chunkRoadOwnership.ts,
- * ./residentCivilEvidence.ts, ./constructionElevationMemo.ts,
+ * ./residentCivilEvidence.ts, ./residentRoadBuildingContext.ts, ./constructionElevationMemo.ts,
  * ./constructionElevationTrace.ts, ./chunkDebugOverlayBuilder.ts,
  * ./chunkGeodeticProjection.ts, ./worldCollisionSystem.ts, ./worldCollisionIndex.ts,
  * ./buildingDoorRuntime.ts, ./worldMaterialLibrary.ts, ./chunkUrbanPropsBuilder.ts,
@@ -52,7 +52,12 @@
  * backing-store accounting via ./chunkBufferAccounting.ts and
  * ../world/streaming/ownedBufferLedger.ts (CPU bytes, not GPU memory).
  * Tests: tests/owned-buffer-ledger.ts and tests/chunk-replacement-transaction.ts.
- * Status: R108 recovery candidate; browser/deployed acceptance pending.
+ * R111: shared co-resident road and footprint access context also invalidates
+ * architectural/prop bundles when a neighboring road changes.
+ * R110: co-resident building context follows whole-way road ownership;
+ * original architecture emission remains with its centre chunk.
+ * Tests: tests/resident-building-road-context.ts.
+ * Status: R111 candidate; browser/deployed acceptance pending.
  */
 
 import * as THREE from 'three';
@@ -83,6 +88,7 @@ import {ChunkGeodeticProjection} from './chunkGeodeticProjection.ts';
 import {probeChunkSurface} from './chunkSurfaceProbe.ts';
 import {assignWaterwayOwners, chunkAssetSignature} from './chunkResidencyPlan.ts';
 import {mergeResidentCivilEvidence} from './residentCivilEvidence.ts';
+import {mergeResidentRoadBuildings,mergeResidentAccessRoads,residentAccessRoadsForChunk} from './residentRoadBuildingContext.ts';
 import type {CivilCrossingAudit} from './civilCrossingMesh.ts';
 import type {CivilGroundAudit} from './civilGroundReplacement.ts';
 import {isChunkPointOccupied} from './chunkPhysicalOccupancy.ts';
@@ -316,6 +322,12 @@ export class NarcoChunk3dManager extends THREE.Group {
       // Evidence follows the active road owner even if the tagged crossing
       // originally belongs to another resident source chunk.
       const civilEvidence=mergeResidentCivilEvidence(chunks);
+      // Whole-way road ownership must see buildings from every ready source chunk.
+      const roadBuildings=mergeResidentRoadBuildings(chunks);
+      // The inverse dependency matters too: a neighboring way can occupy an
+      // entrance without changing this building owner's own source record.
+      const accessRoads=mergeResidentAccessRoads(chunks);
+      const roadBuildingSignature=JSON.stringify(roadBuildings),accessRoadSignature=JSON.stringify(accessRoads);
       const junctionOwners = new Map<string, string>();
       const junctionScores = new Map<string, number>();
       const ordered = [...chunks].sort((a, b) => a.id.localeCompare(b.id));
@@ -323,7 +335,7 @@ export class NarcoChunk3dManager extends THREE.Group {
       // active-set changes alone, determine whether topology needs rebuilding.
       this.corridorCache.retain(activeIds);
       for (const chunk of ordered) {
-        const corridor=this.corridorCache.resolve(chunk,elevationRevision,this.constructionElevation);
+        const corridor=this.corridorCache.resolve(chunk,elevationRevision,this.constructionElevation,roadBuildings);
         corridors.set(chunk.id, corridor);
         for (const node of corridor.junctions.values()) {
           if (node.count < 2 || node.maxHalfW < 2 || node.insideRoundabout) continue;
@@ -341,7 +353,11 @@ export class NarcoChunk3dManager extends THREE.Group {
       const next = new Map<string, string>();
       for (const chunk of ordered) {
         const corridor = corridors.get(chunk.id)!;
-        next.set(chunk.id, chunkAssetSignature(chunk, corridor, roadOwners, junctionOwners, waterOwners, this.constructionElevation,civilEvidence));
+        // A road-only chunk has no entrance or milepost dependency on foreign
+        // roads. Keep its retained bundle when only unrelated road demand leaves.
+        const access=residentAccessRoadsForChunk(chunk,accessRoads);
+        const contextSignature=JSON.stringify([roadBuildingSignature,access===accessRoads?accessRoadSignature:JSON.stringify(access)]);
+        next.set(chunk.id, chunkAssetSignature(chunk, corridor, roadOwners, junctionOwners, waterOwners, this.constructionElevation,civilEvidence,contextSignature));
       }
       // Build and index the entire next neighborhood before touching resident state.
       const retained=new Map<string,LoadedChunkGpu>();
@@ -356,7 +372,7 @@ export class NarcoChunk3dManager extends THREE.Group {
           if(retained.has(chunk.id))continue;
           const entry=this.buildChunkGpu(chunk,corridors.get(chunk.id),
             id=>roadOwners.get(id)===chunk.id,key=>junctionOwners.get(key)===chunk.id,
-            id=>waterOwners.get(id)===chunk.id,civilEvidence);
+            id=>waterOwners.get(id)===chunk.id,civilEvidence,roadBuildings,residentAccessRoadsForChunk(chunk,accessRoads));
           staged.push(entry);
           this.bufferLedger.set(entry,'staged',collectChunkBuffers(entry));
           this.applyDebugOverlaysToEntry(entry);

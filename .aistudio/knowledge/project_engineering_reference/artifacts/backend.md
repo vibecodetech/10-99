@@ -1,5 +1,9 @@
 # Backend, networking, security and future authoritative architecture
 
+## R114 — current native binary64 migration contract
+
+Planned native client/backend contracts must preserve binary64 physical fields and uint64 identities without JSON Number narrowing of identifiers. Version schemas and byte order, authorize durable L2 revisions and verify round-trip coordinates across body-fixed/inertial frames. Existing browser IndexedDB is legacy; no new service, network protocol, native backend or multiplayer implementation claimed. Read [native renderer ADR](native-renderer64.md), [precision audit](numeric-precision-audit.md), [terrain storage](native-terrain64.md) and [controlling roadmap](physical-world-roadmap.md). Earlier revision-specific evidence below remains historical; it does not describe a compliant native game.
+
 [Knowledge hub](../README.md) · [Source inventory](source-inventory.md) · [Governance](governance.md)
 
 Source baseline: [14d2871](https://github.com/vibecodetech/10-99/commit/14d287150e1a1f831e7986be0b46c70c928c9fed). Requirements are normative; implementation and verification are separate.

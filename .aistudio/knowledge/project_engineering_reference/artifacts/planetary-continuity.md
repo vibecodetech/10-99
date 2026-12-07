@@ -1,5 +1,9 @@
 # Planetary continuity — 2026-11-27 owner recording remediation
 
+## R114 — current native binary64 migration contract
+
+Native binary64 renderer is the target; existing cloud shell, camera-relative Moon and coarse planetary fallback remain legacy noncompliant placeholders. Continuous LOD, real source-backed Earth, volumetric atmosphere, independent Moon, lunar terrain/collision/gravity and continuous return flight remain planned. Validate both native numerical output and real recorded journey, never infer from headless ray fixture. Read [native renderer ADR](native-renderer64.md), [precision audit](numeric-precision-audit.md), [terrain storage](native-terrain64.md) and [controlling roadmap](physical-world-roadmap.md). Earlier revision-specific evidence below remains historical; it does not describe a compliant native game.
+
 Baseline [25d70e0](https://github.com/vibecodetech/10-99/commit/25d70e08b7042d2b6afb4275e388361977b17124). Recording Screen Recording 2026-11-27 200457.mp4, 183 seconds. Owner reported flicker, lag, land fading during ascent/descent. HUD plateau ~856.8 m at 2:36–2:40 and land loss ~1740 m at 2:42–2:50. Full space flight not shown. These are observations, not profiler measurements.
 
 ## Implemented source changes (acceptance pending)
@@ -83,3 +87,6 @@ The physical actor focus (player or occupied vehicle) is independent of camera c
 
 ### R98 — explicit logical buffer admission
 Fixed production tile layout consumes 43,020 retained backing bytes plus 9,600 temporary main-grid index bytes. `terrainBufferStorage.ts` reserves these extents before build; resident cap is the smaller of count and byte-derived capacity with a separate full replacement allowance. Six roots always fit or configuration fails before textures/builds. Existing frontier protection remains. Failed detached build rejects and releases logical lease; no guaranteed GC, GPU or whole-world rollback. See GOV-005 and R98 tests.
+
+### Owner-approved surface-to-Moon acceptance extension (R110 planning)
+See [physical world and Earth–Moon roadmap](physical-world-roadmap.md), phases 3–7. Preserve prior continuous altitude route; extend it to source-backed planetary LOD, 3D clouds, independent lunar ephemeris/terrain/gravity and continuous return to the same Belize City anchor. Camera-relative Moon and cloud-shell replacements are planned, not implemented.

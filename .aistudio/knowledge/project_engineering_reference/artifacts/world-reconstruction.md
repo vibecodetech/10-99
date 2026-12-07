@@ -1,5 +1,13 @@
 # World geography, data provenance and reconstruction specification
 
+## R115 — current native terrain integration
+
+R115 verifies the actual construction baker -> NARE v3 -> native reader -> ECEF patch -> native Scene chain with controlled data. No real new source tiles were acquired or admitted. Current national/city source policy requires 50 halo-inclusive Terrarium tiles (see R115 evidence exact URL inventory); original archive not located and provider DNS failed. A current re-download must be provenance-checked and is not assumed byte-identical to original sources. Vertical datum and source precision still require independent evidence.
+
+## R114 — current native binary64 migration contract
+
+The construction baker now emits NARE v3 from binary64 sampler results, retaining original source uncertainty and no datum conversion. Legacy terrain assets not rebaked; original L1 tiles and independent surveyed controls remain required. RHE1/RHE2 and geoid research below describes exact historical lower-precision formats, not approved target formats. See native-terrain64.md and numeric-precision-audit.md. Read [native renderer ADR](native-renderer64.md), [precision audit](numeric-precision-audit.md), [terrain storage](native-terrain64.md) and [controlling roadmap](physical-world-roadmap.md). Earlier revision-specific evidence below remains historical; it does not describe a compliant native game.
+
 [Knowledge hub](../README.md) · [Source inventory](source-inventory.md) · [Governance](governance.md)
 
 Source baseline: [14d2871](https://github.com/vibecodetech/10-99/commit/14d287150e1a1f831e7986be0b46c70c928c9fed). Requirements are normative; implementation and verification are separate.
@@ -494,3 +502,10 @@ Explicit Python forward/reverse map: `terrainReferenceRowContract.py` imports st
 
 ### R86 — separate physical construction integrity from scientific source acceptance
 R85 row admission audit passed with the existing reference data unchanged. R86 fixes active local terrain mesh publication independently of the blocked scientific ground-reference admission. No NASA authentication retry, source ranking, new asset import, physical datum conversion, missing terrain fill or live source-authority transfer. See unified-construction.md, geodesy-physics.md and R86 register.
+
+
+## R110 physical scale audit — source conflict register
+97 native Belize packs; independent Shapely/PROJ archived-width screen reports 5608 candidate pairs and 411 centreline intersections, all legacy-width basis unknown. `scripts/narco/auditArchivedRoadBuildingConflicts.py` produces exact pack hashes, complete CSV witness list, excluded rings and summary. The initial production repair shares co-resident building records with whole-way road owners; no source geometry was changed. Actual West Canal witness and remaining survey/admission gaps are documented in [physical-world-roadmap.md](physical-world-roadmap.md). Source acquisition references: BNSDI LIC, Ministry Surveys and Mapping and historical Ministry/WorldBank road layer. Obtain authorized current parcel and road boundary geometry and normalize datum; no current cadastral or lane accuracy asserted.
+
+## R111 source triage and evidence acquisition
+The R110 archived-width screen is not a survey. R111 separates 411 centreline pairs (331 roads, 380 buildings, 101 named-road pairs) and eight candidate pairs with no common source chunk. Hibiscus source area vs isolated builder area 30.876/30.8867916 m²; source accuracy and road access remain unverified. Official BNSDI dataset catalogue [DataTable](https://portal.bnsdi.gov.bz/Data/Sites/1/skins/Scout/img/sites/DataTable.html) lists MNR-90-NRD-PHY Parcel Database, MNR-92-NRD-PHY Provisional Parcel Boundary Files and MoW-515-MIS Orthophotography. Potential [BelizeCityBuildingFootprints FeatureServer](https://services.arcgis.com/LxfKOYkTamDQYlsa/ArcGIS/rest/services/BelizeCityBuildingFootprints/FeatureServer) item 169ae65bb7e748049756b3f8c8843953 has EPSG:3857 and 2000 record cap. Layer/item metadata inaccessible and local count query DNS failure; no geometry imported, no verified provenance/current coverage/license. Obtain authorized exports and compare in metric CRS with independent source control before changing persistent geometry.

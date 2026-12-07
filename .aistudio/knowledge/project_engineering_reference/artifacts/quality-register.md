@@ -1,5 +1,17 @@
 # Modularity, headers, comments and traceability register
 
+## R116 — current scope
+
+R116 reproduced R115 mixed-generation output on non-file destination and accepted finite cross product with overflowing norm. Shared batch preflight/staging/rollback and strict index admission repair these witnesses. Actual geometry conflicts, native actor/civil migration, power-loss atomicity and reader isolation remain open. [Native physical contract](native-physical64.md).
+
+## R115 — current native terrain integration
+
+R115 includes new native terrain/math/geodesy source and tests; keep shared vector math independent of renderer, explicit data/geometry/visibility ownership, finite validation, resource admission and negative controls. Generated static dependency map is not full semantic/link graph; native invocation contracts in native-terrain64.md. No lower-precision fallback in native grid/patch path.
+
+## R114 — current native binary64 migration contract
+
+Native headers, include/link edges, compiler flags, ABI and packet contracts are governed source. Review Float32/other narrowing, exact integers, external dependency precision and compiler/device evidence. R114 native shared-edge replacement and NARE v3 codec are separately tested; generated static map is not a semantic proof. Preserve SRP and historical LOC findings. Read [native renderer ADR](native-renderer64.md), [precision audit](numeric-precision-audit.md), [terrain storage](native-terrain64.md) and [controlling roadmap](physical-world-roadmap.md). Earlier revision-specific evidence below remains historical; it does not describe a compliant native game.
+
 [Knowledge hub](../README.md) · [Source inventory](source-inventory.md) · [Governance](governance.md)
 
 Source baseline: [14d2871](https://github.com/vibecodetech/10-99/commit/14d287150e1a1f831e7986be0b46c70c928c9fed). Requirements are normative; implementation and verification are separate.
@@ -186,3 +198,10 @@ Two runtime modules and two test modules modified. Governed AST token lines: chu
 New `ownedBufferLedger.ts` and `chunkBufferAccounting.ts` have separate allocation-accounting and Three.js collection responsibilities. Existing manager owns only wiring and publication; the scene controller is not enlarged. Small cohesive modules below the preferred 150-line minimum are intentional. The regenerated static map is lexical, not a complete runtime call graph. Actual measured GPU memory, full actor/prop rollback, and world-wide asset coverage remain open.
 
 R109 governed-line audit: 24 cumulative changed authored source/test/tool files, zero parse errors and no file at or above 500 governed lines; main scene controller unchanged from R107 at 494. Static map 782 authored files with TS parser 5.8.3 rather than prescribed 5.9.3.
+
+
+## R110 scoped quality audit
+New `residentRoadBuildingContext.ts` narrowly owns immutable co-resident road occupancy references. Changed manager, cache, signature and GPU candidate modules retain existing boundaries; no new building emitter or runtime asset store. Python offline audit tool is independent from runtime; static generator inventories Python but cannot resolve Python semantic imports, see header for manual dependency record. Conservative all-ready footprint context and exact serialized signature may increase staging cost; full archived one-owner CPU comparison measured 9.803 vs 10.751 s under concurrent tests, not a hardware budget. Full source dimension adjudication and player/GPU validation remain open.
+
+## R111 scoped audit
+The first broader context over-invalidated road-only bundles, repaired before final gate. Unchanged replacement transaction passes. Shared context may enlarge input signatures and clearance indices; no runtime performance claim. Regenerated static map 786 authored files (TS 5.8.3 parser); incremental authored modules below 500 governed lines, no parse diagnostics. See R111 evidence and register.

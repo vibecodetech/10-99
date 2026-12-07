@@ -1,5 +1,13 @@
 # Core dependency map
 
+## R115 — current native terrain integration
+
+Native math64 vector contract -> geodesy64/WGS84 and renderer64 geometry; terrain64 grid + geodesy64 + renderer64 geometry -> terrain64 surface -> existing renderer64 Scene (tested consumer). `testTerrain64.py` explicitly links grid, surface, WGS84, Scene and the test, invokes the actual JS writer/baker and validates independent outputs. Static include map plus these invocation/link contracts; no inferred gameplay wiring.
+
+## R114 — current native binary64 migration contract
+
+Legacy dependency map below is historical. Use generated-file-map.md for current literal include/import edges plus native-renderer64.md and native-terrain64.md for C++ link, packet and codec invocation contracts. Explicitly label dynamic/unresolved edges, do not infer actual execution from import. Read [native renderer ADR](native-renderer64.md), [precision audit](numeric-precision-audit.md), [terrain storage](native-terrain64.md) and [controlling roadmap](physical-world-roadmap.md). Earlier revision-specific evidence below remains historical; it does not describe a compliant native game.
+
 Snapshot dfb744ae8c83d0e5069704bdc4325d4807a86c3f. 15/15 selected files read. Direct import candidates extracted lexically and checked against tracked paths. Reverse edges are limited to this inspected subset, not exhaustive. Physical line counts include comments and blanks and are screening indicators, not certified governed LOC. [Hub](../README.md).
 
 | File | Physical lines | Direct relative imports | Known reverse importers |

@@ -1,5 +1,17 @@
 # Software and world architecture
 
+## R116 — current scope
+
+R116 moves the reference BVH to `native/spatial64/triangleIndex` (renderer Scene aliases it); `physics64/support` uses the same binary64 faces and depth with optional geometric normal. [Native physical contract](native-physical64.md). No native actor simulation, collision residency, GPU or gameplay publication. Construction-time asset batches stage/rollback handled failures; runtime transaction contracts unchanged.
+
+## R115 — current native terrain integration
+
+R115 adds `native/math64/vec3.hpp` as renderer-independent vector math; `native/geodesy64/wgs84.{hpp,cpp}` owns binary64 WGS84 forward projection, `native/terrain64/grid.{hpp,cpp}` strictly decodes NARE v3 and `surface.{hpp,cpp}` constructs bounded ECEF patches through a required external datum transform. The returned triangles feed the existing immutable native visibility Scene. Native terrain residency, physical collision, GPU/window/gameplay and scientific source admission remain planned; source sampling and mesh ray visibility are distinct. See [native terrain contract](native-terrain64.md).
+
+## R114 — current native binary64 migration contract
+
+Separate canonical binary64 data/construction and simulation from native render presentation. R113/R114 implement headless reference scene, BVH, ray visibility, camera and lossless packets; R114 repairs shared-edge visibility and admits NARE v3 storage. Native scene adapter, collision publication, GPU compute, windows/input/audio/XR and display remain planned. The browser architecture diagrams below describe legacy implementation, not the target renderer. Read [native renderer ADR](native-renderer64.md), [precision audit](numeric-precision-audit.md), [terrain storage](native-terrain64.md) and [controlling roadmap](physical-world-roadmap.md). Earlier revision-specific evidence below remains historical; it does not describe a compliant native game.
+
 [Knowledge hub](../README.md) · [Core dependencies](core-dependencies.md) · [Gameplay](gameplay.md)
 
 Current source: browser TypeScript/Three.js/XR Blocks runtime, WGS84/ECEF/floating origin, packaged geographical world, IndexedDB, bounded runtime cache, mesh builders, analytical collision and diagnostics. No separate authoritative multiplayer server or server database is verified in this source tree.
@@ -192,3 +204,14 @@ R107 makes physical retirement a fixed-identity cleanup operation. `chunkGpuReso
 
 ### R108 recovery / R109 — allocation telemetry
 L3 chunk manager owns `OwnedBufferLedger<LoadedChunkGpu>` and calls `collectChunkBuffers` at returned staging and diagnostic refresh boundaries. Its logical resource phases follow the existing publication/retirement transaction. LocalEnvironment forwards snapshots to SceneDiagnostics; shared StreamingDiagnostics and HUD/developer consumers expose CPU buffer bytes. No new network or persistent data path; terrain and chunk budgets are not yet unified. No physical GPU accounting or whole-process RAM inference.
+
+
+### R110 physical context boundary
+`NarcoChunk3dManager.reconcileReadyChunks` -> `mergeResidentRoadBuildings` -> `ResidentCorridorCache.resolve` + `chunkAssetSignature` + `buildChunkGpuCandidate` -> existing road topology/road mesh and exact support. The road-only view is transient L3, not a new L2 source or an architecture emission input. Original chunk -> building builder/collider unchanged. Stable order and immutable identity comparisons; duplicate centre owners reject before publication. Actual test: `tests/resident-building-road-context.ts`. Cross-reference [physical roadmap](physical-world-roadmap.md), [unified construction](unified-construction.md), and complete R110 execution register.
+
+### R111 — symmetric construction input dependencies
+Ready chunks -> `mergeResidentRoadBuildings` + `mergeResidentAccessRoads` -> `residentAccessRoadsForChunk` -> `chunkAssetSignature` + `buildChunkGpuCandidate` -> `buildChunkBuildingsGeometry` / `buildChunkMileposts` / `buildChunkUrbanProps` clearance. The shared read-only input never replaces the owner-only feature arrays used to emit architecture, local POIs or land features. Original R110 road topology view retained. Foreign road membership/revision changes invalidate access-bearing chunks; unrelated road-only bundles retain identity. Complete rollback and off-ready-world dependencies remain open.
+
+### R113 — native renderer reference (Experimental)
+
+`native/renderer64` contains independent binary64 geometry, immutable BVH, camera-ray frame generation and lossless packet interface, headless C++20 execution. No game import or release wiring; legacy Three.js path remains unchanged. Compute-first Vulkan FP64 acceleration is a conditional target. See [native renderer ADR](native-renderer64.md) for exact ownership, dependencies, consumers, packet and validation gates.

@@ -12,6 +12,11 @@
  * Pending resident civil evidence is an explicit signature input so changes
  * or owner handoff cannot retain stale crossing paint. Tests
  * resident-civil-crossings.ts; uncommitted.
+ * R111: the shared signature also includes co-resident whole-way roads,
+ * preventing stale entrances and props when a foreign road changes.
+ * R110: co-resident road-building occupancy signature invalidates clipped
+ * pavement even when resolved road widths and own source identity are unchanged.
+ * Consumer narcoChunk3dManager.ts; tests/resident-building-road-context.ts.
  */
 import {GAME_VERSION} from '../releaseVersion.ts';
 import type {NarcoChunkData} from '../world/worldRegistryTypes.ts';
@@ -44,6 +49,7 @@ export function chunkAssetSignature(
   roadOwners: ReadonlyMap<string,string>, junctionOwners: ReadonlyMap<string,string>,
   waterOwners: ReadonlyMap<string,string>, pipeline: ElevationSampler,
   civilEvidence: readonly CivilSourceEvidence[] = chunk.civilFeatures??[],
+  roadBuildingSignature:string=JSON.stringify(chunk.buildings),
 ): string {
   // Baseline signature samples. The manager separately records and validates
   // actual construction dependencies via constructionElevationTrace.ts.
@@ -58,7 +64,7 @@ export function chunkAssetSignature(
     // Include the active shared evidence because the same road may be
     // emitted by a different resident chunk. This conservatively invalidates
     // all active signatures when that evidence set changes.
-    GAME_VERSION,chunk,civilEvidence,
+    GAME_VERSION,chunk,civilEvidence,roadBuildingSignature,
     chunk.roads.filter(r=>roadOwners.get(r.id)===chunk.id).map(r=>r.id),
     [...corridor.junctions.keys()].filter(k=>junctionOwners.get(k)===chunk.id),
     chunk.waterways.filter(w=>waterOwners.get(w.id)===chunk.id).map(w=>w.id),

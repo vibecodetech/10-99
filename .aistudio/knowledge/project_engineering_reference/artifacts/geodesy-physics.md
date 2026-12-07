@@ -1,11 +1,23 @@
 # Geodesy, coordinate frames, movement and physical validation
 
+## R116 — current scope
+
+R116 native binary64 physical point probes consume canonical ECEF triangles via the shared spatial64 index, require caller unit up and finite bounded distance, and classify missing/blocked/supported without falling through a rejected nearest face. [Native physical contract](native-physical64.md). Actor extents, sweeps, gravity and contact solver remain outstanding.
+
+## R115 — current native terrain integration
+
+Native `geodesy64::toEcef` is a pure binary64 WGS84 forward projection from explicit ellipsoid height. Independent equator/pole/dateline and Belize-coordinate controls pass. `terrain64::buildPatch` requires a source-height-to-ellipsoid-height transform; never equate existing NARE datum to WGS84 ellipsoid implicitly. Tested native patch visibility is not a collision implementation. Inverse transforms, global polar tessellation, certified geoid and Earth–Moon frame dynamics remain open. See [native terrain](native-terrain64.md).
+
+## R114 — current native binary64 migration contract
+
+Binary64 WGS84/ECEF/ENU authoritative coordinates, metres, velocities, physical geometry and collision are mandatory. Existing local Float32 arrays and BVH are noncompliant legacy paths. Native reference BVH is visibility-only; native collision and inertial/Earth/Moon frame transforms are still required. No change to Earth dimensions; source/datum reconciliation remains independent. Rebase for numerical conditioning, not to permit lower-precision physical computation. Read [native renderer ADR](native-renderer64.md), [precision audit](numeric-precision-audit.md), [terrain storage](native-terrain64.md) and [controlling roadmap](physical-world-roadmap.md). Earlier revision-specific evidence below remains historical; it does not describe a compliant native game.
+
 [Knowledge hub](../README.md) · [Source inventory](source-inventory.md) · [Governance](governance.md)
 
 Source baseline: [14d2871](https://github.com/vibecodetech/10-99/commit/14d287150e1a1f831e7986be0b46c70c928c9fed). Requirements are normative; implementation and verification are separate.
 
 ## Coordinate contract
-Source [src/constants.ts](../../../../src/constants.ts), [src/types.ts](../../../../src/types.ts), [src/geodesy/wgs84.ts](../../../../src/geodesy/wgs84.ts), [src/geodesy/floatingOrigin.ts](../../../../src/geodesy/floatingOrigin.ts). WGS84 semi-major axis 6,378,137 m; inverse flattening 298.257223563; semi-minor axis derived. Earth mean radius 6,371,008.8 m; gravity constant 9.80665 m/s². GeodeticCoord latDeg/lonDeg/altMeters, EcefVec3 x/y/z metres. ENU east/north/up basis. Local chunk geometry often uses east/up/south as renderer axes; verify per builder and never confuse north with south. Keep authoritative high precision coordinates separate from local renderer floats.
+Source [src/constants.ts](../../../../src/constants.ts), [src/types.ts](../../../../src/types.ts), [src/geodesy/wgs84.ts](../../../../src/geodesy/wgs84.ts), [src/geodesy/floatingOrigin.ts](../../../../src/geodesy/floatingOrigin.ts). WGS84 semi-major axis 6,378,137 m; inverse flattening 298.257223563; semi-minor axis derived. Earth mean radius 6,371,008.8 m; gravity constant 9.80665 m/s². GeodeticCoord latDeg/lonDeg/altMeters, EcefVec3 x/y/z metres. ENU east/north/up basis. Local chunk geometry often uses east/up/south as renderer axes; verify per builder and never confuse north with south. Keep authoritative binary64 coordinates separate from local rendering coordinates; lower-precision legacy render buffers remain noncompliant. The native target also uses binary64 rendering computations.
 
 ```mermaid
 flowchart LR
@@ -207,3 +219,12 @@ Maintain WGS84 ECEF/ENU geometry, provisional legacy positive-up ASL bed/stage, 
 
 ### R96 — resident dry support, provisional reference retained
 LocalTerrainSurface uses exact resident Float32 ENU triangles, WGS84 normal ray, signed provisional game height reference and a shared clip core. Both projected tangent position and interpolated grid position must be inside the admitted core, with nearest CPU canal-mask admission and all-dry triangle vertices. Infrastructure retains existing priority. Wet bed/stage and nonadmitted raw fallback are unchanged. Independent mesh rays verify numerical consistency, not datum or real-world accuracy; archive mixed shoreline differences remain open. See unified construction and R96 register.
+
+
+## R110 independent source scale screen
+The offline `scripts/narco/auditArchivedRoadBuildingConflicts.py` uses WGS84 source degrees, caller-selected metre CRS (Belize EPSG:32616) and WGS84 inverse lengths; distinct from runtime `localWgs84Metric` and `ChunkGeodeticProjection`. Projected areas/widths are screening estimates with projection and source uncertainty. Archived road width fields are not cadastral evidence. Do not scale Earth, fit source geometry blindly or infer parcels from residual space. Fresh `world-metric-scale.ts` and `downtown-scale.ts` remain independent finite reference controls; full survey and physical source-to-mesh census are not accepted.
+
+
+## R112 — Mandatory binary64 precision gate
+
+Owner directive: 64-bit mandatory everywhere, no 32-bit exception approved. See [complete precision audit and migration gate](numeric-precision-audit.md). Phase 1 now includes explicit precision tracing and versioned data migration planning. Strict gate FAIL/BLOCKED; renderer replacement and nonphysical encoded-format scope require architectural decision. Preserve R110/R111 repairs and all 139 requirements/118 aliases. No runtime migration or physical acceptance claimed.

@@ -1,4 +1,9 @@
 # Owner architectural reference standard — 2026-11-28
+
+## R114 — current native binary64 migration contract
+
+Physical building dimensions and placements must be reconstructed using a canonical binary64 geometry and collision contract; native visibility alone does not certify architecture, doorway access or source dimensions. R110/R111 conflict inventory and all reference standards remain open. No arbitrary shrink/move or source invention. Read [native renderer ADR](native-renderer64.md), [precision audit](numeric-precision-audit.md), [terrain storage](native-terrain64.md) and [controlling roadmap](physical-world-roadmap.md). Earlier revision-specific evidence below remains historical; it does not describe a compliant native game.
+
 [Knowledge hub](../README.md) · [World reconstruction](world-reconstruction.md) · [Quality register](quality-register.md) · [Validation](validation.md)
 
 Status: normative owner direction; implementation partial. These are generic design/engineering examples, not surveyed plans of named Belize properties. Image bytes remain owner conversation uploads; repository stores exact identities and analysis, not unlicensed third-party copies.

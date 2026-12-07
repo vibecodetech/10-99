@@ -1,4 +1,17 @@
 # Unified world construction — owner directive MS06
+
+## R116 — current scope
+
+R116 establishes a common binary64 spatial triangle contract for native terrain and future civil geometry. Bounded support/visibility share actual faces, not a separate DEM estimate or narrowed buffer. [Native physical contract](native-physical64.md). Canonical road, building, parcel and civil reconstruction and source adjudication remain unimplemented in the native path.
+
+## R115 — current native terrain integration
+
+The native terrain adapter now emits source-node triangles using explicit height-to-ellipsoid conversion. It does not reconstruct canonical road/building polygons or publish physical support. Next migrate the canonical civil mesh and collision pipeline together, without deriving authoritative geometry from legacy narrowed render buffers. Road/building source conflicts and survey acceptance remain unresolved.
+
+## R114 — current native binary64 migration contract
+
+Port canonical road/parcel/building/hydrology geometry and colliders together to binary64; retain exact source IDs, R110/R111 ready context and no duplicate ownership. R114 v3 codec and native ray seam repair are foundations, not correction of 5,608 source conflicts (411 centreline) or proof of access. Do not rebuild from already narrowed render buffers as canonical geometry. Read [native renderer ADR](native-renderer64.md), [precision audit](numeric-precision-audit.md), [terrain storage](native-terrain64.md) and [controlling roadmap](physical-world-roadmap.md). Earlier revision-specific evidence below remains historical; it does not describe a compliant native game.
+
 Status: target architecture; building policy partial (v0.1.30). No universal completion claim.
 
 ## Confirmed source paths
@@ -116,3 +129,18 @@ The shared [chunkGpuResources.ts](../../../../src/planet/chunkGpuResources.ts) c
 
 ### R108 recovery / R109 — diagnostic attachment and returned resources
 The actual R107 manager allowed a flush from the overlay attachment callback, invalidating its physical registry. Reproduce with real Three.js attachment, then guard setInfraDebugOptions through its entire operation. Failed staging preserves old physical and logical resident ownership; candidate cleanup removes only its owner. Publication classifies obsolete bundles retired before asynchronous disposal; the ledger is released even when a cleanup error is reported. Door-driven diagnostic replacement refreshes its returned buffer snapshot. No arbitrary callback/prop rollback is implied. See `narcoChunk3dManager.ts`, `chunkBufferAccounting.ts`, `ownedBufferLedger.ts` and actual CPU regression `chunk-replacement-transaction.ts`.
+
+### R110 owner priority
+The [physical world roadmap](physical-world-roadmap.md) prioritizes independently measured scale and a whole-Belize building/road conflict census before joint physical reconstruction. Preserve source footprints, correct finite same-grade corridor conflicts using evidence, and retain legal grade-separated structures. No arbitrary world scaling, building trimming or invented parcels.
+
+
+## R110 — co-resident road/building context (Phase 1 physical audit)
+Whole source ways are replicated across intersected chunks while buildings are centre-owned (`scripts/narco/belizeOsmExtractor.mjs`). `residentRoadBuildingContext.ts` merges immutable ready building references in stable chunk order; duplicate building ownership fails explicitly. `narcoChunk3dManager.ts` passes the same context to `ResidentCorridorCache.resolve` (identity invalidation), `chunkAssetSignature` (exact serialized occupancy dependency) and `buildChunkGpuCandidate` (road-only shallow input). The original chunk continues to own emitted architecture, door state, source identity and physical registry. Existing `chunkCorridorTopology.ts` and `chunkRoadBuilder.ts` consume the view without a new width or geometry rule. Failure before publication retains old staged/committed ownership. Test: `tests/resident-building-road-context.ts`, original West Canal source pair, plus full native road-owner witness in evidence. Missing foreign building input reproduced and repaired; real source alignment, grade semantics, field survey and accessible roadway remain OPEN. Full 3x3 shared context is conservative and can rebuild retained owners when neighboring buildings change; no GPU/performance claim. See [physical roadmap](physical-world-roadmap.md).
+
+## R111 — symmetric shared occupancy
+`residentRoadBuildingContext.ts` supplies `mergeResidentAccessRoads` and `ResidentArchitectureContext`; exact replicated road records deduplicate, conflicting copies fail before publication. `residentAccessRoadsForChunk` avoids foreign road invalidation on consumers without buildings/mileposts. `narcoChunk3dManager.ts` carries shared source identity into `chunkAssetSignature` and detached `chunkGpuCandidate.ts`. Building access, frontage, inter-building clearance and prop/milepost guards consume shared read-only context. Original `NarcoChunkData` still owns all emitted features and local urban classification. R110 topology/road masks retained. Tests `resident-building-access-context.ts`, `resident-building-road-context.ts`, `chunk-replacement-transaction.ts`. Entry denial means unresolved physical access, not successful reconstruction or surveyed geometry.
+
+
+## R112 — Mandatory binary64 precision gate
+
+Owner directive: 64-bit mandatory everywhere, no 32-bit exception approved. See [complete precision audit and migration gate](numeric-precision-audit.md). Phase 1 now includes explicit precision tracing and versioned data migration planning. Strict gate FAIL/BLOCKED; renderer replacement and nonphysical encoded-format scope require architectural decision. Preserve R110/R111 repairs and all 139 requirements/118 aliases. No runtime migration or physical acceptance claimed.

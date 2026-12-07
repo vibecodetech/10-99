@@ -3,9 +3,16 @@ import * as THREE from 'three';
 import {EcefVec3} from '../types.ts';
 
 /**
- * Manages a camera-relative 64-bit floating origin so Three.js / WebGL 32-bit
- * vertex coordinates remain within a tight high-precision window around (0,0,0),
- * eliminating street-level float jitter across the 12,756 km planet.
+ * File: src/geodesy/floatingOrigin.ts — authoritative ECEF origin transforms.
+ * L3 coordinate state; owns origin, threshold and shift counter, not geometry,
+ * physics or rendering. Depends on three (Vector3), types.ts (EcefVec3).
+ * Consumers: earthSceneScript.ts, freeFlightController.ts, terrainQuadtree.ts;
+ * full reverse map in artifacts/generated-file-map.md. ECEF/local SI metres.
+ * CPU Number and Vector3 components retain binary64; GPU upload is separate.
+ * Deterministic for supplied coordinates, mutates owned origin and output only.
+ * Caller must synchronize scene objects and supply finite coordinates; no
+ * independent rebase/renderer acceptance claim. R112 precision audit,
+ * tests/numeric-precision-audit.ts. Existing runtime; mandate migration open.
  */
 export class FloatingOrigin {
   readonly originEcef: EcefVec3 = {x: 0, y: 0, z: 0};
@@ -45,7 +52,7 @@ export class FloatingOrigin {
   }
 
   /**
-   * Converts a 64-bit ECEF coordinate to a 32-bit camera-relative THREE.Vector3.
+   * Converts a 64-bit ECEF coordinate to a CPU binary64 relative THREE.Vector3.
    */
   ecefToLocal(ecef: EcefVec3, out: THREE.Vector3 = new THREE.Vector3()): THREE.Vector3 {
     out.set(

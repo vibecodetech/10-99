@@ -1,5 +1,17 @@
 # Test, defect and acceptance specification
 
+## R116 — current scope
+
+R116 adds registered `asset-batch-publication.mjs` and strengthens actual `elevation-baker-staging.mjs` with non-file destination negative control. Separate `python scripts/testSupport64.py` (GCC/Clang/--sanitize) checks actual native one-pixel frame vs support, plane/slope/underside/miss and exact identity; native terrain tests now exercise same physical probes on three controlled patches. No live physical acceptance or strict compliance claim. [Native physical contract](native-physical64.md).
+
+## R115 — current native terrain integration
+
+R115 registers `tests/elevation-baker-staging.mjs` in the legacy geometry runner; its R114 negative control overwrote the prior national elevation before raster failure, repaired control preserves all four previous outputs. `python scripts/testTerrain64.py` (GCC, `CXX=clang++`, `--sanitize`) exercises actual writer/baker data, malformed packets, explicit datum and patch budgets, independent WGS84 oracle, native Scene hits and shared vertices. `python scripts/testRenderer64.py` remains an independent native regression. No native GPU or live physics acceptance; strict precision audit remains red. See R115 complete register and evidence.
+
+## R114 — current native binary64 migration contract
+
+Separate native C++ reference validation (GCC/Clang, ASan/UBSan, independent packet tests, shared-edge and Earth/Moon depths) from legacy web release gates, actual Vulkan FP64 device validation, native gameplay and full owner acceptance. NARE v3 independent malformed and round-trip tests preserve legacy controls. Strict audit remains intentionally failing; do not weaken release tests or declare global compliance. Read [native renderer ADR](native-renderer64.md), [precision audit](numeric-precision-audit.md), [terrain storage](native-terrain64.md) and [controlling roadmap](physical-world-roadmap.md). Earlier revision-specific evidence below remains historical; it does not describe a compliant native game.
+
 [Knowledge hub](../README.md) · [Source inventory](source-inventory.md) · [Governance](governance.md)
 
 Source baseline: [14d2871](https://github.com/vibecodetech/10-99/commit/14d287150e1a1f831e7986be0b46c70c928c9fed). Requirements are normative; implementation and verification are separate.
@@ -149,3 +161,50 @@ R106 archive 468/468 listed member hashes, exact candidate tree `4a8540e4972ce63
 
 ### R108 recovery / R109 — release candidate re-audit
 R107 archive 473/473, exact index tree d213fe733a0e1647139e4160a84f297a42bc3c13 and 898/898 archived frozen inputs verified. Fresh baseline application typecheck and production chunk replacement fixture PASS. Diagnostic reentrant flush negative control FAIL on R107 then PASS after repair. New independent collector/ledger fixture PASS (236 unique bytes; 252 observed peak), real manager/retirement and telemetry routing PASS. All 205/205 registered geometry/source commands passed in separate bounded parallel processes. Release consistency v0.1.128-alpha, application and strict targeted tests typecheck, 12/12 unit suites, 5382/5382 persistent-world records, production build, and title/atlas actual Chromium DOM 2/2 PASS. 901 frozen inputs verified at re-audit; no runtime edits after starting final geometry commands. 105 locked Linux x64 archives matched lockfile URL/integrity and installed versions; offline direct archive extraction used instead of network npm ci. Local Node 22.16.0 and static parser TS 5.8.3, not pinned 22.23.5/5.9.3. Three fresh WebGL/WebGL2 probes false; real gameplay, headset, GPU performance and visual acceptance NOT VERIFIED. No serial aggregate npm run validate claimed. Cloudflare previous R102 exact SHA successful, served preview DNS blocked. Commit authorized, publication and deployment evidence separate.
+
+
+## R110 physical source witness
+`resident-building-road-context.ts` registered in the existing geometry runner. Baseline FAIL (visible pavement and exact road support under co-resident West Canal building); corrected PASS including same-ID neighbor replacement, owner transfer, removal/readmission, no double building and duplicate-owner rejection. Independent 97-pack source screen reproducible with pyproj 3.7.2 / Shapely 2.1.2; separate full archived one-owner road build confirms witness support 1 -> 0 with stored terrain. Read the R110 full execution register for actual gate outcomes; no surveyed current street dimensions or live gameplay acceptance.
+
+## R111 symmetric physical boundary controls
+Verified exact R110 tree and archive/frozen inputs (457/457, 904/904). Fresh R110 West Canal and construction-dependency PASS. Original four-tread negative control FAIL; repaired production fixtures PASS at three latitudes, including neighboring footprint, park instance, milepost, duplicate source rejection, removal/retry, source immutability and unaffected bundle retention. Initial broad-context replacement run killed in cgroup; unchanged test passes after dependency selection repair. Initial strict test typing and archive map invocation corrected. Fresh 207/207 registered commands PASS, bounded parallel; separate release, app/strict typechecks, 12/12 unit suites, 5382/5382 world records, production build PASS. No new DOM, live WebGL, XR or GPU execution claimed. Exact evidence in R111 archive.
+
+
+## R112 — Mandatory binary64 precision gate
+
+Owner directive: 64-bit mandatory everywhere, no 32-bit exception approved. See [complete precision audit and migration gate](numeric-precision-audit.md). Phase 1 now includes explicit precision tracing and versioned data migration planning. Strict gate FAIL/BLOCKED; renderer replacement and nonphysical encoded-format scope require architectural decision. Preserve R110/R111 repairs and all 139 requirements/118 aliases. No runtime migration or physical acceptance claimed.
+
+### R113 native reference gates
+
+`python scripts/testRenderer64.py` (GCC), `CXX=clang++ python scripts/testRenderer64.py`, `python scripts/testRenderer64.py --sanitize`, `PYTHONDONTWRITEBYTECODE=1 python tests/native/test_precision_inventory.py`. Native build/test scope independent of legacy web release. Hardware, physical gameplay and strict whole-engine gates remain separate. See [native renderer ADR](native-renderer64.md) and R113 complete register for outcomes.
+
+## R118 — exact replay and slope endpoint controls
+
+Full R117 tree `ee8344307e2188120f216b1facf1c5b5382e79eb` verified. Near-perpendicular fixture fails R117 and passes R118. Nine native compiler/sanitizer runs, nine registered source JS commands, release preflight and 5382 persistent world records pass. npm ci offline and online fail; no fresh full geometry, unit, app typecheck, browser or build result. Strict precision remains FAIL/BLOCKED.
+
+## R119 — inclusive clip boundary and cumulative checkpoint
+
+Reconstructed R118 exact tree `aaa0d8d88abf3b93a8227dc1d79ab2ae678cd293`, verified uploaded package and frozen inputs. Both new renderer and support regressions fail before repair; all nine native configurations pass after repair. Nine dependency-free registered source geometry commands, three dependency-free unit commands, precision-inventory negative controls, release preflight and 5382 world records pass. Strict precision audit returns 1 (FAIL/BLOCKED); npm offline/online acquisition fails; no locked app TypeScript/TSX/Vite installed. Full 209-command geometry suite (only nine executed), full 12-command unit suite (only three executed), application/strict typecheck, production build, browser, native GPU and player acceptance not completed. Candidate version 0.1.129-alpha, local commit only; CI/deployment not run for candidate.
+
+
+## R120 — canonical projected depth
+
+R120 replaces projected depth evaluation to make identical face permutations and exact-on-edge sloped depth deterministic within the reference build. Original winding, exact constant depth, strict clipping, stable ID policy and prior slope/normal fixes retained. Both new regressions fail R119 and pass R120. Nine native configurations, nine source-only commands, three unit commands and all 5,382 world records pass. Full legacy validation and strict precision still blocked. No commit, deployment or next phase.
+
+Fresh native matrix GCC/Clang/nonrecovering ASan/UBSan 9/9 PASS; exact lockfile cache absent and current DNS registry lookup fails. Strict precision FAIL/BLOCKED, remaining legacy geometry/unit/typecheck/build and GPU/player gates not verified. See [complete R120 register](milestone-1-master-repair-register-r120.txt).
+
+
+## R121 — reference camera and dependency recovery
+
+R121 repairs the native reference camera basis: construct the cross product from independently power-of-two-scaled source directions before unit normalization, explicitly reject zero/nonrepresentable directions and a collapsed perspective scale. R120 accepted proportional vectors (1,2,3) and (11,22,33) and a smallest-positive binary64 FOV; both now reject. Six collinear cases, three scaling cases, valid camera and two malformed packet controls pass; existing R120 depth and other native regressions retained. The actual locked package inventory is 199 entries, 105 Linux x64/glibc payloads, 94 incompatible optional entries excluded. Default cache contains none; alternate system cache contains only seven exact payloads across the full lock. Registry DNS/proxy unavailable. New optional locked-payload recovery utility verifies SHA-512 and exact lock identity; synthetic collect and offline npm install pass, real acquisition NOT RUN. Nine native configurations, nine source-only commands, three unit commands, world integrity and release preflight pass. Strict precision and full legacy gates remain blocked; no publication or phase advancement.
+
+[Complete R121 register](milestone-1-master-repair-register-r121.txt).
+
+Run `python scripts/lockedNpmRecovery.py inventory --lock package-lock.json`; on a connected machine run `collect --lock package-lock.json --archive locked-npm-linux-x64.zip`; on Linux runner run `seed --lock package-lock.json --archive locked-npm-linux-x64.zip --cache /path/to/isolated-cache` then `npm ci --offline --cache /path/to/isolated-cache --no-audit --no-fund` using pinned Node. Check actual install/build exit status; transfer alone proves no application result. `python tests/native/test_locked_npm_recovery.py` is synthetic. The collector needs a hard-link-capable destination filesystem and Python 3.8+. It is not an app dependency or automatic CI modification.
+
+
+## R122 — shared compensated determinants and validation boundary
+
+R122 replaces cancellation-sensitive 2x2 determinants in shared native vector cross products and projected triangle edge weights with symmetric explicit binary64 FMA residual compensation for close finite products. R121 rejected a valid near-parallel camera and a nonzero-area face (exact determinant 2^-54); independently retaining R121 projected weights returned 1 m instead of 2.5 m for an exact dyadic sloped interior fixture. R122 passes positive/negative controls, preserves winding, collinear rejection, exact shared edge, near/far and prior regressions. Not a general exact-predicate or production performance claim. R121 recovery followed a redirected URL before rejection; R122 denies redirects before the second request. Loopback and synthetic offline npm ci pass. All nine native configurations, nine source-only geometry commands, three dependency-free unit commands, 5382 world records and release preflight pass. Full locked web validation remains blocked by unavailable registry/cache; strict precision FAIL. Cloudflare exact R109 preview build a4df85ec-178e-459f-b87b-21162dfd222a succeeded; no R122 cloud build, commit, deployment or next phase. Owner cannot download to PC; use an online file/runner route only, no local collector requirement.
+
+[Complete R122 register](milestone-1-master-repair-register-r122.txt).

@@ -23,6 +23,10 @@
  *   - Entrance projections limited by estimated road and identified sidewalk clearance via buildingRoadClearance.ts.
  *   - Source-guarded Albert provisional ground envelope is shared by mesh and collider.
  *   - Original footprint provenance and unresolved survey uncertainty are exposed.
+ * R111: optional ResidentArchitectureContext (residentRoadBuildingContext.ts)
+ * supplies shared read-only clearance and frontage. Owner-only geometry
+ * emission and local identity/compound resolution are unchanged.
+ * Tests resident-building-access-context.ts; no survey or relocation.
  * File: src/planet/chunkBuildingBuilder.ts. Layer L3; owns emitted buffers and collider/inspection records.
  * Consumer: src/planet/narcoChunk3dManager.ts. Public: buildChunkBuildingsGeometry, ChunkBuildingGeometries, BuildingInspectRecord.
  * Non-responsibilities: source acquisition, surveyed wall location, permanent data mutation.
@@ -113,6 +117,7 @@ import {resolvePrincessHotelEvidence} from '../world/princessHotelEvidence.ts';
 import {resolvePrincessHotelMassing} from '../world/princessHotelMassing.ts';
 import {emitRaisedBuildingMass} from './raisedBuildingMass.ts';
 import {emitInteriorWallEdge,emitInteriorFloorAndCeiling} from './buildingInteriorShell.ts';
+import type {ResidentArchitectureContext} from './residentRoadBuildingContext.ts';
 import {buildFootprintConflictIndex} from './buildingFootprintConflictIndex.ts';
 import {planBuildingConstruction} from './buildingConstructionPolicy.ts';
 import {emitTwoStoreys} from './buildingTwoStoreys.ts';
@@ -187,7 +192,8 @@ export function buildChunkBuildingsGeometry(
   anchorLon: number,
   metersPerLat: number,
   metersPerLon: number,
-  pipeline: ElevationSampler
+  pipeline: ElevationSampler,
+  clearance:ResidentArchitectureContext=chunk,
 ): ChunkBuildingGeometries {
   const walls = createPosNormUvColBuf();
   const roofs = createPosNormUvColBuf();
@@ -210,16 +216,18 @@ export function buildChunkBuildingsGeometry(
   const compoundDatum=compound?buildingGroundDatum(compound.parent,anchorLat,anchorLon,metersPerLat,metersPerLon,pipeline)?.localY??null:null;
   const activeCompound=compoundDatum===null?null:compound;
   const raisedParts=new Map(activeCompound?.parts.map(p=>[p.id,p])??[]);
-  const entryClearance=buildFacadeClearance(chunk.roads,anchorLat,anchorLon,metersPerLat,metersPerLon,true);
-  const buildingClearance=buildPropBuildingClearance(chunk.buildings,anchorLat,anchorLon,metersPerLat,metersPerLon);
+  // Protect access and storey admission against co-resident sources while
+  // retaining original local identity, compound evidence and emission ownership.
+  const entryClearance=buildFacadeClearance(clearance.roads,anchorLat,anchorLon,metersPerLat,metersPerLon,true);
+  const buildingClearance=buildPropBuildingClearance(clearance.buildings,anchorLat,anchorLon,metersPerLat,metersPerLon);
   // Project raw overlap candidates once per chunk, not once per eligible building.
-  const footprintConflict=buildFootprintConflictIndex(chunk.buildings,anchorLat,anchorLon,metersPerLat,metersPerLon);
+  const footprintConflict=buildFootprintConflictIndex(clearance.buildings,anchorLat,anchorLon,metersPerLat,metersPerLon);
 
-  const rankStreetFrontage=buildStreetFrontageRanker(chunk.roads,anchorLat,anchorLon,metersPerLat,metersPerLon);
+  const rankStreetFrontage=buildStreetFrontageRanker(clearance.roads,anchorLat,anchorLon,metersPerLat,metersPerLon);
   // Spatial-hash local street midpoints (40 m cells) so primary-facade lookup is O(1)
   const ROAD_CELL = 40.0;
   const roadGrid = new Map<string, Array<{e: number; s: number}>>();
-  for (const road of chunk.roads) {
+  for (const road of clearance.roads) {
     if (road.highway === 'footway' || road.highway === 'path') continue;
     for (let i = 0; i < road.coords.length; i += 2) {
       const [lat, lon] = road.coords[i];
@@ -394,7 +402,7 @@ export function buildChunkBuildingsGeometry(
     const rankedEdges=libraryEdge!==null?[libraryEdge]:!hotel&&!corrected?rankStreetFrontage(ring,Math.max(2.6,spec.doorWidthM+1.2)):[];
     if(rankedEdges.length)primaryEdgeIdx=rankedEdges[0];
     // Exact Albert frontage chooses a wall facing the finite street segments.
-    if(corrected)primaryEdgeIdx=findAlbertFrontageEdge(ring,chunk.roads,anchorLat,anchorLon,metersPerLat,metersPerLon)??primaryEdgeIdx;
+    if(corrected)primaryEdgeIdx=findAlbertFrontageEdge(ring,clearance.roads,anchorLat,anchorLon,metersPerLat,metersPerLon)??primaryEdgeIdx;
 
     // Prefer an exact shared source node to any inferred facade midpoint.
     // A source restriction or ambiguous placement never authorizes an invented door.

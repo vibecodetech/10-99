@@ -2,7 +2,42 @@
 
 The latest heading is the exact version displayed in the game title and HUD and in release.json. Each gameplay-affecting update increments the version. Commit SHA distinguishes exact builds, including documentation-only commits. No entry implies owner acceptance.
 
+## [0.1.129-alpha] — 2026-12-07
+
+### R122 — uncommitted continuation
+- R122 replaces cancellation-sensitive 2x2 determinants in shared native vector cross products and projected triangle edge weights with symmetric explicit binary64 FMA residual compensation for close finite products. R121 rejected a valid near-parallel camera and a nonzero-area face (exact determinant 2^-54); independently retaining R121 projected weights returned 1 m instead of 2.5 m for an exact dyadic sloped interior fixture. R122 passes positive/negative controls, preserves winding, collinear rejection, exact shared edge, near/far and prior regressions. Not a general exact-predicate or production performance claim. R121 recovery followed a redirected URL before rejection; R122 denies redirects before the second request. Loopback and synthetic offline npm ci pass. All nine native configurations, nine source-only geometry commands, three dependency-free unit commands, 5382 world records and release preflight pass. Full locked web validation remains blocked by unavailable registry/cache; strict precision FAIL. Cloudflare exact R109 preview build a4df85ec-178e-459f-b87b-21162dfd222a succeeded; no R122 cloud build, commit, deployment or next phase. Owner cannot download to PC; use an online file/runner route only, no local collector requirement.
+
+### R121 — uncommitted continuation
+- R121 repairs the native reference camera basis: construct the cross product from independently power-of-two-scaled source directions before unit normalization, explicitly reject zero/nonrepresentable directions and a collapsed perspective scale. R120 accepted proportional vectors (1,2,3) and (11,22,33) and a smallest-positive binary64 FOV; both now reject. Six collinear cases, three scaling cases, valid camera and two malformed packet controls pass; existing R120 depth and other native regressions retained. The actual locked package inventory is 199 entries, 105 Linux x64/glibc payloads, 94 incompatible optional entries excluded. Default cache contains none; alternate system cache contains only seven exact payloads across the full lock. Registry DNS/proxy unavailable. New optional locked-payload recovery utility verifies SHA-512 and exact lock identity; synthetic collect and offline npm install pass, real acquisition NOT RUN. Nine native configurations, nine source-only commands, three unit commands, world integrity and release preflight pass. Strict precision and full legacy gates remain blocked; no publication or phase advancement.
+
+### R120 — uncommitted continuation
+- R120 replaces projected depth evaluation to make identical face permutations and exact-on-edge sloped depth deterministic within the reference build. Original winding, exact constant depth, strict clipping, stable ID policy and prior slope/normal fixes retained. Both new regressions fail R119 and pass R120. Nine native configurations, nine source-only commands, three unit commands and all 5,382 world records pass. Full legacy validation and strict precision still blocked. No commit, deployment or next phase.
+
+### R119 — local engineering checkpoint; publication gate blocked
+- Accumulate R110–R118 work and correct shared native triangle depth clipping: equal active barycentric depths are returned directly, including constant-depth shared edges/vertices. Preserve the existing oblique interpolation, edge functions, winding, exact uint64 tie policy and strict clip bounds. Reproduce prior renderer and support false misses, then pass 20 translated plane cases and 40 one-ULP outside controls, plus physical max-drop controls.
+- All nine native compiler/sanitizer combinations, nine source-only geometry commands and 5,382 persistent world records pass. Locked npm acquisition remains unavailable, strict whole-engine binary64 compliance fails, and production/browser/GPU/player acceptance remains open. This version identifies the local candidate, not a deployed release. No permanent geographical data or dependency versions changed. No next phase admitted.
+
 ## [0.1.128-alpha] — 2026-12-07
+
+### R118 — uncommitted full-source replay and physical threshold correction
+- Reconstruct exact R109, R116 and R117 trees. Replace inverse-trigonometric slope comparison with a positive-alignment cross/dot inequality; retain R117 subnormal normalization and strict parallel fixtures. Add actual near-perpendicular hit threshold controls.
+- Nine native compiler/sanitizer gates, nine source-only regressions and packaged world integrity pass. Locked npm install, full legacy gate and strict binary64 compliance remain unresolved. No publication or gameplay acceptance.
+
+### R117 — uncommitted physical support and vector normalization
+- Correct strict zero-slope classification and subnormal vector normalization; R118 supersedes the angle comparison while preserving the regression fixtures.
+
+### R116 — uncommitted shared binary64 spatial/physical probe and handled batch rollback
+- Repair actual elevation baker non-file destination partial publication; stage all changed targets, preserve prior copies and roll back handled synchronous replacement failures. Recovery copies retained on rollback failure; crash atomicity and concurrent-reader isolation not claimed.
+- Move native reference BVH to shared spatial64 geometry/index; keep original compact renderer Hit/frame packet. Add bounded physics64 support using same triangles, exact ray depth/ID and on-demand winding normal; reject malformed face normal extent. Actual frame/support and terrain-probe tests. No native player collision, civil source reconstruction, original elevation recovery or deployment.
+
+### R115 — uncommitted native binary64 terrain ingestion and construction staging
+- Repair elevation baker publication ordering: complete both grids and encoded rasters before first write; registered actual failure-preservation, successful replacement and idempotence regression. No multi-file IO atomicity claim.
+- Add strict native NARE v3 grid reader, independent shared binary64 vector math and WGS84 forward projection, explicit-datum terrain patch triangulation and headless Scene integration. Test actual writer and both full synthetic baker grids; reject original legacy v1 assets. No actual source acquisition, permanent terrain replacement, collision/GPU/desktop or owner acceptance.
+
+### R114 — uncommitted native binary64 seam and elevation codec; documentation reconciliation
+- Repair a reproduced double-miss at a shared triangle edge using common ray-aligned edge functions; preserve binary64 depth and stable tie handling.
+- Introduce NARE v3 with binary64 bounds/extrema/samples and uint64 dimensions, wire construction baker and production parser, retain legacy reads and original assets unchanged. Strict whole-engine precision gate remains failed; no GPU, desktop or native gameplay deployment.
+- Update living engineering documentation and operational instructions; classify historical documents in the applicability index, retain all historical registers unchanged.
 
 ### R108 recovery / R109 — cumulative R103–R107 lifecycle and resource accounting release candidate
 - Recover R107 exact source; reconstruct missing R108 work independently, not byte-identical to the interrupted candidate. Guard diagnostic attachment against reentrant cache flush. Track unique returned chunk-owned CPU backing allocations across staged, resident and retired states; expose observed peak and combined bytes in developer telemetry. No hardware GPU-memory claim or new universal memory cap.
@@ -944,3 +979,15 @@ See [complete R49 register](milestone-1-master-repair-register-r49.txt). R47 fai
 - Replace disposal during live Three.js traversal with a snapshot of original owned identities; preserve shared resources, aggregate failures after exhaustive cleanup.
 - Preserve ChunkRamCache null/cooldown source failure result when the reporting observer throws. Add two reproduced negative controls and repair fixtures.
 - Audit archived source extents for future byte-accounting policy; no hardware budget or geographical source/asset change. See complete R107 register and execution evidence.
+
+
+### R110 uncommitted engineering continuation (not a new release)
+- Owner-approved physical-world-first roadmap executed: national archived road/building conflict census and reproduced West Canal source witness. Road owners receive all ready building footprints for topology and finite road/support exclusion, original centre-owned architecture unchanged. Added cache/signature invalidation and native regression. No L2 geometry, version or dependency changes; surveyed source conflicts and accessibility remain open.
+
+### R111 uncommitted engineering continuation (not a new release)
+- Reproduce and correct asymmetric co-resident entrance, footprint and prop clearance. Share exact ready road/building context without duplicating features or changing source dimensions; protect unaffected road-only bundle identity and reject inconsistent road copies before publication. Add production regression in three geographic frames and keep R110 source audit open.
+- Archive 411 centreline review pairs and source acquisition findings. No persistent geography, dependency versions, release identity or deployment changed; all formal survey and physical acceptance gates remain open.
+
+### Uncommitted R113 — native binary64 reference and audit coverage
+- Owner-authorized native renderer direction; experimental headless C++20 binary64 ray/BVH and packet interface. Legacy game unchanged; no GPU backend, desktop cutover or full precision claim.
+- Native lexical/include mapping and NARE metadata/extrema audit strengthened; preserve legacy saturation evidence.

@@ -1,5 +1,9 @@
 # Stage 1 — world scaling and dimensional accuracy
 
+## R114 — current native binary64 migration contract
+
+The owner-approved seven-phase roadmap now controls sequencing, with global precision and physical scale audit first. Preserve all 15 earlier dimensional milestones and all 139 requirements / 118 aliases as historical acceptance scope. Native FP64 migration enables physical measurements but is not acceptance; historical quota/deployment status below is not current. Read [native renderer ADR](native-renderer64.md), [precision audit](numeric-precision-audit.md), [terrain storage](native-terrain64.md) and [controlling roadmap](physical-world-roadmap.md). Earlier revision-specific evidence below remains historical; it does not describe a compliant native game.
+
 Status at 2026-11-29 Belize time. Equal-weight engineering checklist, **6/15 = 40%**; PASS refers to scoped engineering fixtures, not owner acceptance or worldwide survey. Production main `01661844ff4c6bcd1c0f06455bcd06f8f3cc5e6f` v0.1.36, 47/47 geometry; all three local browser suites failed. Earlier candidate `f4ddac11ae43cf2335802bcca0eff2afc8a6aa29` 48/48 geometry, startup latency issue #13. Remediation `7fdba89ff10d0d90167c9e8851e7f0c40b665c8e` full CI blocked by ci_quota_exceeded; MR !1 draft. New candidate v0.1.38 adds local settlement ground/occupancy; 49 geometry suites registered, not run. Separate MR !2 `d9882a505254e889d262d95614e9ce3f4b849df6` handoff guard remains unmerged and quota-blocked. Repair timer observed disabled; no schedule change.
 
 | # | Milestone | Status / evidence and remaining gate |

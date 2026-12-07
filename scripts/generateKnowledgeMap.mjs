@@ -2,7 +2,7 @@
  * File: scripts/generateKnowledgeMap.mjs
  * Purpose: Rebuild an inspectable, bidirectional static module map.
  * Responsibilities: tracked source inventory, literal imports, reverse edges,
- * physical LOC and unresolved references; no source mutation.
+ * physical LOC, literal native C/C++ includes and unresolved references; no source mutation.
  * Non-responsibilities: runtime events, dynamic nonliteral imports, Python
  * module resolution, full symbol/API graph, governed-LOC certification.
  * Architecture: build-time engineering tooling; no runtime dependency.
@@ -50,9 +50,9 @@ function walk(dir){
     return entry.isDirectory()?walk(relative):entry.isFile()?[relative]:[];
   });
 }
-const tracked=archiveBase?['src','scripts','tests'].flatMap(walk).sort():execFileSync('git',['ls-files','-z'],{cwd:root,encoding:'utf8'}).split('\0').filter(Boolean).sort();
+const tracked=archiveBase?['src','scripts','tests','native'].filter(dir=>fs.existsSync(path.join(root,dir))).flatMap(walk).sort():execFileSync('git',['ls-files','-z'],{cwd:root,encoding:'utf8'}).split('\0').filter(Boolean).sort();
 const known=new Set(tracked);
-const authored=tracked.filter(p=>/^(src|scripts|tests)\//.test(p)&&/\.(?:[cm]?[jt]sx?|py|css)$/.test(p));
+const authored=tracked.filter(p=>/^(src|scripts|tests|native)\//.test(p)&&/\.(?:[cm]?[jt]sx?|py|css|cpp|hpp|c|h|cc|hh|cxx|hxx|comp|cu)$/.test(p));
 const records=new Map();
 const reverse=new Map();
 const externalOrUnresolved=(spec)=>spec.startsWith('.')?'unresolved: '+spec:'external: '+spec;
@@ -87,6 +87,12 @@ for(const file of authored){
       ts.forEachChild(node,visit);
     };
     visit(ast);
+  }else if(/\.(?:cpp|hpp|c|h|cc|hh|cxx|hxx|comp|cu)$/.test(file)){
+    // Native includes are lexical, not preprocessor-resolved; keep unresolved edges visible.
+    coverage='literal C/C++ includes (lexical); native symbols/link edges manual';
+    for(const m of source.matchAll(/^\s*#\s*include\s*(?:"([^"]+)"|<([^>]+)>)/gm)){
+      specs.add(m[1]?(m[1].startsWith('.')?m[1]:'./'+m[1]):m[2]);
+    }
   }
   const direct=new Set(),other=new Set();
   for(const spec of specs){
@@ -107,7 +113,7 @@ const link=p=>'['+p+']('+path.posix.relative(path.posix.dirname(output),p)+')';
 const links=set=>[...(set??[])].sort().map(link).join('; ')||'—';
 const cell=s=>s.replace(/\|/g,'\\|').replace(/\r?\n/g,' ');
 const revision=archiveBase??execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim();
-const lines=['# Generated static dependency map','',archiveBase?'Uncommitted archive working tree; declared frozen base: '+revision+'. Present authored files scanned, no Git history or commit created.':'HEAD at generation: '+revision+'. Working-tree source is read; review git status for uncommitted changes.','Physical LOC includes comments/blanks. Python/CSS and runtime relationships need manual analysis. Empty edges do not prove independence.','',
+const lines=['# Generated static dependency map','',archiveBase?'Uncommitted archive working tree; declared frozen base: '+revision+'. Present authored files scanned, no Git history or commit created.':'HEAD at generation: '+revision+'. Working-tree source is read; review git status for uncommitted changes.','Physical LOC includes comments/blanks. Python/CSS, native link relationships and runtime relationships need manual analysis. Empty edges do not prove independence.','',
 '| File | Physical LOC | Parser coverage | Imports | Imported by | External/unresolved | Named exports | Nonliteral calls |','|---|---:|---|---|---|---|---|---:|'];
 for(const [file,r] of records)lines.push('| '+link(file)+' | '+r.lines+' | '+r.coverage+' | '+links(r.direct)+' | '+links(reverse.get(file))+' | '+cell([...r.other].sort().join('; ')||'—')+' | '+cell([...r.declarations].sort().join('; ')||'—')+' | '+r.nonliteral+' |');
 lines.push('','## Physical-LOC review candidates','');

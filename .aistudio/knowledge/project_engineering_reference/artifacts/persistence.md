@@ -1,5 +1,17 @@
 # World persistence, data contracts and residency
 
+## R116 — current scope
+
+R116 `scripts/narco/publishAssetBatch.mjs` preflights regular destinations, stages replacement bytes and prior copies in a destination-local temporary directory, replaces via rename and rolls back handled failures. Recovery files retained if rollback fails. Requires an exclusive single writer; no manifest activation, concurrent-reader isolation, cross-filesystem or crash durability claim. [Terrain contract](native-terrain64.md).
+
+## R115 — current native terrain integration
+
+Native `terrain64::Grid::read` admits NARE v3 only, validates exact LE header, dimensions, caller budget, extrema, all finite samples and EOF before publishing an immutable grid. Original v1 assets deliberately rejected by the native path. `elevationBaker.mjs` stages both grids and both encoded regional rasters before writing any asset; construction failures preserve the prior four outputs. Multi-file filesystem/power-loss transaction and full staged regional publication remain open. [Native terrain](native-terrain64.md).
+
+## R114 — current native binary64 migration contract
+
+New NARE v3 writer requires binary64 source samples and stores binary64 degrees/metres/extrema with uint64 dimensions. Exact legacy v1/v2 compatibility is retained for current browser data only; no lost legacy information is restored. RHE1/RHE2, geoid formats and other narrowed persistent structures remain outstanding. See native-terrain64.md for exact layout, consumers, bounds and migration; native durable data remains distinct from disposable runtime packets. Read [native renderer ADR](native-renderer64.md), [precision audit](numeric-precision-audit.md), [terrain storage](native-terrain64.md) and [controlling roadmap](physical-world-roadmap.md). Earlier revision-specific evidence below remains historical; it does not describe a compliant native game.
+
 [Knowledge hub](../README.md) · [Source inventory](source-inventory.md) · [Governance](governance.md)
 
 Source baseline: [14d2871](https://github.com/vibecodetech/10-99/commit/14d287150e1a1f831e7986be0b46c70c928c9fed). Requirements are normative; implementation and verification are separate.

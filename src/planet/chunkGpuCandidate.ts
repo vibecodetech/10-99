@@ -9,6 +9,7 @@
  * chunkMilepostBuilder.ts, buildingNameSigns.ts, propBuildingClearance.ts,
  * chunkGeodeticProjection.ts, nativeGroundClearance.ts, constructionElevationMemo.ts,
  * constructionElevationTrace.ts, buildingDoorRuntime.ts, chunkGpuResources.ts,
+ * residentRoadBuildingContext.ts (road and architectural ready-neighborhood occupancy),
  * worldCollisionSystem.ts (type), chunkDebugOverlayBuilder.ts (type),
  * civilCrossingMesh.ts/civilGroundReplacement.ts (audit types), worldMaterialLibrary.ts (type), three.
  * Consumer narcoChunk3dManager.ts; tests/chunk-replacement-transaction.ts.
@@ -31,7 +32,7 @@ import type {
   EcefVec3,
   WalkableBridgeDeck,
 } from '../types.ts';
-import type {NarcoChunkData} from '../world/worldRegistryTypes.ts';
+import type {NarcoBuilding,NarcoChunkData} from '../world/worldRegistryTypes.ts';
 import {
   buildChunkBuildingsGeometry,
   type BuildingInspectRecord,
@@ -47,6 +48,7 @@ import {buildChunkLandmarks} from './chunkLandmarkBuilder.ts';
 import {buildChunkMileposts} from './chunkMilepostBuilder.ts';
 import {buildBuildingSignBatches,type BuildingSignBatch} from './buildingNameSigns.ts';
 import {buildPropBuildingClearance} from './propBuildingClearance.ts';
+import {roadBuildingInput,type ResidentArchitectureContext} from './residentRoadBuildingContext.ts';
 import {buildChunkRoadsGeometry} from './chunkRoadBuilder.ts';
 // Exact render-frame conversion preserves the source coordinates used by collision.
 import {ChunkGeodeticProjection} from './chunkGeodeticProjection.ts';
@@ -110,6 +112,8 @@ export function buildChunkGpuCandidate(this:ChunkGpuBuildContext,
     ownsJunction: (key: string) => boolean = () => true,
     ownsWaterway: (id: string) => boolean = () => true,
     civilEvidence: readonly CivilSourceEvidence[] = chunk.civilFeatures??[],
+    roadBuildings:NarcoBuilding[]=chunk.buildings,
+    accessRoads:ResidentArchitectureContext['roads']=chunk.roads,
   ): LoadedChunkGpu {
     const anchorLat = (chunk.bounds.minLat + chunk.bounds.maxLat) * 0.5;
     const anchorLon = (chunk.bounds.minLon + chunk.bounds.maxLon) * 0.5;
@@ -166,8 +170,11 @@ export function buildChunkGpuCandidate(this:ChunkGpuBuildContext,
     // 1. Resolve topology once; trace actual builder samples including the
     // bridge/roundabout projection closure, not just the building centres.
     const trace=createConstructionElevationTrace(this.constructionElevation);
+    // Road ways span source chunks; use shared occupancy for all road planning
+    // and emission, but keep original centre-owned architecture below.
+    const roadInput=roadBuildingInput(chunk,roadBuildings);
     const corridor = preResolved ?? resolveChunkCorridorTopology(
-      chunk, anchorLat, anchorLon, metersPerLat, metersPerLon, this.constructionElevation
+      roadInput, anchorLat, anchorLon, metersPerLat, metersPerLon, this.constructionElevation
     );
     const tracedCorridor:ResolvedChunkCorridor={...corridor,toLocalRaw:(lat,lon)=>{
       const p=corridor.toLocalRaw(lat,lon);trace.record(lat,lon,p.rawElev);return p;
@@ -175,7 +182,7 @@ export function buildChunkGpuCandidate(this:ChunkGpuBuildContext,
 
     // 2. Build synchronized road/sidewalk/median/culvert/bridge meshes & colliders
     const roads = buildChunkRoadsGeometry(
-      chunk, anchorLat, anchorLon, metersPerLat, metersPerLon, trace, tracedCorridor, ownsRoad, ownsJunction,civilEvidence
+      roadInput, anchorLat, anchorLon, metersPerLat, metersPerLon, trace, tracedCorridor, ownsRoad, ownsJunction,civilEvidence
     );
     trackReturnedGeometries(roads,geometries);
     // Index the actual accepted ground triangles once per GPU residency,
@@ -203,9 +210,11 @@ export function buildChunkGpuCandidate(this:ChunkGpuBuildContext,
     addMesh(roads.turf, this.materials.roundaboutTurfMat, false, true, true);
     addMesh(roads.flagCloth, this.materials.flagClothMat, true, false);
 
-    // 3. Build 1:1 architectural buildings
+    // 3. Build 1:1 architectural buildings. Shared clearance is read-only;
+    // only the source owner's records may emit architecture and urban props.
+    const architectureContext:ResidentArchitectureContext={roads:accessRoads,buildings:roadBuildings};
     const buildings = buildChunkBuildingsGeometry(
-      chunk, anchorLat, anchorLon, metersPerLat, metersPerLon, trace
+      chunk, anchorLat, anchorLon, metersPerLat, metersPerLon, trace,architectureContext
     );
     trackReturnedGeometries(buildings,geometries);
     addMesh(buildings.walls, this.materials.buildingWallMat, true, true);
@@ -218,7 +227,7 @@ export function buildChunkGpuCandidate(this:ChunkGpuBuildContext,
     addMesh(buildings.interiorFloors,this.materials.concreteStructMat,false,true,true);
     addMesh(buildings.interiorGlass,this.materials.interiorGlassMat,false,true);
     // Batched physical wall signs use the same geodetic projection as walls.
-    const mileposts=buildChunkMileposts(chunk,anchorLat,anchorLon,metersPerLat,metersPerLon,trace,tracedCorridor);
+    const mileposts=buildChunkMileposts(chunk,anchorLat,anchorLon,metersPerLat,metersPerLon,trace,tracedCorridor,architectureContext);
     trackReturnedGeometries(mileposts,geometries);
     addMesh(mileposts.geometry,this.materials.steelTrussMat,true,true);
     if(mileposts.unresolved.length)console.warn('Unresolved mapped mileposts',chunk.id,mileposts.unresolved);
@@ -228,7 +237,7 @@ export function buildChunkGpuCandidate(this:ChunkGpuBuildContext,
 
     // 4. Build coordinated canals, anchored railings (+ barriers), lamps & greenery
     const props = buildChunkUrbanProps(
-      chunk, roads.roundabouts, anchorLat, anchorLon, metersPerLat, metersPerLon, trace, {...tracedCorridor, roads: roads.civilGroundAudit.status==='replaced'?[]:corridor.roads.filter((road) => ownsRoad(road.road.id))}, ownsWaterway,tracedCorridor,nativeGroundClear
+      chunk, roads.roundabouts, anchorLat, anchorLon, metersPerLat, metersPerLon, trace, {...tracedCorridor, roads: roads.civilGroundAudit.status==='replaced'?[]:corridor.roads.filter((road) => ownsRoad(road.road.id))}, ownsWaterway,tracedCorridor,nativeGroundClear,roadBuildings
     );
     trackReturnedGeometries(props,geometries);
     addMesh(props.waterSurface, this.materials.canalWaterMat, false, true);
@@ -295,7 +304,7 @@ export function buildChunkGpuCandidate(this:ChunkGpuBuildContext,
       debugOverlays: null,
       geometries,
       signBatches,
-      buildingClear:buildPropBuildingClearance(chunk.buildings,anchorLat,anchorLon,metersPerLat,metersPerLon),
+      buildingClear:buildPropBuildingClearance(roadBuildings,anchorLat,anchorLon,metersPerLat,metersPerLon),
     };
     return entry;
     }catch(error){

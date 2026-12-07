@@ -1,5 +1,9 @@
 # 10-99 continuous reality-first development and smoke repair loop
 
+## R114 — current native binary64 migration contract
+
+Audit exact prior candidate; reproduce and fix defects at the owning boundary; rerun native compiler/sanitizer/packet, strict precision, applicable legacy geometry/unit/world/build and real smoke tests separately. A strict FAIL blocks native compliance; legacy release can only be treated as explicitly noncompliant comparison build. Commit authorization remains separate. No future/background work claim. Read [native renderer ADR](native-renderer64.md), [precision audit](numeric-precision-audit.md), [terrain storage](native-terrain64.md) and [controlling roadmap](physical-world-roadmap.md). Earlier revision-specific evidence below remains historical; it does not describe a compliant native game.
+
 ## Active execution policy — Cloudflare only (2026-11-29)
 
 Owner directed Cloudflare-only development execution. GitLab project 89599650 remains the private source repository, knowledge and defect tracker, not a CI runner. All future engineering builds, validation and deployment evidence must come from Cloudflare. Branch pushes trigger Workers Previews; protected main remains production, do not promote without applicable acceptance. Never launch, retry or depend on GitLab pipelines, or access GitHub. Historical GitLab CI definitions and evidence remain retained for provenance and possible migration; the engineering branch workflow rejects pipeline creation. Project-wide CI/CD toggle is still enabled at inspection and requires owner UI action (Settings > General > Visibility, project features, permissions > Repository > CI/CD off); the connector cannot edit project settings. No merge or production changes.

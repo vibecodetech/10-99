@@ -7,6 +7,8 @@
  * WGS84 degrees, local metres, ASL, clockwise compass degrees.
  * Explicit point/label/facing only; reject unsafe overlap without relocation.
  * Provisional sign dimensions and facing interpretation; no survey or IO.
+ * R111: optional shared resident architecture clearance context; owner POI
+ * emission unchanged. No evidence of surveyed sign positions.
  * Deterministic; unresolved records reported; tests dimensional-inspection.ts.
  * Knowledge world-reconstruction.md; CHANGELOG v0.1.43; validation pending.
  */
@@ -14,21 +16,23 @@ import {createPosNormUvBuf,pushBox,toBufferGeometry} from './chunkGeometryUtils.
 import type {BuildingNameSign} from './buildingNameSigns.ts';
 import type {NarcoChunkData} from '../world/worldRegistryTypes.ts';
 import {getEffectiveRoadWidth,pointToSegmentDist2D,type ResolvedChunkCorridor} from './chunkCorridorTypes.ts';
+import type {ResidentArchitectureContext} from './residentRoadBuildingContext.ts';
 import {buildPropBuildingClearance} from './propBuildingClearance.ts';
 import type {ElevationSampler} from './constructionElevationMemo.ts';
 import type {BuildingCollider} from './worldCollisionSystem.ts';
 import {WGS84_MEAN_RADIUS} from '../constants.ts';
-export function buildChunkMileposts(chunk:NarcoChunkData,lat:number,lon:number,my:number,mx:number,pipeline:ElevationSampler,corridor:ResolvedChunkCorridor){
+export function buildChunkMileposts(chunk:NarcoChunkData,lat:number,lon:number,my:number,mx:number,pipeline:ElevationSampler,corridor:ResolvedChunkCorridor,clearance:ResidentArchitectureContext=chunk){
  const buffer=createPosNormUvBuf(),signs:BuildingNameSign[]=[],colliders:BuildingCollider[]=[],unresolved:string[]=[];
  if(!chunk.pois.some(p=>p.kind==='highway_milepost'))return {geometry:null,signs,colliders,unresolved};
- const clear=buildPropBuildingClearance(chunk.buildings,lat,lon,my,mx);
+ // Boundary-spanning signs use shared occupancy but local POI emission.
+ const clear=buildPropBuildingClearance(clearance.buildings,lat,lon,my,mx);
  const point=(la:number,lo:number)=>({x:(lo-lon)*mx,z:-(la-lat)*my});
  for(const p of chunk.pois){
   if(p.kind!=='highway_milepost')continue;
   const e=p.milepost;
   if(!e||!e.source||!Number.isFinite(e.mile)||e.mile<0||e.facingDeg===undefined||!Number.isFinite(e.facingDeg)||e.facingDeg<0||e.facingDeg>=360){unresolved.push(p.id+': missing explicit mile/facing');continue;}
   const {x,z}=point(p.lat,p.lon),asl=pipeline.sampleElevation(p.lat,p.lon);
-  const blocked=chunk.roads.some(r=>r.coords.some((q,i)=>{
+  const blocked=clearance.roads.some(r=>r.coords.some((q,i)=>{
    if(!i)return false;const a=point(...r.coords[i-1]),b=point(...q);
    return pointToSegmentDist2D(x,z,a.x,a.z,b.x,b.z).dist<getEffectiveRoadWidth(r)/2+2;
   }));

@@ -1,5 +1,9 @@
 # Reusable knowledge record and engineering specification templates
 
+## R114 — current native binary64 migration contract
+
+New mechanic/data/file/ADR/test records must specify physical numeric storage type, coordinate frame, units, rounding and error budget, legacy versus native status, compiler/device capability, wire format and lossless round-trip evidence; strict 64-bit compliance is separate from reference fixture passes and owner acceptance. Read [native renderer ADR](native-renderer64.md), [precision audit](numeric-precision-audit.md), [terrain storage](native-terrain64.md) and [controlling roadmap](physical-world-roadmap.md). Earlier revision-specific evidence below remains historical; it does not describe a compliant native game.
+
 [Knowledge hub](../README.md) · [Source inventory](source-inventory.md) · [Governance](governance.md)
 
 Source baseline: [14d2871](https://github.com/vibecodetech/10-99/commit/14d287150e1a1f831e7986be0b46c70c928c9fed). Requirements are normative; implementation and verification are separate.

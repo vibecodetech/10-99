@@ -1,5 +1,25 @@
 # Engineering operations, releases and hourly reporting
 
+## R122 — online-only pre-publication validation recovery
+
+The owner cannot download packages or run a collector on their PC. The R121 owner-local recovery instruction is superseded. Keep exact candidate artifacts in online storage (ChatGPT Library); use a network-enabled cloud workspace for an isolated clean extraction and full validation, rather than moving dependencies through the owner. No new service, billing, credentials, CI activation, source commit, or deployment was authorized this turn. Cloudflare engineering preview remains the existing authorized hosted build route after an authorized push; it executes `npm run build:pages` before `npx wrangler preview`. Do not promote production. Current R109 Cloudflare build `a4df85ec-178e-459f-b87b-21162dfd222a` succeeded, but cannot validate R122. GitHub Actions and GitLab CI remain inactive by project policy. No direct hosted shell for the uncommitted archive was established in this session.
+
+Cloud workspace handoff contract (not a completed run): use the exact full-source ZIP and expected R122 tree recorded in the outer continuation receipt, unpack on the cloud computer, before installing dependencies initialize a temporary Git index and verify `git add -f -- .` then `git write-tree` matches the expected tree. Verify the pinned `.node-version` (`22.23.5`), lock SHA-256, then run `npm ci --no-audit --no-fund` and `npm run validate` without changing source or lock. Capture actual exit codes and logs, rerun strict test compilation, native suites, precision audit and browser tests as applicable; verify source input hashes after execution. No `wrangler deploy`, push, or automatic production promotion. The strict precision gate is still expected to fail until the actual legacy migration and terrain source recovery are complete. `preparePagesRelease.mjs` requires a real release checkout identity; never stamp an uncommitted archive as deployed. A Work-mode cloud workspace may provide a network-enabled runner; availability of its shell, archive access and npm connectivity must be tested rather than assumed.
+
+The optional `scripts/lockedNpmRecovery.py` remains available for cloud-to-cloud transfer only if needed. R122 rejects HTTP redirects before contacting nonadmitted targets. It can populate an isolated npm cache only after verifying the exact lock and all payload digests. The actual 105 payloads are not present in the continuation, and the cloud runner has not yet been executed against R122.
+
+## R116 — current scope
+
+R116 local reference validation includes `scripts/testSupport64.py` plus native renderer/terrain suites and existing web regression gates. Native gameplay/distribution not deployed. Single-writer terrain publication supports handled rollback only; inspect retained `.asset-batch-*` recovery directory if rollback reports incomplete. Do not delete it before recovery. [Terrain contract](native-terrain64.md).
+
+## R115 — current native terrain integration
+
+R115 uncommitted. Exact R109 branch and successful Cloudflare build verified again, all seven existing timers paused. Native terrain test is local compiled engineering validation, not a deployed native app. Future publication requires explicit owner Commit and exact candidate checks. No provider or billing changes.
+
+## R114 — current native binary64 migration contract
+
+GitHub engineering/smoke-remediation remains sole source writer; Cloudflare builds/distributes the legacy web preview, not a native executable. GitLab is backup only. Native compilation currently local engineering validation; future signed desktop build/distribution and FP64 device checks are planned. No force push, production promotion, automatic workflow activation or billing changes. R109 exact SHA and Cloudflare success verified; R114 uncommitted; existing hourly schedule paused. Read [native renderer ADR](native-renderer64.md), [precision audit](numeric-precision-audit.md), [terrain storage](native-terrain64.md) and [controlling roadmap](physical-world-roadmap.md). Earlier revision-specific evidence below remains historical; it does not describe a compliant native game.
+
 ## R69 release identity correction — 2026-12-04
 
 The owner observed R68 engineering SHA `1aa9873e0158c4d918a59fb3af2e524b3ac5f79a` reporting `0.1.122-alpha`. R69 changes the game version literal, package and lockfile root versions, and first changelog heading to `0.1.123-alpha`. The preflight compares all four exact values; `preparePagesRelease.mjs` uses the same preflight before writing `release.json`, and separately binds the checkout SHA. This version change does not activate reviewed terrain or establish deployed gameplay acceptance. Verify branch head and served `release.json` after publishing.
@@ -196,3 +216,7 @@ Remote engineering branch remains R102 d3bbe7240b90b207ddee5a788d1c5886e7e4b438.
 
 ### R108 recovery / R109 — release identity
 Owner explicitly authorized cumulative publication after interrupted R108. Source recovered from exact R107 tree and independently reconstructed rather than misrepresenting unavailable R108 bytes. Candidate release version 0.1.128-alpha; preserve exact version/lock/changelog consistency, expected-head non-force engineering branch update, no production promotion. Cloudflare preview build remains the remote validation authority. Hourly automation remains paused unless explicitly changed. See validation and master repair register for actual results; this entry does not certify publication.
+
+### R113 native development workflow
+
+Native headless diagnostic compiled separately with C++20 compiler; Cloudflare existing web build unchanged. Native desktop packaging, GPU capability, signed distribution and device CI not implemented. Do not publish or promote native game until approved; no user hardware purchase assumptions. [Native renderer ADR](native-renderer64.md).

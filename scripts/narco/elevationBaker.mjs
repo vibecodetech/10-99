@@ -8,7 +8,7 @@
  *   baked regional albedo/relief PNGs (`belize_albedo.png`, `belize_relief.png`).
  * Responsibilities:
  *   - Decode archived Terrarium PNGs into exact meters-above-sea-level heights.
- *   - Resample into deterministic Float32 binary grids with compact metadata.
+ *   - Resample into deterministic Float64 binary grids with compact metadata.
  *   - terrariumSampler.mjs owns continuous explicit-zoom interpolation;
  *     missing/corrupt tiles cannot become zero elevation or a lower zoom.
  *     elevationDetailPolicy.mjs owns city grid spacing and acquisition zoom.
@@ -19,9 +19,14 @@
  * Dependencies:
  *   - `node:fs`, `node:path`, `./pngCodec.mjs`, `./sourceArchive.mjs`.
  * Invariants:
- *   - R45: elevationBinaryCodec.mjs writes NARE v2 Float32 metre samples
- *     and Float64 bounds without signed-Int16 saturation. Legacy v1 is readable.
+ *   - R114: elevationBinaryCodec.mjs writes NARE v3 binary64 metre samples,
+ *     bounds and extrema without signed-Int16 saturation or Float32 narrowing.
+ *     Legacy v1/v2 remain readable but are not precision compliant.
  *     Tests elevation-binary-contract.ts; no archived assets rebaked.
+ *   - R115: complete grid and raster encoding before any output write.
+ *     R116: publishAssetBatch.mjs stages all targets and rolls back synchronous
+ *     replacement failures; not crash-atomic or concurrent-reader isolated.
+ *     Tests elevation-baker-staging.mjs and asset-batch-publication.mjs.
  *   - Writes only when content SHA-256 changes (Idempotency Gate 2).
  * Limitations:
  *   - Regional albedo is synthesized from real DEM elevation, slope, bathymetry,
@@ -30,33 +35,18 @@
  */
 
 import fs from 'node:fs';
-import path from 'node:path';
 import {decodePng, encodePngRgba} from './pngCodec.mjs';
 import {TerrariumSampler} from './terrariumSampler.mjs';
 import {encodeElevationBinary} from './elevationBinaryCodec.mjs';
+import {publishAssetBatch} from './publishAssetBatch.mjs';
 import {NATIONAL_TERRARIUM_ZOOM,CITY_TERRARIUM_ZOOM,CITY_GRID_SAMPLES} from './elevationDetailPolicy.mjs';
 import {
   BELIZE_BOUNDS,
   BELIZE_CITY_INSET_BOUNDS,
-  sha256Buffer,
-  sha256File,
 } from './sourceArchive.mjs';
 
-function writeIfChanged(filePath, buffer) {
-  const nextSha = sha256Buffer(buffer);
-  if (fs.existsSync(filePath)) {
-    const prevSha = sha256File(filePath);
-    if (prevSha === nextSha) {
-      return {written: false, sha256: nextSha, byteSize: buffer.length};
-    }
-  }
-  fs.mkdirSync(path.dirname(filePath), {recursive: true});
-  fs.writeFileSync(filePath, buffer);
-  return {written: true, sha256: nextSha, byteSize: buffer.length};
-}
-
 function buildElevationGrid(sampler, bounds, width, height, requiredZoom) {
-  const samples = new Float32Array(width * height);
+  const samples = new Float64Array(width * height);
   let minElev = Infinity;
   let maxElev = -Infinity;
 
@@ -268,15 +258,8 @@ export function bakeBelizeElevationAndRasters(demTiles, settlements, outputDir) 
   const nationalBin = encodeElevationBinary(nationalGrid);
   const cityBin = encodeElevationBinary(cityGrid);
 
-  const nationalRes = writeIfChanged(
-    path.join(outputDir, 'elevation_belize.bin'),
-    nationalBin
-  );
-  const cityRes = writeIfChanged(
-    path.join(outputDir, 'elevation_belize_city.bin'),
-    cityBin
-  );
-
+  // Stage all derived payloads before changing any member of the previous
+  // generation. Invalid raster input must not publish new elevation alone.
   const {albedoPng, reliefPng} = bakeRegionalRasters(
     nationalGrid,
     settlements,
@@ -284,14 +267,11 @@ export function bakeBelizeElevationAndRasters(demTiles, settlements, outputDir) 
     1024
   );
 
-  const albedoRes = writeIfChanged(
-    path.join(outputDir, 'belize_albedo.png'),
-    albedoPng
-  );
-  const reliefRes = writeIfChanged(
-    path.join(outputDir, 'belize_relief.png'),
-    reliefPng
-  );
+  // One reusable batch owns staging, destination admission and synchronous rollback.
+  const [nationalRes,cityRes,albedoRes,reliefRes]=publishAssetBatch(outputDir,[
+    ['elevation_belize.bin',nationalBin],['elevation_belize_city.bin',cityBin],
+    ['belize_albedo.png',albedoPng],['belize_relief.png',reliefPng],
+  ]);
 
   return {
     nationalGrid: {
@@ -299,8 +279,8 @@ export function bakeBelizeElevationAndRasters(demTiles, settlements, outputDir) 
       width: nationalGrid.width,
       height: nationalGrid.height,
       bounds: BELIZE_BOUNDS,
-      minElevMeters: Number(nationalGrid.minElev.toFixed(1)),
-      maxElevMeters: Number(nationalGrid.maxElev.toFixed(1)),
+      minElevMeters: nationalGrid.minElev,
+      maxElevMeters: nationalGrid.maxElev,
       ...nationalRes,
     },
     cityInsetGrid: {
@@ -308,8 +288,8 @@ export function bakeBelizeElevationAndRasters(demTiles, settlements, outputDir) 
       width: cityGrid.width,
       height: cityGrid.height,
       bounds: BELIZE_CITY_INSET_BOUNDS,
-      minElevMeters: Number(cityGrid.minElev.toFixed(1)),
-      maxElevMeters: Number(cityGrid.maxElev.toFixed(1)),
+      minElevMeters: cityGrid.minElev,
+      maxElevMeters: cityGrid.maxElev,
       ...cityRes,
     },
     bakedRasters: {

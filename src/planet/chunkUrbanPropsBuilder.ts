@@ -25,6 +25,8 @@
  *   - Utility wires between poles are omitted to avoid sub-pixel aliasing.
  *   - Procedural props use corridorPropClearance.ts and propBuildingClearance.ts; surveyed placement
  *     and cross-chunk occupancy remain unverified. Tests: dump-truck.ts, urban-detail-repair.ts.
+ * R111: chunkGpuCandidate.ts supplies shared footprint clearance without
+ * changing local prop emission or urban classification.
  * File: src/planet/chunkUrbanPropsBuilder.ts; L3 transient geometry/instance buffers.
  * Consumer: narcoChunk3dManager.ts. Public: buildChunkUrbanProps, createSharedUrbanFoliageGeos.
  * Pending nativeGroundClearance.ts callback prevents procedural prop overlap
@@ -142,6 +144,7 @@ export function buildChunkUrbanProps(
   ownsWaterway: (id: string) => boolean = () => true,
   clearanceCorridor: ResolvedChunkCorridor|undefined = corridor,
   nativeGroundClear?:NativeGroundClearance,
+  clearanceBuildings:readonly NarcoChunkData['buildings'][number][]=chunk.buildings,
 ): ChunkUrbanPropsResult {
   const waterBuf = createPosNormUvBuf();
   const bankBuf = createPosNormUvBuf();
@@ -156,8 +159,10 @@ export function buildChunkUrbanProps(
   const promenadeStrips: SurfaceStripCollider[] = [];
   const barriers: BarrierSegmentCollider[] = [];
   const dummy = new THREE.Object3D();
+  // Shared ready footprints protect boundary-spanning prop placement. The
+  // local source counts below still determine urban classification.
   // Reserve full foliage crown radii (including eaves), not just trunk bases.
-  const buildingOnlyClear=buildPropBuildingClearance(chunk.buildings,anchorLat,anchorLon,metersPerLat,metersPerLon);
+  const buildingOnlyClear=buildPropBuildingClearance(clearanceBuildings,anchorLat,anchorLon,metersPerLat,metersPerLon);
   // Native ground owns its actual physical area. Prevent procedural props
   // from reoccupying reconstructed pavement, including outside old ribbons.
   const buildingClear=(x:number,z:number,radiusM:number)=>buildingOnlyClear(x,z,radiusM)&&
