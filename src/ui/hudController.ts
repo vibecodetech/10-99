@@ -10,7 +10,9 @@
  * Public surface: HudController, HudCallbacks; UI updates do not mutate physics directly.
  * Units: WGS84 degrees, SI telemetry; customaryUnits.ts formats player display. UI lifecycle follows app mode.
  * Failures: callbacks own action errors; no remote version lookup; baked release identity.
- * Tests: tests/browser/run_smoke.py. Knowledge: artifacts/operations.md, CHANGELOG.md.
+ * R97/R98: expose terrain resident count, capacity, per-frame deferral and logical owned buffer bytes in telemetry;
+ * sceneDiagnostics.ts owns measurement; no byte or GPU acceptance claim.
+ * Tests: tests/browser/run_smoke.py, tests/scene-simulation-routing.ts. Knowledge: artifacts/operations.md, CHANGELOG.md.
  * Status: implemented; existing UI decomposition and runtime verification remain open.
  */
 import {formatDistance,formatMph} from '../geodesy/customaryUnits.ts';
@@ -476,7 +478,7 @@ export class HudController {
     }
 
     // Read-only exact telemetry for developer acceptance; compact display remains unchanged.
-    this.coordsEl.dataset.telemetry=JSON.stringify({lat:activeCoord.latDeg,lon:activeCoord.lonDeg,alt_m:activeCoord.altMeters,mode:isFreeFlight?'flight':telemetry.vehicleMode?'vehicle':'player',speed_mps:telemetry.speedMetersPerSec,heading_deg:telemetry.headingDeg,locomotion:telemetry.locomotion,flight_distance_m:diag.flightDistanceM,frame_ms:diag.frameMs,max_frame_ms:diag.maxFrameMs,terrain_build_ms:diag.terrainBuildMs,terrain_build_count:diag.terrainBuildCount,terrain_coverage_failures:diag.terrainCoverageFailures,active_tiles:diag.activeTiles,origin_shifts:diag.originShifts});
+    this.coordsEl.dataset.telemetry=JSON.stringify({lat:activeCoord.latDeg,lon:activeCoord.lonDeg,alt_m:activeCoord.altMeters,mode:isFreeFlight?'flight':telemetry.vehicleMode?'vehicle':'player',speed_mps:telemetry.speedMetersPerSec,heading_deg:telemetry.headingDeg,locomotion:telemetry.locomotion,flight_distance_m:diag.flightDistanceM,frame_ms:diag.frameMs,max_frame_ms:diag.maxFrameMs,terrain_build_ms:diag.terrainBuildMs,terrain_build_count:diag.terrainBuildCount,terrain_coverage_failures:diag.terrainCoverageFailures,terrain_cache_capacity:diag.terrainCacheCapacity,terrain_admission_denials:diag.terrainAdmissionDenials,terrain_buffer_bytes:diag.terrainBufferBytes,terrain_buffer_capacity_bytes:diag.terrainBufferCapacityBytes,terrain_peak_buffer_bytes:diag.terrainPeakBufferBytes,cached_tiles:diag.cachedTiles,active_tiles:diag.activeTiles,origin_shifts:diag.originShifts});
     this.coordsEl.innerHTML = `
       <span>${Math.abs(activeCoord.latDeg).toFixed(4)}° ${latDir}</span>
       <span class="hud-sep">·</span>

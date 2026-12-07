@@ -5,12 +5,13 @@
  * Non-responsibilities: World persistence, multiplayer, certified simulator physics.
  * Layer/state ownership: local gameplay/engineering; no authoritative backend.
  * Depends on: character/cameraArm.ts, three, dumpTruckSpec.ts, dumpTruckDynamics.ts, dumpTruckMesh.ts, dumpTruckWorld.ts, character/fixedStepClock.ts, geodesy/*, types.ts
- * Depended on by: planet/earthSceneScript.ts
+ * Depended on by: planet/earthSceneScript.ts, planet/sceneWorldPresentation.ts, planet/sceneSimulation.ts
+ * R95: paired parked visibility and collision publication; occupied trucks remain visible.
  * Public surface/contracts: DumpTruckController methods; explicit spawn/entry/exit failure messages
  * Units: SI, ECEF, degrees, radians
  * Determinism/lifecycle: deterministic for fixed inputs; caller owns state and disposal.
  * Failure modes/limitations: One replaceable truck per session; no collision impulse, suspension, engine audio or durable save. Stop on invalid support.
- * Tests: tests/dump-truck.ts, browser smoke
+ * Tests: tests/dump-truck.ts, tests/parked-vehicle-residency.ts, browser smoke
  * Knowledge/decision/changelog: .aistudio/knowledge/project_engineering_reference/artifacts/dump-truck.md.
  * Status: implemented source; exact-build validation pending.
  */
@@ -129,14 +130,18 @@ export class DumpTruckController{
   camera.up.set(0,1,0);
  }
  sync(origin:FloatingOrigin,visible:boolean):void{
-  this.mesh.visible=!!this.pose&&visible;if(!this.pose)return;
-  if(!this.occupied)this.world.syncParked(this.pose);
+  // A hidden parked mesh must not leave an invisible physical perimeter.
+  // Occupied vehicles remain rendered, independent of camera-only detail policy.
+  if(!this.pose){this.world.syncParked(null);this.mesh.visible=false;return;}
+  const show=this.occupied||visible;
+  this.world.syncParked(!this.occupied&&show?this.pose:null);
   const {geo,heading,pitch,roll}=this.pose;
   origin.ecefToLocal(geodeticToEcef(geo.latDeg,geo.lonDeg,geo.altMeters),this.mesh.position);
   setEnuQuaternion(geo.latDeg,geo.lonDeg,this.q);
   this.yaw.setFromAxisAngle(this.axis,-heading);
   this.tilt.setFromEuler(new THREE.Euler(pitch,0,roll,'YXZ'));
   this.mesh.quaternion.copy(this.q).multiply(this.yaw).multiply(this.tilt);
+  this.mesh.visible=show;
  }
  telemetry(base:PlayerTelemetry):PlayerTelemetry{
   if(!this.pose||!this.occupied)return base;

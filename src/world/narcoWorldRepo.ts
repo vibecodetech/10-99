@@ -14,6 +14,10 @@
  *     bounded Layer 3 RAM cache while tracking explicit `RuntimeMemoryState`.
  *   - Guarantee that flushing Layer 3 RAM never deletes Layer 2 data.
  *   - Delegate request generations, demand, retry and LRU to chunkRamCache.ts and sectorPackCache.ts.
+ * R97: getStorageStats exposes generation-independent chunk/pack admission counts
+ * from streaming/workLeasePool.ts; current resident counts are separate.
+ * R98: conditional pack invalidation uses the exact source object; a delayed
+ * integrity rejection cannot withdraw a newer same-key pack.
  * Destination reservation is a bounded RAM lease, not active geometry; spawnPreparation.ts consumer via earthSceneScript.ts.
  *   - Inspection is read-only; preload does not modify active demand.
  * Layer: L2 artifact coordination; L3 transient cache composition. Units: WGS84 degrees, bytes, ms.
@@ -39,6 +43,7 @@ import {
 import {narcoHydrology} from './narcoHydrology.ts';
 import {ChunkRamCache,type ChunkLoadFailure} from './chunkRamCache.ts';
 import {SectorPackCache} from './sectorPackCache.ts';
+import type {WorkLeaseStats} from './streaming/workLeasePool.ts';
 import {verifyJsonPayload} from './artifactIntegrity.ts';
 import {NarcoIndexedDb, type IndexedDbStats} from './narcoIndexedDb.ts';
 import {
@@ -247,6 +252,7 @@ class NarcoWorldRepo {
       }
       requireCurrent();
       let data:NarcoChunkData|null=null;
+      let sourcePack:Record<string,NarcoChunkData>|null=null;
       if(entry.pack){
         // A pack is a transport container, not an integrity authority.
         const pack=await this.packCache.get(entry.pack,async()=>{
@@ -255,6 +261,8 @@ class NarcoWorldRepo {
         });
         requireCurrent();
         data=pack?.[chunkId]??null;
+        // Retain identity only when the pack actually supplied this record.
+        if(data)sourcePack=pack;
       }
       if(!data){
         const res=await fetch(reg.artifacts.basePath+'chunks/'+chunkId+'.json',{signal:AbortSignal.timeout(12000)});
@@ -267,7 +275,7 @@ class NarcoWorldRepo {
       requireCurrent();
       if(!verified){
         // Never retry against the same corrupted parsed transport container.
-        if(entry.pack)this.packCache.invalidate(entry.pack);
+        if(entry.pack&&sourcePack)this.packCache.invalidate(entry.pack,sourcePack);
         throw Error('Chunk integrity failure: '+chunkId);
       }
       requireCurrent();
@@ -352,6 +360,8 @@ class NarcoWorldRepo {
     ramCounts: Record<RuntimeMemoryState, number>;
     ramTotal: number;
     parsedPackCount:number;
+    chunkWork:WorkLeaseStats;
+    packWork:WorkLeaseStats;
     lastFlushCount: number;
   }> {
     const idb = await this.idb.getStats();
@@ -368,6 +378,8 @@ class NarcoWorldRepo {
       ramCounts,
       ramTotal: this.ramChunks.size,
       parsedPackCount:this.packCache.size,
+      chunkWork:this.ramChunks.getWorkStats(),
+      packWork:this.packCache.getWorkStats(),
       lastFlushCount: this.lastFlushCount,
     };
   }

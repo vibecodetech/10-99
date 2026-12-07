@@ -45,8 +45,16 @@
  * R91 foliage instance writes are staged independently; mask and whole-patch
  * cross-component rollback remain incomplete; render-state synchronization after errors
  * remains unverified. Tests: tests/local-patch-publication.ts (CPU-only fixture).
- * No live authority change.
+ * R94: update accepts the actual camera geodetic position and derives local detail
+ * from the shared physical bed, not absolute elevation. Focus still owns residency.
+ * Depends on ../world/cameraTerrainMetrics.ts; tests/ground-relative-detail.ts.
+ * R95: localFrameTerrain.ts resolves a bounded stable terrain revision and explicit
+ * actor-owned chunk demand; the same metrics are returned to sceneWorldPresentation
+ * and sceneTerrainWarmup. Late revision failures withdraw local cutout.
+ * Tests: local-frame-terrain.ts, chunk-replacement-transaction.ts. No live authority change.
  * Tests player-terrain-patch-review.ts; status: experimental review, live browser unverified.
+ * R96: localTerrainSurface.ts supplies revision-current dry triangle fallback to collision;
+ * localCanalMask.ts publishes detached raster with CPU mask. See tests/local-terrain-surface.ts.
  * Status: implementation changed; rendered canal alignment needs independent smoke.
  */
 
@@ -60,6 +68,8 @@ import {
 // Renderer ENU orientation uses geodesy/enuQuaternion.ts; numerical WGS84 math stays in wgs84.ts.
 import {setEnuQuaternion} from '../geodesy/enuQuaternion.ts';
 import {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
+import {resolveLocalFrameTerrain,type LocalFrameDemand} from './localFrameTerrain.ts';
+import type {CameraTerrainMetrics} from '../world/cameraTerrainMetrics.ts';
 import {
   GeodeticCoord,
   LandmarkSpec,
@@ -75,6 +85,7 @@ import {BiomeFoliageLayer} from './biomeFoliageLayer.ts';
 import {createGroundDetailTexture} from './biomeGeometryFactory.ts';
 import {NarcoChunk3dManager} from './narcoChunk3dManager.ts';
 import {LocalCanalMask} from './localCanalMask.ts';
+import {LocalTerrainSurface} from './localTerrainSurface.ts';
 import {LocalTerrainFrame} from './localTerrainFrame.ts';
 import {rebuildMicroTerrainGeometry} from './microTerrainGeometry.ts';
 import {createMicroTerrainGrid,MICRO_TERRAIN_HALF_SIZE_M as PATCH_HALF_SIZE_M} from './microTerrainGrid.ts';
@@ -102,6 +113,8 @@ export class LocalEnvironment extends THREE.Group {
   private readonly microTerrainGeo: THREE.BufferGeometry;
   private readonly microTerrainMat: THREE.MeshStandardMaterial;
   private readonly microTerrainMesh: THREE.Mesh;
+  // Published mesh-derived query is valid only with the completed patch identity.
+  private physicalTerrain:LocalTerrainSurface|null=null;
 
   // Research review remains disabled unless an independently reviewed build explicitly opts in.
   private readonly nativeReview:PlayerTerrainPatchReview|null;
@@ -204,12 +217,15 @@ export class LocalEnvironment extends THREE.Group {
 
     this.settlements = new SettlementBuilder(this.pipeline);
     this.chunk3d = new NarcoChunk3dManager(this.pipeline, isSoftwareGl);
+    this.chunk3d.collision.setLocalTerrainFallback((lat,lon)=>this.queryLocalTerrainElevation(lat,lon));
     this.add(this.patchGroup, this.settlements, this.chunk3d);
   }
 
   invalidate(): void {
     this.lastAnchorLat = NaN;
     this.lastAnchorLon = NaN;
+    this.physicalTerrain=null;
+    this.patchGroup.visible=false;
   }
 
   flushChunkGpuCache(): void {
@@ -248,7 +264,7 @@ export class LocalEnvironment extends THREE.Group {
    * The ordinary post-spawn update builds micro-terrain once at the final focus. */
   prepareSpawnInfrastructure(lat:number,lon:number,origin:FloatingOrigin):void{
     this.pipeline.prefetchElevation(lat,lon,true);
-    this.chunk3d.syncAround(lat,lon,origin,0);
+    this.chunk3d.syncAround(lat,lon,origin,0,true);
   }
 
   getCollisionSystem() {
@@ -271,38 +287,65 @@ export class LocalEnvironment extends THREE.Group {
     return this.chunk3d.hasActiveGeometry();
   }
 
+  /** Physical fallback is admitted only from a currently published local core. */
+  queryLocalTerrainElevation(lat:number,lon:number):number|null{
+    if(!this.physicalTerrain||!this.hasCurrentPatch())return null;
+    const radius=Math.max(0,this.patchClip.value-(PATCH_OUTER_CLIP_M-PATCH_CUTOUT_RADIUS_M));
+    return this.physicalTerrain.elevation(lat,lon,radius,(x,z)=>this.canalMask.isMasked(x,z));
+  }
+
+  /** Share the same revision gate with physical queries and coarse cutout publication. */
+  private hasCurrentPatch():boolean{
+    return this.patchGroup.visible&&Number.isFinite(this.lastAnchorLat)&&Number.isFinite(this.lastAnchorLon)&&
+      this.lastDemRev===this.pipeline.getElevationRevision()&&this.lastChunkRev===this.chunk3d.getRevision();
+  }
+
   // Share the exact existing visible-channel raster and patch frame with the
   // ocean renderer. No second footprint or new mask acquisition is needed.
-  getCutoutState(): {center: THREE.Vector3 | null; radius: number; channelMask?: {texture:THREE.Texture;east:THREE.Vector3;south:THREE.Vector3;spanM:number}} {
-    if (!this.patchGroup.visible || Number.isNaN(this.lastAnchorLat)) {
+  getCutoutState(): {center: THREE.Vector3 | null; radius: number; up?:THREE.Vector3; channelMask?: {texture:THREE.Texture;east:THREE.Vector3;south:THREE.Vector3;spanM:number}} {
+    if (!this.hasCurrentPatch()) {
       return {center: null, radius: 0};
     }
     return {center: this.patchGroup.position, radius: Math.max(0,this.patchClip.value-(PATCH_OUTER_CLIP_M-PATCH_CUTOUT_RADIUS_M)),
+      up:new THREE.Vector3(0,1,0).applyQuaternion(this.patchQuat),
       channelMask:{texture:this.canalMask.texture,east:this.patchEast,south:this.patchSouth,spanM:PATCH_HALF_SIZE_M*2}};
   }
 
-  update(focusGeo: GeodeticCoord, origin: FloatingOrigin, cameraAltMeters: number, reviewPlayerDemand=false): void {
-    this.pipeline.prefetchElevation(focusGeo.latDeg, focusGeo.lonDeg, cameraAltMeters < 18_000);
-
-    this.chunk3d.syncAround(focusGeo.latDeg, focusGeo.lonDeg, origin, cameraAltMeters);
+  /** Reconcile physical ownership separately from camera detail, then expose
+   * the exact stable terrain snapshot used by local presentation. */
+  update(focusGeo: GeodeticCoord, origin: FloatingOrigin, cameraGeo: GeodeticCoord, demand:LocalFrameDemand): CameraTerrainMetrics {
+    // Keep an older completed patch only when its physical revision is still
+    // current. A failed reconciliation after source replacement cannot expose it.
+    let snapshot:ReturnType<typeof resolveLocalFrameTerrain>;
+    try{snapshot=resolveLocalFrameTerrain(this.pipeline,this.chunk3d,focusGeo,origin,cameraGeo,demand);}
+    catch(error){
+      if(this.patchGroup.visible&&!this.hasCurrentPatch()){
+        this.invalidate();this.patchGroup.visible=false;
+        try{this.nativeReview?.suspend();}catch(cleanup){throw new AggregateError([error,cleanup],'Terrain reconciliation and review cleanup failed');}
+      }
+      throw error;
+    }
+    const {metrics,revision}=snapshot;
+    const cameraClearanceM=metrics.altitudeAglM;
     const hasPersistent3D = this.chunk3d.hasActiveGeometry();
 
     // Resolve ownership before updating the fallback, avoiding construction
     // and immediate disposal when a persistent neighborhood has just arrived.
     this.settlements.setGroundGeometryHidden(hasPersistent3D);
-    this.settlements.update(focusGeo, origin, cameraAltMeters);
+    this.settlements.update(focusGeo, origin, cameraClearanceM);
+    this.requireFrameTerrainRevision(revision);
 
     // Shrink the replacement patch and its matched cutout continuously.
     // Coarse terrain remains resident beneath the handover.
-    this.patchClip.value=PATCH_OUTER_CLIP_M*(1-THREE.MathUtils.smoothstep(cameraAltMeters,1200,2400));
+    this.patchClip.value=PATCH_OUTER_CLIP_M*(1-THREE.MathUtils.smoothstep(cameraClearanceM,1200,2400));
     const showLocalPatch=this.patchClip.value>1;
     this.patchGroup.visible=showLocalPatch;
-    this.foliage.visible=cameraAltMeters<1200;
-    if (!showLocalPatch) {this.nativeReview?.suspend();return;}
+    this.foliage.visible=cameraClearanceM<1200;
+    if (!showLocalPatch) {this.nativeReview?.suspend();this.requireFrameTerrainRevision(revision);return metrics;}
 
     const activeSettlementId = this.settlements.getActiveSettlement()?.id ?? null;
     const settlementChanged = activeSettlementId !== this.lastSettlementId;
-    const demRev = this.pipeline.getElevationRevision();
+    const demRev = revision;
     const chunkRev = this.chunk3d.getRevision();
     const hasRasterNow = Boolean(narcoWorldRepo.getBakedRaster('albedo'));
 
@@ -327,6 +370,9 @@ export class LocalEnvironment extends THREE.Group {
       try {
         this.rebuildLocalPatch(focusGeo.latDeg, focusGeo.lonDeg);
         this.refreshBakedRegionalDrape(focusGeo.latDeg, focusGeo.lonDeg);
+        // The enclosing transaction owns cleanup on failure.
+        if(this.pipeline.getElevationRevision()!==revision)throw Error('Terrain revision changed during local presentation');
+        if(this.chunk3d.getRevision()!==chunkRev)throw Error('Chunk revision changed during local presentation');
         this.lastSettlementId = activeSettlementId;
         this.lastDemRev = demRev;
         this.lastChunkRev = chunkRev;
@@ -344,7 +390,7 @@ export class LocalEnvironment extends THREE.Group {
     // Review exactly the current constructed grid, only while the player/flight owns demand.
     // No asynchronous height may mutate the active synchronous terrain or collision.
     if(this.nativeReview){
-      if(reviewPlayerDemand){
+      if(demand.reviewPatch){
         const grid=this.microTerrainGeo.getAttribute('aMicroXZ');
         const positions=this.microTerrainGeo.getAttribute('position');
         const key=JSON.stringify([this.lastAnchorLat,this.lastAnchorLon,demRev,chunkRev,this.bakedRasterLoaded,this.lastSettlementId]);
@@ -356,6 +402,18 @@ export class LocalEnvironment extends THREE.Group {
     this.patchGroup.quaternion.copy(this.patchQuat);
     this.patchEast.set(1,0,0).applyQuaternion(this.patchQuat);
     this.patchSouth.set(0,0,1).applyQuaternion(this.patchQuat);
+    this.requireFrameTerrainRevision(revision,chunkRev);
+    return metrics;
+  }
+
+  /** Do not expose a cutout from a stale physical revision after a late callback. */
+  private requireFrameTerrainRevision(revision:number,chunkRevision?:number):void{
+    const terrainCurrent=this.pipeline.getElevationRevision()===revision;
+    if(terrainCurrent&&(chunkRevision===undefined||this.chunk3d.getRevision()===chunkRevision))return;
+    this.invalidate();this.patchGroup.visible=false;
+    const error=Error(terrainCurrent?'Chunk revision changed during local presentation':'Terrain revision changed during local presentation');
+    try{this.nativeReview?.suspend();}catch(cleanup){throw new AggregateError([error,cleanup],'Late terrain revision and review cleanup failed');}
+    throw error;
   }
 
   private refreshBakedRegionalDrape(centerLat: number, centerLon: number): void {
@@ -401,7 +459,7 @@ export class LocalEnvironment extends THREE.Group {
     const frame=new LocalTerrainFrame(centerLat,centerLon);
     const hasInfra=this.chunk3d.hasActiveGeometry();
     this.canalMask.rebuild(this.chunk3d.getVisibleCanalSegments(),frame,PATCH_HALF_SIZE_M);
-    rebuildMicroTerrainGeometry(this.microTerrainGeo,frame,
+    const dryVertices=rebuildMicroTerrainGeometry(this.microTerrainGeo,frame,
       (lat,lon)=>this.pipeline.sampleTerrain(lat,lon,true),
       hasInfra?(lat,lon)=>this.chunk3d.collision.queryInfrastructureSupportElev(lat,lon):undefined);
 
@@ -415,6 +473,9 @@ export class LocalEnvironment extends THREE.Group {
     // Anchor follows the complete mesh/mask/foliage build, never a partial sample pass.
     geodeticToEcef(centerLat, centerLon, 0, this.patchOriginEcef);
     setEnuQuaternion(centerLat, centerLon, this.patchQuat);
+    // Build the index from the same validated Float32 positions. Publication
+    // remains gated by the enclosing patch revision and visibility transaction.
+    this.physicalTerrain=new LocalTerrainSurface(this.microTerrainGeo,frame,dryVertices);
     this.lastAnchorLat=centerLat;this.lastAnchorLon=centerLon;
   }
 
@@ -431,6 +492,8 @@ export class LocalEnvironment extends THREE.Group {
   dispose(): void {
     this.nativeReview?.dispose();
     this.settlements.dispose();
+    this.chunk3d.collision.setLocalTerrainFallback(null);
+    this.physicalTerrain=null;
     this.chunk3d.dispose();
     this.foliage.dispose();
     this.groundDetailTex.dispose();

@@ -8,7 +8,8 @@
  * Real production builder, collision registry and ray probes; only RAM demand and
  * browser-only material allocation are fixture services. No live GPU or source survey.
  * Failures must preserve old bundles and dispose detached resources; same demand retries.
- * R87 register, unified-construction.md, CHANGELOG.md. Deterministic; no IO or L2 writes.
+ * R95 adds actor-owned high-camera residency and camera-only release controls.
+ * R87/R95 registers, unified-construction.md, CHANGELOG.md. Deterministic; no IO or L2 writes.
  */
 import assert from 'node:assert/strict';
 import * as T from 'three';
@@ -45,9 +46,9 @@ const makeChunk=(id:string,lat:number):NarcoChunkData=>({id,row:0,col:0,bounds:{
  roads:[{id:'road-'+id,name:'Road '+id,ref:'',highway:'residential',surface:'concrete',bridge:false,width:5,coords:[[lat,-88.2005],[lat,-88.1995]]}],buildings:[],waterways:[],naturalAreas:[],pois:[]});
 let chunks=[makeChunk('a',17.5),makeChunk('b',17.502)];
 const saved={inside:narcoWorldRepo.isInsideBelize,around:narcoWorldRepo.getActiveChunksAround,release:narcoWorldRepo.releaseActiveDemand};
-narcoWorldRepo.isInsideBelize=()=>true;narcoWorldRepo.getActiveChunksAround=()=>chunks;narcoWorldRepo.releaseActiveDemand=()=>{};
+let releases=0;narcoWorldRepo.isInsideBelize=()=>true;narcoWorldRepo.getActiveChunksAround=(_lat,_lon,radius)=>{assert.equal(radius,1);return chunks;};narcoWorldRepo.releaseActiveDemand=()=>{releases++;};
 const origin=new FloatingOrigin();origin.setOrigin(geodeticToEcef(17.5,-88.2,0));
-const sync=(alt=2)=>manager.syncAround(17.5,-88.2,origin,alt);
+const sync=(alt=2)=>manager.syncAround(17.5,-88.2,origin,alt,false);
 const support=(lat:number)=>manager.collision.queryInfrastructureSupportElev(lat,-88.2);
 const build=live.buildChunkGpu.bind(manager);let failures=0,retries=0,sharedDisposals=0,doorDiagnosticControls=0,projectionCleanupControls=0;
 material.addEventListener('dispose',()=>sharedDisposals++);
@@ -100,8 +101,22 @@ try{
   assert.ok([...live.loaded.values()].every(e=>doorRuntime.barriers(e.id).length===e.collisionBundle.barriers.length));
   const resident=[...live.loaded.values()];sync();assert.deepEqual([...live.loaded.values()],resident);retries++;
  }
+ // An active physical actor must not lose a resident road merely because its
+ // camera moves above the render-detail threshold. Keep mesh/support parity.
+ const actorBefore=[...live.loaded.values()],actorRev=manager.getRevision(),actorSupport=support(17.502),beforeReleases=releases;
+ const actorSync=manager.syncAround.bind(manager);
+ for(const clearance of [4500,5000,24000,1_850_000]){
+  actorSync(17.5,-88.2,origin,clearance,true);
+  assert.equal(support(17.502),actorSupport,'High camera must not remove active actor support');
+  assert.deepEqual([...live.loaded.values()],actorBefore);assert.equal(manager.getRevision(),actorRev);
+  assert.equal(manager.collision.getActiveStats().activeChunks,2);assert.equal(releases,beforeReleases);
+  assert.ok(manager.probeVisibleSupport({latDeg:17.502,lonDeg:-88.2,altMeters:actorSupport!},origin)!>actorSupport!-.01);
+ }
+ console.log('Actor-owned residency PASS: four high-camera clearances retain actual road mesh and support',actorSupport);
+
  // Hidden warm neighborhoods stay hidden after a failed reentry, then retry.
- sync(5000);assert.equal(manager.visible,false);assert.equal(support(17.502),null);
+ sync(5000);assert.equal(manager.visible,false);assert.equal(support(17.502),null);assert.equal(releases,beforeReleases+1);
+ sync(5000);assert.equal(releases,beforeReleases+1);
  rev++;value++;live.buildChunkGpu=()=>{throw Error('warm failure');};assert.throws(()=>sync());
  assert.equal(manager.visible,false);assert.equal(manager.collision.getActiveStats().activeChunks,0);
  live.buildChunkGpu=build;sync();assert.ok(manager.visible);assert.ok(support(17.502)!>0);failures++;retries++;

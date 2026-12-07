@@ -110,9 +110,9 @@ assert.equal(await pending,null);assert.ok((await newPack)?.late);assert.equal(p
 
 // No GPU/DOM construction is needed to test the visibility query contract.
 // Supply a deliberately visible stale child beneath a hidden parent.
-const manager=Object.assign(Object.create(NarcoChunk3dManager.prototype) as NarcoChunk3dManager,{
+const manager=Object.assign(Object.create(NarcoChunk3dManager.prototype) as object,{
  visible:false,loaded:new Map([['stale',{group:{visible:true},ownedCanals:[{}],walkableBridges:[{}],buildingRecords:[]}]]),
-});
+}) as unknown as NarcoChunk3dManager;
 assert.deepEqual(manager.getVisibleCanalSegments(),[]);
 assert.deepEqual(manager.getWalkableBridges(),[]);
 assert.equal(manager.inspectNearestBuilding(0,0),null);

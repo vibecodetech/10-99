@@ -13,6 +13,9 @@
  * R67 StreamingDiagnostics carries optional native patch review status; consumers
  * earthSceneScript.ts and ui/devDiagnosticsTab.ts. Research only, not active collision.
  * R88: optional underlying water stage on SurfaceCollisionSample; legacyTerrainSupport.ts.
+ * R97/R98 StreamingDiagnostics: optional terrain count/denial and logical owned-buffer metrics;
+ * sceneDiagnostics.ts owns live sampling, devDiagnosticsTab.ts and hudController.ts
+ * present it. Tests scene-simulation-routing.ts; hierarchical-world-streaming.md.
  * Status: interior-floor surface contract implemented; upper-floor access not implemented.
  */
 
@@ -290,6 +293,13 @@ export interface StreamingDiagnostics {
   terrainBuildMs?:number;
   terrainBuildCount?:number;
   terrainCoverageFailures?:number;
+  /** R97 count admission; detached staging and GPU bytes are not included. */
+  terrainCacheCapacity?:number;
+  terrainAdmissionDenials?:number;
+  /** R98 logical owned terrain backing bytes; excludes GPU, textures and GC overhead. */
+  terrainBufferBytes?:number;
+  terrainBufferCapacityBytes?:number;
+  terrainPeakBufferBytes?:number;
   /** R67 opt-in native patch candidate diagnostics; never denotes live terrain. */
   nativeTerrainReview?:string;
   frameMs?:number;

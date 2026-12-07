@@ -9,7 +9,7 @@
  * Depends on: three, src/constants.ts, src/geodesy/floatingOrigin.ts,
  * src/geodesy/wgs84.ts, src/geospatial/americasAtlas.ts,
  * src/geospatial/geospatialPipeline.ts, src/types.ts, signageFactory.ts,
- * localTerrainFrame.ts, settlementGroundFrame.ts.
+ * localTerrainFrame.ts, settlementGroundFrame.ts, ../world/legacyTerrainSupport.ts.
  * Consumer: localEnvironment.ts; public SettlementBuilder update, visibility,
  * active layout/landmark getters, occupancy and disposal.
  * Units: WGS84 degrees, ECEF and ENU metres; local Three axes east/up/south.
@@ -17,6 +17,9 @@
  * lifecycle depends on focus and detail ownership; no permanent source mutation.
  * Failures/limits: estimated fallback layout is not real-world evidence;
  * some structures retain legacy hardcoded heights and lack physical collision.
+ * R94: update clearance is camera height above the local physical bed; preserves
+ * original distance limits and fades; marker anchors use signed classified surfaces.
+ * tests/ground-relative-detail.ts, tests/settlement-ground-scale.ts.
  * Oversized pre-existing module: ground coordinate concern isolated in sibling;
  * additional responsibility decomposition required in quality-register.md.
  * Tests: tests/settlement-ground-scale.ts; knowledge geodesy-physics.md,
@@ -25,6 +28,7 @@
  */
 import * as THREE from 'three';
 
+import {terrainWaterStage} from '../world/legacyTerrainSupport.ts';
 import {DEFAULT_SPAWN_BELIZE} from '../constants.ts';
 import {LocalTerrainFrame} from './localTerrainFrame.ts';
 import {sampleSettlementGroundY,settlementOccupancyPoint} from './settlementGroundFrame.ts';
@@ -91,7 +95,7 @@ function hashString(str: string): number {
  *   and village across the Americas in `AMERICAS_ATLAS` when the player approaches within 7.5 km.
  * - Uses subdivided terrain-conforming road ribbons with legacy tier clearances;
  *   intersection and ground physical/visual parity remain unverified.
- * - Displays subtle aerial 3D landmark beacons when flying between 80 m and 28 km ASL.
+ * - Displays subtle aerial 3D landmark beacons when camera clearance is between 150 m and 24 km above terrain.
  */
 export class SettlementBuilder extends THREE.Group {
   private readonly settlementGroup = new THREE.Group();
@@ -271,14 +275,15 @@ export class SettlementBuilder extends THREE.Group {
   update(
     focusGeo: GeodeticCoord,
     origin: FloatingOrigin,
-    cameraAltMeters: number,
+    cameraClearanceM: number,
   ): void {
-    // 1. Stream nearest human settlement within 7.5 km when below 8.5 km ASL
+    if(!Number.isFinite(cameraClearanceM)||cameraClearanceM<0)throw new RangeError("Invalid settlement camera clearance");
+    // 1. Stream nearest human settlement within 7.5 km when clearance is below 8.5 km
     const nearest = findNearestSettlement(focusGeo.latDeg, focusGeo.lonDeg, false);
     const shouldShowSettlement =
       !this.groundGeometryHidden &&
       nearest.distanceMeters < 7_500 &&
-      cameraAltMeters < 8_500;
+      cameraClearanceM < 8_500;
 
     if (shouldShowSettlement) {
       if (this.activeSettlement?.id !== nearest.settlement.id) {
@@ -297,8 +302,8 @@ export class SettlementBuilder extends THREE.Group {
       }
     }
 
-    // 2. Aerial 3D landmark beacons (visible while flying between 150 m and 24 km ASL)
-    const showBeacons = cameraAltMeters >= 150 && cameraAltMeters <= 24_000;
+    // 2. Aerial 3D landmark beacons (visible while flying between 150 m and 24 km above terrain)
+    const showBeacons = cameraClearanceM >= 150 && cameraClearanceM <= 24_000;
     this.aerialBeaconsGroup.visible = showBeacons;
     if (showBeacons) {
       const moved = Number.isNaN(this.lastBeaconCenterLat)
@@ -311,8 +316,8 @@ export class SettlementBuilder extends THREE.Group {
         this.rebuildAerialBeacons(focusGeo.latDeg, focusGeo.lonDeg);
       }
 
-      const fadeIn = THREE.MathUtils.smoothstep(cameraAltMeters, 150, 320);
-      const fadeOut = 1.0 - THREE.MathUtils.smoothstep(cameraAltMeters, 15_000, 24_000);
+      const fadeIn = THREE.MathUtils.smoothstep(cameraClearanceM, 150, 320);
+      const fadeOut = 1.0 - THREE.MathUtils.smoothstep(cameraClearanceM, 15_000, 24_000);
       const globalOpacity = fadeIn * fadeOut * 0.96;
 
       for (let i = 0; i < this.aerialBeacons.length; i++) {
@@ -334,15 +339,17 @@ export class SettlementBuilder extends THREE.Group {
   }
 
   private rebuildAerialBeacons(centerLat: number, centerLon: number): void {
+    // Validate all classified surface anchors before withdrawing resident markers.
+    // The existing 38 m marker offset is measured above dry ground or local water stage.
+    const nearby = getSettlementsInRadius(centerLat, centerLon, 65_000, 14).map(({settlement:s})=>{
+      const sample=this.pipeline.samplePhysicalTerrain(s.latDeg,s.lonDeg);
+      const elev=terrainWaterStage(sample)??sample.elevationMeters;
+      return {s,ecef:geodeticToEcef(s.latDeg,s.lonDeg,elev+38)};
+    });
     this.clearBeacons();
     this.lastBeaconCenterLat = centerLat;
     this.lastBeaconCenterLon = centerLon;
-
-    const nearby = getSettlementsInRadius(centerLat, centerLon, 65_000, 14);
-    for (const item of nearby) {
-      const s = item.settlement;
-      const elev = Math.max(0, this.pipeline.sampleElevation(s.latDeg, s.lonDeg));
-      const ecef = geodeticToEcef(s.latDeg, s.lonDeg, elev + 38);
+    for (const {s,ecef} of nearby) {
       const accent =
         s.kind === 'capital'
           ? '#e5a93c'

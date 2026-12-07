@@ -11,19 +11,21 @@
  *     `World Build`, `Diagnostics`, `Verify`).
  *   - Keep developer tools cleanly separated from normal character locomotion.
  * Dependencies:
- *   - `../constants.ts`, `../dev/geodesicMeasure.ts`, `../types.ts`,
+ *   - `../geospatial/locationPresets.ts`, `../dev/geodesicMeasure.ts`, `../types.ts`,
  *     `./worldBuildTab.ts`, `./devDiagnosticsTab.ts`.
  * Invariants:
  *   - Zero external geographical requests.
  *   - Delegates sampled route/parcel measurement to routeParcelMeasurePanel.ts;
  *     customaryUnits.ts formats SI display; teleport and simulation units unchanged.
+ * R94: location presets isolated from foundational constants; atlas-first test
+ * tests/location-preset-initialization.ts. See CHANGELOG.md and quality-register.md.
  * Limitations:
  *   - Live metrics update only while the drawer is open.
  */
 
 import {formatDistance,formatMph} from '../geodesy/customaryUnits.ts';
 import {createRouteParcelMeasurePanel} from './routeParcelMeasurePanel.ts';
-import {GLOBAL_LOCATIONS} from '../constants.ts';
+import {GLOBAL_LOCATIONS} from '../geospatial/locationPresets.ts';
 import type {GeodesicMeasurementState} from '../dev/geodesicMeasure.ts';
 import type {
   GeodeticCoord,

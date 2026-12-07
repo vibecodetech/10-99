@@ -30,13 +30,17 @@
  * Failure: discard detached candidates, preserve prior publication; rebase to
  * current origin; clear derived construction caches. After successful publication
  * a retirement/diagnostic error is explicit but does not roll back new physics.
- * Limits: ready RAM set only, existing Belize/4500m admission; staging temporarily
+ * Limits: ready RAM set only, existing Belize coverage; camera-only detail uses 4500 m bed clearance,
+ * actor-owned support bypasses that presentation threshold; staging temporarily
  * retains both neighborhoods; no GPU upload/OOM or arbitrary external mutation
  * rollback. Diagnostics, physical source/LOD acceptance remain independent gates.
  * Tests chunk-replacement-transaction.ts, chunk-ram-cache.ts, building-openings.ts,
  * construction-elevation-dependencies.ts; knowledge unified-construction.md,
  * geodesy-physics.md, persistence.md, complete R87 register and CHANGELOG.md.
- * Status: R87 uncommitted, locally validated; browser/deployed acceptance pending.
+ * R95: explicit physical actor demand retains the paired mesh/collider set,
+ * not invisible collision. No second neighborhood or global geographic expansion.
+ * Depends on localFrameTerrain.ts contract via caller; tests chunk-replacement-transaction.ts.
+ * Status: R95 uncommitted; browser/deployed acceptance pending.
  */
 
 import * as THREE from 'three';
@@ -213,23 +217,28 @@ export class NarcoChunk3dManager extends THREE.Group {
     latDeg: number,
     lonDeg: number,
     origin: FloatingOrigin,
-    cameraAltMeters: number
+    cameraClearanceM: number,
+    requirePhysicalSupport: boolean
   ): void {
+    if(!Number.isFinite(cameraClearanceM)||cameraClearanceM<0)throw new RangeError("Invalid chunk camera clearance");
+    if(typeof requirePhysicalSupport!=='boolean')throw new TypeError("Explicit physical residency demand required");
     if(this.reconciling)throw Error("Reentrant chunk residency reconciliation");
     this.reconciling=true;
     try{
       // Rebase old physical support before any fallible source/build step.
       for(const entry of this.loaded.values())origin.ecefToLocal(entry.anchorEcef,entry.group.position);
-      this.reconcileAround(latDeg,lonDeg,origin,cameraAltMeters);
+      this.reconcileAround(latDeg,lonDeg,origin,cameraClearanceM,requirePhysicalSupport);
     }catch(error){
       // A failed plan may have cached samples from a superseded revision.
       this.constructionElevation.clear();this.corridorCache.clear();throw error;
     }finally{this.reconciling=false;}
   }
 
-  private reconcileAround(latDeg:number,lonDeg:number,origin:FloatingOrigin,cameraAltMeters:number):void{
+  private reconcileAround(latDeg:number,lonDeg:number,origin:FloatingOrigin,cameraClearanceM:number,requirePhysicalSupport:boolean):void{
+    // Physical actors retain the same bounded visible/physical neighborhood even
+    // if their camera is high. Keep door, raycast and collision ownership paired.
     const show =
-      cameraAltMeters < 4_500 && narcoWorldRepo.isInsideBelize(latDeg, lonDeg);
+      (requirePhysicalSupport || cameraClearanceM < 4_500) && narcoWorldRepo.isInsideBelize(latDeg, lonDeg);
     const visibilityChanged=this.visible!==show;
     if (!show) {
       // Parent visibility alone does not hide data from physical queries.

@@ -29,6 +29,7 @@ Historical migration repository: [10-99-group/10-99](https://gitlab.com/10-99-gr
 | Full 118-item recording audit register | [recording-audit-register.md](artifacts/recording-audit-register.md) |
 | Planetary continuity, flight audit and acceptance | [planetary-continuity.md](artifacts/planetary-continuity.md) |
 | Current architecture, system ownership and runtime sequences | [architecture.md](artifacts/architecture.md) |
+| Global hierarchical world representation and streaming (GOV-005; R98 count/owned-byte foundation partially implemented) | [hierarchical-world-streaming.md](artifacts/hierarchical-world-streaming.md) |
 | Gameplay mechanics and controls | [gameplay.md](artifacts/gameplay.md) |
 | Geography, source provenance and reconstruction | [world-reconstruction.md](artifacts/world-reconstruction.md) |
 | Owner architectural and civil reference standard | [architectural-reference-standard.md](artifacts/architectural-reference-standard.md) |
@@ -192,3 +193,27 @@ R66: [complete historical register](artifacts/milestone-1-master-repair-register
 
 ### R92 — owner-authorized interim engineering checkpoint (0.1.124-alpha)
 The explicit owner Commit command authorizes publication of the verified R70–R91 cumulative source on `engineering/smoke-remediation`, without final milestone acceptance or promotion. Original R91 tree `8a16686d48894524e2caf65cdfc19286797540be` remains archived. Release identity advances consistently across the game, package, lock root and changelog. [Complete R92 register](artifacts/milestone-1-master-repair-register-r92.txt) records the prepublication evidence; remote ref, CI and deployed SHA require separate verification. Historical uncommitted entries describe the state at the time of their respective continuations.
+
+### R93 — uncommitted global camera/stage and input continuation
+[R93 complete register](artifacts/milestone-1-master-repair-register-r93.txt) · [Gameplay](artifacts/gameplay.md) · [Geodesy](artifacts/geodesy-physics.md) · [Planetary continuity](artifacts/planetary-continuity.md) · [Quality](artifacts/quality-register.md) · [Operations](artifacts/operations.md). R92 exact Cloudflare preview build independently confirmed; R93 candidate only, no version/commit/production changes.
+
+
+### R94 — global ground-relative detail and scene decomposition (uncommitted)
+[R94 complete register](artifacts/milestone-1-master-repair-register-r94.txt) · [Gameplay](artifacts/gameplay.md) · [Geodesy](artifacts/geodesy-physics.md) · [Planetary continuity](artifacts/planetary-continuity.md) · [Unified construction](artifacts/unified-construction.md) · [Quality](artifacts/quality-register.md) · [Operations](artifacts/operations.md). Global camera clearance detail, automatic flight, signed beacon anchors, atlas initialization and scoped controller governance. R92 published identity unchanged.
+
+### R95 — actor-owned physical residency and stable frame revision (uncommitted)
+[Complete R95 Master Repair Register](artifacts/milestone-1-master-repair-register-r95.txt) · [Unified construction](artifacts/unified-construction.md) · [Planetary continuity](artifacts/planetary-continuity.md) · [Persistence](artifacts/persistence.md) · [Gameplay](artifacts/gameplay.md) · [Dump truck](artifacts/dump-truck.md) · [Quality register](artifacts/quality-register.md). Explicit actor/camera-only demand preserves paired bounded mesh/collider residency; shared stable physical snapshot coordinates local detail, terrain, ocean, audio and automatic HUD. Parked vehicle barrier follows visibility; restore parked actor via generation-safe destination lease. No persistent world asset change or source promotion; no fresh deployment or owner acceptance.
+
+
+### R96 — resident terrain support, canal-mask publication and geodetic cutout (uncommitted)
+[Complete R96 Master Repair Register](artifacts/milestone-1-master-repair-register-r96.txt) · [Unified construction](artifacts/unified-construction.md) · [Planetary continuity](artifacts/planetary-continuity.md) · [Geodesy/physics](artifacts/geodesy-physics.md) · [Persistence](artifacts/persistence.md) · [Quality](artifacts/quality-register.md) · [Operations](artifacts/operations.md). Shared exact resident dry terrain triangle support, detached canal raster publication and local-up coarse cutout. Wet/mixed/masked/nonresident fallback and actual shoreline reconstruction remain open; not a scientific source or browser acceptance.
+
+
+### R97 — GOV-005 shared bounded admission (uncommitted)
+[Complete R97 Master Repair Register](artifacts/milestone-1-master-repair-register-r97.txt) · [Hierarchical streaming](artifacts/hierarchical-world-streaming.md) · [Validation](artifacts/validation.md). Actual cache-generation lease and quadtree admission repairs; full local validation 198/198, no browser or world acceptance.
+
+### R98 — scoped streaming buffer accounting and pack identity (uncommitted)
+[Complete R98 Master Repair Register](artifacts/milestone-1-master-repair-register-r98.txt) · [Hierarchical streaming](artifacts/hierarchical-world-streaming.md) · [Validation](artifacts/validation.md). Scoped logical byte capacity and transport invalidation, no deployment or visual acceptance.
+
+### R98 — owner-authorized release checkpoint (0.1.125-alpha)
+The owner Commit command authorizes the exact cumulative R93–R98 candidate plus release metadata. [Complete R98 register](artifacts/milestone-1-master-repair-register-r98.txt) retains the original engineering evidence; GitHub ref, CI and served release identity are separate gates. No main merge, production promotion or final milestone acceptance is implied.

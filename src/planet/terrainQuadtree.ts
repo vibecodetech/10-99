@@ -4,19 +4,30 @@
  * Responsibilities: tile cache, culling, mesh lifecycle and material state.
  * Non-responsibilities: physical player coordinates, source acquisition.
  * Layer/state: L3; owns tile cache, frontier and render material.
- * Depends on: terrainTile.ts, terrainCoverage.ts, terrainMaterial.ts, earthTextureBaker.ts,
+ * Depends on: terrainTile.ts, terrainBufferStorage.ts, terrainCoverage.ts, terrainMaterial.ts, earthTextureBaker.ts,
+ * ../world/streaming/residentVictim.ts,
  * ../geodesy/wgs84.ts, ../geodesy/floatingOrigin.ts, ../geospatial/geospatialPipeline.ts,
  * ../geospatial/urbanTerrainPolicy.ts, ../constants.ts, ../types.ts, three.
  * Consumers: earthSceneScript.ts; tests/terrain-coverage.ts exercises selection helper.
  * Public surface: TerrainQuadtree, updateStreaming, syncRenderState, getStats,
  * prewarmAround, clearTileCache, setWireframe, setLodHeatMode, dispose.
- * Units: ECEF metres, geodetic altitude metres, milliseconds, tile levels.
+ * Units: ECEF metres, geodetic altitude and camera bed clearance metres, milliseconds, tile levels.
+ * R94: shader absolute altitude is distinct from ground-relative detail; orbital
+ * culling/refinement continues to use geodetic altitude and ECEF distance.
  * Invariants: ready roots pinned, full sibling readiness before refinement;
  * visible stale urban or national DEM samples refresh before optional finer tiles; previous
  * mesh retained until replacement is ready; no permanent data deletion or runtime external requests.
+ * R97: enforce the resident tile count before publication, protect current meshes
+ * and consulted fallback/sibling tiles, prune obsolete hierarchy metadata;
+ * admission pressure defers detail rather than opening coverage holes.
  * Lifecycle: bounded synchronous tile work; individual tile may exceed budget.
+ * R98: terrainBufferStorage.ts bounds declared retained and detached CPU typed-array
+ * bytes; countCapacity may be reduced by explicit byte budget.
+ * Limit: one detached geometry may overlap an evictable resident during staging;
+ * accounted backing buffers are not process RAM, textures or GPU byte budgets.
  * Failures/limits: coarse fallback not survey quality; worker/GPU timing unverified.
- * Tests: tests/terrain-coverage.ts, urban-engine-continuity.ts, inland-terrain-continuity.ts.
+ * Tests: tests/terrain-coverage.ts, tests/terrain-cache-admission.ts, tests/terrain-buffer-budget.ts,
+ * urban-engine-continuity.ts, inland-terrain-continuity.ts.
  * v0.1.39 depends on persistentTerrainRefresh.ts.
  * Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/planetary-continuity.md;
  * CHANGELOG.md (0.1.7-alpha).
@@ -24,6 +35,8 @@
  */
 import * as THREE from 'three';
 import {selectTerrainFrontier,shouldRefineTerrain,buildWithinBudget} from './terrainCoverage.ts';
+import {TerrainBufferStorage,terrainBufferCapacity} from './terrainBufferStorage.ts';
+import {selectResidentVictim} from '../world/streaming/residentVictim.ts';
 import {createTerrainMaterial,type TerrainShaderUniforms} from './terrainMaterial.ts';
 import {needsUrbanTileRefresh} from '../geospatial/urbanTerrainPolicy.ts';
 import {needsNationalTerrainRefresh} from '../geospatial/persistentTerrainRefresh.ts';
@@ -77,6 +90,8 @@ const BUILDS_PER_FRAME = 10;
 export class TerrainQuadtree extends THREE.Group {
   private readonly roots: QuadNode[] = [];
   private readonly tileCache = new Map<string, BuiltTerrainTile>();
+  private readonly buffers:TerrainBufferStorage;
+  private readonly cacheCapacity:number;
   private readonly activeMeshes = new Map<string, THREE.Mesh>();
   private readonly buildQueue: TerrainTileKey[] = [];
   private readonly queuedIds = new Set<string>();
@@ -90,6 +105,7 @@ export class TerrainQuadtree extends THREE.Group {
   private lastActiveCount = 0;
   private lastBuildMs=0;
   private lastBuildCount=0;
+  private lastAdmissionDenials=0;
   private lastCoverageFailures=0;
   private lastMaxLod = 0;
   private lastTriangles = 0;
@@ -105,8 +121,15 @@ export class TerrainQuadtree extends THREE.Group {
   constructor(
     private readonly pipeline: GeospatialPipeline,
     isSoftwareGl = false,
+    countCapacity=MAX_CACHED_TILES,
+    bufferCapacityBytes=terrainBufferCapacity(countCapacity),
   ) {
     super();
+    // Six root faces are mandatory; callers may lower, not exceed, the established cap.
+    if(!Number.isSafeInteger(countCapacity)||countCapacity<6||countCapacity>MAX_CACHED_TILES)
+      throw new RangeError('Invalid terrain cache capacity');
+    this.buffers=new TerrainBufferStorage(countCapacity,bufferCapacityBytes);
+    this.cacheCapacity=this.buffers.residentCapacity;
     this.name = 'WGS84TerrainQuadtree';
     this.maxLodLevel = isSoftwareGl ? 9 : MAX_LOD_LEVEL;
     this.defaultBuildsPerFrame = isSoftwareGl ? 3 : BUILDS_PER_FRAME;
@@ -126,8 +149,13 @@ export class TerrainQuadtree extends THREE.Group {
   /** Pinned coarse faces are always available before a frame is published. */
   private ensureRootCoverage():void {
     for(const node of this.roots)if(!this.tileCache.has(node.id)){
-      this.tileCache.set(node.id,buildTerrainTile(node.key,this.pipeline,this.lodHeatEnabled));
+      this.tileCache.set(node.id,this.buildAccountedTile(node.key));
     }
+  }
+
+  /** Reserve known backing allocations before construction, including detached staging. */
+  private buildAccountedTile(key:TerrainTileKey):BuiltTerrainTile{
+    return this.buffers.build(()=>buildTerrainTile(key,this.pipeline,this.lodHeatEnabled));
   }
 
   private createNode(key: TerrainTileKey): QuadNode {
@@ -161,22 +189,34 @@ export class TerrainQuadtree extends THREE.Group {
 
   /**
    * Synchronizes orbital lighting, time, camera altitude, and the LocalEnvironment
-   * circular cutout window so quadtree tiles never z-fight with the micro-terrain patch.
+   * circular cutout window with its geodetic up vector, so the same footprint
+   * remains applicable on mountains (R96; tests/local-terrain-surface.ts).
    */
   syncRenderState(
     sunDir: THREE.Vector3,
     elapsedSec: number,
-    cameraAltMeters: number,
+    viewHeight: {absoluteAltitudeM:number;altitudeAglM:number},
     localCutoutCenter: THREE.Vector3 | null,
     localCutoutRadius: number,
     urbanWaterHandoff=false,
+    localCutoutUp?:THREE.Vector3,
   ): void {
+    // Validate the two height references before publishing any shader state.
+    if(!Number.isFinite(viewHeight.absoluteAltitudeM)||!Number.isFinite(viewHeight.altitudeAglM)||viewHeight.altitudeAglM<0)throw new RangeError("Invalid terrain view height");
+    // A visible patch needs its actual geodetic basis, not a tile radial
+    // vector. Validate the complete cutout before publishing any uniform.
+    if(!Number.isFinite(localCutoutRadius)||localCutoutRadius<0||
+      (localCutoutRadius>1&&(!localCutoutCenter||!localCutoutUp||
+       ![...localCutoutCenter.toArray(),...localCutoutUp.toArray()].every(Number.isFinite)||Math.abs(localCutoutUp.lengthSq()-1)>1e-6)))
+      throw new RangeError('Invalid local terrain cutout');
     this.shaderUniforms.uSunDir.value.copy(sunDir);
     this.shaderUniforms.uTime.value = elapsedSec;
-    this.shaderUniforms.uCamAlt.value = cameraAltMeters;
+    this.shaderUniforms.uCamAlt.value = viewHeight.absoluteAltitudeM;
+    this.shaderUniforms.uCamAgl.value = viewHeight.altitudeAglM;
     this.shaderUniforms.uUrbanWaterHandoff.value=urbanWaterHandoff?1:0;
     if (localCutoutCenter && localCutoutRadius > 1) {
       this.shaderUniforms.uLocalCutoutCenter.value.copy(localCutoutCenter);
+      this.shaderUniforms.uLocalCutoutUp.value.copy(localCutoutUp!);
       this.shaderUniforms.uLocalCutoutRadius.value = localCutoutRadius;
     } else {
       this.shaderUniforms.uLocalCutoutRadius.value = 0;
@@ -193,12 +233,18 @@ export class TerrainQuadtree extends THREE.Group {
     }
     this.activeMeshes.clear();
     for (const tile of this.tileCache.values()) {
-      tile.geometry.dispose();
+      this.buffers.retire(tile);
     }
     this.tileCache.clear();
     this.buildQueue.length = 0;
     this.queuedIds.clear();
     this.splitHistory.clear();
+    // Deterministic children are metadata, not persisted terrain. A full flush
+    // must not keep the previously explored hierarchy alive.
+    for(const root of this.roots)root.children=null;
+    // Diagnostic snapshots must not describe the discarded draw frontier.
+    this.lastActiveCount=0;this.lastTriangles=0;this.lastMaxLod=0;
+    this.lastBuildCount=0;this.lastBuildMs=0;this.lastCoverageFailures=0;this.lastAdmissionDenials=0;
   }
 
   /**
@@ -239,6 +285,10 @@ export class TerrainQuadtree extends THREE.Group {
     );
 
     const desiredIds = new Set<string>();
+    // Keep the old draw frontier and every consulted ready fallback/sibling
+    // protected until the new frame has committed. Newly staged tiles join it.
+    const protectedIds=new Set(this.activeMeshes.keys());
+    const nextSplits=new Set<string>();
     this.buildQueue.length = 0;
     this.queuedIds.clear();
 
@@ -254,12 +304,20 @@ export class TerrainQuadtree extends THREE.Group {
         horizonCos,
         origin,
         desiredIds,
+        protectedIds,
+        nextSplits,
         (lvl) => {
           if (lvl > maxLod) maxLod = lvl;
         },
       );
     }
 
+    // Retain hysteresis and child metadata only for currently requested splits.
+    // Revisiting a region reconstructs these cheap deterministic nodes; cached
+    // geometry is independent and remains eligible for reuse.
+    for(const root of this.roots)this.pruneBranches(root,nextSplits);
+    this.splitHistory.clear();
+    for(const id of nextSplits)this.splitHistory.add(id);
     this.buildQueue.sort((a, b) => a.level - b.level);
     // Keep stale visible geometry until its replacement is built. Share the
     // existing frame budget; do not clear all roots when detail data hydrates.
@@ -282,17 +340,32 @@ export class TerrainQuadtree extends THREE.Group {
     // keys in the reported queue so prewarming does not stop on an empty detail queue.
     this.buildQueue.unshift(...stale);
     const buildStart=performance.now();
-    this.lastBuildCount=buildWithinBudget(this.buildQueue,maxBuildsThisFrame,maxBuildsThisFrame===24?18:5,()=>performance.now(),key=>{
+    this.lastBuildCount=0;
+    this.lastAdmissionDenials=0;
+    buildWithinBudget(this.buildQueue,maxBuildsThisFrame,maxBuildsThisFrame===24?18:5,()=>performance.now(),key=>{
       const id = makeTileId(key);
       const previous=this.tileCache.get(id);
-      if(!previous||previous.elevationRevision!==revision||previous.demRevision!==demRevision){
-        const built=buildTerrainTile(key,this.pipeline,this.lodHeatEnabled);
-        built.lastUsedFrame=this.frameCounter;
-        this.tileCache.set(id,built);
-        const mesh=this.activeMeshes.get(id);
-        if(mesh)mesh.geometry=built.geometry;
-        previous?.geometry.dispose();
+      if(previous&&previous.elevationRevision===revision&&previous.demRevision===demRevision)return;
+      // A replacement uses its existing resident slot. New detail first needs
+      // a free slot or a safe victim; never exceed the cap then repair afterward.
+      const needsSlot=!previous&&this.tileCache.size>=this.cacheCapacity;
+      const victim=needsSlot?selectResidentVictim(this.tileCache.values(),
+        t=>t.key.level>3&&!protectedIds.has(t.id),t=>t.lastUsedFrame,t=>t.id):null;
+      if(needsSlot&&!victim){this.lastAdmissionDenials++;return;}
+      // Build before removing an inactive victim so a throwing builder cannot
+      // discard the old representation. This stages at most one extra tile.
+      const built=this.buildAccountedTile(key);
+      built.lastUsedFrame=this.frameCounter;
+      if(victim){
+        this.tileCache.delete(victim.id);
+        this.buffers.retire(victim);
       }
+      this.tileCache.set(id,built);
+      protectedIds.add(id);
+      const mesh=this.activeMeshes.get(id);
+      if(mesh)mesh.geometry=built.geometry;
+      if(previous)this.buffers.retire(previous);
+      this.lastBuildCount++;
     });
     this.lastBuildMs=performance.now()-buildStart;
 
@@ -321,7 +394,6 @@ export class TerrainQuadtree extends THREE.Group {
       totalTriangles += tile.triangleCount;
     }
 
-    this.evictCacheIfOversized();
     this.lastActiveCount = this.activeMeshes.size;
     this.lastMaxLod = maxLod;
     this.lastTriangles = totalTriangles;
@@ -335,11 +407,19 @@ export class TerrainQuadtree extends THREE.Group {
     horizonCos: number,
     origin: FloatingOrigin,
     desiredIds: Set<string>,
+    protectedIds:Set<string>,
+    nextSplits:Set<string>,
     onLod: (level: number) => void,
   ): void {
     // Select an atomic coverage frontier; never expose only cached siblings.
     // Culling applies to ready nodes only, not to the existence of the world.
-    const covered=selectTerrainFrontier(node,n=>this.tileCache.has(n.id),n=>{
+    const covered=selectTerrainFrontier(node,n=>{
+      // A ready ancestor or sibling participates in this frame's coverage even
+      // when the selected draw frontier uses a deeper descendant.
+      const ready=this.tileCache.has(n.id);
+      if(ready)protectedIds.add(n.id);
+      return ready;
+    },n=>{
       const dot=(n.centerNormal.x*cameraEcef.x+n.centerNormal.y*cameraEcef.y+n.centerNormal.z*cameraEcef.z)/camRadius;
       const margin=Math.min(1.25,(n.approxSpanMeters/WGS84_B)*1.65+.04);
       if(n.key.level>=2&&dot<horizonCos-margin)return false;
@@ -352,8 +432,8 @@ export class TerrainQuadtree extends THREE.Group {
     },n=>{
       const dist=Math.hypot(n.centerEcef.x-cameraEcef.x,n.centerEcef.y-cameraEcef.y,n.centerEcef.z-cameraEcef.z);
       const split=n.key.level<this.maxLodLevel&&shouldRefineTerrain(dist,n.approxSpanMeters*(1-.10*THREE.MathUtils.smoothstep(camAltitude,100000,140000)),this.splitHistory.has(n.id));
-      if(!split){this.splitHistory.delete(n.id);return null;}
-      this.splitHistory.add(n.id);
+      if(!split)return null;
+      nextSplits.add(n.id);
       if(!n.children){
         const level=n.key.level+1,x=n.key.x*2,y=n.key.y*2,face=n.key.face;
         n.children=[this.createNode({face,level,x,y}),this.createNode({face,level,x:x+1,y}),
@@ -372,19 +452,11 @@ export class TerrainQuadtree extends THREE.Group {
     this.buildQueue.push(key);
   }
 
-  private evictCacheIfOversized(): void {
-    if (this.tileCache.size <= MAX_CACHED_TILES) return;
-    const entries = Array.from(this.tileCache.values())
-      .filter((t) => t.key.level > 3 && !this.activeMeshes.has(t.id))
-      .sort((a, b) => a.lastUsedFrame - b.lastUsedFrame);
-
-    const toRemove = this.tileCache.size - MAX_CACHED_TILES;
-    for (let i = 0; i < Math.min(toRemove, entries.length); i++) {
-      const tile = entries[i];
-      tile.geometry.dispose();
-      this.tileCache.delete(tile.id);
-      this.splitHistory.delete(tile.id);
-    }
+  /** Release unreachable metadata without touching cached mesh data or L2. */
+  private pruneBranches(node:QuadNode,retained:ReadonlySet<string>):void{
+    if(!node.children)return;
+    if(!retained.has(node.id)){node.children=null;return;}
+    for(const child of node.children)this.pruneBranches(child,retained);
   }
 
   getStats(): {
@@ -396,7 +468,14 @@ export class TerrainQuadtree extends THREE.Group {
     terrainBuildMs:number;
     terrainBuildCount:number;
     terrainCoverageFailures:number;
+    terrainCacheCapacity:number;
+    terrainAdmissionDenials:number;
+    terrainBufferBytes:number;
+    terrainBufferCapacityBytes:number;
+    terrainPeakBufferBytes:number;
   } {
+    // Read one immutable accounting snapshot for coherent diagnostics.
+    const bufferStats=this.buffers.stats();
     return {
       activeTiles: this.lastActiveCount,
       cachedTiles: this.tileCache.size,
@@ -406,6 +485,11 @@ export class TerrainQuadtree extends THREE.Group {
       terrainBuildMs:this.lastBuildMs,
       terrainBuildCount:this.lastBuildCount,
       terrainCoverageFailures:this.lastCoverageFailures,
+      terrainCacheCapacity:this.cacheCapacity,
+      terrainAdmissionDenials:this.lastAdmissionDenials,
+      terrainBufferBytes:bufferStats.chargedBytes,
+      terrainBufferCapacityBytes:bufferStats.capacityBytes,
+      terrainPeakBufferBytes:bufferStats.peakChargedBytes,
     };
   }
 

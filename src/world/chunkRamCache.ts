@@ -5,7 +5,7 @@
  * read-only lookup, explicit failure diagnostics, flush isolation.
  * Non-responsibilities: network, IndexedDB, checksums, hydrology, GPU ownership.
  * Layer L3; owns transient records and requests, never permanent world data.
- * Depends on worldRegistryTypes.ts. Consumer: narcoWorldRepo.ts.
+ * Depends on worldRegistryTypes.ts, streaming/workLeasePool.ts, streaming/residentVictim.ts. Consumer: narcoWorldRepo.ts.
  * Public: ChunkRamCache; ChunkLoadResult; ChunkLoadFailure.
  * Units: monotonic milliseconds, chunk counts. Deterministic for injected clock.
  * Invariants: at most capacity records; never evict demanded or reserved ready chunks;
@@ -13,10 +13,15 @@
  * Consumer spawnPreparation.ts via narcoWorldRepo.ts; CHANGELOG.md v0.1.18-alpha.
  * old generation cannot publish, remove newer requests or set failure status.
  * Failure: capacity or cooldown returns null; loader failure recorded and reported.
+ * R97: outstanding work retains admission through actual settlement across flush;
+ * bounded independently of the resident map. Admission denial returns null, with
+ * observable work statistics; no byte-level memory claim.
  * Limits: outstanding external IO can finish after flush, but cannot publish.
- * Tests: tests/chunk-ram-cache.ts; knowledge persistence.md; CHANGELOG.md.
+ * Tests: tests/chunk-ram-cache.ts, tests/world-streaming-leases.ts; knowledge persistence.md; CHANGELOG.md.
  * Status: implemented, exact-build validation pending.
  */
+import {WorkLeasePool,type WorkLeaseStats} from './streaming/workLeasePool.ts';
+import {selectResidentVictim} from './streaming/residentVictim.ts';
 import type {ChunkRuntimeRecord,NarcoChunkData} from './worldRegistryTypes.ts';
 export type ChunkLoadResult={data:NarcoChunkData;source:'indexeddb'|'narco-repo'};
 export type ChunkLoadFailure={id:string;message:string;retryAtMs:number};
@@ -28,11 +33,14 @@ export class ChunkRamCache {
  private demand=new Set<string>();
  private readonly reservations=new Map<symbol,Set<string>>();
  private generation=0;
+ private readonly work:WorkLeasePool;
  constructor(private readonly capacity=36,private readonly retryMs=3000,
   private readonly now:()=>number=()=>performance.now()){
-   if(!Number.isInteger(capacity)||capacity<1||!Number.isFinite(retryMs)||retryMs<0)throw Error('Invalid chunk cache policy');
+   if(!Number.isSafeInteger(capacity)||capacity<1||!Number.isFinite(retryMs)||retryMs<0)throw Error('Invalid chunk cache policy');
+   this.work=new WorkLeasePool(capacity);
  }
  get size(){return this.records.size;}
+ getWorkStats():WorkLeaseStats{return this.work.stats();}
  values(){return this.records.values();}
  keys(){return this.records.keys();}
  getFailure(id:string):ChunkLoadFailure|undefined{return this.failures.get(id);}
@@ -61,8 +69,7 @@ export class ChunkRamCache {
    if(this.records.size<this.capacity)return true;
    // Prefer old, undemanded completed records; do not evict pending IO.
    const protectedIds=this.protectedIds();
-   const victim=[...this.records.values()].filter(r=>r.data&&!protectedIds.has(r.id))
-     .sort((a,b)=>a.lastUsedMs-b.lastUsedMs||a.id.localeCompare(b.id))[0];
+   const victim=selectResidentVictim(this.records.values(),r=>r.data!==null&&!protectedIds.has(r.id),r=>r.lastUsedMs,r=>r.id);
    if(!victim)return false;
    victim.memoryState='UNLOADING';this.records.delete(victim.id);return true;
  }
@@ -75,15 +82,22 @@ export class ChunkRamCache {
    if(failure&&this.now()<failure.retryAtMs)return Promise.resolve(null);
    // Bound failure metadata, including failures from old neighborhoods.
    for(const [key,value] of this.failures)if(value.retryAtMs<=this.now())this.failures.delete(key);
-   if(!this.makeRoom())return Promise.resolve(null);
+   // Charge before evicting any ready entry. A flush must not create free IO slots.
+   const releaseWork=this.work.tryAcquire();
+   if(!releaseWork)return Promise.resolve(null);
+   if(!this.makeRoom()){releaseWork();return Promise.resolve(null);}
    const generation=this.generation;
    const record:ChunkRuntimeRecord={id,memoryState:'LOADING',data:null,lastUsedMs:this.now(),source:'none'};
    this.records.set(id,record);
    const current=()=>generation===this.generation&&this.records.get(id)===record;
    // Start in a microtask so even synchronous loader exceptions cannot race
    // registration of the in-flight promise.
-   const request=Promise.resolve().then(()=>loader(current)).then(result=>{
+   const request=Promise.resolve().then(()=>{
+     // If flushed before dispatch, do not start an obsolete read at all.
      if(!current())return null;
+     return loader(current);
+   }).then(result=>{
+     if(!current()||result===null)return null;
      if(result.data.id!==id)throw Error('Chunk identity mismatch: '+id);
      publish(result.data);
      record.data=result.data;record.source=result.source;record.lastUsedMs=this.now();
@@ -101,6 +115,8 @@ export class ChunkRamCache {
      }
      this.failures.set(id,value);onFailure(value);return null;
    }).finally(()=>{
+     // Abandoned or failed reads are charged until this settlement, not flush.
+     releaseWork();
      if(generation===this.generation&&this.requests.get(id)===request)this.requests.delete(id);
    });
    this.requests.set(id,request);

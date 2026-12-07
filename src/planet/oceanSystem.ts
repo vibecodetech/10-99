@@ -8,7 +8,8 @@
  * v0.1.116 local visible canal raster excludes competing ocean fragments.
  * Texture is borrowed; localEnvironment owns disposal. Distant tile handoff
  * unchanged. Browser shader/visual acceptance remains unverified.
- * Tests urban-engine-continuity.ts; knowledge recording-audit-register.md.
+ * R93 uses shared physical camera medium, not altitude sign; no ocean geometry change.
+ * Tests urban-engine-continuity.ts and free-flight-stage.ts; knowledge recording-audit-register.md, planetary-continuity.md.
  */
 import * as THREE from 'three';
 
@@ -319,6 +320,7 @@ export class OceanSystem extends THREE.Group {
     origin: FloatingOrigin,
     sunDir: THREE.Vector3,
     cameraAltMeters: number,
+    isSubmerged: boolean,
     fogColor?: THREE.Color,
     skyZenithColor?: THREE.Color,
     fogDensity?: number,
@@ -363,7 +365,8 @@ export class OceanSystem extends THREE.Group {
     u.uTime.value = elapsedSec;
     u.uRadiusScale.value = radiusScale;
     u.uAnchorOffset.value.set(eastWorldM, northWorldM);
-    u.uIsUnderwater.value = cameraAltMeters < 0 ? 1.0 : 0.0;
+    // Presentation follows the classified water volume; the ocean mesh remains at its own sea datum.
+    u.uIsUnderwater.value = isSubmerged ? 1.0 : 0.0;
     u.uUrbanClip.value=urbanPatch?1:0;
     if(urbanPatch?.center)u.uUrbanClipCenter.value.copy(urbanPatch.center);
     u.uUrbanClipRadius.value=urbanPatch?.radius??0;

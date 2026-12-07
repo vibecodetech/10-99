@@ -22,6 +22,9 @@
  *     `../world/narcoWorldRepo.ts`, `./biomeClassifier.ts`, `./continentData.ts`.
  * v0.1.39: separate DEM revision for national tile refresh and local elevated
  * river stages from narcoHydrology.ts, not absolute sea level.
+ * R93: samplePhysicalTerrain exposes the same bed/stage without biome work; consumers
+ * planet/earthSceneScript.ts, planet/sceneFlightTelemetry.ts and dev/freeFlightController.ts (callback).
+ * Test: tests/free-flight-stage.ts.
  * R88: shared provisional bed/stage support from terrainSampleCore.ts and
  * world/legacyTerrainSupport.ts; sampleTerrain exposes a local stage for wet ground.
  * v0.1.40: terrainSampleCore.ts owns height/hydrology; this facade owns
@@ -108,6 +111,14 @@ export class GeospatialPipeline {
       vegetationDensity: biomeResult.vegetationDensity,
       provenance,
     };
+  }
+
+  /** Physical terrain-only projection of the same source sample; no biome/noise
+   * presentation pass. Used by flight clearance, audio and surface diagnostics. */
+  samplePhysicalTerrain(latDeg:number,lonDeg:number):Pick<TerrainSample,'elevationMeters'|'isLand'|'waterSurfaceElevM'> {
+    const {elevationMeters,groundSupport}=sampleTerrainCore(latDeg,lonDeg,true);
+    return {elevationMeters,isLand:groundSupport.kind==='terrain',
+      ...(groundSupport.waterSurfaceElevM===null?{}:{waterSurfaceElevM:groundSupport.waterSurfaceElevM})};
   }
 
   /**

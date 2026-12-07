@@ -2,6 +2,32 @@
 
 The latest heading is the exact version displayed in the game title and HUD and in release.json. Each gameplay-affecting update increments the version. Commit SHA distinguishes exact builds, including documentation-only commits. No entry implies owner acceptance.
 
+## [0.1.125-alpha] — 2026-12-07
+
+Owner-authorized R98 cumulative engineering checkpoint (R93–R98). Includes stage-relative camera, detail and collision fixes, bounded streaming admission, resident terrain support, and terrain buffer accounting. R98 immutable-source 200/200 regression evidence retained; release preflight and deployment are separate gates. No scientific, browser or owner acceptance implied.
+
+### R98 — cumulative engineering repair
+- Retire obsolete sector-pack request identities, suppress stale errors and preserve work leases until settlement; conditional integrity rejection cannot invalidate a newer same-key pack. Add reusable byte leases and fixed-layout terrain backing-buffer accounting including detached staging/scratch; expose logical byte telemetry and test pressure without reducing mandatory root coverage. Default count and permanent assets unchanged; not process RAM/GPU, universal streaming or visual acceptance. See R98 register.
+
+### R97 — cumulative engineering repair
+- Incorporate owner-directed GOV-005 specification. Bound actual outstanding chunk/sector-pack operations across cache generation flushes; shared idempotent work leases and protected deterministic eviction. Admit planetary terrain within its existing 760 resident count before publication, retain current coverage and prune unrequested hierarchy metadata. Expose operation and terrain count pressure diagnostics. Register two actual-cache/quadtree CPU regressions; no new geographical asset, HLOD representation, surveyed terrain, byte/GPU budget or release/deployment claim. Task 17 remains open.
+
+### R96 — cumulative engineering repair
+- Reconcile eligible dry local mesh terrain and physical fallback with a bounded exact-triangle index. Preserve registered infrastructure precedence and raw wet/mixed/masked/outside-core support; do not admit unresolved shoreline topology. Share ground fallback with truck chase camera and require current terrain/chunk revision.
+- Stage canal mask drawing/readback before texture publication, retain a packed CPU mask, and replace absolute-height coarse cutout ceiling with geodetic local footprint. Three registered CPU suites and expanded wiring/lifecycle tests. No whole-world surface authority, permanent asset, surveyed terrain, release or deployed change. See R96 register.
+
+### R95 — cumulative engineering repair
+- Separate explicit physical actor demand from camera-only chunk admission without splitting paired visible geometry/collision or enlarging the 3×3 resident radius. Title uses its own camera focus. Preserve parked vehicle barrier/mesh pairing and occupied visibility.
+- Reconcile a bounded stable physical terrain revision once for local detail, scene presentation, warmup and automatic flight HUD. Withdraw a stale cutout on late revision failure. Restore the parked actor through the existing generation-safe destination lease before re-enabling control. Three new registered CPU suites and expanded existing tests; no full world transaction, surveyed datum, browser or performance acceptance. No permanent asset, release or deployed change.
+
+### R94 — cumulative engineering repair
+- Use actual camera ground clearance for local terrain/foliage, chunk and settlement visibility, beacon/truck detail, texture blending and shadows. Preserve absolute physical sea-plane and atmospheric references. Automatic flight and near plane use nearest terrain/water boundary; reconcile idle camera after bed hydration without adding commanded travel. Signed beacon anchors follow dry bed or local water stage; invalid sampling preserves resident markers.
+- Separate scene simulation, diagnostics, location/HUD cadence, terrain warmup and atlas-dependent teleport catalogue. Eliminate constants/atlas/geodesy initialization cycle. Four new registered CPU suites and expanded beacon anchors; see R94 register. No permanent world assets, version, commit or deployed change.
+
+### R93 — cumulative engineering repair
+- Replace absolute-zero free-flight clearance, detached HUD/measurement, atmospheric/ocean medium and audio routing with shared terrain-relative bed/stage classification; preserve signed dry elevations and mapped stages. Stage destination before publication, reject nonfinite inputs, use AGL for near-plane precision. Extract atmospheric shaders, global scene input and presentation helpers; scene lifecycle still requires decomposition. Extract ordered world presentation and add three registered CPU regressions. No permanent world asset, released version or deployed change.
+
+
 ## [0.1.124-alpha] — 2026-12-04
 
 Engineering checkpoint R92: cumulative R70–R91 repairs; owner authorized commit. This checkpoint does not constitute scientific terrain admission, browser acceptance, or production promotion. Local R91 full regression evidence is preserved; release-only changes are validated separately. Deployment and exact served SHA require independent verification.

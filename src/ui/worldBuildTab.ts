@@ -1,5 +1,10 @@
 /**
- * NARCO System B — Developer World Build & Persistence Audit Tab
+ * File: src/ui/worldBuildTab.ts — Developer World Build & Persistence Audit Tab
+ * R97: display sampled outstanding, peak and denied L3 work counts (not bytes).
+ * Consumers: devDrawerView.ts; layer UI diagnostic presentation only.
+ * Depends on world/narcoWorldRepo.ts getStorageStats; tests/world-streaming-leases.ts
+ * covers underlying admission accounting; UI/browser rendering remains unverified.
+ * Knowledge hierarchical-world-streaming.md, persistence.md; CHANGELOG R97.
  *
  * Purpose:
  *   Provides a live diagnostic UI inside the F2 Developer Drawer inspecting
@@ -53,6 +58,8 @@ export class WorldBuildTab {
   private ramActiveEl!: HTMLSpanElement;
   private ramInactiveEl!: HTMLSpanElement;
   private ramUnloadedEl!: HTMLSpanElement;
+  private chunkWorkEl!:HTMLSpanElement;
+  private packWorkEl!:HTMLSpanElement;
   private idbChunksEl!: HTMLSpanElement;
   private idbBytesEl!: HTMLSpanElement;
   private idbOverlaysEl!: HTMLSpanElement;
@@ -104,6 +111,8 @@ export class WorldBuildTab {
     this.ramActiveEl = this.makeMetricRow(memSec, 'Layer 3 RAM ACTIVE', '0');
     this.ramInactiveEl = this.makeMetricRow(memSec, 'Layer 3 RAM INACTIVE', '0');
     this.ramUnloadedEl = this.makeMetricRow(memSec, 'Layer 2 UNLOADED', '0');
+    this.chunkWorkEl=this.makeMetricRow(memSec,'Chunk work (last sample)','—');
+    this.packWorkEl=this.makeMetricRow(memSec,'Pack work (last sample)','—');
     this.idbChunksEl = this.makeMetricRow(memSec, 'IndexedDB Baseline Chunks', '0');
     this.idbBytesEl = this.makeMetricRow(memSec, 'IndexedDB Persisted Size', '0 KB');
     this.idbOverlaysEl = this.makeMetricRow(memSec, 'Isolated Gameplay Overlays', '0');
@@ -177,6 +186,9 @@ export class WorldBuildTab {
       this.ramActiveEl.textContent = String(stats.ramCounts.ACTIVE);
       this.ramInactiveEl.textContent = String(stats.ramCounts.INACTIVE);
       this.ramUnloadedEl.textContent = String(stats.ramCounts.UNLOADED);
+      // These snapshots include abandoned in-flight generations until settlement.
+      this.chunkWorkEl.textContent=`${stats.chunkWork.outstanding}/${stats.chunkWork.capacity} · peak ${stats.chunkWork.peakOutstanding} · denied ${stats.chunkWork.denied}`;
+      this.packWorkEl.textContent=`${stats.packWork.outstanding}/${stats.packWork.capacity} · peak ${stats.packWork.peakOutstanding} · denied ${stats.packWork.denied}`;
       this.idbChunksEl.textContent = `${stats.idb.persistedChunkCount} chunks`;
       this.idbBytesEl.textContent = formatBytes(stats.idb.estimatedBytes);
       this.idbOverlaysEl.textContent = `${stats.idb.gameplayOverlayCount} isolated`;

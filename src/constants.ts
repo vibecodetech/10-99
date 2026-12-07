@@ -1,5 +1,16 @@
-import {ALL_LOCATION_PRESETS} from './geospatial/americasAtlas.ts';
-import {GeodeticCoord, GeospatialDatasetMeta, LocationPreset} from './types.ts';
+/**
+ * File: src/constants.ts — foundational numerical, character and source registry constants.
+ * Owns immutable configuration only, not location data, geometry or world lifecycle.
+ * Depends on ./types.ts (types only). Consumers include geodesy/wgs84.ts,
+ * geodesy/localWgs84Metric.ts, character controllers, geospatial pipeline and renderer;
+ * exact reverse dependencies in generated-file-map.md. Public WGS84, atmosphere,
+ * spawn, character and dataset constants. SI metres/seconds and degrees.
+ * No runtime imports or initialization cycle; deterministic, no IO or fallback.
+ * R94 moves GLOBAL_LOCATIONS to geospatial/locationPresets.ts without changing values.
+ * Tests: tests/location-preset-initialization.ts, atlas-national-scale.ts;
+ * knowledge geodesy-physics.md, CHANGELOG R94. Candidate.
+ */
+import type {GeodeticCoord, GeospatialDatasetMeta} from './types.ts';
 
 /**
  * Authoritative WGS84 Earth Ellipsoid constants (SI units: metres).
@@ -89,61 +100,4 @@ export const GEOSPATIAL_DATASETS: readonly GeospatialDatasetMeta[] = [
     resolutionDesc: 'Continuous 1:1 global terrain & bathymetry baseline for regions awaiting System A construction',
     status: 'active-embedded',
   },
-];
-
-/** Curated Belize City landmarks + Americas & Global locations derived from the offline Atlas. */
-export const GLOBAL_LOCATIONS: readonly LocationPreset[] = [
-  {
-    id: 'belize-swing-bridge',
-    name: 'Belize Swing Bridge (Haulover Creek)',
-    kind: 'city',
-    country: 'Belize',
-    region: 'Belize City, Belize',
-    continent: 'Central America',
-    latDeg: 17.4954,
-    lonDeg: -88.1870,
-    viewAltMeters: 3.5,
-    expectedElevationDesc: '~2 m ASL · Historic steel swing bridge spanning Haulover Creek',
-    isPrimaryRegion: true,
-  },
-  {
-    id: 'baron-bliss-lighthouse',
-    name: 'Baron Bliss Lighthouse & Belize Sign',
-    kind: 'city',
-    country: 'Belize',
-    region: 'Fort George, Belize City',
-    continent: 'Central America',
-    latDeg: 17.49145,
-    lonDeg: -88.18175,
-    viewAltMeters: 2.0,
-    expectedElevationDesc: '~2 m ASL · Red-and-white lighthouse, Caribbean seawall & BELIZE monument',
-    isPrimaryRegion: true,
-  },
-  {
-    id: 'belcan-flag-roundabout',
-    name: 'Belcan Flag Roundabout',
-    kind: 'city',
-    country: 'Belize',
-    region: 'Belize City, Belize',
-    continent: 'Central America',
-    latDeg: 17.504275,
-    lonDeg: -88.196351,
-    viewAltMeters: 2.0,
-    expectedElevationDesc: '~2 m ASL · Flag Monument roundabout, BelCan Bridge & Manuel Esquivel Overpass',
-    isPrimaryRegion: true,
-  },
-  {
-    id: 'belize-city-downtown',
-    name: 'Central Bank & Downtown Belize City',
-    kind: 'city',
-    country: 'Belize',
-    region: 'Belize City, Belize',
-    continent: 'Central America',
-    latDeg: 17.4946,
-    lonDeg: -88.1856,
-    viewAltMeters: 2.0,
-    expectedElevationDesc: '~2 m ASL · Downtown commercial district, cathedrals & coastal seawall',
-    isPrimaryRegion: true,
-  },
-  ...ALL_LOCATION_PRESETS,
 ];

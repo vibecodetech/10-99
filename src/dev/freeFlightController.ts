@@ -1,3 +1,18 @@
+/**
+ * File: src/dev/freeFlightController.ts — independent developer camera movement.
+ * L3 owns flight position, heading, input, speed and integrated distance; not player physics,
+ * terrain acquisition, rendering or infrastructure collision. Depends on three,
+ * geodesy/floatingOrigin.ts, wgs84.ts, enuQuaternion.ts, types.ts, cameraTerrainMetrics.ts.
+ * Consumers: planet/earthSceneScript.ts, planet/sceneSimulation.ts, planet/sceneHudPresentation.ts (type); tests/free-flight-stage.ts. Exports FreeFlightController.
+ * ECEF metres, geodetic degrees/legacy game altitude, radians, SI seconds/metres per second.
+ * Input lifecycle binds/removes listeners; fixed inputs/terrain yield deterministic movement.
+ * R94 automatic speed uses nearest terrain/water boundary clearance; idle hydration correction restores
+ * clearance without counting it as commanded travel. Failed sampling retains pose/distance.
+ * No swept collision. Tests: tests/ground-relative-detail.ts.
+ * Terrain is provisional legacy ASL, not a reviewed WGS84 vertical datum.
+ * Knowledge: gameplay.md, planetary-continuity.md, geodesy-physics.md; CHANGELOG.md R93–R94.
+ * Status: candidate, CPU validation only until browser acceptance.
+ */
 import * as THREE from 'three';
 
 import {FloatingOrigin} from '../geodesy/floatingOrigin.ts';
@@ -7,6 +22,7 @@ import {
 // Renderer ENU orientation uses geodesy/enuQuaternion.ts; numerical WGS84 math stays in wgs84.ts.
 import {setEnuQuaternion} from '../geodesy/enuQuaternion.ts';
 import {EcefVec3, GeodeticCoord} from '../types.ts';
+import {cameraTerrainMetrics,type CameraTerrainSample} from '../world/cameraTerrainMetrics.ts';
 
 /**
  * Separate Developer Exploration Free-Flight Controller.
@@ -41,6 +57,9 @@ export class FreeFlightController {
   private readonly worldQuat = new THREE.Quaternion();
   private readonly moveVec = new THREE.Vector3();
   private readonly upVec = new THREE.Vector3();
+  // Detached destination prevents partially publishing a failed terrain query.
+  private readonly nextEcef:EcefVec3={x:0,y:0,z:0};
+  private readonly nextGeo:GeodeticCoord={latDeg:0,lonDeg:0,altMeters:0};
 
   private onSpeedChange?: (speed: number) => void;
 
@@ -62,6 +81,7 @@ export class FreeFlightController {
   }
 
   setBaseSpeed(metersPerSec: number): void {
+    if(!Number.isFinite(metersPerSec))throw new RangeError('Invalid free-flight speed');
     this.baseSpeedMetersPerSec = THREE.MathUtils.clamp(metersPerSec, 1, 2_500_000);
     this.onSpeedChange?.(this.baseSpeedMetersPerSec);
   }
@@ -78,9 +98,9 @@ export class FreeFlightController {
     return this.autoAltitudeSpeed;
   }
 
-  getEffectiveSpeed(): number {
+  private getEffectiveSpeed(clearanceM:number): number {
     if (!this.autoAltitudeSpeed) return this.baseSpeedMetersPerSec;
-    const altScale = Math.max(8, Math.abs(this.geodetic.altMeters) * 0.45);
+    const altScale = Math.max(8, clearanceM * 0.45);
     return THREE.MathUtils.clamp(
       Math.max(this.baseSpeedMetersPerSec, altScale),
       1,
@@ -96,6 +116,7 @@ export class FreeFlightController {
    * Teleports the free-flight camera to any exact WGS84 coordinate on Earth or in orbit.
    */
   teleportTo(latDeg: number, lonDeg: number, altMeters: number, pitchDeg = -28): void {
+    if(![latDeg,lonDeg,altMeters,pitchDeg].every(Number.isFinite))throw new RangeError('Invalid free-flight teleport');
     // Explicit developer teleport is separate from continuous flight distance.
     this.actualSpeedMetersPerSec=0;this.travelledMeters=0;
     this.geodetic.latDeg = THREE.MathUtils.clamp(latDeg, -89.999, 89.999);
@@ -197,8 +218,9 @@ export class FreeFlightController {
     dt: number,
     origin: FloatingOrigin,
     camera: THREE.PerspectiveCamera,
-    sampleGroundElevation?: (latDeg: number, lonDeg: number) => number,
+    sampleGround: (latDeg: number, lonDeg: number) => CameraTerrainSample,
   ): void {
+    if(!Number.isFinite(dt)||dt<0)throw new RangeError('Invalid free-flight time step');
     setEnuQuaternion(this.geodetic.latDeg, this.geodetic.lonDeg, this.enuQuat);
     this.lookEuler.set(this.pitchRad, this.yawRad, 0, 'YXZ');
     this.lookQuat.setFromEuler(this.lookEuler);
@@ -216,10 +238,15 @@ export class FreeFlightController {
       if (this.keys.has('KeyE') || this.keys.has('Space')) up += 1;
       if (this.keys.has('KeyQ') || this.keys.has('ControlLeft')) up -= 1;
 
-      if (fwd !== 0 || right !== 0 || up !== 0) {
+      const hasMovement=dt>0&&(fwd!==0||right!==0||up!==0);
+      // Resolve current terrain only when needed by auto speed or idle safety.
+      // A newly hydrated bed can rise under a stationary camera.
+      const currentMetrics=(!hasMovement||this.autoAltitudeSpeed)
+        ?cameraTerrainMetrics(this.geodetic.altMeters,sampleGround(this.geodetic.latDeg,this.geodetic.lonDeg)):null;
+      if (hasMovement) {
         const boost =
           this.keys.has('ShiftLeft') || this.keys.has('ShiftRight') ? 5.0 : 1.0;
-        const speed = this.getEffectiveSpeed() * boost;
+        const speed = this.getEffectiveSpeed(currentMetrics?.nearestSurfaceClearanceM??0) * boost;
 
         // Forward/Right in camera view space, Up along local WGS84 normal
         this.moveVec.set(right, 0, -fwd);
@@ -232,41 +259,33 @@ export class FreeFlightController {
         if(this.moveVec.lengthSq()>1)this.moveVec.normalize();
         const oldX=this.positionEcef.x,oldY=this.positionEcef.y,oldZ=this.positionEcef.z;
 
-        this.positionEcef.x += this.moveVec.x * speed * dt;
-        this.positionEcef.y += this.moveVec.y * speed * dt;
-        this.positionEcef.z += this.moveVec.z * speed * dt;
-
-        ecefToGeodetic(
-          this.positionEcef.x,
-          this.positionEcef.y,
-          this.positionEcef.z,
-          this.geodetic,
-        );
-
-        // Prevent flying underground into subterranean ocean plane while allowing underwater ocean exploration
-        if (sampleGroundElevation) {
-          const groundElev = sampleGroundElevation(
-            this.geodetic.latDeg,
-            this.geodetic.lonDeg,
-          );
-          const minAllowedAlt =
-            groundElev >= -0.4 ? Math.max(2.2, groundElev + 2.2) : groundElev + 2.0;
-          if (this.geodetic.altMeters < minAllowedAlt) {
-            this.geodetic.altMeters = minAllowedAlt;
-            geodeticToEcef(
-              this.geodetic.latDeg,
-              this.geodetic.lonDeg,
-              this.geodetic.altMeters,
-              this.positionEcef,
-            );
-          }
+        // Integrate into scratch coordinates; validate physical bed/stage before commit.
+        this.nextEcef.x=oldX+this.moveVec.x*speed*dt;
+        this.nextEcef.y=oldY+this.moveVec.y*speed*dt;
+        this.nextEcef.z=oldZ+this.moveVec.z*speed*dt;
+        ecefToGeodetic(this.nextEcef.x,this.nextEcef.y,this.nextEcef.z,this.nextGeo);
+        const metrics=cameraTerrainMetrics(this.nextGeo.altMeters,
+          sampleGround(this.nextGeo.latDeg,this.nextGeo.lonDeg));
+        // Local ground-relative margin permits dry depressions and deep inland water.
+        if(this.nextGeo.altMeters<metrics.minimumAltitudeM){
+          this.nextGeo.altMeters=metrics.minimumAltitudeM;
+          geodeticToEcef(this.nextGeo.latDeg,this.nextGeo.lonDeg,this.nextGeo.altMeters,this.nextEcef);
         }
+        Object.assign(this.positionEcef,this.nextEcef);
+        Object.assign(this.geodetic,this.nextGeo);
         const distance=Math.hypot(this.positionEcef.x-oldX,this.positionEcef.y-oldY,this.positionEcef.z-oldZ);
         this.travelledMeters+=distance;
         this.actualSpeedMetersPerSec=dt>0?distance/dt:0;
         // Orientation follows the new geodetic position in the same frame.
         setEnuQuaternion(this.geodetic.latDeg,this.geodetic.lonDeg,this.enuQuat);
         this.worldQuat.copy(this.enuQuat).multiply(this.lookQuat);
+      } else if(currentMetrics&&this.geodetic.altMeters<currentMetrics.minimumAltitudeM){
+        // Explicit terrain seating, not commanded displacement; do not add to
+        // travelled distance or report motion when input and dt are zero.
+        this.nextGeo.latDeg=this.geodetic.latDeg;this.nextGeo.lonDeg=this.geodetic.lonDeg;
+        this.nextGeo.altMeters=currentMetrics.minimumAltitudeM;
+        geodeticToEcef(this.nextGeo.latDeg,this.nextGeo.lonDeg,this.nextGeo.altMeters,this.nextEcef);
+        Object.assign(this.positionEcef,this.nextEcef);Object.assign(this.geodetic,this.nextGeo);
       }
 
       origin.ecefToLocal(this.positionEcef, camera.position);

@@ -141,3 +141,29 @@ Shared verifyTerrainReviewSelection checks the authenticated catalogue byteLengt
 
 ## R92 — interim engineering release identity
 Owner explicitly requested Commit after R91. Prepare one cumulative engineering checkpoint from exact R69 parent, preserving complete historical registers and existing world assets. Version `0.1.124-alpha` identifies the gameplay update; exact published SHA and Cloudflare release identity remain separate postpublication gates. No forced ref update, independent mirror write, main promotion, automation resume or acceptance claim.
+
+### R93 — exact R92 baseline and local continuation
+
+GitHub HEAD d3731d460617b93892f55dde84d858a995b10f93, exact Git tree a433024e46af9a25dde4e41d6265f9a857052806. Cloudflare build 462ab775-2617-44d5-b2bc-3ed76f547457 success for exact R92 SHA; build log Node 22.23.5/npm 10.9.2, 183/183 geometry, 5382 records zero failures, preview https://4ede4628-10-99.10-99.workers.dev. Fresh direct release.json check blocked by DNS (curl 6); no production promotion. R93 local dependency archive verified against locked SHA512 for 105 packages and offline lifecycle installation; actual local Node 22.16.0/npm 10.9.2, exact pinned binary raw materialization denied. Keep all seven existing paused automations paused; no duplicates. R93 is uncommitted and has no fresh remote CI/deployment.
+
+
+### R94 — uncommitted engineering continuation
+R92 branch d3731d460617b93892f55dde84d858a995b10f93 independently compares identical; published version 0.1.124-alpha unchanged. Last exact Cloudflare R92 build 462ab775-2617-44d5-b2bc-3ed76f547457 SUCCESS from prior verified logs; R94 not deployed. Seven monitoring/reporting automations remain paused, no resumption or duplication. Keep candidate uncommitted until new explicit owner Commit. Local Node22.16.0/npm10.9.2 versus prescribed 22.23.5/10.9.9; retained locked dependency tree. See complete R94 register for actual test evidence and limitations.
+
+### R95 — uncommitted continuation
+Exact committed branch remains R92 d3731d460617b93892f55dde84d858a995b10f93, published 0.1.124-alpha. Cloudflare R92 build 462ab775-2617-44d5-b2bc-3ed76f547457 independently reconfirmed success; unique preview release.json request again returned DNS failure (curl 6), so served SHA NOT VERIFIED. All seven 10-99 automations remain paused; no duplicate or schedule change. R95 cumulative candidate is not committed or deployed; preserve the explicit owner Commit gate. Node 22.16.0/npm 10.9.2 local instead of prescribed 22.23.5/10.9.9; recovered locked dependencies reused. Full run and exact patch receipts are in the R95 engineering evidence; no browser/owner or GPU acceptance claimed.
+
+
+### R96 — uncommitted continuation
+Remote engineering branch independently identical to R92 d3731d460617b93892f55dde84d858a995b10f93; published version 0.1.124-alpha. Cloudflare R92 build 462ab775-2617-44d5-b2bc-3ed76f547457 reconfirmed success; served release identity NOT VERIFIED (curl DNS exit 6). Seven project automations remain paused, no duplicate/resumption. R96 local candidate, no commit/deployment or production promotion. Local Node 22.16.0/npm 10.9.2 rather than pinned 22.23.5/10.9.9; dependency map parser TS5.8.3 rather than 5.9.3. Actual locked application compiler and dependencies retained. Validation results and identity in complete R96 register and external archive receipt. Owner acceptance and GPU/performance evidence remain open.
+
+### R97 — uncommitted GOV-005 continuation
+GitHub engineering branch independently identical to R92 d3731d460617b93892f55dde84d858a995b10f93, release 0.1.124-alpha. Cloudflare R92 build 462ab775-2617-44d5-b2bc-3ed76f547457 independently reconfirmed success, stopped 2026-12-04T23:15:01.505Z. Served SHA not reverified in a browser. Seven existing automations remain paused; no schedule or duplicate changes. Cumulative R97 remains local/uncommitted under explicit owner Commit gate. Available Node 22.16.0/npm 10.9.2; pinned application dependencies restored from verified 105-tarball offline archive; map parser TS5.8.3 rather than prescribed 5.9.3. Final validation and source replay in R97 register, no deployment or owner acceptance.
+
+R97 fresh direct preview release.json probe: DNS failure (curl exit 6); served identity NOT VERIFIED. No changes to remote deployment.
+
+### R98 — local uncommitted candidate
+GitHub compared identical to R92, Cloudflare exact R92 build success reconfirmed, seven automations paused. Node 22.16.0/npm 10.9.2, verified 105 offline packages, available map parser 5.8.3. No commit, release increment or deployment. Full evidence status in R98 register; served identity not established by build record.
+
+### R98 owner-authorized release checkpoint — 2026-12-07
+Advance release identity to 0.1.125-alpha after exact R98 replay. Historical R98 full validation applies to the unmodified candidate; the release-only preflight must be recorded independently. Branch engineering/smoke-remediation; expected parent d3731d460617b93892f55dde84d858a995b10f93. No forced ref update, main merge, production promotion or owner acceptance.

@@ -76,11 +76,14 @@
  * R89: surfaceTopElevation.ts shares physical top containment with terrain
  * seating, removing the separate analytic seating apron; lowest ground top
  * vs reachable highest collider ownership remains intentionally distinct.
- * Tests: tests/micro-terrain-seating.ts; R89 register. Local candidate.
+ * R96: optional resident dry terrain fallback from LocalEnvironment; never replaces
+ * eligible infrastructure or changes raw water-stage classification. The provider
+ * admits only revision-current unmasked local triangles; no L2 source mutation.
+ * Tests: tests/micro-terrain-seating.ts, tests/local-terrain-surface.ts; R89/R96 registers. Local candidate.
  */
 
 import {narcoHydrology} from '../world/narcoHydrology.ts';
-import {classifyLegacyTerrainSupport} from '../world/legacyTerrainSupport.ts';
+import {classifyLegacyTerrainSupport,type LegacyTerrainSupport} from '../world/legacyTerrainSupport.ts';
 import {inBelizeCityTerrainRegion} from '../geospatial/urbanTerrainPolicy.ts';
 import {localWgs84Metric} from '../geodesy/localWgs84Metric.ts';
 import type {SurfaceCollisionSample, SurfaceKind} from '../types.ts';
@@ -105,9 +108,32 @@ export class WorldCollisionSystem {
   private readonly contactEvidence=new ContactEvidenceStore();
   private readonly indexed = new Map<string, IndexedChunk>();
   private readonly activeChunkIds = new Set<string>();
+  private localTerrainFallback:((lat:number,lon:number)=>number|null)|null=null;
+
+  /** Bind the local patch owner, not an independent terrain source. Chunk cache
+   * flushes retain this binding; the owner withdraws stale/hidden patch admission. */
+  setLocalTerrainFallback(query:((lat:number,lon:number)=>number|null)|null):void{
+    this.localTerrainFallback=query;
+  }
 
   registerChunk(bundle: ChunkCollisionBundle): void {
     this.installPrepared(buildSpatialIndex(bundle));
+  }
+
+  /** The ground-only query is also used by the vehicle chase camera; retain
+   * registered obstacle handling in the existing separate camera query. */
+  queryTerrainElevation(lat:number,lon:number,rawTerrainElevM:number):number{
+    const ground=classifyLegacyTerrainSupport(rawTerrainElevM,
+      narcoHydrology.querySurfaceWaterway(lat,lon),inBelizeCityTerrainRegion(lat,lon));
+    return this.resolveTerrainFallback(lat,lon,ground);
+  }
+
+  private resolveTerrainFallback(lat:number,lon:number,ground:LegacyTerrainSupport):number{
+    // Wet beds retain the classified physical source. Dry terrain may admit
+    // an exact resident local triangle, but never changes the underlying stage.
+    const localElev=ground.kind==='terrain'?this.localTerrainFallback?.(lat,lon)??null:null;
+    if(localElev!==null&&!Number.isFinite(localElev))throw new Error('Invalid local terrain fallback elevation');
+    return localElev??ground.elevM;
   }
 
   /** Publish a fully constructed detached index without further geometry work. */
@@ -373,7 +399,10 @@ export class WorldCollisionSystem {
       }
     }
 
-    const finalElev = hasCollider ? bestColliderElev : rawTerrainElevM;
+    // When infrastructure does not support the query, use the completed local
+    // dry mesh where admitted. Water and nonresident/overlap/masked areas keep
+    // the existing raw-bed contract; never manufacture water from a seated mesh.
+    const finalElev = hasCollider ? bestColliderElev : this.resolveTerrainFallback(latDeg,lonDeg,ground);
 
     return {
       elevM: finalElev,

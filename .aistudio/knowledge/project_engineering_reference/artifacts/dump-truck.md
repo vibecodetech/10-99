@@ -101,3 +101,10 @@ src/vehicle/dumpTruckWorld.ts offsetTruck now delegates to src/geodesy/localEnuO
 
 ### R90 — relative water-stage support eligibility
 Implemented locally. Remove absolute +0.05 m wheel/exit eligibility floor from `dumpTruckWorld.ts`; `isSubmergedSupport` rejects water beds or decks below explicit stage and rejects nonfinite support metadata. Existing road-only kind, six-wheel continuity, plane residual, pitch, roll and body obstacle limits unchanged. `tests/terrain-stage-eligibility.ts` verifies actual registry fit/exit on controlled +0.01 m dry road and negative deck above a controlled drain stage, with submerged negative deck rejection. No road survey, buoyancy, browser vehicle traversal or deployed claim.
+
+### R95 — parked mesh and physical perimeter residency
+`dumpTruckController.ts::sync` publishes a parked perimeter only when the parked mesh is admitted; hiding the parked vehicle withdraws that runtime-only registration, restoring visibility restores the same pose/perimeter, and occupied trucks remain visible without their own parked perimeter. Actor-owned frames preserve paired visibility and collision even with high camera clearance. No changes to wheel dimensions, mass, vehicle dynamics or durable vehicle persistence. `tests/parked-vehicle-residency.ts` uses production controller, TruckWorld and physical registry (Three.js CPU group) to verify actual barrier withdrawal, restoration, stable identity, flush recovery, occupied/no-pose cases. R94 reproduced one active hidden parked barrier bundle. Actual driving/browser acceptance remains open.
+
+
+### R96 — ground-only chase-camera obstruction
+`dumpTruckWorld.ts::cameraBlocked` now queries `WorldCollisionSystem.queryTerrainElevation` to share the admitted dry terrain fallback. Wheel/support arbitration remains unchanged, as do physical dimensions, dynamics and existing water eligibility rules. No actual drive test or GPU performance acceptance.

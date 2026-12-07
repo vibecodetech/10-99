@@ -6,7 +6,8 @@
  * Consumers: geospatial/terrainSampleCore.ts, planet/worldCollisionSystem.ts,
  * vehicle/dumpTruckWorld.ts, character/characterSpawnLocation.ts,
  * character/characterController.ts, planet/terrainTile.ts, planet/microTerrainGeometry.ts,
- * planet/biomeFoliageLayer.ts (R91 habitat depth),
+ * planet/biomeFoliageLayer.ts (R91 habitat depth), world/cameraTerrainMetrics.ts (R93),
+ * planet/settlementBuilder.ts (R94 aerial beacon surface anchors),
  * tests/terrain-water-support.ts and tests/terrain-stage-eligibility.ts.
  * Public: classifyLegacyTerrainSupport, isSubmergedSupport, terrainWaterStage, LegacyTerrainSupport.
  * All positive-up SI metres share the existing approximate game ASL datum,

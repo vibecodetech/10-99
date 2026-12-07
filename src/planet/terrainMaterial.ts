@@ -12,7 +12,11 @@
  * Failure/limits: GLSL compilation requires browser validation; coarse
  * imagery and water surface interpolation are not surveyed geometry. R90
  * aSeaLift encodes supplied local-stage displacement from terrainTile.ts;
- * the legacy attribute name is retained for compatibility.
+ * the legacy attribute name is retained for compatibility. R94 separates absolute
+ * water handoff altitude (uCamAlt) from ground-relative texture detail (uCamAgl).
+ * R96 cutout uses the patch geodetic up vector and same-hemisphere tangent distance,
+ * no absolute 2000 m altitude limit. tests/local-terrain-surface.ts; CPU shader wiring only.
+ * tests/ground-relative-detail.ts checks shader wiring without a GPU.
  * Tests: browser smoke, terrain coverage integration; knowledge:
  * .aistudio/knowledge/project_engineering_reference/artifacts/planetary-continuity.md.
  * Status: extracted from existing implementation; exact build verification pending.
@@ -28,10 +32,12 @@ export interface TerrainShaderUniforms {
   uSunDir: {value: THREE.Vector3};
   uTime: {value: number};
   uCamAlt: {value: number};
+  uCamAgl: {value: number};
   uUrbanWaterHandoff:{value:number};
   uLodHeat: {value: number};
   uLocalCutoutCenter: {value: THREE.Vector3};
   uLocalCutoutRadius: {value: number};
+  uLocalCutoutUp: {value: THREE.Vector3};
 }
 
 export function createTerrainMaterial(earthTextures:BakedEarthTextures):{material:THREE.MeshStandardMaterial;uniforms:TerrainShaderUniforms}{
@@ -44,10 +50,12 @@ export function createTerrainMaterial(earthTextures:BakedEarthTextures):{materia
       uSunDir: {value: new THREE.Vector3(0.6, -0.6, 0.4).normalize()},
       uTime: {value: 0},
       uCamAlt: {value: 1000},
+      uCamAgl: {value: 1000},
       uUrbanWaterHandoff:{value:0},
       uLodHeat: {value: 0},
       uLocalCutoutCenter: {value: new THREE.Vector3(0, -1e9, 0)},
       uLocalCutoutRadius: {value: 0},
+      uLocalCutoutUp: {value: new THREE.Vector3(0,0,1)},
     };
 
     const material = new THREE.MeshStandardMaterial({
@@ -101,10 +109,11 @@ export function createTerrainMaterial(earthTextures:BakedEarthTextures):{materia
           uniform sampler2D uSatNight;
           uniform vec3 uSunDir;
           uniform float uTime;
-          uniform float uCamAlt;
+          uniform float uCamAgl;
           uniform float uLodHeat;
           uniform vec3 uLocalCutoutCenter;
           uniform float uLocalCutoutRadius;
+          uniform vec3 uLocalCutoutUp;
           varying vec3 vTerrainLocalPos;
           varying vec3 vTerrainWorldPos;
           varying vec3 vUnitDir;
@@ -153,10 +162,12 @@ export function createTerrainMaterial(earthTextures:BakedEarthTextures):{materia
           '#include <clipping_planes_fragment>',
           `#include <clipping_planes_fragment>
           vec3 earthUnit = normalize(vUnitDir);
-          if (uLocalCutoutRadius > 1.0) {
+          // Project into the actual patch's ellipsoid tangent frame. A
+          // hemisphere gate excludes the antipode without a sea-level height cap.
+          if (uLocalCutoutRadius > 1.0 && dot(earthUnit, uLocalCutoutUp) > 0.0) {
             vec3 dCut = vTerrainWorldPos - uLocalCutoutCenter;
-            vec3 tangentD = dCut - earthUnit * dot(dCut, earthUnit);
-            if (dot(tangentD, tangentD) < uLocalCutoutRadius * uLocalCutoutRadius && abs(dot(dCut, earthUnit)) < 2000.0) {
+            vec3 tangentD = dCut - uLocalCutoutUp * dot(dCut, uLocalCutoutUp);
+            if (dot(tangentD, tangentD) < uLocalCutoutRadius * uLocalCutoutRadius) {
               discard;
             }
           }
@@ -169,7 +180,7 @@ export function createTerrainMaterial(earthTextures:BakedEarthTextures):{materia
           duvDx.x = fract(duvDx.x + 0.5) - 0.5;
           duvDy.x = fract(duvDy.x + 0.5) - 0.5;
 
-          float orbitalBlend = smoothstep(4500.0, 42000.0, max(uCamAlt, vTerrainViewDist * 0.45));
+          float orbitalBlend = smoothstep(4500.0, 42000.0, max(uCamAgl, vTerrainViewDist * 0.45));
           vec4 satAlbedoSample = textureGrad(uSatAlbedo, eqUv, duvDx, duvDy);
           vec4 satSpecSample = textureGrad(uSatSpec, eqUv, duvDx, duvDy);
           vec4 satNormalSample = textureGrad(uSatNormal, eqUv, duvDx, duvDy);

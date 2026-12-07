@@ -7,7 +7,8 @@
  * global map projection or DEM datum validation.
  * Layer: deterministic engineering fixtures; no persistent writes/network.
  * Depends on: src/planet/localTerrainFrame.ts, settlementGroundFrame.ts,
- * src/geodesy/wgs84.ts, src/geospatial/americasAtlas.ts, node:assert/strict.
+ * src/geodesy/wgs84.ts, src/geospatial/americasAtlas.ts, src/planet/settlementBuilder.ts, three, node:assert/strict.
+ * R94 exercises actual marker construction with a CPU-only canvas boundary.
  * Consumer: scripts/validateGeometry.mjs. Units: metres and WGS84 degrees.
  * Failure: assertions fail CI; no acceptance threshold weakening.
  * Knowledge: geodesy-physics.md; CHANGELOG.md v0.1.38-alpha. CI pending.
@@ -15,7 +16,9 @@
 import assert from 'node:assert/strict';
 import {LocalTerrainFrame} from '../src/planet/localTerrainFrame.ts';
 import {sampleSettlementGroundY,settlementOccupancyPoint} from '../src/planet/settlementGroundFrame.ts';
-import {geodeticToEcef} from '../src/geodesy/wgs84.ts';
+import * as THREE from 'three';
+import {SettlementBuilder} from '../src/planet/settlementBuilder.ts';
+import {ecefToGeodetic,geodeticToEcef} from '../src/geodesy/wgs84.ts';
 import {BELIZE_CITY_STREETS} from '../src/geospatial/americasAtlas.ts';
 
 // Every legacy Belize road endpoint plus its width fits the chart contract.
@@ -59,3 +62,25 @@ const polar=new LocalTerrainFrame(89,0),old={x:0,y:0,z:0};
 polar.point(89,300/10000,0,old);
 assert.ok(old.x<70&&old.x>50);
 console.log('Settlement ground chart and occupancy physical offsets PASS; fallback layout survey and browser parity remain open.');
+
+// Exercise the actual beacon builder at archived atlas anchors with controlled
+// signed dry and wet stage samples. The canvas stub excludes texture pixels.
+const oldDocument=Object.getOwnPropertyDescriptor(globalThis,'document');
+const beaconGroup=new THREE.Group();
+let physical:{elevationMeters:number;isLand:boolean;waterSurfaceElevM?:number}={elevationMeters:-10,isLand:true};
+const fixture=Object.assign(Object.create(SettlementBuilder.prototype),{
+ pipeline:{samplePhysicalTerrain:()=>physical},aerialBeaconsGroup:beaconGroup,aerialBeacons:[],
+ beaconBag:{geometries:[],materials:[],textures:[]},lastBeaconCenterLat:NaN,lastBeaconCenterLon:NaN,
+}) as {rebuildAerialBeacons:(lat:number,lon:number)=>void;clearBeacons:()=>void;aerialBeacons:{ecef:{x:number;y:number;z:number}}[]};
+let beaconChecks=0;
+try{
+ Object.defineProperty(globalThis,'document',{configurable:true,value:{createElement:()=>({getContext:()=>null})}});
+ for(const [sample,expected] of [[{elevationMeters:-10,isLand:true},28], [{elevationMeters:100,isLand:false,waterSurfaceElevM:112},150], [{elevationMeters:-12,isLand:false,waterSurfaceElevM:-4},34]] as const){
+  physical=sample;fixture.rebuildAerialBeacons(17.4956,-88.187);
+  assert.ok(fixture.aerialBeacons.length>0);
+  for(const {ecef} of fixture.aerialBeacons){assert.ok(Math.abs(ecefToGeodetic(ecef.x,ecef.y,ecef.z).altMeters-expected)<.001);beaconChecks++;}
+ }
+ const previous=fixture.aerialBeacons;physical={elevationMeters:100,isLand:false};
+ assert.throws(()=>fixture.rebuildAerialBeacons(17.4956,-88.187),RangeError);assert.equal(fixture.aerialBeacons,previous);
+}finally{fixture.clearBeacons();if(oldDocument)Object.defineProperty(globalThis,'document',oldDocument);else Reflect.deleteProperty(globalThis,'document');}
+console.log(`Aerial beacon classified surface anchors PASS: ${beaconChecks} atlas-coordinate fixture checks; invalid stage preserves resident markers.`);

@@ -99,3 +99,10 @@ v0.1.101 exact Cloudflare f3d58f70-03d0-4c25-ad58-7e4ec1ec290e FAIL: observed ci
 ### v0.1.103 gate
 
 v0.1.102 exact SHA 3782c9cade99ef6ee1179e31b4e47dd28b89b3d5 Cloudflare 766a4e46-7b9c-48a7-a6fa-bd12d22348c7 stopped FAIL (91/102). v0.1.103 adds fixes and regression assertions; NOT RUN at authoring. No deployed or visual acceptance claimed.
+
+
+### R97 — GOV-005 count-admission validation
+Frozen-source `npm run validate` exit 0: 12 unit suites, 198/198 geometry/source suites, 5382 world records zero failures, typecheck and production build PASS. Five affected tests strict typecheck PASS. All 872 input hashes pass after validation. Actual cache flush regression and 280-frame global synthetic terrain route pass; root-only pressure retains six roots and defers 24 builds. These establish count/structural controls, not byte budgets, browser or GPU performance. R96 mixed shore exclusions and real-world acceptance remain open. Complete R97 register and external evidence archive retain results.
+
+### R98 — streaming admission and byte regression coverage
+Registered `sector-pack-invalidation.ts` and `terrain-buffer-budget.ts`, expanded `terrain-cache-admission.ts` and `scene-simulation-routing.ts`. Controlled pending retirement, delayed verifier identity, failed and mismatched detached construction, root-only budget and full 280-frame retained-byte observations. Final outcomes and immutable validation-input hashes in R98 register/archive. Browser shader, GPU, measured process memory and live owner acceptance not implied.

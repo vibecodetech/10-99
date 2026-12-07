@@ -10,6 +10,7 @@
  * spawn-ranking metric; global polar/antimeridian road topology remains open.
  * R88/R90: legacyTerrainSupport.ts rejects submerged wheel and exit support;
  * absolute elevation alone is not a support eligibility criterion.
+ * R96: chase camera uses the same admitted ground-only terrain fallback as physics.
  * Depended on by: dumpTruckController.ts, tests/dump-truck.ts
  * Public surface/contracts: offsetTruck, TruckPose, TruckWorld
  * Units: degrees, ECEF metres, radians
@@ -55,7 +56,7 @@ export class TruckWorld{
  }
  /** Chase camera only: ground and finite registered obstacle clearance. */
  cameraBlocked(geo:GeodeticCoord):boolean{
-  return geo.altMeters<this.pipeline.sampleElevation(geo.latDeg,geo.lonDeg)+.22||
+  return geo.altMeters<this.collision.queryTerrainElevation(geo.latDeg,geo.lonDeg,this.pipeline.sampleElevation(geo.latDeg,geo.lonDeg))+.22||
    this.collision.isCameraObstructed(geo.latDeg,geo.lonDeg,geo.altMeters,.22);
  }
  fit(geo:GeodeticCoord,heading:number,roadOnly=false,previous?:TruckPose):TruckPose|null{

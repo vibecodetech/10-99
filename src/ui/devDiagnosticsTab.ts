@@ -1,5 +1,8 @@
 /**
- * NARCO System B — Developer Diagnostics, 1:1 Scale Inspector & Verification Tabs
+ * File: src/ui/devDiagnosticsTab.ts — Developer Diagnostics, 1:1 Scale Inspector & Verification Tabs
+ * R97/R98: present resident count/deferrals and logical owned CPU buffer bytes, not process/GPU memory.
+ * Layer UI; consumer devDrawerView.ts; source sceneDiagnostics.ts via types.ts.
+ * Tests scene-simulation-routing.ts; knowledge hierarchical-world-streaming.md; CHANGELOG R97.
  *
  * Purpose:
  *   Builds and updates the Diagnostics (streaming metrics, 1:1 Building &
@@ -115,7 +118,10 @@ export class DevDiagnosticsPanel {
     this.diagMemEl.textContent =
       diag.memoryMb !== null ? `${diag.memoryMb.toFixed(1)} MB` : 'N/A';
     this.diagTilesEl.textContent = `${diag.activeTiles} active / ${diag.queuedBuilds} queued`;
-    this.diagCacheEl.textContent = `${diag.cachedTiles} tiles`;
+    // Report logical CPU backing allocations separately from process RAM/GPU memory.
+    this.diagCacheEl.textContent = diag.terrainCacheCapacity===undefined?`${diag.cachedTiles} tiles`:
+      `${diag.cachedTiles}/${diag.terrainCacheCapacity} tiles · ${diag.terrainAdmissionDenials??0} deferred this frame`+
+      (diag.terrainBufferBytes===undefined?'':` · ${(diag.terrainBufferBytes/1048576).toFixed(2)}/${((diag.terrainBufferCapacityBytes??0)/1048576).toFixed(2)} MiB buffers`);
     this.diagLodEl.textContent = `LOD ${diag.maxLodLevel}`;
     this.diagTrisEl.textContent = `${(diag.visibleTriangles / 1000).toFixed(1)}k`;
     this.diagOriginEl.textContent = `${diag.originShifts} shifts`;
