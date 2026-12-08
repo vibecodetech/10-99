@@ -1,8 +1,8 @@
 /**
  * File: src/world/roadWidthDefaults.mjs — provisional Belize carriageway widths.
  * L2/L3 shared policy; pure SI output, no source edits, roads, shoulders,
- * sidewalks, parcel geometry, or survey. Consumers scripts/narco/belizeOsmExtractor.mjs,
- * src/planet/roadDimensionPolicy.ts; roadWidthDefaults.d.mts supplies types.
+ * sidewalks, parcel geometry, or survey. Consumers scripts/narco/roadRecordSemantics.mjs,
+ * scripts/narco/roadSemantics.mjs, src/planet/roadDimensionPolicy.ts; roadWidthDefaults.d.mts supplies types.
  * Evidence: CDB George Price Highway Belize City–Hattieville procurement
  * (7.2 m carriageway, separate 2 m shoulders); NACTO lane width guide;
  * owner 2026-11-29 proposed 20–25 ft highways, 15–20 ft streets, 8–12 ft alleys.

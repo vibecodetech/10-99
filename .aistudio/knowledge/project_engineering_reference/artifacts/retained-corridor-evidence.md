@@ -48,3 +48,54 @@ node tests/native-catalogue-manifest-recovery.mjs
 ```
 
 Full fresh 21 native configurations and prior source-only/world gates PASS; full locked application/GPU/actor/browser gates NOT RUN; strict precision FAIL. Exact raw source admission, survey/height/width qualification and persistence remain BLOCKED. Next: authorized original archive retrieval and full catalogue validation, independently qualify boundary metric/height datum and uncertainty, then production station construction. Do not relabel source estimates or test assumptions as verified real-world dimensions.
+
+
+## R131 — retained evidence replay and release audit
+
+R131 reproduces R130 accepting a 700 m numeric road width with an unchanged two-lane estimate. The retained audit now invokes a single offline Node batch to replay the original roadSemantics.mjs and roadWidthDefaults.mjs policy for each unique record. Exact represented width, evidence basis/value, lane count and raw highway/aeroway classification must agree. Seven negative width/provenance controls and three positive width-basis controls pass; all 634 unique retained records (651 occurrences) replay unchanged. This is global source admission, not a survey or geometry reconstruction. Three original source files located in Library still fail raw-byte authorization; no replacement extract used. R130 published tree exact, 20/20 outer checksums, 971/971 frozen inputs; exact GitHub SHA and Cloudflare build success 2026-12-08T16:18:23.672Z, owner-provided release manifest matches. Fresh nine Python audit methods, manifest recovery, road semantics, release identity, 5,382 world records, 21 native configurations and 407,304 orientation oracle comparisons pass. Strict precision FAIL; full local locked web build/typecheck and runtime/owner smoke NOT RUN. No physical geometry, permanent world assets, dependency versions or release changes. No formal phase advancement.
+
+Manual dependencies: auditRetainedCorridorEvidence.py -> verifyRetainedRoadWidths.mjs (Node subprocess, one batch); verifier -> roadSemantics.mjs and src/world/roadWidthDefaults.mjs; test_retained_corridor_evidence.py -> Python audit -> verifier. Existing sourceLength.mjs is a transitive dependency. No second width policy. A historical policy mismatch requires review, not silent rewriting.
+
+
+## R132 — shared native road metadata admission
+
+R132 audited R131 exact candidate tree `4091150ca00e2036ae50b130ead8cf46dab342dc`, 40 package checksums and 1,153 source checksums; fresh nine prior Python methods PASS. R131 accepted five actual archived-record mutations (direction, bridge, sidewalk side, surface, junction). Replace width-only replay with shared `roadRecordSemantics.mjs` producer/admission used by extraction, catalogue construction, rehashed catalogue validation and retained audit. Required and optional fields, exact width provenance, classification, name/ref, bridge/surface, lane/service/direction/junction/sidewalk attributes now match the producer; no defaulting missing metadata or silent normalization. All five reproduced mutations reject, eleven new retained metadata negative controls and one positive fixture pass, 634 actual unique records/651 occurrences and the 97-pack census replay byte-identically. Synthetic raw/zlib PBF catalogue round trips and rehashed corrupt bridge rejection pass; no original source PBF decode. Fresh ten Python audit methods, source semantics/civil/site/manifest tests, 5,382 world records, release consistency, precision inventory controls, 14/14 optimized GCC/Clang native configurations and 271,536 orientation permutations PASS. Sanitizer matrix interrupted by execution timeout (not verified); strict precision FAIL (26 lexical candidates; 262,144 legacy samples, 821 saturated); full locked application build and actual browser/GPU/actor/owner acceptance NOT RUN. No physical geometry, permanent assets, dependency versions, release or remote changes. Raw PBF and catalogue retrieval again denied. No phase advancement or additional milestone credit.
+
+See [R132 evidence and dependency map](r132-road-semantics-audit.md). Existing raw source and catalogue bytes unchanged.
+
+
+## R133 — canonical source admission and preservation
+
+R133 reproduces R132 accepting rehashed NDJSON with conflicting duplicate bridge keys. Replace all schema-1 catalogue read boundaries with fatal UTF-8/canonical JSON and LF row admission; manifest, membership, overview/search and NDJSON all validated. Synthetic PBF round trips and malformed controls PASS; 634 retained roads and 97-pack census replay exactly. New 20-record source registry: 5 repository bytes verified, 15 blocked, no invented backup links. Fresh 21/21 native configurations, 407,304 orientation checks, 10 source-only geometry fixtures, manifest recovery, 14 Python audit methods, world 5,382/5,382 and release PASS. Strict precision FAIL; original-source bytes BLOCKED, locked app/browser/GPU/actor/owner NOT RUN. No permanent world/runtime/dependency/release changes or phase advancement.
+
+[Audit](r133-catalogue-audit.md) · [Source registry and owner recovery policy](source-registry.md) · [Current handoff](continuation-state.md) · [Full register](milestone-1-master-repair-register-r133.txt).
+
+## R134 — current source identity continuation
+
+Five retained/manifest Git blob identities independently match pinned R130 remote paths. Original source bytes remain blocked; same-byte admission avoids unverified replacement.
+
+[Audit](r134-source-identity-audit.md) · [Current handoff](continuation-state.md) · [Complete register](milestone-1-master-repair-register-r134.txt).
+
+
+## R135 — spatial source membership
+
+Retained-road replay byte-identical; spatial coverage is tested through synthetic PBF and original national catalogue remains inaccessible. See [audit and contracts](r135-spatial-membership-audit.md), [evidence](r135-spatial-membership-evidence.txt), [current handoff](continuation-state.md).
+
+
+## R136 — represented native terrain axes
+
+R136 replays retained 634-road evidence and 97-pack census byte-for-byte; original data remains inaccessible and no new road dimensions are inferred.
+
+[Audit](r136-terrain-axis-audit.md) · [Evidence](r136-terrain-axis-evidence.txt) · [Current handoff](continuation-state.md) · [Full register](milestone-1-master-repair-register-r136.txt).
+
+
+## R137 — scoped continuation
+
+Fresh exact census, retained extracts and registry replay; original raw archive retrieval denied again, no source substitution or fabricated backup. [Audit](r137-terrain-rounding-audit.md) · [Evidence](r137-terrain-rounding-evidence.txt) · [Complete register](milestone-1-master-repair-register-r137.txt).
+
+
+## R138 — scoped continuation
+
+R138 retained replay exactly matches R137; original PBF not verified. No additional measurements, survey or datum qualification.
+
+[Audit](r138-spatial-role-audit.md) · [Evidence](r138-spatial-role-evidence.txt) · [Full register](milestone-1-master-repair-register-r138.txt).

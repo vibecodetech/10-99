@@ -1,6 +1,18 @@
 # Modularity, headers, comments and traceability register
 
-**Current checkpoint:** [R130 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R130 evidence.
+**Current checkpoint:** [R142 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R142 evidence.
+
+## R142 — scoped update
+
+Empty replacement regression fixed; independent chunk capacity control preserved; no change to runtime browser assets. [Audit](r142-release-audit.md) · [Evidence](r142-release-evidence.txt).
+
+## R141 — current scoped update
+
+Reproduced valid altered L2 file admission, repaired mandatory expected byte identity; shared schema constants prevent drift. Full-buffer allocation and native digest implementation require throughput and independent review before production. [Audit and tests](r141-asset-admission-audit.md).
+
+## R140 — current scoped update
+
+R139 owner-copy revision-reset defect repaired by noncopyable/nonmovable owner. R132-stale metadata index repaired with all 23 omitted historical artifacts and R140 entries. Shared geometry byte codec avoids duplicate code. L2 authenticity, performance and semantic map limitations remain. [Audit](r140-chunk-audit.md) · [Evidence](r140-chunk-evidence.txt) · [Full register](milestone-1-master-repair-register-r140.txt).
 
 ## R116 — current scope
 
@@ -231,3 +243,55 @@ R129 adds bounded anchored station reconciliation and a reproducible legacy sour
 ## R130 — retained native source recovery
 
 R130 recovers exact R129 tree `7e9e7a9bfe4e38d348d8539749c56140db0fab92`, 116 archive and 962 frozen checksums; fresh R129 GCC evidence suite PASS. Reproduce three source-census defects: duplicate JSON chunk key silently erases roads, malformed numeric/geographic coordinates and empty coordinate arrays are accepted. Replace permissive parser/line admission with shared `scripts/narco/sourceEvidenceJson.py`: reject duplicate keys, nonfinite and out-of-range coordinates, booleans/strings, short/degenerate lines, duplicate chunk ownership and local road membership. Preserve exact archived source; corrected full 97-pack census is byte-identical to R129 (47,342 occurrences, 38,283 unique). New `auditRetainedCorridorEvidence.py` audits three retained native extracts and exact source identities: 651 occurrences, 634 unique roads, 17 identical duplicates, 3,168 unique shared source nodes, no conflicting records or node locations, all marked complete. 366 type-estimated widths, 267 lane-derived estimates, one explicit OSM width tag; 267 raw lane tags, two right-side sidewalk tags, one elevation tag, zero fully 3D records. Both R128/R129 boulevard source IDs have raw `lanes=2`, `oneway=yes`, concrete and 7.2m lane-derived estimate, vs legacy 7m unknown provenance. No measured chord, lane boundary, sidewalk/median extent or ellipsoid height established. Recover exact original compact catalogue manifest via `recoverNativeCatalogueManifest.mjs`; 2,524 bytes SHA256 `43fe2de950cf52bfdc24fc4435d0442037ef2a0da8507b2b9e59d130cad254ce`, matches independent historical materialization receipt and retained sidewalk fixture. Pretty copy `542dafa2e3b4e6e48918976933d95dae80b5d2507a03fc4d68a74c508def32ea` preserved. Both original PBF copies and native source catalogue ZIP located in `/10-99` Library folder; two materialization calls covering six files returned no artifacts, authorization error on each. Exact raw PBF bytes and NDJSON table validation remain BLOCKED; no substitution or inferred survey. New tool optionally verifies original PBF bytes if supplied; does not re-extract or certify. Fresh 21 native configurations, 407,304 orientation checks, 9 source-only geometry, 3 prior units, 5,382 world records, release, precision inventory controls and synthetic npm recovery PASS. Eight Python source-audit methods and standalone manifest recovery regression PASS; strict precision FAIL (26 candidates and legacy elevation). No native runtime source, public assets, release, dependencies or remote branch changes. Full locked web/typecheck/build and browser/GPU/actor acceptance NOT RUN. No formal phase advancement. See [retained source recovery](retained-corridor-evidence.md).
+
+
+## R131 — retained evidence replay and release audit
+
+R131 adds one narrow offline JS verifier and a single Python subprocess boundary. Manual cross-language edges in retained-corridor-evidence.md; static lexical map regenerated using available TS 5.8.3 rather than prescribed 5.9.3; pinned-parser validation remains open.
+
+
+## R132 — shared native road metadata admission
+
+R132 adds one narrow pure metadata module and reuses it at three admission boundaries; no new dependency. Existing extractor remains a decomposition candidate. Generated static map refreshed with available TypeScript 5.8.3, not pinned 5.9.3; Python subprocess and native linkage edges require manual mapping. See [audit](r132-road-semantics-audit.md).
+
+
+## R133 — canonical source admission and preservation
+
+R133 reproduces R132 accepting rehashed NDJSON with conflicting duplicate bridge keys. Replace all schema-1 catalogue read boundaries with fatal UTF-8/canonical JSON and LF row admission; manifest, membership, overview/search and NDJSON all validated. Synthetic PBF round trips and malformed controls PASS; 634 retained roads and 97-pack census replay exactly. New 20-record source registry: 5 repository bytes verified, 15 blocked, no invented backup links. Fresh 21/21 native configurations, 407,304 orientation checks, 10 source-only geometry fixtures, manifest recovery, 14 Python audit methods, world 5,382/5,382 and release PASS. Strict precision FAIL; original-source bytes BLOCKED, locked app/browser/GPU/actor/owner NOT RUN. No permanent world/runtime/dependency/release changes or phase advancement.
+
+[Audit](r133-catalogue-audit.md) · [Source registry and owner recovery policy](source-registry.md) · [Current handoff](continuation-state.md) · [Full register](milestone-1-master-repair-register-r133.txt).
+
+## R134 — current source identity continuation
+
+Single-responsibility artifact byte helper added, old double-read helper removed, explicit errors. No new oversized source module; static map regenerated with existing local parser 5.8.3. Runtime and semantic mapping remain incomplete.
+
+[Audit](r134-source-identity-audit.md) · [Current handoff](continuation-state.md) · [Complete register](milestone-1-master-repair-register-r134.txt).
+
+
+## R135 — spatial source membership
+
+New narrow source-grid membership module; no runtime migration. Additional per-family membership memory cost must be measured on original national source. See [audit and contracts](r135-spatial-membership-audit.md), [evidence](r135-spatial-membership-evidence.txt), [current handoff](continuation-state.md).
+
+
+## R136 — represented native terrain axes
+
+R136 new small grid-axis helper has one responsibility; source files and tests updated with actual ownership and limitations. Static mapping remains lexical and cannot certify full runtime graph.
+
+[Audit](r136-terrain-axis-audit.md) · [Evidence](r136-terrain-axis-evidence.txt) · [Current handoff](continuation-state.md) · [Full register](milestone-1-master-repair-register-r136.txt).
+
+
+## R137 — scoped continuation
+
+One narrow shared header and eight existing source/test files changed. Static inventory regenerated; runtime graph and pinned parser still incomplete. No unrelated source rewrite. [Audit](r137-terrain-rounding-audit.md) · [Evidence](r137-terrain-rounding-evidence.txt) · [Complete register](milestone-1-master-repair-register-r137.txt).
+
+
+## R138 — scoped continuation
+
+R138 repair at shared owners, not per-location patches. New role-packet fixture is single-responsibility. Static map regenerated with local TypeScript 5.8.3 (prescribed 5.9.3 unavailable); semantic dynamic graph remains incomplete.
+
+[Audit](r138-spatial-role-audit.md) · [Evidence](r138-spatial-role-evidence.txt) · [Full register](milestone-1-master-repair-register-r138.txt).
+
+
+## R139 — resident geometry and diagnostic frame shape
+
+New native module and regression under shared contracts; full runtime dependency graph, concurrency and staging budget unresolved. [Audit](r139-residency-audit.md) · [Evidence](r139-residency-evidence.txt) · [Full register](milestone-1-master-repair-register-r139.txt).

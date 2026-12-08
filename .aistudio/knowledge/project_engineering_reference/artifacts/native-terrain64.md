@@ -1,6 +1,6 @@
 # R114 — NARE v3 binary64 elevation storage contract
 
-**Current checkpoint:** [R130 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R130 evidence.
+**Current checkpoint:** [R138 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R138 evidence.
 
 **Status: Implemented codec, construction writer and experimental native reader/patch adapter, uncommitted (R115).** Existing deployed NARE v1 national/city assets unchanged; no recovered original DEM or physical acceptance. Production terrain residency, collision, RHE1/RHE2 and geoid migration remain planned. Strict full-engine compliance FAIL/BLOCKED. [Roadmap](physical-world-roadmap.md) · [Precision audit](numeric-precision-audit.md) · [Renderer ADR](native-renderer64.md).
 
@@ -62,3 +62,22 @@ Native terrain surface now imports shared spatial geometry; renderer and physics
 ## R123 — solid terrain and visible-overlay separation
 
 Native terrain64 emits explicitly solid bed triangles. Shared index admits visual-only surfaces for visible queries while excluding them before physical depth arbitration. In both actual synthetic-baker grids, controlled 2 m raised overlay gives visible ray ~18 m and physical solid bed ~20 m from same origin; exact bed primitive/depth unchanged. This is no actual water level, tide, bathymetry correction or actor traversal claim. Existing strict legacy v1 rejection and explicit datum control retained. See [native physical](native-physical64.md#r123--physical-participation-and-finite-civil-strips).
+
+
+## R136 — represented native terrain axes
+
+Represented-axis lookup now shares exact source node coordinates with patch assembly; two collapsed-axis controls reject and 18 node queries return stored elevations exactly. See full contract and explicit rounding/performance limitations in the audit.
+
+[Audit](r136-terrain-axis-audit.md) · [Evidence](r136-terrain-axis-evidence.txt) · [Current handoff](continuation-state.md) · [Full register](milestone-1-master-repair-register-r136.txt).
+
+
+## R137 — scoped continuation
+
+Grid read/coordinates/sample, WGS84 projection and patch construction now explicitly require FE_TONEAREST. Each datum callback is checked immediately before its output is projected. Caller mode is never silently reset. The exact axis arithmetic, source samples and bilinear/triangle separation are unchanged. [Audit](r137-terrain-rounding-audit.md) · [Evidence](r137-terrain-rounding-evidence.txt) · [Complete register](milestone-1-master-repair-register-r137.txt).
+
+
+## R138 — scoped continuation
+
+R137 terrain guards remain unchanged; R138 now enforces their rounding contract on spatial consumers and renderer entry. Fresh terrain suite passes all three configurations. No source elevation replacement.
+
+[Audit](r138-spatial-role-audit.md) · [Evidence](r138-spatial-role-evidence.txt) · [Full register](milestone-1-master-repair-register-r138.txt).

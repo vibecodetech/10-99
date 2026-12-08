@@ -1,6 +1,18 @@
 # Architecture decisions and documentation changelog
 
-**Current checkpoint:** [R130 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R130 evidence.
+**Current checkpoint:** [R142 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R142 evidence.
+
+## R142 — scoped update
+
+R142 rejects empty L3 replacements rather than treating them as silent removals; retained snapshot identity unchanged. [Audit](r142-release-audit.md) · [Evidence](r142-release-evidence.txt).
+
+## R141 — current scoped update
+
+R141 decision: preserve R64CHK1 format; verify independently expected exact asset bytes and extent in bounded buffer before structural decode. Dependency-free native standard SHA256 with independent hashlib oracle; no cryptographic certification or trusted registry claim. [Audit and tests](r141-asset-admission-audit.md).
+
+## R140 — current scoped update
+
+R140 decision: distinct L2 reference format rather than repurposing camera-bearing diagnostic R64SCN2; preserve explicit roles and feature keys, expected manifest identity, bounded counts, use shared spatial admission. Single-owner lifetime is noncopyable/nonmovable. No format migration, authenticity, concurrency or crash-recovery claim. [Audit](r140-chunk-audit.md) · [Evidence](r140-chunk-evidence.txt) · [Full register](milestone-1-master-repair-register-r140.txt).
 
 ## R116 — current scope
 
@@ -175,3 +187,55 @@ R129 adds bounded anchored station reconciliation and a reproducible legacy sour
 ## R130 — retained native source recovery
 
 R130 fixes source-audit input admission, recovers exact historical catalogue manifest bytes, and inventories 634 retained native road IDs. Full original PBF/catalogue access remains blocked; no surveyed corridor or live gameplay claim. See [R130 source recovery](retained-corridor-evidence.md) for source identity, manual dependencies, fresh tests and closure gates.
+
+
+## R131 — retained evidence replay and release audit
+
+R131 decision: replay the actual extractor rather than maintain a parallel Python width formula or accept a provenance label independently of numeric value. Global exact represented-value contract; mismatches explicitly reject, historical policy differences require review. No physical survey inference.
+
+
+## R132 — shared native road metadata admission
+
+R132 decision: centralize the actual producer metadata projection in roadRecordSemantics.mjs; compare explicit absence and value for each known metadata field in native catalogue construction, reader and retained audit. Preserve current extractor policy and field order; do not infer source truth from shared validation or rehashed bytes. No legacy production pack rewrite.
+
+
+## R133 — canonical source admission and preservation
+
+R133 reproduces R132 accepting rehashed NDJSON with conflicting duplicate bridge keys. Replace all schema-1 catalogue read boundaries with fatal UTF-8/canonical JSON and LF row admission; manifest, membership, overview/search and NDJSON all validated. Synthetic PBF round trips and malformed controls PASS; 634 retained roads and 97-pack census replay exactly. New 20-record source registry: 5 repository bytes verified, 15 blocked, no invented backup links. Fresh 21/21 native configurations, 407,304 orientation checks, 10 source-only geometry fixtures, manifest recovery, 14 Python audit methods, world 5,382/5,382 and release PASS. Strict precision FAIL; original-source bytes BLOCKED, locked app/browser/GPU/actor/owner NOT RUN. No permanent world/runtime/dependency/release changes or phase advancement.
+
+[Audit](r133-catalogue-audit.md) · [Source registry and owner recovery policy](source-registry.md) · [Current handoff](continuation-state.md) · [Full register](milestone-1-master-repair-register-r133.txt).
+
+## R134 — current source identity continuation
+
+ADR R134: remove hash/reopen double reads, validate the exact consumed artifact bytes and require acyclic source provenance. Preserve schema-1 encoding and prior evidence. No new dependency.
+
+[Audit](r134-source-identity-audit.md) · [Current handoff](continuation-state.md) · [Complete register](milestone-1-master-repair-register-r134.txt).
+
+
+## R135 — spatial source membership
+
+ADR R135: require spatial membership consistency in writer and read admission, retain historical grid/format and POI cardinality limitation. Avoid inferred geometry and location-specific IDs. See [audit and contracts](r135-spatial-membership-audit.md), [evidence](r135-spatial-membership-evidence.txt), [current handoff](continuation-state.md).
+
+
+## R136 — represented native terrain axes
+
+R136 replaces approximate inverse grid index with exact-node bracketing over represented coordinates. Reject collapsed axes rather than nudging or widening bounds; retain original samples and source geometry. No new dependency or schema.
+
+[Audit](r136-terrain-axis-audit.md) · [Evidence](r136-terrain-axis-evidence.txt) · [Current handoff](continuation-state.md) · [Full register](milestone-1-master-repair-register-r136.txt).
+
+
+## R137 — scoped continuation
+
+Decision R137: enforce existing FE_TONEAREST execution contract at terrain and geodesy API boundaries and after datum callbacks. Reject rather than reset caller state; retain previous orientation and corridor guards. No silent fallback, no new data or dependency. [Audit](r137-terrain-rounding-audit.md) · [Evidence](r137-terrain-rounding-evidence.txt) · [Complete register](milestone-1-master-repair-register-r137.txt).
+
+
+## R138 — scoped continuation
+
+ADR R138: extend existing nearest-rounding guard to shared spatial owner and renderer entry; do not silently mutate caller FP state. Version diagnostic scene packet rather than silently changing legacy bytes: v1 implicit solid, v2 explicit role, no unknown-role fallback. Keep L2 transactional persistence separate.
+
+[Audit](r138-spatial-role-audit.md) · [Evidence](r138-spatial-role-evidence.txt) · [Full register](milestone-1-master-repair-register-r138.txt).
+
+
+## R139 — resident geometry and diagnostic frame shape
+
+Decision: use revision-checked whole-chunk replacement and shared immutable index before optimizing incremental BVH; reject ambiguous operations, no mutation on failure. [Audit](r139-residency-audit.md) · [Evidence](r139-residency-evidence.txt) · [Full register](milestone-1-master-repair-register-r139.txt).

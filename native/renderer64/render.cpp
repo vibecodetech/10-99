@@ -1,5 +1,5 @@
 // File: native/renderer64/render.cpp — camera-ray generation and frame assembly.
-// L3 experimental reference renderer. Depends render.hpp, cameraBasis.hpp and stdlib;
+// L3 experimental reference renderer. Depends render.hpp, cameraBasis.hpp, ../math64/roundingMode.hpp and stdlib;
 // consumed by main.cpp and tests/native/renderer64_test.cpp. Owns no retained state; returns
 // per-pixel binary64 radiance and ray distance, uint64 ID. No display encoding,
 // atmospheric integration, textures, shadows, input or actual gameplay.
@@ -7,10 +7,13 @@
 // camera before allocating. Deterministic single-thread sampling at pixel centres.
 // Tests scripts/testRenderer64.py; ADR artifacts/native-renderer64.md.
 #include "render.hpp"
+#include "../math64/roundingMode.hpp"
 #include "cameraBasis.hpp"
 #include <numbers>
 namespace r64 {
 Frame render(const Scene& scene,const Camera& c,std::uint64_t w,std::uint64_t h){
+    // Enforce the spatial execution contract before camera arithmetic or allocation.
+    math64::requireNearestRounding();
     // Explicit reference allocation limit; not a world extent limit.
     if(w==0||h==0||w>4096||h>4096||w*h>4'194'304||
        !finite(c.origin)||!finite(c.forward)||!finite(c.up)||

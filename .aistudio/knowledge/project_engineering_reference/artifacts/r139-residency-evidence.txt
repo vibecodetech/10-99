@@ -1,0 +1,110 @@
+R139 actual captured audit and regression evidence — 2026-12-08 America/Belize
+Baseline tree:
+ff042531565f02490bbaaa9e2b98c34b9aa36411
+Baseline checksum totals:
+   78 ../../evidence/baseline-package.log
+ 1186 ../../evidence/baseline-files.log
+ 1264 total
+R138 malformed frame reproduction (exit 1):
+R138 accepted frame 2x2 with one pixel; wrote 64 bytes
+Prior renderer regression:
+SCENE_ROLE_PACKET64 PASS four coordinate frames, exact octets and replay, visible/solid depth, legacy v1, 28 malformed controls
+PACKET offset=0 delta_m=0.00099999999999944578 id=1152921504606846976
+PACKET offset=6378137 delta_m=0.0010000001639127731 id=1152921504606846976
+PACKET offset=384400000 delta_m=0.00099998712539672852 id=1152921504606846976
+ARCHIVED TRIANGLE b_375485568 depth_m=19.999999999989033 expected_m=20
+PACKET PASS: three translated cases, archived source triangle, seven malformed controls
+Native matrix status (0 PASS):
+Civil64 clang 0
+Civil64 gcc 0
+Civil64 sanitize 0
+Corridor64 clang 0
+Corridor64 gcc 0
+Corridor64 sanitize 0
+CorridorEvidence64 clang 0
+CorridorEvidence64 gcc 0
+CorridorEvidence64 sanitize 0
+Orientation2d clang 0
+Orientation2d gcc 0
+Orientation2d sanitize 0
+Renderer64 clang 0
+Renderer64 gcc 0
+Renderer64 sanitize 0
+Support64 clang 0
+Support64 gcc 0
+Support64 sanitize 0
+Terrain64 clang 0
+Terrain64 gcc 0
+Terrain64 sanitize 0
+Final renderer reruns (0 PASS):
+clang 0
+gcc 0
+sanitize 0
+Renderer gcc:
+FRAME_SHAPE64 PASS four malformed frame controls
+SCENE_ROLE_PACKET64 PASS four coordinate frames, exact octets and replay, visible/solid depth, legacy v1, 28 malformed controls
+RESIDENT_GEOMETRY64 PASS four frames, 28 rollback controls, replacement, eviction, reload, retained leases
+PACKET PASS: three translated cases, archived source triangle, seven malformed controls
+Renderer clang:
+FRAME_SHAPE64 PASS four malformed frame controls
+SCENE_ROLE_PACKET64 PASS four coordinate frames, exact octets and replay, visible/solid depth, legacy v1, 28 malformed controls
+RESIDENT_GEOMETRY64 PASS four frames, 28 rollback controls, replacement, eviction, reload, retained leases
+PACKET PASS: three translated cases, archived source triangle, seven malformed controls
+Renderer sanitize:
+FRAME_SHAPE64 PASS four malformed frame controls
+SCENE_ROLE_PACKET64 PASS four coordinate frames, exact octets and replay, visible/solid depth, legacy v1, 28 malformed controls
+RESIDENT_GEOMETRY64 PASS four frames, 28 rollback controls, replacement, eviction, reload, retained leases
+PACKET PASS: three translated cases, archived source triangle, seven malformed controls
+Independent orientation:
+../../evidence/native/Orientation2d-clang.log:ORIENTATION64 PASS oracle_rows=22628 permutations=135768 domain_rejections=4 rounding_rejections=3
+../../evidence/native/Orientation2d-gcc.log:ORIENTATION64 PASS oracle_rows=22628 permutations=135768 domain_rejections=4 rounding_rejections=3
+../../evidence/native/Orientation2d-sanitize.log:ORIENTATION64 PASS oracle_rows=22628 permutations=135768 domain_rejections=4 rounding_rejections=3
+Source/world:
+=== road-semantics ===
+Road semantics and milepost provenance fixtures verified
+=== civil-source-evidence ===
+Civil source evidence and finite chunk coverage fixtures PASS
+Civil persisted evidence validation fixtures PASS
+=== terrain-source-detail ===
+Terrain source resolution, cross-tile interpolation and immutable archive fixtures PASS
+=== elevation-baker-staging ===
+ELEVATION_BAKER_STAGING_PASS {"preserved":4,"ioPreserved":3,"successful":4,"idempotent":4,"tiles":50}
+=== asset-batch-publication ===
+ASSET_BATCH_PUBLICATION_PASS rollback_existing=1 rollback_new=1 recovery_retained=1 symlink_rejected=1 idempotent=3 staging_failure=1 published_cleanup_failure=1
+=== civil-relations ===
+Civil relation member assembly, independent coverage and persisted validation PASS
+=== site-source-evidence ===
+Native architecture/water source evidence PASS: original parts, entrances, indoor levels, wetland distinction, relation holes and negative controls
+=== osm-pbf-extraction ===
+Actual PBF decoder/extractor PASS: raw + zlib, signed offsets, native tags/precision, cycleway, cross-cell canals, complete local areas, untagged relation members, architecture, shared entrance identity/dimensions lossless catalogue round-trip, conflict and rehashed membership rejection, canonical manifest/table admission, byte substitution control, wrong-cell producer/full/selected reader, five other exact-coverage families and displaced-bounds producer/reader controls, and four corrupt-input controls
+=== catalogue-json ===
+Catalogue JSON PASS: 8 malformed byte/value controls, 4 framing controls, canonical multi-block UTF-8, empty table and four exact-byte mismatch controls
+=== covered-waterway-overview ===
+Covered overview exact migration, exposed ownership and immutable input PASS
+=== native-catalogue-manifest-recovery ===
+Native catalogue manifest exact-byte recovery PASS: identity, immutable source, existing-output, wrong digest and malformed contract
+=== release-identity ===
+Release identity regression PASS
+=== building-height ===
+Building height provenance, units and independent storeys verified
+=== building-storey-plan ===
+Building storey plan regression PASS
+Release version PASS: 0.1.130-alpha
+Verified packaged world: 6 artifact files, 5382 chunk records; failures=0
+Python:
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 3.656s
+
+OK
+PRECISION INVENTORY PASS: native narrowing, legacy and v3 independent controls
+Replays:
+census.json identical
+retained-replay.json identical
+registry.json identical
+Precision:
+STRICT 64-BIT COMPLIANCE: FAIL/BLOCKED
+Remote/access:
+GitHub engineering/smoke-remediation SHA 0f2a89b400005b5f8d55300fcfce1fae898c975b; Cloudflare build 429c5430-205e-4c1a-af17-82f2f8527577 SUCCESS same commit, stopped 2026-12-08T16:18:23.672Z. No served browser test. Accessible Project list 28 entries, no original PBF/catalogue filename. Both original Library raw materialization attempts denied; no artifacts returned. Seven 10-99 reporting automations paused; no changes.
+Map:
+Wrote .aistudio/knowledge/project_engineering_reference/artifacts/generated-file-map.md for 863 authored files.

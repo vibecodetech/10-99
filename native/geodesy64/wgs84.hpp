@@ -3,6 +3,7 @@
 // Depends math64/vec3.hpp shared vector contract; consumed by wgs84.cpp,
 // terrain64/surface.cpp and native terrain tests. Input degrees and *ellipsoid*
 // metres, output ECEF metres, binary64. Reject invalid coordinates/overflow.
+// R137 rejects non-nearest rounding without modifying the caller mode.
 // No geoid inference, datum conversion, lunar model or inverse transform.
 // Tests scripts/testTerrain64.py; artifacts/native-terrain64.md. Experimental.
 #pragma once

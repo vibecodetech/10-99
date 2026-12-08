@@ -2,7 +2,10 @@
 """File: scripts/testRenderer64.py — native renderer compilation and regression.
 Engineering tool; owns temporary executable only, not the game or GPU runtime.
 Depends C++20 compiler (CXX or g++), native/spatial64/triangleIndex.cpp and native/renderer64/render.cpp,
-tests/native/renderer64_test.cpp, packet.cpp/main.cpp, test_renderer64_packet.py; consumed by R113 renderer validation/ADR.
+tests/native/renderer64_test.cpp, sceneRolePacket64_test.cpp, packet.cpp/main.cpp,
+physics64/support.cpp, residency64/residentGeometry.cpp, residentGeometry64_test.cpp,
+persistence64/chunkGeometry.cpp, persistence64/authenticatedChunk.cpp, io64/sha256.cpp,
+chunkGeometry64_test.cpp, chunkDigest64_test.cpp, test_renderer64_packet.py; consumed by R113 renderer validation/ADR.
 CLI --sanitize; fail immediately on undefined behavior (R115). Doubles in
 metres, test timing in ms. No network or permanent
 writes. Compile with strict warnings and disabled fast-math/contraction; fails
@@ -11,6 +14,7 @@ Tests: self invokes executable fixtures; artifacts/native-renderer64.md.
 Status: Experimental reference validation, separate from web release build.
 """
 import argparse
+import hashlib
 import os
 from pathlib import Path
 import subprocess
@@ -36,6 +40,32 @@ def main():
         subprocess.run([compiler, '--version'], check=True)
         subprocess.run([compiler, *flags, *sources, '-o', str(executable)], cwd=root, check=True)
         subprocess.run([str(executable)], cwd=root, check=True)
+        # Role-aware interchange is independently encoded and exercised through
+        # the same visible/physical triangle index, including historical v1.
+        role_test=Path(temp)/'scene-role-test'
+        subprocess.run([compiler,*flags,*sources[:2],'native/renderer64/packet.cpp',
+                        'native/physics64/support.cpp','tests/native/sceneRolePacket64_test.cpp',
+                        '-o',str(role_test)],cwd=root,check=True)
+        subprocess.run([str(role_test)],cwd=root,check=True)
+        # Exercise immutable physical/render residency through real decoded roles.
+        resident_test=Path(temp)/'resident-geometry-test'
+        subprocess.run([compiler,*flags,*sources[:2],'native/renderer64/packet.cpp',
+                        'native/physics64/support.cpp','native/residency64/residentGeometry.cpp',
+                        'tests/native/residentGeometry64_test.cpp','-o',str(resident_test)],cwd=root,check=True)
+        subprocess.run([str(resident_test)],cwd=root,check=True)
+        # Independent SHA-256 oracle covers padding boundaries, high-bit bytes and large messages.
+        oracle=Path(temp)/'digest-oracle.txt'
+        lengths=[*range(256), 511, 512, 513, 4096, 65536, 1000000]
+        oracle.write_text(''.join(f'{n} {hashlib.sha256(bytes((i*131+i//7+19)%256 for i in range(n))).hexdigest()}\n' for n in lengths),encoding='ascii')
+        digest_test=Path(temp)/'chunk-digest-test'
+        subprocess.run([compiler,*flags,'native/io64/sha256.cpp','tests/native/chunkDigest64_test.cpp','-o',str(digest_test)],cwd=root,check=True)
+        subprocess.run([str(digest_test),str(oracle)],cwd=root,check=True)
+        # Exercise actual temporary L2 file roundtrip, rejection and L3 reload.
+        chunk_test=Path(temp)/'chunk-geometry-test'
+        subprocess.run([compiler,*flags,*sources[:2],'native/physics64/support.cpp',
+                        'native/residency64/residentGeometry.cpp','native/persistence64/chunkGeometry.cpp','native/persistence64/authenticatedChunk.cpp','native/io64/sha256.cpp',
+                        'tests/native/chunkGeometry64_test.cpp','-o',str(chunk_test)],cwd=root,check=True)
+        subprocess.run([str(chunk_test),str(Path(temp)/'fixture.r64chk')],cwd=root,check=True)
         # The standalone CLI is independently tested through lossless binary packets.
         cli=Path(temp)/'renderer64-cli'
         subprocess.run([compiler,*flags,*sources[:2],'native/renderer64/packet.cpp',

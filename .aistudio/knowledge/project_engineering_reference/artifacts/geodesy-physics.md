@@ -1,6 +1,6 @@
 # Geodesy, coordinate frames, movement and physical validation
 
-**Current checkpoint:** [R130 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R130 evidence.
+**Current checkpoint:** [R138 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R138 evidence.
 
 ## R116 — current scope
 
@@ -237,3 +237,22 @@ Owner directive: 64-bit mandatory everywhere, no 32-bit exception approved. See 
 R127 reproduces an exact-sign contract violation under a non-nearest FP mode: R126 yields +1 instead of zero for two identical represented points under FE_TOWARDZERO. New `std::fegetround()` guard rejects all unsupported modes before orientation arithmetic and leaves caller mode unchanged. New regression fails R126, passes R127; all 15 native configurations PASS, 407,304 rational oracle checks with zero mismatches, 3 rounding-mode controls per orientation configuration. Source-only 9 geometry + 3 units, world 5382/5382, release consistency, precision negative controls and synthetic recovery PASS. Strict precision FAIL; full locked R127 web/strict test/browser/GPU/actor gates NOT RUN. No geometry, assets, dependencies, version or deployment changes. Exact R122 GitHub/Cloudflare baseline verified. [Current handoff](continuation-state.md).
 
 [Complete R127 register](milestone-1-master-repair-register-r127.txt).
+
+
+## R136 — represented native terrain axes
+
+The native terrain grid now rejects collapsed represented axes and performs exact source-node sampling. This does not qualify source elevations or replace the native solid triangle index for support.
+
+[Audit](r136-terrain-axis-audit.md) · [Evidence](r136-terrain-axis-evidence.txt) · [Current handoff](continuation-state.md) · [Full register](milestone-1-master-repair-register-r136.txt).
+
+
+## R137 — scoped continuation
+
+WGS84 toEcef rejects non-nearest mode before projection; terrain patch assembly rejects leaked callback mode before further node work. No datum inference or physical actor integration. [Audit](r137-terrain-rounding-audit.md) · [Evidence](r137-terrain-rounding-evidence.txt) · [Complete register](milestone-1-master-repair-register-r137.txt).
+
+
+## R138 — scoped continuation
+
+TriangleIndex and renderer enforce the existing geodesy/terrain rounding contract. Physical probe inherits traceImpl guard. Diagnostic packet tests independently preserve visible/solid separation, not actor collision acceptance.
+
+[Audit](r138-spatial-role-audit.md) · [Evidence](r138-spatial-role-evidence.txt) · [Full register](milestone-1-master-repair-register-r138.txt).

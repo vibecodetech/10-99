@@ -5,6 +5,7 @@
 // Patch ranges inclusive node indices; binary64 ECEF metres, RGB; uint64 IDs.
 // Caller MUST supply source-height -> ellipsoid-height conversion, first unique
 // ID and explicit triangle budget. Reject invalid/polar/degenerate patches.
+// R137 requires round-to-nearest; datum callbacks must preserve the mode.
 // R123 terrain bed explicitly solid; no water overlay generation.
 // No downsampling. Bilinear Grid::sample is distinct from triangle visibility.
 // Tests scripts/testTerrain64.py; artifacts/native-terrain64.md. Experimental.

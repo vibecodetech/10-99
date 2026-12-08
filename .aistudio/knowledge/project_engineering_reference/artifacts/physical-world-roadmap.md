@@ -1,6 +1,18 @@
 # 10-99 — Owner-approved physical world and Earth–Moon roadmap
 
-**Current checkpoint:** [R130 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R130 evidence.
+**Current checkpoint:** [R142 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R142 evidence.
+
+## R142 — scoped update
+
+Phase 1 unchanged; local locked application validation recovered, strict precision and actual integration remain open. [Audit](r142-release-audit.md) · [Evidence](r142-release-evidence.txt).
+
+## R141 — current scoped update
+
+Phase 1 remains active. R141 completes scoped exact-byte admission; next connect qualified construction to trusted generation manifest, durable publication, production streaming and actors. [Audit and tests](r141-asset-admission-audit.md).
+
+## R140 — current scoped update
+
+Phase 1 still active. R140 adds reference L2 chunk persistence and stable L3 owner lifetime; authenticated assets, qualified geographical geometry and production integration remain outstanding. No formal phase credit. [Audit](r140-chunk-audit.md) · [Evidence](r140-chunk-evidence.txt) · [Full register](milestone-1-master-repair-register-r140.txt).
 
 ## R123 — Phase 1 active; civil physical admission
 
@@ -128,3 +140,50 @@ R129 adds bounded anchored station reconciliation and a reproducible legacy sour
 ## R130 — retained native source recovery
 
 R130 fixes source-audit input admission, recovers exact historical catalogue manifest bytes, and inventories 634 retained native road IDs. Full original PBF/catalogue access remains blocked; no surveyed corridor or live gameplay claim. See [R130 source recovery](retained-corridor-evidence.md) for source identity, manual dependencies, fresh tests and closure gates.
+
+
+## R132 — shared native road metadata admission
+
+R132 shared metadata admission is a Phase 1 source-integrity repair, not production road geometry or phase advancement. Original-source qualification, strict precision, cross-feature construction, role-aware persistence and actor acceptance remain open; [current handoff](continuation-state.md).
+
+
+## R133 — canonical source admission and preservation
+
+R133 reproduces R132 accepting rehashed NDJSON with conflicting duplicate bridge keys. Replace all schema-1 catalogue read boundaries with fatal UTF-8/canonical JSON and LF row admission; manifest, membership, overview/search and NDJSON all validated. Synthetic PBF round trips and malformed controls PASS; 634 retained roads and 97-pack census replay exactly. New 20-record source registry: 5 repository bytes verified, 15 blocked, no invented backup links. Fresh 21/21 native configurations, 407,304 orientation checks, 10 source-only geometry fixtures, manifest recovery, 14 Python audit methods, world 5,382/5,382 and release PASS. Strict precision FAIL; original-source bytes BLOCKED, locked app/browser/GPU/actor/owner NOT RUN. No permanent world/runtime/dependency/release changes or phase advancement.
+
+[Audit](r133-catalogue-audit.md) · [Source registry and owner recovery policy](source-registry.md) · [Current handoff](continuation-state.md) · [Full register](milestone-1-master-repair-register-r133.txt).
+
+## R134 — current source identity continuation
+
+Phase 1 remains active; no additional physical geometry or milestone acceptance. Recover qualified source boundaries and heights before admitting real native construction.
+
+[Audit](r134-source-identity-audit.md) · [Current handoff](continuation-state.md) · [Complete register](milestone-1-master-repair-register-r134.txt).
+
+
+## R135 — spatial source membership
+
+Phase 1 remains open. Correct source-cell ownership is necessary for construction but does not qualify road widths, height or actual physical mesh. No phase advancement. See [audit and contracts](r135-spatial-membership-audit.md), [evidence](r135-spatial-membership-evidence.txt), [current handoff](continuation-state.md).
+
+
+## R136 — represented native terrain axes
+
+Phase 1 remains open. Source-node integrity is a scoped native numerical repair, not independent terrain authority or road boundary qualification. No phase or milestone credit.
+
+[Audit](r136-terrain-axis-audit.md) · [Evidence](r136-terrain-axis-evidence.txt) · [Current handoff](continuation-state.md) · [Full register](milestone-1-master-repair-register-r136.txt).
+
+
+## R137 — scoped continuation
+
+Phase 1 remains open; scoped native numerical environment repair is not a completed physical acceptance requirement. Original source recovery, qualified boundaries, connected physical construction and actor integration remain priorities. [Audit](r137-terrain-rounding-audit.md) · [Evidence](r137-terrain-rounding-evidence.txt) · [Complete register](milestone-1-master-repair-register-r137.txt).
+
+
+## R138 — scoped continuation
+
+R138 establishes diagnostic role serialization and spatial execution consistency in Phase 1. No formal advancement; original source recovery/qualification, actual connected physical reconstruction, role-aware permanent storage/streaming, GPU/actor integration and actual acceptance remain gates.
+
+[Audit](r138-spatial-role-audit.md) · [Evidence](r138-spatial-role-evidence.txt) · [Full register](milestone-1-master-repair-register-r138.txt).
+
+
+## R139 — resident geometry and diagnostic frame shape
+
+Phase 1 stays active; scoped native residency reference advances physical integration foundation, not phase acceptance. [Audit](r139-residency-audit.md) · [Evidence](r139-residency-evidence.txt) · [Full register](milestone-1-master-repair-register-r139.txt).

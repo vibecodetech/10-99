@@ -1,6 +1,6 @@
 /**
  * File: scripts/narco/roadSemantics.mjs — road width, lanes and sidewalk evidence.
- * L1→L2 pure construction; depends on sourceLength.mjs; consumer belizeOsmExtractor.mjs.
+ * L1→L2 pure construction; depends on sourceLength.mjs; consumer roadRecordSemantics.mjs; tests/road-semantics.mjs.
  * Public roadSemantics(tags,fallback); SI metres and raw tag values.
  * Explicit width wins; invalid/ambiguous input uses labelled fallback.
  * v0.1.50 preserves service subtype and uses shared class-aware lane estimates.

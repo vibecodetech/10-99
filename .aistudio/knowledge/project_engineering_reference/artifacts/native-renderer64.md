@@ -1,6 +1,18 @@
 # R113 — Native binary64 renderer ADR and validation
 
-**Current checkpoint:** [R130 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R130 evidence.
+**Current checkpoint:** [R142 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R142 evidence.
+
+## R142 — scoped update
+
+Resident geometry snapshot remains intact on empty replacement rejection. [Audit](r142-release-audit.md) · [Evidence](r142-release-evidence.txt).
+
+## R141 — current scoped update
+
+R64SCN1/2 diagnostic bytes unchanged; authenticated L2 reader uses existing shared spatial admission, physical/render role parity regression preserved. [Audit and tests](r141-asset-admission-audit.md).
+
+## R140 — current scoped update
+
+Shared io64 geometry word transport extracted from R64SCN1/2; exact valid diagnostic bytes and existing roles are preserved, separate experimental R64CHK1 L2 codec uses same scalar operations. [Audit](r140-chunk-audit.md) · [Evidence](r140-chunk-evidence.txt) · [Full register](milestone-1-master-repair-register-r140.txt).
 
 ## R114 — current native binary64 migration contract
 
@@ -106,3 +118,15 @@ R122 replaces cancellation-sensitive 2x2 determinants in shared native vector cr
 ## R123 — rendering versus solid participation
 
 `TriangleIndex::trace` and `traceSurface` remain visible-domain queries. New `tracePhysicalSurface` applies explicit solid admission before depth selection; no separate narrowed geometry. Visible-only overlay remains visible; native physical support cannot use it. R64SCN1 scene packet stays byte-compatible and explicitly decodes legacy faces as solid; role-aware persistence/packet version remains unimplemented. Framebuffer output unchanged. Fresh renderer/terrain/support/civil GCC/Clang/nonrecovering ASan/UBSan configurations pass (12/12). No native GPU, transparency, gameplay camera or live browser claim. [Physical contract](native-physical64.md#r123--physical-participation-and-finite-civil-strips).
+
+
+## R138 — scoped continuation
+
+R64SCN2 header remains 128 bytes; each triangle is uint64 ID, uint64 role (1 solid, 2 visual_only), 12 binary64 values (A/B/C/RGB), 112 bytes total. readScene accepts legacy R64SCN1 (104-byte triangle, implicitly solid); writeScene writes v2 only, checks all roles and size before first byte. R64FRM1 unchanged. The reader rejects bad roles, trailing/truncated records. TriangleIndex/render retain geometry/camera admission. Not L2 storage or a crash-safe file publisher.
+
+[Audit](r138-spatial-role-audit.md) · [Evidence](r138-spatial-role-evidence.txt) · [Full register](milestone-1-master-repair-register-r138.txt).
+
+
+## R139 — resident geometry and diagnostic frame shape
+
+R64FRM1 writer checks bounded dimensions and exact cardinality before output; valid packet bytes unchanged. New residency fixture invokes real renderer. [Audit](r139-residency-audit.md) · [Evidence](r139-residency-evidence.txt) · [Full register](milestone-1-master-repair-register-r139.txt).

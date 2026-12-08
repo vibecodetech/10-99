@@ -1,6 +1,6 @@
 # 10-99 — permanent engineering constitution (unrestricted reference)
 
-**Current checkpoint:** [R130 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R130 evidence.
+**Current checkpoint:** [R142 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R142 evidence.
 
 ## R114 — current native binary64 migration contract
 
@@ -158,3 +158,26 @@ Owner directive: 64-bit mandatory everywhere, no 32-bit exception approved. See 
 ### R113 native migration governance
 
 Owner authorizes native platform replacement. All new physical numerical contracts use binary64 or higher. Maintain independent CPU reference, validate native compute capability and actual operations; no silent legacy precision fallback, no unapproved display encoding exception. Preserve legacy game until native replacement meets gameplay/physical/performance gates. Native source/header/test modules governed by SRP, truthful headers and C/C++ include plus manual link/symbol maps. [ADR](native-renderer64.md).
+
+
+## R133 — canonical source admission and preservation
+
+R133 reproduces R132 accepting rehashed NDJSON with conflicting duplicate bridge keys. Replace all schema-1 catalogue read boundaries with fatal UTF-8/canonical JSON and LF row admission; manifest, membership, overview/search and NDJSON all validated. Synthetic PBF round trips and malformed controls PASS; 634 retained roads and 97-pack census replay exactly. New 20-record source registry: 5 repository bytes verified, 15 blocked, no invented backup links. Fresh 21/21 native configurations, 407,304 orientation checks, 10 source-only geometry fixtures, manifest recovery, 14 Python audit methods, world 5,382/5,382 and release PASS. Strict precision FAIL; original-source bytes BLOCKED, locked app/browser/GPU/actor/owner NOT RUN. No permanent world/runtime/dependency/release changes or phase advancement.
+
+[Audit](r133-catalogue-audit.md) · [Source registry and owner recovery policy](source-registry.md) · [Current handoff](continuation-state.md) · [Full register](milestone-1-master-repair-register-r133.txt).
+
+## R134 — current source identity continuation
+
+Source bytes parsed must be the bytes hashed. Provenance graphs must resolve without cycles; no source truth is inferred solely from hash or graph consistency.
+
+[Audit](r134-source-identity-audit.md) · [Current handoff](continuation-state.md) · [Complete register](milestone-1-master-repair-register-r134.txt).
+
+
+## R137 — scoped continuation
+
+Continue explicit commit gate, verified source recovery hierarchy, complete historical record and separate scoped validation vs physical acceptance. [Audit](r137-terrain-rounding-audit.md) · [Evidence](r137-terrain-rounding-evidence.txt) · [Complete register](milestone-1-master-repair-register-r137.txt).
+
+
+## R139 — resident geometry and diagnostic frame shape
+
+R139 preserves explicit Commit gate, no permanent data eviction, scoped validation and full historical register. [Audit](r139-residency-audit.md) · [Evidence](r139-residency-evidence.txt) · [Full register](milestone-1-master-repair-register-r139.txt).

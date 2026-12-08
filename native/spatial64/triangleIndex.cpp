@@ -1,5 +1,5 @@
 // File: native/spatial64/triangleIndex.cpp — shared binary64 ray/BVH implementation.
-// Depends triangleIndex.hpp and stdlib; consumed by renderer and support query
+// Depends triangleIndex.hpp, projectedTriangleDepth.hpp, ../math64/roundingMode.hpp and stdlib; consumed by renderer and support query
 // through TriangleIndex. Owns no actor state or render resources; all bounds,
 // intersections and depth in binary64 metres, uint64 identity. R114 common
 // ray-aligned edge functions and one-ULP padded bounds retained unchanged.
@@ -12,6 +12,7 @@
 // Tests testRenderer64.py/testTerrain64.py/testSupport64.py; knowledge
 // native-physical64.md. Experimental, no production collision publication.
 #include "triangleIndex.hpp"
+#include "../math64/roundingMode.hpp"
 #include "projectedTriangleDepth.hpp"
 #include <algorithm>
 #include <unordered_set>
@@ -25,6 +26,8 @@ Vec3 maximum(Vec3 a,Vec3 b){return {std::max(a.x,b.x),std::max(a.y,b.y),std::max
 Vec3 center(const Triangle& t){return t.a+(t.b-t.a)*(1.0/3.0)+(t.c-t.a)*(1.0/3.0);}
 }
 TriangleIndex::TriangleIndex(std::vector<Triangle> triangles):triangles_(std::move(triangles)){
+    // Bounds, centroids and normals must use the same represented arithmetic as queries.
+    math64::requireNearestRounding();
     std::unordered_set<std::uint64_t> ids;
     // Invalid geometry is rejected instead of silently disappearing from the scene.
     for(const auto& t:triangles_){
@@ -136,6 +139,8 @@ SurfaceHit TriangleIndex::tracePhysicalSurface(Ray ray,double near_m,double far_
     return result;
 }
 Hit TriangleIndex::traceImpl(Ray ray,double near_m,double far_m,Vec3* normal,QueryDomain domain) const{
+    // Reject incompatible execution before any clipping or ray-chart arithmetic.
+    math64::requireNearestRounding();
     // Normalization belongs to the camera; reject a malformed external ray.
     if(!finite(ray.origin)||!finite(ray.direction)||std::abs(dot(ray.direction,ray.direction)-1.0)>1e-12||
        !std::isfinite(near_m)||!std::isfinite(far_m)||near_m<0||far_m<=near_m)

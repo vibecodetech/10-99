@@ -1,6 +1,18 @@
 # World persistence, data contracts and residency
 
-**Current checkpoint:** [R130 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R130 evidence.
+**Current checkpoint:** [R142 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R142 evidence.
+
+## R142 — scoped update
+
+Nonempty resident replacement enforced; explicit removal remains distinct. Existing authenticated L2 contract unchanged. [Audit](r142-release-audit.md) · [Evidence](r142-release-evidence.txt).
+
+## R141 — current scoped update
+
+R64CHK1 unchanged. Mandatory independently expected byte count and SHA256 at native residency preparation; same verified buffer decoded. Trusted registry/generation, atomic publication and crash recovery are still open. [Audit and tests](r141-asset-admission-audit.md).
+
+## R140 — current scoped update
+
+R64CHK1 reference stores exact geometry, IDs, roles and feature keys with expected construction-manifest reference. Codec and L2→L3 preparation tested with actual temporary files. Asset byte authentication, manifest resolution, atomic durable activation and production conversion are open. [Audit](r140-chunk-audit.md) · [Evidence](r140-chunk-evidence.txt) · [Full register](milestone-1-master-repair-register-r140.txt).
 
 ## R116 — current scope
 
@@ -183,3 +195,38 @@ R105 replaces immediate `getActiveChunksAround` with `stageActiveChunksAround`. 
 
 ### R108 recovery / R109 — transient byte identity
 The owned-buffer ledger tracks returned transient chunk backing-array identities, not L2 records, serialized extent sizes or IndexedDB ownership. It distinguishes warm/published resident bundles, staged candidates and deferred retired bundles; overlapping backing allocations count once in the total. Flushing or disposal releases logical owner references only. No persistent asset deletion, API fetching, physical memory reclamation or byte-budget admission claim.
+
+
+## R133 — canonical source admission and preservation
+
+R133 reproduces R132 accepting rehashed NDJSON with conflicting duplicate bridge keys. Replace all schema-1 catalogue read boundaries with fatal UTF-8/canonical JSON and LF row admission; manifest, membership, overview/search and NDJSON all validated. Synthetic PBF round trips and malformed controls PASS; 634 retained roads and 97-pack census replay exactly. New 20-record source registry: 5 repository bytes verified, 15 blocked, no invented backup links. Fresh 21/21 native configurations, 407,304 orientation checks, 10 source-only geometry fixtures, manifest recovery, 14 Python audit methods, world 5,382/5,382 and release PASS. Strict precision FAIL; original-source bytes BLOCKED, locked app/browser/GPU/actor/owner NOT RUN. No permanent world/runtime/dependency/release changes or phase advancement.
+
+[Audit](r133-catalogue-audit.md) · [Source registry and owner recovery policy](source-registry.md) · [Current handoff](continuation-state.md) · [Full register](milestone-1-master-repair-register-r133.txt).
+
+## R134 — current source identity continuation
+
+Per-artifact hash/parse binding is not a cross-file transaction or later path lease. No changes to permanent world, asset publication or residency.
+
+[Audit](r134-source-identity-audit.md) · [Current handoff](continuation-state.md) · [Complete register](milestone-1-master-repair-register-r134.txt).
+
+
+## R135 — spatial source membership
+
+Catalogue admission now checks membership against represented source geometry; no role-aware L2 persistence or cross-file isolation claim. See [audit and contracts](r135-spatial-membership-audit.md), [evidence](r135-spatial-membership-evidence.txt), [current handoff](continuation-state.md).
+
+
+## R137 — scoped continuation
+
+No stored asset, schema or payload changes. A failed native local patch is not returned; persistent and runtime transaction integration remains open. [Audit](r137-terrain-rounding-audit.md) · [Evidence](r137-terrain-rounding-evidence.txt) · [Complete register](milestone-1-master-repair-register-r137.txt).
+
+
+## R138 — scoped continuation
+
+R64SCN2 preserves physical participation through a diagnostic stream; writeScene validates packet bounds and roles, not atomic file publication. Legacy v1 remains explicitly all-solid. Persistent source lineage, stable feature IDs, transaction integrity and streaming remain unimplemented.
+
+[Audit](r138-spatial-role-audit.md) · [Evidence](r138-spatial-role-evidence.txt) · [Full register](milestone-1-master-repair-register-r138.txt).
+
+
+## R139 — resident geometry and diagnostic frame shape
+
+R139 is L3 only: snapshot leases survive replacement and eviction; no persistent writes, provenance authentication, crash recovery or concurrent transaction API. [Audit](r139-residency-audit.md) · [Evidence](r139-residency-evidence.txt) · [Full register](milestone-1-master-repair-register-r139.txt).

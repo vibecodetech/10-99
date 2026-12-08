@@ -7,6 +7,7 @@
 #include "../../native/physics64/support.hpp"
 #include "../../native/renderer64/render.hpp"
 #include <iostream>
+#include <cfenv>
 #include <iomanip>
 #include <utility>
 namespace {
@@ -18,6 +19,27 @@ Triangle floor(Vec3 o,double z,std::uint64_t id){return {o+Vec3{-2,-2,z},o+Vec3{
 }
 int main(){
     const Vec3 up{0,0,1};
+    // R138: geometry admission, shared trace and frame construction must
+    // enforce the same execution environment as native terrain and geodesy.
+    const TriangleIndex nearest({floor({},0,base)});
+    const r64::Ray ray{{0,0,2},{0,0,-1}};
+    int accepted=0;
+    for(int mode:{FE_DOWNWARD,FE_UPWARD,FE_TOWARDZERO}){
+        require(std::fesetround(mode)==0,"unable to set rounding mode");
+        const auto check=[&](auto operation){
+            try{operation();++accepted;}catch(const std::invalid_argument&){}
+            require(std::fegetround()==mode,"caller rounding mode changed");
+        };
+        check([&]{TriangleIndex({floor({},0,base)});});
+        check([&]{nearest.trace(ray,0,3);});
+        check([&]{nearest.traceSurface(ray,0,3);});
+        check([&]{nearest.tracePhysicalSurface(ray,0,3);});
+        check([&]{physics64::probe(nearest,ray.origin,up,3,.7);});
+        check([&]{r64::render(nearest,{ray.origin,ray.direction,{0,1,0},1,0,3},1,1);});
+        require(std::fesetround(FE_TONEAREST)==0,"unable to restore rounding mode");
+    }
+    std::cout<<"SPATIAL_ROUNDING accepted="<<accepted<<" expected=0 controls=18"<<std::endl;
+    require(accepted==0,"unsupported spatial rounding mode accepted");
     // R123: a visible overlay may be water, paint or another nonsolid
     // presentation layer. Preserve rendering but never let it shorten the
     // physical ray or win a physical depth tie. Exercise multiple BVH leaves.

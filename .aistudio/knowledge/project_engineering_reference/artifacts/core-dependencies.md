@@ -1,6 +1,18 @@
 # Core dependency map
 
-**Current checkpoint:** [R130 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R130 evidence.
+**Current checkpoint:** [R142 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R142 evidence.
+
+## R142 — scoped update
+
+Recovered 105 locked Linux x64 packages; no dependency version changes. Node22.16.0 local vs pinned22.23.5. [Audit](r142-release-audit.md) · [Evidence](r142-release-evidence.txt).
+
+## R141 — current scoped update
+
+New io64/sha256.cpp, persistence64/authenticatedChunk.cpp and chunkFormat.hpp; prepareChunk uses authenticated reader; testRenderer64.py/testCivil64.py explicitly link translation units. Python hashlib supplies independent oracle. Static map does not infer Python link commands; audit records these edges. [Audit and tests](r141-asset-admission-audit.md).
+
+## R140 — current scoped update
+
+New io64/geometryWords.hpp shared by diagnostic packet and persistence64/chunkGeometry.cpp; residency64/chunkAssetAdmission.hpp depends on chunkGeometry.hpp and residentGeometry.hpp. Renderer and civil scripts link actual codec, spatial and residency sources; see audit for manual link edges. [Audit](r140-chunk-audit.md) · [Evidence](r140-chunk-evidence.txt) · [Full register](milestone-1-master-repair-register-r140.txt).
 
 ## R115 — current native terrain integration
 
@@ -366,3 +378,50 @@ R129 adds bounded anchored station reconciliation and a reproducible legacy sour
 ## R130 — retained native source recovery
 
 R130 fixes source-audit input admission, recovers exact historical catalogue manifest bytes, and inventories 634 retained native road IDs. Full original PBF/catalogue access remains blocked; no surveyed corridor or live gameplay claim. See [R130 source recovery](retained-corridor-evidence.md) for source identity, manual dependencies, fresh tests and closure gates.
+
+
+## R132 — shared native road metadata admission
+
+R132 literal edges: belizeOsmExtractor, nativeSourceCatalogue, validateNativeSourceCatalogue and verifyRetainedRoadWidths -> roadRecordSemantics -> roadSemantics and roadWidthDefaults. Python auditRetainedCorridorEvidence invokes verifier via Node subprocess, not a static import; see [manual cross-language map](r132-road-semantics-audit.md).
+
+
+## R133 — canonical source admission and preservation
+
+R133 reproduces R132 accepting rehashed NDJSON with conflicting duplicate bridge keys. Replace all schema-1 catalogue read boundaries with fatal UTF-8/canonical JSON and LF row admission; manifest, membership, overview/search and NDJSON all validated. Synthetic PBF round trips and malformed controls PASS; 634 retained roads and 97-pack census replay exactly. New 20-record source registry: 5 repository bytes verified, 15 blocked, no invented backup links. Fresh 21/21 native configurations, 407,304 orientation checks, 10 source-only geometry fixtures, manifest recovery, 14 Python audit methods, world 5,382/5,382 and release PASS. Strict precision FAIL; original-source bytes BLOCKED, locked app/browser/GPU/actor/owner NOT RUN. No permanent world/runtime/dependency/release changes or phase advancement.
+
+[Audit](r133-catalogue-audit.md) · [Source registry and owner recovery policy](source-registry.md) · [Current handoff](continuation-state.md) · [Full register](milestone-1-master-repair-register-r133.txt).
+
+## R134 — current source identity continuation
+
+catalogueArtifactBytes -> node fs/crypto + sourceArchiveSnapshot; catalogueJson and validateNativeSourceCatalogue -> catalogueArtifactBytes. Python audit -> deque and strict sourceEvidenceJson; test_source_registry -> audit. See static map and audit for consumer links.
+
+[Audit](r134-source-identity-audit.md) · [Current handoff](continuation-state.md) · [Complete register](milestone-1-master-repair-register-r134.txt).
+
+
+## R135 — spatial source membership
+
+catalogueSpatialMembership.mjs imports sourceArchive.mjs, civilSourceCoverage.mjs, civilRelationEvidence.mjs, siteSourceEvidence.mjs; consumed by belizeOsmExtractor.mjs, nativeSourceCatalogue.mjs, validateNativeSourceCatalogue.mjs. Regression tests/osm-pbf-extraction.mjs. See [audit and contracts](r135-spatial-membership-audit.md), [evidence](r135-spatial-membership-evidence.txt), [current handoff](continuation-state.md).
+
+
+## R136 — represented native terrain axes
+
+`native/terrain64/grid.cpp` includes `gridAxis.hpp`; `surface.cpp` uses `Grid::coordinates` and `Grid::at`; `tests/native/terrain64_test.cpp` through `scripts/testTerrain64.py` verifies the real codec, grid, patch and support. See regenerated static map and audit for exact paths.
+
+[Audit](r136-terrain-axis-audit.md) · [Evidence](r136-terrain-axis-evidence.txt) · [Current handoff](continuation-state.md) · [Full register](milestone-1-master-repair-register-r136.txt).
+
+
+## R137 — scoped continuation
+
+New stdlib-only math64/roundingMode.hpp depends on <cfenv>/<stdexcept>; consumers grid.cpp, surface.cpp, wgs84.cpp. No new package or lockfile changes. [Audit](r137-terrain-rounding-audit.md) · [Evidence](r137-terrain-rounding-evidence.txt) · [Complete register](milestone-1-master-repair-register-r137.txt).
+
+
+## R138 — scoped continuation
+
+No new dependency. Native C++20 cfenv, bit and stream primitives, existing compilers and sanitizer. testRenderer64.py links packet/render/triangleIndex/support for independent role round-trip fixture. Existing JS lock unchanged.
+
+[Audit](r138-spatial-role-audit.md) · [Evidence](r138-spatial-role-evidence.txt) · [Full register](milestone-1-master-repair-register-r138.txt).
+
+
+## R139 — resident geometry and diagnostic frame shape
+
+No new external package. residentGeometry uses stdlib map/shared_ptr and native TriangleIndex; renderer test driver links it explicitly. [Audit](r139-residency-audit.md) · [Evidence](r139-residency-evidence.txt) · [Full register](milestone-1-master-repair-register-r139.txt).

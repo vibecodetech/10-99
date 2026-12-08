@@ -1,6 +1,18 @@
 # Software and world architecture
 
-**Current checkpoint:** [R130 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R130 evidence.
+**Current checkpoint:** [R142 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R142 evidence.
+
+## R142 — scoped update
+
+Resident owner enforces nonempty replacement, with separate explicit removals. [Audit](r142-release-audit.md) · [Evidence](r142-release-evidence.txt).
+
+## R141 — current scoped update
+
+L2 asset digest verification separated from structural geometry and L3 revision ownership; trusted expected identities supplied by caller; manifest trust and durable publication are separate unresolved gates. [Audit and tests](r141-asset-admission-audit.md).
+
+## R140 — current scoped update
+
+Experimental native L2 chunk codec and L3 preparation use separate ownership boundaries; stable owner lifetime prevents revision reset. No source acquisition, provenance authentication or permanent asset migration claimed. [Audit](r140-chunk-audit.md) · [Evidence](r140-chunk-evidence.txt) · [Full register](milestone-1-master-repair-register-r140.txt).
 
 ## R116 — current scope
 
@@ -217,3 +229,45 @@ Ready chunks -> `mergeResidentRoadBuildings` + `mergeResidentAccessRoads` -> `re
 ### R113 — native renderer reference (Experimental)
 
 `native/renderer64` contains independent binary64 geometry, immutable BVH, camera-ray frame generation and lossless packet interface, headless C++20 execution. No game import or release wiring; legacy Three.js path remains unchanged. Compute-first Vulkan FP64 acceleration is a conditional target. See [native renderer ADR](native-renderer64.md) for exact ownership, dependencies, consumers, packet and validation gates.
+
+
+## R133 — canonical source admission and preservation
+
+R133 reproduces R132 accepting rehashed NDJSON with conflicting duplicate bridge keys. Replace all schema-1 catalogue read boundaries with fatal UTF-8/canonical JSON and LF row admission; manifest, membership, overview/search and NDJSON all validated. Synthetic PBF round trips and malformed controls PASS; 634 retained roads and 97-pack census replay exactly. New 20-record source registry: 5 repository bytes verified, 15 blocked, no invented backup links. Fresh 21/21 native configurations, 407,304 orientation checks, 10 source-only geometry fixtures, manifest recovery, 14 Python audit methods, world 5,382/5,382 and release PASS. Strict precision FAIL; original-source bytes BLOCKED, locked app/browser/GPU/actor/owner NOT RUN. No permanent world/runtime/dependency/release changes or phase advancement.
+
+[Audit](r133-catalogue-audit.md) · [Source registry and owner recovery policy](source-registry.md) · [Current handoff](continuation-state.md) · [Full register](milestone-1-master-repair-register-r133.txt).
+
+## R134 — current source identity continuation
+
+Shared catalogueArtifactBytes module separates artifact identity from canonical framing and semantic admission; complete validator stages results until all gates finish.
+
+[Audit](r134-source-identity-audit.md) · [Current handoff](continuation-state.md) · [Complete register](milestone-1-master-repair-register-r134.txt).
+
+
+## R135 — spatial source membership
+
+R135 centralizes schema-1 grid identity/bounds and source membership admission in an offline module. No runtime authority change. See [audit and contracts](r135-spatial-membership-audit.md), [evidence](r135-spatial-membership-evidence.txt), [current handoff](continuation-state.md).
+
+
+## R136 — represented native terrain axes
+
+New pure native `terrain64/gridAxis.hpp` helper is private to `grid.cpp`; no runtime dependency or persistence change. Geometry continues to consume canonical coordinates and actual source-node heights.
+
+[Audit](r136-terrain-axis-audit.md) · [Evidence](r136-terrain-axis-evidence.txt) · [Current handoff](continuation-state.md) · [Full register](milestone-1-master-repair-register-r136.txt).
+
+
+## R137 — scoped continuation
+
+Shared native math execution guard is consumed by grid, WGS84 projection and patch assembly. Caller-owned datum transform must preserve mode. No runtime browser migration. [Audit](r137-terrain-rounding-audit.md) · [Evidence](r137-terrain-rounding-evidence.txt) · [Complete register](milestone-1-master-repair-register-r137.txt).
+
+
+## R138 — scoped continuation
+
+Shared math64 guard -> TriangleIndex construction/traceImpl and render entry. Scene packet codec is L3 diagnostic boundary only, not L2 world ownership. No separate spatial engine or geography-specific override.
+
+[Audit](r138-spatial-role-audit.md) · [Evidence](r138-spatial-role-evidence.txt) · [Full register](milestone-1-master-repair-register-r138.txt).
+
+
+## R139 — resident geometry and diagnostic frame shape
+
+Native L3 residency64 is separate from L2 storage, spatial64, rendering and physics; one immutable index serves both render and support. [Audit](r139-residency-audit.md) · [Evidence](r139-residency-evidence.txt) · [Full register](milestone-1-master-repair-register-r139.txt).

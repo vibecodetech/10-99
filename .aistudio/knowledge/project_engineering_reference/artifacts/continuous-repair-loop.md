@@ -1,6 +1,18 @@
 # 10-99 continuous reality-first development and smoke repair loop
 
-**Current checkpoint:** [R130 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R130 evidence.
+**Current checkpoint:** [R142 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R142 evidence.
+
+## R142 — scoped update
+
+Exact prior candidate audited, defect reproduced/repaired, full local locked application and native validation passed; explicit release authorization and remote receipt gate. [Audit](r142-release-audit.md) · [Evidence](r142-release-evidence.txt).
+
+## R141 — current scoped update
+
+R141 reproduced prior admission gap and repaired at shared L2/L3 boundary; complete previous register preserved. No phase advancement, production publication or owner smoke. [Audit and tests](r141-asset-admission-audit.md).
+
+## R140 — current scoped update
+
+R140 scoped prior-task audit completed; strict precision and original source authorization still fail/block. Prior R139 explicit release did not complete; R140 remains separate and uncommitted. [Audit](r140-chunk-audit.md) · [Evidence](r140-chunk-evidence.txt) · [Full register](milestone-1-master-repair-register-r140.txt).
 
 ## R114 — current native binary64 migration contract
 
@@ -167,3 +179,55 @@ MS1129 register added with 10 defect groups from 127 sampled frames of three rec
 R127 reproduces an exact-sign contract violation under a non-nearest FP mode: R126 yields +1 instead of zero for two identical represented points under FE_TOWARDZERO. New `std::fegetround()` guard rejects all unsupported modes before orientation arithmetic and leaves caller mode unchanged. New regression fails R126, passes R127; all 15 native configurations PASS, 407,304 rational oracle checks with zero mismatches, 3 rounding-mode controls per orientation configuration. Source-only 9 geometry + 3 units, world 5382/5382, release consistency, precision negative controls and synthetic recovery PASS. Strict precision FAIL; full locked R127 web/strict test/browser/GPU/actor gates NOT RUN. No geometry, assets, dependencies, version or deployment changes. Exact R122 GitHub/Cloudflare baseline verified. [Current handoff](continuation-state.md).
 
 [Complete R127 register](milestone-1-master-repair-register-r127.txt).
+
+
+## R131 — retained evidence replay and release audit
+
+R131 prior release exact audit and reproduced numeric evidence defect repaired; strict precision and raw-file gates remain open. No phase advancement; use canonical continuation state for next-task order.
+
+
+## R132 — shared native road metadata admission
+
+R132 reproduces five additional metadata inconsistencies and repairs the common producer contract; retained exact replay and rehashed catalogue tests pass. Prior-task gate remains open for sanitizer completion, source access, strict precision and physical acceptance. No phase advancement. [Audit](r132-road-semantics-audit.md).
+
+
+## R133 — canonical source admission and preservation
+
+R133 reproduces R132 accepting rehashed NDJSON with conflicting duplicate bridge keys. Replace all schema-1 catalogue read boundaries with fatal UTF-8/canonical JSON and LF row admission; manifest, membership, overview/search and NDJSON all validated. Synthetic PBF round trips and malformed controls PASS; 634 retained roads and 97-pack census replay exactly. New 20-record source registry: 5 repository bytes verified, 15 blocked, no invented backup links. Fresh 21/21 native configurations, 407,304 orientation checks, 10 source-only geometry fixtures, manifest recovery, 14 Python audit methods, world 5,382/5,382 and release PASS. Strict precision FAIL; original-source bytes BLOCKED, locked app/browser/GPU/actor/owner NOT RUN. No permanent world/runtime/dependency/release changes or phase advancement.
+
+[Audit](r133-catalogue-audit.md) · [Source registry and owner recovery policy](source-registry.md) · [Current handoff](continuation-state.md) · [Full register](milestone-1-master-repair-register-r133.txt).
+
+## R134 — current source identity continuation
+
+Both prior failures reproduced; scoped regressions pass. Strict precision and source recovery are still open; no formal phase advancement.
+
+[Audit](r134-source-identity-audit.md) · [Current handoff](continuation-state.md) · [Complete register](milestone-1-master-repair-register-r134.txt).
+
+
+## R135 — spatial source membership
+
+Reproduce wrong-cell assignment; verify both producer and full/selected readers. Preserve prior source and raw-access gates. See [audit and contracts](r135-spatial-membership-audit.md), [evidence](r135-spatial-membership-evidence.txt), [current handoff](continuation-state.md).
+
+
+## R136 — represented native terrain axes
+
+R136 reproduced both defects against the recovered prior code before replacing the numerical lookup and rerunning all native configurations. Prior source admission tests passed. Do not claim national terrain accuracy from controlled fixture results.
+
+[Audit](r136-terrain-axis-audit.md) · [Evidence](r136-terrain-axis-evidence.txt) · [Current handoff](continuation-state.md) · [Full register](milestone-1-master-repair-register-r136.txt).
+
+
+## R137 — scoped continuation
+
+R136 archive and exact tree verified, actual negative controls failed before repair and passed after repair. No phase advancement, owner smoke or commit. [Audit](r137-terrain-rounding-audit.md) · [Evidence](r137-terrain-rounding-evidence.txt) · [Complete register](milestone-1-master-repair-register-r137.txt).
+
+
+## R138 — scoped continuation
+
+R138 reproduced failing R137 spatial admission before repair, validated all native configurations and replayed geographical evidence. Next prioritize real source recovery and connected construction after auditing R138. No candidate commit absent authorization.
+
+[Audit](r138-spatial-role-audit.md) · [Evidence](r138-spatial-role-evidence.txt) · [Full register](milestone-1-master-repair-register-r138.txt).
+
+
+## R139 — resident geometry and diagnostic frame shape
+
+Fresh R138 regression and new frame-shape defect reproduced and fixed; next audit R139 transaction and its bounded ownership, then qualified construction. [Audit](r139-residency-audit.md) · [Evidence](r139-residency-evidence.txt) · [Full register](milestone-1-master-repair-register-r139.txt).

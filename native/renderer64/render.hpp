@@ -3,7 +3,7 @@
 // consumed by render.cpp and tests/native/renderer64_test.cpp. No GPU/display,
 // physics, streaming, world acquisition or gameplay. Cartesian metres, radians,
 // uint64 pixel dimensions, double RGB and ray distance; zero ID means sky.
-// Deterministic immutable input, bounded allocation; invalid input throws.
+// Deterministic immutable input, bounded allocation; invalid input or non-nearest rounding throws.
 // Forward/up must define a representable noncollinear basis; FOV scale must
 // be positive and finite. No fallback orientation for a degenerate camera.
 // Tests scripts/testRenderer64.py; ADR artifacts/native-renderer64.md.

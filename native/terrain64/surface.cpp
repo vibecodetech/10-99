@@ -1,18 +1,22 @@
 // File: native/terrain64/surface.cpp — bounded binary64 terrain triangulation.
 // L2/L3 adapter; owns temporary ECEF nodes and returned triangles. Depends
-// surface.hpp, geodesy64/wgs84.hpp; consumers native terrain tests and renderer
+// surface.hpp, geodesy64/wgs84.hpp, math64/roundingMode.hpp; consumers native terrain tests and renderer
 // Scene through returned Triangle vector. Explicit caller vertical datum transform;
 // no source assumptions, runtime IO, streaming, LOD, collision publication.
 // WGS84 degrees/metres, uint64 patch indices/IDs; each cell two outward solid triangles.
 // Reject invalid ranges/budgets, bad color, degenerate and polar patch geometry;
 // no hidden fallback or truncation. No global polar/antimeridian tessellator yet.
+// R137 rejects unsupported FP mode at entry and after each datum callback.
 // Tests scripts/testTerrain64.py; artifacts/native-terrain64.md. Experimental.
 #include "surface.hpp"
 #include "../geodesy64/wgs84.hpp"
+#include "../math64/roundingMode.hpp"
 #include <limits>
 namespace terrain64 {
 std::vector<r64::Triangle> buildPatch(const Grid& g,Patch p,const EllipsoidHeight& transform,
     std::uint64_t id,std::uint64_t budget,r64::Vec3 rgb){
+    // All generated nodes must use the same admitted numerical environment.
+    math64::requireNearestRounding();
     if(!transform||id==0||p.north_row>=p.south_row||p.west_col>=p.east_col||
        p.south_row>=g.height()||p.east_col>=g.width()||!r64::finite(rgb)||
        rgb.x<0||rgb.x>1||rgb.y<0||rgb.y>1||rgb.z<0||rgb.z>1)
@@ -39,7 +43,12 @@ std::vector<r64::Triangle> buildPatch(const Grid& g,Patch p,const EllipsoidHeigh
     for(auto r=p.north_row;r<=p.south_row;++r){
         for(auto c=p.west_col;c<=p.east_col;++c){
             const auto geo=g.coordinates(r,c);
-            nodes.push_back(geodesy64::toEcef(geo.lat,geo.lon,transform(geo,g.at(r,c))));
+            // A caller-supplied transform must not leak a different rounding
+            // mode into projection or subsequent geometry. Discard this local
+            // patch on violation, preserving caller-owned environment state.
+            const auto height=transform(geo,g.at(r,c));
+            math64::requireNearestRounding();
+            nodes.push_back(geodesy64::toEcef(geo.lat,geo.lon,height));
         }
     }
     auto emit=[&](r64::Vec3 a,r64::Vec3 b,r64::Vec3 c){

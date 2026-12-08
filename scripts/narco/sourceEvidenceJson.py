@@ -2,7 +2,8 @@
 """File: scripts/narco/sourceEvidenceJson.py — strict geographical evidence JSON.
 L1/L2 read-only audit boundary; owns decoded bytes/digest, not acquisition,
 geometry, source truth or datum conversion. Depends on stdlib json/hashlib/math.
-Consumers auditCorridorSourceReadiness.py, auditRetainedCorridorEvidence.py;
+Consumers auditCorridorSourceReadiness.py, auditRetainedCorridorEvidence.py,
+ auditSourceRegistry.py;
 controls tests/native/test_corridor_source_readiness.py and
  test_retained_corridor_evidence.py. Deterministic; duplicate object keys,
 nonfinite numbers, malformed WGS84 tuples or degenerate line shapes fail.

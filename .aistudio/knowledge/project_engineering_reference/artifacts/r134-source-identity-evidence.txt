@@ -1,0 +1,215 @@
+R134 recorded engineering evidence, 2026-12-08
+=== r133-race-reproduction.log ===
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Parsed road must belong to the verified byte stream
+    at file:///mnt/data/r134/work/10-99-R133/tests/osm-pbf-extraction.mjs:140:11
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 'Unverified replacement',
+  expected: 'Unverified replacement',
+  operator: 'notStrictEqual'
+}
+
+Node.js v22.16.0
+
+=== r133-cycle-reproduction.log ===
+F....
+======================================================================
+FAIL: test_circular_provenance (test_source_registry.RegistryTests.test_circular_provenance)
+Mutually dependent sources cannot establish independent origin.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/data/r134/work/10-99-R133/tests/native/test_source_registry.py", line 62, in test_circular_provenance
+    with self.assertRaisesRegex(ValueError, 'cycle'):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.008s
+
+FAILED (failures=1)
+
+=== r134-canonical.log ===
+Catalogue JSON PASS: 8 malformed byte/value controls, 4 framing controls, canonical multi-block UTF-8, empty table and four exact-byte mismatch controls
+
+=== r134-pbf.log ===
+Actual PBF decoder/extractor PASS: raw + zlib, signed offsets, native tags/precision, cycleway, cross-cell canals, complete local areas, untagged relation members, architecture, shared entrance identity/dimensions lossless catalogue round-trip, conflict and rehashed membership rejection, canonical manifest/table admission, byte substitution control, and four corrupt-input controls
+
+=== r134-python-all.log ===
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 1.717s
+
+OK
+PRECISION INVENTORY PASS: native narrowing, legacy and v3 independent controls
+
+=== source-world.log ===
+=== road-semantics ===
+Road semantics and milepost provenance fixtures verified
+=== civil-source-evidence ===
+Civil source evidence and finite chunk coverage fixtures PASS
+Civil persisted evidence validation fixtures PASS
+=== terrain-source-detail ===
+Terrain source resolution, cross-tile interpolation and immutable archive fixtures PASS
+=== elevation-baker-staging ===
+ELEVATION_BAKER_STAGING_PASS {"preserved":4,"ioPreserved":3,"successful":4,"idempotent":4,"tiles":50}
+=== asset-batch-publication ===
+ASSET_BATCH_PUBLICATION_PASS rollback_existing=1 rollback_new=1 recovery_retained=1 symlink_rejected=1 idempotent=3 staging_failure=1 published_cleanup_failure=1
+=== civil-relations ===
+Civil relation member assembly, independent coverage and persisted validation PASS
+=== site-source-evidence ===
+Native architecture/water source evidence PASS: original parts, entrances, indoor levels, wetland distinction, relation holes and negative controls
+=== osm-pbf-extraction ===
+Actual PBF decoder/extractor PASS: raw + zlib, signed offsets, native tags/precision, cycleway, cross-cell canals, complete local areas, untagged relation members, architecture, shared entrance identity/dimensions lossless catalogue round-trip, conflict and rehashed membership rejection, canonical manifest/table admission, byte substitution control, and four corrupt-input controls
+=== catalogue-json ===
+Catalogue JSON PASS: 8 malformed byte/value controls, 4 framing controls, canonical multi-block UTF-8, empty table and four exact-byte mismatch controls
+=== covered-waterway-overview ===
+Covered overview exact migration, exposed ownership and immutable input PASS
+=== native-catalogue-manifest-recovery ===
+Native catalogue manifest exact-byte recovery PASS: identity, immutable source, existing-output, wrong digest and malformed contract
+=== release-identity ===
+Release identity regression PASS
+=== building-height ===
+Building height provenance, units and independent storeys verified
+=== building-storey-plan ===
+Building storey plan regression PASS
+Release version PASS: 0.1.130-alpha
+Verified packaged world: 6 artifact files, 5382 chunk records; failures=0
+
+=== npm-offline.log ===
+npm error code ENOTCACHED
+npm error request to https://registry.npmjs.org/yoga-layout/-/yoga-layout-3.2.1.tgz failed: cache mode is 'only-if-cached' but no cached response is available.
+npm error A complete log of this run can be found in: /home/oai/.npm/_logs/2026-12-08T17_40_37_413Z-debug-0.log
+
+=== precision.log ===
+{
+  "files_scanned": {
+    "src": 429,
+    "scripts": 83,
+    "tests": 301,
+    "native": 31
+  },
+  "matching_lines_by_scope_category": {
+    "src": {
+      "rounding-review": 287,
+      "float32-or-lower": 81,
+      "integer-or-byte-storage": 48,
+      "shader-precision": 88,
+      "float64": 17
+    },
+    "scripts": {
+      "float32-or-lower": 11,
+      "float64": 9,
+      "rounding-review": 50,
+      "integer-or-byte-storage": 15
+    },
+    "tests": {
+      "rounding-review": 54,
+      "integer-or-byte-storage": 95,
+      "float64": 73,
+      "float32-or-lower": 105
+    },
+    "native": {
+      "float64": 136,
+      "float32-or-lower": 1
+    }
+  },
+  "runtime_float32_candidate_files": 26,
+  "assets": [
+    {
+      "path": "public/narco-world/regions/belize/elevation_belize.bin",
+      "version": 1,
+      "width": 384,
+      "height": 512,
+      "samples": 196608,
+      "bytes": 393264,
+      "bounds": [
+        15.699999809265137,
+        18.600000381469727,
+        -89.3499984741211,
+        -87.3499984741211
+      ],
+      "bounds_bits": 32,
+      "payload": "int16",
+      "scale_m": 0.10000000149011612,
+      "header_min_m": -3791.98974609375,
+      "header_max_m": 1083.9974365234375,
+      "decoded_min_m": -3276.800048828125,
+      "decoded_max_m": 1084.0000161528587,
+      "saturated_min_count": 821,
+      "saturated_max_count": 0
+    },
+    {
+      "path": "public/narco-world/regions/belize/elevation_belize_city.bin",
+      "version": 1,
+      "width": 256,
+      "height": 256,
+      "samples": 65536,
+      "bytes": 131120,
+      "bounds": [
+        17.440000534057617,
+        17.559999465942383,
+        -88.26000213623047,
+        -88.13999938964844
+      ],
+      "bounds_bits": 32,
+      "payload": "int16",
+      "scale_m": 0.10000000149011612,
+      "header_min_m": -87.10606384277344,
+      "header_max_m": 139.57595825195312,
+      "decoded_min_m": -87.10000129789114,
+      "decoded_max_m": 139.6000020802021,
+      "saturated_min_count": 0,
+      "saturated_max_count": 0
+    }
+  ],
+  "limitations": "Lexical inventory, including comments/strings. Native C/C++ tokens included; no claim of full semantic or vendor coverage. Strict failure is evidence of unresolved candidates, not proof that every match is an error."
+}
+STRICT 64-BIT COMPLIANCE: FAIL/BLOCKED
+
+=== remote-source-verification.txt ===
+Read-only GitHub and Cloudflare checks, 2026-12-08 America/Belize
+Branch engineering/smoke-remediation = 0f2a89b400005b5f8d55300fcfce1fae898c975b
+Cloudflare build 429c5430-205e-4c1a-af17-82f2f8527577 success; stopped 2026-12-08T16:18:23.672Z; exact SHA matched
+.aistudio/knowledge/project_engineering_reference/artifacts/recovered-native-source-manifest.json remote/local blob SHA 1b1a7a194fc86d1c5cb6fe4125b8e488e4a089d6 MATCH
+.aistudio/knowledge/project_engineering_reference/artifacts/uncommitted-native-source-manifest.json remote/local blob SHA 599ff7c2103f62e4d1615ce81b2f32689bb1d2a7 MATCH
+tests/data/native-civil-evidence.json remote/local blob SHA dfdcca1ac646d4de56aa817f36522bea7a79409a MATCH
+tests/data/native-sidewalk-context.json remote/local blob SHA e015908c56c0ed08097a45ca7e689086c1606882 MATCH
+tests/data/coney-native-crossing.json remote/local blob SHA 7667a4ad5aaa7d3d8a4837c1832b77f80c084be3 MATCH
+Project/conversation file list: 14 entries; no original PBF/catalogue name exposed. Library materialization of both original files: no artifacts, both “This Project file does not have an authorized raw-byte materialization path.”
+Hourly Engineering PAUSED, six historical 10-99 automations also paused; no changes.
+
+=== NATIVE MATRIX ===
+clang++	Civil64	0
+g++	Civil64	0
+sanitize	Civil64	0
+clang++	Corridor64	0
+g++	Corridor64	0
+sanitize	Corridor64	0
+clang++	CorridorEvidence64	0
+g++	CorridorEvidence64	0
+sanitize	CorridorEvidence64	0
+clang++	Orientation2d	0
+g++	Orientation2d	0
+sanitize	Orientation2d	0
+clang++	Renderer64	0
+g++	Renderer64	0
+sanitize	Renderer64	0
+clang++	Support64	0
+g++	Support64	0
+sanitize	Support64	0
+clang++	Terrain64	0
+g++	Terrain64	0
+sanitize	Terrain64	0
+
+=== ORIENTATION ===
+Independent exact-sign oracle: {-1: 9530, 0: 3569, 1: 9529}
+ORIENTATION64 PASS oracle_rows=22628 permutations=135768 domain_rejections=4 rounding_rejections=3
+Independent exact-sign oracle: {-1: 9530, 0: 3569, 1: 9529}
+ORIENTATION64 PASS oracle_rows=22628 permutations=135768 domain_rejections=4 rounding_rejections=3
+Independent exact-sign oracle: {-1: 9530, 0: 3569, 1: 9529}
+ORIENTATION64 PASS oracle_rows=22628 permutations=135768 domain_rejections=4 rounding_rejections=3

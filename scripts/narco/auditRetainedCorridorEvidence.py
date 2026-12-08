@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """File: scripts/narco/auditRetainedCorridorEvidence.py — retained native extracts.
 L1/L2 read-only source-readiness audit. Depends sourceEvidenceJson.py, Python
-stdlib, native-source-catalogue manifest and retained native road fixture
+stdlib, verifyRetainedRoadWidths.mjs (Node), native-source-catalogue manifest and retained native road fixture
 contracts; consumers continuation-state.md and source readiness tracker;
 controls tests/native/test_retained_corridor_evidence.py. Counts raw tags and
 explicit estimated/reported width bases, preserves complete record identity,
@@ -16,6 +16,7 @@ import hashlib
 from collections import Counter
 import json
 import re
+import subprocess
 from pathlib import Path
 from sourceEvidenceJson import read_evidence_json, validate_road_line, finite_number
 
@@ -129,6 +130,16 @@ def audit(manifest_path, extract_paths, focus_ids=(), original_pbf=None):
                     f'conflicting retained source record {identity}')
             signatures[identity], records[identity] = signature, road
             occurrences += 1
+    # Replay the complete extractor metadata contract once per unique record. A missing
+    # Node executable or a policy mismatch is an explicit failed admission.
+    verifier = Path(__file__).with_name("verifyRetainedRoadWidths.mjs")
+    try:
+        subprocess.run(["node", str(verifier)], input=json.dumps(list(records.values()), allow_nan=False),
+                       text=True, capture_output=True, check=True)
+    except subprocess.CalledProcessError as error:
+        raise ValueError(f"retained road semantic replay failed: {error.stderr.strip()}") from error
+    except OSError as error:
+        raise ValueError(f"retained road semantic verifier unavailable: {error}") from error
     bases, tags = Counter(), Counter()
     for road in records.values():
         bases[road['widthEvidence']['source']] += 1

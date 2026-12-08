@@ -1,6 +1,6 @@
 # Unified world construction — owner directive MS06
 
-**Current checkpoint:** [R130 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R130 evidence.
+**Current checkpoint:** [R138 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R138 evidence.
 
 ## R116 — current scope
 
@@ -163,3 +163,15 @@ R129 adds bounded anchored station reconciliation and a reproducible legacy sour
 ## R130 — retained native source recovery
 
 R130 fixes source-audit input admission, recovers exact historical catalogue manifest bytes, and inventories 634 retained native road IDs. Full original PBF/catalogue access remains blocked; no surveyed corridor or live gameplay claim. See [R130 source recovery](retained-corridor-evidence.md) for source identity, manual dependencies, fresh tests and closure gates.
+
+
+## R136 — represented native terrain axes
+
+Exact represented source node lookup is now shared with the native grid owner, but source interpolation remains distinct from physical triangle support. No new physical road or terrain asset generation.
+
+[Audit](r136-terrain-axis-audit.md) · [Evidence](r136-terrain-axis-evidence.txt) · [Current handoff](continuation-state.md) · [Full register](milestone-1-master-repair-register-r136.txt).
+
+
+## R137 — scoped continuation
+
+Patch assembly rejects unsupported FP mode including leaked datum callback before local geometry is returned. Existing civil topology and geographical sources unchanged. [Audit](r137-terrain-rounding-audit.md) · [Evidence](r137-terrain-rounding-evidence.txt) · [Complete register](milestone-1-master-repair-register-r137.txt).

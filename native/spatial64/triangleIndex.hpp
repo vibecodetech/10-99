@@ -5,7 +5,7 @@
 // Stable lowest ID on exact depth tie. Original face normal returned with hit.
 // R123 physical queries admit only explicitly solid faces; render queries see all.
 // No mutation, streaming, dynamic objects or broadphase contacts. Invalid input
-// throws. Tests testRenderer64.py, testTerrain64.py, testSupport64.py;
+// throws; construction and queries require round-to-nearest (R138). Tests testRenderer64.py, testTerrain64.py, testSupport64.py;
 // artifacts/native-physical64.md. Experimental reference index.
 #pragma once
 #include "geometry.hpp"

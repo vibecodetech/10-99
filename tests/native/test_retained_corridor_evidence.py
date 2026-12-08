@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """File: tests/native/test_retained_corridor_evidence.py — retained evidence audit.
 Engineering-only unittest; imports scripts/narco/auditRetainedCorridorEvidence.py
-and shared sourceEvidenceJson.py. Temporary manifest/extract records, no writes
+and shared sourceEvidenceJson.py; width replay via Node verifyRetainedRoadWidths.mjs. Temporary manifest/extract records, no writes
 outside test temp directories. Verifies provenance identity, raw tag retention,
 duplicate exact records, conflicting nodes/records, manifest claim distinction
 and malformed inputs. No survey, native runtime, or source acquisition. Units
@@ -29,9 +29,10 @@ class RetainedTest(unittest.TestCase):
         self.digest = 'a' * 64
         self.manifest.write_text(json.dumps({'source': {'sha256': self.digest, 'byteSize': 100}}))
         self.road = {'id': 'w_1', 'coords': [[1, 2], [2, 3]], 'sourceNodeIds': ['1', '2'],
-                     'sourceGeometryComplete': True, 'width': 7.2, 'lanes': 2,
+                     'sourceGeometryComplete': True, 'highway': 'primary', 'width': 7.2, 'lanes': 2,
+                     'name': '', 'ref': '', 'oneway': 'yes', 'bridge': False, 'surface': '',
                      'widthEvidence': {'source': 'osm_lanes_estimate', 'value': '2'},
-                     'sourceTags': {'lanes': '2', 'oneway': 'yes'}}
+                     'sourceTags': {'highway': 'primary', 'lanes': '2', 'oneway': 'yes'}}
 
     def write_extract(self, name, rows, source=None, chunk=False, claim=None):
         """Construct only a controlled archive fixture, never real source evidence."""
@@ -77,6 +78,47 @@ class RetainedTest(unittest.TestCase):
         bad = self.write_extract('b.json', [changed])
         with self.assertRaises(ValueError):
             audit(self.manifest, [first, bad])
+
+    def test_numeric_width_policy_replay(self):
+        """Reject numeric tampering, precedence, false class and fallback claims."""
+        variants = [dict(self.road, width=700), dict(self.road, highway='secondary'),
+                    dict(self.road, sourceTags=dict(self.road['sourceTags'], width='9')),
+                    dict(self.road, widthEvidence={'source': 'type_estimate', 'value': '7.2'})]
+        explicit = dict(self.road, width=3.048, widthEvidence={'source': 'osm_width', 'value': '10 ft'},
+                        sourceTags=dict(self.road['sourceTags'], width='10 ft'))
+        fallback = dict(self.road, width=3.6, widthEvidence={'source': 'type_estimate', 'value': '3.6'},
+                        sourceTags={'highway': 'primary', 'oneway': 'yes'})
+        del fallback['lanes']
+        # Check every supported width basis against the real producer policy.
+        for valid in (self.road, explicit, fallback):
+            self.assertEqual(audit(self.manifest, [self.write_extract('a.json', [valid])])['unique_road_ids'], 1)
+        variants.extend([dict(explicit, width=10), dict(fallback, width=9),
+                         dict(fallback, widthEvidence={'source': 'type_estimate', 'value': '9'})])
+        for invalid in variants:
+            with self.subTest(road=invalid), self.assertRaises(ValueError):
+                audit(self.manifest, [self.write_extract('a.json', [invalid])])
+
+    def test_full_producer_metadata_replay(self):
+        """Every independently stored metadata field must match its raw tags."""
+        changes = {'oneway': 'no', 'bridge': True, 'sidewalkRight': 'yes',
+                   'sidewalkLeft': 'yes', 'sidewalk': 'both', 'surface': 'gravel',
+                   'junction': 'roundabout', 'service': 'alley', 'name': 'Fake road',
+                   'ref': 'Fake ref'}
+        for field, value in changes.items():
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, 'semantic mismatch'):
+                audit(self.manifest, [self.write_extract('a.json', [dict(self.road, **{field: value})])])
+        missing = dict(self.road)
+        del missing['oneway']
+        with self.assertRaisesRegex(ValueError, 'semantic mismatch'):
+            audit(self.manifest, [self.write_extract('a.json', [missing])])
+        # Positive evidence: explicit direction, classification and side tags
+        # survive unchanged; this is not a physical sidewalk/bridge claim.
+        tagged = dict(self.road, name='English name', ref='A1', bridge=True,
+                      surface='concrete', junction='roundabout', sidewalkRight='yes')
+        tagged['sourceTags'] = dict(self.road['sourceTags'], **{
+            'name:en': 'English name', 'ref': 'A1', 'bridge': 'yes',
+            'surface': 'concrete', 'junction': 'roundabout', 'sidewalk:right': 'yes'})
+        self.assertEqual(audit(self.manifest, [self.write_extract('a.json', [tagged])])['unique_road_ids'], 1)
 
     def test_original_byte_identity(self):
         """Matching bytes are separate from actual decoding or survey certification."""

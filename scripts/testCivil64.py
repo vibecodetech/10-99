@@ -2,10 +2,11 @@
 """File: scripts/testCivil64.py — native civil construction integration fixture.
 Engineering CLI; consumes exact archived Craig Street record from the existing
 Belize pack, WGS84 analytic oracle and native civil/spatial/geodesy/renderer/
-physics sources, including native/civil64/stripFootprint.cpp, and
+physics, persistence64/chunkGeometry.cpp, persistence64/authenticatedChunk.cpp,
+io64/sha256.cpp and residency64/residentGeometry.cpp, including native/civil64/stripFootprint.cpp, and
 tests/native/civil64_test.cpp. Consumer native engineering audit.
 Builds temporary explicit boundary stations using archived width (unverified
-source dimension) and controlled 2 m ellipsoid heights. Does not persist geometry,
+source dimension) and controlled 2 m ellipsoid heights. Persists only controlled temporary test geometry, does not
 claim a survey, infer production widths, fetch sources or change permanent data.
 Degrees/metres, exact source SHA-256. Independent ECEF oracle. CXX and --sanitize;
 fail on fixture, compiler or assertion failure. Knowledge native-physical64.md.
@@ -73,12 +74,21 @@ def main():
               '-fno-omit-frame-pointer', '-no-pie'] if args.sanitize else ['-O3']
     sources = ['native/civil64/surfaceStrip.cpp', 'native/civil64/stripFootprint.cpp', 'native/geodesy64/wgs84.cpp',
                'native/spatial64/triangleIndex.cpp', 'native/physics64/support.cpp',
-               'native/renderer64/render.cpp', 'tests/native/civil64_test.cpp']
+               'native/renderer64/render.cpp', 'native/persistence64/chunkGeometry.cpp','native/persistence64/authenticatedChunk.cpp','native/io64/sha256.cpp',
+               'native/residency64/residentGeometry.cpp', 'tests/native/civil64_test.cpp']
     with tempfile.TemporaryDirectory(prefix='civil64-') as temp:
         data, exe = Path(temp) / 'road.txt', Path(temp) / 'civil64-test'
         fixture(root, data)
         subprocess.run([os.environ.get('CXX', 'g++'), *flags, *sources, '-o', str(exe)], cwd=root, check=True)
-        subprocess.run([str(exe), str(data)], cwd=root, check=True)
+        # Bind the temporary L2 fixture to an independently written evidence manifest.
+        # This records the controlled input assumptions, not a surveyed width or datum.
+        evidence = Path(temp) / 'construction.json'
+        evidence.write_text(json.dumps({'fixture_sha256': hashlib.sha256(data.read_bytes()).hexdigest(),
+                                        'source_feature': 'w_25977202', 'boundary_policy': 'controlled-derived',
+                                        'ellipsoid_height_m': 2, 'visual_overlay_offset_m': .025},
+                                       sort_keys=True, separators=(',', ':')), encoding='ascii')
+        digest = hashlib.sha256(evidence.read_bytes()).hexdigest()
+        subprocess.run([str(exe), str(data), str(Path(temp) / 'road.r64chk'), digest], cwd=root, check=True)
 
 
 if __name__ == '__main__':

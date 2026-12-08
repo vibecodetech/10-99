@@ -6,15 +6,22 @@
  * importNativeBelizeSource.mjs, validateNativeSourceCatalogue.mjs, tests/osm-pbf-extraction.mjs.
  * Public buildNativeSourceCatalogue, writeNativeSourceCatalogue, SOURCE_FAMILIES.
  * Native WGS84 degrees, source IDs, UTF-8 NDJSON and SHA-256; deterministic order.
+ * catalogueJson.mjs enforces exact JSON.stringify and LF row framing on read;
+ * catalogueArtifactBytes.mjs binds parsed bytes to writer digests.
  * Every distinct record is stored once per family. Per-chunk reference arrays
  * preserve extractor order exactly, including boundary membership. Conflicting
  * copies, duplicate membership and invalid source geometry fail explicitly.
  * Non-responsibilities: DEM acquisition, physical grade/survey, GPU residency.
+ * Road metadata is checked by roadRecordSemantics.mjs; tests/osm-pbf-extraction.mjs.
+ * R135: catalogueSpatialMembership.mjs validates exact source-cell ownership;
+ * see r135-spatial-membership-audit.md.
  * Knowledge consolidated-repair-working.md; uncommitted; actual PBF validation required.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
+import {BELIZE_SOURCE_GRID,assertSourceMembership} from './catalogueSpatialMembership.mjs';
+import {assertNativeRoadSemantics} from './roadRecordSemantics.mjs';
 import {validateCivilChunkEvidence,validateCivilRegionEvidence} from './civilSourceValidation.mjs';
 import {validateSiteChunkEvidence,validateSiteRegionEvidence} from './siteSourceValidation.mjs';
 import {validateBuildingEntranceBindings} from './buildingEntranceEvidence.mjs';
@@ -47,7 +54,11 @@ export function buildNativeSourceCatalogue(extracted){
    // Validate expensive native rings once, not once per intersected cell.
    if(family==='civilFeatures')validateCivilChunkEvidence({id,roads:[],civilFeatures:fresh},{civilFeatures:fresh.length},civilSeen);
    if(family==='siteFeatures')validateSiteChunkEvidence({id,siteFeatures:fresh},{siteFeatures:fresh.length},siteSeen);
-   if(family==='roads')validateCivilChunkEvidence({id,roads:fresh},{},new Map());
+   if(family==='roads'){
+    // Validate each unique record before persisting a source catalogue.
+    for(const road of fresh)assertNativeRoadSemantics(road);
+    validateCivilChunkEvidence({id,roads:fresh},{},new Map());
+   }
    if(family==='buildings')for(const b of fresh)if(Object.hasOwn(b,'mappedEntrances'))entranceBuildings.push(b);
    refs[family]=[...local];counts[family]+=local.size;
   }
@@ -56,6 +67,8 @@ export function buildNativeSourceCatalogue(extracted){
  const region={datasetId:'native-source-candidate',counts:extracted.stats,chunks:Object.fromEntries(Object.entries(chunks).map(([id,c])=>[id,{civilFeatures:c.refs.civilFeatures.length,siteFeatures:c.refs.siteFeatures.length}]))};
  validateCivilRegionEvidence(region,civilSeen);validateSiteRegionEvidence(region,siteSeen);
  validateBuildingEntranceBindings(entranceBuildings,siteSeen);
+ // Prevent wrong-cell source placement before any output file is created.
+ assertSourceMembership(BELIZE_SOURCE_GRID,chunks,tables);
  return {tables,chunks,counts};
 }
 /** Incremental writes avoid the giant single-string limit. File hashes bind

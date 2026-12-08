@@ -1,6 +1,18 @@
 # R112 — Mandatory binary64 precision audit and migration gate
 
-**Current checkpoint:** [R130 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R130 evidence.
+**Current checkpoint:** [R142 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R142 evidence.
+
+## R142 — scoped update
+
+Strict precision still FAIL; no lower precision exemptions. [Audit](r142-release-audit.md) · [Evidence](r142-release-evidence.txt).
+
+## R141 — current scoped update
+
+R141 SHA256 uses unsigned integer byte operations, not spatial narrowing; R64CHK1 binary64 unchanged. Strict whole-engine inventory remains FAIL (26 runtime candidates, 821 saturated legacy samples). [Audit and tests](r141-asset-admission-audit.md).
+
+## R140 — current scoped update
+
+R140 role-aware L2 native format preserves binary64 bits and uint64 identities. Strict inventory still fails (26 runtime candidate files, 262144 legacy samples, 821 saturated), not a global FP64 compliance claim. [Audit](r140-chunk-audit.md) · [Evidence](r140-chunk-evidence.txt) · [Full register](milestone-1-master-repair-register-r140.txt).
 
 ## R116 — current scope
 
@@ -84,3 +96,27 @@ R126 independently reconstructs R125 tree `9ef5df1df1563b89bea6d7feaf901af940e56
 R127 reproduces an exact-sign contract violation under a non-nearest FP mode: R126 yields +1 instead of zero for two identical represented points under FE_TOWARDZERO. New `std::fegetround()` guard rejects all unsupported modes before orientation arithmetic and leaves caller mode unchanged. New regression fails R126, passes R127; all 15 native configurations PASS, 407,304 rational oracle checks with zero mismatches, 3 rounding-mode controls per orientation configuration. Source-only 9 geometry + 3 units, world 5382/5382, release consistency, precision negative controls and synthetic recovery PASS. Strict precision FAIL; full locked R127 web/strict test/browser/GPU/actor gates NOT RUN. No geometry, assets, dependencies, version or deployment changes. Exact R122 GitHub/Cloudflare baseline verified. [Current handoff](continuation-state.md).
 
 [Complete R127 register](milestone-1-master-repair-register-r127.txt).
+
+
+## R136 — represented native terrain axes
+
+R136 fresh strict audit FAIL: 26 runtime review candidates, 262144 legacy samples, 821 saturated. Native represented-grid defect repaired without altering legacy or browser precision.
+
+[Audit](r136-terrain-axis-audit.md) · [Evidence](r136-terrain-axis-evidence.txt) · [Current handoff](continuation-state.md) · [Full register](milestone-1-master-repair-register-r136.txt).
+
+
+## R137 — scoped continuation
+
+New guard closes the reproduced R136 unsupported-rounding admission in terrain/geodesy. Strict audit still FAIL: 26 lexical runtime candidates and 262,144 legacy samples, 821 saturated. No new precision exception. [Audit](r137-terrain-rounding-audit.md) · [Evidence](r137-terrain-rounding-evidence.txt) · [Complete register](milestone-1-master-repair-register-r137.txt).
+
+
+## R138 — scoped continuation
+
+R138 spatial/renderer rounding admissions fixed, binary64 packet scalars and uint64 roles explicit. Strict inventory remains FAIL: 26 runtime candidates, 262,144 legacy samples, 821 saturated. No full FP-environment, hardware or application certificate.
+
+[Audit](r138-spatial-role-audit.md) · [Evidence](r138-spatial-role-evidence.txt) · [Full register](milestone-1-master-repair-register-r138.txt).
+
+
+## R139 — resident geometry and diagnostic frame shape
+
+Strict gate remains FAIL; R139 role-aware residency keeps binary64 native triangles and uint64 IDs without narrowing. [Audit](r139-residency-audit.md) · [Evidence](r139-residency-evidence.txt) · [Full register](milestone-1-master-repair-register-r139.txt).

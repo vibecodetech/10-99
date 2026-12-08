@@ -1,6 +1,18 @@
 # Test, defect and acceptance specification
 
-**Current checkpoint:** [R130 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R130 evidence.
+**Current checkpoint:** [R142 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R142 evidence.
+
+## R142 — scoped update
+
+Full recovered offline locked application validation PASS (210/210 geometry, typecheck, unit, world and build); all 21 native configurations PASS. Pinned hosted validation and runtime/owner remain separate. [Audit](r142-release-audit.md) · [Evidence](r142-release-evidence.txt).
+
+## R141 — current scoped update
+
+R141 final affected renderer/civil reruns PASS all three configurations; 21/21 complete native matrix across unchanged and final affected suites, 4,452 chunk negative cases (96 new), 789 digest comparisons, 15 Python methods, 14 JS and 5,382 world PASS. Strict precision FAIL; application/GPU/browser/actor NOT RUN. [Audit and tests](r141-asset-admission-audit.md).
+
+## R140 — current scoped update
+
+Fresh 21 native configurations, 4,356 L2 negative controls, three controlled Craig Street L2/L3 integration passes, 15 Python methods, 14 JS suites, 5,382 world records PASS. Strict precision FAIL; locked app/browser/GPU/actor/owner NOT RUN. [Audit](r140-chunk-audit.md) · [Evidence](r140-chunk-evidence.txt) · [Full register](milestone-1-master-repair-register-r140.txt).
 
 ## R116 — current scope
 
@@ -264,3 +276,57 @@ R129 independently recovers R128 tree `6d7ee348b9c998c0fdb373fbf022f594c6b3bf17`
 ## R130 — retained native source recovery
 
 R130 recovers exact R129 tree `7e9e7a9bfe4e38d348d8539749c56140db0fab92`, 116 archive and 962 frozen checksums; fresh R129 GCC evidence suite PASS. Reproduce three source-census defects: duplicate JSON chunk key silently erases roads, malformed numeric/geographic coordinates and empty coordinate arrays are accepted. Replace permissive parser/line admission with shared `scripts/narco/sourceEvidenceJson.py`: reject duplicate keys, nonfinite and out-of-range coordinates, booleans/strings, short/degenerate lines, duplicate chunk ownership and local road membership. Preserve exact archived source; corrected full 97-pack census is byte-identical to R129 (47,342 occurrences, 38,283 unique). New `auditRetainedCorridorEvidence.py` audits three retained native extracts and exact source identities: 651 occurrences, 634 unique roads, 17 identical duplicates, 3,168 unique shared source nodes, no conflicting records or node locations, all marked complete. 366 type-estimated widths, 267 lane-derived estimates, one explicit OSM width tag; 267 raw lane tags, two right-side sidewalk tags, one elevation tag, zero fully 3D records. Both R128/R129 boulevard source IDs have raw `lanes=2`, `oneway=yes`, concrete and 7.2m lane-derived estimate, vs legacy 7m unknown provenance. No measured chord, lane boundary, sidewalk/median extent or ellipsoid height established. Recover exact original compact catalogue manifest via `recoverNativeCatalogueManifest.mjs`; 2,524 bytes SHA256 `43fe2de950cf52bfdc24fc4435d0442037ef2a0da8507b2b9e59d130cad254ce`, matches independent historical materialization receipt and retained sidewalk fixture. Pretty copy `542dafa2e3b4e6e48918976933d95dae80b5d2507a03fc4d68a74c508def32ea` preserved. Both original PBF copies and native source catalogue ZIP located in `/10-99` Library folder; two materialization calls covering six files returned no artifacts, authorization error on each. Exact raw PBF bytes and NDJSON table validation remain BLOCKED; no substitution or inferred survey. New tool optionally verifies original PBF bytes if supplied; does not re-extract or certify. Fresh 21 native configurations, 407,304 orientation checks, 9 source-only geometry, 3 prior units, 5,382 world records, release, precision inventory controls and synthetic npm recovery PASS. Eight Python source-audit methods and standalone manifest recovery regression PASS; strict precision FAIL (26 candidates and legacy elevation). No native runtime source, public assets, release, dependencies or remote branch changes. Full locked web/typecheck/build and browser/GPU/actor acceptance NOT RUN. No formal phase advancement. See [retained source recovery](retained-corridor-evidence.md).
+
+
+## R131 — retained evidence replay and release audit
+
+R131 reproduces R130 accepting a 700 m numeric road width with an unchanged two-lane estimate. The retained audit now invokes a single offline Node batch to replay the original roadSemantics.mjs and roadWidthDefaults.mjs policy for each unique record. Exact represented width, evidence basis/value, lane count and raw highway/aeroway classification must agree. Seven negative width/provenance controls and three positive width-basis controls pass; all 634 unique retained records (651 occurrences) replay unchanged. This is global source admission, not a survey or geometry reconstruction. Three original source files located in Library still fail raw-byte authorization; no replacement extract used. R130 published tree exact, 20/20 outer checksums, 971/971 frozen inputs; exact GitHub SHA and Cloudflare build success 2026-12-08T16:18:23.672Z, owner-provided release manifest matches. Fresh nine Python audit methods, manifest recovery, road semantics, release identity, 5,382 world records, 21 native configurations and 407,304 orientation oracle comparisons pass. Strict precision FAIL; full local locked web build/typecheck and runtime/owner smoke NOT RUN. No physical geometry, permanent world assets, dependency versions or release changes. No formal phase advancement.
+
+
+## R132 — shared native road metadata admission
+
+R132 audited R131 exact candidate tree `4091150ca00e2036ae50b130ead8cf46dab342dc`, 40 package checksums and 1,153 source checksums; fresh nine prior Python methods PASS. R131 accepted five actual archived-record mutations (direction, bridge, sidewalk side, surface, junction). Replace width-only replay with shared `roadRecordSemantics.mjs` producer/admission used by extraction, catalogue construction, rehashed catalogue validation and retained audit. Required and optional fields, exact width provenance, classification, name/ref, bridge/surface, lane/service/direction/junction/sidewalk attributes now match the producer; no defaulting missing metadata or silent normalization. All five reproduced mutations reject, eleven new retained metadata negative controls and one positive fixture pass, 634 actual unique records/651 occurrences and the 97-pack census replay byte-identically. Synthetic raw/zlib PBF catalogue round trips and rehashed corrupt bridge rejection pass; no original source PBF decode. Fresh ten Python audit methods, source semantics/civil/site/manifest tests, 5,382 world records, release consistency, precision inventory controls, 14/14 optimized GCC/Clang native configurations and 271,536 orientation permutations PASS. Sanitizer matrix interrupted by execution timeout (not verified); strict precision FAIL (26 lexical candidates; 262,144 legacy samples, 821 saturated); full locked application build and actual browser/GPU/actor/owner acceptance NOT RUN. No physical geometry, permanent assets, dependency versions, release or remote changes. Raw PBF and catalogue retrieval again denied. No phase advancement or additional milestone credit.
+
+[Evidence and commands](r132-road-semantics-audit.md).
+
+
+## R133 — canonical source admission and preservation
+
+R133 reproduces R132 accepting rehashed NDJSON with conflicting duplicate bridge keys. Replace all schema-1 catalogue read boundaries with fatal UTF-8/canonical JSON and LF row admission; manifest, membership, overview/search and NDJSON all validated. Synthetic PBF round trips and malformed controls PASS; 634 retained roads and 97-pack census replay exactly. New 20-record source registry: 5 repository bytes verified, 15 blocked, no invented backup links. Fresh 21/21 native configurations, 407,304 orientation checks, 10 source-only geometry fixtures, manifest recovery, 14 Python audit methods, world 5,382/5,382 and release PASS. Strict precision FAIL; original-source bytes BLOCKED, locked app/browser/GPU/actor/owner NOT RUN. No permanent world/runtime/dependency/release changes or phase advancement.
+
+[Audit](r133-catalogue-audit.md) · [Source registry and owner recovery policy](source-registry.md) · [Current handoff](continuation-state.md) · [Full register](milestone-1-master-repair-register-r133.txt).
+
+## R134 — current source identity continuation
+
+Both prior failure controls reproduced; fresh 21 native configurations, 15 Python methods, 10 source-only geometry, four additional dependency-free JS fixtures, world 5382 and release pass. Strict precision FAIL, offline install ENOTCACHED, full app/browser NOT RUN.
+
+[Audit](r134-source-identity-audit.md) · [Current handoff](continuation-state.md) · [Complete register](milestone-1-master-repair-register-r134.txt).
+
+
+## R135 — spatial source membership
+
+Fresh 21 native configurations, 15 Python methods, source-only geometry and dependency-free fixtures, 5,382 world records; strict precision FAIL. Full app NOT RUN, no owner acceptance. See [audit and contracts](r135-spatial-membership-audit.md), [evidence](r135-spatial-membership-evidence.txt), [current handoff](continuation-state.md).
+
+
+## R136 — represented native terrain axes
+
+R136 baseline checks, two actual failure reproductions, fresh 21 native configurations, 407304 orientation comparisons, 15 Python methods, 14 dependency-free JS fixtures, release and 5382 world records PASS. Strict precision FAIL; full app, browser and hardware not run.
+
+[Audit](r136-terrain-axis-audit.md) · [Evidence](r136-terrain-axis-evidence.txt) · [Current handoff](continuation-state.md) · [Full register](milestone-1-master-repair-register-r136.txt).
+
+
+## R137 — scoped continuation
+
+16 negative controls per compiler mode (48 total), prior nearest positive terrain tests and all 21 native configurations PASS. 407,304 orientation comparisons, 15 Python methods, 14 dependency-free JS suites and 5,382 world records PASS; strict precision FAIL; browser/GPU/actor NOT RUN. [Audit](r137-terrain-rounding-audit.md) · [Evidence](r137-terrain-rounding-evidence.txt) · [Complete register](milestone-1-master-repair-register-r137.txt).
+
+
+## R138 — scoped continuation
+
+R138 audited exact R137 tree `031cff43683e6d4c8c2108da6f24d0e856ced1f9` (75 package and 1,182 source checksums PASS). Fresh R137 terrain suite PASS. Reproduced 18 unsupported-rounding admissions across TriangleIndex construction, trace, traceSurface, tracePhysicalSurface, physics64::probe and render under three non-nearest modes; all reject after shared spatial and render-entry guard integration, preserving caller mode. Added role-aware diagnostic R64SCN2 scene serialization: exact binary64 geometry and uint64 IDs/roles, legacy R64SCN1 read remains explicitly all-solid, unknown roles reject before publication; independent octet round-trip and actual visibility 2 m versus solid support 4 m at four coordinate offsets, 28 malformed controls per configuration. All 21 native configurations PASS, 54 new rounding checks, 84 packet negative controls, 407,304 orientation comparisons, 15 Python methods, 14 dependency-free JS fixtures, release and 5,382 world records PASS. Census, retained extracts and source registry byte-identical to R137. Strict precision FAIL: 26 runtime lexical candidates, 262,144 legacy elevation samples, 821 saturated. Original PBF/catalogue raw authorization denied; no original DEM recovery. No permanent assets, browser gameplay, dependency or release changes. Full locked app/typecheck, GPU, actor, browser and owner acceptance NOT RUN. No phase advancement; historical partial 8/139 (5.76%), formal 0/139; ETA unavailable. GitHub R130 SHA unchanged, exact Cloudflare build SUCCESS; seven reporting automations paused. No candidate commit or deployment.
+
+[Audit](r138-spatial-role-audit.md) · [Evidence](r138-spatial-role-evidence.txt) · [Full register](milestone-1-master-repair-register-r138.txt).
+
+
+## R139 — resident geometry and diagnostic frame shape
+
+All 21 native configurations and scope-specific tests passed; strict precision fails and application/browser gates not run. [Audit](r139-residency-audit.md) · [Evidence](r139-residency-evidence.txt) · [Full register](milestone-1-master-repair-register-r139.txt).

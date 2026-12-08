@@ -4,7 +4,10 @@
 // Public Grid::read, at, coordinates, sample; exact uint64 indices, binary64
 // degrees/metres; row zero north; inclusive endpoints. Immutable after read.
 // Reject invalid version, extent, metadata, data, or caller budget; out-of-range
-// queries return nullopt, malformed queries throw. No datum conversion, source
+// queries return nullopt, malformed queries throw. R136 rejects collapsed axes;
+// sample at a represented node returns its exact stored elevation. R137 read,
+// coordinates and sample reject unsupported rounding mode; at is pure indexing.
+// No datum conversion, source
 // acquisition, rendering or physical admission. NARE v1/v2 deliberately rejected.
 // Tests scripts/testTerrain64.py; knowledge artifacts/native-terrain64.md. Experimental.
 #pragma once

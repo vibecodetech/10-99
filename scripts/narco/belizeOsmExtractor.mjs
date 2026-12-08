@@ -3,13 +3,13 @@ import {rememberBuildingEntrance,buildingEntranceEvidence} from './buildingEntra
 import {sourceMilepost} from './sourceMilepost.mjs';
 import {buildingHeight} from './buildingHeight.mjs';
 import {waterwayWidth} from './waterwayWidth.mjs';
-import {roadSemantics} from './roadSemantics.mjs';
+import {deriveRoadRecordSemantics} from './roadRecordSemantics.mjs';
 import {captureCivilNode,captureCivilWay,roadSourceGeometry} from './civilSourceEvidence.mjs';
 import {sourceCoverageCells} from './civilSourceCoverage.mjs';
+import {BELIZE_SOURCE_GRID,sourceChunkBounds,sourceChunkId,sourcePointCell} from './catalogueSpatialMembership.mjs';
 import {createCivilRelationCollector,relationCoverage} from './civilRelationEvidence.mjs';
 import {captureSiteNode,captureSiteWay,siteCoverage,siteTags} from './siteSourceEvidence.mjs';
 import {createSiteRelationCollector} from './siteRelationEvidence.mjs';
-import {fallbackRoadWidthM} from '../../src/world/roadWidthDefaults.mjs';
 import {namedFacilityKind} from './namedFacilityKind.mjs';
 import {validSiteRing} from './siteRingGeometry.mjs';
 /**
@@ -32,14 +32,16 @@ import {validSiteRing} from './siteRingGeometry.mjs';
  *     Reject incomplete areas; tests/osm-pbf-extraction.mjs exercises import.
  *     Incomplete civil evidence is not geometry; no inferred source detail.
  * Dependencies:
- *   - ./osmPbfDecoder.mjs, ./sourceArchive.mjs, ./roadSemantics.mjs.
+ *   - ./osmPbfDecoder.mjs, ./sourceArchive.mjs, ./roadRecordSemantics.mjs.
  *   - Road widths retain provenance, lane count, service subtype and direction.
- *   - v0.1.50 uses src/world/roadWidthDefaults.mjs for missing source widths.
+ *   - R132 shares the full producer metadata contract with catalogue and retained admission.
  *     Existing persisted packages require a reviewed reconstruction run.
  * File: scripts/narco/belizeOsmExtractor.mjs; L1 -> L2 data extraction.
  * Depends also on namedFacilityKind.mjs, civilSourceEvidence.mjs and
  * civilSourceCoverage.mjs, civilRelationEvidence.mjs, siteSourceEvidence.mjs
  * and siteRelationEvidence.mjs; consumer belizeWorldBuilder.mjs.
+ * R135: catalogueSpatialMembership.mjs owns shared grid ID/bounds/point ownership;
+ * test osm-pbf-extraction.mjs and r135-spatial-membership-audit.md.
  * Native architecture/water evidence is preserved separately; incomplete
  * building outlines cannot become solid geometry. Tests site-source-evidence.mjs.
  * Tests civil-source-evidence.mjs; world-reconstruction.md. Uncommitted
@@ -58,7 +60,7 @@ import {validSiteRing} from './siteRingGeometry.mjs';
 import {decodeOsmPbfFile} from './osmPbfDecoder.mjs';
 import {BELIZE_BOUNDS} from './sourceArchive.mjs';
 
-export const CHUNK_DEG = 0.02;
+export const CHUNK_DEG = BELIZE_SOURCE_GRID.size;
 
 const VALID_HIGHWAYS = new Set([
   'motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'unclassified',
@@ -94,27 +96,21 @@ function inBelize(lat, lon) {
 }
 
 function ensureChunk(chunkMap, lat, lon) {
-  const row = Math.floor((lat - BELIZE_BOUNDS.minLat) / CHUNK_DEG);
-  const col = Math.floor((lon - BELIZE_BOUNDS.minLon) / CHUNK_DEG);
+  const [row,col] = sourcePointCell(BELIZE_SOURCE_GRID,[lat,lon]);
   return ensureChunkAtCell(chunkMap,row,col);
 }
 
 /** Source coverage already resolves exact indices; do not re-round a grid
  * edge through a geographic midpoint and accidentally select another cell. */
 function ensureChunkAtCell(chunkMap,row,col) {
-  const id = `bz_r${row}_c${col}`;
+  const id = sourceChunkId(BELIZE_SOURCE_GRID,row,col);
   let bucket = chunkMap.get(id);
   if (!bucket) {
     bucket = {
       id,
       row,
       col,
-      bounds: {
-        minLat: round6(BELIZE_BOUNDS.minLat + row * CHUNK_DEG),
-        maxLat: round6(BELIZE_BOUNDS.minLat + (row + 1) * CHUNK_DEG),
-        minLon: round6(BELIZE_BOUNDS.minLon + col * CHUNK_DEG),
-        maxLon: round6(BELIZE_BOUNDS.minLon + (col + 1) * CHUNK_DEG),
-      },
+      bounds: sourceChunkBounds(BELIZE_SOURCE_GRID,row,col),
       roads: [],
       buildings: [],
       waterways: [],
@@ -128,7 +124,7 @@ function ensureChunkAtCell(chunkMap,row,col) {
   return bucket;
 }
 
-const sourceGrid={...BELIZE_BOUNDS,size:CHUNK_DEG};
+const sourceGrid=BELIZE_SOURCE_GRID;
 
 /** Source identities stay unique across chunk copies. Missing references
  * remain explicit and unlocated source records are counted, not invented. */
@@ -347,16 +343,12 @@ export function extractBelizeOsm(pbfPath) {
         const sourceGeometry=roadSourceGeometry(id,refs,nodeCoords);
         if(!sourceGeometry.sourceGeometryComplete)stats.roadPartialWays++;
         const cls = highway || aeroway;
-        const isBridge = Boolean(tags.bridge && tags.bridge !== 'no');
+        const semantics = deriveRoadRecordSemantics(tags);
+        const isBridge = semantics.bridge;
         const roadRecord = {
           id: `w_${id}`,
-          name,
-          ref: tags.ref || '',
-          highway: cls,
-          // Preserve raw lane/direction evidence before runtime geometry generation.
-          ...roadSemantics(tags,fallbackRoadWidthM(cls,tags.service,tags.oneway)),
-          bridge: isBridge,
-          surface: tags.surface || '',
+          // Share the exact metadata producer with offline semantic admission.
+          ...semantics,
           ...sourceGeometry,
           sourceTags:siteTags(tags),
         };

@@ -1,0 +1,166 @@
+R132 scoped validation evidence (not deployed)
+
+=== reproduction.log ===
+R131 accepts inconsistent oneway: 'yes' -> 'no', admitted=1
+R131 accepts inconsistent bridge: False -> True, admitted=1
+R131 accepts inconsistent sidewalkRight: None -> 'yes', admitted=1
+R131 accepts inconsistent surface: 'chipseal' -> 'gravel', admitted=1
+R131 accepts inconsistent junction: None -> 'roundabout', admitted=1
+
+
+=== repaired-reproduction.txt ===
+R132 rejects inconsistent oneway: 'yes' -> 'no'
+R132 rejects inconsistent bridge: False -> True
+R132 rejects inconsistent sidewalkRight: None -> 'yes'
+R132 rejects inconsistent surface: 'chipseal' -> 'gravel'
+R132 rejects inconsistent junction: None -> 'roundabout'
+
+
+=== r131-audit.log ===
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 0.394s
+
+OK
+
+
+=== r132-audit.log ===
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 0.887s
+
+OK
+
+
+=== pbf-extraction.log ===
+Actual PBF decoder/extractor PASS: raw + zlib, signed offsets, native tags/precision, cycleway, cross-cell canals, complete local areas, untagged relation members, architecture, shared entrance identity/dimensions lossless catalogue round-trip, conflict and rehashed membership rejection, and four corrupt-input controls
+
+
+=== source-world-validation.log ===
+Road semantics and milepost provenance fixtures verified
+Civil source evidence and finite chunk coverage fixtures PASS
+Civil persisted evidence validation fixtures PASS
+Native architecture/water source evidence PASS: original parts, entrances, indoor levels, wetland distinction, relation holes and negative controls
+Native catalogue manifest exact-byte recovery PASS: identity, immutable source, existing-output, wrong digest and malformed contract
+Release version PASS: 0.1.130-alpha
+Verified packaged world: 6 artifact files, 5382 chunk records; failures=0
+
+
+=== precision-controls.txt ===
+PRECISION INVENTORY PASS: native narrowing, legacy and v3 independent controls
+
+
+=== native/status.tsv ===
+testRenderer64	gcc	0
+testTerrain64	gcc	0
+testSupport64	gcc	0
+testCivil64	gcc	0
+testOrientation2d	gcc	0
+testCorridor64	gcc	0
+testCorridorEvidence64	gcc	0
+testRenderer64	clang	0
+testTerrain64	clang	0
+testSupport64	clang	0
+testCivil64	clang	0
+testOrientation2d	clang	0
+testCorridor64	clang	0
+testCorridorEvidence64	clang	0
+
+
+=== native/testOrientation2d-gcc.log ===
+Independent exact-sign oracle: {-1: 9530, 0: 3569, 1: 9529}
+ORIENTATION64 PASS oracle_rows=22628 permutations=135768 domain_rejections=4 rounding_rejections=3
+
+
+=== native/testOrientation2d-clang.log ===
+Independent exact-sign oracle: {-1: 9530, 0: 3569, 1: 9529}
+ORIENTATION64 PASS oracle_rows=22628 permutations=135768 domain_rejections=4 rounding_rejections=3
+
+
+=== precision.log ===
+{
+  "files_scanned": {
+    "src": 429,
+    "scripts": 80,
+    "tests": 299,
+    "native": 31
+  },
+  "matching_lines_by_scope_category": {
+    "src": {
+      "rounding-review": 287,
+      "float32-or-lower": 81,
+      "integer-or-byte-storage": 48,
+      "shader-precision": 88,
+      "float64": 17
+    },
+    "scripts": {
+      "float32-or-lower": 11,
+      "float64": 9,
+      "rounding-review": 50,
+      "integer-or-byte-storage": 15
+    },
+    "tests": {
+      "rounding-review": 54,
+      "integer-or-byte-storage": 95,
+      "float64": 73,
+      "float32-or-lower": 105
+    },
+    "native": {
+      "float64": 136,
+      "float32-or-lower": 1
+    }
+  },
+  "runtime_float32_candidate_files": 26,
+  "assets": [
+    {
+      "path": "public/narco-world/regions/belize/elevation_belize.bin",
+      "version": 1,
+      "width": 384,
+      "height": 512,
+      "samples": 196608,
+      "bytes": 393264,
+      "bounds": [
+        15.699999809265137,
+        18.600000381469727,
+        -89.3499984741211,
+        -87.3499984741211
+      ],
+      "bounds_bits": 32,
+      "payload": "int16",
+      "scale_m": 0.10000000149011612,
+      "header_min_m": -3791.98974609375,
+      "header_max_m": 1083.9974365234375,
+      "decoded_min_m": -3276.800048828125,
+      "decoded_max_m": 1084.0000161528587,
+      "saturated_min_count": 821,
+      "saturated_max_count": 0
+    },
+    {
+      "path": "public/narco-world/regions/belize/elevation_belize_city.bin",
+      "version": 1,
+      "width": 256,
+      "height": 256,
+      "samples": 65536,
+      "bytes": 131120,
+      "bounds": [
+        17.440000534057617,
+        17.559999465942383,
+        -88.26000213623047,
+        -88.13999938964844
+      ],
+      "bounds_bits": 32,
+      "payload": "int16",
+      "scale_m": 0.10000000149011612,
+      "header_min_m": -87.10606384277344,
+      "header_max_m": 139.57595825195312,
+      "decoded_min_m": -87.10000129789114,
+      "decoded_max_m": 139.6000020802021,
+      "saturated_min_count": 0,
+      "saturated_max_count": 0
+    }
+  ],
+  "limitations": "Lexical inventory, including comments/strings. Native C/C++ tokens included; no claim of full semantic or vendor coverage. Strict failure is evidence of unresolved candidates, not proof that every match is an error."
+}
+STRICT 64-BIT COMPLIANCE: FAIL/BLOCKED
+
+Sanitizer matrix interrupted by execution timeout; no completed sanitizer result. Full application build/browser NOT RUN.

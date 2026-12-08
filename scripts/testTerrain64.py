@@ -43,8 +43,12 @@ bakeBelizeElevationAndRasters(constantTerrarium64Fixture(process.argv[1]),[],pro
         sources=['native/terrain64/grid.cpp','native/terrain64/surface.cpp','native/geodesy64/wgs84.cpp','native/spatial64/triangleIndex.cpp','native/physics64/support.cpp','tests/native/terrain64_test.cpp']
         subprocess.run([compiler,'--version'],check=True)
         subprocess.run([compiler,*flags,*sources,'-o',str(executable)],cwd=root,check=True)
-        output=subprocess.run([str(executable),str(fixture),str(Path(temp)/'elevation_belize.bin'),str(Path(temp)/'elevation_belize_city.bin'),str(legacy/'elevation_belize.bin'),str(legacy/'elevation_belize_city.bin')],cwd=root,check=True,capture_output=True,text=True).stdout
-        print(output,end='')
+        result=subprocess.run([str(executable),str(fixture),str(Path(temp)/'elevation_belize.bin'),str(Path(temp)/'elevation_belize_city.bin'),str(legacy/'elevation_belize.bin'),str(legacy/'elevation_belize_city.bin')],cwd=root,capture_output=True,text=True)
+        output=result.stdout
+        print(output,end='',flush=True)
+        if result.returncode:
+            print(result.stderr,end='',flush=True)
+            result.check_returncode()
         # Independent reference from WGS84 axis constants and controlled height.
         phi=math.radians(17.5);lam=math.radians(-88.19);h=-3791.989746123456+25.125
         a=6378137.;f=1/298.257223563;e2=2*f-f*f;n=a/math.sqrt(1-e2*math.sin(phi)**2)

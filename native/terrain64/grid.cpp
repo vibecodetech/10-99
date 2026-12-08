@@ -1,13 +1,17 @@
 // File: native/terrain64/grid.cpp — NARE v3 decoding and source-node sampling.
-// L2 immutable native terrain owner implementation; depends grid.hpp, stdlib.
+// L2 immutable native terrain owner implementation; depends grid.hpp, gridAxis.hpp, ../math64/roundingMode.hpp, stdlib.
 // Consumers surface.cpp and native terrain tests; binary64 degrees and metres,
 // uint64 counts; explicit little-endian decoding, no host endian assumption.
 // Reject legacy versions, corrupt metadata/extrema, nonfinite samples, trailing
 // bytes and extent above caller admission budget. Stream read may allocate
 // up to that budget; no partial publication. No L1 write/datum/mesh/LOD work.
+// R136: exact represented-node sampling and monotonic axis admission.
+// R137 rejects non-nearest FP mode before coordinate admission or evaluation.
 // Bilinear source sampling is NOT the piecewise triangular rendered surface.
 // Tests scripts/testTerrain64.py; artifacts/native-terrain64.md. Experimental.
 #include "grid.hpp"
+#include "gridAxis.hpp"
+#include "../math64/roundingMode.hpp"
 #include <algorithm>
 #include <array>
 #include <bit>
@@ -36,6 +40,8 @@ double real(std::istream& in){
 Grid::Grid(std::uint64_t w,std::uint64_t h,Bounds b,std::vector<double> samples)
     :width_(w),height_(h),bounds_(b),samples_(std::move(samples)){}
 Grid Grid::read(std::istream& in,std::uint64_t max_samples){
+    // The axis lattice must be admitted under the same arithmetic as lookup.
+    math64::requireNearestRounding();
     // Exact legacy-compatible tag and version, with no widening fallback.
     if(word(in)!=0x000000034e415245ULL)throw std::runtime_error("NARE v3 required");
     const auto w=word(in),h=word(in);
@@ -47,6 +53,10 @@ Grid Grid::read(std::istream& in,std::uint64_t max_samples){
     const double minimum=real(in),maximum=real(in);
     if(b.south< -90||b.north>90||b.west< -180||b.east>180||b.south>=b.north||b.west>=b.east||minimum>maximum)
         throw std::runtime_error("invalid NARE v3 bounds or extrema");
+    // The same represented axes serve lookup and geometry; reject collapsed
+    // coordinates before reading or allocating the elevation payload.
+    detail::GridAxis{b.north,b.south,h,true}.validate();
+    detail::GridAxis{b.west,b.east,w,false}.validate();
     double lo=std::numeric_limits<double>::infinity(),hi=-lo;
     values.reserve(w*h);
     // Decode the entire admitted asset before handing ownership to the caller.
@@ -62,21 +72,25 @@ double Grid::at(std::uint64_t row,std::uint64_t col) const{
     return samples_[row*width_+col];
 }
 Coordinate Grid::coordinates(std::uint64_t row,std::uint64_t col) const{
+    // Do not regenerate a different lattice after the grid has been admitted.
+    math64::requireNearestRounding();
     if(row>=height_||col>=width_)throw std::out_of_range("NARE v3 node index");
-    // Return exact endpoints; avoid a second rounding of the outer boundary.
-    const auto lat=row==height_-1?bounds_.south:bounds_.north-(bounds_.north-bounds_.south)*(static_cast<double>(row)/static_cast<double>(height_-1));
-    const auto lon=col==width_-1?bounds_.east:bounds_.west+(bounds_.east-bounds_.west)*(static_cast<double>(col)/static_cast<double>(width_-1));
-    return {lat,lon};
+    // Shared canonical axes keep lookup and geometry on identical coordinates.
+    return {detail::GridAxis{bounds_.north,bounds_.south,height_,true}.coordinate(row),
+            detail::GridAxis{bounds_.west,bounds_.east,width_,false}.coordinate(col)};
 }
 std::optional<double> Grid::sample(double lat,double lon) const{
+    // The bracket and interpolant require the admitted arithmetic contract.
+    math64::requireNearestRounding();
     if(!std::isfinite(lat)||!std::isfinite(lon))throw std::invalid_argument("invalid terrain sample coordinate");
     if(lat<bounds_.south||lat>bounds_.north||lon<bounds_.west||lon>bounds_.east)return std::nullopt;
-    const auto gx=std::clamp((lon-bounds_.west)/(bounds_.east-bounds_.west)*static_cast<double>(width_-1),0.0,static_cast<double>(width_-1));
-    const auto gy=std::clamp((bounds_.north-lat)/(bounds_.north-bounds_.south)*static_cast<double>(height_-1),0.0,static_cast<double>(height_-1));
-    const auto x=static_cast<std::uint64_t>(gx),y=static_cast<std::uint64_t>(gy);
-    const auto x1=std::min(x+1,width_-1),y1=std::min(y+1,height_-1);
+    // Binary search represented coordinates instead of inverting rounded
+    // affine arithmetic. Exact source nodes recover the stored value exactly.
+    const auto x=detail::GridAxis{bounds_.west,bounds_.east,width_,false}.bracket(lon);
+    const auto y=detail::GridAxis{bounds_.north,bounds_.south,height_,true}.bracket(lat);
     // std::lerp preserves endpoints and avoids overflow of opposite finite extremes.
-    const double fx=gx-static_cast<double>(x),fy=gy-static_cast<double>(y);
-    return std::lerp(std::lerp(at(y,x),at(y,x1),fx),std::lerp(at(y1,x),at(y1,x1),fx),fy);
+    if(x.first==x.second&&y.first==y.second)return at(y.first,x.first);
+    return std::lerp(std::lerp(at(y.first,x.first),at(y.first,x.second),x.fraction),
+                     std::lerp(at(y.second,x.first),at(y.second,x.second),x.fraction),y.fraction);
 }
 }

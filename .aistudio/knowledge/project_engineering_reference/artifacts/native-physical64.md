@@ -1,6 +1,18 @@
 # R116–R118 — Shared native binary64 geometry and static support
 
-**Current checkpoint:** [R130 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R130 evidence.
+**Current checkpoint:** [R142 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R142 evidence.
+
+## R142 — scoped update
+
+Shared residency transaction rejects empty replacements without changing physical support. [Audit](r142-release-audit.md) · [Evidence](r142-release-evidence.txt).
+
+## R141 — current scoped update
+
+Controlled solid surface mutation from 4 m to 3 m reproduced and rejected by mandatory exact-byte identity; archived-derived eight-face civil fixture preserves support and role through authenticated reload. No surveyed dimensions or live gameplay claims. [Audit and tests](r141-asset-admission-audit.md).
+
+## R140 — current scoped update
+
+R140 preserves controlled native civil geometry through L2/R64CHK1 and L3 residency; actual Craig Street fixture output (eight faces, derived edges and heights) round-trips without altering render/support. Not surveyed road reconstruction or deployed contacts. [Audit](r140-chunk-audit.md) · [Evidence](r140-chunk-evidence.txt) · [Full register](milestone-1-master-repair-register-r140.txt).
 
 **Status:** Experimental, implemented and locally validated as a reference, not player collision or a compliant native game. Phase 1 remains active. R113–R115 native renderer and terrain contracts remain intact; the legacy browser remains a separate noncompliant comparison. [Native renderer](native-renderer64.md) · [Terrain](native-terrain64.md) · [Roadmap](physical-world-roadmap.md).
 
@@ -147,3 +159,55 @@ R129 independently recovers R128 tree `6d7ee348b9c998c0fdb373fbf022f594c6b3bf17`
 ## R130 — retained native source recovery
 
 R130 fixes source-audit input admission, recovers exact historical catalogue manifest bytes, and inventories 634 retained native road IDs. Full original PBF/catalogue access remains blocked; no surveyed corridor or live gameplay claim. See [R130 source recovery](retained-corridor-evidence.md) for source identity, manual dependencies, fresh tests and closure gates.
+
+
+## R131 — retained evidence replay and release audit
+
+R131 source-admission repair does not change native C++ physical construction or its role-aware interfaces. Fresh seven-suite GCC/Clang/sanitizer matrix passed; source boundary and datum qualification still blocked.
+
+
+## R132 — shared native road metadata admission
+
+R132 changes only offline metadata producer/admission; C++ sources and physical contracts unchanged. Fresh GCC/Clang optimized matrix 14/14; sanitizer batch timed out without completed result. Prior R131 sanitizer successes remain historical only. [R132 audit](r132-road-semantics-audit.md).
+
+
+## R133 — canonical source admission and preservation
+
+R133 reproduces R132 accepting rehashed NDJSON with conflicting duplicate bridge keys. Replace all schema-1 catalogue read boundaries with fatal UTF-8/canonical JSON and LF row admission; manifest, membership, overview/search and NDJSON all validated. Synthetic PBF round trips and malformed controls PASS; 634 retained roads and 97-pack census replay exactly. New 20-record source registry: 5 repository bytes verified, 15 blocked, no invented backup links. Fresh 21/21 native configurations, 407,304 orientation checks, 10 source-only geometry fixtures, manifest recovery, 14 Python audit methods, world 5,382/5,382 and release PASS. Strict precision FAIL; original-source bytes BLOCKED, locked app/browser/GPU/actor/owner NOT RUN. No permanent world/runtime/dependency/release changes or phase advancement.
+
+[Audit](r133-catalogue-audit.md) · [Source registry and owner recovery policy](source-registry.md) · [Current handoff](continuation-state.md) · [Full register](milestone-1-master-repair-register-r133.txt).
+
+## R134 — current source identity continuation
+
+Seven native suites × three configurations pass; no native module changed, no source-qualified physical station or runtime actor added.
+
+[Audit](r134-source-identity-audit.md) · [Current handoff](continuation-state.md) · [Complete register](milestone-1-master-repair-register-r134.txt).
+
+
+## R135 — spatial source membership
+
+No native physical implementation changed; source coverage admission is not a native corridor geometry qualification. See [audit and contracts](r135-spatial-membership-audit.md), [evidence](r135-spatial-membership-evidence.txt), [current handoff](continuation-state.md).
+
+
+## R136 — represented native terrain axes
+
+Terrain source lookup and emitted node coordinates use one represented axis definition. The existing renderer/physical point-support parity tests pass; this does not implement actor sweeps or change the physical triangle interpolation contract.
+
+[Audit](r136-terrain-axis-audit.md) · [Evidence](r136-terrain-axis-evidence.txt) · [Current handoff](continuation-state.md) · [Full register](milestone-1-master-repair-register-r136.txt).
+
+
+## R137 — scoped continuation
+
+Terrain and geodesy admission now enforce FE_TONEAREST; shared civil and terrain callers use checked projection. Native triangle participation and support algorithms are unchanged. No new actor or GPU acceptance. [Audit](r137-terrain-rounding-audit.md) · [Evidence](r137-terrain-rounding-evidence.txt) · [Complete register](milestone-1-master-repair-register-r137.txt).
+
+
+## R138 — scoped continuation
+
+TriangleIndex construction and traceImpl now reject non-nearest rounding with shared math64::requireNearestRounding; render entry enforces before camera arithmetic. probe inherits the guarded physical trace. R64SCN2 round-trip retains explicit solid/visual_only role and native identity. Controlled overlay depth 2 m / support depth 4 m at four coordinate frames. No actor or world collision publication.
+
+[Audit](r138-spatial-role-audit.md) · [Evidence](r138-spatial-role-evidence.txt) · [Full register](milestone-1-master-repair-register-r138.txt).
+
+
+## R139 — resident geometry and diagnostic frame shape
+
+Shared render/support geometry now admits staged native chunk replacements through one immutable L3 index; no actor contact implementation. [Audit](r139-residency-audit.md) · [Evidence](r139-residency-evidence.txt) · [Full register](milestone-1-master-repair-register-r139.txt).

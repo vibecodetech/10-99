@@ -1,6 +1,18 @@
 # Global hierarchical world representation and streaming
 
-**Current checkpoint:** [R130 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R130 evidence.
+**Current checkpoint:** [R142 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R142 evidence.
+
+## R142 — scoped update
+
+Direct L3 empty chunk addition/replacement rejects transactionally, preserving support. [Audit](r142-release-audit.md) · [Evidence](r142-release-evidence.txt).
+
+## R141 — current scoped update
+
+Persistent chunk preparation now requires exact asset digest and extent before staging; failed byte admission preserves existing resident snapshot. Concurrent staging and retained memory accounting still outstanding. [Audit and tests](r141-asset-admission-audit.md).
+
+## R140 — current scoped update
+
+L3 owner is now noncopyable/nonmovable; prepared R64CHK1 chunks stage only after full structural admission. Eviction does not delete the file. Concurrent publication, staged/leased memory and runtime scheduler remain open. [Audit](r140-chunk-audit.md) · [Evidence](r140-chunk-evidence.txt) · [Full register](milestone-1-master-repair-register-r140.txt).
 
 ## R114 — current native binary64 migration contract
 
@@ -141,3 +153,8 @@ The interrupted R108 export was unavailable; R109 independently reconstructs its
 
 ### R110 priority clarification
 The [owner-approved physical-world roadmap](physical-world-roadmap.md) now controls work ordering. Shared budgets, HLOD and scheduling remain required, but pursue them in support of physical reconstruction and continuous flight rather than making complete scheduler implementation a prerequisite to all visible world work. Existing obligations and tests are preserved.
+
+
+## R139 — resident geometry and diagnostic frame shape
+
+Experimental bounded single-writer residency owner builds a complete replacement BVH before publication; staging/retained lease RAM and performance are unmeasured. [Audit](r139-residency-audit.md) · [Evidence](r139-residency-evidence.txt) · [Full register](milestone-1-master-repair-register-r139.txt).

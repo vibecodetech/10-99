@@ -1,0 +1,255 @@
+R137 captured execution evidence
+R137 independently audited exact R136 tree `c6bffee90f6dc8b140b6562a86a81c37e189a14b` (72 package and 1,178 source checksums PASS). Fresh R136 codec/terrain/mesh/support regression PASS. The new negative regression against R136 reproduced 16 unsupported-rounding admissions: Grid::read, coordinates, sample, WGS84 toEcef and buildPatch under each of FE_DOWNWARD, FE_UPWARD and FE_TOWARDZERO, plus a datum callback leaking FE_DOWNWARD. Shared `native/math64/roundingMode.hpp` requires FE_TONEAREST, never changes caller state; terrain grid, projection and patch boundaries enforce it, and patch assembly checks the mode immediately after each callback. All 16 reject and preserve caller mode in each of GCC, Clang and nonrecovering ASan/UBSan (48 checks). Ordinary exact-node sampling, collapsed-axis rejection, 458,752 synthetic baker samples and physical mesh/support parity preserved; independent ECEF error unchanged at 1.6308535968561075e-9 m. All 21 native configurations, 407,304 orientation comparisons, 15 Python methods, 14 dependency-free JS fixtures, release and 5,382 world records PASS. Census, retained roads and registry byte-identical to R136. Strict precision FAIL: 26 lexical runtime candidates, 262,144 legacy samples, 821 saturated. Original PBF/catalogue raw authorization denied again; no original DEM recovery. No new permanent assets, browser gameplay, version or dependency changes. Full locked application build/typecheck, GPU, actor, browser and owner acceptance NOT RUN. No formal phase advancement; historical partial 8/139 (5.76%), formal 0/139; ETA unavailable. Published R130 exact SHA unchanged; Cloudflare exact build SUCCESS; all seven historical reporting automations paused. No candidate commit or deployment.
+
+===== baseline-tree.txt =====
+c6bffee90f6dc8b140b6562a86a81c37e189a14b
+
+===== r136-terrain-baseline.log =====
+g++ (Debian 14.2.0-19) 14.2.0
+Copyright (C) 2024 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+NODE_REPLAY actual=2.0000000000020002 expected=2.0000000000020002
+REPRESENTED_AXIS PASS exact_nodes=18 collapsed_axes=2 narrow_positive=1
+NW 192075.53367539801 -6078152.6548487516 1904547.5024179334
+TERRAIN HIT 1152921504606846982 19.999999999944695
+BAKED ADMISSION visual_m=17.999999999301806 bed_m=19.999999999009216
+BAKED GRID 384x512 hit_m=19.999999999009216
+BAKED ADMISSION visual_m=17.999999999973184 bed_m=20.000000000169646
+BAKED GRID 512x512 hit_m=20.000000000169646
+TERRAIN64 PASS nodes=9 triangles=8 malformed=13 datum_explicit=1 baked_nodes=458752 legacy_rejected=2 physical_support_parity=3
+INDEPENDENT_WGS84_PASS error_m=1.6308535968561075e-09
+
+===== r136-rounding-reproduction.log =====
+g++ (Debian 14.2.0-19) 14.2.0
+Copyright (C) 2024 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+NODE_REPLAY actual=2.0000000000020002 expected=2.0000000000020002
+REPRESENTED_AXIS PASS exact_nodes=18 collapsed_axes=2 narrow_positive=1
+ROUNDING_CONTROL read mode=1024 rejected=0 preserved=1
+ROUNDING_CONTROL coordinates mode=1024 rejected=0 preserved=1
+ROUNDING_CONTROL sample mode=1024 rejected=0 preserved=1
+ROUNDING_CONTROL projection mode=1024 rejected=0 preserved=1
+ROUNDING_CONTROL patch mode=1024 rejected=0 preserved=1
+ROUNDING_CONTROL read mode=2048 rejected=0 preserved=1
+ROUNDING_CONTROL coordinates mode=2048 rejected=0 preserved=1
+ROUNDING_CONTROL sample mode=2048 rejected=0 preserved=1
+ROUNDING_CONTROL projection mode=2048 rejected=0 preserved=1
+ROUNDING_CONTROL patch mode=2048 rejected=0 preserved=1
+ROUNDING_CONTROL read mode=3072 rejected=0 preserved=1
+ROUNDING_CONTROL coordinates mode=3072 rejected=0 preserved=1
+ROUNDING_CONTROL sample mode=3072 rejected=0 preserved=1
+ROUNDING_CONTROL projection mode=3072 rejected=0 preserved=1
+ROUNDING_CONTROL patch mode=3072 rejected=0 preserved=1
+ROUNDING_CONTROL datum_callback rejected=0 preserved=1
+terminate called after throwing an instance of 'std::runtime_error'
+  what():  terrain rounding contract violated
+Traceback (most recent call last):
+  File "/mnt/data/r137/work/10-99-R136/scripts/testTerrain64.py", line 63, in <module>
+    main()
+    ~~~~^^
+  File "/mnt/data/r137/work/10-99-R136/scripts/testTerrain64.py", line 51, in main
+    result.check_returncode()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/subprocess.py", line 508, in check_returncode
+    raise CalledProcessError(self.returncode, self.args, self.stdout,
+                             self.stderr)
+subprocess.CalledProcessError: Command '['/tmp/terrain64-jbw82x2i/terrain64-test', '/tmp/terrain64-jbw82x2i/grid.bin', '/tmp/terrain64-jbw82x2i/elevation_belize.bin', '/tmp/terrain64-jbw82x2i/elevation_belize_city.bin', '/mnt/data/r137/work/10-99-R136/public/narco-world/regions/belize/elevation_belize.bin', '/mnt/data/r137/work/10-99-R136/public/narco-world/regions/belize/elevation_belize_city.bin']' died with <Signals.SIGABRT: 6>.
+
+===== r137-terrain-gcc.log =====
+g++ (Debian 14.2.0-19) 14.2.0
+Copyright (C) 2024 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+NODE_REPLAY actual=2.0000000000020002 expected=2.0000000000020002
+REPRESENTED_AXIS PASS exact_nodes=18 collapsed_axes=2 narrow_positive=1
+ROUNDING_CONTROL read mode=1024 rejected=1 preserved=1
+ROUNDING_CONTROL coordinates mode=1024 rejected=1 preserved=1
+ROUNDING_CONTROL sample mode=1024 rejected=1 preserved=1
+ROUNDING_CONTROL projection mode=1024 rejected=1 preserved=1
+ROUNDING_CONTROL patch mode=1024 rejected=1 preserved=1
+ROUNDING_CONTROL read mode=2048 rejected=1 preserved=1
+ROUNDING_CONTROL coordinates mode=2048 rejected=1 preserved=1
+ROUNDING_CONTROL sample mode=2048 rejected=1 preserved=1
+ROUNDING_CONTROL projection mode=2048 rejected=1 preserved=1
+ROUNDING_CONTROL patch mode=2048 rejected=1 preserved=1
+ROUNDING_CONTROL read mode=3072 rejected=1 preserved=1
+ROUNDING_CONTROL coordinates mode=3072 rejected=1 preserved=1
+ROUNDING_CONTROL sample mode=3072 rejected=1 preserved=1
+ROUNDING_CONTROL projection mode=3072 rejected=1 preserved=1
+ROUNDING_CONTROL patch mode=3072 rejected=1 preserved=1
+ROUNDING_CONTROL datum_callback rejected=1 preserved=1
+NW 192075.53367539801 -6078152.6548487516 1904547.5024179334
+TERRAIN HIT 1152921504606846982 19.999999999944695
+BAKED ADMISSION visual_m=17.999999999301806 bed_m=19.999999999009216
+BAKED GRID 384x512 hit_m=19.999999999009216
+BAKED ADMISSION visual_m=17.999999999973184 bed_m=20.000000000169646
+BAKED GRID 512x512 hit_m=20.000000000169646
+TERRAIN64 PASS nodes=9 triangles=8 malformed=13 datum_explicit=1 baked_nodes=458752 legacy_rejected=2 physical_support_parity=3
+INDEPENDENT_WGS84_PASS error_m=1.6308535968561075e-09
+
+===== native-run.log =====
+Terrain64 clang++ 0
+Terrain64 sanitize 0
+Terrain64 g++ 0
+Renderer64 g++ 0
+Support64 g++ 0
+Support64 clang++ 0
+Renderer64 clang++ 0
+Support64 sanitize 0
+Renderer64 sanitize 0
+Civil64 clang++ 0
+Civil64 g++ 0
+Orientation2d g++ 0
+Orientation2d clang++ 0
+Civil64 sanitize 0
+Orientation2d sanitize 0
+Corridor64 g++ 0
+Corridor64 clang++ 0
+CorridorEvidence64 g++ 0
+Corridor64 sanitize 0
+CorridorEvidence64 clang++ 0
+CorridorEvidence64 sanitize 0
+
+===== python-all.log =====
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 3.626s
+
+OK
+PRECISION INVENTORY PASS: native narrowing, legacy and v3 independent controls
+
+===== source-world.log =====
+=== road-semantics ===
+Road semantics and milepost provenance fixtures verified
+=== civil-source-evidence ===
+Civil source evidence and finite chunk coverage fixtures PASS
+Civil persisted evidence validation fixtures PASS
+=== terrain-source-detail ===
+Terrain source resolution, cross-tile interpolation and immutable archive fixtures PASS
+=== elevation-baker-staging ===
+ELEVATION_BAKER_STAGING_PASS {"preserved":4,"ioPreserved":3,"successful":4,"idempotent":4,"tiles":50}
+=== asset-batch-publication ===
+ASSET_BATCH_PUBLICATION_PASS rollback_existing=1 rollback_new=1 recovery_retained=1 symlink_rejected=1 idempotent=3 staging_failure=1 published_cleanup_failure=1
+=== civil-relations ===
+Civil relation member assembly, independent coverage and persisted validation PASS
+=== site-source-evidence ===
+Native architecture/water source evidence PASS: original parts, entrances, indoor levels, wetland distinction, relation holes and negative controls
+=== osm-pbf-extraction ===
+Actual PBF decoder/extractor PASS: raw + zlib, signed offsets, native tags/precision, cycleway, cross-cell canals, complete local areas, untagged relation members, architecture, shared entrance identity/dimensions lossless catalogue round-trip, conflict and rehashed membership rejection, canonical manifest/table admission, byte substitution control, wrong-cell producer/full/selected reader, five other exact-coverage families and displaced-bounds producer/reader controls, and four corrupt-input controls
+=== catalogue-json ===
+Catalogue JSON PASS: 8 malformed byte/value controls, 4 framing controls, canonical multi-block UTF-8, empty table and four exact-byte mismatch controls
+=== covered-waterway-overview ===
+Covered overview exact migration, exposed ownership and immutable input PASS
+=== native-catalogue-manifest-recovery ===
+Native catalogue manifest exact-byte recovery PASS: identity, immutable source, existing-output, wrong digest and malformed contract
+=== release-identity ===
+Release identity regression PASS
+=== building-height ===
+Building height provenance, units and independent storeys verified
+=== building-storey-plan ===
+Building storey plan regression PASS
+Release version PASS: 0.1.130-alpha
+Verified packaged world: 6 artifact files, 5382 chunk records; failures=0
+
+===== precision.log =====
+{
+  "files_scanned": {
+    "src": 429,
+    "scripts": 84,
+    "tests": 301,
+    "native": 33
+  },
+  "matching_lines_by_scope_category": {
+    "src": {
+      "rounding-review": 287,
+      "float32-or-lower": 81,
+      "integer-or-byte-storage": 48,
+      "shader-precision": 88,
+      "float64": 17
+    },
+    "scripts": {
+      "float32-or-lower": 11,
+      "float64": 9,
+      "rounding-review": 51,
+      "integer-or-byte-storage": 15
+    },
+    "tests": {
+      "rounding-review": 54,
+      "integer-or-byte-storage": 95,
+      "float64": 75,
+      "float32-or-lower": 105
+    },
+    "native": {
+      "float64": 141,
+      "float32-or-lower": 1
+    }
+  },
+  "runtime_float32_candidate_files": 26,
+  "assets": [
+    {
+      "path": "public/narco-world/regions/belize/elevation_belize.bin",
+      "version": 1,
+      "width": 384,
+      "height": 512,
+      "samples": 196608,
+      "bytes": 393264,
+      "bounds": [
+        15.699999809265137,
+        18.600000381469727,
+        -89.3499984741211,
+        -87.3499984741211
+      ],
+      "bounds_bits": 32,
+      "payload": "int16",
+      "scale_m": 0.10000000149011612,
+      "header_min_m": -3791.98974609375,
+      "header_max_m": 1083.9974365234375,
+      "decoded_min_m": -3276.800048828125,
+      "decoded_max_m": 1084.0000161528587,
+      "saturated_min_count": 821,
+      "saturated_max_count": 0
+    },
+    {
+      "path": "public/narco-world/regions/belize/elevation_belize_city.bin",
+      "version": 1,
+      "width": 256,
+      "height": 256,
+      "samples": 65536,
+      "bytes": 131120,
+      "bounds": [
+        17.440000534057617,
+        17.559999465942383,
+        -88.26000213623047,
+        -88.13999938964844
+      ],
+      "bounds_bits": 32,
+      "payload": "int16",
+      "scale_m": 0.10000000149011612,
+      "header_min_m": -87.10606384277344,
+      "header_max_m": 139.57595825195312,
+      "decoded_min_m": -87.10000129789114,
+      "decoded_max_m": 139.6000020802021,
+      "saturated_min_count": 0,
+      "saturated_max_count": 0
+    }
+  ],
+  "limitations": "Lexical inventory, including comments/strings. Native C/C++ tokens included; no claim of full semantic or vendor coverage. Strict failure is evidence of unresolved candidates, not proof that every match is an error."
+}
+STRICT 64-BIT COMPLIANCE: FAIL/BLOCKED
+
+===== replay-status.txt =====
+cmp census.json baseline: PASS
+cmp retained-replay.json baseline: PASS
+cmp registry.json baseline: PASS
+
+===== remote-and-access.txt =====
+GitHub branch engineering/smoke-remediation SHA 0f2a89b400005b5f8d55300fcfce1fae898c975b
+Cloudflare build 429c5430-205e-4c1a-af17-82f2f8527577 stopped success 2026-12-08T16:18:23.672Z, same commit
+Project Sources listed 22 items, no matching original PBF/catalogue. Both Library materialization requests returned no artifacts: This Project file does not have an authorized raw-byte materialization path.
+Automation list: 10-99 Hourly Engineering and six historical 10-99 tasks paused; no changes.
+No direct served release or browser test executed.

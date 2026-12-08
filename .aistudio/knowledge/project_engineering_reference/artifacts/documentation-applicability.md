@@ -1,6 +1,18 @@
 # R114 — Documentation applicability and preservation index
 
-**Current checkpoint:** [R130 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R130 evidence.
+**Current checkpoint:** [R142 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R142 evidence.
+
+## R142 — scoped update
+
+R142 audit/evidence/register linked to resident owner, native tests, roadmap, release and operations. [Audit](r142-release-audit.md) · [Evidence](r142-release-evidence.txt).
+
+## R141 — current scoped update
+
+R141 IO, persistence, residency and native tests cross-link to this audit, architecture, persistence, streaming, native physical, validation and roadmap. Manual link edges recorded. [Audit and tests](r141-asset-admission-audit.md).
+
+## R140 — current scoped update
+
+Native io64/persistence64/residency64 changes cross-link to persistence, streaming, native renderer/physical, architecture, quality, validation and roadmap; metadata artifact inventory repaired. TestRunner and Civil64 link edges documented in audit. [Audit](r140-chunk-audit.md) · [Evidence](r140-chunk-evidence.txt) · [Full register](milestone-1-master-repair-register-r140.txt).
 
 **Controlling policy:** Owner-authorized target: native C++20 binary64 reference renderer with Vulkan FP64 compute as the preferred, hardware-gated acceleration candidate. Strict 64-bit engine policy remains mandatory; existing Three.js/WebGL, lower-precision physical data and legacy dependencies are temporary noncompliant reference paths, not approved permanent exceptions. Native reference is headless and experimental; no gameplay integration, GPU backend or desktop deployment is claimed. Preserve the legacy build until equivalent physical, visual, performance and owner acceptance. Phase 1 remains active under the seven-phase roadmap.
 
@@ -287,3 +299,53 @@ R126 independently reconstructs R125 tree `9ef5df1df1563b89bea6d7feaf901af940e56
 | `.aistudio/knowledge/remediation-plan.md` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
 | `.aistudio/knowledge/remediation-status.md` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
 | `.aistudio/knowledge/road-ownership.md` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+
+
+## R131 — retained evidence replay and release audit
+
+R131 current pointer and complete register updated; historical R130 and earlier snapshots remain preserved. Width replay, validation, operations, decisions, source readiness, quality and reconstruction updated; generated lexical map refreshed. No unrelated mechanic specification rewritten.
+
+
+## R132 — shared native road metadata admission
+
+R132 updates current pointers, active source-admission and operations records, test evidence and complete append-only register. [R132 audit](r132-road-semantics-audit.md) is the current repair evidence; earlier register snapshots remain immutable. Unaffected mechanic specifications retained.
+
+
+## R133 — canonical source admission and preservation
+
+R133 reproduces R132 accepting rehashed NDJSON with conflicting duplicate bridge keys. Replace all schema-1 catalogue read boundaries with fatal UTF-8/canonical JSON and LF row admission; manifest, membership, overview/search and NDJSON all validated. Synthetic PBF round trips and malformed controls PASS; 634 retained roads and 97-pack census replay exactly. New 20-record source registry: 5 repository bytes verified, 15 blocked, no invented backup links. Fresh 21/21 native configurations, 407,304 orientation checks, 10 source-only geometry fixtures, manifest recovery, 14 Python audit methods, world 5,382/5,382 and release PASS. Strict precision FAIL; original-source bytes BLOCKED, locked app/browser/GPU/actor/owner NOT RUN. No permanent world/runtime/dependency/release changes or phase advancement.
+
+[Audit](r133-catalogue-audit.md) · [Source registry and owner recovery policy](source-registry.md) · [Current handoff](continuation-state.md) · [Full register](milestone-1-master-repair-register-r133.txt).
+
+## R134 — current source identity continuation
+
+[R134 audit](r134-source-identity-audit.md) and [evidence](r134-source-identity-evidence.txt) are current scoped records; full R134 register is append-only. Earlier R133 and prior records are historical. Current checkpoint controls status.
+
+[Audit](r134-source-identity-audit.md) · [Current handoff](continuation-state.md) · [Complete register](milestone-1-master-repair-register-r134.txt).
+
+
+R135: [spatial membership audit](r135-spatial-membership-audit.md) is current scoped evidence; [captured evidence](r135-spatial-membership-evidence.txt) and [complete register](milestone-1-master-repair-register-r135.txt) are immutable revision evidence.
+
+
+## R136 — represented native terrain axes
+
+R136 terrain-axis audit and captured evidence are the scoped authority; current handoff tracks unresolved scientific, integration and build gates.
+
+[Audit](r136-terrain-axis-audit.md) · [Evidence](r136-terrain-axis-evidence.txt) · [Current handoff](continuation-state.md) · [Full register](milestone-1-master-repair-register-r136.txt).
+
+
+## R137 — scoped continuation
+
+R137 audit and captured evidence cross-link native rounding helper, terrain/geodesy consumers, test and validation; historical register appended, not rewritten. [Audit](r137-terrain-rounding-audit.md) · [Evidence](r137-terrain-rounding-evidence.txt) · [Complete register](milestone-1-master-repair-register-r137.txt).
+
+
+## R138 — scoped continuation
+
+R138 scoped audit/evidence and complete register are new immutable records. Active checkpoint and native physical/renderer/persistence specifications updated; historical snapshots not rewritten.
+
+[Audit](r138-spatial-role-audit.md) · [Evidence](r138-spatial-role-evidence.txt) · [Full register](milestone-1-master-repair-register-r138.txt).
+
+
+## R139 — resident geometry and diagnostic frame shape
+
+R139 packet, residency and renderer test changes map to native renderer/physical, persistence, streaming, architecture, validation, roadmap, quality and decision log. [Audit](r139-residency-audit.md) · [Evidence](r139-residency-evidence.txt) · [Full register](milestone-1-master-repair-register-r139.txt).

@@ -10,10 +10,12 @@
  * Fail on any assertion; unsupported data isn't a successful import.
  * Catalogue dependencies: nativeSourceCatalogue.mjs, validateNativeSourceCatalogue.mjs,
  * sourceArchiveSnapshot.mjs, readNativeConstructionSource.mjs; exact
- * complete/selected round-trip and corruption checks.
+ * complete/selected round-trip, same-stream byte identity, R135 wrong-cell
+ * and displaced-bounds controls; catalogueSpatialMembership.mjs.
  * Knowledge world-reconstruction.md; uncommitted, fixture-only validation.
  */
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import {readNativeConstructionSource} from '../scripts/narco/readNativeConstructionSource.mjs';
 import {mkdtempSync,writeFileSync,rmSync,readFileSync,mkdirSync,existsSync} from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -119,11 +121,130 @@ try{
    const table=new Map(lines.map(r=>[r.id,r]));assert.equal(table.size,lines.length);
    for(const c of chunks)assert.deepEqual(index[c.id].refs[family].map(id=>table.get(id)),c[family]);
   }
+  // Deterministically replace a canonical road table after the stream has
+  // consumed its original bytes. Admission must use the hashed snapshot,
+  // never reopen a mutable path and admit a different, semantically valid row.
+  const raceFile=join(candidate,'roads.ndjson');
+  const raceOriginal=readFileSync(raceFile);
+  const raceRows=raceOriginal.toString('utf8').trimEnd().split('\n').map(JSON.parse);
+  raceRows[0].name='Unverified replacement';raceRows[0].sourceTags.name=raceRows[0].name;
+  const raceReplacement=Buffer.from(raceRows.map(r=>JSON.stringify(r)).join('\n')+'\n');
+  const openStream=fs.createReadStream;
+  try {
+   fs.createReadStream=function(file,...args){
+    const stream=openStream.call(this,file,...args);
+    if(file===raceFile)stream.once('end',()=>writeFileSync(raceFile,raceReplacement));
+    return stream;
+   };
+   const snapshotResult=await readNativeConstructionSource(candidate);
+   const admitted=[...snapshotResult.extracted.chunkMap.values()].flatMap(c=>c.roads).find(r=>r.id===raceRows[0].id);
+   assert.notEqual(admitted.name,'Unverified replacement','Parsed road must belong to the verified byte stream');
+  } finally {fs.createReadStream=openStream;writeFileSync(raceFile,raceOriginal);}
+  // JSON side tables must also be parsed from the verified resident bytes.
+  // Mutate the path only after the old separate hash stream would finish.
+  const searchPath=join(candidate,manifest.artifacts.search.file);
+  const searchOriginal=readFileSync(searchPath);
+  const searchReplacement=Buffer.from(JSON.stringify([{id:'unverified-search'}]));
+  try {
+   fs.createReadStream=function(file,...args){
+    const stream=openStream.call(this,file,...args);
+    if(file===searchPath)stream.once('end',()=>writeFileSync(searchPath,searchReplacement));
+    return stream;
+   };
+   const snapshotResult=await validateNativeSourceCatalogue(candidate,null);
+   assert.deepEqual(snapshotResult.extracted.searchEntries,JSON.parse(searchOriginal.toString('utf8')));
+  } finally {fs.createReadStream=openStream;writeFileSync(searchPath,searchOriginal);}
   // Conflicting records must not collapse to the first copy, even when
   // both copies claim the same source ID.
   const conflict=structuredClone(imported);const pair=roadCells.slice(0,2).map(c=>conflict.chunkMap.get(c.id));
   pair[1].roads=pair[1].roads.map(r=>r.id==='w_101'?{...r,width:r.width+1}:r);
   assert.throws(()=>buildNativeSourceCatalogue(conflict),/Conflicting native source/);
+  // A valid hash does not prove derived metadata matches retained raw tags.
+  const roadTable=join(candidate,'roads.ndjson');
+  const originalTable=readFileSync(roadTable), originalRoadMeta={...manifest.artifacts.roads};
+  const corruptedRows=originalTable.toString('utf8').trimEnd().split('\n').map(JSON.parse);
+  corruptedRows[0].bridge=!corruptedRows[0].bridge;
+  const corruptedTable=Buffer.from(corruptedRows.map(r=>JSON.stringify(r)).join('\n')+'\n');
+  writeFileSync(roadTable,corruptedTable);
+  manifest.artifacts.roads.sha256=createHash('sha256').update(corruptedTable).digest('hex');
+  manifest.artifacts.roads.bytes=corruptedTable.length;
+  writeFileSync(join(candidate,'source-manifest.json'),JSON.stringify(manifest));
+  await assert.rejects(()=>validateNativeSourceCatalogue(candidate),/semantic mismatch bridge/);
+  writeFileSync(roadTable,originalTable);manifest.artifacts.roads=originalRoadMeta;
+  writeFileSync(join(candidate,'source-manifest.json'),JSON.stringify(manifest));
+  // A writer-owned NDJSON row cannot contain two conflicting semantic keys.
+  // Rehash the exact bytes to isolate the parser rather than the hash check.
+  const duplicateTable=Buffer.from(originalTable.toString('utf8').replace('"bridge":false','"bridge":true,"bridge":false'));
+  assert.notDeepEqual(duplicateTable,originalTable);
+  writeFileSync(roadTable,duplicateTable);
+  manifest.artifacts.roads={...originalRoadMeta,sha256:createHash('sha256').update(duplicateTable).digest('hex'),bytes:duplicateTable.length};
+  writeFileSync(join(candidate,'source-manifest.json'),JSON.stringify(manifest));
+  await assert.rejects(()=>validateNativeSourceCatalogue(candidate),/Noncanonical catalogue JSON/);
+  writeFileSync(roadTable,originalTable);manifest.artifacts.roads=originalRoadMeta;
+  writeFileSync(join(candidate,'source-manifest.json'),JSON.stringify(manifest));
+  // Apply the same admission contract to the manifest and JSON side tables,
+  // including verification-only calls that never materialize the search index.
+  const manifestFile=join(candidate,'source-manifest.json');
+  const canonicalManifest=JSON.stringify(manifest);
+  writeFileSync(manifestFile,canonicalManifest.replace('"schema":1','"schema":0,"schema":1'));
+  await assert.rejects(()=>validateNativeSourceCatalogue(candidate),/Noncanonical catalogue JSON/);
+  writeFileSync(manifestFile,canonicalManifest);
+  for(const family of ['membership','overview','search']) {
+   const meta=manifest.artifacts[family],file=join(candidate,meta.file),original=readFileSync(file);
+   // Leading whitespace is not emitted by the canonical writer.
+   const invalid=Buffer.concat([Buffer.from(' '),original]);writeFileSync(file,invalid);
+   manifest.artifacts[family]={...meta,bytes:invalid.length,sha256:createHash('sha256').update(invalid).digest('hex')};
+   writeFileSync(manifestFile,JSON.stringify(manifest));
+   await assert.rejects(()=>validateNativeSourceCatalogue(candidate),/Noncanonical catalogue JSON/);
+   writeFileSync(file,original);manifest.artifacts[family]=meta;writeFileSync(manifestFile,JSON.stringify(manifest));
+  }
+  // Move a short cycleway to a distant road cell without changing any IDs,
+  // membership totals, or artifact checksums. A spatial catalogue must reject
+  // the wrong assignment even when its reference graph is internally complete.
+  const moved=structuredClone(index);
+  const origin=Object.keys(moved).find(id=>moved[id].refs.roads.includes('w_102'));
+  const destination=roadCells.find(c=>c.id!==origin&&!moved[c.id].refs.roads.includes('w_102')).id;
+  moved[origin].refs.roads=moved[origin].refs.roads.filter(id=>id!=='w_102');
+  moved[destination].refs.roads.push('w_102');
+  const memberPath=join(candidate,'chunks.json'),originalMembership=readFileSync(memberPath),originalMemberMeta=manifest.artifacts.membership;
+  const movedBytes=Buffer.from(JSON.stringify(moved));writeFileSync(memberPath,movedBytes);
+  manifest.artifacts.membership={...originalMemberMeta,bytes:movedBytes.length,sha256:createHash('sha256').update(movedBytes).digest('hex')};
+  writeFileSync(manifestFile,JSON.stringify(manifest));
+  await assert.rejects(()=>validateNativeSourceCatalogue(candidate,null),/Spatial catalogue membership mismatch/);
+  await assert.rejects(()=>validateNativeSourceCatalogue(candidate,[destination]),/Spatial catalogue membership mismatch/);
+  // Producer must also reject the same wrong-cell source assignment.
+  const misplaced=structuredClone(imported);
+  const from=misplaced.chunkMap.get(origin),to=misplaced.chunkMap.get(destination);
+  to.roads.push(from.roads.find(r=>r.id==='w_102'));from.roads=from.roads.filter(r=>r.id!=='w_102');
+  assert.throws(()=>buildNativeSourceCatalogue(misplaced),/Spatial catalogue membership mismatch/);
+  // All exact-coverage families must retain each source-owned cell, even
+  // when a missing membership is accompanied by corrected aggregate counts.
+  for(const family of ['waterways','civilFeatures','siteFeatures','buildings','naturalAreas']){
+   const omitted=structuredClone(index),cell=Object.values(omitted).find(c=>c.refs[family].length);
+   assert.ok(cell,`expected fixture family ${family}`);
+   const removed=cell.refs[family].pop();
+   // For a one-cell feature, move instead of removing so the record remains
+   // referenced and only the spatial contract (not the count gate) is tested.
+   const other=Object.values(omitted).find(c=>c!==cell&&!c.refs[family].includes(removed));
+   if(other){other.refs[family].push(removed);}else{
+    // A feature present in every cell can only lose a required membership.
+    manifest.memberships[family]--;
+   }
+   const wrong=Buffer.from(JSON.stringify(omitted));writeFileSync(memberPath,wrong);
+   manifest.artifacts.membership={...originalMemberMeta,bytes:wrong.length,sha256:createHash('sha256').update(wrong).digest('hex')};
+   writeFileSync(manifestFile,JSON.stringify(manifest));
+   await assert.rejects(()=>validateNativeSourceCatalogue(candidate),/Spatial catalogue membership mismatch/);
+   if(!other)manifest.memberships[family]++;
+  }
+  // A named cell cannot silently move its geographical bounding box.
+  const displaced=structuredClone(index);displaced[origin].bounds.minLat-=.001;
+  const displacedBytes=Buffer.from(JSON.stringify(displaced));writeFileSync(memberPath,displacedBytes);
+  manifest.artifacts.membership={...originalMemberMeta,bytes:displacedBytes.length,sha256:createHash('sha256').update(displacedBytes).digest('hex')};
+  writeFileSync(manifestFile,JSON.stringify(manifest));
+  await assert.rejects(()=>validateNativeSourceCatalogue(candidate),/Spatial catalogue chunk bounds mismatch/);
+  const wrongBounds=structuredClone(imported);wrongBounds.chunkMap.get(origin).bounds.minLat-=.001;
+  assert.throws(()=>buildNativeSourceCatalogue(wrongBounds),/Spatial catalogue chunk bounds mismatch/);
+  writeFileSync(memberPath,originalMembership);manifest.artifacts.membership=originalMemberMeta;writeFileSync(manifestFile,JSON.stringify(manifest));
   // Rehash a deliberately broken membership: semantic validation still fails.
   const changed=Object.values(index).find(c=>c.refs.roads.length);changed.refs.roads[0]='missing-road';
   const invalid=Buffer.from(JSON.stringify(index));writeFileSync(join(candidate,'chunks.json'),invalid);
@@ -147,4 +268,4 @@ try{
   writeFileSync(f,invalid);assert.throws(()=>decodeOsmPbfFile(f,{}),pattern);
  }
 }finally{rmSync(dir,{recursive:true,force:true});}
-console.log('Actual PBF decoder/extractor PASS: raw + zlib, signed offsets, native tags/precision, cycleway, cross-cell canals, complete local areas, untagged relation members, architecture, shared entrance identity/dimensions lossless catalogue round-trip, conflict and rehashed membership rejection, and four corrupt-input controls');
+console.log('Actual PBF decoder/extractor PASS: raw + zlib, signed offsets, native tags/precision, cycleway, cross-cell canals, complete local areas, untagged relation members, architecture, shared entrance identity/dimensions lossless catalogue round-trip, conflict and rehashed membership rejection, canonical manifest/table admission, byte substitution control, wrong-cell producer/full/selected reader, five other exact-coverage families and displaced-bounds producer/reader controls, and four corrupt-input controls');

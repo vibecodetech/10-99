@@ -3,7 +3,9 @@
 // renderer64/scene.hpp, physics64/support.hpp and stdlib; invoked scripts/testTerrain64.py. Owns no
 // permanent data. Inputs actual JS writer packet and independent corrupt controls;
 // WGS84 degrees and explicit synthetic ellipsoid metres. Tests exact values,
-// rejection, shared nodes, R123 visual overlay admission and actual renderer visibility. No production collision,
+// rejection, shared nodes, R136 represented-axis sampling/admission, R137 FP
+// environment boundaries and datum callback leak, R123 visual
+// overlay admission and actual renderer visibility. No production collision,
 // scientific datum or survey acceptance. Knowledge native-terrain64.md. Experimental.
 #include "../../native/terrain64/grid.hpp"
 #include "../../native/terrain64/surface.hpp"
@@ -11,6 +13,7 @@
 #include "../../native/renderer64/scene.hpp"
 #include "../../native/physics64/support.hpp"
 #include <bit>
+#include <cfenv>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
@@ -57,6 +60,67 @@ int main(int argc,char** argv){
         auto bad=bytes;real(bad,offset,value);rejects([&]{read(bad);});
     }
     rejects([&]{read(bytes.substr(0,bytes.size()-1));});rejects([&]{read(bytes+"x");});rejects([&]{read(bytes,8);});
+    // Sampling the represented source node must recover its exact source value.
+    // The inverse normalized grid fraction can round to either side of an
+    // internal node, even for ordinary Belize-sized coordinate bounds.
+    const auto internal=grid.coordinates(1,1);
+    const auto internalSample=grid.sample(internal.lat,internal.lon);
+    std::cout<<std::setprecision(17)<<"NODE_REPLAY actual="<<*internalSample<<" expected="<<grid.at(1,1)<<std::endl;
+    require(internalSample==grid.at(1,1),"represented source node lost exact elevation");
+    for(std::uint64_t r=0;r<grid.height();++r)for(std::uint64_t c=0;c<grid.width();++c){
+        const auto node=grid.coordinates(r,c);
+        require(grid.sample(node.lat,node.lon)==grid.at(r,c),"exact grid node replay");
+    }
+    // A three-node axis spanning one binary64 ULP cannot represent distinct
+    // middle and endpoint coordinates. Reject instead of admitting a folded grid.
+    auto collapsed=bytes;
+    real(collapsed,32,std::nextafter(b.south,b.north));
+    rejects([&]{read(collapsed);});
+    collapsed=bytes;real(collapsed,48,std::nextafter(b.west,b.east));
+    rejects([&]{read(collapsed);});
+    // A representable two-ULP span has three distinct coordinates. It must
+    // remain admissible, proving this is not an arbitrary distance threshold.
+    auto narrow=bytes;
+    real(narrow,32,std::nextafter(std::nextafter(b.south,b.north),b.north));
+    real(narrow,48,std::nextafter(std::nextafter(b.west,b.east),b.east));
+    const auto fine=read(narrow);
+    for(std::uint64_t r=0;r<3;++r)for(std::uint64_t c=0;c<3;++c){
+        const auto node=fine.coordinates(r,c);
+        require(fine.sample(node.lat,node.lon)==fine.at(r,c),"two ULP source grid replay");
+    }
+    std::cout<<"REPRESENTED_AXIS PASS exact_nodes=18 collapsed_axes=2 narrow_positive=1\n";
+    // R137: the represented grid is admitted under round-to-nearest. A caller
+    // must not construct or query a different coordinate lattice by switching
+    // the FP environment. Also check a datum callback that leaks a changed mode.
+    int roundingFailures=0;
+    const auto checkMode=[&](int mode,const char* label,const auto& action){
+        require(std::fesetround(mode)==0,"set terrain rounding mode");
+        bool rejected=false;
+        try{action();}catch(const std::exception&){rejected=true;}
+        const bool unchanged=std::fegetround()==mode;
+        require(std::fesetround(FE_TONEAREST)==0,"restore terrain rounding mode");
+        std::cout<<"ROUNDING_CONTROL "<<label<<" mode="<<mode<<" rejected="<<rejected<<" preserved="<<unchanged<<std::endl;
+        if(!rejected||!unchanged)++roundingFailures;
+    };
+    for(int mode:{FE_DOWNWARD,FE_UPWARD,FE_TOWARDZERO}){
+        checkMode(mode,"read",[&]{(void)read(bytes);});
+        checkMode(mode,"coordinates",[&]{(void)grid.coordinates(1,1);});
+        checkMode(mode,"sample",[&]{(void)grid.sample(internal.lat,internal.lon);});
+        checkMode(mode,"projection",[&]{(void)geodesy64::toEcef(internal.lat,internal.lon,grid.at(1,1));});
+        checkMode(mode,"patch",[&]{(void)terrain64::buildPatch(grid,{0,2,0,2},[](auto,double h){return h;},1,8,{});});
+    }
+    // The callback is caller-owned: reject a leaked mode rather than silently
+    // resetting it. The test restores it explicitly, including on failure.
+    bool callbackRejected=false;
+    try{(void)terrain64::buildPatch(grid,{0,2,0,2},[](auto,double h){
+        if(std::fesetround(FE_DOWNWARD)!=0)throw std::runtime_error("set datum rounding mode");
+        return h;
+    },1,8,{});}catch(const std::exception&){callbackRejected=true;}
+    const bool callbackPreserved=std::fegetround()==FE_DOWNWARD;
+    require(std::fesetround(FE_TONEAREST)==0,"restore datum rounding mode");
+    std::cout<<"ROUNDING_CONTROL datum_callback rejected="<<callbackRejected<<" preserved="<<callbackPreserved<<std::endl;
+    if(!callbackRejected||!callbackPreserved)++roundingFailures;
+    require(roundingFailures==0,"terrain rounding contract violated");
     // Native projection controls at poles, equator and dateline.
     require(same(geodesy64::toEcef(0,0,0),{6378137,0,0}),"equator");
     require(same(geodesy64::toEcef(0,-180,0),geodesy64::toEcef(0,180,0)),"dateline");

@@ -1,6 +1,18 @@
 # Engineering operations, releases and hourly reporting
 
-**Current checkpoint:** [R130 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R130 evidence.
+**Current checkpoint:** [R142 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R142 evidence.
+
+## R142 — scoped update
+
+Owner authorizes cumulative R131–R142 v0.1.131-alpha; verify exact remote commit and hosted deployment separately. [Audit](r142-release-audit.md) · [Evidence](r142-release-evidence.txt).
+
+## R141 — current scoped update
+
+GitHub R130 branch and exact successful R130 Cloudflare build rechecked. Prior R139 authorized publication remains incomplete; direct Git DNS failed. Read-only hourly release monitor active. R141 requires fresh Commit. [Audit and tests](r141-asset-admission-audit.md).
+
+## R140 — current scoped update
+
+Prior R139 release authorized but not published; exact GitHub R130 branch and successful R130 build rechecked. Direct Git DNS FAIL; connector reads work; no exact R140 remote publication authorized. Existing hourly release monitor active; read-only, no deployment claims. [Audit](r140-chunk-audit.md) · [Evidence](r140-chunk-evidence.txt) · [Full register](milestone-1-master-repair-register-r140.txt).
 
 ## R123 — published baseline and online continuation
 
@@ -239,3 +251,55 @@ R127 reproduces an exact-sign contract violation under a non-nearest FP mode: R1
 ## R130 — retained native source recovery
 
 R130 fixes source-audit input admission, recovers exact historical catalogue manifest bytes, and inventories 634 retained native road IDs. Full original PBF/catalogue access remains blocked; no surveyed corridor or live gameplay claim. See [R130 source recovery](retained-corridor-evidence.md) for source identity, manual dependencies, fresh tests and closure gates.
+
+
+## R131 — retained evidence replay and release audit
+
+R130 build 429c5430-205e-4c1a-af17-82f2f8527577 stopped successfully on 0f2a89b400005b5f8d55300fcfce1fae898c975b at 10:18:23 CST; owner manifest matches. R131 remains uncommitted. Hourly timer remains recorded paused; not independently rechecked or changed. No production promotion.
+
+
+## R132 — shared native road metadata admission
+
+R130 exact GitHub SHA and successful Cloudflare build independently rechecked. R131–R132 remain uncommitted; no CI/deployment configuration or release changes. Raw-file materialization denied again for exact existing catalogue and PBF. Hourly timer recorded paused, not independently rechecked or modified.
+
+
+## R133 — canonical source admission and preservation
+
+R133 reproduces R132 accepting rehashed NDJSON with conflicting duplicate bridge keys. Replace all schema-1 catalogue read boundaries with fatal UTF-8/canonical JSON and LF row admission; manifest, membership, overview/search and NDJSON all validated. Synthetic PBF round trips and malformed controls PASS; 634 retained roads and 97-pack census replay exactly. New 20-record source registry: 5 repository bytes verified, 15 blocked, no invented backup links. Fresh 21/21 native configurations, 407,304 orientation checks, 10 source-only geometry fixtures, manifest recovery, 14 Python audit methods, world 5,382/5,382 and release PASS. Strict precision FAIL; original-source bytes BLOCKED, locked app/browser/GPU/actor/owner NOT RUN. No permanent world/runtime/dependency/release changes or phase advancement.
+
+[Audit](r133-catalogue-audit.md) · [Source registry and owner recovery policy](source-registry.md) · [Current handoff](continuation-state.md) · [Full register](milestone-1-master-repair-register-r133.txt).
+
+## R134 — current source identity continuation
+
+R130 branch and Cloudflare build verified again; all five registry-backed pinned blobs match. R134 uncommitted. Existing hourly engineering timer and six historical timers paused; no duplicate or resume. Raw Library authorization still denied.
+
+[Audit](r134-source-identity-audit.md) · [Current handoff](continuation-state.md) · [Complete register](milestone-1-master-repair-register-r134.txt).
+
+
+## R135 — spatial source membership
+
+R130 branch/build unchanged; R135 uncommitted. Original files blocked; prior ENOTCACHED and paused reporting state retained. See [audit and contracts](r135-spatial-membership-audit.md), [evidence](r135-spatial-membership-evidence.txt), [current handoff](continuation-state.md).
+
+
+## R136 — represented native terrain axes
+
+Published R130 exact SHA and successful Cloudflare record verified. R136 uncommitted; all seven historical automations paused; no duplicate or new deployment. Local Node 22.16.0, map parser 5.8.3; prior offline dependency failure remains historical.
+
+[Audit](r136-terrain-axis-audit.md) · [Evidence](r136-terrain-axis-evidence.txt) · [Current handoff](continuation-state.md) · [Full register](milestone-1-master-repair-register-r136.txt).
+
+
+## R137 — scoped continuation
+
+R130 exact published SHA and Cloudflare build reverified. All seven historical reporting automations paused. R137 candidate uncommitted; original source access still blocked; locked build not rerun. [Audit](r137-terrain-rounding-audit.md) · [Evidence](r137-terrain-rounding-evidence.txt) · [Complete register](milestone-1-master-repair-register-r137.txt).
+
+
+## R138 — scoped continuation
+
+R138 native/source validation complete; locked app/build/browser NOT RUN. Published R130 GitHub and Cloudflare exact build confirmed; no new commit or deploy. Seven reporting automations remain paused. Source raw retrieval denied. Candidate archive is intended for authorized continuity.
+
+[Audit](r138-spatial-role-audit.md) · [Evidence](r138-spatial-role-evidence.txt) · [Full register](milestone-1-master-repair-register-r138.txt).
+
+
+## R139 — resident geometry and diagnostic frame shape
+
+R130 GitHub/Cloudflare baseline verified, seven automations paused; no new commit or deployment. Full locked app build not run. [Audit](r139-residency-audit.md) · [Evidence](r139-residency-evidence.txt) · [Full register](milestone-1-master-repair-register-r139.txt).

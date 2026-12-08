@@ -1,18 +1,22 @@
 // File: tests/native/civil64_test.cpp — explicit native civil strip integration.
 // Engineering fixture; depends ../../native/civil64/surfaceStrip.hpp, shared
-// renderer64/render.hpp and physics64/support.hpp; invoked by scripts/testCivil64.py.
+// renderer64/render.hpp, physics64/support.hpp and residency64/chunkAssetAdmission.hpp;
+// invoked by scripts/testCivil64.py. R140 also tests controlled constructed geometry through L2/L3.
 // Owns temporary source-boundary fixtures only. Independent Python WGS84 ECEF
 // coordinates and archived road width compare actual emitted geometry; controlled
 // heights/derived edges are not surveyed road surfaces. Test source identity,
 // exact shared endpoints, role visibility/support, curved-strip and bounded
 // common-chart overlap, closure, direct face connectivity and work-limit failures;
 // R126 valid near-collinear boundary regression.
-// Binary64 degrees/metres, exact uint64 IDs. No permanent data or gameplay IO.
+// Binary64 degrees/metres, exact uint64 IDs. Only runner-owned temporary L2 file IO.
 // Tests fail explicitly; deterministic, no source mutation. Knowledge native-physical64.md.
 // Status: experimental native reference regression.
 #include "../../native/civil64/surfaceStrip.hpp"
 #include "../../native/renderer64/render.hpp"
 #include "../../native/physics64/support.hpp"
+#include "../../native/residency64/chunkAssetAdmission.hpp"
+#include "../../native/io64/sha256.hpp"
+#include <sstream>
 #include <array>
 #include <fstream>
 #include <iomanip>
@@ -31,7 +35,7 @@ double norm(Vec3 v){return std::hypot(v.x,v.y,v.z);}
 bool same(Vec3 a,Vec3 b){return a.x==b.x&&a.y==b.y&&a.z==b.z;}
 }
 int main(int argc,char** argv){
-    require(argc==2,"expected independent archived-road fixture");
+    require(argc==4,"expected independent archived-road fixture, L2 temporary path and evidence manifest digest");
     std::ifstream in(argv[1]);std::string key,digest;double width{};
     std::array<Station,3> stations{};std::array<Vec3,6> expected{};
     // The source reader is a test transport, not a world persistence format.
@@ -99,6 +103,33 @@ int main(int argc,char** argv){
     const auto ground=physics64::probe(index,origin,up,5,.7);
     require(frame.pixels[0].id==first+4&&std::abs(frame.pixels[0].distance-1.975)<1e-6,"civil overlay visibility");
     require(ground.status==physics64::SupportStatus::supported&&ground.hit.id==first&&std::abs(ground.hit.distance-2)<1e-8,"civil solid support");
+    // Carry the actual controlled archived-derived civil mesh into the new L2 format.
+    // Manifest identity is supplied by the runner, separate from the original source pack digest.
+    persistence64::ChunkAsset asset{91,argv[3],{}};
+    for(const auto& triangle:all)asset.faces.push_back({key,triangle});
+    {std::ofstream out(argv[2],std::ios::binary|std::ios::trunc);require(bool(out),"civil L2 open");
+        persistence64::writeChunk(out,asset,8);out.close();require(bool(out),"civil L2 close");}
+    {std::ifstream stored(argv[2],std::ios::binary);auto decoded=persistence64::readChunk(stored,91,argv[3],8);
+        require(decoded.faces.size()==all.size(),"civil L2 cardinality");
+        for(std::size_t i=0;i<all.size();++i){const auto& actualFace=decoded.faces[i];const auto& expectedFace=all[i];
+            require(actualFace.feature_key==key&&actualFace.triangle.id==expectedFace.id&&actualFace.triangle.role==expectedFace.role&&
+                same(actualFace.triangle.a,expectedFace.a)&&same(actualFace.triangle.b,expectedFace.b)&&same(actualFace.triangle.c,expectedFace.c)&&
+                same(actualFace.triangle.rgb,expectedFace.rgb),"civil L2 face mismatch");}}
+    // Load, evict and reload without ever mutating the on-disk fixture.
+    // Derive fixture expectation from the in-memory constructed asset, not the subsequently loaded file.
+    std::ostringstream planned; persistence64::writeChunk(planned,asset,8);
+    const auto plannedBytes=planned.str();
+    const persistence64::ChunkIdentity identity{91,argv[3],plannedBytes.size(),io64::sha256Hex(plannedBytes)};
+    residency64::ResidentGeometry resident(1,8);
+    const auto load=[&]{std::ifstream stored(argv[2],std::ios::binary);return residency64::prepareChunk(stored,identity,8);};
+    const auto check=[&]{const auto snapshot=resident.snapshot();const auto visible=r64::render(snapshot->index,{origin,up*(-1),face.b-face.a,.8,0,5},1,1).pixels.front();
+        const auto support=physics64::probe(snapshot->index,origin,up,5,.7);
+        require(visible.id==frame.pixels[0].id&&visible.distance==frame.pixels[0].distance&&support.status==ground.status&&
+            support.hit.id==ground.hit.id&&support.hit.distance==ground.hit.distance,"civil L2/L3 physical mismatch");};
+    resident.apply(0,{load()},{});check();resident.apply(1,{}, {91});
+    require(physics64::probe(resident.snapshot()->index,origin,up,5,.7).status==physics64::SupportStatus::missing,"civil evicted support");
+    resident.apply(2,{load()},{});check();
+    std::cout<<"CIVIL_L2_L3 PASS feature="<<key<<" faces="<<all.size()<<" exact face values, render/support, eviction and reload\n";
     // Independent strips using the same station must retain identical seams.
     const auto west= civil64::buildStrip(std::span<const Station>(stations.data(),2),key,digest,SurfaceRole::solid,{},first,2,100,{1000,10000});
     const auto east= civil64::buildStrip(std::span<const Station>(stations.data()+1,2),key,digest,SurfaceRole::solid,{},first+2,2,100,{1000,10000});
