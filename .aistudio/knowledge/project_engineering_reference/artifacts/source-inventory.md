@@ -1,5 +1,13 @@
 # Source inventory — full scoped snapshot
 
+**Current checkpoint:** [R144 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R144 evidence.
+
+## R144 — scoped update
+
+[R144 affected source and test dependency delta](r144-dependency-delta.md) records the four exact tested blobs and direct known consumers; historical generated inventory is not a fresh full-repository map.
+
+[Audit](r144-commit-audit.md) · [Evidence](r144-validation-evidence.txt) · [Full register](milestone-1-master-repair-register-r144.txt) · [Affected dependency delta](r144-dependency-delta.md).
+
 [Hub](../README.md) · [Governance](governance.md) · [Historical core map](core-dependencies.md)
 
 Snapshot [14d2871](https://github.com/vibecodetech/10-99/commit/14d287150e1a1f831e7986be0b46c70c928c9fed). **114/114 scoped files retrieved and blob identities matched**; 358 local lexical edge candidates, 328 named exported declaration candidates, 31309 physical lines. Scope: tracked .ts/.mjs/.py/.css under src, scripts and tests. Other tracked files are catalogued separately. The mapping tool itself is revised after this snapshot; do not treat historical hashes as the current head. AST regeneration is a separate acceptance gate.

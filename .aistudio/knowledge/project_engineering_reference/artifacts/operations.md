@@ -1,6 +1,12 @@
 # Engineering operations, releases and hourly reporting
 
-**Current checkpoint:** [R142 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R142 evidence.
+**Current checkpoint:** [R144 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R144 evidence.
+
+## R144 — scoped update
+
+R142 exact build 300ff00b-26bc-4f44-9c9b-d34838c03f2a SUCCESS for parent 3e3929d0d98f4f82f9a8e50335a41e182a41e7f7. Owner authorizes scoped v0.1.132-alpha commit. Direct Git DNS fails; exact blob/tree transport and non-force expected-head update. New hosted validation/served identity require postcommit verification; no production promotion. No new timer.
+
+[Audit](r144-commit-audit.md) · [Evidence](r144-validation-evidence.txt) · [Full register](milestone-1-master-repair-register-r144.txt) · [Affected dependency delta](r144-dependency-delta.md).
 
 ## R142 — scoped update
 

@@ -1,6 +1,10 @@
 # 10-99 — Permanent engineering knowledge base
 
-**Current checkpoint:** [R142 continuation state](artifacts/continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R142 evidence.
+**Current checkpoint:** [R144 continuation state](artifacts/continuation-state.md). Historical evidence is not fresh validation.
+
+## R143–R144 — pinned catalogue admission and owner-authorized scoped commit
+
+R144 independently recovers and re-audits the R143 candidate. Four exact source/test blobs, 11 archive checksums, baseline failure, repaired canonical and pinned identity controls PASS. v0.1.132-alpha scoped checkpoint; full local validation and new hosted acceptance pending. No world geometry change, no phase advancement. [R143 audit](artifacts/r143-admission-audit.md) · [R144 audit](artifacts/r144-commit-audit.md) · [Evidence](artifacts/r144-validation-evidence.txt) · [Full register](artifacts/milestone-1-master-repair-register-r144.txt) · [Dependency delta](artifacts/r144-dependency-delta.md).
 
 ## R142 — resident transaction admission and cumulative release
 

@@ -2,7 +2,7 @@
   "topic": "project_engineering_reference",
   "title": "10-99 permanent engineering reference",
   "version": "2.0",
-  "baseline": "0f2a89b400005b5f8d55300fcfce1fae898c975b",
+  "baseline": "3e3929d0d98f4f82f9a8e50335a41e182a41e7f7",
   "status": "PARTIALLY_IMPLEMENTED",
   "artifacts": [
     "README.md",
@@ -104,11 +104,16 @@
     "artifacts/milestone-1-master-repair-register-r141.txt",
     "artifacts/r142-release-audit.md",
     "artifacts/r142-release-evidence.txt",
-    "artifacts/milestone-1-master-repair-register-r142.txt"
+    "artifacts/milestone-1-master-repair-register-r142.txt",
+    "artifacts/r143-admission-audit.md",
+    "artifacts/r144-commit-audit.md",
+    "artifacts/r144-validation-evidence.txt",
+    "artifacts/r144-dependency-delta.md",
+    "artifacts/milestone-1-master-repair-register-r144.txt"
   ],
   "scope": "unrestricted engineering constitution, detailed technical reference and full scoped source snapshot",
   "limitations": "Static lexical map; native symbols/link edges require manual verification; semantic mapping and whole-engine precision compliance incomplete.",
-  "current_checkpoint": "R142_AUTHORIZED_CUMULATIVE_RELEASE_PENDING_POSTCOMMIT_RECEIPT",
+  "current_checkpoint": "R144_OWNER_AUTHORIZED_SCOPED_COMMIT_PENDING_POSTCOMMIT_VALIDATION",
   "target_architecture": "Native C++20 binary64 CPU reference; Vulkan FP64 compute candidate; legacy browser comparison only",
   "strict_precision_status": "FAIL_BLOCKED",
   "controlling_roadmap": "artifacts/physical-world-roadmap.md",

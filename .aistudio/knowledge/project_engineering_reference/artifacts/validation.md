@@ -1,6 +1,12 @@
 # Test, defect and acceptance specification
 
-**Current checkpoint:** [R142 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R142 evidence.
+**Current checkpoint:** [R144 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R144 evidence.
+
+## R144 — scoped update
+
+Fresh R142 baseline fails the mutation regression; R143 repair passes existing canonical suite, 4 negative/2 positive identity controls and 4 syntax checks. Complete local application/native/PBF tests NOT RUN. Five version surfaces agree by field check; actual full release gate and hosted acceptance pending.
+
+[Audit](r144-commit-audit.md) · [Evidence](r144-validation-evidence.txt) · [Full register](milestone-1-master-repair-register-r144.txt) · [Affected dependency delta](r144-dependency-delta.md).
 
 ## R142 — scoped update
 

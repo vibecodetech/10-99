@@ -1,6 +1,12 @@
 # Core dependency map
 
-**Current checkpoint:** [R142 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R142 evidence.
+**Current checkpoint:** [R144 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R144 evidence.
+
+## R144 — scoped update
+
+Pinned shared byte admission and NDJSON facade; literal dynamic test import is recorded in [affected dependency delta](r144-dependency-delta.md). Full static/semantic inventory regeneration remains outstanding.
+
+[Audit](r144-commit-audit.md) · [Evidence](r144-validation-evidence.txt) · [Full register](milestone-1-master-repair-register-r144.txt) · [Affected dependency delta](r144-dependency-delta.md).
 
 ## R142 — scoped update
 

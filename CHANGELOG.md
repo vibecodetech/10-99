@@ -1,5 +1,10 @@
 # 10-99 game changelog
 
+## [0.1.132-alpha] — 2026-12-08
+
+### R143–R144 — pinned catalogue admission identity
+- Snapshot expected file path, byte count and SHA-256 before lazy iteration; verify exact consumed bytes without mutable caller reauthorization. Registered canonical JSON and focused substitution controls pass on Node 22.16.0. R144 repeats the failing R142 baseline and validates exact repaired blobs. No dependency, permanent world asset or playable geometry change. Owner-authorized scoped commit; full hosted build, integration and owner acceptance remain separate gates. See .aistudio/knowledge/project_engineering_reference/artifacts/r144-commit-audit.md.
+
 ## [0.1.131-alpha] — 2026-12-08
 
 ### Owner-authorized cumulative R131–R142 engineering release candidate

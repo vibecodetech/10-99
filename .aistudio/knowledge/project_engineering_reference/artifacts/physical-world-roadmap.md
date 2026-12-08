@@ -1,6 +1,12 @@
 # 10-99 — Owner-approved physical world and Earth–Moon roadmap
 
-**Current checkpoint:** [R142 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R142 evidence.
+**Current checkpoint:** [R144 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R144 evidence.
+
+## R144 — scoped update
+
+Phase 1 remains active. Focused catalogue admission repair re-audited; full integration/hosted validation, original source data recovery, strict binary64 and physical-world acceptance remain open. No phase advancement.
+
+[Audit](r144-commit-audit.md) · [Evidence](r144-validation-evidence.txt) · [Full register](milestone-1-master-repair-register-r144.txt) · [Affected dependency delta](r144-dependency-delta.md).
 
 ## R142 — scoped update
 

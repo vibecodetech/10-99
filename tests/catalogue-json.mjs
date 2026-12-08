@@ -5,7 +5,9 @@
  * Owns disposable bytes only; no geographic units or source authority claims.
  * Exact JSON spelling, UTF-8, LF and multi-block record boundaries; deterministic.
  * Fails on unexpected admission or rejection; temp files removed on all paths.
- * Docs: r133-catalogue-audit.md, r134-source-identity-audit.md. Status: implemented synthetic test.
+ * Docs: r133-catalogue-audit.md, r134-source-identity-audit.md, r143-admission-audit.md.
+ * Runs catalogue-admission-identity.mjs for pinned async admission identity.
+ * Status: implemented synthetic test.
  */
 import assert from 'node:assert/strict';
 import {mkdtempSync,writeFileSync,readFileSync,rmSync} from 'node:fs';
@@ -45,3 +47,6 @@ try {
   }
 } finally {rmSync(dir,{recursive:true,force:true});}
 console.log('Catalogue JSON PASS: 8 malformed byte/value controls, 4 framing controls, canonical multi-block UTF-8, empty table and four exact-byte mismatch controls');
+
+// Retain the focused R143 regression in the existing registered test entry.
+await import('./catalogue-admission-identity.mjs');

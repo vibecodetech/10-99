@@ -1,3 +1,18 @@
+# R144 — Current engineering state and continuation handoff
+
+**Status: Partially Implemented; owner-authorized R143–R144 scoped v0.1.132-alpha checkpoint. Full validation and exact hosted receipt pending.** Historical records below remain historical, not fresh results.
+
+- Authoritative branch: `vibecodetech/10-99`, `engineering/smoke-remediation`.
+- Independently retrieved parent R142: `3e3929d0d98f4f82f9a8e50335a41e182a41e7f7`, v0.1.131-alpha. Exact Cloudflare engineering-preview build `300ff00b-26bc-4f44-9c9b-d34838c03f2a` success 2026-12-08T22:30:32.186Z (4:30 PM Belize).
+- R143 fixed mutable expected SHA-256/extent across asynchronous catalogue reads; R144 repeats baseline failure, repaired canonical JSON and 4 negative/2 positive identity controls PASS, 4 syntax checks PASS. 4 exact tested remote blobs match, 11/11 archive checksums PASS. Five version fields agree; lock dependency graph unchanged. No full local validation or PBF integration replay. No permanent asset, playable geometry or dependency version change.
+- New complete register retains the exact prior register as prefix; historical 8/139 partial, 0/139 accepted, 118 aliases. Strict precision FAIL, source recovery and 5,608/411 source-screening conflict census remain open. No phase advancement.
+- Full current graph regeneration remains open; affected edges documented. Direct Git DNS fails, authenticated Git object transport works. Current hourly monitor status not independently verified; no new timer. No production promotion.
+- Next gate: verify exact new branch and Cloudflare build/served release, recover full locked source environment, run all applicable tests and PBF integration, then continue qualified physical-world construction only after the outstanding validation gate. ETA unavailable. Do not request owner smoke for offline-only changes.
+
+[Audit](r144-commit-audit.md) · [Evidence](r144-validation-evidence.txt) · [Full register](milestone-1-master-repair-register-r144.txt) · [Affected dependency delta](r144-dependency-delta.md).
+
+## Historical R142 handoff (retained)
+
 # R142 — Current engineering state and continuation handoff
 
 **Status: Partially Implemented; R142 candidate authorized for cumulative v0.1.131-alpha publication; verify postcommit receipt.** This is the current operational index, not an acceptance certificate. Historical records remain immutable. Read the [engineering constitution](governance.md), [roadmap](physical-world-roadmap.md), [full R142 register](milestone-1-master-repair-register-r142.txt) and [documentation applicability](documentation-applicability.md) before editing.

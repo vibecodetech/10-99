@@ -1,5 +1,13 @@
 # R133 — Source recovery and preservation registry
 
+**Current checkpoint:** [R144 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R144 evidence.
+
+## R144 — scoped update
+
+R143/R144 pin catalogue admission expectations; no source acquisition, source identity or registry count change. Original PBF/catalogue/DEM recovery remains open. No raw-byte substitution or new geographic claims.
+
+[Audit](r144-commit-audit.md) · [Evidence](r144-validation-evidence.txt) · [Full register](milestone-1-master-repair-register-r144.txt) · [Affected dependency delta](r144-dependency-delta.md).
+
 ## R142 — scoped update
 
 Three geographical outputs match R141; original raw authorization remains blocked. [Audit](r142-release-audit.md) · [Evidence](r142-release-evidence.txt).

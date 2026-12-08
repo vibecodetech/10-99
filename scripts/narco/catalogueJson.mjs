@@ -13,6 +13,7 @@
  * Tests: tests/catalogue-json.mjs, tests/osm-pbf-extraction.mjs.
  * Knowledge: retained-corridor-evidence.md, r133-catalogue-audit.md, CHANGELOG.md.
  * R134: same-stream digest; see r134-source-identity-audit.md.
+ * R143: pin admission identity before returning lazy rows; r143-admission-audit.md.
  * Status: implemented offline reader; original historical tables not accessible.
  */
 import {verifiedArtifactBlocks} from './catalogueArtifactBytes.mjs';
@@ -31,23 +32,31 @@ export function parseCatalogueJson(bytes, label) {
   }
 }
 
+/** Pin the request before returning lazy rows, using the shared byte verifier.
+ * The file label is detached too so diagnostic identity remains stable. */
+export function readCatalogueRows(root, meta) {
+  const expected=meta&&{file:meta.file,bytes:meta.bytes,sha256:meta.sha256};
+  const blocks=verifiedArtifactBlocks(root,expected);
+  return parseRows(blocks,expected.file);
+}
+
 /** Split binary data at LF before decoding so invalid UTF-8 cannot disappear
  * in a stream's replacement-character handling. Retain at most one row. */
-export async function* readCatalogueRows(root, meta) {
+async function* parseRows(blocks, file) {
   let parts = [], row = 0;
-  for await (const block of verifiedArtifactBlocks(root,meta)) {
+  for await (const block of blocks) {
     let start = 0;
     // A block may finish several rows or contain only part of one row.
     for (let end = block.indexOf(10,start); end !== -1; end = block.indexOf(10,start)) {
       parts.push(block.subarray(start,end));
       const bytes = parts.length === 1 ? parts[0] : Buffer.concat(parts);
       row++;
-      yield parseCatalogueJson(bytes, `${meta.file}:${row}`);
+      yield parseCatalogueJson(bytes, `${file}:${row}`);
       parts = [];
       start = end + 1;
     }
     if (start < block.length) parts.push(block.subarray(start));
   }
   // An empty table is valid; a nonempty final record must have its LF.
-  if (parts.length) throw new Error(`Noncanonical catalogue JSON: ${meta.file}:${row+1} missing LF`);
+  if (parts.length) throw new Error(`Noncanonical catalogue JSON: ${file}:${row+1} missing LF`);
 }

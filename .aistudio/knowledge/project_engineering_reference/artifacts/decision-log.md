@@ -1,6 +1,12 @@
 # Architecture decisions and documentation changelog
 
-**Current checkpoint:** [R142 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R142 evidence.
+**Current checkpoint:** [R144 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R144 evidence.
+
+## R144 — scoped update
+
+ADR R143/R144: capture expected path, extent and digest at public invocation instead of consulting mutable caller metadata during stream suspension. Preserve exact consumed-byte verification and provisional-row contract. No new dependency or schema. Scoped publication authorized by owner; no full acceptance.
+
+[Audit](r144-commit-audit.md) · [Evidence](r144-validation-evidence.txt) · [Full register](milestone-1-master-repair-register-r144.txt) · [Affected dependency delta](r144-dependency-delta.md).
 
 ## R142 — scoped update
 
