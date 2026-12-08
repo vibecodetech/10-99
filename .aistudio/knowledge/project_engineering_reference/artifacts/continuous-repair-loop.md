@@ -1,10 +1,12 @@
 # 10-99 continuous reality-first development and smoke repair loop
 
+**Current checkpoint:** [R130 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R130 evidence.
+
 ## R114 — current native binary64 migration contract
 
 Audit exact prior candidate; reproduce and fix defects at the owning boundary; rerun native compiler/sanitizer/packet, strict precision, applicable legacy geometry/unit/world/build and real smoke tests separately. A strict FAIL blocks native compliance; legacy release can only be treated as explicitly noncompliant comparison build. Commit authorization remains separate. No future/background work claim. Read [native renderer ADR](native-renderer64.md), [precision audit](numeric-precision-audit.md), [terrain storage](native-terrain64.md) and [controlling roadmap](physical-world-roadmap.md). Earlier revision-specific evidence below remains historical; it does not describe a compliant native game.
 
-## Active execution policy — Cloudflare only (2026-11-29)
+## Historical execution policy — Cloudflare only (2026-11-29; source authority superseded)
 
 Owner directed Cloudflare-only development execution. GitLab project 89599650 remains the private source repository, knowledge and defect tracker, not a CI runner. All future engineering builds, validation and deployment evidence must come from Cloudflare. Branch pushes trigger Workers Previews; protected main remains production, do not promote without applicable acceptance. Never launch, retry or depend on GitLab pipelines, or access GitHub. Historical GitLab CI definitions and evidence remain retained for provenance and possible migration; the engineering branch workflow rejects pipeline creation. Project-wide CI/CD toggle is still enabled at inspection and requires owner UI action (Settings > General > Visibility, project features, permissions > Repository > CI/CD off); the connector cannot edit project settings. No merge or production changes.
 
@@ -158,3 +160,10 @@ Owner requests coordinated video defect repair. v0.1.38 Cloudflare preview 93380
 
 ### 2026-11-29 owner recording response
 MS1129 register added with 10 defect groups from 127 sampled frames of three recordings. Cloudflare exact v0.1.39 cd582c978f0addb2fabdb88fecdfe6f3b3e69338 deployed preview, 50/50 geometry PASS. v0.1.40 height/atlas optimization candidate registered 51st regression. Issue #13 and owner acceptance remain open; production main unchanged, no scheduler change. Do not mark complete based on compilation or scoped fixtures.
+
+
+## R127 — enforced orientation execution contract
+
+R127 reproduces an exact-sign contract violation under a non-nearest FP mode: R126 yields +1 instead of zero for two identical represented points under FE_TOWARDZERO. New `std::fegetround()` guard rejects all unsupported modes before orientation arithmetic and leaves caller mode unchanged. New regression fails R126, passes R127; all 15 native configurations PASS, 407,304 rational oracle checks with zero mismatches, 3 rounding-mode controls per orientation configuration. Source-only 9 geometry + 3 units, world 5382/5382, release consistency, precision negative controls and synthetic recovery PASS. Strict precision FAIL; full locked R127 web/strict test/browser/GPU/actor gates NOT RUN. No geometry, assets, dependencies, version or deployment changes. Exact R122 GitHub/Cloudflare baseline verified. [Current handoff](continuation-state.md).
+
+[Complete R127 register](milestone-1-master-repair-register-r127.txt).

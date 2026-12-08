@@ -1,5 +1,7 @@
 # R114 — NARE v3 binary64 elevation storage contract
 
+**Current checkpoint:** [R130 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R130 evidence.
+
 **Status: Implemented codec, construction writer and experimental native reader/patch adapter, uncommitted (R115).** Existing deployed NARE v1 national/city assets unchanged; no recovered original DEM or physical acceptance. Production terrain residency, collision, RHE1/RHE2 and geoid migration remain planned. Strict full-engine compliance FAIL/BLOCKED. [Roadmap](physical-world-roadmap.md) · [Precision audit](numeric-precision-audit.md) · [Renderer ADR](native-renderer64.md).
 
 ## Exact storage format
@@ -55,3 +57,8 @@ Actual legacy v1 two asset checks / 30 malformed controls / eight invalid querie
 R115 still overwrote the national file when the final raster destination was a directory; actual negative control reproduced. `scripts/narco/publishAssetBatch.mjs` replaces individual `writeIfChanged` calls: preflight unique regular destinations (reject symlinks), content hash/idempotence; stage every changed payload and copy previous regular files on the same filesystem; publish via rename; rollback successful replacements in reverse order on handled error (restore prior file or remove new file). Retain recovery directory if rollback fails. Single exclusive writer; no atomic generation switch for readers, no fsync/crash guarantee, no external concurrency guarantee. Cleanup errors identify whether publication succeeded or was rolled back; the retained staging path is explicit. Actual baker failure control and helper fault injection cover old/new target rollback, recovery copy retention, symlink/duplicate/path rejection, idempotence, staging failure and explicit post-publication cleanup failure. No permanent assets changed.
 
 Native terrain surface now imports shared spatial geometry; renderer and physics64 use the same immutable index. The static point support test compares identity and exact ray depth on the actual 3x3 writer fixture and the two full synthetic-baker grids. [Native physical contract](native-physical64.md). The original 50-tile acquisition remains blocked (fresh provider DNS failure); no source recovery or scientific datum claim.
+
+
+## R123 — solid terrain and visible-overlay separation
+
+Native terrain64 emits explicitly solid bed triangles. Shared index admits visual-only surfaces for visible queries while excluding them before physical depth arbitration. In both actual synthetic-baker grids, controlled 2 m raised overlay gives visible ray ~18 m and physical solid bed ~20 m from same origin; exact bed primitive/depth unchanged. This is no actual water level, tide, bathymetry correction or actor traversal claim. Existing strict legacy v1 rejection and explicit datum control retained. See [native physical](native-physical64.md#r123--physical-participation-and-finite-civil-strips).

@@ -1,5 +1,7 @@
 # Gameplay mechanics encyclopedia — initial index
 
+**Current checkpoint:** [R130 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R130 evidence.
+
 ## R116 — current scope
 
 R116 native physics64 point support is a numerical foundation, not implemented player movement. No new live controls, collision sweeps, vehicle behavior or deployed gameplay. [Native physical contract](native-physical64.md).

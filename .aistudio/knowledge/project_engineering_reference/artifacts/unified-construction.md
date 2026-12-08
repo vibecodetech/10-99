@@ -1,5 +1,7 @@
 # Unified world construction — owner directive MS06
 
+**Current checkpoint:** [R130 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R130 evidence.
+
 ## R116 — current scope
 
 R116 establishes a common binary64 spatial triangle contract for native terrain and future civil geometry. Bounded support/visibility share actual faces, not a separate DEM estimate or narrowed buffer. [Native physical contract](native-physical64.md). Canonical road, building, parcel and civil reconstruction and source adjudication remain unimplemented in the native path.
@@ -144,3 +146,20 @@ Whole source ways are replicated across intersected chunks while buildings are c
 ## R112 — Mandatory binary64 precision gate
 
 Owner directive: 64-bit mandatory everywhere, no 32-bit exception approved. See [complete precision audit and migration gate](numeric-precision-audit.md). Phase 1 now includes explicit precision tracing and versioned data migration planning. Strict gate FAIL/BLOCKED; renderer replacement and nonphysical encoded-format scope require architectural decision. Preserve R110/R111 repairs and all 139 requirements/118 aliases. No runtime migration or physical acceptance claimed.
+
+
+## R128 — bounded shared road corridor admission
+
+R128 audits the exact R127 archive/tree and prior orientation/civil behavior; no new defect reproduced in that tested numerical scope. Within active Phase 1, replace isolated-strip-only admission with shared `validateGridFootprint` for finite explicit road corridors. `buildStrip` delegates to the same single-band path; private `stripConstruction.hpp` draft is only consumed by the single-strip and corridor constructors, and cannot be published before final admission. `corridor.hpp/.cpp` accept station-major WGS84 boundaries with explicit ellipsoid heights, ordered semantic bands, feature/source key and digest, role and bounded total IDs/triangles/edge/radius/sweep policy. Validate actual ECEF cross-band seams, all positive common-chart faces and the complete perimeter including terminal intermediate vertices. Owner divided-road policy requires equal opposing groups of >=2 supplied lanes per side, contiguous lane groups, one distinct median; reject interior sidewalks and missing/invalid lanes rather than widening or inventing source data. Direction ordering is independent of driving side. The archived Central American Boulevard fixture uses records w_375406276 and w_25981989 (both stored width 7 m), interpolated source centrelines and controlled derived 3.5 m lanes, 1.5 m sidewalks, 2 m ellipsoid height and visual-only median role, not surveyed widths/grades or real median classification. All 28 faces/24 vertices compared to independent ECEF oracle; 14 visible probes, 12 solid probes, 2 visual-only physical misses, 12 cross-band seam cells. Measured carriageway widths 7.0000021925–7.0000021960 m, derived median gap 3.3153906652–3.4874530119 m. Independent translated strip is individually admissible but rejected as an inconsistent corridor; 17 negative controls, undivided lane, exact terminal uint64 ID, five synthetic 3+3 dateline fixtures with reverse direction ordering PASS. All 18 GCC/Clang/nonrecovering ASan+UBSan configurations across renderer, terrain, support, civil, orientation and corridor PASS; 407304 orientation checks, 9 source-only geometry, 3 dependency-free unit, 5382 world records, release consistency, precision inventory controls and synthetic recovery PASS. Strict precision FAIL; locked web/typecheck/build, browser, GPU and actor acceptance NOT RUN. This is an experimental reference constructor, not real-world lane reconstruction or live browser repair. No source assets, lockfile, release or deployment changes. Cross-feature topology/closed rings, grade-separated junctions, actual source boundary acquisition, curb walls, traffic, role-aware persistence and actor contact remain open. No formal phase advancement.
+
+[Complete R128 register](milestone-1-master-repair-register-r128.txt) · [Current handoff](continuation-state.md).
+
+
+## R129 — anchored corridor source evidence
+
+R129 adds bounded anchored station reconciliation and a reproducible legacy source-field census. Production evidence, cross-feature ownership and persistent native construction remain outstanding; current validation and closure criteria are in [R129 source readiness and admission contract](corridor-source-readiness.md) · [Complete R129 register](milestone-1-master-repair-register-r129.txt) · [Current handoff](continuation-state.md).
+
+
+## R130 — retained native source recovery
+
+R130 fixes source-audit input admission, recovers exact historical catalogue manifest bytes, and inventories 634 retained native road IDs. Full original PBF/catalogue access remains blocked; no surveyed corridor or live gameplay claim. See [R130 source recovery](retained-corridor-evidence.md) for source identity, manual dependencies, fresh tests and closure gates.

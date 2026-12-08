@@ -1,9 +1,9 @@
 // File: native/physics64/support.hpp — bounded binary64 static surface probe.
 // Native physics query; depends ../spatial64/triangleIndex.hpp, consumer
 // support.cpp and testSupport64.py/testTerrain64.py. No owned world state,
-// rendering, actor dynamics, collider publication, material or gravity policy.
-// Caller supplies immutable admitted physical faces, unit up, metres and minimum
-// up-normal cosine threshold (compared using a cross/dot inequality). Nearest face only: misses or steep/back-facing hits are explicit,
+// rendering, actor dynamics, collider publication, material inference or gravity policy.
+// Caller supplies immutable classified faces (R123 solid domain), unit up, metres and minimum
+// up-normal cosine threshold (compared using a cross/dot inequality). Nearest solid face only: misses or steep/back-facing hits are explicit,
 // not permission to pass through obstacles. uint64 identity. Throws malformed
 // query. Tests native/support64_test.cpp; artifacts/native-physical64.md.
 // Experimental point support, not a capsule sweep or complete collision engine.

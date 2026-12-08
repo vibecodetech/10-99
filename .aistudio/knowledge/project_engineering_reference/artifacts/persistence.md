@@ -1,5 +1,7 @@
 # World persistence, data contracts and residency
 
+**Current checkpoint:** [R130 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R130 evidence.
+
 ## R116 — current scope
 
 R116 `scripts/narco/publishAssetBatch.mjs` preflights regular destinations, stages replacement bytes and prior copies in a destination-local temporary directory, replaces via rename and rolls back handled failures. Recovery files retained if rollback fails. Requires an exclusive single writer; no manifest activation, concurrent-reader isolation, cross-filesystem or crash durability claim. [Terrain contract](native-terrain64.md).

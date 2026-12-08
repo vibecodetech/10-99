@@ -1,5 +1,7 @@
 # R114 — Documentation applicability and preservation index
 
+**Current checkpoint:** [R130 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R130 evidence.
+
 **Controlling policy:** Owner-authorized target: native C++20 binary64 reference renderer with Vulkan FP64 compute as the preferred, hardware-gated acceleration candidate. Strict 64-bit engine policy remains mandatory; existing Three.js/WebGL, lower-precision physical data and legacy dependencies are temporary noncompliant reference paths, not approved permanent exceptions. Native reference is headless and experimental; no gameplay integration, GPU backend or desktop deployment is claimed. Preserve the legacy build until equivalent physical, visual, performance and owner acceptance. Phase 1 remains active under the seven-phase roadmap.
 
 This inventory covers all repository-tracked Markdown documents plus the two new R114 canonical documents. Historical snapshots are not rewritten as current evidence; read the current hub first. All master-register TXT snapshots, raw evidence and historical JSON inventories remain immutable. The complete R114 register appends to R113; R115 appends R114 exactly. Current active entries include R116 shared spatial and batch publication updates. Generated static map is regenerated from actual source.
@@ -87,3 +89,201 @@ Canonical source includes `scripts/lockedNpmRecovery.py`, `tests/native/test_loc
 R122 replaces cancellation-sensitive 2x2 determinants in shared native vector cross products and projected triangle edge weights with symmetric explicit binary64 FMA residual compensation for close finite products. R121 rejected a valid near-parallel camera and a nonzero-area face (exact determinant 2^-54); independently retaining R121 projected weights returned 1 m instead of 2.5 m for an exact dyadic sloped interior fixture. R122 passes positive/negative controls, preserves winding, collinear rejection, exact shared edge, near/far and prior regressions. Not a general exact-predicate or production performance claim. R121 recovery followed a redirected URL before rejection; R122 denies redirects before the second request. Loopback and synthetic offline npm ci pass. All nine native configurations, nine source-only geometry commands, three dependency-free unit commands, 5382 world records and release preflight pass. Full locked web validation remains blocked by unavailable registry/cache; strict precision FAIL. Cloudflare exact R109 preview build a4df85ec-178e-459f-b87b-21162dfd222a succeeded; no R122 cloud build, commit, deployment or next phase. Owner cannot download to PC; use an online file/runner route only, no local collector requirement.
 
 [Complete R122 register](milestone-1-master-repair-register-r122.txt).
+
+
+## R123 — current applicability
+
+Current R123 hub, physical/terrain/renderer contracts, operations, roadmap, validation, changelog, metadata and lexical map supersede historical publication-blocked status. Historical master registers retained exactly. `native/civil64/surfaceStrip.hpp/.cpp`, `scripts/testCivil64.py`, `tests/native/civil64_test.cpp` map direct C++ include edges and manually documented compile/source/fixture edges. Static map is not a full semantic graph; parser 5.8.3 rather than prescribed 5.9.3. [Register](milestone-1-master-repair-register-r123.txt).
+
+
+## R124 — bounded open-strip topology admission
+
+R124 reproduces an R123 open strip whose final cell duplicates its first despite all cells having locally outward winding. New `native/civil64/stripFootprint.hpp/.cpp` validates the emitted open strip in one bounded tangent chart: positive projected face orientation, simple perimeter, adjacent backtrack rejection, deterministic x-sorted edge sweep with explicit comparison budget. `buildStrip` now requires `FootprintLimits` (radius in metres, uint64 max_pairs); no geometry modification or tolerance widening. A nonidentical overlapping revisit, coincident closed ring, radius and work exhaustion reject; valid curved strip, five dateline fixtures, independently generated seam, archived Craig Street controlled dimensions and visual/solid separation pass. GCC/Clang/nonrecovering ASan/UBSan 12/12; 17 invalid civil controls; nine source-only geometry commands, three unit commands, 5382 world records, release identity, precision negative controls and synthetic npm recovery pass. Strict precision FAIL; full R124 web/strict test/browser/native GPU/actor acceptance not run. Published R122 SHA 57d5cabdccf89a516f74733121d1928305e3bc59 and Cloudflare successful build 2d7bd07d-37c4-4f03-af16-1e73f580b1ad verified unchanged. Reference open strips only; closed rings, grade-separated or cross-feature topology and source truth require separate admission; no universal exact-predicate or performance claim. No new commit, permanent asset, dependency or release change.
+
+[Complete R124 register](milestone-1-master-repair-register-r124.txt).
+
+
+## R125 — actual civil face connectivity admission (uncommitted)
+
+R125 reproduces a public footprint validator contract defect: R124 reused presumed station endpoints without validating all actual supplied faces. A malformed repeated vertex was accepted by the expanded native test. Validate finite, exact 3D equality of both previous station endpoints and both shared diagonal endpoints before projecting each next station; no snapping, tolerance or geometry mutation. Seven new direct malformed-face controls (six independently displaced endpoints, one NaN), valid direct admission, 24 total civil negative controls, prior curved/open, overlap, seam, Craig Street, role and five dateline fixtures pass. Fresh GCC/Clang/nonrecovering ASan/UBSan 12/12; nine source-only geometry commands, three unit commands, 5382 world records, release version, precision negative controls and synthetic npm recovery PASS. Strict precision FAIL; full R125 locked web/strict test/browser/native GPU/actor acceptance NOT RUN. Published R122 SHA 57d5cabdccf89a516f74733121d1928305e3bc59 and Cloudflare build 2d7bd07d-37c4-4f03-af16-1e73f580b1ad success verified unchanged. No new commit, permanent asset, dependency or release change; no phase advancement. Direct connectivity is not a cross-feature topology, grade, source survey or exact-predicate guarantee.
+
+[Complete R125 register](milestone-1-master-repair-register-r125.txt).
+
+
+## R126 — bounded exact-sign civil topology predicate (uncommitted)
+
+R126 independently reconstructs R125 tree `9ef5df1df1563b89bea6d7feaf901af940e566f9`; R125 footprint validation rejects a valid thin planar strip as boundary backtracking because coordinate subtraction rounds away a 2^-55 m separation before the compensated determinant. Replace all strip orientation tests with `native/math64/orientation2d.hpp`: a conservative separated-determinant filter, then error-free two-sum and FMA product expansions of the six original-coordinate products for uncertain signs. Fixed 12-double stack storage; represented chart coordinates zero or absolute value in [2^-200, 2^200], IEEE round-to-nearest, no fast-math/reassociation/contraction. Out-of-domain values explicitly reject. Exact sign is for the represented chart, not unrounded WGS84/projection coordinates, and not a general 3D intersection predicate. No geometry, epsilon, datum, IDs, or physical-role changes. Actual R125 regression exits nonzero with `civil footprint boundary backtracks`; repaired thin-strip control passes, as do the prior 24 negative civil controls, Craig Street controlled fixture and five dateline cases. Independent Python Fraction oracle (test only) evaluates 22,628 represented triples: 9,530 negative, 3,569 collinear, 9,529 positive; C++ tests all six permutations (135,768 checks/configuration) and four domain-rejection controls. Fresh GCC, Clang and nonrecovering ASan/UBSan 15/15 across renderer, terrain, support, civil and orientation. Nine source-only geometry commands, three unit commands, 5,382 persistent world records, release version, precision controls and synthetic locked npm recovery pass. Strict precision FAIL; full R126 web/strict test/browser/GPU/actor validation NOT RUN. Published R122 commit and successful Cloudflare build verified unchanged. No production performance or live gameplay acceptance claim. No new release commit, permanent asset, dependency or release change. No phase advancement.
+
+[Complete R126 register](milestone-1-master-repair-register-r126.txt).
+
+
+## R130 — complete knowledge-file applicability census
+
+[Canonical current state](continuation-state.md) supersedes conflicting historical execution instructions. The census includes all files under `.aistudio/knowledge/` at this checkpoint; unchanged historical/raw files are preserved, not recast as current evidence.
+
+| Repository-relative file | Applicability |
+|---|---|
+| `.aistudio/knowledge/audit_remediation/artifacts/status.md` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/audit_remediation/metadata.json` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/belize_city_reference_reconstruction/artifacts/research.md` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/belize_city_reference_reconstruction/metadata.json` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/README.md` | Current candidate reference / current register |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/architectural-reference-standard.md` | Current candidate reference / current register |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/architecture.md` | Current candidate reference / current register |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/backend.md` | Current candidate reference / current register |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/consolidated-repair-working.md` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/continuation-state.md` | Current candidate reference / current register |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/continuous-repair-loop.md` | Current candidate reference / current register |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/core-dependencies.md` | Current candidate reference / current register |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/corridor-source-readiness.md` | Current candidate reference / current register |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/decision-log.md` | Current candidate reference / current register |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/documentation-applicability.md` | Current candidate reference / current register |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/dump-truck.md` | Current candidate reference / current register |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/gameplay.md` | Current candidate reference / current register |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/generated-file-map.md` | Generated current lexical map |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/geodesy-physics.md` | Current candidate reference / current register |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/governance.md` | Current candidate reference / current register |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/hierarchical-world-streaming.md` | Current candidate reference / current register |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r100.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r101.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r102.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r103.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r104.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r105.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r106.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r107.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r109.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r110-execution.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r110.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r111.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r112.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r113.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r114.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r115.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r116.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r117.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r118.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r119.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r120.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r121.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r122.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r123.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r124.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r125.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r126.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r127.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r128.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r129.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r130.txt` | Current candidate reference / current register |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r35.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r36.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r37.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r38.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r39.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r40.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r41.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r42.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r43.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r44.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r45.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r46.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r47.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r49.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r50.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r51.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r52.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r53.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r54.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r55.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r56.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r57.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r58.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r59.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r60.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r61.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r62.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r63.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r64.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r65.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r66.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r67.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r68.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r69.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r72.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r73.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r74.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r75.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r76.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r77.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r78.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r79.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r80.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r81.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r82.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r83.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r84.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r85.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r86.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r87.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r88.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r89.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r90.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r91.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r92.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r93.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r94.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r95.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r96.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r97.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r98.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r99.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/native-physical64.md` | Current candidate reference / current register |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/native-renderer64.md` | Current candidate reference / current register |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/native-terrain64.md` | Current candidate reference / current register |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/numeric-precision-audit.md` | Current candidate reference / current register |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/operations.md` | Current candidate reference / current register |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/persistence.md` | Current candidate reference / current register |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/physical-world-roadmap.md` | Current candidate reference / current register |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/planetary-continuity.md` | Current candidate reference / current register |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/quality-register.md` | Current candidate reference / current register |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/reality-acceptance.json` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/recording-audit-register.md` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/recovered-native-source-manifest.json` | Current candidate reference / current register |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/repository-catalog.md` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md` | Current candidate reference / current register |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/source-inventory.json` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/source-inventory.md` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/source_maps/scripts.md` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/source_maps/src.md` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/source_maps/src_audio.md` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/source_maps/src_character.md` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/source_maps/src_dev.md` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/source_maps/src_geodesy.md` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/source_maps/src_geospatial.md` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/source_maps/src_planet.md` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/source_maps/src_ui.md` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/source_maps/src_world.md` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/source_maps/tests.md` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/stage-1-dimensional-milestones.md` | Current candidate reference / current register |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/templates.md` | Current candidate reference / current register |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/uncommitted-continuation12-typecheck.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/uncommitted-continuation13-typecheck.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/uncommitted-continuation14-typecheck.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/uncommitted-continuation15-typecheck.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/uncommitted-continuation16-typecheck.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/uncommitted-continuation17-typecheck.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/uncommitted-continuation9-typecheck.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/uncommitted-native-catalogue-materialization.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/uncommitted-native-priority-source-audit.json` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/uncommitted-native-source-manifest.json` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/uncommitted-priority-source-audit.json` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/uncommitted-repair-validation.json` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/uncommitted-validation-loader.mjs.txt` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/uncommitted-worktree-inventory.json` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/unified-construction.md` | Current candidate reference / current register |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/validation.md` | Current candidate reference / current register |
+| `.aistudio/knowledge/project_engineering_reference/artifacts/world-reconstruction.md` | Current candidate reference / current register |
+| `.aistudio/knowledge/project_engineering_reference/metadata.json` | Current candidate reference / current register |
+| `.aistudio/knowledge/remediation-plan.md` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/remediation-status.md` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |
+| `.aistudio/knowledge/road-ownership.md` | Preserved historical/evidence or unchanged topic metadata; use current handoff for status |

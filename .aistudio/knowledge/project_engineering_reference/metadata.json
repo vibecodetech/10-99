@@ -2,7 +2,7 @@
   "topic": "project_engineering_reference",
   "title": "10-99 permanent engineering reference",
   "version": "2.0",
-  "baseline": "14d287150e1a1f831e7986be0b46c70c928c9fed",
+  "baseline": "57d5cabdccf89a516f74733121d1928305e3bc59",
   "status": "PARTIALLY_IMPLEMENTED",
   "artifacts": [
     "README.md",
@@ -56,12 +56,25 @@
     "artifacts/milestone-1-master-repair-register-r119.txt",
     "artifacts/milestone-1-master-repair-register-r120.txt",
     "artifacts/milestone-1-master-repair-register-r121.txt",
-    "artifacts/milestone-1-master-repair-register-r122.txt"
+    "artifacts/milestone-1-master-repair-register-r122.txt",
+    "artifacts/milestone-1-master-repair-register-r123.txt",
+    "artifacts/milestone-1-master-repair-register-r124.txt",
+    "artifacts/milestone-1-master-repair-register-r125.txt",
+    "artifacts/milestone-1-master-repair-register-r126.txt",
+    "artifacts/continuation-state.md",
+    "artifacts/milestone-1-master-repair-register-r127.txt",
+    "artifacts/milestone-1-master-repair-register-r128.txt",
+    "artifacts/corridor-source-readiness.md",
+    "artifacts/milestone-1-master-repair-register-r129.txt",
+    "artifacts/retained-corridor-evidence.md",
+    "artifacts/recovered-native-source-manifest.json",
+    "artifacts/milestone-1-master-repair-register-r130.txt"
   ],
   "scope": "unrestricted engineering constitution, detailed technical reference and full scoped source snapshot",
   "limitations": "Static lexical map; native symbols/link edges require manual verification; semantic mapping and whole-engine precision compliance incomplete.",
-  "current_checkpoint": "R122_UNCOMMITTED_PUBLICATION_BLOCKED",
+  "current_checkpoint": "R130_AUTHORIZED_V0_1_130_ALPHA",
   "target_architecture": "Native C++20 binary64 CPU reference; Vulkan FP64 compute candidate; legacy browser comparison only",
   "strict_precision_status": "FAIL_BLOCKED",
-  "controlling_roadmap": "artifacts/physical-world-roadmap.md"
+  "controlling_roadmap": "artifacts/physical-world-roadmap.md",
+  "current_state": "artifacts/continuation-state.md"
 }

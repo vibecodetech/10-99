@@ -1,5 +1,7 @@
 # Core dependency map
 
+**Current checkpoint:** [R130 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R130 evidence.
+
 ## R115 — current native terrain integration
 
 Native math64 vector contract -> geodesy64/WGS84 and renderer64 geometry; terrain64 grid + geodesy64 + renderer64 geometry -> terrain64 surface -> existing renderer64 Scene (tested consumer). `testTerrain64.py` explicitly links grid, surface, WGS84, Scene and the test, invokes the actual JS writer/baker and validates independent outputs. Static include map plus these invocation/link contracts; no inferred gameplay wiring.
@@ -347,3 +349,20 @@ See [consolidated repair record](consolidated-repair-working.md) for source owne
 - `dividerAreaPlan.ts` → `dividerGradeWeld.ts`, `polygonResidualBoundary.ts`, `dividerAreaComponents.ts`, `dividerTurfPlan.ts`; turf plan → `dividerTurfBandOwnership.ts`, weld, components, polygon residual and budget helpers. `dividerAreaMesh.ts` → plan and new `dividerAreaLayerMesh.ts` → `meshQuadBuffer.ts`, finite bounds, weld and boundary matching. `divider-area-reconstruction.ts` imports the local weld, grade perimeter and turf band regression modules.
 - `dividerEdgeCells.ts` → `dividerCellContinuity.ts`; `dividerAreaPlan.ts` consumes `medianRoadFootprint.ts` finite obstacle overlap; `divider-road-edge-reconstruction.ts` imports `divider-short-overlap.ts`. Existing legacy footprint consumers retain regression obligations.
 - Full generated map is historical until rerun with the actual complete authored tree and AST parser. Do not infer complete reverse edges, runtime event relationships or governed LOC from this delta.
+
+
+## R127 — enforced orientation execution contract
+
+R127 reproduces an exact-sign contract violation under a non-nearest FP mode: R126 yields +1 instead of zero for two identical represented points under FE_TOWARDZERO. New `std::fegetround()` guard rejects all unsupported modes before orientation arithmetic and leaves caller mode unchanged. New regression fails R126, passes R127; all 15 native configurations PASS, 407,304 rational oracle checks with zero mismatches, 3 rounding-mode controls per orientation configuration. Source-only 9 geometry + 3 units, world 5382/5382, release consistency, precision negative controls and synthetic recovery PASS. Strict precision FAIL; full locked R127 web/strict test/browser/GPU/actor gates NOT RUN. No geometry, assets, dependencies, version or deployment changes. Exact R122 GitHub/Cloudflare baseline verified. [Current handoff](continuation-state.md).
+
+[Complete R127 register](milestone-1-master-repair-register-r127.txt).
+
+
+## R129 — anchored corridor source evidence
+
+R129 adds bounded anchored station reconciliation and a reproducible legacy source-field census. Production evidence, cross-feature ownership and persistent native construction remain outstanding; current validation and closure criteria are in [R129 source readiness and admission contract](corridor-source-readiness.md) · [Complete R129 register](milestone-1-master-repair-register-r129.txt) · [Current handoff](continuation-state.md).
+
+
+## R130 — retained native source recovery
+
+R130 fixes source-audit input admission, recovers exact historical catalogue manifest bytes, and inventories 634 retained native road IDs. Full original PBF/catalogue access remains blocked; no surveyed corridor or live gameplay claim. See [R130 source recovery](retained-corridor-evidence.md) for source identity, manual dependencies, fresh tests and closure gates.

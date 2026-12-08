@@ -1,5 +1,7 @@
 # World geography, data provenance and reconstruction specification
 
+**Current checkpoint:** [R130 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R130 evidence.
+
 ## R115 — current native terrain integration
 
 R115 verifies the actual construction baker -> NARE v3 -> native reader -> ECEF patch -> native Scene chain with controlled data. No real new source tiles were acquired or admitted. Current national/city source policy requires 50 halo-inclusive Terrarium tiles (see R115 evidence exact URL inventory); original archive not located and provider DNS failed. A current re-download must be provenance-checked and is not assumed byte-identical to original sources. Vertical datum and source precision still require independent evidence.
@@ -509,3 +511,13 @@ R85 row admission audit passed with the existing reference data unchanged. R86 f
 
 ## R111 source triage and evidence acquisition
 The R110 archived-width screen is not a survey. R111 separates 411 centreline pairs (331 roads, 380 buildings, 101 named-road pairs) and eight candidate pairs with no common source chunk. Hibiscus source area vs isolated builder area 30.876/30.8867916 m²; source accuracy and road access remain unverified. Official BNSDI dataset catalogue [DataTable](https://portal.bnsdi.gov.bz/Data/Sites/1/skins/Scout/img/sites/DataTable.html) lists MNR-90-NRD-PHY Parcel Database, MNR-92-NRD-PHY Provisional Parcel Boundary Files and MoW-515-MIS Orthophotography. Potential [BelizeCityBuildingFootprints FeatureServer](https://services.arcgis.com/LxfKOYkTamDQYlsa/ArcGIS/rest/services/BelizeCityBuildingFootprints/FeatureServer) item 169ae65bb7e748049756b3f8c8843953 has EPSG:3857 and 2000 record cap. Layer/item metadata inaccessible and local count query DNS failure; no geometry imported, no verified provenance/current coverage/license. Obtain authorized exports and compare in metric CRS with independent source control before changing persistent geometry.
+
+
+## R129 — anchored corridor source evidence
+
+R129 adds bounded anchored station reconciliation and a reproducible legacy source-field census. Production evidence, cross-feature ownership and persistent native construction remain outstanding; current validation and closure criteria are in [R129 source readiness and admission contract](corridor-source-readiness.md) · [Complete R129 register](milestone-1-master-repair-register-r129.txt) · [Current handoff](continuation-state.md).
+
+
+## R130 — retained native source recovery
+
+R130 fixes source-audit input admission, recovers exact historical catalogue manifest bytes, and inventories 634 retained native road IDs. Full original PBF/catalogue access remains blocked; no surveyed corridor or live gameplay claim. See [R130 source recovery](retained-corridor-evidence.md) for source identity, manual dependencies, fresh tests and closure gates.

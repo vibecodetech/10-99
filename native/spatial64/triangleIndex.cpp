@@ -6,6 +6,8 @@
 // R116 returns normalized original face normal; exact depth ties choose low ID.
 // R120 delegates canonical ray-chart depth to projectedTriangleDepth.hpp;
 // R119 exact constant depth retained, source winding preserved.
+// R123 validates roles at construction and filters before physical intersection;
+// a single triangle/BVH owner serves both domains. No material inference.
 // Reject invalid input; no exact predicates for extreme/degenerate geometry.
 // Tests testRenderer64.py/testTerrain64.py/testSupport64.py; knowledge
 // native-physical64.md. Experimental, no production collision publication.
@@ -30,7 +32,7 @@ TriangleIndex::TriangleIndex(std::vector<Triangle> triangles):triangles_(std::mo
         const double normalLength=std::hypot(normal.x,normal.y,normal.z);
         if(!finite(t.a)||!finite(t.b)||!finite(t.c)||!finite(center(t))||
            !finite(normal)||!std::isfinite(normalLength)||normalLength==0.0||
-           !colorValid(t.rgb)||t.id==0||!ids.insert(t.id).second)
+           !colorValid(t.rgb)||(t.role!=SurfaceRole::solid&&t.role!=SurfaceRole::visual_only)||t.id==0||!ids.insert(t.id).second)
             throw std::invalid_argument("invalid or duplicate triangle");
     }
     if(!triangles_.empty())build(0,triangles_.size());
@@ -107,28 +109,39 @@ void TriangleIndex::intersectTriangle(const Triangle& t,Ray r,double near_m,Hit&
         if(normal)*normal=unit(cross(t.b-t.a,t.c-t.a));
     }
 }
-void TriangleIndex::visit(std::uint64_t index,Ray r,double near_m,Hit& hit,Vec3* normal) const{
+void TriangleIndex::visit(std::uint64_t index,Ray r,double near_m,Hit& hit,Vec3* normal,QueryDomain domain) const{
     const auto& n=nodes_[index];
     if(!intersects(n.box,r,near_m,hit.distance))return;
     if(n.end-n.begin<=4){
-        for(auto i=n.begin;i<n.end;++i)intersectTriangle(triangles_[i],r,near_m,hit,normal);
-    }else{visit(n.left,r,near_m,hit,normal);visit(n.right,r,near_m,hit,normal);}
+        // Reject non-solid faces before depth clipping/tie selection. Filtering
+        // the nearest visible hit afterward would hide the real support below.
+        for(auto i=n.begin;i<n.end;++i){
+            const auto& triangle=triangles_[i];
+            if(domain==QueryDomain::solid&&triangle.role!=SurfaceRole::solid)continue;
+            intersectTriangle(triangle,r,near_m,hit,normal);
+        }
+    }else{visit(n.left,r,near_m,hit,normal,domain);visit(n.right,r,near_m,hit,normal,domain);}
 }
 Hit TriangleIndex::trace(Ray ray,double near_m,double far_m) const{
-    return traceImpl(ray,near_m,far_m,nullptr);
+    return traceImpl(ray,near_m,far_m,nullptr,QueryDomain::visible);
 }
 SurfaceHit TriangleIndex::traceSurface(Ray ray,double near_m,double far_m) const{
     SurfaceHit result{};
-    result.hit=traceImpl(ray,near_m,far_m,&result.normal);
+    result.hit=traceImpl(ray,near_m,far_m,&result.normal,QueryDomain::visible);
     return result;
 }
-Hit TriangleIndex::traceImpl(Ray ray,double near_m,double far_m,Vec3* normal) const{
+SurfaceHit TriangleIndex::tracePhysicalSurface(Ray ray,double near_m,double far_m) const{
+    SurfaceHit result{};
+    result.hit=traceImpl(ray,near_m,far_m,&result.normal,QueryDomain::solid);
+    return result;
+}
+Hit TriangleIndex::traceImpl(Ray ray,double near_m,double far_m,Vec3* normal,QueryDomain domain) const{
     // Normalization belongs to the camera; reject a malformed external ray.
     if(!finite(ray.origin)||!finite(ray.direction)||std::abs(dot(ray.direction,ray.direction)-1.0)>1e-12||
        !std::isfinite(near_m)||!std::isfinite(far_m)||near_m<0||far_m<=near_m)
         throw std::invalid_argument("invalid ray or clipping range");
     Hit h{far_m,0,{}};
-    if(!nodes_.empty())visit(0,ray,near_m,h,normal);
+    if(!nodes_.empty())visit(0,ray,near_m,h,normal,domain);
     if(h.id==0)h.distance=std::numeric_limits<double>::infinity();
     return h;
 }

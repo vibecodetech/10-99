@@ -3,7 +3,7 @@
 // renderer64/scene.hpp, physics64/support.hpp and stdlib; invoked scripts/testTerrain64.py. Owns no
 // permanent data. Inputs actual JS writer packet and independent corrupt controls;
 // WGS84 degrees and explicit synthetic ellipsoid metres. Tests exact values,
-// rejection, shared nodes and actual renderer visibility. No production collision,
+// rejection, shared nodes, R123 visual overlay admission and actual renderer visibility. No production collision,
 // scientific datum or survey acceptance. Knowledge native-terrain64.md. Experimental.
 #include "../../native/terrain64/grid.hpp"
 #include "../../native/terrain64/surface.hpp"
@@ -68,7 +68,7 @@ int main(int argc,char** argv){
     const auto tris=terrain64::buildPatch(grid,{0,2,0,2},datum,first,8,{.3,.5,.7});
     require(tris.size()==8&&calls==9,"one evaluation per node");
     require(same(tris[0].a,tris[1].a)&&same(tris[0].c,tris[1].b),"shared diagonal");
-    for(std::uint64_t i=0;i<tris.size();++i){require(tris[i].id==first+i,"stable IDs");}
+    for(std::uint64_t i=0;i<tris.size();++i){require(tris[i].id==first+i&&tris[i].role==r64::SurfaceRole::solid,"stable IDs and solid terrain role");}
     // Independent reference comparison is performed by Python against these nodes.
     const auto nw=tris[0].a;std::cout<<std::setprecision(17)<<"NW "<<nw.x<<' '<<nw.y<<' '<<nw.z<<'\n';
     const r64::Scene scene(tris);
@@ -108,6 +108,20 @@ int main(int argc,char** argv){
         require(result.id==face.id&&std::abs(result.distance-20.0)<1e-7,"baked native patch visibility");
         const auto physical=physics64::probe(r64::Scene(patch),p+normal*20.0,normal,100.0,.9);
         require(physical.status==physics64::SupportStatus::supported&&physical.hit.id==result.id&&physical.hit.distance==result.distance,"baked native support parity");
+        // Overlay the actual generated terrain face with a controlled visible
+        // plane two metres above it. This is a synthetic water-stage fixture,
+        // not an assertion of the regional source's physical water level.
+        auto layered=patch;
+        auto overlay=face;
+        overlay.a=overlay.a+normal*2;overlay.b=overlay.b+normal*2;overlay.c=overlay.c+normal*2;
+        overlay.id=100;overlay.role=r64::SurfaceRole::visual_only;
+        layered.push_back(overlay);
+        const r64::Scene layeredScene(layered);
+        const auto visible=layeredScene.trace({p+normal*20,normal*(-1)},.01,100);
+        const auto bed=physics64::probe(layeredScene,p+normal*20,normal,100,.9);
+        require(visible.id==100&&std::abs(visible.distance-18)<1e-7,"visual layer missing from generated terrain");
+        require(bed.status==physics64::SupportStatus::supported&&bed.hit.id==face.id&&bed.hit.distance==physical.hit.distance,"visual layer changed generated terrain support");
+        std::cout<<"BAKED ADMISSION visual_m="<<visible.distance<<" bed_m="<<bed.hit.distance<<'\n';
         std::cout<<"BAKED GRID "<<complete.width()<<'x'<<complete.height()<<" hit_m="<<result.distance<<'\n';
     }
     // Original persistent v1 assets are not accepted by the strict native path.

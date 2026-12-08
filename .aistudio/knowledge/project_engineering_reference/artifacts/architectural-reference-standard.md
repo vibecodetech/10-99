@@ -1,5 +1,7 @@
 # Owner architectural reference standard — 2026-11-28
 
+**Current checkpoint:** [R130 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R130 evidence.
+
 ## R114 — current native binary64 migration contract
 
 Physical building dimensions and placements must be reconstructed using a canonical binary64 geometry and collision contract; native visibility alone does not certify architecture, doorway access or source dimensions. R110/R111 conflict inventory and all reference standards remain open. No arbitrary shrink/move or source invention. Read [native renderer ADR](native-renderer64.md), [precision audit](numeric-precision-audit.md), [terrain storage](native-terrain64.md) and [controlling roadmap](physical-world-roadmap.md). Earlier revision-specific evidence below remains historical; it does not describe a compliant native game.

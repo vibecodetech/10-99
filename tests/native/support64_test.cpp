@@ -3,7 +3,7 @@
 // Consumer scripts/testSupport64.py. Synthetic binary64 metre geometry and
 // uint64 IDs; no real source/actor/renderer deployment. Checks actual common
 // face identity/depth, independent plane and slope, misses, blocked underside,
-// shared edge and invalid input. Knowledge native-physical64.md. Experimental.
+// shared edge, R123 solid/visual admission and invalid input. Knowledge native-physical64.md. Experimental.
 #include "../../native/physics64/support.hpp"
 #include "../../native/renderer64/render.hpp"
 #include <iostream>
@@ -18,6 +18,44 @@ Triangle floor(Vec3 o,double z,std::uint64_t id){return {o+Vec3{-2,-2,z},o+Vec3{
 }
 int main(){
     const Vec3 up{0,0,1};
+    // R123: a visible overlay may be water, paint or another nonsolid
+    // presentation layer. Preserve rendering but never let it shorten the
+    // physical ray or win a physical depth tie. Exercise multiple BVH leaves.
+    for(double offset:{0.0,6378137.0,384400000.0,-384400000.0}){
+        const Vec3 o{offset,offset,offset},origin=o+Vec3{0,0,4};
+        const auto solid=floor(o,0,base+20);
+        auto overlay=floor(o,2,base+1);overlay.role=r64::SurfaceRole::visual_only;
+        auto coincident=floor(o,0,base);coincident.role=r64::SurfaceRole::visual_only;
+        auto below=floor(o,-1,base+21);
+        auto back=floor(o,1,base+2);std::swap(back.b,back.c);
+        std::vector<Triangle> faces{solid,overlay,coincident,below};
+        // Force a branched BVH with visual-only surfaces above/below the query.
+        for(std::uint64_t i=0;i<6;++i){
+            auto remote=floor(o+Vec3{10+static_cast<double>(i)*5,0,0},3,base+30+i);
+            remote.role=r64::SurfaceRole::visual_only;faces.push_back(remote);
+        }
+        for(int order=0;order<2;++order){
+            const TriangleIndex index(faces);
+            const auto visible=r64::render(index,{origin,{0,0,-1},{0,1,0},1,0,6},1,1).pixels.front();
+            const auto physical=physics64::probe(index,origin,up,6,.7);
+            require(visible.id==overlay.id&&visible.distance==2,"visual overlay lost from renderer");
+            require(index.traceSurface({origin,up*(-1)},0,6).hit.id==overlay.id,"visible surface contract changed");
+            require(physical.status==SupportStatus::supported&&physical.hit.id==solid.id&&physical.hit.distance==4&&physical.point.z==offset,"visual layer created phantom support");
+            require(physics64::probe(index,origin,up,3,.7).status==SupportStatus::missing,"visual overlay shortened physical range");
+            require(physics64::probe(index,origin,up,4,.7).hit.id==solid.id,"physical inclusive clipping changed");
+            std::reverse(faces.begin(),faces.end());
+        }
+        // A genuine solid underside still blocks; it is not bypassed merely
+        // because a visible-only surface was skipped first.
+        const auto blocked=physics64::probe(TriangleIndex({overlay,back,solid}),origin,up,6,.7);
+        require(blocked.status==SupportStatus::blocked&&blocked.hit.id==back.id,"nearest solid underside bypassed");
+        const TriangleIndex waterOnly({overlay,coincident});
+        require(physics64::probe(waterOnly,origin,up,6,.7).status==SupportStatus::missing,"visual-only scene produced support");
+        auto invalid=overlay;invalid.role=static_cast<r64::SurfaceRole>(0);
+        rejects([&]{TriangleIndex({invalid});});
+        rejects([&]{TriangleIndex({solid,Triangle{overlay.a,overlay.b,overlay.c,overlay.rgb,solid.id,overlay.role}});});
+    }
+    std::cout<<"PHYSICAL_ADMISSION PASS frames=4 bvh_orders=8 visual_depth_m=2 solid_depth_m=4 clip_underside_missing_invalid_controls=32\n";
     // Four actual coordinate magnitudes, including positive/negative lunar distance.
     for(double offset:{0.0,6378137.0,384400000.0,-384400000.0}){
         const Vec3 o{offset,offset,offset};

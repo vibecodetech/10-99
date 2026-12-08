@@ -1,5 +1,7 @@
 # Reusable knowledge record and engineering specification templates
 
+**Current checkpoint:** [R130 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R130 evidence.
+
 ## R114 — current native binary64 migration contract
 
 New mechanic/data/file/ADR/test records must specify physical numeric storage type, coordinate frame, units, rounding and error budget, legacy versus native status, compiler/device capability, wire format and lossless round-trip evidence; strict 64-bit compliance is separate from reference fixture passes and owner acceptance. Read [native renderer ADR](native-renderer64.md), [precision audit](numeric-precision-audit.md), [terrain storage](native-terrain64.md) and [controlling roadmap](physical-world-roadmap.md). Earlier revision-specific evidence below remains historical; it does not describe a compliant native game.

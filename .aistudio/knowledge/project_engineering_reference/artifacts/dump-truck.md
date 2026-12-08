@@ -1,5 +1,7 @@
 # 10-99 — G08 dump truck engineering vehicle
 
+**Current checkpoint:** [R130 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R130 evidence.
+
 ## R114 — current native binary64 migration contract
 
 Existing truck mechanics are legacy reference. Native simulation must use binary64 dimensions, masses, velocities, suspension, contact and collision, with independent actual six-wheel support and traversal fixtures. No port or native driving acceptance claimed. Read [native renderer ADR](native-renderer64.md), [precision audit](numeric-precision-audit.md), [terrain storage](native-terrain64.md) and [controlling roadmap](physical-world-roadmap.md). Earlier revision-specific evidence below remains historical; it does not describe a compliant native game.

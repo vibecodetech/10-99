@@ -1,5 +1,7 @@
 # Geodesy, coordinate frames, movement and physical validation
 
+**Current checkpoint:** [R130 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R130 evidence.
+
 ## R116 — current scope
 
 R116 native binary64 physical point probes consume canonical ECEF triangles via the shared spatial64 index, require caller unit up and finite bounded distance, and classify missing/blocked/supported without falling through a rejected nearest face. [Native physical contract](native-physical64.md). Actor extents, sweeps, gravity and contact solver remain outstanding.
@@ -228,3 +230,10 @@ The offline `scripts/narco/auditArchivedRoadBuildingConflicts.py` uses WGS84 sou
 ## R112 — Mandatory binary64 precision gate
 
 Owner directive: 64-bit mandatory everywhere, no 32-bit exception approved. See [complete precision audit and migration gate](numeric-precision-audit.md). Phase 1 now includes explicit precision tracing and versioned data migration planning. Strict gate FAIL/BLOCKED; renderer replacement and nonphysical encoded-format scope require architectural decision. Preserve R110/R111 repairs and all 139 requirements/118 aliases. No runtime migration or physical acceptance claimed.
+
+
+## R127 — enforced orientation execution contract
+
+R127 reproduces an exact-sign contract violation under a non-nearest FP mode: R126 yields +1 instead of zero for two identical represented points under FE_TOWARDZERO. New `std::fegetround()` guard rejects all unsupported modes before orientation arithmetic and leaves caller mode unchanged. New regression fails R126, passes R127; all 15 native configurations PASS, 407,304 rational oracle checks with zero mismatches, 3 rounding-mode controls per orientation configuration. Source-only 9 geometry + 3 units, world 5382/5382, release consistency, precision negative controls and synthetic recovery PASS. Strict precision FAIL; full locked R127 web/strict test/browser/GPU/actor gates NOT RUN. No geometry, assets, dependencies, version or deployment changes. Exact R122 GitHub/Cloudflare baseline verified. [Current handoff](continuation-state.md).
+
+[Complete R127 register](milestone-1-master-repair-register-r127.txt).

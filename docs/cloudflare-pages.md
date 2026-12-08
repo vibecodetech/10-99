@@ -1,10 +1,12 @@
 # Current deployment continuity — GitLab and Cloudflare Workers (2026-11-29)
 
+**Current checkpoint:** [R127 continuation state](../.aistudio/knowledge/project_engineering_reference/artifacts/continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R127 evidence.
+
 ## R114 active policy — GitHub source / Cloudflare legacy web preview
 
 Authoritative source `vibecodetech/10-99` branch `engineering/smoke-remediation`; GitLab backup only. Cloudflare automatic build `npm run build:pages` and engineering preview remain for the legacy browser game. R109 exact SHA `493b1867d26970083170f63d0dc2bac8660fd583` build `a4df85ec-178e-459f-b87b-21162dfd222a` succeeded. Cloudflare may distribute native assets/releases in future; no native desktop hosting, package or signed distribution implemented. No production promotion or CI activation. Older instructions below (including GitLab-only, production deploy and no-GitHub commands) are superseded historical evidence; do not execute them. See [operations](../.aistudio/knowledge/project_engineering_reference/artifacts/operations.md) and [native ADR](../.aistudio/knowledge/project_engineering_reference/artifacts/native-renderer64.md).
 
-## Active execution policy — Cloudflare only (2026-11-29)
+## Historical execution policy — Cloudflare only (2026-11-29; source authority superseded)
 
 Owner directed Cloudflare-only development execution. GitLab project 89599650 remains the private source repository, knowledge and defect tracker, not a CI runner. All future engineering builds, validation and deployment evidence must come from Cloudflare. Branch pushes trigger Workers Previews; protected main remains production, do not promote without applicable acceptance. Never launch, retry or depend on GitLab pipelines, or access GitHub. Historical GitLab CI definitions and evidence remain retained for provenance and possible migration; the engineering branch workflow rejects pipeline creation. Project-wide CI/CD toggle is still enabled at inspection and requires owner UI action (Settings > General > Visibility, project features, permissions > Repository > CI/CD off); the connector cannot edit project settings. No merge or production changes.
 

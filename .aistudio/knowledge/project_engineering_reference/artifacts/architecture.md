@@ -1,5 +1,7 @@
 # Software and world architecture
 
+**Current checkpoint:** [R130 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R130 evidence.
+
 ## R116 — current scope
 
 R116 moves the reference BVH to `native/spatial64/triangleIndex` (renderer Scene aliases it); `physics64/support` uses the same binary64 faces and depth with optional geometric normal. [Native physical contract](native-physical64.md). No native actor simulation, collision residency, GPU or gameplay publication. Construction-time asset batches stage/rollback handled failures; runtime transaction contracts unchanged.

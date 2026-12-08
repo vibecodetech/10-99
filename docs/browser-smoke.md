@@ -1,4 +1,6 @@
-# GitLab execution (current, 2026-11-28)
+# Browser smoke — current policy and historical GitLab execution (2026-11-28)
+
+**Current checkpoint:** [R127 continuation state](../.aistudio/knowledge/project_engineering_reference/artifacts/continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R127 evidence.
 
 ## R114 active policy — legacy web smoke versus native validation
 

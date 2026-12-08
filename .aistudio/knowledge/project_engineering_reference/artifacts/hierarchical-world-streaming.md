@@ -1,5 +1,7 @@
 # Global hierarchical world representation and streaming
 
+**Current checkpoint:** [R130 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R130 evidence.
+
 ## R114 — current native binary64 migration contract
 
 GOV-005 is supporting work tied to physical roadmap. The existing byte budgets below describe legacy Float32/Uint32 layouts only; do not carry them into native binary64 buffers without independently measuring actual resident/staged/retired allocations and validating new leases. Standard WebGPU is not a strict FP64 backend. Vulkan compute is conditional on device capability and CPU/GPU precision/performance parity. Retain rollback and source identities. Read [native renderer ADR](native-renderer64.md), [precision audit](numeric-precision-audit.md), [terrain storage](native-terrain64.md) and [controlling roadmap](physical-world-roadmap.md). Earlier revision-specific evidence below remains historical; it does not describe a compliant native game.

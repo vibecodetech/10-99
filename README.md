@@ -1,5 +1,7 @@
 # 10-99 — persistent 1:1 Earth and Moon
 
+**Current checkpoint:** [R127 continuation state](.aistudio/knowledge/project_engineering_reference/artifacts/continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R127 evidence.
+
 **Current direction:** native C++20 binary64 engine; CPU reference renderer implemented experimentally. Vulkan FP64 compute is the preferred acceleration candidate, not validated hardware. The existing browser game remains a noncompliant legacy reference while migration proceeds. No native playable build is available yet. No permanent lower-precision exception approved.
 
 Read the [canonical engineering hub](.aistudio/knowledge/project_engineering_reference/README.md), [owner-approved seven-phase roadmap](.aistudio/knowledge/project_engineering_reference/artifacts/physical-world-roadmap.md), [native renderer decision](.aistudio/knowledge/project_engineering_reference/artifacts/native-renderer64.md), [precision audit](.aistudio/knowledge/project_engineering_reference/artifacts/numeric-precision-audit.md) and [documentation applicability index](.aistudio/knowledge/project_engineering_reference/artifacts/documentation-applicability.md).

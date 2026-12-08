@@ -3,7 +3,7 @@
 // surface.hpp, geodesy64/wgs84.hpp; consumers native terrain tests and renderer
 // Scene through returned Triangle vector. Explicit caller vertical datum transform;
 // no source assumptions, runtime IO, streaming, LOD, collision publication.
-// WGS84 degrees/metres, uint64 patch indices/IDs; each cell two outward triangles.
+// WGS84 degrees/metres, uint64 patch indices/IDs; each cell two outward solid triangles.
 // Reject invalid ranges/budgets, bad color, degenerate and polar patch geometry;
 // no hidden fallback or truncation. No global polar/antimeridian tessellator yet.
 // Tests scripts/testTerrain64.py; artifacts/native-terrain64.md. Experimental.
@@ -47,7 +47,9 @@ std::vector<r64::Triangle> buildPatch(const Grid& g,Patch p,const EllipsoidHeigh
         if(!r64::finite(n)||std::hypot(n.x,n.y,n.z)==0)
             throw std::invalid_argument("degenerate terrain patch triangle");
         // The validated ID interval includes UINT64_MAX; do not increment past it.
-        triangles.push_back({a,b,c,rgb,id+triangles.size()});
+        // Terrain bed is a solid surface, even when submerged. Water presentation
+        // requires a separately classified visual-only face.
+        triangles.push_back({a,b,c,rgb,id+triangles.size(),r64::SurfaceRole::solid});
     };
     for(std::uint64_t r=0;r<rows;++r){
         for(std::uint64_t c=0;c<cols;++c){

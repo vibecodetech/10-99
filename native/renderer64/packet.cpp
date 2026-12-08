@@ -3,6 +3,7 @@
 // packet.hpp, render.hpp, stdlib. Consumers native/renderer64/main.cpp,
 // tests/native/test_renderer64_packet.py. Physical fields IEEE binary64;
 // integer sizes/IDs uint64. Byte transport is lossless, not physical arithmetic.
+// R64SCN1 has no participation field; legacy decoded faces are explicitly solid.
 // Reject malformed/oversized input before publication. No persistent asset
 // mutation, implicit float cast or runtime web dependency. Partial output on IO
 // failure is invalid (caller must require exit 0 and validate length).
@@ -43,7 +44,7 @@ ScenePacket readScene(std::istream& in){
     triangles.reserve(n);
     for(std::uint64_t i=0;i<n;++i){
         const auto id=readWord(in);
-        triangles.push_back({readVec(in),readVec(in),readVec(in),readVec(in),id});
+        triangles.push_back({readVec(in),readVec(in),readVec(in),readVec(in),id,SurfaceRole::solid});
     }
     if(in.peek()!=std::char_traits<char>::eof()||in.bad())throw std::runtime_error("trailing or failed scene data");
     return {c,w,h,std::move(triangles)};

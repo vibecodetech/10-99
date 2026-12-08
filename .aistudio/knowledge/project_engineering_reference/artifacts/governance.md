@@ -1,5 +1,7 @@
 # 10-99 — permanent engineering constitution (unrestricted reference)
 
+**Current checkpoint:** [R130 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R130 evidence.
+
 ## R114 — current native binary64 migration contract
 
 Mandatory binary64 for all authoritative geometry, coordinates, terrain, movement, physics, collision, celestial computations, persistence and numeric render processing. Audit actual operations and storage, not language names. No permanent 32-bit exception approved; encoded pixel/byte/integer/OS interfaces need explicit policy resolution. Strict gate remains failed. Review compiler FP flags, external libraries and hardware before acceptance. The seven-phase physical roadmap supersedes earlier scheduler-first ordering; retain all historical acceptance gates. Read [native renderer ADR](native-renderer64.md), [precision audit](numeric-precision-audit.md), [terrain storage](native-terrain64.md) and [controlling roadmap](physical-world-roadmap.md). Earlier revision-specific evidence below remains historical; it does not describe a compliant native game.

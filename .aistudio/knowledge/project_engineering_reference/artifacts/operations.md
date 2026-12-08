@@ -1,5 +1,12 @@
 # Engineering operations, releases and hourly reporting
 
+**Current checkpoint:** [R130 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R130 evidence.
+
+## R123 — published baseline and online continuation
+
+R122 remote publication succeeded through authenticated GitHub tree/blob/commit/ref operations: exact source tree `9190b624b60c09d2d908a85970e20522e4f2dddf`, remote commit `57d5cabdccf89a516f74733121d1928305e3bc59`, parent R109, non-force engineering ref update. Earlier local R119/R122 checkpoint objects preserved in Library bundle, not the same remote commit identity. Cloudflare engineering build `2d7bd07d-37c4-4f03-af16-1e73f580b1ad` succeeded and deployed preview; 105 locked packages, 209/209 geometry, 12 units, 5382 world records, typecheck and build. Preview https://engineering-smoke-remediation-10-99.10-99.workers.dev and unique deployment https://800fd881-10-99.10-99.workers.dev. Owner-supplied release manifest matches log. Direct live browser test not performed. Log endpoint reports truncated but selected lines and status confirm outcomes. Local registry DNS remains unavailable; no owner-local downloads, no alternate CI activation, no new provider/billing or production promotion. R123 exact source candidate remains uncommitted until explicit Commit; hosted R122 evidence cannot count as fresh R123 validation. Cloudflare hosted preview gate remains available for authorized publication. Hourly engineering automation remains paused, verified, no duplicate/resume.
+
+
 ## R122 — online-only pre-publication validation recovery
 
 The owner cannot download packages or run a collector on their PC. The R121 owner-local recovery instruction is superseded. Keep exact candidate artifacts in online storage (ChatGPT Library); use a network-enabled cloud workspace for an isolated clean extraction and full validation, rather than moving dependencies through the owner. No new service, billing, credentials, CI activation, source commit, or deployment was authorized this turn. Cloudflare engineering preview remains the existing authorized hosted build route after an authorized push; it executes `npm run build:pages` before `npx wrangler preview`. Do not promote production. Current R109 Cloudflare build `a4df85ec-178e-459f-b87b-21162dfd222a` succeeded, but cannot validate R122. GitHub Actions and GitLab CI remain inactive by project policy. No direct hosted shell for the uncommitted archive was established in this session.
@@ -220,3 +227,15 @@ Owner explicitly authorized cumulative publication after interrupted R108. Sourc
 ### R113 native development workflow
 
 Native headless diagnostic compiled separately with C++20 compiler; Cloudflare existing web build unchanged. Native desktop packaging, GPU capability, signed distribution and device CI not implemented. Do not publish or promote native game until approved; no user hardware purchase assumptions. [Native renderer ADR](native-renderer64.md).
+
+
+## R127 — enforced orientation execution contract
+
+R127 reproduces an exact-sign contract violation under a non-nearest FP mode: R126 yields +1 instead of zero for two identical represented points under FE_TOWARDZERO. New `std::fegetround()` guard rejects all unsupported modes before orientation arithmetic and leaves caller mode unchanged. New regression fails R126, passes R127; all 15 native configurations PASS, 407,304 rational oracle checks with zero mismatches, 3 rounding-mode controls per orientation configuration. Source-only 9 geometry + 3 units, world 5382/5382, release consistency, precision negative controls and synthetic recovery PASS. Strict precision FAIL; full locked R127 web/strict test/browser/GPU/actor gates NOT RUN. No geometry, assets, dependencies, version or deployment changes. Exact R122 GitHub/Cloudflare baseline verified. [Current handoff](continuation-state.md).
+
+[Complete R127 register](milestone-1-master-repair-register-r127.txt).
+
+
+## R130 — retained native source recovery
+
+R130 fixes source-audit input admission, recovers exact historical catalogue manifest bytes, and inventories 634 retained native road IDs. Full original PBF/catalogue access remains blocked; no surveyed corridor or live gameplay claim. See [R130 source recovery](retained-corridor-evidence.md) for source identity, manual dependencies, fresh tests and closure gates.
