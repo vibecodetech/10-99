@@ -2,6 +2,10 @@
 
 Companion to [overall release history](CHANGELOG.md) and [player-visible changelog](CHANGELOG_FRONTEND.md). This ledger includes offline construction, native engine, simulation, persistence, networking and validation changes. Internal improvements do not establish visual or physical acceptance. Staged entries are not deployed.
 
+## [0.1.134-alpha] — 2026-12-10 (R151–R152)
+
+- Shared canonical release heading parser, strict UTF-8, duplicate detection and fenced-example handling; fresh scoped regressions pass. Stable README and knowledge-base handoff; no dependency, simulation or world asset changes. [Audit](.aistudio/knowledge/project_engineering_reference/artifacts/r152-release-audit.md).
+
 ## [0.1.133-alpha] — 2026-12-10 (R145–R150)
 
 - **R150:** require current version and date parity across all three ledgers; stale ledger rejection and final release audit.

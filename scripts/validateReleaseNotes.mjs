@@ -2,7 +2,7 @@
  * File: scripts/validateReleaseNotes.mjs — build-time bundled notes admission.
  * Release tooling; owns record shape, exact release identity and historical order,
  * not publication, factual verification or deployment. Depends on node:fs,
- * CHANGELOG.md and src/releaseNotes.json; consumer validateReleaseVersion.mjs.
+ * scripts/releaseHeadingAdmission.mjs, CHANGELOG.md and src/releaseNotes.json; consumer validateReleaseVersion.mjs.
  * Exports validateReleaseNotes(version, source, changelog, earliestRetained).
  * Units: version/date strings. Production retention begins at 0.1.131-alpha;
  * callers may backfill earlier releases but may not drop the retained prefix.
@@ -11,10 +11,10 @@
  * Tests tests/release-notes.mjs; docs r147-release-notes-audit.md and CHANGELOG.md.
  * R148: fatal UTF-8, canonical pretty JSON and retention-floor admission.
  * Tests/evidence: r148-release-history-audit.md; isolated integration only.
- * Status: integrated; R149 full locked validation passed, deployed UI unverified.
+ * Status: R151 staged shared heading admission; deployed UI unverified.
  */
 import fs from 'node:fs';
-const versionPattern = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
+import {readReleaseHeadings} from './releaseHeadingAdmission.mjs';
 const datePattern = /^\d{4}-\d{2}-\d{2}$/;
 // Established R146/R147 initial published history, not a moving version counter.
 const earliestRetainedRelease = '0.1.131-alpha';
@@ -31,14 +31,7 @@ function readReleaseNotes(source) {
 
 /** Recover exact ordered publication identities without inventing legacy dates. */
 function canonicalHistory(changelog) {
-  const headings = fs.readFileSync(changelog, 'utf8').split(/\r?\n/).filter(line => line.startsWith('## ['));
-  const seen = new Set();
-  return headings.map(line => {
-    const heading = line.match(/^## \[([^\]]+)\](?: — ([^\r\n]+))?$/);
-    if (!heading) throw Error('Malformed canonical release heading');
-    const [, version, suffix] = heading;
-    if (!versionPattern.test(version) || seen.has(version)) throw Error('Invalid or duplicate canonical release version');
-    seen.add(version);
+  return readReleaseHeadings(changelog).map(({version,suffix}) => {
     const date = datePattern.test(suffix ?? '') ? suffix : null;
     if (date !== null && !validDate(date)) throw Error('Invalid canonical release date');
     return {version, date};

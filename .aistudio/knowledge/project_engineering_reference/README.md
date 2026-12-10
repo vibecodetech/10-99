@@ -1,5 +1,7 @@
 # 10-99 — Permanent engineering knowledge base
 
+**Current authority:** [Canonical continuation handoff](artifacts/continuation-state.md). R152 owner-authorized v0.1.134-alpha checkpoint; scoped tests passed, hosted and physical acceptance separate. [Audit](artifacts/r152-release-audit.md) · [Evidence](artifacts/r152-validation-evidence.txt) · [Complete register](artifacts/milestone-1-master-repair-register-r152.txt) · [R151 dependency delta](artifacts/r151-dependency-delta.md). All revision summaries below are historical snapshots.
+
 ## R150 — v0.1.133-alpha cumulative engineering release candidate
 
 Five staged rounds completed; final release gate now binds specialized ledgers. Fresh full application PASS 211/211 geometry, 5382 world records; title component/HUD fixtures PASS; strict binary64 FAIL; actual hosted/owner acceptance separate. [Audit](artifacts/r150-release-audit.md) · [Evidence](artifacts/r150-validation-evidence.txt) · [Raw logs](artifacts/r150-validation-raw.zip) · [Full register](artifacts/milestone-1-master-repair-register-r150.txt) · [Dependency delta](artifacts/r150-dependency-delta.md). No physical geometry changes.
@@ -13,7 +15,7 @@ Full R148 tree and exact locked dependency payloads recovered. Shared source arc
 
 Top-level status: [R148 integration handoff](artifacts/r148-full-tree-integration.md). The exact full R147 catalogue baseline is preserved; the title-screen changelog and release history gate were applied on it. Historical staged summaries below retain their original dates and scope.
 
-**Current staged checkpoint:** [R150 continuation state](artifacts/continuation-state.md). Historical results are not fresh acceptance.
+**Historical R150 checkpoint:** [Canonical continuation handoff](artifacts/continuation-state.md). Historical results are not fresh acceptance.
 
 ## R147 — externally pinned construction catalogue (uncommitted 3/5)
 

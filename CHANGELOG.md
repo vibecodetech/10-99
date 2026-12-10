@@ -1,5 +1,12 @@
 # 10-99 game changelog
 
+## [0.1.134-alpha] — 2026-12-10
+
+### R151–R152 owner-authorized engineering checkpoint
+- Backend: shared release heading admission rejects ambiguous stale headings, ignores fenced examples and enforces strict UTF-8; repair README and knowledge-base continuity. No dependency or permanent world asset changes.
+- Frontend: updated release identity and bundled changelog only; no new physical geometry or gameplay mechanics.
+- Validation: scoped regression and release metadata checks; full hosted build and physical acceptance separate. [Audit](.aistudio/knowledge/project_engineering_reference/artifacts/r152-release-audit.md).
+
 ## [0.1.133-alpha] — 2026-12-10
 
 ### R145–R150 cumulative engineering release candidate

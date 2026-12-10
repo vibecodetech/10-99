@@ -1,3 +1,33 @@
+# 10-99 — Current engineering state and continuation handoff
+
+## R152 — owner-authorized engineering release v0.1.134-alpha
+
+**Release:** R151 source repairs and R152 scoped publication. Parent R150 `b1c782b945b6e77f950600b0f38ee74bb2e008d5`, v0.1.133-alpha. This record is authored before branch publication; verify the actual branch head and exact Cloudflare receipt rather than treating the record as a deployment certificate. R151 source tree `5d9658072b1798cbcac490b9aa4323349ca9e8b6`.
+
+**Validation:** fresh 55 scoped regression assertions PASS, 11 archive checksums PASS, remote-text release metadata gate PASS. Full local validation NOT RUN; hosted full application validation and served identity require independent verification. No new physical world assets or gameplay mechanics; strict binary64 and owner acceptance open.
+
+**Cadence:** explicit Commit authorizes this early checkpoint. Reset counter to 0/5 only once publication succeeds; five validated uncommitted rounds then sixth-round cumulative publication, subject to gates. No production promotion.
+
+**Next:** verify exact hosted build and recover full locked local source environment before qualified source reconstruction. Historical 8/139 partial, 0/139 formal, 118 aliases retained.
+
+[R152 audit](r152-release-audit.md) · [Evidence](r152-validation-evidence.txt) · [Full register](milestone-1-master-repair-register-r152.txt) · [R151 audit](r151-continuity-audit.md) · [Dependency delta](r151-dependency-delta.md) · [Roadmap](physical-world-roadmap.md).
+
+## Historical handoffs
+
+# 10-99 — Current engineering state and continuation handoff
+
+## R151 — staged engineering continuation (attempt 1/5)
+
+**Published baseline:** R150, v0.1.133-alpha, b1c782b945b6e77f950600b0f38ee74bb2e008d5. **Cloudflare engineering preview:** exact SHA build fae6fc19-0df5-41a2-bc5f-87f8b97e187c SUCCESS 2026-12-10T11:05:16.204Z. Live served identity and owner acceptance unverified.
+
+**Candidate:** R151 uncommitted; scoped release heading admission and README continuity repair. Fresh 34 rejection/4 positive assertions and inherited 15/2 ledger controls PASS. Full application validation NOT RUN; eligible completed rounds 0/5 until applicable full gates pass. After five completed validated staged rounds, the sixth round publishes cumulative changes with three synchronized changelogs, non-force expected-head update and separate hosted verification. No release increment or production promotion this round.
+
+**Next task:** recover full exact candidate and locked environment, revalidate, then resume qualified geographical-source and physical-world reconstruction. Strict binary64 and physical acceptance remain open; historical 8/139 partial, 0/139 formal, 118 aliases retained.
+
+[Audit](r151-continuity-audit.md) · [Evidence](r151-validation-evidence.txt) · [Dependency delta](r151-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r151.txt) · [Roadmap](physical-world-roadmap.md) · [Release cadence](r145-release-cadence.md).
+
+## Historical continuation records (not current acceptance)
+
 # R149 — Current staged engineering handoff
 
 ## R150 — v0.1.133-alpha cumulative engineering release candidate

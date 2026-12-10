@@ -1,6 +1,20 @@
 {
   "releases": [
     {
+      "version": "0.1.134-alpha",
+      "date": "2026-12-10",
+      "backend": [
+        "R151: shared release heading admission and engineering documentation continuity repairs; no external dependency or permanent asset changes."
+      ],
+      "frontend": [
+        "Updated release identity and bundled title-screen changelog. No new playable world geometry or gameplay mechanics."
+      ],
+      "limitations": [
+        "Scoped release regressions passed; full hosted build and owner acceptance are separate gates.",
+        "Native binary64 compliance and physical-world reconstruction remain incomplete."
+      ]
+    },
+    {
       "version": "0.1.133-alpha",
       "date": "2026-12-10",
       "backend": [

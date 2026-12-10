@@ -1,6 +1,6 @@
 # 10-99 — persistent 1:1 Earth and Moon
 
-**Current checkpoint:** [R127 continuation state](.aistudio/knowledge/project_engineering_reference/artifacts/continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R127 evidence.
+**Current engineering state:** [Canonical continuation handoff](.aistudio/knowledge/project_engineering_reference/artifacts/continuation-state.md) is the single current checkpoint and release-cycle authority. It distinguishes the published release, staged candidate, validation, source authority and next-task order. Earlier dated evidence is historical, not fresh acceptance.
 
 **Current direction:** native C++20 binary64 engine; CPU reference renderer implemented experimentally. Vulkan FP64 compute is the preferred acceleration candidate, not validated hardware. The existing browser game remains a noncompliant legacy reference while migration proceeds. No native playable build is available yet. No permanent lower-precision exception approved.
 
@@ -16,4 +16,4 @@ Use the repository-pinned Node version and exact lockfile: `npm ci --no-audit --
 
 ## Release and preview
 
-Canonical repository `vibecodetech/10-99`; engineering branch `engineering/smoke-remediation` is not production main. Cloudflare builds the legacy engineering preview; GitLab is backup only. Native distribution remains planned. Commit only when the owner explicitly authorizes. See [Cloudflare operations](docs/cloudflare-pages.md), [legacy smoke](docs/browser-smoke.md), [release operations](.aistudio/knowledge/project_engineering_reference/artifacts/operations.md).
+Canonical repository `vibecodetech/10-99`; engineering branch `engineering/smoke-remediation` is not production main. Cloudflare builds the legacy engineering preview; GitLab is backup only. Native distribution remains planned. Accumulate five completed, validated uncommitted rounds; audit and publish on the sixth round when release gates pass, or on an explicitly authorized earlier commit. Update the [overall](CHANGELOG.md), [backend](CHANGELOG_BACKEND.md) and [player-visible](CHANGELOG_FRONTEND.md) changelogs together; no production promotion by default. See [Cloudflare operations](docs/cloudflare-pages.md), [legacy smoke](docs/browser-smoke.md), [release operations](.aistudio/knowledge/project_engineering_reference/artifacts/operations.md).

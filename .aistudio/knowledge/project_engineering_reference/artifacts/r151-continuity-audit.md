@@ -1,0 +1,21 @@
+# R151 — engineering continuity and release-heading admission audit
+
+**Status: Partially Implemented; staged attempt 1/5, scoped validation PASS, full application validation NOT RUN.** 2026-12-10 America/Belize. No branch publication or version change.
+
+## Verified baseline and deployment
+
+GitHub active engineering branch is R150 v0.1.133-alpha, commit b1c782b945b6e77f950600b0f38ee74bb2e008d5, tree d41089c062b69f7c5a8008c5856ad79bb66455fd. Cloudflare preview build fae6fc19-0df5-41a2-bc5f-87f8b97e187c exact SHA, success stopped 2026-12-10T11:05:16.204Z (05:05 Belize). GitHub push workflow runs and statuses empty; not a CI pass. Direct Git and served release.json DNS fail locally; no live served identity or owner acceptance. R150 archived full 211/211 geometry, 5,382 world records and title component/HUD checks are historical evidence, not fresh R151 results.
+
+## Root cause and repair
+
+Root README hardcoded R127 and an obsolete explicit-only commit rule; continuation-state title hardcoded R149; engineering hub used obsolete staged language. Replace root pointer with stable link to canonical handoff, distinguish published and staged status at the top of that handoff and hub, record five validated staged rounds followed by sixth-round release gate; do not copy a changing checkpoint number into root README. Preserve historical sections verbatim except explicit current-pointer correction. Metadata baseline updated to the independently verified published SHA; staged artifacts linked. All three changelogs retain released headings and receive staged entries.
+
+R150 had three independent column-zero release heading parsers. A valid indented stale Markdown heading before the expected heading was silently ignored. Baseline exact three source blobs independently verified using local Git blob hashes; new regression exited 1 on Missing expected exception: indented stale canonical. Shared readReleaseHeadings in scripts/releaseHeadingAdmission.mjs centralizes strict UTF-8, duplicate and canonical heading admission for release version, notes and ledger gates. Reject noncanonical indentation/spacing, raw HTML blocks/comments and unterminated fences; ignore ordinary top-level fenced examples. This is a deliberately restricted authored ledger grammar, not a general CommonMark parser or factual-prose validator. Register new cross-validator regression in existing package test:unit; no dependency or lockfile version change.
+
+## Scoped validation and open gates
+
+Fresh Node v22.16.0: new test 34 rejection assertions, 4 positives PASS; exact inherited R150 release-ledgers regression 15 negatives/2 positives PASS; node --check for five modified/new JS files PASS. Five local source/test Git blob hashes match the staged GitHub blob identities. Existing remote changelogs scanned for incompatible HTML, fence or noncanonical heading forms; none found. Whole working tree not locally recovered; original notes suite, full release preflight, typecheck, unit/geometry/world/build, native, browser and strict precision rerun NOT RUN. Full map regeneration and semantic graph incomplete; affected static edges recorded separately. R150 strict binary64 failure (26 runtime candidates, 262,144 legacy samples, 821 saturated) and physical-source readiness remain open. No gameplay, geometry or permanent assets modified. No new milestone credit: historical 8/139 partial, formal 0/139, 118 aliases preserved. ETA unavailable.
+
+Next action: recover exact complete R151 candidate and locked runtime; independently run entire validation, then continue original-source qualification and physical-world reconstruction. R151 is the first staged attempt; do not increment eligible-completed count until required validation passes. No owner smoke required for this tooling-only round. Do not duplicate hourly monitor. No production promotion.
+
+[Current handoff](continuation-state.md) · [R150 audit](r150-release-audit.md) · [Evidence](r151-validation-evidence.txt) · [Dependency delta](r151-dependency-delta.md) · [Full register](milestone-1-master-repair-register-r151.txt) · [Root README](../../../../README.md) · [Backend](../../../../CHANGELOG_BACKEND.md) · [Frontend](../../../../CHANGELOG_FRONTEND.md).

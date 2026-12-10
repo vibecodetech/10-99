@@ -1,5 +1,13 @@
 # Engineering operations, releases and hourly reporting
 
+## R152 owner-authorized early publication
+
+[R152 audit](r152-release-audit.md) · [Current handoff](continuation-state.md). Explicit Commit supersedes the automatic sixth-round timing. Reset cadence only on successful publication; full hosted validation separate from scoped release tests. No main merge, production promotion or duplicate timer. Historical operations below are retained.
+
+## Current release-cadence authority — R151
+
+See [current handoff](continuation-state.md) and [R151 audit](r151-continuity-audit.md). Published R150 exact SHA and Cloudflare success verified. Five completed validated uncommitted rounds followed by sixth-round audit and publication, subject to gates; explicit earlier authorization may reset. R151 is attempt 1/5, scoped validation only, 0/5 eligible until full validation. Update all three changelogs at publication. Preserve historical operations below; do not treat obsolete explicit-only gates or build status as current. No production promotion or duplicate hourly monitor.
+
 ## R150 — v0.1.133-alpha cumulative engineering release candidate
 
 Five staged rounds completed; final release gate now binds specialized ledgers. Fresh full application PASS 211/211 geometry, 5382 world records; title component/HUD fixtures PASS; strict binary64 FAIL; actual hosted/owner acceptance separate. [Audit](r150-release-audit.md) · [Evidence](r150-validation-evidence.txt) · [Raw logs](r150-validation-raw.zip) · [Full register](milestone-1-master-repair-register-r150.txt) · [Dependency delta](r150-dependency-delta.md). No physical geometry changes.
