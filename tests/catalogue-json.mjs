@@ -6,7 +6,11 @@
  * Exact JSON spelling, UTF-8, LF and multi-block record boundaries; deterministic.
  * Fails on unexpected admission or rejection; temp files removed on all paths.
  * Docs: r133-catalogue-audit.md, r134-source-identity-audit.md, r143-admission-audit.md.
- * Runs catalogue-admission-identity.mjs for pinned async admission identity.
+ * Runs catalogue-admission-identity.mjs and catalogue-file-admission.mjs for pinned
+ * identity, descriptor admission and cleanup; r145-file-admission-audit.md.
+ * R146 imports catalogue-manifest-admission.mjs for bounded bootstrap policy;
+ * r146-manifest-admission-audit.md. R147 imports catalogue-construction-options.mjs;
+ * r147-catalogue-pin-audit.md.
  * Status: implemented synthetic test.
  */
 import assert from 'node:assert/strict';
@@ -50,3 +54,12 @@ console.log('Catalogue JSON PASS: 8 malformed byte/value controls, 4 framing con
 
 // Retain the focused R143 regression in the existing registered test entry.
 await import('./catalogue-admission-identity.mjs');
+
+// R145: run descriptor-bound source admission and cancellation controls.
+await import('./catalogue-file-admission.mjs');
+
+// R146: enforce the same bounded manifest contract in reader and writer.
+await import('./catalogue-manifest-admission.mjs');
+
+// R147: construction CLI must supply a separately retained manifest identity.
+await import('./catalogue-construction-options.mjs');

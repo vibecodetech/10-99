@@ -1,5 +1,6 @@
 /**
  * Purpose: execute every geometry and source regression and preserve failure evidence.
+ * R149 registers tests/source-archive-admission.mjs for bounded L1 byte verification.
  * R133 registers tests/catalogue-json.mjs for canonical source parsing.
  * R78 registers terrain-polar-bulk.ts (bounded full native pack polar rows).
  * R77 registers terrain-polar-ownership.ts (exact physical pole ownership).
@@ -132,7 +133,7 @@ for(const test of tests){
   if(result.status!==0){failed++;console.error('FAIL '+test, result.error??result.status);}
 }
 // Construction provenance uses native JS fixtures alongside geometry tests.
-const sourceTests=['road-semantics','civil-source-evidence','terrain-source-detail','elevation-baker-staging','asset-batch-publication','civil-relations','site-source-evidence','osm-pbf-extraction','catalogue-json','covered-waterway-overview'];
+const sourceTests=['road-semantics','civil-source-evidence','terrain-source-detail','source-archive-admission','elevation-baker-staging','asset-batch-publication','civil-relations','site-source-evidence','osm-pbf-extraction','catalogue-json','covered-waterway-overview'];
 for(const test of sourceTests){
   console.log('=== '+test+' ===');
   const result=spawnSync(process.execPath,['tests/'+test+'.mjs'],{stdio:'inherit'});

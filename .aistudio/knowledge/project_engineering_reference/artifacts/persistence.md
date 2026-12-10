@@ -1,6 +1,12 @@
 # World persistence, data contracts and residency
 
-**Current checkpoint:** [R142 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R142 evidence.
+**Current staged checkpoint:** R147 (uncommitted 3/5). [Continuation state](continuation-state.md) controls status; prior evidence remains historical.
+
+## R147 — staged update
+
+L1/L2 manifest identity is now pinned on construction admission. Does not establish durable multi-file publication, cross-chunk ownership or permanent asset identity trust. No L3 runtime changes.
+
+[Audit](r147-catalogue-pin-audit.md) · [Evidence](r147-validation-evidence.txt) · [Raw validation archive](r147-validation-raw.zip) · [Raw source-screening archive](r147-source-screening-raw.zip) · [Full register](milestone-1-master-repair-register-r147.txt) · [Dependency delta](r147-dependency-delta.md) · [Static map](generated-file-map.md).
 
 ## R142 — scoped update
 

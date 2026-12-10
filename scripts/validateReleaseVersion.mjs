@@ -2,7 +2,9 @@
  * File: scripts/validateReleaseVersion.mjs — release identity consistency gate.
  * Responsibilities: read canonical version declaration, package/lock metadata and changelog.
  * Non-responsibilities: build, deploy or mutate files. Release tooling, stateless.
- * Depends on: node:fs, src/releaseVersion.ts, package.json, package-lock.json, CHANGELOG.md.
+ * Depends on: node:fs, src/releaseVersion.ts, package.json, package-lock.json, CHANGELOG.md,
+ * validateReleaseNotes.mjs, validateReleaseLedgers.mjs, src/releaseNotes.json,
+ * CHANGELOG_BACKEND.md and CHANGELOG_FRONTEND.md. Notes gate: tests/release-notes.mjs; ordered canonical history.
  * Consumers: package.json validate (first gate), scripts/preparePagesRelease.mjs
  * (final release gate); standalone invocation.
  * Contract: throw on malformed or mismatched semantic prerelease version; return exact value.
@@ -12,6 +14,8 @@
  * v0.1.115 final gate rejected stale game literal, now also checked before lint/tests.
  */
 import fs from 'node:fs';
+import {validateReleaseNotes} from './validateReleaseNotes.mjs';
+import {validateReleaseLedgers} from './validateReleaseLedgers.mjs';
 import {pathToFileURL} from 'node:url';
 export function validateReleaseVersion(){
   // Require exactly the authored literal, not a runtime or inferred value.
@@ -26,6 +30,10 @@ export function validateReleaseVersion(){
   for(const [label,value] of Object.entries({package:pkg.version,lock:lock.version,lockRoot:lock.packages?.['']?.version,changelog:latest})){
     if(value!==version)throw Error('Game version mismatch: '+label+'='+value+' expected '+version);
   }
+  // Do not build a title changelog for a stale release.
+  validateReleaseNotes(version);
+  // Neither specialized ledger may silently lag the canonical release.
+  validateReleaseLedgers(version);
   return version;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)console.log('Release version PASS: '+validateReleaseVersion());

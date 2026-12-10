@@ -1,0 +1,28 @@
+R145 fresh evidence, 2026-12-09, Node v22.16.0, Linux
+Exact baseline fixture exit=1 (expected failure)
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Missing expected rejection.
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async file:///tmp/tmp.kpVlqTO49u/tests/catalogue-path-admission.mjs:32:2 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: undefined,
+  expected: /symlink|ELOOP/,
+  operator: 'rejects'
+}
+
+Node.js v22.16.0
+Repaired registered suite:
+Catalogue JSON PASS: 8 malformed byte/value controls, 4 framing controls, canonical multi-block UTF-8, empty table and four exact-byte mismatch controls
+CATALOGUE ADMISSION IDENTITY PASS: 4 substitution controls, 2 valid pinned identities
+CATALOGUE PATH ADMISSION PASS: 2 deferred symlinks, direct symlink, 2 nonregular, 2 valid, 2 digest controls and cancellation/reopen
+Six syntax checks PASS; Linux FIFO synchronous/asynchronous PASS with 5 second external timeout.
+Candidate Git blob identities:
+e66b37e263eb109f94f7a320acc3b5b124dbe1ea
+f5ae357411695bf896a0f075ad2f1cfede27bf67
+27f7a108b40f5aa2501847636f2cd276e9bcd073
+Hosted baseline R144 evidence: Cloudflare logs build 1fbc11e5-dad1-4fcc-b1ff-d081df1c889b, exact eb672707cdfa2aefc30fe6224df9a17bf7758a4f; npm ci + validate + preparePagesRelease completed; 210/210 geometry, 5382 world records failures=0, release checks PASS, preview upload PASS 2026-12-08T23:11:44.395Z.
+Full R145 validation, PBF integration, native matrix, browser/gameplay NOT RUN. Direct Git DNS failure and missing materialization path. No GitHub publication.

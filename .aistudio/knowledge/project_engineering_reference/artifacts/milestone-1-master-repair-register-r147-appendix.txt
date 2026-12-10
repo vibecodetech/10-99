@@ -1,0 +1,7 @@
+R147 append-only delta — retain full R144 register and R145/R146 appendices.
+No historic repair IDs closed, no formal milestone credit. 8/139 partial (5.76%); 0/139 accepted; 118 historic aliases retained by canonical R144 record. Full merged register not locally reconstructed.
+R147-RN1: historical release identity admission — reproduced unknown future entry; canonical ordered prefix/date gate repaired; scoped PASS; full integration OPEN.
+R147-RN2: next release tests pinned to obsolete version — reproduced R146 failing valid synthetic version; dynamic real baked version + independent fixture, current and synthetic next PASS; full locked compiler OPEN.
+R147-RN3: prior staged [Unreleased] heading blocks release preflight — reproduced and repaired via unbracketed heading; scoped PASS, complete index patch application to full checkout OPEN.
+R147-UI1: actual title changelog integration — exact five-file recipe plus seven new files applied; actual HUD DOM wiring with subsystem doubles PASS; complete production build and owner acceptance OPEN.
+Continue all prior source recovery, strict binary64, native GPU/actor, physical reconstruction, terrain/road/building/water/collision and visual performance gates. No phase advancement; no new geographic/physical world changes. See r147-release-notes-audit.md and r147-release-ledger.md.

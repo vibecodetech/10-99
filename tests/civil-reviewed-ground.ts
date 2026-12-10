@@ -1,7 +1,10 @@
 /**
  * File: tests/civil-reviewed-ground.ts — construction-to-persisted-pack integration fixture.
  * Depends on native source capture, review compiler, admission and exact transformed
- * validateWorldArtifacts.mjs. Node assert/fs/crypto/child_process. Consumer geometry
+ * validateWorldArtifacts.mjs. R147 copies real catalogue option/manifest/byte/JSON
+ * and archive-path modules into the disposable builder fixture. R149 adds the
+ * extracted sourceArchivePath.mjs to preserve the actual transitive closure.
+ * Node assert/fs/crypto/child_process. Consumer geometry
  * runner and local checkpoint. Synthetic WGS84 divided road and island; no Belize
  * survey, full repository build, GPU or owner acceptance. Temporary files only.
  * Positive compile/attach/validate; stale source, rehashed altered bytes, missing
@@ -70,7 +73,9 @@ try{
  // fixture adapters. These adapters exist only in this temporary directory;
  // this is a genuine builder/manifest/pack integration, not a real PBF import.
  const builderDir=join(root,'fixture-builder');mkdirSync(builderDir);
- for(const name of ['belizeWorldBuilder.mjs','reviewedGroundAdmission.mjs'])copyFileSync(resolve('scripts/narco',name),join(builderDir,name));
+ // Preserve the real catalogue option and manifest admission dependency closure.
+ // Only geographical acquisition/extraction and baking are fixture adapters.
+ for(const name of ['belizeWorldBuilder.mjs','reviewedGroundAdmission.mjs','catalogueConstructionOptions.mjs','catalogueManifest.mjs','catalogueArtifactBytes.mjs','catalogueJson.mjs','sourceArchiveSnapshot.mjs','sourceArchivePath.mjs'])copyFileSync(resolve('scripts/narco',name),join(builderDir,name));
  writeFileSync(join(builderDir,'sourceArchive.mjs'),`import {createHash} from 'node:crypto';import {readFileSync} from 'node:fs';
  export const BELIZE_BOUNDS=${JSON.stringify(bounds)};
  export const sha256Buffer=bytes=>createHash('sha256').update(bytes).digest('hex');

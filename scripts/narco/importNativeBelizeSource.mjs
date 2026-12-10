@@ -3,12 +3,13 @@
  * L1 archive → L2 source catalogue; no DEM substitution, runtime networking,
  * world publication or version changes. Caller supplies PBF bytes and new candidate path.
  * Depends on node fs/path/url/child_process, sourceArchiveSnapshot.mjs, belizeOsmExtractor.mjs,
- * nativeSourceCatalogue.mjs, validateNativeSourceCatalogue.mjs. Consumer manual
+ * nativeSourceCatalogue.mjs, catalogueManifest.mjs, validateNativeSourceCatalogue.mjs. Consumer manual
  * construction workflow, tests/osm-pbf-extraction.mjs (catalogue contract).
  * WGS84 native precision, SHA-256, exact source bytes. Stage under temporary
  * sibling then validate before rename. Existing destination never overwritten.
  * User-provided provenance is not an independently authenticated provider URL.
- * Knowledge consolidated-repair-working.md; uncommitted, not a release.
+ * Emits the observed manifest digest for separate retention and later construction.
+ * Knowledge consolidated-repair-working.md, r147-catalogue-pin-audit.md; uncommitted.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,6 +19,7 @@ import {extractBelizeOsm} from './belizeOsmExtractor.mjs';
 import {storeSourceSnapshot} from './sourceArchiveSnapshot.mjs';
 import {writeNativeSourceCatalogue} from './nativeSourceCatalogue.mjs';
 import {validateNativeSourceCatalogue} from './validateNativeSourceCatalogue.mjs';
+import {readCatalogueManifest} from './catalogueManifest.mjs';
 /** Use a separate extraction process so its country-scale geometry heap is
  * released before independent validation allocates its own inventories. */
 function writeCandidate(input,temp){
@@ -40,11 +42,13 @@ async function run(input,destination){
  try{
   const child=spawnSync(process.execPath,[fileURLToPath(import.meta.url),'--write-only',path.resolve(input),temp],{stdio:'inherit'});
   if(child.error||child.status!==0)throw Error('Native source extraction worker failed: '+(child.error??child.signal??child.status));
-  const manifest=JSON.parse(fs.readFileSync(path.join(temp,'source-manifest.json'),'utf8'));
-  const validation=await validateNativeSourceCatalogue(temp);
+  // Capture observed bytes through the bounded reader, then require exactly that
+  // identity during full validation. This receipt is not external provenance.
+  const {manifest,manifestSha256}=readCatalogueManifest(temp);
+  const validation=await validateNativeSourceCatalogue(temp,undefined,manifestSha256);
   if(fs.existsSync(output))throw Error('Candidate destination appeared during import');
   fs.renameSync(temp,output);
-  console.log(JSON.stringify({output,stats:manifest.stats,validation},null,2));
+  console.log(JSON.stringify({output,manifestSha256,stats:manifest.stats,validation},null,2));
  }catch(error){fs.rmSync(temp,{recursive:true,force:true});throw error;}
 }
 const args=process.argv.slice(2);

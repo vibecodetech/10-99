@@ -6,7 +6,8 @@
  * Non-responsibilities: physics, world persistence or release deployment.
  * Layer: frontend UI; owns DOM nodes and input presentation; consumes callbacks and telemetry.
  * Depends on: ../releaseVersion.ts, ../world/narcoWorldRepo.ts, ../types.ts, ../geospatial/geospatialPipeline.ts,
- * ./titleSpawnView.ts, ../geospatial/titleDestinationCatalogue.ts (types),
+ * ./titleSpawnView.ts, ./titleChangelogView.ts, ../releaseNotes.json, ../geospatial/titleDestinationCatalogue.ts (types),
+ * R146/R147 title notes: close on mode change; tests/browser/title_changelog_ui.py, tests/browser/title_changelog_hud_wiring.py; r147-release-notes-audit.md.
  * ./devDrawerView.ts, ./fullMapView.ts, ./minimapView.ts, ../planet collision/building contracts.
  * Public surface: HudController, HudCallbacks; UI updates do not mutate physics directly.
  * Units: WGS84 degrees, SI telemetry; customaryUnits.ts formats player display. UI lifecycle follows app mode.
@@ -23,6 +24,8 @@ import {formatDistance,formatMph} from '../geodesy/customaryUnits.ts';
 import {GAME_VERSION} from '../releaseVersion.ts';
 import {narcoWorldRepo} from '../world/narcoWorldRepo.ts';
 import {TitleSpawnView} from './titleSpawnView.ts';
+import {TitleChangelogView} from './titleChangelogView.ts';
+import releaseNotes from '../releaseNotes.json';
 import {buildTitleDestinationCatalogue,type TitleDestination} from '../geospatial/titleDestinationCatalogue.ts';
 import {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
 import {
@@ -71,6 +74,7 @@ export class HudController {
 
   private titleOverlay!: HTMLDivElement;
   private titleSpawn!: TitleSpawnView;
+  private titleChangelog!: TitleChangelogView;
   private hudShell!: HTMLDivElement;
   private crosshairEl!: HTMLDivElement;
   private toastEl!: HTMLDivElement;
@@ -159,6 +163,9 @@ export class HudController {
     this.titleSpawn = new TitleSpawnView(this.destinationCatalogue,
       (lat,lon)=>this.callbacks.onStartWorld(lat,lon),(lat,lon)=>this.callbacks.onEnterXr(lat,lon),message=>this.showToast(message));
     hero.append(this.titleSpawn.element);
+    // The bundled notes view owns modal focus without changing world entry.
+    this.titleChangelog = new TitleChangelogView(releaseNotes.releases, GAME_VERSION);
+    hero.append(this.titleChangelog.element);
 
     const titleFooter = document.createElement('div');
     titleFooter.className = 'title-footer';
@@ -342,6 +349,8 @@ export class HudController {
   triggerStartFromInputs(): void { void this.titleSpawn.start(); }
 
   setMode(mode: AppMode): void {
+    // Retire the modal before the title becomes inert.
+    if (mode !== 'title') this.titleChangelog.close();
     this.titleOverlay.classList.toggle('hidden', mode !== 'title');
     this.hudShell.classList.toggle('hidden', mode === 'title');
     this.pauseModal.classList.toggle('hidden', mode !== 'paused');
@@ -480,6 +489,7 @@ export class HudController {
   }
 
   dispose(): void {
+    this.titleChangelog.dispose();
     this.devDrawer.dispose();
     this.fullMap.dispose();
     this.minimap.dispose();

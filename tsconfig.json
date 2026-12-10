@@ -6,6 +6,7 @@
     "lib": ["ES2023", "DOM", "DOM.Iterable", "ESNext.Temporal"],
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
     "noEmit": true,
     "strict": true,
     "esModuleInterop": true,

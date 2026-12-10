@@ -17,10 +17,11 @@
  *     files. One-tile halo supports cross-boundary interpolation.
  * Dependencies:
  *   - Node.js built-ins (`node:fs`, `node:path`, `node:crypto`, global `fetch`).
- *   - sourceArchiveSnapshot.mjs and elevationDetailPolicy.mjs; consumers
+ *   - sourceArchiveSnapshot.mjs, catalogueArtifactBytes.mjs and elevationDetailPolicy.mjs; consumers
  *     belizeWorldBuilder.mjs and elevationBaker.mjs. Tests terrain-source-detail.mjs.
  *     Local verified catalogue PBF can bypass OSM download; exact bytes
- *     rechecked, user provenance retained, DEM acquisition still mandatory.
+ *     rechecked by bounded regular-file descriptor hash, user provenance retained, DEM acquisition still mandatory.
+ *     R149: returned source pathname is not a persistent descriptor lease.
  *     Knowledge world-reconstruction.md; staged, no release version change.
  * Invariants:
  *   - Never invoked at runtime (System B); strictly build/import-time only.
@@ -34,6 +35,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import {archivePath,verifySourceSnapshot,storeSourceSnapshot,recordSourceRevision} from './sourceArchiveSnapshot.mjs';
+import {verifyArtifactFile} from './catalogueArtifactBytes.mjs';
 import {NATIONAL_TERRARIUM_ZOOM,CITY_TERRARIUM_ZOOM,withTileHalo} from './elevationDetailPolicy.mjs';
 
 export const BELIZE_BOUNDS = {
@@ -169,7 +171,12 @@ export async function acquireBelizeSources({forceRedownload = false,localOsm=nul
   // The catalogue reader verified its immutable PBF and all table records.
   // Recheck exact bytes before use; never rewrite the provider archive index
   // with a user-supplied source falsely attributed to a network download.
-  if(localOsm&&(forceRedownload||!localOsm.filePath||!Number.isSafeInteger(localOsm.byteSize)||fs.statSync(localOsm.filePath).size!==localOsm.byteSize||sha256File(localOsm.filePath)!==localOsm.sha256))throw Error('Invalid pinned local OSM source');
+  if(localOsm){
+    if(forceRedownload||typeof localOsm.filePath!=='string'||!localOsm.filePath||!Number.isSafeInteger(localOsm.byteSize)||localOsm.byteSize<=0)throw Error('Invalid pinned local OSM source');
+    // Pin the actual descriptor, not a stat/read pair that can follow a substituted path.
+    const sourcePath=path.resolve(localOsm.filePath);
+    verifyArtifactFile(path.dirname(sourcePath),{file:path.basename(sourcePath),bytes:localOsm.byteSize,sha256:localOsm.sha256});
+  }
   const osmResult = localOsm?{...localOsm,reused:true,downloaded:false}:await ensureArchivedFile(
     'belize_osm_pbf',
     GEOFABRIK_BELIZE_URL,

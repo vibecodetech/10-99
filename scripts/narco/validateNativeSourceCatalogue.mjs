@@ -1,22 +1,25 @@
 /**
  * File: scripts/narco/validateNativeSourceCatalogue.mjs — read-only catalogue verification.
  * L2 source-only verification; no runtime IO, geometry construction or survey.
- * Depends on node fs/path/crypto, catalogueJson.mjs, catalogueArtifactBytes.mjs, nativeSourceCatalogue.mjs families,
+ * Depends on node:path/url, catalogueManifest.mjs, catalogueJson.mjs,
+ * catalogueArtifactBytes.mjs, nativeSourceCatalogue.mjs families,
  * civilSourceValidation.mjs, siteSourceValidation.mjs, buildingEntranceEvidence.mjs.
  * Consumer importNativeBelizeSource.mjs, tests/osm-pbf-extraction.mjs; CLI standalone.
- * Public validateNativeSourceCatalogue; optional materialized chunk selection.
+ * Public validateNativeSourceCatalogue(root, selection, expectedManifestSha256);
+ * unpinned use is diagnostic only, construction adapter requires the pin.
  * Consumer readNativeConstructionSource.mjs and world-builder catalogue route. SHA-256/UTF-8; WGS84 native source geometry.
  * Exact file bytes, record identity, membership, regional count, semantic and
  * entrance checks. Every row referenced; missing or conflicting entries fail.
  * No claim of physical area accuracy or reviewed geometry. Deterministic.
  * Road metadata is checked by roadRecordSemantics.mjs; tests/osm-pbf-extraction.mjs.
  * R135: catalogueSpatialMembership.mjs replays source-cell ownership;
- * r135-spatial-membership-audit.md.
+ * r135-spatial-membership-audit.md. R146 uses bounded regular-file manifest bootstrap;
+ * catalogue-manifest-admission.mjs, r146-manifest-admission-audit.md.
+ * R147 externally pinned manifest verification precedes source IO; r147-catalogue-pin-audit.md.
  * Knowledge consolidated-repair-working.md, r134-source-identity-audit.md; uncommitted.
  */
-import fs from 'node:fs';
 import path from 'node:path';
-import {createHash} from 'node:crypto';
+import {readCatalogueManifest} from './catalogueManifest.mjs';
 import {parseCatalogueJson,readCatalogueRows} from './catalogueJson.mjs';
 import {verifiedArtifactBlocks,readVerifiedArtifact} from './catalogueArtifactBytes.mjs';
 import {fileURLToPath} from 'node:url';
@@ -28,9 +31,10 @@ import {validateSiteChunkEvidence,validateSiteRegionEvidence} from './siteSource
 import {validateBuildingEntranceBindings} from './buildingEntranceEvidence.mjs';
 import {archivePath} from './sourceArchiveSnapshot.mjs';
 const require=(ok,message)=>{if(!ok)throw Error(message);};
-export async function validateNativeSourceCatalogue(root,selection=undefined){
- const manifestBytes=fs.readFileSync(archivePath(root,'source-manifest.json'));
- const manifest=parseCatalogueJson(manifestBytes,'source-manifest.json');
+export async function validateNativeSourceCatalogue(root,selection=undefined,expectedManifestSha256=undefined){
+ // Pin comparison, if requested, precedes parsing and any artifact IO.
+ // Without an external expectation this API provides diagnostic integrity only.
+ const {manifest,manifestSha256}=readCatalogueManifest(root,expectedManifestSha256);
  require(manifest.schema===1&&manifest.kind==='native-source-catalogue'&&manifest.physicalConstructionStatus==='NOT_CONSTRUCTED','Invalid native source catalogue schema');
  const source=manifest.source;
  // Raw source is verified but not decoded here; returned path is not a lease.
@@ -100,7 +104,7 @@ export async function validateNativeSourceCatalogue(root,selection=undefined){
   for(const family of SOURCE_FAMILIES)chunk[family]=c.refs[family].map(ref=>records.get(family).get(ref));
   chunkMap.set(id,chunk);
  }
- return {summary,manifest,manifestSha256:createHash('sha256').update(manifestBytes).digest('hex'),sourceFile,extracted:{chunkMap,stats:manifest.stats,overview,searchEntries}};
+ return {summary,manifest,manifestSha256,sourceFile,extracted:{chunkMap,stats:manifest.stats,overview,searchEntries}};
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  if(!process.argv[2])throw Error('Usage: validateNativeSourceCatalogue.mjs <candidate-root>');

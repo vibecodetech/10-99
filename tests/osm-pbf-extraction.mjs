@@ -12,10 +12,14 @@
  * sourceArchiveSnapshot.mjs, readNativeConstructionSource.mjs; exact
  * complete/selected round-trip, same-stream byte identity, R135 wrong-cell
  * and displaced-bounds controls; catalogueSpatialMembership.mjs.
+ * R145: catalogue-file-race-fixture.mjs intercepts actual descriptor closure;
+ * r145-file-admission-audit.md. Require observed substitution.
+ * R147 independently retained manifest pin, rehashed substitution rejection,
+ * missing/malformed pin and importer receipt checks; r147-catalogue-pin-audit.md.
  * Knowledge world-reconstruction.md; uncommitted, fixture-only validation.
  */
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
+import {replaceAfterDescriptorRead} from './catalogue-file-race-fixture.mjs';
 import {readNativeConstructionSource} from '../scripts/narco/readNativeConstructionSource.mjs';
 import {mkdtempSync,writeFileSync,rmSync,readFileSync,mkdirSync,existsSync} from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -106,54 +110,65 @@ try{
   const snapshot=storeSourceSnapshot(candidate,encoded,'.osm.pbf');
   const manifest=writeNativeSourceCatalogue(candidate,imported,{relPath:snapshot.relPath,sha256:snapshot.sha256,byteSize:snapshot.byteSize});
   const checked=await validateNativeSourceCatalogue(candidate);assert.equal(checked.chunks,chunks.length);
-  const restored=await readNativeConstructionSource(candidate);
+  const manifestPath=join(candidate,'source-manifest.json');
+  const manifestOriginal=readFileSync(manifestPath);
+  const expectedManifestSha256=createHash('sha256').update(manifestOriginal).digest('hex');
+  // A changed, internally consistent side table must not acquire authority
+  // merely by rewriting its own manifest. Keep the independent original pin.
+  const alteredSearch=join(candidate,manifest.artifacts.search.file);
+  const originalSearch=readFileSync(alteredSearch);
+  const changedSearch=Buffer.from(JSON.stringify([{id:'unapproved-search'}]));
+  const changedManifest=structuredClone(manifest);
+  changedManifest.artifacts.search={...changedManifest.artifacts.search,bytes:changedSearch.length,sha256:createHash('sha256').update(changedSearch).digest('hex')};
+  try{
+   writeFileSync(alteredSearch,changedSearch);writeFileSync(manifestPath,JSON.stringify(changedManifest));
+   // Diagnostic validation deliberately makes no external trust assertion.
+   const diagnostic=await validateNativeSourceCatalogue(candidate,null);
+   assert.deepEqual(diagnostic.extracted.searchEntries,[{id:'unapproved-search'}]);
+   await assert.rejects(()=>readNativeConstructionSource(candidate,null,expectedManifestSha256),/manifest identity mismatch/i);
+  }finally{writeFileSync(alteredSearch,originalSearch);writeFileSync(manifestPath,manifestOriginal);}
+  const restored=await readNativeConstructionSource(candidate,null,expectedManifestSha256);
   assert.equal(restored.osm.sha256,snapshot.sha256);
   assert.deepEqual(restored.extracted.stats,imported.stats);
   assert.deepEqual(restored.extracted.overview,JSON.parse(JSON.stringify(imported.overview)));
   for(const c of chunks)assert.equal(JSON.stringify(restored.extracted.chunkMap.get(c.id)),JSON.stringify(c));
-  const chosen=await readNativeConstructionSource(candidate,[chunks[0].id]);
+  const chosen=await readNativeConstructionSource(candidate,[chunks[0].id],expectedManifestSha256);
   assert.equal(chosen.extracted.chunkMap.size,1);
   assert.equal(JSON.stringify(chosen.extracted.chunkMap.get(chunks[0].id)),JSON.stringify(chunks[0]));
-  await assert.rejects(()=>readNativeConstructionSource(candidate,['unknown']),/Unknown or duplicate/);
+  await assert.rejects(()=>readNativeConstructionSource(candidate,['unknown'],expectedManifestSha256),/Unknown or duplicate/);
+  // No pin, malformed pin and a different valid digest must fail closed.
+  await assert.rejects(()=>readNativeConstructionSource(candidate),/Expected catalogue manifest SHA-256/);
+  await assert.rejects(()=>readNativeConstructionSource(candidate,null,'not-a-digest'),/Expected catalogue manifest SHA-256/);
+  await assert.rejects(()=>readNativeConstructionSource(candidate,null,'0'.repeat(64)),/manifest identity mismatch/i);
+  await assert.rejects(()=>readNativeConstructionSource(candidate,[chunks[0].id],'0'.repeat(64)),/manifest identity mismatch/i);
   const index=JSON.parse(readFileSync(join(candidate,'chunks.json'),'utf8'));
   for(const family of SOURCE_FAMILIES){
    const lines=readFileSync(join(candidate,family+'.ndjson'),'utf8').split('\n').filter(Boolean).map(JSON.parse);
    const table=new Map(lines.map(r=>[r.id,r]));assert.equal(table.size,lines.length);
    for(const c of chunks)assert.deepEqual(index[c.id].refs[family].map(id=>table.get(id)),c[family]);
   }
-  // Deterministically replace a canonical road table after the stream has
-  // consumed its original bytes. Admission must use the hashed snapshot,
-  // never reopen a mutable path and admit a different, semantically valid row.
+  // Replace the path after the actual verified descriptor closes. Require
+  // the race to fire exactly once; the parser must retain the consumed bytes.
   const raceFile=join(candidate,'roads.ndjson');
   const raceOriginal=readFileSync(raceFile);
   const raceRows=raceOriginal.toString('utf8').trimEnd().split('\n').map(JSON.parse);
   raceRows[0].name='Unverified replacement';raceRows[0].sourceTags.name=raceRows[0].name;
   const raceReplacement=Buffer.from(raceRows.map(r=>JSON.stringify(r)).join('\n')+'\n');
-  const openStream=fs.createReadStream;
   try {
-   fs.createReadStream=function(file,...args){
-    const stream=openStream.call(this,file,...args);
-    if(file===raceFile)stream.once('end',()=>writeFileSync(raceFile,raceReplacement));
-    return stream;
-   };
-   const snapshotResult=await readNativeConstructionSource(candidate);
+   const snapshotResult=await replaceAfterDescriptorRead(raceFile,raceReplacement,'stream',()=>readNativeConstructionSource(candidate,null,expectedManifestSha256));
    const admitted=[...snapshotResult.extracted.chunkMap.values()].flatMap(c=>c.roads).find(r=>r.id===raceRows[0].id);
    assert.notEqual(admitted.name,'Unverified replacement','Parsed road must belong to the verified byte stream');
-  } finally {fs.createReadStream=openStream;writeFileSync(raceFile,raceOriginal);}
-  // JSON side tables must also be parsed from the verified resident bytes.
-  // Mutate the path only after the old separate hash stream would finish.
+   assert.deepEqual(readFileSync(raceFile),raceReplacement);
+  } finally {writeFileSync(raceFile,raceOriginal);}
+  // JSON side tables must be parsed from the verified resident buffer.
   const searchPath=join(candidate,manifest.artifacts.search.file);
   const searchOriginal=readFileSync(searchPath);
   const searchReplacement=Buffer.from(JSON.stringify([{id:'unverified-search'}]));
   try {
-   fs.createReadStream=function(file,...args){
-    const stream=openStream.call(this,file,...args);
-    if(file===searchPath)stream.once('end',()=>writeFileSync(searchPath,searchReplacement));
-    return stream;
-   };
-   const snapshotResult=await validateNativeSourceCatalogue(candidate,null);
+   const snapshotResult=await replaceAfterDescriptorRead(searchPath,searchReplacement,'resident',()=>validateNativeSourceCatalogue(candidate,null));
    assert.deepEqual(snapshotResult.extracted.searchEntries,JSON.parse(searchOriginal.toString('utf8')));
-  } finally {fs.createReadStream=openStream;writeFileSync(searchPath,searchOriginal);}
+   assert.deepEqual(readFileSync(searchPath),searchReplacement);
+  } finally {writeFileSync(searchPath,searchOriginal);}
   // Conflicting records must not collapse to the first copy, even when
   // both copies claim the same source ID.
   const conflict=structuredClone(imported);const pair=roadCells.slice(0,2).map(c=>conflict.chunkMap.get(c.id));
@@ -259,6 +274,10 @@ try{
  const run=(out)=>spawnSync(process.execPath,[cli,f,out],{encoding:'utf8'});
  const built=run(destination);assert.equal(built.status,0,built.stdout+built.stderr);
  const stable=readFileSync(join(destination,'source-manifest.json'),'utf8');
+ // CLI emits a usable identity receipt, verified independently from its output.
+ const receipt=JSON.parse(built.stdout);assert.equal(receipt.manifestSha256,createHash('sha256').update(stable).digest('hex'));
+ const pinnedImport=await readNativeConstructionSource(destination,null,receipt.manifestSha256);
+ assert.equal(pinnedImport.manifestSha256,receipt.manifestSha256);
  const duplicate=run(destination);assert.notEqual(duplicate.status,0);assert.match(duplicate.stderr,/Candidate already exists/);
  assert.equal(readFileSync(join(destination,'source-manifest.json'),'utf8'),stable);
  writeFileSync(f,raw.subarray(0,-1));const invalidRoot=join(dir,'.10-99-staging','invalid');
@@ -268,4 +287,4 @@ try{
   writeFileSync(f,invalid);assert.throws(()=>decodeOsmPbfFile(f,{}),pattern);
  }
 }finally{rmSync(dir,{recursive:true,force:true});}
-console.log('Actual PBF decoder/extractor PASS: raw + zlib, signed offsets, native tags/precision, cycleway, cross-cell canals, complete local areas, untagged relation members, architecture, shared entrance identity/dimensions lossless catalogue round-trip, conflict and rehashed membership rejection, canonical manifest/table admission, byte substitution control, wrong-cell producer/full/selected reader, five other exact-coverage families and displaced-bounds producer/reader controls, and four corrupt-input controls');
+console.log('Actual PBF decoder/extractor PASS: raw + zlib, signed offsets, native tags/precision, cycleway, cross-cell canals, complete local areas, untagged relation members, architecture, shared entrance identity/dimensions lossless catalogue round-trip, conflict and rehashed membership rejection, canonical manifest/table admission, byte substitution control, wrong-cell producer/full/selected reader, five other exact-coverage families and displaced-bounds producer/reader controls, four corrupt-input controls, 10 pinned admission rejections across both encodings and importer receipt round-trip');

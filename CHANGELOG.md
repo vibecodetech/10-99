@@ -1,5 +1,35 @@
 # 10-99 game changelog
 
+## [0.1.133-alpha] — 2026-12-10
+
+### R145–R150 cumulative engineering release candidate
+- Backend: shared bounded descriptor verification for source archives and catalogue, externally pinned construction manifest, strict release history and specialized ledger parity.
+- Frontend: locally bundled title-screen Changelog, version selector, separate backend and playable-world sections, limitations. No new physical geometry or gameplay mechanics.
+- Scope: engineering preview, not physical-world acceptance. See [R150 audit](.aistudio/knowledge/project_engineering_reference/artifacts/r150-release-audit.md), [backend](CHANGELOG_BACKEND.md) and [frontend](CHANGELOG_FRONTEND.md).
+
+
+## R149 — staged source archive repair (5/5)
+
+- Engine: recover the complete reconciled source tree and 105 exact locked dependencies. Unify L1 snapshot, content-addressed reuse and pinned local OSM verification with shared bounded descriptor and SHA-256 admission. No source or runtime geometry change. [Audit](.aistudio/knowledge/project_engineering_reference/artifacts/r149-source-archive-audit.md).
+- Frontend: no additional intentional visible world changes; retain the integrated R148 main-screen changelog candidate.
+
+## R148 — staged release history and title UI (4/5)
+
+- Engine: preserve published release history; reject malformed UTF-8 and duplicate or noncanonical notes before build. Retain the full R147 catalogue manifest pin and descriptor bounds.
+- Frontend: staged main-screen Changelog with separate backend and playable-world sections; no new playable-world assets or mechanics. Not published. [Integration evidence](.aistudio/knowledge/project_engineering_reference/artifacts/r148-full-tree-integration.md).
+
+## R147 — staged engineering continuation (3/5)
+
+- Require separately retained manifest SHA-256 at construction admission; reject rehashed substitutions and invalid CLI pins before artifact IO. Importer emits validated observation. Repair reviewed-ground fixture dependency closure after first full run 209/210; final full application and synthetic PBF gates pass; strict precision still fails. No new player-visible changes. See [backend changelog](CHANGELOG_BACKEND.md), [frontend changelog](CHANGELOG_FRONTEND.md) and [R147 audit](.aistudio/knowledge/project_engineering_reference/artifacts/r147-catalogue-pin-audit.md).
+
+## R146 — staged engineering continuation (2/5)
+
+- R146 (uncommitted 2/5): exact R142 tree 63c57f620a4fc3d80005c5c4de13f44df3357b15 and exact R145 tree afb22b16c4d12c030949e118a0b09bfe5c639ab4 recovered. Published R144 eb672707cdfa2aefc30fe6224df9a17bf7758a4f v0.1.132-alpha, Cloudflare build 1fbc11e5-dad1-4fcc-b1ff-d081df1c889b SUCCESS 2026-12-08T23:11:44.395Z; served SHA and live browser unverified. R145 source/test closure full npm validate PASS with consistent R142 release metadata; actual R145 PBF mutation fixture PASS. Reproduced manifest FIFO block (2s deadline); shared descriptor-bound bootstrap and matching canonical exclusive writer enforce 1 MiB schema-1 UTF-8 metadata budget. R146 canonical/identity/descriptor/manifest controls and actual PBF integration PASS; release identity, typecheck, unit, 5382 world records, production build, 210/210 geometry PASS, 15 Python tests PASS where stated. 105 locked Linux x64 payloads verified, offline npm ci PASS, Node 22.16.0 vs pinned 22.23.5. Static map 879 files regenerated using available TypeScript 5.8.3 vs prior 5.9.3; semantic/runtime/native linking not proven. Strict precision FAIL/BLOCKED (26 runtime candidates, 262144 legacy samples, 821 saturated); original PBF raw access denied, original catalogue/DEM unresolved. Native matrix historical, not rerun; actual actor/GPU/browser/owner acceptance unverified. No source geography, permanent asset, package or release version changes. Read-only hourly monitor restored, other six paused. No branch write; R147 next 3/5, R150 cumulative commit only after validation. Historical 139 requirements and 118 aliases preserved; 8 partial/139 (5.76%), 0 formally accepted; ETA unavailable.
+
+## R145 — staged engineering continuation (1/5)
+
+- Pin absolute archive root, validate path at open time, admit one regular-file descriptor, bound reads to expected extent plus EOF probe, verify exact SHA-256 and close on cancellation. Focused controls PASS; PBF integration fixture corrected but full run pending. No release or dependency version change. No new playable geometry.
+
 ## [0.1.132-alpha] — 2026-12-08
 
 ### R143–R144 — pinned catalogue admission identity

@@ -1,5 +1,13 @@
 # R130 — Retained native road evidence and exact manifest recovery
 
+**Current staged checkpoint:** R147 (uncommitted 3/5). [Continuation state](continuation-state.md) controls status; prior evidence remains historical.
+
+## R147 — staged update
+
+Fresh retained audit replays 634 unique roads/651 occurrences, claimed original PBF not verified. 97-pack screening identifies 5,608 overlap/411 centreline pairs; these are source-screening evidence, not actual mesh collisions. Raw results and hashes in R147 source-screening archive.
+
+[Audit](r147-catalogue-pin-audit.md) · [Evidence](r147-validation-evidence.txt) · [Raw validation archive](r147-validation-raw.zip) · [Raw source-screening archive](r147-source-screening-raw.zip) · [Full register](milestone-1-master-repair-register-r147.txt) · [Dependency delta](r147-dependency-delta.md) · [Static map](generated-file-map.md).
+
 **Status: Partially Implemented.** [Canonical continuation state](continuation-state.md). This is a construction-time source integrity/qualification audit, not a production road geometry repair.
 
 ## Recovered evidence and remaining access gate

@@ -1,0 +1,9 @@
+R145 APPEND-ONLY MASTER REPAIR REGISTER DELTA — 2026-12-09 America/Belize
+This is not a replacement for the complete milestone-1-master-repair-register-r144.txt.
+Canonical parent: https://github.com/vibecodetech/10-99/blob/eb672707cdfa2aefc30fe6224df9a17bf7758a4f/.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r144.txt
+Preserve all original bytes and aliases; append this delta when complete full file becomes accessible.
+R145-SOURCE-PATH: R144 lazy stream checked lexical path at call then opened path later, allowing same-content symlink substitution. Baseline FAIL; shared regular-descriptor admission and focused controls PASS. Integration NOT RUN, no milestone requirement closed. Hostile concurrent ancestor replacement remains outside trusted-root contract; platform tests Linux only.
+R144-HOSTED: exact Cloudflare preview build 1fbc11e5-dad1-4fcc-b1ff-d081df1c889b success. 210/210 geometry, 5382 world records zero failures, unit/typecheck/production/release gates passed; actual served identity and owner acceptance not verified.
+R145-GOV-CADENCE: owner authorizes five completed uncommitted rounds plus sixth publication round; separate backend and playable-world changelogs. Staged first candidate, 0/5 integration-validated rounds. No branch update.
+Historical totals: 139 requirements, 118 aliases, 8/139 partial (5.76%), 0/139 formally accepted. No new credit. Preserve strict precision FAIL, national source recovery and 5608/411 source conflicts, qualified physical construction, actor/GPU and all phase gates. ETA unavailable.
+Cross-links: r145-path-admission-audit.md, r145-dependency-delta.md, r145-validation-evidence.txt, r145-release-cadence.md, r145-backend-changelog.md, r145-frontend-changelog.md.

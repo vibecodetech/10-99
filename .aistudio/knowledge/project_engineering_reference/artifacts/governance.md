@@ -1,6 +1,27 @@
 # 10-99 — permanent engineering constitution (unrestricted reference)
 
-**Current checkpoint:** [R142 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R142 evidence.
+## R150 — v0.1.133-alpha cumulative engineering release candidate
+
+Five staged rounds completed; final release gate now binds specialized ledgers. Fresh full application PASS 211/211 geometry, 5382 world records; title component/HUD fixtures PASS; strict binary64 FAIL; actual hosted/owner acceptance separate. [Audit](r150-release-audit.md) · [Evidence](r150-validation-evidence.txt) · [Raw logs](r150-validation-raw.zip) · [Full register](milestone-1-master-repair-register-r150.txt) · [Dependency delta](r150-dependency-delta.md). No physical geometry changes.
+
+
+## R149 — staged update
+
+Preserve five staged validated rounds then next release round; separate backend/frontend history accessible in the title. Do not claim physical acceptance based on scoped or full application tests alone.
+
+[R149 audit](r149-source-archive-audit.md) · [Validation evidence](r149-validation-evidence.txt) · [Raw logs](r149-validation-raw.zip) · [Full register](milestone-1-master-repair-register-r149.txt) · [Affected dependency map](r149-dependency-delta.md) · [Static map](generated-file-map.md).
+
+## Cumulative release cadence
+
+The owner requested one cumulative commit on the round after five uncommitted rounds, with a title-screen changelog separating engine/backend work from the visible, playable game. This does not waive validation or authorize an early commit. [Release ledger](r148-release-ledger.md) · [Integration handoff](r148-full-tree-integration.md).
+
+**Current checkpoint:** R150 cumulative engineering release candidate; publication receipt separate. [Continuation state](continuation-state.md) controls status; prior evidence remains historical.
+
+## R147 — staged update
+
+Owner directive 2026-12-08: five uncommitted engineering checkpoints, followed by cumulative commit subject to validation. Every commit includes overall release history, backend/engine changelog and frontend/player-visible changelog. Record actual observable changes, locations, smoke steps and acceptance separately; say none when backend-only. No production promotion.
+
+[Audit](r147-catalogue-pin-audit.md) · [Evidence](r147-validation-evidence.txt) · [Raw validation archive](r147-validation-raw.zip) · [Raw source-screening archive](r147-source-screening-raw.zip) · [Full register](milestone-1-master-repair-register-r147.txt) · [Dependency delta](r147-dependency-delta.md) · [Static map](generated-file-map.md).
 
 ## R114 — current native binary64 migration contract
 

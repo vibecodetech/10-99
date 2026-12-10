@@ -15,6 +15,8 @@
  * Road metadata is checked by roadRecordSemantics.mjs; tests/osm-pbf-extraction.mjs.
  * R135: catalogueSpatialMembership.mjs validates exact source-cell ownership;
  * see r135-spatial-membership-audit.md.
+ * R146: catalogueManifest.mjs owns the schema-1 bootstrap byte policy and writer.
+ * Tests catalogue-manifest-admission.mjs; r146-manifest-admission-audit.md.
  * Knowledge consolidated-repair-working.md; uncommitted; actual PBF validation required.
  */
 import fs from 'node:fs';
@@ -25,6 +27,7 @@ import {assertNativeRoadSemantics} from './roadRecordSemantics.mjs';
 import {validateCivilChunkEvidence,validateCivilRegionEvidence} from './civilSourceValidation.mjs';
 import {validateSiteChunkEvidence,validateSiteRegionEvidence} from './siteSourceValidation.mjs';
 import {validateBuildingEntranceBindings} from './buildingEntranceEvidence.mjs';
+import {writeCatalogueManifest} from './catalogueManifest.mjs';
 export const SOURCE_FAMILIES=Object.freeze(['roads','buildings','waterways','naturalAreas','pois','civilFeatures','siteFeatures']);
 const require=(ok,message)=>{if(!ok)throw Error(message);};
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -95,6 +98,7 @@ export function writeNativeSourceCatalogue(root,extracted,source){
  artifacts.overview=writeJson(root,'overview.json',extracted.overview);
  artifacts.search=writeJson(root,'search.json',extracted.searchEntries);
  const manifest={schema:1,kind:'native-source-catalogue',physicalConstructionStatus:'NOT_CONSTRUCTED',source,stats:extracted.stats,chunkCount:Object.keys(chunks).length,memberships:counts,artifacts};
- writeJson(root,'source-manifest.json',manifest);
+ // Manifest publication shares the bounded schema-1 reader contract.
+ writeCatalogueManifest(root,manifest);
  return manifest;
 }

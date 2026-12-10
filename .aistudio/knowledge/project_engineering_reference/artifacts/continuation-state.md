@@ -1,3 +1,50 @@
+# R149 — Current staged engineering handoff
+
+## R150 — v0.1.133-alpha cumulative engineering release candidate
+
+Five staged rounds completed; final release gate now binds specialized ledgers. Fresh full application PASS 211/211 geometry, 5382 world records; title component/HUD fixtures PASS; strict binary64 FAIL; actual hosted/owner acceptance separate. [Audit](r150-release-audit.md) · [Evidence](r150-validation-evidence.txt) · [Raw logs](r150-validation-raw.zip) · [Full register](milestone-1-master-repair-register-r150.txt) · [Dependency delta](r150-dependency-delta.md). No physical geometry changes.
+
+
+## R149 — controlling staged continuation
+
+Fifth staged round; full npm run validate PASS (211/211 geometry, 5382 world records, locked typecheck/units/build), 15 Python and seven native GCC entry points PASS; both scoped browser fixtures PASS, built-title navigation BLOCKED, strict binary64 FAIL/BLOCKED. Exact R148 full tree `4b071018fbcbb62d391590adacbcb976a825365c` recovered. Published R144 `eb672707cdfa2aefc30fe6224df9a17bf7758a4f`, v0.1.132-alpha, exact Cloudflare success. R149 shared descriptor-bound source archive verification; no physical changes. R150 next cumulative release round after independent validation, including locally bundled title changelog. [R149 audit](r149-source-archive-audit.md) · [Validation evidence](r149-validation-evidence.txt) · [Raw logs](r149-validation-raw.zip) · [Full register](milestone-1-master-repair-register-r149.txt) · [Affected dependency map](r149-dependency-delta.md) · [Static map](generated-file-map.md). Historical checkpoints below are retained.
+
+## Latest: R148 full-tree integration (uncommitted 4/5)
+
+See the [integration handoff](r148-full-tree-integration.md) for current evidence and gates. The R147 handoff below is retained unchanged as historical evidence.
+
+R147 (uncommitted 3/5): R146 exact tree a2804f29aca5f87006e190f977772ec567e52bd0, 39/39 package and 1,230/1,230 source checksums, fresh canonical/identity/descriptor/manifest/PBF integration PASS. Published R144 eb672707cdfa2aefc30fe6224df9a17bf7758a4f v0.1.132-alpha, exact Cloudflare build 1fbc11e5-dad1-4fcc-b1ff-d081df1c889b SUCCESS 2026-12-08T23:11:44.395Z; served release unavailable. Reproduced self-rehashed altered catalogue admitted by construction despite original expected digest (baseline exit 1). Require separately retained lowercase SHA-256 at construction adapter and paired CLI flags; compare digest of same bounded manifest bytes before parsing/artifact IO. Diagnostic unpinned integrity remains possible, not construction authority. Importer emits observed validated manifest digest. Ten pin rejection controls across raw/zlib, ten CLI parser rejection and two valid routes, three actual builder invalid-pin invocations (no staging/source writes), importer receipt round-trip, all prior catalogue/PBF controls, nine JavaScript syntax checks PASS. First full validation 209/210 (reviewed-ground fixture missing new real parser dependency closure), corrected fixture copies real transitive modules; fresh reviewed-ground integration PASS, assertions retained. Final full npm run validate exit 0: release identity, typecheck, unit, 5,382 world records, 210/210 geometry, production build PASS; Python 15/15 PASS. Reused recovered locked Node environment (22.16.0 vs pinned 22.23.5); no dependency changes. Static map 881 authored files using TypeScript 5.8.3 vs pinned 5.9.3; semantic/runtime graph incomplete. Strict precision fresh FAIL/BLOCKED (26 runtime candidates, 262,144 legacy samples, 821 saturated). Renewed Library raw-byte requests for both original PBF copies and catalogue ZIP denied; historical compact manifest 2,524 bytes passes exact recorded pin; registry 5/20 verified, 15 blocked; retained 634 unique roads/651 occurrences replay PASS; fresh 97-pack screen 5,608 buffered overlap pairs and 411 centreline pairs (not measured mesh conflicts). Original DEM recovery not completed, no native compiler matrix rerun, no live browser/GPU/actor/owner acceptance or new permanent assets/gameplay changes. Separate backend and frontend changelogs now mandatory at each cumulative commit; frontend explicitly none for R145–R147. Read-only hourly monitor verified active, other six paused. No commit/branch update; R148 is 4/5; R150 cumulative commit subject to validation. Preserve 139 requirements and 118 aliases; partial 8/139 (5.76%), formal 0/139, ETA unavailable.
+
+[Audit](r147-catalogue-pin-audit.md) · [Evidence](r147-validation-evidence.txt) · [Raw validation archive](r147-validation-raw.zip) · [Raw source-screening archive](r147-source-screening-raw.zip) · [Full register](milestone-1-master-repair-register-r147.txt) · [Dependency delta](r147-dependency-delta.md) · [Static map](generated-file-map.md).
+
+Next R148 (4/5): independently re-audit this exact candidate; after repairs are validated, prioritize real source qualification and measurable physical-world reconstruction. No owner smoke requested for offline-only R147.
+
+[Backend changelog](../../../../CHANGELOG_BACKEND.md) · [Player-visible changelog](../../../../CHANGELOG_FRONTEND.md).
+
+## Retained prior handoff
+
+# R146 — Current staged engineering handoff
+
+R146 (uncommitted 2/5): exact R142 tree 63c57f620a4fc3d80005c5c4de13f44df3357b15 and exact R145 tree afb22b16c4d12c030949e118a0b09bfe5c639ab4 recovered. Published R144 eb672707cdfa2aefc30fe6224df9a17bf7758a4f v0.1.132-alpha, Cloudflare build 1fbc11e5-dad1-4fcc-b1ff-d081df1c889b SUCCESS 2026-12-08T23:11:44.395Z; served SHA and live browser unverified. R145 source/test closure full npm validate PASS with consistent R142 release metadata; actual R145 PBF mutation fixture PASS. Reproduced manifest FIFO block (2s deadline); shared descriptor-bound bootstrap and matching canonical exclusive writer enforce 1 MiB schema-1 UTF-8 metadata budget. R146 canonical/identity/descriptor/manifest controls and actual PBF integration PASS; release identity, typecheck, unit, 5382 world records, production build, 210/210 geometry PASS, 15 Python tests PASS where stated. 105 locked Linux x64 payloads verified, offline npm ci PASS, Node 22.16.0 vs pinned 22.23.5. Static map 879 files regenerated using available TypeScript 5.8.3 vs prior 5.9.3; semantic/runtime/native linking not proven. Strict precision FAIL/BLOCKED (26 runtime candidates, 262144 legacy samples, 821 saturated); original PBF raw access denied, original catalogue/DEM unresolved. Native matrix historical, not rerun; actual actor/GPU/browser/owner acceptance unverified. No source geography, permanent asset, package or release version changes. Read-only hourly monitor restored, other six paused. No branch write; R147 next 3/5, R150 cumulative commit only after validation. Historical 139 requirements and 118 aliases preserved; 8 partial/139 (5.76%), 0 formally accepted; ETA unavailable.
+
+[Audit](r146-manifest-admission-audit.md) · [Evidence](r146-validation-evidence.txt) · [Full register](milestone-1-master-repair-register-r146.txt) · [Dependency delta](r146-dependency-delta.md) · [Static map](generated-file-map.md).
+
+## Retained prior handoff
+
+# R145 — Current staged engineering handoff
+
+**Uncommitted 1/5.** Published R144 v0.1.132-alpha, `eb672707cdfa2aefc30fe6224df9a17bf7758a4f`. R144 Cloudflare engineering build `1fbc11e5-dad1-4fcc-b1ff-d081df1c889b` RUNNING at last checked; R142 last confirmed successful build. New owner cadence: R145–R149 staged, R150 cumulative commit subject to validation. No branch write or production promotion.
+
+- R145 verified R143 archive checksums 11/11 and five baseline blobs, ran R144 catalogue tests fresh. Original deferred same-byte symlink substitution reproduced (exit 1); descriptor-bound repair passes 13 negative, six exact-byte positive, two observed post-close mutation and 40 early-cancellation controls, plus previous registered tests. Four local modules syntax PASS.
+- New PBF test hook matches actual descriptor close instead of obsolete createReadStream. Full integration test remains NOT RUN; tested helper and four source/test blobs exact. Full baseline recovery and locked build/native suite/owner acceptance still open.
+- POSIX no-follow/nonblocking flags required; Linux tests need mkfifo and /proc. Controlled archive root required; no complete concurrent ancestor confinement. Manifest direct read and global multi-file trust remain open.
+- Strict precision FAIL historically; original PBF/catalogue/DEM recovery, 5,608/411 source-screen conflicts, native physical-world/GPU/actor integration remain open. No formal phase advancement. Historical 8/139 partial, 0/139 accepted, 118 aliases; ETA unavailable.
+- Next: recover full baseline and exact staged tree, validate full PBF integration including actual mutation and hosted R144 result before new physical reconstruction. No owner smoke needed for this offline repair. Hourly monitor not reverified; do not duplicate.
+
+[Audit](r145-file-admission-audit.md) · [Evidence](r145-file-admission-evidence.txt) · [Full register](milestone-1-master-repair-register-r145.txt) · [Dependency delta](r145-dependency-delta.md).
+
+## Historical R144 handoff (retained)
+
 # R144 — Current engineering state and continuation handoff
 
 **Status: Partially Implemented; owner-authorized R143–R144 scoped v0.1.132-alpha checkpoint. Full validation and exact hosted receipt pending.** Historical records below remain historical, not fresh results.

@@ -1,6 +1,18 @@
 # World geography, data provenance and reconstruction specification
 
-**Current checkpoint:** [R142 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R142 evidence.
+## R149 — staged update
+
+L1 indexed source and local pinned OSM admission now use shared descriptor-bound SHA-256 verification. Persistent L2 and runtime L3 unchanged. Source hash is not a survey or accuracy assertion.
+
+[R149 audit](r149-source-archive-audit.md) · [Validation evidence](r149-validation-evidence.txt) · [Raw logs](r149-validation-raw.zip) · [Full register](milestone-1-master-repair-register-r149.txt) · [Affected dependency map](r149-dependency-delta.md) · [Static map](generated-file-map.md).
+
+**Current staged checkpoint:** R149 (uncommitted 5/5). [Continuation state](continuation-state.md) controls status; prior evidence remains historical.
+
+## R147 — staged update
+
+Catalogue construction requires both --native-source-catalogue=<root> and --native-source-catalogue-sha256=<separately-retained-digest>. Missing/wrong pins fail before source IO. Acquisition route unchanged; no new constructed geometry.
+
+[Audit](r147-catalogue-pin-audit.md) · [Evidence](r147-validation-evidence.txt) · [Raw validation archive](r147-validation-raw.zip) · [Raw source-screening archive](r147-source-screening-raw.zip) · [Full register](milestone-1-master-repair-register-r147.txt) · [Dependency delta](r147-dependency-delta.md) · [Static map](generated-file-map.md).
 
 ## R141 — current scoped update
 

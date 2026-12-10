@@ -22,7 +22,10 @@
  *     to the exact extracted chunk, OSM archive and DEM archive before writes.
  * Depends also on reviewedGroundAdmission.mjs; tests civil-reviewed-ground.ts.
  * No automatic approval or surveyed-world claim from compiled asset metadata.
- * Catalogue route uses readNativeConstructionSource.mjs and verified local PBF;
+ * Catalogue route uses catalogueConstructionOptions.mjs and readNativeConstructionSource.mjs;
+ * requires --native-source-catalogue-sha256 from a separately retained receipt.
+ * R147 tests catalogue-construction-options.mjs; r147-catalogue-pin-audit.md.
+ * Verified local PBF remains a source input;
  * DEM acquisition remains mandatory. No catalogue or generated game assets
  * are promoted here. Existing embedded runtime arrays remain a scalability debt.
  * Limitations: phase 1 covers Belize, actual physical maturity unverified.
@@ -31,6 +34,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {CHUNK_DEG, extractBelizeOsm} from './belizeOsmExtractor.mjs';
+import {parseCatalogueConstructionOptions} from './catalogueConstructionOptions.mjs';
 import {bakeBelizeElevationAndRasters} from './elevationBaker.mjs';
 import {attachReviewedGround,assertStagingGroundReviewInventory,groundSha} from './reviewedGroundAdmission.mjs';
 import {
@@ -105,10 +109,8 @@ async function run() {
 
   // A verified local catalogue is an alternative to decoding downloaded PBF.
   // Retain source identity without falsely labeling user-supplied bytes as a download.
-  const catalogueArgs=args.filter(a=>a.startsWith('--native-source-catalogue='));
-  if(catalogueArgs.length>1||catalogueArgs.some(a=>!a.slice('--native-source-catalogue='.length)))throw Error('Invalid native source catalogue argument');
-  if(catalogueArgs.length&&forceRedownload)throw Error('Cannot force-download a pinned local source catalogue');
-  const catalogue=catalogueArgs.length?await (await import('./readNativeConstructionSource.mjs')).readNativeConstructionSource(path.resolve(catalogueArgs[0].slice('--native-source-catalogue='.length))):null;
+  const catalogueOptions=parseCatalogueConstructionOptions(args);
+  const catalogue=catalogueOptions?await (await import('./readNativeConstructionSource.mjs')).readNativeConstructionSource(catalogueOptions.root,null,catalogueOptions.expectedManifestSha256):null;
   // Stage 1 & 2: Acquire or reuse immutable inputs.
   const sources = await acquireBelizeSources({forceRedownload,...(catalogue?{localOsm:catalogue.osm}: {})});
   console.log(
