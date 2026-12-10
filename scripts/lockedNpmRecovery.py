@@ -1,0 +1,182 @@
+#!/usr/bin/env python3
+"""File: scripts/lockedNpmRecovery.py — transfer exact locked npm payloads.
+Engineering tool; owns only a new transfer ZIP or explicit destination npm cache.
+Collect on a networked machine for Linux x64 (the audit runner), regardless of
+host OS; seed offline with npm's supported cache CLI. No dependency resolution,
+package execution, project/lock mutations, credentials, commits or deployment.
+Depends Python 3 stdlib, registry.npmjs.org (collect), npm (seed), package-lock.json
+v3 with SHA-512 registry tarballs. Consumers: offline engineering validation,
+tests/native/test_locked_npm_recovery.py, knowledge artifacts/validation.md.
+Public commands inventory, collect, seed; bytes/SHA-512, no geographic units.
+Exact lock hash and payload digest gate transfer; reject unknown/missing members,
+bad integrity, unexpected URLs, or incompatible lock. R122 rejects redirects
+before contacting a non-admitted endpoint. Fail without publishing
+an incomplete archive; seed may leave verified content in its explicit cache on
+npm failure. Cache population is not an install or production validation.
+Status: implemented, synthetic offline integration verified; real acquisition
+requires network access. R121/R122 registers and decision log; no application dependency.
+"""
+import argparse
+import base64
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import urllib.parse
+import urllib.request
+import zipfile
+
+TARGET = {'os': 'linux', 'cpu': 'x64', 'libc': 'glibc'}
+MAX_PACKAGE_BYTES = 512 * 1024 * 1024
+
+
+def matches(constraints, value):
+    """Respect npm positive and negated platform restrictions, including any."""
+    if constraints is None:
+        return True
+    if not isinstance(constraints, list) or not all(isinstance(x, str) for x in constraints):
+        raise ValueError('unsupported platform constraint')
+    if '!' + value in constraints or '!any' in constraints:
+        return False
+    positives = [x for x in constraints if not x.startswith('!')]
+    return not positives or value in positives or 'any' in positives
+
+
+def inventory(lock_path):
+    """Derive the exact target payloads; no npm resolver or host filtering."""
+    raw = lock_path.read_bytes()
+    lock = json.loads(raw)
+    if lock.get('lockfileVersion') != 3 or not isinstance(lock.get('packages'), dict):
+        raise ValueError('lockfile v3 required')
+    payloads = {}
+    excluded = 0
+    for name, entry in sorted(lock['packages'].items()):
+        if not name:
+            continue
+        if not all(matches(entry.get(key), val) for key, val in TARGET.items()):
+            # Never quietly omit a required incompatible dependency.
+            if not entry.get('optional') and not entry.get('devOptional'):
+                raise ValueError('nonoptional incompatible package: ' + name)
+            excluded += 1
+            continue
+        url = entry.get('resolved', '')
+        parsed = urllib.parse.urlsplit(url)
+        if parsed.scheme != 'https' or parsed.netloc != 'registry.npmjs.org' or not parsed.path.endswith('.tgz') or parsed.query or parsed.fragment:
+            raise ValueError('unsupported registry payload: ' + name)
+        algorithm, separator, encoded = entry.get('integrity', '').partition('-')
+        if algorithm != 'sha512' or not separator:
+            raise ValueError('SHA-512 integrity required: ' + name)
+        digest = base64.b64decode(encoded, validate=True)
+        if len(digest) != 64:
+            raise ValueError('invalid SHA-512 digest: ' + name)
+        key = digest.hex() + '.tgz'
+        payloads.setdefault(key, url)
+    if not payloads:
+        raise ValueError('empty target payload inventory')
+    return {'lock_sha256': hashlib.sha256(raw).hexdigest(), 'target': TARGET,
+            'excluded_entries': excluded, 'payloads': payloads}
+
+
+def copy_verified(source, destination, name):
+    """Bound and authenticate a tarball before it can enter the transfer/cache."""
+    digest = hashlib.sha512()
+    count = 0
+    with destination.open('xb') as output:
+        while chunk := source.read(1024 * 1024):
+            count += len(chunk)
+            if count > MAX_PACKAGE_BYTES:
+                raise ValueError('package exceeds transfer byte budget: ' + name)
+            digest.update(chunk)
+            output.write(chunk)
+    if count == 0 or digest.hexdigest() + '.tgz' != name:
+        raise ValueError('locked tarball integrity mismatch: ' + name)
+
+
+class RejectRegistryRedirect(urllib.request.HTTPRedirectHandler):
+    """Never follow a response to a URL outside the exact lock admission."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        # urllib follows redirects by default. Reject before any target GET,
+        # rather than inspecting geturl() after the request has already escaped.
+        raise ValueError('unexpected registry redirect: ' + req.full_url)
+
+
+def open_registry_payload(url):
+    """Open the exact admitted URL using normal HTTPS verification, no redirects."""
+    opener = urllib.request.build_opener(RejectRegistryRedirect())
+    return opener.open(url, timeout=120)
+
+
+def collect(manifest, output):
+    """Fetch only the admitted registry URLs; atomically publish complete ZIP."""
+    if output.exists():
+        raise FileExistsError(output)
+    with tempfile.TemporaryDirectory(prefix='10-99-npm-', dir=output.parent) as directory:
+        staging = Path(directory)
+        archive = staging / 'transfer.zip'
+        with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_STORED) as bundle:
+            for i, (name, url) in enumerate(manifest['payloads'].items(), 1):
+                print(f"[{i}/{len(manifest['payloads'])}] {url}", flush=True)
+                local = staging / name
+                with open_registry_payload(url) as response:
+                    if response.geturl() != url:
+                        raise ValueError('unexpected registry redirect: ' + url)
+                    copy_verified(response, local, name)
+                bundle.write(local, 'payloads/' + name)
+                local.unlink()
+            bundle.writestr('manifest.json', json.dumps(manifest, indent=2, sort_keys=True))
+        # Atomic no-clobber publication on the same filesystem. Fail explicitly
+        # on a competing target or a filesystem that cannot create hard links.
+        os.link(archive, output)
+
+
+def seed(manifest, archive, cache):
+    """Verify the entire transfer before invoking npm's offline cache-add CLI."""
+    npm = shutil.which('npm')
+    if not npm:
+        raise RuntimeError('npm executable not found')
+    with tempfile.TemporaryDirectory(prefix='10-99-npm-seed-') as directory:
+        staging = Path(directory)
+        with zipfile.ZipFile(archive) as bundle:
+            expected = {'manifest.json', *('payloads/' + n for n in manifest['payloads'])}
+            names = bundle.namelist()
+            if len(names) != len(expected) or set(names) != expected:
+                raise ValueError('unexpected or missing transfer members')
+            if bundle.getinfo('manifest.json').file_size > 1024 * 1024:
+                raise ValueError('oversized transfer manifest')
+            if json.loads(bundle.read('manifest.json')) != manifest:
+                raise ValueError('transfer does not match exact lock and target')
+            for name in manifest['payloads']:
+                with bundle.open('payloads/' + name) as source:
+                    copy_verified(source, staging / name, name)
+        # Only authenticated files are imported; no tarball lifecycle scripts run.
+        for name in manifest['payloads']:
+            subprocess.run([npm, 'cache', 'add', str(staging / name), '--cache', str(cache.resolve()),
+                            '--offline', '--ignore-scripts', '--no-audit', '--no-fund'], check=True)
+
+
+def main():
+    """Explicit CLI; never defaults to downloading or altering a shared cache."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('command', choices=['inventory', 'collect', 'seed'])
+    parser.add_argument('--lock', required=True, type=Path)
+    parser.add_argument('--archive', type=Path)
+    parser.add_argument('--cache', type=Path)
+    args = parser.parse_args()
+    manifest = inventory(args.lock)
+    if args.command == 'inventory':
+        print(json.dumps(manifest, indent=2, sort_keys=True))
+    elif args.command == 'collect' and args.archive and not args.cache:
+        collect(manifest, args.archive.resolve())
+    elif args.command == 'seed' and args.archive and args.cache:
+        seed(manifest, args.archive, args.cache)
+    else:
+        parser.error('collect requires --archive; seed requires --archive and --cache')
+    print(f"{args.command.upper()} PASS: {len(manifest['payloads'])} exact Linux x64 payloads", flush=True)
+
+
+if __name__ == '__main__':
+    main()

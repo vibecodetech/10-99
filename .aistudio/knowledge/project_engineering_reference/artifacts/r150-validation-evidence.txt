@@ -1,0 +1,15 @@
+R150 — fresh release validation
+ledger-baseline.log: SHA256 88a24481c80a9ffe0a0352c836a5136aec48f53dbbbbada692a13575aea87386
+ledger-repaired-negative.log: SHA256 e77bebfc11bb5ef8b102135509f3ffeb503d5707b3a588ff813efedba32b24a9
+r150-precision.log: SHA256 626547d0f625e01cf3ff3bd86f765714fa0288487f18e2a4d1c86c8c4efb894c
+r150-precision.status: SHA256 4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865
+r150-python-discover.log: SHA256 503eb926a41884127a0fbdc53407cdbc60c33f9490fb55c90fdbffac35d14754
+r150-python.log: SHA256 e70fec2825d9bf206d27463a792768195039599cb39bcca66339f47283f84cce
+r150-python.status: SHA256 f0b5c2c2211c8d67ed15e75e656c7862d086e9245420892a7de62cd9ec582a06
+r150-static-release-compatible.log: SHA256 6fc12e0aa049f0068d0bf1d97345b95c764b262b9b8b04c89d44abe62d2e3de3
+r150-static-release.log: SHA256 73bc0b730cf44c155da5932ba6f7677604d867c15934901aae2568429ced2337
+r150-title-hud.log: SHA256 8e4bc86876bdd5e524fd55a6e6aaa66ed0ba054d478fc68944882a0d89c3db6b
+r150-title-ui.log: SHA256 5618ebd74a91986d8efa5a82a5eea87022ec24a7b1f7e55df84381f83c40729a
+r150-validate.log: SHA256 b8f5de50cb0f69d957c3a47163036e98fb9d4169fcdf232d65f7af48dc32917a
+r150-validate.status: SHA256 9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa
+Full application exit 0, 211/211 geometry, 5382 world records; both title fixtures PASS; 15+14 Python tests PASS; strict precision FAIL; static release check PASS using existing TSX loader; exact hosted/owner acceptance separate. Raw logs: r150-validation-raw.zip.

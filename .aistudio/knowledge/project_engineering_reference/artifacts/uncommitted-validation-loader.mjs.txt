@@ -1,0 +1,10 @@
+// Validation-only compiler adapter: no dependency stubs or source rewrites.
+import ts from '/opt/nvm/versions/node/v22.16.0/lib/node_modules/typescript/lib/typescript.js';
+import {readFile} from 'node:fs/promises';
+export async function load(url,context,next){
+ if(url.startsWith('file:')&&url.endsWith('.ts')){
+  const source=await readFile(new URL(url),'utf8');
+  return {format:'module',shortCircuit:true,source:ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,experimentalDecorators:true,useDefineForClassFields:false},fileName:new URL(url).pathname}).outputText};
+ }
+ return next(url,context);
+}

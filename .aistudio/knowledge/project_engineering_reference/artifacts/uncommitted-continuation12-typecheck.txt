@@ -1,0 +1,16 @@
+src/planet/buildingInteriorShell.ts(27,34): error TS2307: Cannot find module 'three' or its corresponding type declarations.
+src/planet/buildingStairFootprint.ts(14,34): error TS2307: Cannot find module 'three' or its corresponding type declarations.
+src/planet/buildingStairFootprint.ts(51,27): error TS7006: Parameter 'sum' implicitly has an 'any' type.
+src/planet/buildingStairFootprint.ts(51,32): error TS7031: Binding element 'a' implicitly has an 'any' type.
+src/planet/buildingStairFootprint.ts(51,34): error TS7031: Binding element 'b' implicitly has an 'any' type.
+src/planet/buildingStairFootprint.ts(51,36): error TS7031: Binding element 'c' implicitly has an 'any' type.
+src/planet/buildingStairFootprint.ts(54,36): error TS7006: Parameter 't' implicitly has an 'any' type.
+src/planet/buildingStairFootprint.ts(54,53): error TS7006: Parameter 's' implicitly has an 'any' type.
+src/planet/buildingStairFootprint.ts(54,55): error TS7006: Parameter 'i' implicitly has an 'any' type.
+src/planet/buildingStairFootprint.ts(54,88): error TS7006: Parameter 's' implicitly has an 'any' type.
+src/planet/buildingStairFootprint.ts(54,90): error TS7006: Parameter 'i' implicitly has an 'any' type.
+src/planet/chunkBuildingSurfaces.ts(16,34): error TS2307: Cannot find module 'three' or its corresponding type declarations.
+src/planet/chunkGeometryUtils.ts(24,24): error TS2307: Cannot find module 'three' or its corresponding type declarations.
+src/planet/chunkRoadBuilder.ts(109,24): error TS2307: Cannot find module 'three' or its corresponding type declarations.
+src/planet/dividerPhysicalExclusions.ts(18,34): error TS2307: Cannot find module 'three' or its corresponding type declarations.
+src/planet/measuredPavementGeometry.ts(12,34): error TS2307: Cannot find module 'three' or its corresponding type declarations.

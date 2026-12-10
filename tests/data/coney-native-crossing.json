@@ -1,0 +1,451 @@
+{
+  "sourceSha256": "5e6c50552ec723d74ab07d9690f0a4132a2429845b43460315a617011d5ae839",
+  "sourceAttribution": "© OpenStreetMap contributors (ODbL); user-supplied belize-261130.osm.pbf; exact selected native records; no measured grades",
+  "roads": [
+    {
+      "id": "w_1076915587",
+      "name": "",
+      "ref": "",
+      "highway": "footway",
+      "width": 2.2,
+      "widthEvidence": {
+        "source": "type_estimate",
+        "value": "2.2"
+      },
+      "bridge": false,
+      "surface": "concrete",
+      "coords": [
+        [
+          17.507675900000002,
+          -88.19765650000001
+        ],
+        [
+          17.507643,
+          -88.1976448
+        ],
+        [
+          17.507616600000002,
+          -88.197635
+        ],
+        [
+          17.507578000000002,
+          -88.1976205
+        ],
+        [
+          17.5075393,
+          -88.1976061
+        ],
+        [
+          17.507496200000002,
+          -88.19759
+        ]
+      ],
+      "sourceNodeIds": [
+        "9875004520",
+        "5339546285",
+        "3795764463",
+        "5339546268",
+        "3795326005",
+        "9875004521"
+      ],
+      "sourceGeometryComplete": true,
+      "sourceTags": {
+        "crossing": "uncontrolled",
+        "crossing:markings": "ladder",
+        "footway": "crossing",
+        "highway": "footway",
+        "surface": "concrete"
+      }
+    },
+    {
+      "id": "w_376143446",
+      "name": "Coney Drive",
+      "ref": "",
+      "highway": "tertiary",
+      "width": 3.048,
+      "widthEvidence": {
+        "source": "osm_lanes_estimate",
+        "value": "1"
+      },
+      "lanes": 1,
+      "oneway": "yes",
+      "bridge": false,
+      "surface": "concrete",
+      "coords": [
+        [
+          17.5077684,
+          -88.19746710000001
+        ],
+        [
+          17.5076915,
+          -88.19751020000001
+        ],
+        [
+          17.507616600000002,
+          -88.197635
+        ],
+        [
+          17.5075824,
+          -88.1977401
+        ],
+        [
+          17.5074723,
+          -88.19795900000001
+        ]
+      ],
+      "sourceNodeIds": [
+        "3795764461",
+        "5339546273",
+        "3795764463",
+        "5339546281",
+        "3795764466"
+      ],
+      "sourceGeometryComplete": true,
+      "sourceTags": {
+        "highway": "tertiary",
+        "lanes": "1",
+        "maxspeed": "25 mph",
+        "name": "Coney Drive",
+        "oneway": "yes",
+        "surface": "concrete"
+      }
+    },
+    {
+      "id": "w_416731930",
+      "name": "",
+      "ref": "",
+      "highway": "secondary_link",
+      "width": 3.048,
+      "widthEvidence": {
+        "source": "osm_lanes_estimate",
+        "value": "1"
+      },
+      "lanes": 1,
+      "oneway": "yes",
+      "bridge": false,
+      "surface": "concrete",
+      "coords": [
+        [
+          17.5075465,
+          -88.1977191
+        ],
+        [
+          17.5075393,
+          -88.1976061
+        ],
+        [
+          17.5075983,
+          -88.1973852
+        ],
+        [
+          17.507598,
+          -88.1972549
+        ],
+        [
+          17.5075881,
+          -88.19716240000001
+        ],
+        [
+          17.5075752,
+          -88.19712820000001
+        ],
+        [
+          17.507536700000003,
+          -88.1970517
+        ]
+      ],
+      "sourceNodeIds": [
+        "5339546264",
+        "3795326005",
+        "5339546259",
+        "5339546260",
+        "5339546261",
+        "5339546262",
+        "5339546263"
+      ],
+      "sourceGeometryComplete": true,
+      "sourceTags": {
+        "highway": "secondary_link",
+        "lanes": "1",
+        "maxspeed": "25 mph",
+        "oneway": "yes",
+        "surface": "concrete"
+      }
+    },
+    {
+      "id": "w_553113464",
+      "name": "Coney Drive",
+      "ref": "",
+      "highway": "tertiary",
+      "width": 3.048,
+      "widthEvidence": {
+        "source": "osm_lanes_estimate",
+        "value": "1"
+      },
+      "lanes": 1,
+      "oneway": "yes",
+      "bridge": false,
+      "surface": "concrete",
+      "coords": [
+        [
+          17.5074723,
+          -88.19795900000001
+        ],
+        [
+          17.5075465,
+          -88.1977191
+        ],
+        [
+          17.507578000000002,
+          -88.1976205
+        ],
+        [
+          17.5075998,
+          -88.19756360000001
+        ],
+        [
+          17.507636,
+          -88.1974715
+        ],
+        [
+          17.5076736,
+          -88.1973756
+        ]
+      ],
+      "sourceNodeIds": [
+        "3795764466",
+        "5339546264",
+        "5339546268",
+        "5361921392",
+        "5339546266",
+        "3795326006"
+      ],
+      "sourceGeometryComplete": true,
+      "sourceTags": {
+        "highway": "tertiary",
+        "lanes": "1",
+        "maxspeed": "25 mph",
+        "name": "Coney Drive",
+        "oneway": "yes",
+        "surface": "concrete"
+      }
+    },
+    {
+      "id": "w_553113465",
+      "name": "",
+      "ref": "",
+      "highway": "secondary_link",
+      "width": 3.048,
+      "widthEvidence": {
+        "source": "osm_lanes_estimate",
+        "value": "1"
+      },
+      "lanes": 1,
+      "oneway": "yes",
+      "bridge": false,
+      "surface": "concrete",
+      "coords": [
+        [
+          17.5080148,
+          -88.1975723
+        ],
+        [
+          17.507917300000003,
+          -88.197513
+        ],
+        [
+          17.507864100000003,
+          -88.1975017
+        ],
+        [
+          17.5078085,
+          -88.19749660000001
+        ],
+        [
+          17.507744000000002,
+          -88.1975197
+        ],
+        [
+          17.5076964,
+          -88.1975666
+        ],
+        [
+          17.507643,
+          -88.1976448
+        ],
+        [
+          17.5075824,
+          -88.1977401
+        ]
+      ],
+      "sourceNodeIds": [
+        "5339546274",
+        "5339546275",
+        "5339546276",
+        "5339546277",
+        "5339546278",
+        "5339546279",
+        "5339546285",
+        "5339546281"
+      ],
+      "sourceGeometryComplete": true,
+      "sourceTags": {
+        "highway": "secondary_link",
+        "lanes": "1",
+        "maxspeed": "25 mph",
+        "oneway": "yes",
+        "surface": "concrete"
+      }
+    }
+  ],
+  "civilFeatures": [
+    {
+      "id": "n_3795326005",
+      "sourceType": "node",
+      "sourceId": "3795326005",
+      "roles": [
+        "crossing"
+      ],
+      "geometryKind": "point",
+      "nodeRefs": [
+        "3795326005"
+      ],
+      "coordinates": [
+        [
+          17.5075393,
+          -88.1976061
+        ]
+      ],
+      "tags": {
+        "crossing": "uncontrolled",
+        "crossing:markings": "ladder",
+        "highway": "crossing"
+      },
+      "marking": "marked"
+    },
+    {
+      "id": "n_3795764463",
+      "sourceType": "node",
+      "sourceId": "3795764463",
+      "roles": [
+        "crossing"
+      ],
+      "geometryKind": "point",
+      "nodeRefs": [
+        "3795764463"
+      ],
+      "coordinates": [
+        [
+          17.507616600000002,
+          -88.197635
+        ]
+      ],
+      "tags": {
+        "crossing": "uncontrolled",
+        "crossing:markings": "ladder",
+        "highway": "crossing",
+        "source": "KG Ground Survey 2015 Belize"
+      },
+      "marking": "marked"
+    },
+    {
+      "id": "n_5339546268",
+      "sourceType": "node",
+      "sourceId": "5339546268",
+      "roles": [
+        "crossing"
+      ],
+      "geometryKind": "point",
+      "nodeRefs": [
+        "5339546268"
+      ],
+      "coordinates": [
+        [
+          17.507578000000002,
+          -88.1976205
+        ]
+      ],
+      "tags": {
+        "crossing": "uncontrolled",
+        "crossing:markings": "ladder",
+        "highway": "crossing"
+      },
+      "marking": "marked"
+    },
+    {
+      "id": "n_5339546285",
+      "sourceType": "node",
+      "sourceId": "5339546285",
+      "roles": [
+        "crossing"
+      ],
+      "geometryKind": "point",
+      "nodeRefs": [
+        "5339546285"
+      ],
+      "coordinates": [
+        [
+          17.507643,
+          -88.1976448
+        ]
+      ],
+      "tags": {
+        "crossing": "uncontrolled",
+        "crossing:markings": "ladder",
+        "highway": "crossing"
+      },
+      "marking": "marked"
+    },
+    {
+      "id": "w_1076915587",
+      "sourceType": "way",
+      "sourceId": "1076915587",
+      "roles": [
+        "crossing"
+      ],
+      "geometryKind": "line",
+      "nodeRefs": [
+        "9875004520",
+        "5339546285",
+        "3795764463",
+        "5339546268",
+        "3795326005",
+        "9875004521"
+      ],
+      "coordinates": [
+        [
+          17.507675900000002,
+          -88.19765650000001
+        ],
+        [
+          17.507643,
+          -88.1976448
+        ],
+        [
+          17.507616600000002,
+          -88.197635
+        ],
+        [
+          17.507578000000002,
+          -88.1976205
+        ],
+        [
+          17.5075393,
+          -88.1976061
+        ],
+        [
+          17.507496200000002,
+          -88.19759
+        ]
+      ],
+      "tags": {
+        "crossing": "uncontrolled",
+        "crossing:markings": "ladder",
+        "footway": "crossing",
+        "highway": "footway",
+        "surface": "concrete"
+      },
+      "marking": "marked"
+    }
+  ]
+}

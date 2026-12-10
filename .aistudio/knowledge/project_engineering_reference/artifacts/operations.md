@@ -1,0 +1,360 @@
+# Engineering operations, releases and hourly reporting
+
+## R155 repository publication policy
+
+Engineering branch remains sole source and automatic deployment authority. Main is an owner-requested publication snapshot, preserving both histories; no separate automatic build. Prefer changing default branch to engineering to avoid redundant snapshot maintenance. [Audit](r155-publication-audit.md) · [Handoff](continuation-state.md). GitHub Release and About changes require separate supported settings actions. No new CI or billing.
+
+## R154 canonical deployment authority
+
+Primary https://10-99.10-99.workers.dev/ only; exact R152 build and owner manifest/title match. Workers Builds previews and public preview/version URLs disabled. Keep engineering automatic builds and full validation; preserve previous Worker versions for rollback. External negative routing test unavailable. [Audit](r154-hosting-audit.md) · [Evidence](r154-hosting-evidence.txt) · [Handoff](continuation-state.md). Historical procedures below are superseded where conflicting.
+
+## R153 current hosting policy
+
+Owner directs single canonical development URL https://10-99.10-99.workers.dev/. Engineering branch is the sole automatic primary deploy source; preview auto-build disabled. Full validated build retained. Primary cutover verification and preview retirement pending. [Audit](r153-hosting-audit.md) · [Evidence](r153-hosting-evidence.txt) · [Current handoff](continuation-state.md). Historical preview-only policy superseded. Read-only hourly monitor follows primary.
+
+## R152 owner-authorized early publication
+
+[R152 audit](r152-release-audit.md) · [Current handoff](continuation-state.md). Explicit Commit supersedes the automatic sixth-round timing. Reset cadence only on successful publication; full hosted validation separate from scoped release tests. No main merge, production promotion or duplicate timer. Historical operations below are retained.
+
+## Current release-cadence authority — R151
+
+See [current handoff](continuation-state.md) and [R151 audit](r151-continuity-audit.md). Published R150 exact SHA and Cloudflare success verified. Five completed validated uncommitted rounds followed by sixth-round audit and publication, subject to gates; explicit earlier authorization may reset. R151 is attempt 1/5, scoped validation only, 0/5 eligible until full validation. Update all three changelogs at publication. Preserve historical operations below; do not treat obsolete explicit-only gates or build status as current. No production promotion or duplicate hourly monitor.
+
+## R150 — v0.1.133-alpha cumulative engineering release candidate
+
+Five staged rounds completed; final release gate now binds specialized ledgers. Fresh full application PASS 211/211 geometry, 5382 world records; title component/HUD fixtures PASS; strict binary64 FAIL; actual hosted/owner acceptance separate. [Audit](r150-release-audit.md) · [Evidence](r150-validation-evidence.txt) · [Raw logs](r150-validation-raw.zip) · [Full register](milestone-1-master-repair-register-r150.txt) · [Dependency delta](r150-dependency-delta.md). No physical geometry changes.
+
+
+## R149 — staged update
+
+R149 is fifth staged round; next R150 is release round subject to independently verified release gate. Full reconciled archive and 105 lock payloads recovered. Exact R144 Cloudflare build SUCCESS. Hourly monitor lookup 404, no duplicate. Separate backend, frontend, and main-screen notes are mandatory.
+
+[R149 audit](r149-source-archive-audit.md) · [Validation evidence](r149-validation-evidence.txt) · [Raw logs](r149-validation-raw.zip) · [Full register](milestone-1-master-repair-register-r149.txt) · [Affected dependency map](r149-dependency-delta.md) · [Static map](generated-file-map.md).
+
+**Current checkpoint:** R150 cumulative engineering release candidate; publication receipt separate. [Continuation state](continuation-state.md) controls status; prior evidence remains historical.
+
+## R147 — staged update
+
+R147 is round 3/5, no commit. R150 cumulative publication subject to validation. Include overall changelog plus backend and frontend changelogs at each commit; frontend must distinguish actual observable changes and smoke targets. Exactly one read-only hourly monitor verified active.
+
+[Audit](r147-catalogue-pin-audit.md) · [Evidence](r147-validation-evidence.txt) · [Raw validation archive](r147-validation-raw.zip) · [Raw source-screening archive](r147-source-screening-raw.zip) · [Full register](milestone-1-master-repair-register-r147.txt) · [Dependency delta](r147-dependency-delta.md) · [Static map](generated-file-map.md).
+
+## R146 — staged update
+
+R146 (uncommitted 2/5): exact R142 tree 63c57f620a4fc3d80005c5c4de13f44df3357b15 and exact R145 tree afb22b16c4d12c030949e118a0b09bfe5c639ab4 recovered. Published R144 eb672707cdfa2aefc30fe6224df9a17bf7758a4f v0.1.132-alpha, Cloudflare build 1fbc11e5-dad1-4fcc-b1ff-d081df1c889b SUCCESS 2026-12-08T23:11:44.395Z; served SHA and live browser unverified. R145 source/test closure full npm validate PASS with consistent R142 release metadata; actual R145 PBF mutation fixture PASS. Reproduced manifest FIFO block (2s deadline); shared descriptor-bound bootstrap and matching canonical exclusive writer enforce 1 MiB schema-1 UTF-8 metadata budget. R146 canonical/identity/descriptor/manifest controls and actual PBF integration PASS; release identity, typecheck, unit, 5382 world records, production build, 210/210 geometry PASS, 15 Python tests PASS where stated. 105 locked Linux x64 payloads verified, offline npm ci PASS, Node 22.16.0 vs pinned 22.23.5. Static map 879 files regenerated using available TypeScript 5.8.3 vs prior 5.9.3; semantic/runtime/native linking not proven. Strict precision FAIL/BLOCKED (26 runtime candidates, 262144 legacy samples, 821 saturated); original PBF raw access denied, original catalogue/DEM unresolved. Native matrix historical, not rerun; actual actor/GPU/browser/owner acceptance unverified. No source geography, permanent asset, package or release version changes. Read-only hourly monitor restored, other six paused. No branch write; R147 next 3/5, R150 cumulative commit only after validation. Historical 139 requirements and 118 aliases preserved; 8 partial/139 (5.76%), 0 formally accepted; ETA unavailable.
+
+[Audit](r146-manifest-admission-audit.md) · [Evidence](r146-validation-evidence.txt) · [Full register](milestone-1-master-repair-register-r146.txt) · [Dependency delta](r146-dependency-delta.md) · [Static map](generated-file-map.md).
+
+## R145 — staged update
+
+R145 uncommitted round 1/5; parent R144 v0.1.132-alpha SHA eb672707cdfa2aefc30fe6224df9a17bf7758a4f; exact Cloudflare build 1fbc11e5-dad1-4fcc-b1ff-d081df1c889b running last checked. No branch write/production promotion; cumulative commit planned after five staged rounds, subject to validation. No duplicate monitor created.
+
+[R145 audit](r145-file-admission-audit.md) · [Evidence](r145-file-admission-evidence.txt) · [Full register](milestone-1-master-repair-register-r145.txt) · [Affected dependency delta](r145-dependency-delta.md).
+
+## R144 — scoped update
+
+R142 exact build 300ff00b-26bc-4f44-9c9b-d34838c03f2a SUCCESS for parent 3e3929d0d98f4f82f9a8e50335a41e182a41e7f7. Owner authorizes scoped v0.1.132-alpha commit. Direct Git DNS fails; exact blob/tree transport and non-force expected-head update. New hosted validation/served identity require postcommit verification; no production promotion. No new timer.
+
+[Audit](r144-commit-audit.md) · [Evidence](r144-validation-evidence.txt) · [Full register](milestone-1-master-repair-register-r144.txt) · [Affected dependency delta](r144-dependency-delta.md).
+
+## R142 — scoped update
+
+Owner authorizes cumulative R131–R142 v0.1.131-alpha; verify exact remote commit and hosted deployment separately. [Audit](r142-release-audit.md) · [Evidence](r142-release-evidence.txt).
+
+## R141 — current scoped update
+
+GitHub R130 branch and exact successful R130 Cloudflare build rechecked. Prior R139 authorized publication remains incomplete; direct Git DNS failed. Read-only hourly release monitor active. R141 requires fresh Commit. [Audit and tests](r141-asset-admission-audit.md).
+
+## R140 — current scoped update
+
+Prior R139 release authorized but not published; exact GitHub R130 branch and successful R130 build rechecked. Direct Git DNS FAIL; connector reads work; no exact R140 remote publication authorized. Existing hourly release monitor active; read-only, no deployment claims. [Audit](r140-chunk-audit.md) · [Evidence](r140-chunk-evidence.txt) · [Full register](milestone-1-master-repair-register-r140.txt).
+
+## R123 — published baseline and online continuation
+
+R122 remote publication succeeded through authenticated GitHub tree/blob/commit/ref operations: exact source tree `9190b624b60c09d2d908a85970e20522e4f2dddf`, remote commit `57d5cabdccf89a516f74733121d1928305e3bc59`, parent R109, non-force engineering ref update. Earlier local R119/R122 checkpoint objects preserved in Library bundle, not the same remote commit identity. Cloudflare engineering build `2d7bd07d-37c4-4f03-af16-1e73f580b1ad` succeeded and deployed preview; 105 locked packages, 209/209 geometry, 12 units, 5382 world records, typecheck and build. Preview https://engineering-smoke-remediation-10-99.10-99.workers.dev and unique deployment https://800fd881-10-99.10-99.workers.dev. Owner-supplied release manifest matches log. Direct live browser test not performed. Log endpoint reports truncated but selected lines and status confirm outcomes. Local registry DNS remains unavailable; no owner-local downloads, no alternate CI activation, no new provider/billing or production promotion. R123 exact source candidate remains uncommitted until explicit Commit; hosted R122 evidence cannot count as fresh R123 validation. Cloudflare hosted preview gate remains available for authorized publication. Hourly engineering automation remains paused, verified, no duplicate/resume.
+
+
+## R122 — online-only pre-publication validation recovery
+
+The owner cannot download packages or run a collector on their PC. The R121 owner-local recovery instruction is superseded. Keep exact candidate artifacts in online storage (ChatGPT Library); use a network-enabled cloud workspace for an isolated clean extraction and full validation, rather than moving dependencies through the owner. No new service, billing, credentials, CI activation, source commit, or deployment was authorized this turn. Cloudflare engineering preview remains the existing authorized hosted build route after an authorized push; it executes `npm run build:pages` before `npx wrangler preview`. Do not promote production. Current R109 Cloudflare build `a4df85ec-178e-459f-b87b-21162dfd222a` succeeded, but cannot validate R122. GitHub Actions and GitLab CI remain inactive by project policy. No direct hosted shell for the uncommitted archive was established in this session.
+
+Cloud workspace handoff contract (not a completed run): use the exact full-source ZIP and expected R122 tree recorded in the outer continuation receipt, unpack on the cloud computer, before installing dependencies initialize a temporary Git index and verify `git add -f -- .` then `git write-tree` matches the expected tree. Verify the pinned `.node-version` (`22.23.5`), lock SHA-256, then run `npm ci --no-audit --no-fund` and `npm run validate` without changing source or lock. Capture actual exit codes and logs, rerun strict test compilation, native suites, precision audit and browser tests as applicable; verify source input hashes after execution. No `wrangler deploy`, push, or automatic production promotion. The strict precision gate is still expected to fail until the actual legacy migration and terrain source recovery are complete. `preparePagesRelease.mjs` requires a real release checkout identity; never stamp an uncommitted archive as deployed. A Work-mode cloud workspace may provide a network-enabled runner; availability of its shell, archive access and npm connectivity must be tested rather than assumed.
+
+The optional `scripts/lockedNpmRecovery.py` remains available for cloud-to-cloud transfer only if needed. R122 rejects HTTP redirects before contacting nonadmitted targets. It can populate an isolated npm cache only after verifying the exact lock and all payload digests. The actual 105 payloads are not present in the continuation, and the cloud runner has not yet been executed against R122.
+
+## R116 — current scope
+
+R116 local reference validation includes `scripts/testSupport64.py` plus native renderer/terrain suites and existing web regression gates. Native gameplay/distribution not deployed. Single-writer terrain publication supports handled rollback only; inspect retained `.asset-batch-*` recovery directory if rollback reports incomplete. Do not delete it before recovery. [Terrain contract](native-terrain64.md).
+
+## R115 — current native terrain integration
+
+R115 uncommitted. Exact R109 branch and successful Cloudflare build verified again, all seven existing timers paused. Native terrain test is local compiled engineering validation, not a deployed native app. Future publication requires explicit owner Commit and exact candidate checks. No provider or billing changes.
+
+## R114 — current native binary64 migration contract
+
+GitHub engineering/smoke-remediation remains sole source writer; Cloudflare builds/distributes the legacy web preview, not a native executable. GitLab is backup only. Native compilation currently local engineering validation; future signed desktop build/distribution and FP64 device checks are planned. No force push, production promotion, automatic workflow activation or billing changes. R109 exact SHA and Cloudflare success verified; R114 uncommitted; existing hourly schedule paused. Read [native renderer ADR](native-renderer64.md), [precision audit](numeric-precision-audit.md), [terrain storage](native-terrain64.md) and [controlling roadmap](physical-world-roadmap.md). Earlier revision-specific evidence below remains historical; it does not describe a compliant native game.
+
+## R69 release identity correction — 2026-12-04
+
+The owner observed R68 engineering SHA `1aa9873e0158c4d918a59fb3af2e524b3ac5f79a` reporting `0.1.122-alpha`. R69 changes the game version literal, package and lockfile root versions, and first changelog heading to `0.1.123-alpha`. The preflight compares all four exact values; `preparePagesRelease.mjs` uses the same preflight before writing `release.json`, and separately binds the checkout SHA. This version change does not activate reviewed terrain or establish deployed gameplay acceptance. Verify branch head and served `release.json` after publishing.
+
+## Active execution policy — GitHub direct to Cloudflare; GitLab independent mirror (2026-11-30)
+
+Owner directed Cloudflare builds directly from GitHub vibecodetech/10-99. Existing Worker 10-99 git_repository provider github and automatic engineering preview engineering/smoke-remediation independently verified via Cloudflare API. Build npm run build:pages; preview npx wrangler preview; production main command npx wrangler versions upload --assets ./dist --name 10-99 (upload-only, no promotion); existing production deployment preserved at cutover. GitLab 10-99-group/10-99 project 89599650 is a backup mirror only; its lag does not gate GitHub commits or direct Cloudflare builds. Verify current GitHub HEAD, prior exact Cloudflare validation and no concurrent writer before writing with expected-head non-force guard. On a failed build, repair root cause without weakening assertions; do not stack unvalidated gameplay revisions. No GitHub Actions, GitLab CI, independent GitLab writes, force pushes or main/production promotion. Automatic push-trigger behavior remains to be verified on next commit. Source reconciliation history below is retained, but earlier GitLab-trigger and mirror-parity prerequisites are superseded. All owner and physical acceptance gates remain.
+
+## 2026-12-01 — v0.1.115 release identity gate repair
+
+Release identity repair (same gameplay version): exact Cloudflare build d47616a6-3b67-4011-acda-12a55a6f526f for 51be66927e98063ad03e9625712a3cb495705cf5 completed 104/104 geometry suites, including five archived dry-ground witnesses and finite canal bank clearance. Final release gate rejected stale src/releaseVersion.ts (0.1.112-alpha vs package 0.1.115-alpha). Synchronize compiled HUD version and move the existing strict identity check to the start of npm run validate, retaining final release gate. No geometry changes, no weakened checks, no production promotion. New exact SHA build and owner visual acceptance remain unverified.
+
+The last successful preview at inspection was v0.1.111 SHA 1e576b1c68355b1c040b590fad244c02e7608ea1 (build d75a8b3f-d41c-4a3e-b629-d5c712d623ff). Owner-supplied manifest matches it. A green geometry run is not a deployed release; verify exact release.json after a successful build.
+
+## Historical source reconciliation policy — superseded deployment routing (2026-11-30)
+
+Owner authorized both repositories public and GitHub vibecodetech/10-99 as sole engineering writer; GitLab 10-99-group/10-99 (89599650) is native pull mirror for engineering/smoke-remediation. Original histories reconciled at 4dcdca598ff8a3c6e5f4766ca6a6d23033004317, exact v0.1.93 tree 0ca9b4f5c32f1c03ba190a56664c43b0aa62af0c. Both heads independently equal at baseline; Cloudflare build c6888cdb-4e3b-42db-a4f7-2b8994c23060 success, 88/88 geometry, 5382 world records, 0 failures, preview https://7518c48c-10-99.10-99.workers.dev. Owner UI showed Disable actions selected; Actions administration endpoint unavailable to connector. Owner confirmed temporary push removed; permanent pull enabled, overwrite=false, trigger pipelines=false verified via GitLab. No GitHub Actions or GitLab CI execution. Cloudflare exclusive build/test/deploy authority via existing GitLab preview integration. Before each write verify exact source parity, prior Cloudflare result and no concurrent writer; use GitHub non-force expected-head ref update. Verify GitLab pull and exact Cloudflare SHA. No independent GitLab commits, force pushes, billing/credential changes or production promotion. Both main branches untouched and separately divergent. Historical instructions below are provenance only where conflicting; all game and owner acceptance gates remain in force.
+
+## Historical execution policy — Cloudflare only (2026-11-29; repository authority superseded)
+
+Owner directed Cloudflare-only development execution. GitLab project 89599650 remains the private source repository, knowledge and defect tracker, not a CI runner. All future engineering builds, validation and deployment evidence must come from Cloudflare. Branch pushes trigger Workers Previews; protected main remains production, do not promote without applicable acceptance. Never launch, retry or depend on GitLab pipelines, or access GitHub. Historical GitLab CI definitions and evidence remain retained for provenance and possible migration; the engineering branch workflow rejects pipeline creation. Project-wide CI/CD toggle is still enabled at inspection and requires owner UI action (Settings > General > Visibility, project features, permissions > Repository > CI/CD off); the connector cannot edit project settings. No merge or production changes.
+
+Exact prior candidate 1dc57e12f97b198323eb2ecc01438c88e8844bf5 v0.1.40-alpha: Cloudflare build e43dac79-648d-40cf-8568-6b537ec97248 succeeded, 51/51 geometry and release preflight PASS, preview https://cd28e070-10-99.10-99.workers.dev. GitLab pipeline 3128520677 (cd582c97) had eight ci_quota_exceeded jobs, none started. These are infrastructure failures, not source test failures. Cloudflare npm run build:pages retains typecheck, unit, world, geometry, build and release preflight. Migration byte-audit, knowledge generation, browser smoke and handoff migration to Cloudflare remain outstanding; do not claim those gates passed or remove their acceptance requirements. Retain all ten stages and 15 Stage 1 milestones, all defect records, draft MR !1, issue #13/#14; production v0.1.36 unchanged. Cloudflare Browser Run compatibility and costs not verified. No billing changes or credentials. This policy supersedes conflicting historical execution instructions below.
+
+[Knowledge hub](../README.md) · [Source inventory](source-inventory.md) · [Governance](governance.md)
+
+Source baseline: [14d2871](https://github.com/vibecodetech/10-99/commit/14d287150e1a1f831e7986be0b46c70c928c9fed). Requirements are normative; implementation and verification are separate.
+
+## Release lifecycle
+```mermaid
+sequenceDiagram
+  participant E as Engineer
+  participant G as GitHub branch
+  participant V as Engineering validation
+  participant H as Hosting release
+  participant B as Browser smoke
+  E->>G: Traceable commit
+  G->>V: Run checks
+  V-->>G: Actual outcome and artifacts
+  G->>H: Configured hosting process
+  H-->>B: release.json identity
+  B->>H: Test actual UI for expected SHA
+  B-->>G: Logs, screenshots, video, trace
+```
+This describes the intended operational flow; no deployment order or hosting gate not evidenced is asserted. Existing browser workflow runs loopback build separately from deployed URL; new push cancels superseded smoke. See [docs/cloudflare-pages.md](../../../../docs/cloudflare-pages.md), [docs/browser-smoke.md](../../../../docs/browser-smoke.md), [.github/workflows/browser-smoke.yml](../../../../.github/workflows/browser-smoke.yml). Public release identity: https://10-99.10-99.workers.dev/release.json; require actual response before asserting deployed SHA. A source commit may trigger deployment even if documentation-only. Rollback by reviewed revert/known-good revision, preserve evidence; never force rewrite or delete raw assets.
+
+## One hourly timer (America/Belize)
+Check whether a report automation already exists and is enabled; use the existing schedule, avoid duplicate creation. Automation reports actual repository/CI/deployment changes; no continuous work is implied. The schedule's existence and access are separate evidence. If no list/status access, explicitly mark timer status unverified; do not invent activation or create a possible duplicate. No timer operation performed by this documentation pass.
+
+### Report record
+```yaml
+report_id: "10-99-YYYYMMDD-HH"
+timezone: America/Belize
+interval_start: null
+interval_end: null
+branch: engineering/smoke-remediation
+previous_observed_sha: null
+current_sha: null
+deployed_sha: null
+deployment_evidence: []
+completed_work: []
+changed_files: []
+affected_mechanics: []
+validation:
+  typecheck: NOT_RUN
+  unit: NOT_RUN
+  geometry: NOT_RUN
+  world: NOT_RUN
+  build: NOT_RUN
+  local_smoke: NOT_VERIFIED
+  deployed_smoke: NOT_VERIFIED
+  owner_acceptance: NOT_VERIFIED
+ci_runs: []
+defects: []
+blockers: []
+research_and_knowledge: []
+decisions: []
+next_priorities: []
+scope_progress:
+  numerator: null
+  denominator: null
+  unit: null
+```
+
+Use human-readable timestamps with offset and exact intervals. Record unchanged if nothing occurred. No fabricated activity, ETA, percentage or evidence. Store sanitized reports in the appropriate Knowledge Item artifacts, with stable report ID and links to source/CI, or link the verified reporting surface. Report access failures as BLOCKED. Maintain an append-only chronology of observations; correct with a linked superseding record, not a rewritten past.
+
+## Performance and capacity
+Source configured values: FixedStepClock step 1/60 s, max 15 catch-up steps; repository RAM cap target 36 chunk records, inactive LRU. Floating origin default threshold 256 m. See [geodesy](geodesy-physics.md), [persistence](persistence.md). These are configured limits, not benchmarks. Hardware FPS, p95/p99 frame timing, simulation dropped time, CPU/GPU memory, triangle counts, chunk queue, load/unload latency, network bytes and long-session leaks require measured samples. Define hardware/browser/renderer, scenario, location, build SHA, sample length, warm/cold cache, resolution, quality settings and metric units. Do not set invented numerical SLOs without owner review. Collect baseline, compare exact revisions, chart actual data with units, sample count and uncertainty. Track regression before/after with same scenario. Separate software renderer from hardware GPU.
+
+| Metric | Current status |
+|---|---|
+| Actual FPS/frame time distribution | NOT VERIFIED in this documentation pass |
+| GPU and CPU utilization | NOT VERIFIED |
+| Memory residency and leak trends | NOT VERIFIED |
+| Streaming cold/warm latency | NOT VERIFIED |
+| Mesh/collider parity distribution | Existing test evidence; fresh independent measurement required for affected change |
+
+Use [src/types.ts](../../../../src/types.ts) StreamingDiagnostics, [src/ui/devDiagnosticsTab.ts](../../../../src/ui/devDiagnosticsTab.ts), [src/character/fixedStepClock.ts](../../../../src/character/fixedStepClock.ts) for instrumented values. No fabricated performance chart; [source inventory](source-inventory.md) contains measured physical line counts, not performance data.
+
+## Versioned game identity
+
+Owner directive 2026-11-27: src/releaseVersion.ts exports GAME_VERSION for src/ui/hudController.ts; scripts/validateReleaseVersion.mjs checks package.json, package-lock.json root metadata and CHANGELOG.md latest heading; scripts/preparePagesRelease.mjs uses the validated result in dist/release.json. tests/browser/run_smoke.py checks visible title and HUD labels against fetched manifest. Version is product update identity, SHA is exact build identity. Current change 0.1.1-alpha; CI/deployment/owner verification pending. No external runtime release request required for HUD.
+
+
+## Continuous development and repair
+See [continuous repair loop](continuous-repair-loop.md) for the normative backlog, evidence contract, bounded repair stages and escalation. Preserve one hourly reporting timer; a separately scheduled repair iteration is a coding task, not a duplicate status timer. Never equate task scheduling with continuous player control or a successful run.
+
+
+## v0.1.18-alpha startup and delivery remediation
+Owner screenshot 2026-11-28 showed v0.1.16-alpha; exact v0.1.17 SHA 91c06b57 CI engineering/knowledge PASS, 30/30 geometry. Deployed jobs 140900899275/280/370 last saw old release ~07:09 UTC then verified exact release and visible title v0.1.17. All six local/deployed startup click cases timed out after 30 s, no later gameplay coverage. Local world artifact 15253610442: report + trace + screenshot shows actual player at Swing Bridge (17.4954 N, 88.1870 W, 2.6 m ASL) after click timeout; action 04 elapsed 46.72 s, zero page/world HTTP/external errors during observed session. Evidence proves latency, not its sole cause. Prior per-door allocation and duplicate local patch construction are source-verified avoidable costs; batch and prepare-only infrastructure now implemented. Actual frame time/CPU/GPU profiling pending; no performance claim. Separate 04b input latency required and 04 actual spawn gate. Mutable root/index/release no-store policy; existing deployment access remains authorized via public endpoint, not CDN management. See docs/cloudflare-pages.md and browser-smoke.md. Prior recorded max floor penetration .743 m still OPEN.
+
+### v0.1.33 — runtime construction sampling
+`RevisionElevationMemo` retains at most 32768 exact coordinate samples per manager/revision (overflow samples directly); `ElevationTrace` retains at most 50000 unique actual builder/projection samples per resident chunk (overflow forces rebuild on later elevation revision). Manager revalidates captured samples only when elevation revision changes and structural signature otherwise matches. Source identity changes trigger reconciliation. GPU flush clears memo and references; permanent world data untouched. These are provisional capacity choices, not measured budgets. Test verifies underlying sampler call count, revision invalidation, overflow and off-centre production builder changes. Browser timing, memory cost, hit rate and asynchronous workload staging remain unverified.
+
+## 2026-11-28 GitLab continuity and CI restoration (supersedes historical provider-specific procedures)
+
+Canonical protected integration branch: `main` in private project 89599650, https://gitlab.com/10-99-group/10-99. Original source provenance is 79b516e18582f40610cc847bd2647d88d5f430b4; imported baseline c31c79408fb3aa932f2a5ab765d87886aa620478. Migration pipeline 3127320301 / job 18455757547 PASSED; remote file inventory 420 (418 imported, ZIP, migration config); package v0.1.33-alpha. Byte parity independently gated by scripts/ci/verifyMigration.py against immutable baseline. ZIP retained until audit; no GitHub access or calls. Former workflows are historical inactive references only.
+
+GitLab CI: .gitlab-ci.yml includes .gitlab/ci/engineering.yml (archive, type, unit, geometry, world, independent production release), knowledge.yml (isolated parser and map), browser.yml (core/flight/world on exact production artifact; deployed suites manual until hosting authorization). scripts/ci/runBrowserSmoke.sh retains evidence and nonzero test outcomes. No automatic legacy issue publisher or handoff API invoked; GitLab-native issue queue/aggregate handoff remains planned. Existing Worker remains live pending owner-authorized GitLab connection and exact SHA verification. See docs/cloudflare-pages.md and docs/browser-smoke.md. Engineering and browser job results NOT RUN at this commit preparation; owner acceptance NOT VERIFIED. No game version change: infrastructure only.
+
+Decision: keep protected main as migrated integration branch, retain archive for byte audit; do not force push, weaken branch protection, create credentials, or deploy before validation. Re-enable one GitLab-only hourly reporting timer after checking existing status; legacy repair/smoke timers remain paused pending native evidence wiring. 
+
+### GitLab repair handoff and deployment blocker — 2026-11-28
+
+Pipeline 3127328348 exact 648454ab7c3bd232c76ca4b62a6e100e3d2970d3: migration 418/418 byte PASS, engineering 44/44 geometry PASS, production release and knowledge map PASS. Local core 22/8, flight 10/1, world 9/2 (PASS/FAIL observed cases); all three failed and deployed NOT RUN. Coordination issue #1 and 11 stable case issues #2–12 created through GitLab connector. .gitlab/ci/handoff.yml, tests/browser/gitlab_handoff.py and test_gitlab_handoff.py added; handoff execution and automated follow-up not yet verified. Cloudflare repository connection PUT for private GitLab project returned error 8000008, authorization required; no Worker/deployment mutation. Existing public game URL preserved. Version unchanged; no gameplay repair in this infrastructure slice.
+
+### v0.1.41-alpha release identity guard
+Cloudflare release preparation compares supplied Cloudflare SHA metadata against the actual Git checkout and rejects malformed or conflicting identities. Unit fixtures run in Cloudflare's existing validation command. Exact-SHA build, deployed browser smoke and owner acceptance remain pending.
+
+### R66 — optional reviewed terrain release staging
+`node scripts/stageTerrainCatalogue.mjs <reviewed-catalogue.json> <externally-reviewed-catalogue-sha256> <verified-static-object-root> <existing-world-root>` requires Node 22.23.5 and a quiescent trusted local filesystem. The target `<existing-world-root>/terrain-packs` must not exist. The tool verifies every object and pack, copies exclusively, independently verifies destination, writes `catalogue.json` last; a handled failure removes only its own new stage. Interruption may leave an incomplete stage, which is rejected; operator must explicitly review and recover (no automatic overwrite/deletion of permanent assets). Build staging must precede the public-to-dist copy; existing `preparePagesRelease.mjs` compares all world bytes and enforces aggregate 20,000-file/25-MiB-per-file ceilings. If terrain-packs is present, set separately reviewed `TERRAIN_CATALOGUE_SHA256` in the intended release environment; missing anchor or missing stage with anchor is a failure. Never derive a production trust anchor from unreviewed files during release. The release receipt includes `terrainCatalogue` only for a successfully checked stage, still classified research-only. Runtime caller supplies the verified catalogue, explicit asset IDs, one shared resource budget and origin to `openTerrainCatalogueSession`; the new loader is not installed in game startup. R66 isolated legacy/actual stage release checks PASS; receipt records reconstructed local checkout `f3d2a9bd01ff8bab5def3478b4a33c70acbb7865`, NOT an actual committed candidate/deployed SHA. Static hosting response behavior and production release remain unverified. No paid infrastructure or deployment changes.
+
+## R67 — opt-in native terrain candidate review build and release gate
+Default game build remains disabled. Explicit research configuration only: `VITE_TERRAIN_REVIEW_CONFIG` is JSON with exactly `sha256` (independently reviewed catalogue digest), `bytes` (decoded catalogue extent), `terrainIds` (1–8 reviewed DTM asset IDs), `geoidId` (matching reviewed geoid or null only for EPSG:4979). Runtime fetches exact same-origin `/narco-world/terrain-packs/catalogue.json`, accepts supported decoded JSON compression only, verifies independently anchored bytes, rejects forged parsed config and DSM. The actual reviewed R66 local test configuration is retained in R67 evidence/review-build-config.json, not a default or production permission. For an isolated release fixture stage the existing immutable objects with `stageTerrainCatalogue.mjs`, run default-mode Vite build with the explicit config, and keep matching `TERRAIN_CATALOGUE_SHA256` and review config available to `preparePagesRelease.mjs` in the same build environment. It uses Vite production-mode env resolution, checks stage identity/extent/DTM/geoid selection, and records research-only receipt. It does not prove arbitrary separately built bundles used the same environment; retain trusted build provenance. Actual isolated opt-in build contains anchor; default bundle lacks actual anchor. Missing stage rejects, staged fixture 2,213 files/2,054 binary objects passes. Receipt local reconstructed Git f3d2a9... is not a real release. No Cloudflare deployment, paid provisioning or browser restriction bypass. R67 direct object-set verifier binds on-disk catalogue bytes to admitted checksum. No stale or unreviewed files admitted by this check.
+
+## R68 — explicit catalogue extent verification
+Shared verifyTerrainReviewSelection checks the authenticated catalogue byteLength as well as hash; direct wrong-size caller is rejected before any asset selection. Actual review config still research-only, no change to default activation or asset staging. R68 commit requested by owner; remote branch update requires exact cumulative tree and expected R37 parent, no main/force/paid manual build. Commit and Cloudflare preview status are verified separately after local validation; candidate record does not imply a remote update or deployment.
+
+
+## R92 — interim engineering release identity
+Owner explicitly requested Commit after R91. Prepare one cumulative engineering checkpoint from exact R69 parent, preserving complete historical registers and existing world assets. Version `0.1.124-alpha` identifies the gameplay update; exact published SHA and Cloudflare release identity remain separate postpublication gates. No forced ref update, independent mirror write, main promotion, automation resume or acceptance claim.
+
+### R93 — exact R92 baseline and local continuation
+
+GitHub HEAD d3731d460617b93892f55dde84d858a995b10f93, exact Git tree a433024e46af9a25dde4e41d6265f9a857052806. Cloudflare build 462ab775-2617-44d5-b2bc-3ed76f547457 success for exact R92 SHA; build log Node 22.23.5/npm 10.9.2, 183/183 geometry, 5382 records zero failures, preview https://4ede4628-10-99.10-99.workers.dev. Fresh direct release.json check blocked by DNS (curl 6); no production promotion. R93 local dependency archive verified against locked SHA512 for 105 packages and offline lifecycle installation; actual local Node 22.16.0/npm 10.9.2, exact pinned binary raw materialization denied. Keep all seven existing paused automations paused; no duplicates. R93 is uncommitted and has no fresh remote CI/deployment.
+
+
+### R94 — uncommitted engineering continuation
+R92 branch d3731d460617b93892f55dde84d858a995b10f93 independently compares identical; published version 0.1.124-alpha unchanged. Last exact Cloudflare R92 build 462ab775-2617-44d5-b2bc-3ed76f547457 SUCCESS from prior verified logs; R94 not deployed. Seven monitoring/reporting automations remain paused, no resumption or duplication. Keep candidate uncommitted until new explicit owner Commit. Local Node22.16.0/npm10.9.2 versus prescribed 22.23.5/10.9.9; retained locked dependency tree. See complete R94 register for actual test evidence and limitations.
+
+### R95 — uncommitted continuation
+Exact committed branch remains R92 d3731d460617b93892f55dde84d858a995b10f93, published 0.1.124-alpha. Cloudflare R92 build 462ab775-2617-44d5-b2bc-3ed76f547457 independently reconfirmed success; unique preview release.json request again returned DNS failure (curl 6), so served SHA NOT VERIFIED. All seven 10-99 automations remain paused; no duplicate or schedule change. R95 cumulative candidate is not committed or deployed; preserve the explicit owner Commit gate. Node 22.16.0/npm 10.9.2 local instead of prescribed 22.23.5/10.9.9; recovered locked dependencies reused. Full run and exact patch receipts are in the R95 engineering evidence; no browser/owner or GPU acceptance claimed.
+
+
+### R96 — uncommitted continuation
+Remote engineering branch independently identical to R92 d3731d460617b93892f55dde84d858a995b10f93; published version 0.1.124-alpha. Cloudflare R92 build 462ab775-2617-44d5-b2bc-3ed76f547457 reconfirmed success; served release identity NOT VERIFIED (curl DNS exit 6). Seven project automations remain paused, no duplicate/resumption. R96 local candidate, no commit/deployment or production promotion. Local Node 22.16.0/npm 10.9.2 rather than pinned 22.23.5/10.9.9; dependency map parser TS5.8.3 rather than 5.9.3. Actual locked application compiler and dependencies retained. Validation results and identity in complete R96 register and external archive receipt. Owner acceptance and GPU/performance evidence remain open.
+
+### R97 — uncommitted GOV-005 continuation
+GitHub engineering branch independently identical to R92 d3731d460617b93892f55dde84d858a995b10f93, release 0.1.124-alpha. Cloudflare R92 build 462ab775-2617-44d5-b2bc-3ed76f547457 independently reconfirmed success, stopped 2026-12-04T23:15:01.505Z. Served SHA not reverified in a browser. Seven existing automations remain paused; no schedule or duplicate changes. Cumulative R97 remains local/uncommitted under explicit owner Commit gate. Available Node 22.16.0/npm 10.9.2; pinned application dependencies restored from verified 105-tarball offline archive; map parser TS5.8.3 rather than prescribed 5.9.3. Final validation and source replay in R97 register, no deployment or owner acceptance.
+
+R97 fresh direct preview release.json probe: DNS failure (curl exit 6); served identity NOT VERIFIED. No changes to remote deployment.
+
+### R98 — local uncommitted candidate
+GitHub compared identical to R92, Cloudflare exact R92 build success reconfirmed, seven automations paused. Node 22.16.0/npm 10.9.2, verified 105 offline packages, available map parser 5.8.3. No commit, release increment or deployment. Full evidence status in R98 register; served identity not established by build record.
+
+### R98 owner-authorized release checkpoint — 2026-12-07
+Advance release identity to 0.1.125-alpha after exact R98 replay. Historical R98 full validation applies to the unmodified candidate; the release-only preflight must be recorded independently. Branch engineering/smoke-remediation; expected parent d3731d460617b93892f55dde84d858a995b10f93. No forced ref update, main merge, production promotion or owner acceptance.
+
+
+### R99 — baseline and candidate, 2026-12-07
+GitHub engineering head independently identical to 2c032f492762f825b6ed9b81a4917f07f7fd975e, exact R98 release tree f59df9478f17e99bc486a7828c8c3a077b49e92d. Cloudflare build 99248a3e-b230-4b36-b76b-d3662e32f4ba stopped success 2026-12-07T14:05:51.437Z; prescribed Node22.23.5, 200/200 geometry, 5382 records zero failures, preview engineering-smoke-remediation-10-99.10-99.workers.dev, unique 2e50ecad-10-99.10-99.workers.dev. Direct release.json DNS exit6, served identity NOT VERIFIED. All seven reporting automations paused. Local Node22.16.0 and existing locked installation reused; archive 105 package hashes reverified, physical install npm ls exit0. Fresh Chromium WebGL2 false. No new commit/version/deployment/promotion. Task17 open; R99 complete evidence in candidate archive.
+
+
+### R100 — owner-authorized title selector checkpoint (2026-12-07)
+Candidate version 0.1.126-alpha, parent 2c032f492762f825b6ed9b81a4917f07f7fd975e (R98). Prior branch compared identical; exact R98 Cloudflare build 99248a3e-b230-4b36-b76b-d3662e32f4ba succeeded. Preserve R99 candidate and evidence; version bump only at authorized publication. Local Node22.16.0 versus prescribed 22.23.5. DOM fixture passed with actual modules; full live WebGL/XR and served release separate. No main merge, production promotion or automation changes. Release tree/commit/build identities and final validation to be recorded in publication receipt.
+
+
+### R101 — in-world destination UI candidate (2026-12-07)
+Remote engineering head identical to R100 c8aba0e82b8333a3cb1981ad86e9138a57cffc28; recovered archive reconstructs f071c990aeb1af0e2ca4d3855b0a2e08765f7e6f. Exact R100 Cloudflare build c433c599-c18f-4a9f-94c3-08593b43ce8e success 2026-12-07T15:14:13.325Z, release 0.1.126-alpha, 202/202 geometry, 5382 world records; preview engineering-smoke-remediation-10-99.10-99.workers.dev, unique 0f1a2022-10-99.10-99.workers.dev. Log endpoint reports truncated=true; summary lines confirm listed outcomes. Local Node22.16.0/npm10.9.2, 105 locked tarballs verified and offline install pass. No commit/release/deployment change, no production promotion, all seven automations paused. Candidate evidence and full prior repair history preserved. Task17 and scientific/physical/visual acceptance open.
+
+### R102 publication checkpoint
+Owner authorized commit after R101 audit. Candidate version 0.1.127-alpha, parent c8aba0e82b8333a3cb1981ad86e9138a57cffc28. Guarded non-force update of engineering/smoke-remediation only, exact source tree verification and Cloudflare build monitoring; no main promotion or automation changes. Publication and served release acceptance are independent.
+
+### R104 — audit and candidate continuity (2026-12-07, America/Belize)
+GitHub engineering branch remains exact R102 `d3bbe7240b90b207ddee5a788d1c5886e7e4b438`; no push workflows returned. Cloudflare build `9385b8ac-e9fb-40e0-91e9-be26edfe67bc` reconfirmed stopped/success against exact SHA, completed 2026-12-07T16:46:05.180Z. Fresh engineering preview release.json request blocked by DNS (curl exit 6); served SHA NOT VERIFIED. All seven existing project automations (including Hourly Engineering, America/Belize) independently confirmed paused; no duplicate, resume or schedule change. Verified 105 archive tarballs and 105 physically installed locked packages; actual installation `npm ls --all` exit 0. Linked-copy npm tree inspection was misleading (ELSPROBLEMS); physical install inspection passed. No release increment, commit, production promotion, or deployment initiated. Full prior register retained in R104 candidate. Local node/parser deviations and browser limits in validation.
+
+
+### R105 — staged physical residency and deadline ownership (uncommitted)
+R105 source reconstructed from R104 package, branch head independently still R102 `d3bbe7240b90b207ddee5a788d1c5886e7e4b438`; Cloudflare exact R102 build `9385b8ac-e9fb-40e0-91e9-be26edfe67bc` succeeded. Direct preview release.json DNS exit 6, served identity NOT VERIFIED. All seven existing 10-99 automations verified paused; no changes. Node 22.16.0 and map parser TS 5.8.3 differ from prescribed 22.23.5/5.9.3. Verified 105 locked tarballs and installed package entries. No commit, deployment, production promotion or version increment.
+
+
+### R107 — immutable retirement ownership and failure reporting (uncommitted)
+Remote engineering branch remains R102 d3bbe7240b90b207ddee5a788d1c5886e7e4b438. All seven existing project automations were checked and remain paused; no schedule changes or duplicates. Served engineering preview identity remains unverified (local DNS failure). R107 remains uncommitted, no deployment or production promotion.
+
+### R108 recovery / R109 — release identity
+Owner explicitly authorized cumulative publication after interrupted R108. Source recovered from exact R107 tree and independently reconstructed rather than misrepresenting unavailable R108 bytes. Candidate release version 0.1.128-alpha; preserve exact version/lock/changelog consistency, expected-head non-force engineering branch update, no production promotion. Cloudflare preview build remains the remote validation authority. Hourly automation remains paused unless explicitly changed. See validation and master repair register for actual results; this entry does not certify publication.
+
+### R113 native development workflow
+
+Native headless diagnostic compiled separately with C++20 compiler; Cloudflare existing web build unchanged. Native desktop packaging, GPU capability, signed distribution and device CI not implemented. Do not publish or promote native game until approved; no user hardware purchase assumptions. [Native renderer ADR](native-renderer64.md).
+
+
+## R127 — enforced orientation execution contract
+
+R127 reproduces an exact-sign contract violation under a non-nearest FP mode: R126 yields +1 instead of zero for two identical represented points under FE_TOWARDZERO. New `std::fegetround()` guard rejects all unsupported modes before orientation arithmetic and leaves caller mode unchanged. New regression fails R126, passes R127; all 15 native configurations PASS, 407,304 rational oracle checks with zero mismatches, 3 rounding-mode controls per orientation configuration. Source-only 9 geometry + 3 units, world 5382/5382, release consistency, precision negative controls and synthetic recovery PASS. Strict precision FAIL; full locked R127 web/strict test/browser/GPU/actor gates NOT RUN. No geometry, assets, dependencies, version or deployment changes. Exact R122 GitHub/Cloudflare baseline verified. [Current handoff](continuation-state.md).
+
+[Complete R127 register](milestone-1-master-repair-register-r127.txt).
+
+
+## R130 — retained native source recovery
+
+R130 fixes source-audit input admission, recovers exact historical catalogue manifest bytes, and inventories 634 retained native road IDs. Full original PBF/catalogue access remains blocked; no surveyed corridor or live gameplay claim. See [R130 source recovery](retained-corridor-evidence.md) for source identity, manual dependencies, fresh tests and closure gates.
+
+
+## R131 — retained evidence replay and release audit
+
+R130 build 429c5430-205e-4c1a-af17-82f2f8527577 stopped successfully on 0f2a89b400005b5f8d55300fcfce1fae898c975b at 10:18:23 CST; owner manifest matches. R131 remains uncommitted. Hourly timer remains recorded paused; not independently rechecked or changed. No production promotion.
+
+
+## R132 — shared native road metadata admission
+
+R130 exact GitHub SHA and successful Cloudflare build independently rechecked. R131–R132 remain uncommitted; no CI/deployment configuration or release changes. Raw-file materialization denied again for exact existing catalogue and PBF. Hourly timer recorded paused, not independently rechecked or modified.
+
+
+## R133 — canonical source admission and preservation
+
+R133 reproduces R132 accepting rehashed NDJSON with conflicting duplicate bridge keys. Replace all schema-1 catalogue read boundaries with fatal UTF-8/canonical JSON and LF row admission; manifest, membership, overview/search and NDJSON all validated. Synthetic PBF round trips and malformed controls PASS; 634 retained roads and 97-pack census replay exactly. New 20-record source registry: 5 repository bytes verified, 15 blocked, no invented backup links. Fresh 21/21 native configurations, 407,304 orientation checks, 10 source-only geometry fixtures, manifest recovery, 14 Python audit methods, world 5,382/5,382 and release PASS. Strict precision FAIL; original-source bytes BLOCKED, locked app/browser/GPU/actor/owner NOT RUN. No permanent world/runtime/dependency/release changes or phase advancement.
+
+[Audit](r133-catalogue-audit.md) · [Source registry and owner recovery policy](source-registry.md) · [Current handoff](continuation-state.md) · [Full register](milestone-1-master-repair-register-r133.txt).
+
+## R134 — current source identity continuation
+
+R130 branch and Cloudflare build verified again; all five registry-backed pinned blobs match. R134 uncommitted. Existing hourly engineering timer and six historical timers paused; no duplicate or resume. Raw Library authorization still denied.
+
+[Audit](r134-source-identity-audit.md) · [Current handoff](continuation-state.md) · [Complete register](milestone-1-master-repair-register-r134.txt).
+
+
+## R135 — spatial source membership
+
+R130 branch/build unchanged; R135 uncommitted. Original files blocked; prior ENOTCACHED and paused reporting state retained. See [audit and contracts](r135-spatial-membership-audit.md), [evidence](r135-spatial-membership-evidence.txt), [current handoff](continuation-state.md).
+
+
+## R136 — represented native terrain axes
+
+Published R130 exact SHA and successful Cloudflare record verified. R136 uncommitted; all seven historical automations paused; no duplicate or new deployment. Local Node 22.16.0, map parser 5.8.3; prior offline dependency failure remains historical.
+
+[Audit](r136-terrain-axis-audit.md) · [Evidence](r136-terrain-axis-evidence.txt) · [Current handoff](continuation-state.md) · [Full register](milestone-1-master-repair-register-r136.txt).
+
+
+## R137 — scoped continuation
+
+R130 exact published SHA and Cloudflare build reverified. All seven historical reporting automations paused. R137 candidate uncommitted; original source access still blocked; locked build not rerun. [Audit](r137-terrain-rounding-audit.md) · [Evidence](r137-terrain-rounding-evidence.txt) · [Complete register](milestone-1-master-repair-register-r137.txt).
+
+
+## R138 — scoped continuation
+
+R138 native/source validation complete; locked app/build/browser NOT RUN. Published R130 GitHub and Cloudflare exact build confirmed; no new commit or deploy. Seven reporting automations remain paused. Source raw retrieval denied. Candidate archive is intended for authorized continuity.
+
+[Audit](r138-spatial-role-audit.md) · [Evidence](r138-spatial-role-evidence.txt) · [Full register](milestone-1-master-repair-register-r138.txt).
+
+
+## R139 — resident geometry and diagnostic frame shape
+
+R130 GitHub/Cloudflare baseline verified, seven automations paused; no new commit or deployment. Full locked app build not run. [Audit](r139-residency-audit.md) · [Evidence](r139-residency-evidence.txt) · [Full register](milestone-1-master-repair-register-r139.txt).

@@ -1,0 +1,519 @@
+{
+  "schema": 1,
+  "scope": "Initial R133 priority inventory: Belize original PBF/catalogue, expected catalogue members, retained extracts and historical height evidence. Not global census. Links pinned to R130; bytes checked against recovered R130 tree, not a fresh HTTP availability claim.",
+  "entries": [
+    {
+      "id": "bz-pbf-original",
+      "filename": "belize-261130.osm.pbf",
+      "kind": "original-geography",
+      "provider": "User-supplied OSM-format PBF; provider not independently authenticated",
+      "acquiredAt": null,
+      "bytes": 18295861,
+      "sha256": "5e6c50552ec723d74ab07d9690f0a4132a2429845b43460315a617011d5ae839",
+      "identityBasis": "historical-manifest",
+      "access": "blocked",
+      "repositoryPath": null,
+      "backupUrl": null,
+      "locations": [
+        "Library:/10-99/belize-261130.osm.pbf",
+        "Library:/10-99/belize-261130.osm(1).pbf"
+      ],
+      "rights": "Redistribution rights not independently reviewed; review before raw publication.",
+      "relatedPaths": [
+        ".aistudio/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
+        "scripts/narco/validateNativeSourceCatalogue.mjs",
+        "tests/osm-pbf-extraction.mjs"
+      ],
+      "sourceIds": [],
+      "notes": "Raw authorization denied in R130\u2013R132. Filename date is not authenticated acquisition date. No verified direct download or backup."
+    },
+    {
+      "id": "bz-native-catalogue-zip",
+      "filename": "10-99_belize_native_source_catalogue.zip",
+      "kind": "derived-catalogue-archive",
+      "provider": "10-99 historical source construction",
+      "acquiredAt": null,
+      "bytes": 83636811,
+      "sha256": null,
+      "identityBasis": "listed-size-only",
+      "access": "blocked",
+      "repositoryPath": null,
+      "backupUrl": null,
+      "locations": [
+        "Library:/10-99/10-99_belize_native_source_catalogue.zip"
+      ],
+      "rights": "Redistribution rights not independently reviewed; review before raw publication.",
+      "relatedPaths": [
+        ".aistudio/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
+        "scripts/narco/validateNativeSourceCatalogue.mjs",
+        "tests/osm-pbf-extraction.mjs"
+      ],
+      "sourceIds": [
+        "bz-pbf-original"
+      ],
+      "notes": "Library-listed size only; archive SHA-256 unknown. Tables have expected manifest identities."
+    },
+    {
+      "id": "bz-catalogue-manifest",
+      "filename": "recovered-native-source-manifest.json",
+      "kind": "manifest",
+      "provider": "10-99 historical manifest / R130 recovery",
+      "acquiredAt": null,
+      "bytes": 2524,
+      "sha256": "43fe2de950cf52bfdc24fc4435d0442037ef2a0da8507b2b9e59d130cad254ce",
+      "identityBasis": "repository-verified",
+      "access": "repository-bytes",
+      "repositoryPath": ".aistudio/knowledge/project_engineering_reference/artifacts/recovered-native-source-manifest.json",
+      "backupUrl": "https://github.com/vibecodetech/10-99/blob/0f2a89b400005b5f8d55300fcfce1fae898c975b/.aistudio/knowledge/project_engineering_reference/artifacts/recovered-native-source-manifest.json",
+      "locations": [],
+      "rights": "Redistribution rights not independently reviewed; review before raw publication.",
+      "relatedPaths": [
+        ".aistudio/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
+        "scripts/narco/validateNativeSourceCatalogue.mjs",
+        "tests/osm-pbf-extraction.mjs"
+      ],
+      "sourceIds": [
+        "bz-pbf-original"
+      ],
+      "notes": "Verified manifest bytes; not proof of original table availability."
+    },
+    {
+      "id": "bz-catalogue-pretty-manifest",
+      "filename": "uncommitted-native-source-manifest.json",
+      "kind": "manifest",
+      "provider": "10-99 historical manifest / R130 recovery",
+      "acquiredAt": null,
+      "bytes": 3178,
+      "sha256": "542dafa2e3b4e6e48918976933d95dae80b5d2507a03fc4d68a74c508def32ea",
+      "identityBasis": "repository-verified",
+      "access": "repository-bytes",
+      "repositoryPath": ".aistudio/knowledge/project_engineering_reference/artifacts/uncommitted-native-source-manifest.json",
+      "backupUrl": "https://github.com/vibecodetech/10-99/blob/0f2a89b400005b5f8d55300fcfce1fae898c975b/.aistudio/knowledge/project_engineering_reference/artifacts/uncommitted-native-source-manifest.json",
+      "locations": [],
+      "rights": "Redistribution rights not independently reviewed; review before raw publication.",
+      "relatedPaths": [
+        ".aistudio/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
+        "scripts/narco/validateNativeSourceCatalogue.mjs",
+        "tests/osm-pbf-extraction.mjs"
+      ],
+      "sourceIds": [
+        "bz-catalogue-manifest"
+      ],
+      "notes": "Verified manifest bytes; not proof of original table availability."
+    },
+    {
+      "id": "bz-catalogue-roads",
+      "filename": "roads.ndjson",
+      "kind": "derived-catalogue-table",
+      "provider": "10-99 native source extractor",
+      "acquiredAt": null,
+      "bytes": 29018138,
+      "sha256": "dd7a4255a7453e63b91dfde564d4da0fe5509e11cecddf0207f91d8bcbac2ca8",
+      "identityBasis": "historical-manifest",
+      "access": "blocked",
+      "repositoryPath": null,
+      "backupUrl": null,
+      "locations": [
+        "Contained in historical catalogue archive; retrieval not verified"
+      ],
+      "rights": "Redistribution rights not independently reviewed; review before raw publication.",
+      "relatedPaths": [
+        ".aistudio/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
+        "scripts/narco/validateNativeSourceCatalogue.mjs",
+        "tests/osm-pbf-extraction.mjs"
+      ],
+      "sourceIds": [
+        "bz-native-catalogue-zip",
+        "bz-catalogue-manifest"
+      ],
+      "notes": "Expected member identity; raw table not freshly verified."
+    },
+    {
+      "id": "bz-catalogue-buildings",
+      "filename": "buildings.ndjson",
+      "kind": "derived-catalogue-table",
+      "provider": "10-99 native source extractor",
+      "acquiredAt": null,
+      "bytes": 64601919,
+      "sha256": "894be75f27cf4920fd508c219c6b706f300c94dfa0c745e8b011822f4c676c84",
+      "identityBasis": "historical-manifest",
+      "access": "blocked",
+      "repositoryPath": null,
+      "backupUrl": null,
+      "locations": [
+        "Contained in historical catalogue archive; retrieval not verified"
+      ],
+      "rights": "Redistribution rights not independently reviewed; review before raw publication.",
+      "relatedPaths": [
+        ".aistudio/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
+        "scripts/narco/validateNativeSourceCatalogue.mjs",
+        "tests/osm-pbf-extraction.mjs"
+      ],
+      "sourceIds": [
+        "bz-native-catalogue-zip",
+        "bz-catalogue-manifest"
+      ],
+      "notes": "Expected member identity; raw table not freshly verified."
+    },
+    {
+      "id": "bz-catalogue-waterways",
+      "filename": "waterways.ndjson",
+      "kind": "derived-catalogue-table",
+      "provider": "10-99 native source extractor",
+      "acquiredAt": null,
+      "bytes": 16201243,
+      "sha256": "b09f6e7c1d0be5a09424a6ba7fa7a1332aa07c79b48293c2758fafaa6dea18c8",
+      "identityBasis": "historical-manifest",
+      "access": "blocked",
+      "repositoryPath": null,
+      "backupUrl": null,
+      "locations": [
+        "Contained in historical catalogue archive; retrieval not verified"
+      ],
+      "rights": "Redistribution rights not independently reviewed; review before raw publication.",
+      "relatedPaths": [
+        ".aistudio/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
+        "scripts/narco/validateNativeSourceCatalogue.mjs",
+        "tests/osm-pbf-extraction.mjs"
+      ],
+      "sourceIds": [
+        "bz-native-catalogue-zip",
+        "bz-catalogue-manifest"
+      ],
+      "notes": "Expected member identity; raw table not freshly verified."
+    },
+    {
+      "id": "bz-catalogue-naturalareas",
+      "filename": "naturalAreas.ndjson",
+      "kind": "derived-catalogue-table",
+      "provider": "10-99 native source extractor",
+      "acquiredAt": null,
+      "bytes": 49133885,
+      "sha256": "5be1ee28385955c0d673cbd694eba0a627d81b2539d8dad476ff5d3c9bf3e89f",
+      "identityBasis": "historical-manifest",
+      "access": "blocked",
+      "repositoryPath": null,
+      "backupUrl": null,
+      "locations": [
+        "Contained in historical catalogue archive; retrieval not verified"
+      ],
+      "rights": "Redistribution rights not independently reviewed; review before raw publication.",
+      "relatedPaths": [
+        ".aistudio/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
+        "scripts/narco/validateNativeSourceCatalogue.mjs",
+        "tests/osm-pbf-extraction.mjs"
+      ],
+      "sourceIds": [
+        "bz-native-catalogue-zip",
+        "bz-catalogue-manifest"
+      ],
+      "notes": "Expected member identity; raw table not freshly verified."
+    },
+    {
+      "id": "bz-catalogue-pois",
+      "filename": "pois.ndjson",
+      "kind": "derived-catalogue-table",
+      "provider": "10-99 native source extractor",
+      "acquiredAt": null,
+      "bytes": 421361,
+      "sha256": "54a348855b5249d57baf8fd1d7543523285ed2a29c1782535bfefad26818b143",
+      "identityBasis": "historical-manifest",
+      "access": "blocked",
+      "repositoryPath": null,
+      "backupUrl": null,
+      "locations": [
+        "Contained in historical catalogue archive; retrieval not verified"
+      ],
+      "rights": "Redistribution rights not independently reviewed; review before raw publication.",
+      "relatedPaths": [
+        ".aistudio/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
+        "scripts/narco/validateNativeSourceCatalogue.mjs",
+        "tests/osm-pbf-extraction.mjs"
+      ],
+      "sourceIds": [
+        "bz-native-catalogue-zip",
+        "bz-catalogue-manifest"
+      ],
+      "notes": "Expected member identity; raw table not freshly verified."
+    },
+    {
+      "id": "bz-catalogue-civilfeatures",
+      "filename": "civilFeatures.ndjson",
+      "kind": "derived-catalogue-table",
+      "provider": "10-99 native source extractor",
+      "acquiredAt": null,
+      "bytes": 522177,
+      "sha256": "32f6f8abf48786c66f9fe057d338e097fe917b8bc8af9755593fa95522b7adb3",
+      "identityBasis": "historical-manifest",
+      "access": "blocked",
+      "repositoryPath": null,
+      "backupUrl": null,
+      "locations": [
+        "Contained in historical catalogue archive; retrieval not verified"
+      ],
+      "rights": "Redistribution rights not independently reviewed; review before raw publication.",
+      "relatedPaths": [
+        ".aistudio/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
+        "scripts/narco/validateNativeSourceCatalogue.mjs",
+        "tests/osm-pbf-extraction.mjs"
+      ],
+      "sourceIds": [
+        "bz-native-catalogue-zip",
+        "bz-catalogue-manifest"
+      ],
+      "notes": "Expected member identity; raw table not freshly verified."
+    },
+    {
+      "id": "bz-catalogue-sitefeatures",
+      "filename": "siteFeatures.ndjson",
+      "kind": "derived-catalogue-table",
+      "provider": "10-99 native source extractor",
+      "acquiredAt": null,
+      "bytes": 135787310,
+      "sha256": "1903d6bd71ae3f4e9855980839fbe6bef83d88997ef3cc5de57baa1ec597d57b",
+      "identityBasis": "historical-manifest",
+      "access": "blocked",
+      "repositoryPath": null,
+      "backupUrl": null,
+      "locations": [
+        "Contained in historical catalogue archive; retrieval not verified"
+      ],
+      "rights": "Redistribution rights not independently reviewed; review before raw publication.",
+      "relatedPaths": [
+        ".aistudio/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
+        "scripts/narco/validateNativeSourceCatalogue.mjs",
+        "tests/osm-pbf-extraction.mjs"
+      ],
+      "sourceIds": [
+        "bz-native-catalogue-zip",
+        "bz-catalogue-manifest"
+      ],
+      "notes": "Expected member identity; raw table not freshly verified."
+    },
+    {
+      "id": "bz-catalogue-membership",
+      "filename": "chunks.json",
+      "kind": "derived-catalogue-table",
+      "provider": "10-99 native source extractor",
+      "acquiredAt": null,
+      "bytes": 8348623,
+      "sha256": "e688e502da0209899fffcd06264ba82c14d31a2d67030153de13dc92e4f99941",
+      "identityBasis": "historical-manifest",
+      "access": "blocked",
+      "repositoryPath": null,
+      "backupUrl": null,
+      "locations": [
+        "Contained in historical catalogue archive; retrieval not verified"
+      ],
+      "rights": "Redistribution rights not independently reviewed; review before raw publication.",
+      "relatedPaths": [
+        ".aistudio/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
+        "scripts/narco/validateNativeSourceCatalogue.mjs",
+        "tests/osm-pbf-extraction.mjs"
+      ],
+      "sourceIds": [
+        "bz-native-catalogue-zip",
+        "bz-catalogue-manifest"
+      ],
+      "notes": "Expected member identity; raw table not freshly verified."
+    },
+    {
+      "id": "bz-catalogue-overview",
+      "filename": "overview.json",
+      "kind": "derived-catalogue-table",
+      "provider": "10-99 native source extractor",
+      "acquiredAt": null,
+      "bytes": 1745938,
+      "sha256": "d9ff50a4debb560867f8e15fb05c500d6325b6abebbfd33a0bf38a323b9c0eb9",
+      "identityBasis": "historical-manifest",
+      "access": "blocked",
+      "repositoryPath": null,
+      "backupUrl": null,
+      "locations": [
+        "Contained in historical catalogue archive; retrieval not verified"
+      ],
+      "rights": "Redistribution rights not independently reviewed; review before raw publication.",
+      "relatedPaths": [
+        ".aistudio/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
+        "scripts/narco/validateNativeSourceCatalogue.mjs",
+        "tests/osm-pbf-extraction.mjs"
+      ],
+      "sourceIds": [
+        "bz-native-catalogue-zip",
+        "bz-catalogue-manifest"
+      ],
+      "notes": "Expected member identity; raw table not freshly verified."
+    },
+    {
+      "id": "bz-catalogue-search",
+      "filename": "search.json",
+      "kind": "derived-catalogue-table",
+      "provider": "10-99 native source extractor",
+      "acquiredAt": null,
+      "bytes": 1563017,
+      "sha256": "7330a251050f979c2bfb97fc7f6be2cbb0eca66ada8044229abddacfbfd309c6",
+      "identityBasis": "historical-manifest",
+      "access": "blocked",
+      "repositoryPath": null,
+      "backupUrl": null,
+      "locations": [
+        "Contained in historical catalogue archive; retrieval not verified"
+      ],
+      "rights": "Redistribution rights not independently reviewed; review before raw publication.",
+      "relatedPaths": [
+        ".aistudio/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
+        "scripts/narco/validateNativeSourceCatalogue.mjs",
+        "tests/osm-pbf-extraction.mjs"
+      ],
+      "sourceIds": [
+        "bz-native-catalogue-zip",
+        "bz-catalogue-manifest"
+      ],
+      "notes": "Expected member identity; raw table not freshly verified."
+    },
+    {
+      "id": "bz-retained-native-civil-evidence",
+      "filename": "native-civil-evidence.json",
+      "kind": "retained-source-extract",
+      "provider": "10-99 historical selected road evidence",
+      "acquiredAt": null,
+      "bytes": 20779,
+      "sha256": "67ee48fd42930ab7b7752ff2a892efbce70de106083191c1fa1c1e09772f83f8",
+      "identityBasis": "repository-verified",
+      "access": "repository-bytes",
+      "repositoryPath": "tests/data/native-civil-evidence.json",
+      "backupUrl": "https://github.com/vibecodetech/10-99/blob/0f2a89b400005b5f8d55300fcfce1fae898c975b/tests/data/native-civil-evidence.json",
+      "locations": [],
+      "rights": "Redistribution rights not independently reviewed; review before raw publication.",
+      "relatedPaths": [
+        ".aistudio/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
+        "scripts/narco/validateNativeSourceCatalogue.mjs",
+        "tests/osm-pbf-extraction.mjs"
+      ],
+      "sourceIds": [
+        "bz-pbf-original"
+      ],
+      "notes": "Verified retained fixture bytes, not original PBF or independent survey."
+    },
+    {
+      "id": "bz-retained-native-sidewalk-context",
+      "filename": "native-sidewalk-context.json",
+      "kind": "retained-source-extract",
+      "provider": "10-99 historical selected road evidence",
+      "acquiredAt": null,
+      "bytes": 2160951,
+      "sha256": "a3495192f688657c44f811a910059e1f7914a3f9924171b794680bde99356f7c",
+      "identityBasis": "repository-verified",
+      "access": "repository-bytes",
+      "repositoryPath": "tests/data/native-sidewalk-context.json",
+      "backupUrl": "https://github.com/vibecodetech/10-99/blob/0f2a89b400005b5f8d55300fcfce1fae898c975b/tests/data/native-sidewalk-context.json",
+      "locations": [],
+      "rights": "Redistribution rights not independently reviewed; review before raw publication.",
+      "relatedPaths": [
+        ".aistudio/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
+        "scripts/narco/validateNativeSourceCatalogue.mjs",
+        "tests/osm-pbf-extraction.mjs"
+      ],
+      "sourceIds": [
+        "bz-pbf-original"
+      ],
+      "notes": "Verified retained fixture bytes, not original PBF or independent survey."
+    },
+    {
+      "id": "bz-retained-coney-native-crossing",
+      "filename": "coney-native-crossing.json",
+      "kind": "retained-source-extract",
+      "provider": "10-99 historical selected road evidence",
+      "acquiredAt": null,
+      "bytes": 9173,
+      "sha256": "5fcc65d06dbc683db3491fbfd768a361165422a4c3240973607f46b4639bc346",
+      "identityBasis": "repository-verified",
+      "access": "repository-bytes",
+      "repositoryPath": "tests/data/coney-native-crossing.json",
+      "backupUrl": "https://github.com/vibecodetech/10-99/blob/0f2a89b400005b5f8d55300fcfce1fae898c975b/tests/data/coney-native-crossing.json",
+      "locations": [],
+      "rights": "Redistribution rights not independently reviewed; review before raw publication.",
+      "relatedPaths": [
+        ".aistudio/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
+        "scripts/narco/validateNativeSourceCatalogue.mjs",
+        "tests/osm-pbf-extraction.mjs"
+      ],
+      "sourceIds": [
+        "bz-pbf-original"
+      ],
+      "notes": "Verified retained fixture bytes, not original PBF or independent survey."
+    },
+    {
+      "id": "10-99_r83_conditional_geographical_evidence",
+      "filename": "10-99_R83_conditional_geographical_evidence.zip",
+      "kind": "historical-height-evidence",
+      "provider": "10-99 historical geographical research",
+      "acquiredAt": null,
+      "bytes": null,
+      "sha256": null,
+      "identityBasis": "unknown",
+      "access": "blocked",
+      "repositoryPath": null,
+      "backupUrl": null,
+      "locations": [
+        "Library:/10-99/10-99_R83_conditional_geographical_evidence.zip"
+      ],
+      "rights": "Redistribution rights not independently reviewed; review before raw publication.",
+      "relatedPaths": [
+        ".aistudio/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
+        "scripts/narco/validateNativeSourceCatalogue.mjs",
+        "tests/osm-pbf-extraction.mjs"
+      ],
+      "sourceIds": [],
+      "notes": "Historical location and blocked retrieval recorded in R130; no new size or digest claimed."
+    },
+    {
+      "id": "10-99_r83_independent_geographical_sources",
+      "filename": "10-99_R83_independent_geographical_sources.zip",
+      "kind": "historical-height-evidence",
+      "provider": "10-99 historical geographical research",
+      "acquiredAt": null,
+      "bytes": null,
+      "sha256": null,
+      "identityBasis": "unknown",
+      "access": "blocked",
+      "repositoryPath": null,
+      "backupUrl": null,
+      "locations": [
+        "Library:/10-99/10-99_R83_independent_geographical_sources.zip"
+      ],
+      "rights": "Redistribution rights not independently reviewed; review before raw publication.",
+      "relatedPaths": [
+        ".aistudio/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
+        "scripts/narco/validateNativeSourceCatalogue.mjs",
+        "tests/osm-pbf-extraction.mjs"
+      ],
+      "sourceIds": [],
+      "notes": "Historical location and blocked retrieval recorded in R130; no new size or digest claimed."
+    },
+    {
+      "id": "10-99_r46_san_ignacio_research_heightfield",
+      "filename": "10-99_R46_San_Ignacio_research_heightfield.zip",
+      "kind": "historical-height-evidence",
+      "provider": "10-99 historical geographical research",
+      "acquiredAt": null,
+      "bytes": null,
+      "sha256": null,
+      "identityBasis": "unknown",
+      "access": "blocked",
+      "repositoryPath": null,
+      "backupUrl": null,
+      "locations": [
+        "Library:/10-99/10-99_R46_San_Ignacio_research_heightfield.zip"
+      ],
+      "rights": "Redistribution rights not independently reviewed; review before raw publication.",
+      "relatedPaths": [
+        ".aistudio/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
+        "scripts/narco/validateNativeSourceCatalogue.mjs",
+        "tests/osm-pbf-extraction.mjs"
+      ],
+      "sourceIds": [],
+      "notes": "Historical location and blocked retrieval recorded in R130; no new size or digest claimed."
+    }
+  ]
+}

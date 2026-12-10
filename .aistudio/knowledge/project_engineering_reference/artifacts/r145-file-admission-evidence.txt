@@ -1,0 +1,16 @@
+R145 scoped actual evidence — 2026-12-08
+R144 parent eb672707cdfa2aefc30fe6224df9a17bf7758a4f; package 0.1.132-alpha.
+11/11 prior R143 package hashes PASS. Five baseline blobs match remote.
+Direct Git: Could not resolve host: github.com.
+Linux, Node v22.16.0, /usr/bin/mkfifo.
+Baseline new fixture: AssertionError [ERR_ASSERTION]: Missing expected rejection. Exit 1.
+Catalogue JSON PASS: 8 malformed byte/value controls, 4 framing controls, canonical multi-block UTF-8, empty table and four exact-byte mismatch controls
+CATALOGUE ADMISSION IDENTITY PASS: 4 substitution controls, 2 valid pinned identities
+CATALOGUE FILE ADMISSION PASS: 13 rejection controls, 6 exact-byte controls, 2 actual post-close substitution controls, 40 early-cancellation controls
+Registered suite exit 0. Syntax checks four local modules PASS.
+Tested Git blobs transferred exactly:
+scripts/narco/catalogueArtifactBytes.mjs a55616ce13e60d5d778bab43858f303b74481100
+tests/catalogue-json.mjs 76437038368e2a36624993c301f9e2674dc17494
+tests/catalogue-file-admission.mjs 6f5a414e6497bacdb075a4f5a07a561b84f9c3be
+tests/catalogue-file-race-fixture.mjs ef5fe3aac91cc908583af1cdcedbdc3794b5054a
+PBF integration fixture new blob 6b2d95ef43143ba6a325b1868916474ca0314e67, original f6cc490369246e73f531f505d98f46cea9c40f35; exact-source transformation staged; full PBF suite NOT RUN. R144 Cloudflare build RUNNING at last read. Full local/native/hosted/runtime acceptance NOT VERIFIED. No commit.

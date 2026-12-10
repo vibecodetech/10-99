@@ -1,0 +1,46 @@
+# 10-99 engineering knowledge map.
+# Purpose: regenerate the static file/import map independently of gameplay CI.
+# Responsibilities: checkout the exact revision, install locked dependencies,
+# run the repository generator, and publish the resulting documentation.
+# Non-responsibilities: no deployment, source mutation, or automated Git commit.
+# Architecture: engineering/CI; depends on scripts/generateKnowledgeMap.mjs,
+# package-lock.json, .node-version; consumed by project engineering knowledge.
+# Invariants: read-only repository token; artifact is scoped to the run SHA.
+# Failure modes: dependency installation, parser or filesystem errors fail job.
+# Status: parser compatibility repair; fresh run outcome must be inspected independently.
+# Knowledge: .aistudio/knowledge/project_engineering_reference/README.md.
+# No runtime state, coordinates or gameplay code; generated artifact only.
+name: 10-99 knowledge map
+on:
+  push:
+    branches: ['engineering/smoke-remediation']
+  pull_request:
+    branches: ['engineering/smoke-remediation']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+      - name: Install locked parser dependency graph
+        run: npm ci --no-audit --no-fund
+      # Install the compatible AST parser separately; do not change the game's lockfile/compiler.
+      - name: Install isolated pinned knowledge parser
+        run: npm install --prefix "$RUNNER_TEMP/knowledge-parser" --no-save --ignore-scripts --no-audit --no-fund typescript@5.9.3
+      - name: Generate navigable source dependency map
+        run: |
+          export KNOWLEDGE_TYPESCRIPT_MODULE="$RUNNER_TEMP/knowledge-parser/node_modules/typescript/lib/typescript.js"
+          node scripts/generateKnowledgeMap.mjs
+      - name: Publish exact-revision map
+        uses: actions/upload-artifact@v4
+        with:
+          name: 10-99-knowledge-map
+          path: .aistudio/knowledge/project_engineering_reference/artifacts/generated-file-map.md
+          include-hidden-files: true
+          if-no-files-found: error

@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "kind": "native-source-catalogue",
+  "physicalConstructionStatus": "NOT_CONSTRUCTED",
+  "source": {
+    "relPath": "objects/5e/5e6c50552ec723d74ab07d9690f0a4132a2429845b43460315a617011d5ae839.osm.pbf",
+    "sha256": "5e6c50552ec723d74ab07d9690f0a4132a2429845b43460315a617011d5ae839",
+    "byteSize": 18295861,
+    "provenance": "user-supplied PBF; provider and survey accuracy not independently authenticated",
+    "originalName": "belize-261130.osm(1).pbf",
+    "license": "ODbL for OpenStreetMap data; attribution \u00a9 OpenStreetMap contributors"
+  },
+  "stats": {
+    "nodesParsed": 2975577,
+    "waysParsed": 282307,
+    "roads": 38311,
+    "bridges": 601,
+    "buildings": 172421,
+    "waterways": 15324,
+    "naturalAreas": 45262,
+    "coastlines": 2202,
+    "pois": 3137,
+    "places": 819,
+    "peaks": 139,
+    "civilSourceRecords": 955,
+    "civilIncompleteRecords": 0,
+    "civilUnlocatedRecords": 0,
+    "roadPartialWays": 0,
+    "siteSourceRecords": 188273,
+    "siteIncompleteRecords": 0,
+    "siteUnlocatedRecords": 0,
+    "buildingIncompleteOutlines": 0,
+    "naturalIncompleteAreas": 4
+  },
+  "chunkCount": 5498,
+  "memberships": {
+    "roads": 47575,
+    "buildings": 172421,
+    "waterways": 28702,
+    "naturalAreas": 45262,
+    "pois": 4095,
+    "civilFeatures": 1005,
+    "siteFeatures": 196775
+  },
+  "artifacts": {
+    "roads": {
+      "file": "roads.ndjson",
+      "sha256": "dd7a4255a7453e63b91dfde564d4da0fe5509e11cecddf0207f91d8bcbac2ca8",
+      "bytes": 29018138,
+      "count": 38311
+    },
+    "buildings": {
+      "file": "buildings.ndjson",
+      "sha256": "894be75f27cf4920fd508c219c6b706f300c94dfa0c745e8b011822f4c676c84",
+      "bytes": 64601919,
+      "count": 172421
+    },
+    "waterways": {
+      "file": "waterways.ndjson",
+      "sha256": "b09f6e7c1d0be5a09424a6ba7fa7a1332aa07c79b48293c2758fafaa6dea18c8",
+      "bytes": 16201243,
+      "count": 17526
+    },
+    "naturalAreas": {
+      "file": "naturalAreas.ndjson",
+      "sha256": "5be1ee28385955c0d673cbd694eba0a627d81b2539d8dad476ff5d3c9bf3e89f",
+      "bytes": 49133885,
+      "count": 45262
+    },
+    "pois": {
+      "file": "pois.ndjson",
+      "sha256": "54a348855b5249d57baf8fd1d7543523285ed2a29c1782535bfefad26818b143",
+      "bytes": 421361,
+      "count": 4095
+    },
+    "civilFeatures": {
+      "file": "civilFeatures.ndjson",
+      "sha256": "32f6f8abf48786c66f9fe057d338e097fe917b8bc8af9755593fa95522b7adb3",
+      "bytes": 522177,
+      "count": 955
+    },
+    "siteFeatures": {
+      "file": "siteFeatures.ndjson",
+      "sha256": "1903d6bd71ae3f4e9855980839fbe6bef83d88997ef3cc5de57baa1ec597d57b",
+      "bytes": 135787310,
+      "count": 188273
+    },
+    "membership": {
+      "file": "chunks.json",
+      "sha256": "e688e502da0209899fffcd06264ba82c14d31a2d67030153de13dc92e4f99941",
+      "bytes": 8348623
+    },
+    "overview": {
+      "file": "overview.json",
+      "sha256": "d9ff50a4debb560867f8e15fb05c500d6325b6abebbfd33a0bf38a323b9c0eb9",
+      "bytes": 1745938
+    },
+    "search": {
+      "file": "search.json",
+      "sha256": "7330a251050f979c2bfb97fc7f6be2cbb0eca66ada8044229abddacfbfd309c6",
+      "bytes": 1563017
+    }
+  }
+}

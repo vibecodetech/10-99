@@ -1,0 +1,1024 @@
+{
+  "scope": {
+    "minLat": 17.46,
+    "maxLat": 17.54,
+    "minLon": -88.255,
+    "maxLon": -88.165
+  },
+  "scopeNote": "Intersecting existing pack cells, not a municipal boundary; full ways may extend beyond query. No new source geometry, measurements or acceptance. Named-way matching is not exact crossing identification.",
+  "chunkCount": 21,
+  "roadCountUnique": 2439,
+  "chunksWithCivilFeatureField": 0,
+  "roadAttributeCounts": {
+    "id": 2439,
+    "name": 2439,
+    "ref": 2439,
+    "highway": 2439,
+    "width": 2439,
+    "bridge": 2439,
+    "surface": 2439,
+    "coords": 2439
+  },
+  "namedWayEvidence": {
+    "freetown": [
+      {
+        "id": "w_130503738",
+        "name": "Freetown Road",
+        "highway": "secondary",
+        "vertexCount": 12,
+        "bridge": false
+      },
+      {
+        "id": "w_25976980",
+        "name": "Freetown Road",
+        "highway": "secondary",
+        "vertexCount": 5,
+        "bridge": false
+      },
+      {
+        "id": "w_25976981",
+        "name": "Freetown Street",
+        "highway": "secondary",
+        "vertexCount": 3,
+        "bridge": false
+      },
+      {
+        "id": "w_25976988",
+        "name": "Freetown Road",
+        "highway": "secondary",
+        "vertexCount": 7,
+        "bridge": false
+      },
+      {
+        "id": "w_375964430",
+        "name": "Freetown Road",
+        "highway": "secondary",
+        "vertexCount": 5,
+        "bridge": false
+      },
+      {
+        "id": "w_375964432",
+        "name": "Freetown Road",
+        "highway": "secondary",
+        "vertexCount": 10,
+        "bridge": false
+      },
+      {
+        "id": "w_704981971",
+        "name": "Freetown Road",
+        "highway": "secondary",
+        "vertexCount": 18,
+        "bridge": false
+      }
+    ],
+    "cleghorn": [
+      {
+        "id": "w_25977565",
+        "name": "Cleghorn Street",
+        "highway": "residential",
+        "vertexCount": 13,
+        "bridge": false
+      },
+      {
+        "id": "w_25977566",
+        "name": "Cleghorn Street",
+        "highway": "residential",
+        "vertexCount": 3,
+        "bridge": false
+      },
+      {
+        "id": "w_505330156",
+        "name": "Cleghorn Street",
+        "highway": "residential",
+        "vertexCount": 7,
+        "bridge": false
+      }
+    ],
+    "saint thomas": [
+      {
+        "id": "w_30752264",
+        "name": "Saint Thomas Vincent Ramos Street",
+        "highway": "tertiary",
+        "vertexCount": 8,
+        "bridge": false
+      },
+      {
+        "id": "w_375964431",
+        "name": "Saint Thomas Street",
+        "highway": "tertiary",
+        "vertexCount": 17,
+        "bridge": false
+      },
+      {
+        "id": "w_375969220",
+        "name": "Saint Thomas Street",
+        "highway": "tertiary",
+        "vertexCount": 16,
+        "bridge": false
+      }
+    ],
+    "belcan": [
+      {
+        "id": "w_25976873",
+        "name": "Belcan Flag Roundabout",
+        "highway": "primary",
+        "vertexCount": 23,
+        "bridge": false
+      },
+      {
+        "id": "w_780381204",
+        "name": "BelCan Bridge",
+        "highway": "primary",
+        "vertexCount": 2,
+        "bridge": true
+      }
+    ],
+    "central american": [
+      {
+        "id": "w_1115859108",
+        "name": "Central American Boulevard",
+        "highway": "secondary",
+        "vertexCount": 3,
+        "bridge": false
+      },
+      {
+        "id": "w_1115859109",
+        "name": "Central American Boulevard",
+        "highway": "secondary",
+        "vertexCount": 2,
+        "bridge": false
+      },
+      {
+        "id": "w_1157114443",
+        "name": "Central American Boulevard",
+        "highway": "primary",
+        "vertexCount": 2,
+        "bridge": false
+      },
+      {
+        "id": "w_1188512071",
+        "name": "Central American Boulevard",
+        "highway": "secondary",
+        "vertexCount": 3,
+        "bridge": false
+      },
+      {
+        "id": "w_25981960",
+        "name": "Central American Boulevard",
+        "highway": "primary",
+        "vertexCount": 7,
+        "bridge": false
+      },
+      {
+        "id": "w_25981989",
+        "name": "Central American Boulevard",
+        "highway": "primary",
+        "vertexCount": 16,
+        "bridge": false
+      },
+      {
+        "id": "w_25981991",
+        "name": "Central American Boulevard",
+        "highway": "primary",
+        "vertexCount": 12,
+        "bridge": false
+      },
+      {
+        "id": "w_30753321",
+        "name": "Central American Boulevard",
+        "highway": "secondary",
+        "vertexCount": 9,
+        "bridge": false
+      },
+      {
+        "id": "w_30753322",
+        "name": "Central American Boulevard",
+        "highway": "secondary",
+        "vertexCount": 18,
+        "bridge": false
+      },
+      {
+        "id": "w_371899513",
+        "name": "Central American Boulevard",
+        "highway": "secondary",
+        "vertexCount": 15,
+        "bridge": false
+      },
+      {
+        "id": "w_371899515",
+        "name": "Central American Boulevard",
+        "highway": "primary",
+        "vertexCount": 8,
+        "bridge": false
+      },
+      {
+        "id": "w_375406276",
+        "name": "Central American Boulevard",
+        "highway": "primary",
+        "vertexCount": 7,
+        "bridge": false
+      },
+      {
+        "id": "w_416690511",
+        "name": "Central American Boulevard",
+        "highway": "secondary",
+        "vertexCount": 3,
+        "bridge": false
+      },
+      {
+        "id": "w_416690520",
+        "name": "Central American Boulevard",
+        "highway": "secondary",
+        "vertexCount": 2,
+        "bridge": false
+      },
+      {
+        "id": "w_553386732",
+        "name": "Central American Boulevard",
+        "highway": "primary",
+        "vertexCount": 4,
+        "bridge": false
+      },
+      {
+        "id": "w_553386734",
+        "name": "Central American Boulevard",
+        "highway": "primary",
+        "vertexCount": 2,
+        "bridge": false
+      },
+      {
+        "id": "w_863336395",
+        "name": "Central American Boulevard",
+        "highway": "secondary",
+        "vertexCount": 10,
+        "bridge": false
+      },
+      {
+        "id": "w_863336396",
+        "name": "Central American Boulevard",
+        "highway": "secondary",
+        "vertexCount": 10,
+        "bridge": false
+      },
+      {
+        "id": "w_962912484",
+        "name": "Central American Boulevard",
+        "highway": "primary",
+        "vertexCount": 3,
+        "bridge": false
+      },
+      {
+        "id": "w_979913182",
+        "name": "Central American Boulevard",
+        "highway": "secondary",
+        "vertexCount": 8,
+        "bridge": false
+      },
+      {
+        "id": "w_992920086",
+        "name": "Central American Boulevard",
+        "highway": "primary",
+        "vertexCount": 7,
+        "bridge": false
+      },
+      {
+        "id": "w_992920087",
+        "name": "Central American Boulevard",
+        "highway": "primary",
+        "vertexCount": 6,
+        "bridge": false
+      }
+    ],
+    "mahogany": [
+      {
+        "id": "w_1185724092",
+        "name": "Mahogany Street Extension",
+        "highway": "tertiary",
+        "vertexCount": 11,
+        "bridge": false
+      },
+      {
+        "id": "w_1186036895",
+        "name": "Mahogany Street",
+        "highway": "footway",
+        "vertexCount": 2,
+        "bridge": false
+      },
+      {
+        "id": "w_1186036896",
+        "name": "Mahogany Street",
+        "highway": "footway",
+        "vertexCount": 2,
+        "bridge": false
+      },
+      {
+        "id": "w_279042009",
+        "name": "Mahogany Street",
+        "highway": "footway",
+        "vertexCount": 2,
+        "bridge": true
+      },
+      {
+        "id": "w_279042010",
+        "name": "Mahogany Street",
+        "highway": "unclassified",
+        "vertexCount": 4,
+        "bridge": false
+      },
+      {
+        "id": "w_28583242",
+        "name": "Mahogany Street",
+        "highway": "residential",
+        "vertexCount": 4,
+        "bridge": false
+      },
+      {
+        "id": "w_28583325",
+        "name": "Mahogany Street",
+        "highway": "tertiary",
+        "vertexCount": 3,
+        "bridge": false
+      },
+      {
+        "id": "w_371899516",
+        "name": "Mahogany Street",
+        "highway": "tertiary",
+        "vertexCount": 22,
+        "bridge": false
+      },
+      {
+        "id": "w_375406278",
+        "name": "Mahogany Street",
+        "highway": "unclassified",
+        "vertexCount": 3,
+        "bridge": false
+      },
+      {
+        "id": "w_375406279",
+        "name": "Mahogany Street",
+        "highway": "tertiary",
+        "vertexCount": 3,
+        "bridge": false
+      },
+      {
+        "id": "w_375443067",
+        "name": "Mahogany Street",
+        "highway": "unclassified",
+        "vertexCount": 3,
+        "bridge": false
+      },
+      {
+        "id": "w_375443068",
+        "name": "Mahogany Street",
+        "highway": "tertiary",
+        "vertexCount": 2,
+        "bridge": false
+      },
+      {
+        "id": "w_947462135",
+        "name": "Mahogany Street",
+        "highway": "tertiary",
+        "vertexCount": 4,
+        "bridge": false
+      },
+      {
+        "id": "w_957377964",
+        "name": "Mahogany Street",
+        "highway": "unclassified",
+        "vertexCount": 2,
+        "bridge": false
+      }
+    ],
+    "eva middleton": [
+      {
+        "id": "w_553386736",
+        "name": "Eva Middleton Roundabout",
+        "highway": "primary",
+        "vertexCount": 23,
+        "bridge": false
+      }
+    ],
+    "princess margaret": [
+      {
+        "id": "w_1157118197",
+        "name": "Princess Margaret Drive",
+        "highway": "secondary",
+        "vertexCount": 5,
+        "bridge": false
+      },
+      {
+        "id": "w_1157118198",
+        "name": "Princess Margaret Drive",
+        "highway": "secondary",
+        "vertexCount": 5,
+        "bridge": false
+      },
+      {
+        "id": "w_1497194365",
+        "name": "Princess Margaret Drive",
+        "highway": "secondary",
+        "vertexCount": 8,
+        "bridge": false
+      },
+      {
+        "id": "w_1497194367",
+        "name": "Princess Margaret Drive",
+        "highway": "secondary",
+        "vertexCount": 13,
+        "bridge": false
+      },
+      {
+        "id": "w_1497194368",
+        "name": "Princess Margaret Drive",
+        "highway": "secondary",
+        "vertexCount": 2,
+        "bridge": false
+      },
+      {
+        "id": "w_1505437002",
+        "name": "Princess Margaret Drive",
+        "highway": "secondary",
+        "vertexCount": 2,
+        "bridge": false
+      },
+      {
+        "id": "w_1505437003",
+        "name": "Princess Margaret Drive",
+        "highway": "secondary",
+        "vertexCount": 10,
+        "bridge": false
+      },
+      {
+        "id": "w_25977593",
+        "name": "Princess Margaret Drive",
+        "highway": "secondary",
+        "vertexCount": 18,
+        "bridge": false
+      },
+      {
+        "id": "w_25977641",
+        "name": "Princess Margaret Drive",
+        "highway": "secondary",
+        "vertexCount": 19,
+        "bridge": false
+      },
+      {
+        "id": "w_371988549",
+        "name": "Princess Margaret Drive",
+        "highway": "secondary",
+        "vertexCount": 31,
+        "bridge": false
+      },
+      {
+        "id": "w_375969214",
+        "name": "Princess Margaret Drive",
+        "highway": "secondary",
+        "vertexCount": 7,
+        "bridge": false
+      },
+      {
+        "id": "w_375969215",
+        "name": "Princess Margaret Drive",
+        "highway": "secondary",
+        "vertexCount": 16,
+        "bridge": false
+      },
+      {
+        "id": "w_375969219",
+        "name": "Princess Margaret Drive",
+        "highway": "secondary",
+        "vertexCount": 16,
+        "bridge": false
+      },
+      {
+        "id": "w_375969221",
+        "name": "Princess Margaret Drive",
+        "highway": "secondary",
+        "vertexCount": 31,
+        "bridge": false
+      },
+      {
+        "id": "w_376125506",
+        "name": "Princess Margaret Drive",
+        "highway": "secondary",
+        "vertexCount": 19,
+        "bridge": false
+      },
+      {
+        "id": "w_376125507",
+        "name": "Princess Margaret Drive",
+        "highway": "secondary",
+        "vertexCount": 15,
+        "bridge": false
+      },
+      {
+        "id": "w_553113459",
+        "name": "Princess Margaret Drive",
+        "highway": "secondary",
+        "vertexCount": 3,
+        "bridge": false
+      },
+      {
+        "id": "w_553113462",
+        "name": "Princess Margaret Drive",
+        "highway": "secondary",
+        "vertexCount": 2,
+        "bridge": false
+      },
+      {
+        "id": "w_553113463",
+        "name": "Princess Margaret Drive",
+        "highway": "secondary",
+        "vertexCount": 2,
+        "bridge": false
+      }
+    ],
+    "coney drive": [
+      {
+        "id": "w_1119389640",
+        "name": "Coney Drive",
+        "highway": "tertiary",
+        "vertexCount": 16,
+        "bridge": false
+      },
+      {
+        "id": "w_1119389641",
+        "name": "Coney Drive",
+        "highway": "tertiary",
+        "vertexCount": 2,
+        "bridge": false
+      },
+      {
+        "id": "w_25981316",
+        "name": "Coney Drive",
+        "highway": "tertiary",
+        "vertexCount": 34,
+        "bridge": false
+      },
+      {
+        "id": "w_376143446",
+        "name": "Coney Drive",
+        "highway": "tertiary",
+        "vertexCount": 5,
+        "bridge": false
+      },
+      {
+        "id": "w_553113464",
+        "name": "Coney Drive",
+        "highway": "tertiary",
+        "vertexCount": 6,
+        "bridge": false
+      }
+    ],
+    "philip goldson": [
+      {
+        "id": "w_1113202655",
+        "name": "Philip Goldson Highway",
+        "highway": "trunk",
+        "vertexCount": 3,
+        "bridge": false
+      },
+      {
+        "id": "w_1113202656",
+        "name": "Philip Goldson Highway",
+        "highway": "trunk",
+        "vertexCount": 4,
+        "bridge": false
+      },
+      {
+        "id": "w_1113202667",
+        "name": "Philip Goldson Highway",
+        "highway": "trunk",
+        "vertexCount": 9,
+        "bridge": true
+      },
+      {
+        "id": "w_1113202668",
+        "name": "Philip Goldson Highway",
+        "highway": "trunk",
+        "vertexCount": 3,
+        "bridge": false
+      },
+      {
+        "id": "w_1114752615",
+        "name": "Philip Goldson Highway",
+        "highway": "trunk",
+        "vertexCount": 26,
+        "bridge": false
+      },
+      {
+        "id": "w_1114752616",
+        "name": "Philip Goldson Highway",
+        "highway": "trunk",
+        "vertexCount": 11,
+        "bridge": false
+      },
+      {
+        "id": "w_1115383620",
+        "name": "Philip Goldson Highway",
+        "highway": "trunk",
+        "vertexCount": 6,
+        "bridge": false
+      },
+      {
+        "id": "w_1115383621",
+        "name": "Philip Goldson Highway",
+        "highway": "trunk",
+        "vertexCount": 5,
+        "bridge": false
+      },
+      {
+        "id": "w_1115383622",
+        "name": "Philip Goldson Highway",
+        "highway": "primary",
+        "vertexCount": 6,
+        "bridge": false
+      },
+      {
+        "id": "w_1115383623",
+        "name": "Philip Goldson Highway",
+        "highway": "primary",
+        "vertexCount": 7,
+        "bridge": false
+      },
+      {
+        "id": "w_1115383624",
+        "name": "Philip Goldson Highway",
+        "highway": "trunk",
+        "vertexCount": 6,
+        "bridge": false
+      },
+      {
+        "id": "w_1115383625",
+        "name": "Philip Goldson Highway",
+        "highway": "trunk",
+        "vertexCount": 6,
+        "bridge": false
+      },
+      {
+        "id": "w_1115383626",
+        "name": "Philip Goldson Highway",
+        "highway": "trunk",
+        "vertexCount": 7,
+        "bridge": false
+      },
+      {
+        "id": "w_1115383627",
+        "name": "Philip Goldson Highway",
+        "highway": "trunk",
+        "vertexCount": 6,
+        "bridge": false
+      },
+      {
+        "id": "w_1115383628",
+        "name": "Philip Goldson Highway",
+        "highway": "trunk",
+        "vertexCount": 6,
+        "bridge": false
+      },
+      {
+        "id": "w_1115383629",
+        "name": "Philip Goldson Highway",
+        "highway": "trunk",
+        "vertexCount": 5,
+        "bridge": false
+      },
+      {
+        "id": "w_1115383630",
+        "name": "Philip Goldson Highway",
+        "highway": "trunk",
+        "vertexCount": 6,
+        "bridge": false
+      },
+      {
+        "id": "w_1115383631",
+        "name": "Philip Goldson Highway",
+        "highway": "trunk",
+        "vertexCount": 6,
+        "bridge": false
+      },
+      {
+        "id": "w_1115383632",
+        "name": "Philip Goldson Highway",
+        "highway": "trunk",
+        "vertexCount": 11,
+        "bridge": false
+      },
+      {
+        "id": "w_113653033",
+        "name": "Old Philip Goldson Highway",
+        "highway": "unclassified",
+        "vertexCount": 2,
+        "bridge": true
+      },
+      {
+        "id": "w_1157114445",
+        "name": "Philip Goldson Highway",
+        "highway": "primary",
+        "vertexCount": 9,
+        "bridge": false
+      },
+      {
+        "id": "w_1157114446",
+        "name": "Philip Goldson Highway",
+        "highway": "primary",
+        "vertexCount": 8,
+        "bridge": false
+      },
+      {
+        "id": "w_1157118214",
+        "name": "Philip Goldson Highway",
+        "highway": "primary",
+        "vertexCount": 5,
+        "bridge": false
+      },
+      {
+        "id": "w_1157118215",
+        "name": "Philip Goldson Highway",
+        "highway": "primary",
+        "vertexCount": 7,
+        "bridge": false
+      },
+      {
+        "id": "w_1157119803",
+        "name": "Philip Goldson Highway",
+        "highway": "primary",
+        "vertexCount": 3,
+        "bridge": false
+      },
+      {
+        "id": "w_1157119804",
+        "name": "Philip Goldson Highway",
+        "highway": "primary",
+        "vertexCount": 3,
+        "bridge": false
+      },
+      {
+        "id": "w_1157119805",
+        "name": "Philip Goldson Highway",
+        "highway": "primary",
+        "vertexCount": 2,
+        "bridge": false
+      },
+      {
+        "id": "w_1157119806",
+        "name": "Philip Goldson Highway",
+        "highway": "primary",
+        "vertexCount": 3,
+        "bridge": false
+      },
+      {
+        "id": "w_1214428801",
+        "name": "Philip Goldson Highway",
+        "highway": "trunk",
+        "vertexCount": 5,
+        "bridge": false
+      },
+      {
+        "id": "w_1214428802",
+        "name": "Philip Goldson Highway",
+        "highway": "trunk",
+        "vertexCount": 9,
+        "bridge": false
+      },
+      {
+        "id": "w_1228523653",
+        "name": "Philip Goldson Highway",
+        "highway": "trunk",
+        "vertexCount": 2,
+        "bridge": false
+      },
+      {
+        "id": "w_1228523654",
+        "name": "Philip Goldson Highway",
+        "highway": "trunk",
+        "vertexCount": 3,
+        "bridge": false
+      },
+      {
+        "id": "w_1228523655",
+        "name": "Philip Goldson Highway",
+        "highway": "trunk",
+        "vertexCount": 3,
+        "bridge": false
+      },
+      {
+        "id": "w_1228523656",
+        "name": "Philip Goldson Highway",
+        "highway": "trunk",
+        "vertexCount": 2,
+        "bridge": false
+      },
+      {
+        "id": "w_1249270422",
+        "name": "Old Philip Goldson Highway",
+        "highway": "unclassified",
+        "vertexCount": 16,
+        "bridge": false
+      },
+      {
+        "id": "w_1303189227",
+        "name": "Philip Goldson Highway",
+        "highway": "trunk",
+        "vertexCount": 6,
+        "bridge": false
+      },
+      {
+        "id": "w_1303189228",
+        "name": "Philip Goldson Highway",
+        "highway": "trunk",
+        "vertexCount": 7,
+        "bridge": false
+      },
+      {
+        "id": "w_1303189229",
+        "name": "Philip Goldson Highway",
+        "highway": "trunk",
+        "vertexCount": 6,
+        "bridge": false
+      },
+      {
+        "id": "w_1303189230",
+        "name": "Philip Goldson Highway",
+        "highway": "trunk",
+        "vertexCount": 5,
+        "bridge": false
+      },
+      {
+        "id": "w_1303189235",
+        "name": "Philip Goldson Highway",
+        "highway": "trunk",
+        "vertexCount": 4,
+        "bridge": false
+      },
+      {
+        "id": "w_1303189236",
+        "name": "Philip Goldson Highway",
+        "highway": "trunk",
+        "vertexCount": 5,
+        "bridge": false
+      },
+      {
+        "id": "w_1303189237",
+        "name": "Philip Goldson Highway",
+        "highway": "trunk",
+        "vertexCount": 10,
+        "bridge": false
+      },
+      {
+        "id": "w_1303189238",
+        "name": "Philip Goldson Highway",
+        "highway": "trunk",
+        "vertexCount": 5,
+        "bridge": false
+      },
+      {
+        "id": "w_1303189239",
+        "name": "Philip Goldson Highway",
+        "highway": "trunk",
+        "vertexCount": 3,
+        "bridge": false
+      },
+      {
+        "id": "w_1303189240",
+        "name": "Philip Goldson Highway",
+        "highway": "trunk",
+        "vertexCount": 2,
+        "bridge": false
+      },
+      {
+        "id": "w_1303189241",
+        "name": "Philip Goldson Highway",
+        "highway": "trunk",
+        "vertexCount": 2,
+        "bridge": false
+      },
+      {
+        "id": "w_1303189242",
+        "name": "Philip Goldson Highway",
+        "highway": "trunk",
+        "vertexCount": 2,
+        "bridge": false
+      },
+      {
+        "id": "w_25879646",
+        "name": "Philip Goldson Highway",
+        "highway": "primary",
+        "vertexCount": 25,
+        "bridge": false
+      },
+      {
+        "id": "w_25976860",
+        "name": "Philip Goldson Highway",
+        "highway": "primary",
+        "vertexCount": 17,
+        "bridge": false
+      },
+      {
+        "id": "w_25976881",
+        "name": "Philip Goldson Highway",
+        "highway": "primary",
+        "vertexCount": 19,
+        "bridge": false
+      },
+      {
+        "id": "w_25976967",
+        "name": "Philip Goldson Highway",
+        "highway": "primary",
+        "vertexCount": 6,
+        "bridge": false
+      },
+      {
+        "id": "w_544269680",
+        "name": "Philip Goldson Highway",
+        "highway": "primary",
+        "vertexCount": 20,
+        "bridge": false
+      },
+      {
+        "id": "w_675687503",
+        "name": "Philip Goldson Highway",
+        "highway": "primary",
+        "vertexCount": 7,
+        "bridge": false
+      },
+      {
+        "id": "w_675687505",
+        "name": "Philip Goldson Highway - North Frontage Road",
+        "highway": "tertiary",
+        "vertexCount": 8,
+        "bridge": false
+      },
+      {
+        "id": "w_675687509",
+        "name": "Philip Goldson Highway - South Frontage Road",
+        "highway": "tertiary",
+        "vertexCount": 13,
+        "bridge": false
+      },
+      {
+        "id": "w_675729242",
+        "name": "Philip Goldson Highway",
+        "highway": "trunk",
+        "vertexCount": 20,
+        "bridge": false
+      },
+      {
+        "id": "w_675729243",
+        "name": "Philip Goldson Highway",
+        "highway": "trunk",
+        "vertexCount": 20,
+        "bridge": false
+      },
+      {
+        "id": "w_675729244",
+        "name": "Philip Goldson Highway",
+        "highway": "trunk",
+        "vertexCount": 9,
+        "bridge": false
+      },
+      {
+        "id": "w_675729245",
+        "name": "Philip Goldson Highway",
+        "highway": "trunk",
+        "vertexCount": 6,
+        "bridge": false
+      },
+      {
+        "id": "w_675729248",
+        "name": "Philip Goldson Highway",
+        "highway": "trunk",
+        "vertexCount": 18,
+        "bridge": false
+      },
+      {
+        "id": "w_675729249",
+        "name": "Old Philip Goldson Highway",
+        "highway": "unclassified",
+        "vertexCount": 11,
+        "bridge": false
+      },
+      {
+        "id": "w_675729250",
+        "name": "Philip Goldson Highway",
+        "highway": "trunk",
+        "vertexCount": 17,
+        "bridge": false
+      },
+      {
+        "id": "w_779744002",
+        "name": "Philip Goldson Highway",
+        "highway": "trunk",
+        "vertexCount": 11,
+        "bridge": false
+      },
+      {
+        "id": "w_934750471",
+        "name": "Philip Goldson Highway",
+        "highway": "trunk",
+        "vertexCount": 165,
+        "bridge": false
+      }
+    ]
+  }
+}

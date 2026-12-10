@@ -1,0 +1,21 @@
+R153 hosting evidence — 2026-12-10
+GitHub exact head 0947e81c1be8c84f64a832d245d7e443cce6c7b8; tree cf23e113893f5558d9469247dcc95b414370f654.
+R152 Cloudflare preview 9a1c3a06-eefc-47af-9490-ca9b2d8806eb SUCCESS stopped 17:24:31.638Z.
+Observed log excerpts (API truncated):
+added 105 packages in 7s
+Release version PASS: 0.1.134-alpha
+> tsc --noEmit
+RELEASE NOTES PASS: 27 negative controls, 4 positive controls, actual baked version
+Release ledger PASS: 15 rejection controls, 2 positive controls
+R151 heading admission PASS: 34 rejection assertions, 4 positive assertions
+Verified packaged world: 6 artifact files, 5382 chunk records; failures=0
+Geometry regressions: 211/211 passed
+Pages release checks PASS: {"name":"10-99","version":"0.1.134-alpha","commit":"0947e81c1be8c84f64a832d245d7e443cce6c7b8","branch":"engineering/smoke-remediation","worldFiles":104,"worldManifestSha256":"a1cf73202d364beb3e5824bafd7a06a698b34f42471ac67dc1dba0c5c39b4137","productionFiles":157,"largestAssetBytes":7859382}
+Success: Build command completed
+Success: Deploy command completed
+Before: git branch main; npm run build:pages; npx wrangler versions upload --assets ./dist --name 10-99; auto_build true; previews enabled.
+After verified: git branch engineering/smoke-remediation; npm run build:pages; npx wrangler deploy --assets ./dist --name 10-99; auto_build true; Node 22.23.5.
+Preview ID 36715ed210f04c03af3a4cde9e081519 auto_build=false verified; existing URL retained temporarily.
+Primary build bd39bf69-fd0e-4c10-9466-1ef11b9dcf40 exact SHA started 17:29:21.422Z, RUNNING last observed. Primary release.json and preview release.json web retrieval unavailable. No verified primary cutover or preview retirement.
+Old primary version a73c34f2-87fc-4093-bcd3-88b58b79fb9a; deployment eef07c70-2185-4fec-9a19-d49bdce40d0f.
+Existing hourly read-only monitor updated successfully; no duplicate.

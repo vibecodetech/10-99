@@ -1,0 +1,2024 @@
+{
+  "snapshot": "14d287150e1a1f831e7986be0b46c70c928c9fed",
+  "scope": "src/scripts/tests: ts,mjs,py,css",
+  "method": "lexical candidates; Python/CSS inventory only",
+  "records": [
+    {
+      "p": "scripts/generateKnowledgeMap.mjs",
+      "sha": "3b067051ffae71eafec6a24bc93b0adf7b0ae98f",
+      "lines": 79,
+      "local": [],
+      "other": [
+        "node:fs",
+        "node:path",
+        "node:child_process",
+        "typescript"
+      ],
+      "symbols": [],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "scripts/narco/belizeOsmExtractor.mjs",
+      "sha": "240fafff8e7740c770e033cd8b723ddf4d81c648",
+      "lines": 421,
+      "local": [
+        "scripts/narco/buildingHeight.mjs",
+        "scripts/narco/waterwayWidth.mjs",
+        "scripts/narco/osmPbfDecoder.mjs",
+        "scripts/narco/sourceArchive.mjs"
+      ],
+      "other": [],
+      "symbols": [
+        "const CHUNK_DEG",
+        "function extractBelizeOsm"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "scripts/narco/belizeWorldBuilder.mjs",
+      "sha": "ac07ff40902bd29e3162843da1d6570226b52665",
+      "lines": 267,
+      "local": [
+        "scripts/narco/belizeOsmExtractor.mjs",
+        "scripts/narco/elevationBaker.mjs",
+        "scripts/narco/sourceArchive.mjs"
+      ],
+      "other": [
+        "node:fs",
+        "node:path"
+      ],
+      "symbols": [],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "scripts/narco/buildingHeight.mjs",
+      "sha": "46becf55dc41cf76f81c643796889ff861e79203",
+      "lines": 24,
+      "local": [],
+      "other": [],
+      "symbols": [
+        "function buildingHeight"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "scripts/narco/elevationBaker.mjs",
+      "sha": "ecf4e848bd79d64141d93b1f3c94d54eaa79d941",
+      "lines": 422,
+      "local": [
+        "scripts/narco/pngCodec.mjs",
+        "scripts/narco/sourceArchive.mjs"
+      ],
+      "other": [
+        "node:fs",
+        "node:path"
+      ],
+      "symbols": [
+        "function bakeBelizeElevationAndRasters"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "scripts/narco/osmPbfDecoder.mjs",
+      "sha": "921f341ef170e9eb45a3b6a8aa81c8771ef2c155",
+      "lines": 441,
+      "local": [],
+      "other": [
+        "node:fs",
+        "node:zlib"
+      ],
+      "symbols": [
+        "function decodeOsmPbfFile"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "scripts/narco/pngCodec.mjs",
+      "sha": "325873961bc6a797b1836f4fa144ba159a72af93",
+      "lines": 184,
+      "local": [],
+      "other": [
+        "node:zlib"
+      ],
+      "symbols": [
+        "function decodePng",
+        "function encodePngRgba"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "scripts/narco/refreshSearchIndex.mjs",
+      "sha": "7d03cf84275fefe6309e9c947d36a05ebd3cf408",
+      "lines": 39,
+      "local": [],
+      "other": [
+        "node:crypto",
+        "node:fs"
+      ],
+      "symbols": [],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "scripts/narco/sourceArchive.mjs",
+      "sha": "85adba6a26c28c1062d3e598f6741755752d9820",
+      "lines": 237,
+      "local": [],
+      "other": [
+        "node:crypto",
+        "node:fs",
+        "node:path"
+      ],
+      "symbols": [
+        "const BELIZE_BOUNDS",
+        "const BELIZE_CITY_INSET_BOUNDS",
+        "const ARCHIVE_DIR",
+        "function sha256Buffer",
+        "function sha256File",
+        "function latLonToSlippyTile",
+        "function listTilesForBounds",
+        "function acquireBelizeSources"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "scripts/narco/waterwayWidth.mjs",
+      "sha": "1905336ccd19744cd07b3e794e6657d80bff3393",
+      "lines": 16,
+      "local": [],
+      "other": [],
+      "symbols": [
+        "function waterwayWidth"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "scripts/preparePagesRelease.mjs",
+      "sha": "bf3c2e1d9c97d52313c288c8750fc03dcad04c2f",
+      "lines": 50,
+      "local": [],
+      "other": [
+        "node:fs",
+        "node:path",
+        "node:crypto",
+        "node:child_process"
+      ],
+      "symbols": [],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "scripts/validateGeometry.mjs",
+      "sha": "f19e367637bef232ece85832bdb6d537ff51b968",
+      "lines": 14,
+      "local": [],
+      "other": [
+        "node:child_process",
+        ","
+      ],
+      "symbols": [],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "scripts/validateWorldArtifacts.mjs",
+      "sha": "c7ebf8dcf193b99d3993389ba1ae23a3268f0a8d",
+      "lines": 39,
+      "local": [],
+      "other": [
+        "node:fs",
+        "node:path",
+        "node:crypto"
+      ],
+      "symbols": [],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/audio/ambientAudio.ts",
+      "sha": "7c3d48cd15a7b9cb9a1df309d398dff054c2f4b2",
+      "lines": 173,
+      "local": [
+        "src/types.ts"
+      ],
+      "other": [],
+      "symbols": [
+        "class AmbientAudioEngine"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/character/characterController.ts",
+      "sha": "5acaed27003424cdd5fc906e325c2fbdf6ffbeda",
+      "lines": 777,
+      "local": [
+        "src/constants.ts",
+        "src/geodesy/floatingOrigin.ts",
+        "src/geodesy/wgs84.ts",
+        "src/geospatial/geospatialPipeline.ts",
+        "src/types.ts",
+        "src/planet/worldCollisionSystem.ts",
+        "src/character/humanRig.ts"
+      ],
+      "other": [
+        "three"
+      ],
+      "symbols": [
+        "class CharacterController"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/character/fixedStepClock.ts",
+      "sha": "10222a0e2d03d5edb71bb6ebe64bc54c2093c489",
+      "lines": 29,
+      "local": [],
+      "other": [],
+      "symbols": [
+        "class FixedStepClock"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/character/humanRig.ts",
+      "sha": "e3b080fb7d29d2a675481e3ff3188438679103d1",
+      "lines": 313,
+      "local": [
+        "src/types.ts"
+      ],
+      "other": [
+        "three"
+      ],
+      "symbols": [
+        "class HumanRig"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/constants.ts",
+      "sha": "4ca8b6ada044ee255c26477368fcd1e6d4d2f243",
+      "lines": 149,
+      "local": [
+        "src/geospatial/americasAtlas.ts",
+        "src/types.ts"
+      ],
+      "other": [],
+      "symbols": [
+        "const WGS84_A",
+        "const WGS84_INV_F",
+        "const WGS84_F",
+        "const WGS84_B",
+        "const WGS84_E2",
+        "const WGS84_EP2",
+        "const EARTH_MEAN_RADIUS",
+        "const WGS84_MEAN_RADIUS",
+        "const EARTH_EQUATORIAL_CIRCUMFERENCE",
+        "const EARTH_GRAVITY_MS2",
+        "const EARTH_AXIAL_TILT_DEG",
+        "const ATMOSPHERE_TOP_METERS",
+        "const CLOUD_LAYER_ALTITUDE_METERS",
+        "const DEFAULT_SPAWN_BELIZE",
+        "const CHARACTER_CONSTANTS",
+        "const GEOSPATIAL_DATASETS",
+        "const GLOBAL_LOCATIONS"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/dev/freeFlightController.ts",
+      "sha": "cfe1a7f9cd51af3b1d1599f1086a759441c2c689",
+      "lines": 257,
+      "local": [
+        "src/geodesy/floatingOrigin.ts",
+        "src/geodesy/wgs84.ts",
+        "src/types.ts"
+      ],
+      "other": [
+        "three"
+      ],
+      "symbols": [
+        "class FreeFlightController"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/dev/geodesicMeasure.ts",
+      "sha": "1b43cde4628153e05fbad6255480e71a270588e8",
+      "lines": 185,
+      "local": [
+        "src/geodesy/floatingOrigin.ts",
+        "src/geodesy/wgs84.ts",
+        "src/types.ts"
+      ],
+      "other": [
+        "three"
+      ],
+      "symbols": [
+        "interface GeodesicMeasurementState",
+        "class GeodesicMeasurer"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/dev/surfaceParity.ts",
+      "sha": "8a110697866f4e3d87e19a4cb0dee85cbf217fc2",
+      "lines": 29,
+      "local": [
+        "src/types.ts"
+      ],
+      "other": [],
+      "symbols": [
+        "function verifySurfaceParity"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/dev/verificationSuite.ts",
+      "sha": "5c5373e653c81c660f42ce697e64d8fda476dd76",
+      "lines": 267,
+      "local": [
+        "src/constants.ts",
+        "src/geodesy/floatingOrigin.ts",
+        "src/geodesy/wgs84.ts",
+        "src/geospatial/americasAtlas.ts",
+        "src/geospatial/geospatialPipeline.ts",
+        "src/planet/worldCollisionSystem.ts",
+        "src/types.ts",
+        "src/dev/surfaceParity.ts",
+        "src/world/narcoWorldRepo.ts",
+        "src/world/runtimeNetworkGuard.ts"
+      ],
+      "other": [],
+      "symbols": [
+        "function runPlanetVerificationSuite"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/geodesy/floatingOrigin.ts",
+      "sha": "0434df4830a10ae9535523f533047e34211e0305",
+      "lines": 88,
+      "local": [
+        "src/types.ts"
+      ],
+      "other": [
+        "three"
+      ],
+      "symbols": [
+        "class FloatingOrigin"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/geodesy/wgs84.ts",
+      "sha": "695365eeaa02001d4a74005c1eb3a7fd3b9a43c0",
+      "lines": 368,
+      "local": [
+        "src/constants.ts",
+        "src/types.ts"
+      ],
+      "other": [
+        "three"
+      ],
+      "symbols": [
+        "function geodeticToEcef",
+        "function ecefToGeodetic",
+        "function getGeodeticNormal",
+        "function getEnuBasis",
+        "function setEnuQuaternion",
+        "function cubeFaceUvToUnitDir",
+        "function unitDirToLatLon",
+        "function geodesicDistanceMeters",
+        "function greatCircleArcEcef"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/geospatial/americasAtlas.ts",
+      "sha": "bd7c1cf1be7568268efec6e6a8a5d0c190ca4f42",
+      "lines": 1801,
+      "local": [
+        "src/geodesy/wgs84.ts",
+        "src/types.ts",
+        "src/geospatial/worldVectorData.ts"
+      ],
+      "other": [],
+      "symbols": [
+        "const BELIZE_CITY_STREETS",
+        "const BELIZE_CITY_LANDMARKS",
+        "const AMERICAS_ATLAS",
+        "const ALL_LOCATION_PRESETS",
+        "interface CityLightAnchor",
+        "function getGlobalCityLightAnchors",
+        "function findNearestSettlement",
+        "function getSettlementsInRadius",
+        "function getDeterministicStreetGridForSettlement",
+        "function resolveLocationContext"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/geospatial/biomeClassifier.ts",
+      "sha": "736538f94d76c853a6a96c2f2164458671db144b",
+      "lines": 312,
+      "local": [
+        "src/types.ts",
+        "src/geospatial/noise.ts"
+      ],
+      "other": [],
+      "symbols": [
+        "interface BiomeResult",
+        "function classifyBiome"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/geospatial/continentData.ts",
+      "sha": "ae1ee90c6c446b23327180d258bcbe61be18c3dc",
+      "lines": 391,
+      "local": [],
+      "other": [],
+      "symbols": [
+        "interface GeoPolygon",
+        "interface ReliefFeature",
+        "const LAND_POLYGONS",
+        "const RELIEF_FEATURES",
+        "function evaluateLandMask"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/geospatial/geospatialPipeline.ts",
+      "sha": "83f0dd676d33b0d33fb3144c0fca5f98ba86aac6",
+      "lines": 357,
+      "local": [
+        "src/constants.ts",
+        "src/types.ts",
+        "src/world/narcoElevationGrid.ts",
+        "src/world/narcoHydrology.ts",
+        "src/world/narcoWorldRepo.ts",
+        "src/geospatial/biomeClassifier.ts",
+        "src/geospatial/continentData.ts",
+        "src/geospatial/noise.ts"
+      ],
+      "other": [],
+      "symbols": [
+        "class GeospatialPipeline"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/geospatial/mercatorMath.ts",
+      "sha": "d753547b61b27a4947bfdc92c20c2223bb6af3f3",
+      "lines": 64,
+      "local": [],
+      "other": [],
+      "symbols": [
+        "type MapLayerStyle",
+        "function clampMercatorLat",
+        "function normalizeLon",
+        "function latLonToWorldPixel",
+        "function worldPixelToLatLon",
+        "function metersPerPixelAtLat"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/geospatial/noise.ts",
+      "sha": "748eedbacd7a3fcd80cb00f2872007838cf47873",
+      "lines": 159,
+      "local": [],
+      "other": [],
+      "symbols": [
+        "function noise3D",
+        "function fbm3D",
+        "function ridged3D",
+        "function hash2D",
+        "function smoothstep"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/geospatial/worldVectorData.ts",
+      "sha": "fcd47e5f1815b81e7a0f1bd2c0228da9f39553fe",
+      "lines": 1299,
+      "local": [],
+      "other": [],
+      "symbols": [
+        "type HighwayTier",
+        "interface HighwayCorridor",
+        "interface WaterwayFeature",
+        "interface BorderPolyline",
+        "interface InfrastructurePoi",
+        "interface NearestHighwayMatch",
+        "const WORLD_HIGHWAYS",
+        "const WORLD_RIVERS",
+        "const WORLD_BORDERS",
+        "const INFRASTRUCTURE_POIS",
+        "function findNearestHighway"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/index.css",
+      "sha": "eeaa6e028c2102d8cdea413bbb3cc052f369b9f3",
+      "lines": 1418,
+      "local": [],
+      "other": [],
+      "symbols": [],
+      "coverage": "inventory only"
+    },
+    {
+      "p": "src/index.ts",
+      "sha": "c4e258b4698afad3fe69500bf1dd0dbbc7388990",
+      "lines": 67,
+      "local": [
+        "src/planet/earthSceneScript.ts",
+        "src/world/narcoWorldRepo.ts",
+        "src/world/runtimeNetworkGuard.ts"
+      ],
+      "other": [
+        "xrblocks"
+      ],
+      "symbols": [],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/planet/atmosphereSystem.ts",
+      "sha": "4089423e7ac05f025ab7d9e4f94e7276050e480a",
+      "lines": 853,
+      "local": [
+        "src/constants.ts",
+        "src/geodesy/floatingOrigin.ts",
+        "src/types.ts"
+      ],
+      "other": [
+        "three"
+      ],
+      "symbols": [
+        "class AtmosphereSystem"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/planet/biomeFoliageLayer.ts",
+      "sha": "93259446a799906637fe51fe181dbdfbecca3359",
+      "lines": 287,
+      "local": [
+        "src/constants.ts",
+        "src/geospatial/geospatialPipeline.ts",
+        "src/geospatial/noise.ts",
+        "src/planet/biomeGeometryFactory.ts"
+      ],
+      "other": [
+        "three"
+      ],
+      "symbols": [
+        "class BiomeFoliageLayer"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/planet/biomeGeometryFactory.ts",
+      "sha": "e26bb99b18667d6fcc0cbcf117c12af6a7738795",
+      "lines": 234,
+      "local": [
+        "src/geospatial/noise.ts"
+      ],
+      "other": [
+        "three"
+      ],
+      "symbols": [
+        "function mergeBufferGeometries",
+        "function createPalmTrunkGeometry",
+        "function createPalmCrownGeometry",
+        "function createBroadleafCrownGeometry",
+        "function createConiferCrownGeometry",
+        "function createMangrovePropRootsGeometry",
+        "function createGroundDetailTexture"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/planet/buildingEnvelope.ts",
+      "sha": "489750adf39d602fb062df7f8f20ecc14c1d878e",
+      "lines": 13,
+      "local": [],
+      "other": [],
+      "symbols": [
+        "function fitBuildingEnvelope"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/planet/channelCorridorConflicts.ts",
+      "sha": "943d840a81e5a9e54f9e2b3a9af95cb4eb94913d",
+      "lines": 58,
+      "local": [
+        "src/planet/chunkCorridorTypes.ts"
+      ],
+      "other": [],
+      "symbols": [
+        "function resolveChannelConflicts"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/planet/channelCrossingSpan.ts",
+      "sha": "d98f3d03e95c2473ad3362f918920d7599af2c9c",
+      "lines": 20,
+      "local": [
+        "src/planet/chunkCorridorTypes.ts"
+      ],
+      "other": [],
+      "symbols": [
+        "function clipRoadToChannel"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/planet/chunkBridgeBuilder.ts",
+      "sha": "6962c2bc35db840670edd2f2b42667274ac1cddd",
+      "lines": 303,
+      "local": [
+        "src/planet/chunkPedestrianBridge.ts",
+        "src/planet/chunkBridgeProfile.ts",
+        "src/types.ts",
+        "src/world/worldRegistryTypes.ts",
+        "src/planet/chunkGeometryUtils.ts",
+        "src/planet/chunkCorridorTypes.ts",
+        "src/planet/worldCollisionSystem.ts"
+      ],
+      "other": [],
+      "symbols": [
+        "interface BridgeBuildContext",
+        "function isPedestrianOverpass",
+        "function buildContinuousBridge"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/planet/chunkBridgeProfile.ts",
+      "sha": "45895898f9a3111e845d574fc3e21530af086cf8",
+      "lines": 136,
+      "local": [
+        "src/world/worldRegistryTypes.ts",
+        "src/planet/chunkBridgeBuilder.ts"
+      ],
+      "other": [],
+      "symbols": [
+        "interface SpanPoint",
+        "function buildPolylinePoints",
+        "function computeBridgeEdges",
+        "function sampleSpanPoint",
+        "function sampleSpanTangent"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/planet/chunkBuildingBuilder.ts",
+      "sha": "ea3873b1170cb7e8a9591344bb27a25e224eb717",
+      "lines": 524,
+      "local": [
+        "src/planet/buildingEnvelope.ts",
+        "src/constants.ts",
+        "src/geospatial/geospatialPipeline.ts",
+        "src/geospatial/noise.ts",
+        "src/world/worldRegistryTypes.ts",
+        "src/planet/chunkBuildingDetails.ts",
+        "src/planet/chunkGeometryUtils.ts",
+        "src/planet/worldCollisionSystem.ts"
+      ],
+      "other": [
+        "three"
+      ],
+      "symbols": [
+        "interface ChunkBuildingGeometries",
+        "function buildChunkBuildingsGeometry"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/planet/chunkBuildingDetails.ts",
+      "sha": "e382a29fa449473b332c139ceaec398438ad5fb4",
+      "lines": 427,
+      "local": [
+        "src/world/worldRegistryTypes.ts",
+        "src/planet/chunkGeometryUtils.ts"
+      ],
+      "other": [],
+      "symbols": [
+        "type SemanticBuildingClass",
+        "interface BuildingInspectRecord",
+        "interface ArchitecturalSpec",
+        "function classifySemanticBuilding",
+        "function getArchitecturalSpec",
+        "function emitPrimaryEntrance",
+        "function emitWindowShuttersAndAc",
+        "function emitChurchSteeple"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/planet/chunkChannelGeometry.ts",
+      "sha": "e4193b95bd24190e54eaf9d83cc0b6fbe1522b60",
+      "lines": 173,
+      "local": [
+        "src/world/reconstructionCorrections.ts",
+        "src/planet/chunkCorridorTypes.ts",
+        "src/planet/chunkGeometryUtils.ts",
+        "src/planet/worldCollisionSystem.ts"
+      ],
+      "other": [],
+      "symbols": [
+        "function emitChannelGeometry"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/planet/chunkCorridorTopology.ts",
+      "sha": "8964f5974f741f518597629ffba08fb7a3e7a93f",
+      "lines": 790,
+      "local": [
+        "src/planet/channelCrossingSpan.ts",
+        "src/world/reconstructionCorrections.ts",
+        "src/planet/channelCorridorConflicts.ts",
+        "src/constants.ts",
+        "src/geospatial/geospatialPipeline.ts",
+        "src/world/worldRegistryTypes.ts",
+        "src/planet/chunkRoundaboutBuilder.ts",
+        "src/planet/chunkCorridorTypes.ts"
+      ],
+      "other": [],
+      "symbols": [
+        "function resolveChunkCorridorTopology"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/planet/chunkCorridorTypes.ts",
+      "sha": "50987801f61a4c3e2448268660e211e990d5bd88",
+      "lines": 318,
+      "local": [
+        "src/world/reconstructionCorrections.ts",
+        "src/world/waterwayDimensions.ts",
+        "src/world/worldRegistryTypes.ts",
+        "src/planet/chunkRoundaboutBuilder.ts"
+      ],
+      "other": [],
+      "symbols": [
+        "interface CorridorVertex",
+        "interface JunctionNodeInfo",
+        "interface RoundaboutEnvelope",
+        "interface MedianStripSpec",
+        "interface CulvertCrossingSpec",
+        "interface ResolvedWaterwaySegment",
+        "type LateralEdgeMode",
+        "interface ResolvedRoadCorridor",
+        "interface ResolvedChunkCorridor",
+        "function quantizeCoordKey",
+        "function getRoadElevationLayerOffset",
+        "function getEffectiveRoadWidth",
+        "function classifyWaterway",
+        "function pointToSegmentDist2D",
+        "function segmentIntersect2D",
+        "function resolveDualCarriagewayMedians"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/planet/chunkCulvertStructures.ts",
+      "sha": "a952555344cf9b09d541c37c5094d93e12d83e0b",
+      "lines": 28,
+      "local": [
+        "src/planet/chunkCorridorTypes.ts",
+        "src/planet/chunkGeometryUtils.ts",
+        "src/planet/chunkSlopedBeam.ts",
+        "src/planet/worldCollisionSystem.ts"
+      ],
+      "other": [],
+      "symbols": [
+        "function emitCulvertStructures"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/planet/chunkDebugOverlayBuilder.ts",
+      "sha": "7939adfa743348221709903bbd409424043819f1",
+      "lines": 229,
+      "local": [
+        "src/constants.ts",
+        "src/planet/chunkCorridorTopology.ts",
+        "src/planet/worldCollisionSystem.ts"
+      ],
+      "other": [
+        "three"
+      ],
+      "symbols": [
+        "interface InfraDebugMaterials",
+        "function createInfraDebugMaterials",
+        "interface ChunkDebugOverlays",
+        "function buildChunkDebugOverlays"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/planet/chunkGeometryUtils.ts",
+      "sha": "4d7d03ade02aa6a6bfee8139feec94288295b9b6",
+      "lines": 338,
+      "local": [],
+      "other": [
+        "three"
+      ],
+      "symbols": [
+        "interface PosNormUvBuf",
+        "interface PosNormUvColBuf",
+        "function createPosNormUvBuf",
+        "function createPosNormUvColBuf",
+        "function toBufferGeometry",
+        "function toColoredBufferGeometry",
+        "function pushQuadUV",
+        "function pushColoredQuadUV",
+        "function pushDisk",
+        "function pushRingBand",
+        "function pushCylinderPillar",
+        "function pushTaperedCylinder",
+        "function pushColoredTaperedCylinder",
+        "function pushBox",
+        "function pushColoredBox"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/planet/chunkLandmarkBuilder.ts",
+      "sha": "715627a75a5dd00e4b3582c93ead193f025dd142",
+      "lines": 367,
+      "local": [
+        "src/constants.ts",
+        "src/geospatial/geospatialPipeline.ts",
+        "src/world/worldRegistryTypes.ts",
+        "src/planet/chunkGeometryUtils.ts"
+      ],
+      "other": [
+        "three"
+      ],
+      "symbols": [
+        "interface ChunkLandmarkGeometries",
+        "function buildChunkLandmarks"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/planet/chunkPedestrianBridge.ts",
+      "sha": "6b2a67cd7e15604958370afd972471e5d1a883e5",
+      "lines": 150,
+      "local": [
+        "src/world/reconstructionCorrections.ts",
+        "src/world/worldRegistryTypes.ts",
+        "src/planet/chunkBridgeBuilder.ts",
+        "src/planet/chunkBridgeProfile.ts",
+        "src/planet/chunkGeometryUtils.ts",
+        "src/planet/pallottiBridgeProfile.ts",
+        "src/planet/pedestrianDeckSupport.ts",
+        "src/planet/chunkSlopedBeam.ts"
+      ],
+      "other": [],
+      "symbols": [
+        "function buildPedestrianOverpass"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/planet/chunkResidencyPlan.ts",
+      "sha": "8d74f474d3f5a4a79e2977b0baed21b066e79b55",
+      "lines": 52,
+      "local": [
+        "src/world/worldRegistryTypes.ts",
+        "src/planet/chunkCorridorTypes.ts",
+        "src/geospatial/geospatialPipeline.ts"
+      ],
+      "other": [],
+      "symbols": [
+        "function assignWaterwayOwners",
+        "function chunkAssetSignature"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/planet/chunkRoadBuilder.ts",
+      "sha": "5ed384e7b9cce2a776b42043897b1c3780f5e75d",
+      "lines": 557,
+      "local": [
+        "src/constants.ts",
+        "src/geospatial/geospatialPipeline.ts",
+        "src/types.ts",
+        "src/world/worldRegistryTypes.ts",
+        "src/planet/chunkCulvertStructures.ts",
+        "src/planet/chunkBridgeBuilder.ts",
+        "src/planet/chunkCorridorTopology.ts",
+        "src/planet/chunkGeometryUtils.ts",
+        "src/planet/chunkRoadMarkings.ts",
+        "src/planet/chunkRoundaboutBuilder.ts",
+        "src/planet/worldCollisionSystem.ts"
+      ],
+      "other": [
+        "three"
+      ],
+      "symbols": [
+        "interface ChunkRoadGeometries",
+        "function buildChunkRoadsGeometry"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/planet/chunkRoadMarkings.ts",
+      "sha": "7138b8b13a2deb789b351edc35e54577bde1926d",
+      "lines": 129,
+      "local": [
+        "src/planet/chunkCorridorTypes.ts",
+        "src/planet/chunkGeometryUtils.ts"
+      ],
+      "other": [],
+      "symbols": [
+        "function lerpPt",
+        "function emitContinuousSidewalkRibbon",
+        "function emitCrosswalk",
+        "function emitDashedLine",
+        "function emitEdgeLine"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/planet/chunkRoadOwnership.ts",
+      "sha": "9137802dd99f96407ccdf13e75a30db6e2fed8bd",
+      "lines": 15,
+      "local": [
+        "src/world/worldRegistryTypes.ts"
+      ],
+      "other": [],
+      "symbols": [
+        "function assignRoadOwners"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/planet/chunkRoundaboutBuilder.ts",
+      "sha": "2b100a390d7e7acd15efa0f2837b4aff95ea0f60",
+      "lines": 246,
+      "local": [
+        "src/planet/nationalFlagsMonument.ts",
+        "src/world/worldRegistryTypes.ts",
+        "src/planet/chunkGeometryUtils.ts"
+      ],
+      "other": [],
+      "symbols": [
+        "interface RoundaboutVertex",
+        "interface DetectedRoundabout",
+        "interface RoundaboutIslandSpec",
+        "function detectRoundabout",
+        "function buildRoundaboutIsland"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/planet/chunkSlopedBeam.ts",
+      "sha": "00449c5488b82a9dae2990dd9bf9eb50d30b39e5",
+      "lines": 16,
+      "local": [
+        "src/planet/chunkGeometryUtils.ts"
+      ],
+      "other": [],
+      "symbols": [
+        "function emitSlopedBeam"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/planet/chunkSurfaceProbe.ts",
+      "sha": "1880a39a3e31cfa77fc7ea6eb132a1bd01fab222",
+      "lines": 36,
+      "local": [
+        "src/geodesy/floatingOrigin.ts",
+        "src/geodesy/wgs84.ts",
+        "src/types.ts"
+      ],
+      "other": [
+        "three"
+      ],
+      "symbols": [
+        "function probeChunkSurface"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/planet/chunkUrbanPropsBuilder.ts",
+      "sha": "dc05c840914f0c8866e57043d8e400eb49a60972",
+      "lines": 393,
+      "local": [
+        "src/constants.ts",
+        "src/geospatial/geospatialPipeline.ts",
+        "src/geospatial/noise.ts",
+        "src/world/worldRegistryTypes.ts",
+        "src/planet/biomeGeometryFactory.ts",
+        "src/planet/chunkChannelGeometry.ts",
+        "src/planet/chunkCorridorTopology.ts",
+        "src/planet/chunkGeometryUtils.ts",
+        "src/planet/chunkRoadBuilder.ts",
+        "src/planet/worldCollisionSystem.ts"
+      ],
+      "other": [
+        "three"
+      ],
+      "symbols": [
+        "interface ChunkUrbanPropsResult",
+        "interface SharedUrbanFoliageGeos",
+        "function createSharedUrbanFoliageGeos",
+        "function buildChunkUrbanProps"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/planet/earthSceneScript.ts",
+      "sha": "fbae3e79757fba93cd7f188c9ea75cba22a69a00",
+      "lines": 902,
+      "local": [
+        "src/audio/ambientAudio.ts",
+        "src/character/characterController.ts",
+        "src/constants.ts",
+        "src/dev/freeFlightController.ts",
+        "src/dev/geodesicMeasure.ts",
+        "src/character/fixedStepClock.ts",
+        "src/dev/verificationSuite.ts",
+        "src/geodesy/floatingOrigin.ts",
+        "src/geodesy/wgs84.ts",
+        "src/geospatial/americasAtlas.ts",
+        "src/geospatial/geospatialPipeline.ts",
+        "src/types.ts",
+        "src/ui/hudController.ts",
+        "src/world/narcoWorldRepo.ts",
+        "src/world/runtimeNetworkGuard.ts",
+        "src/planet/atmosphereSystem.ts",
+        "src/planet/localEnvironment.ts",
+        "src/planet/oceanSystem.ts",
+        "src/planet/terrainQuadtree.ts",
+        "src/planet/xrSessionBridge.ts"
+      ],
+      "other": [
+        "three",
+        "xrblocks"
+      ],
+      "symbols": [
+        "class EarthSceneScript"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/planet/earthTextureBaker.ts",
+      "sha": "bcb48dd8ecf0c300536402d2a345e7cd08c24803",
+      "lines": 337,
+      "local": [
+        "src/geospatial/americasAtlas.ts",
+        "src/geospatial/geospatialPipeline.ts",
+        "src/geospatial/noise.ts"
+      ],
+      "other": [
+        "three"
+      ],
+      "symbols": [
+        "interface BakedEarthTextures",
+        "function bakeOfflineEarthTextures"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/planet/localCanalMask.ts",
+      "sha": "ce9cae0d80ceb7a1f4d28d2f6c63ca61c8df4b6f",
+      "lines": 39,
+      "local": [
+        "src/planet/chunkCorridorTypes.ts"
+      ],
+      "other": [
+        "three"
+      ],
+      "symbols": [
+        "class LocalCanalMask"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/planet/localEnvironment.ts",
+      "sha": "5d7035dc89290c38038cb55eee122454678d973c",
+      "lines": 381,
+      "local": [
+        "src/constants.ts",
+        "src/geodesy/floatingOrigin.ts",
+        "src/geodesy/wgs84.ts",
+        "src/geospatial/geospatialPipeline.ts",
+        "src/types.ts",
+        "src/world/narcoWorldRepo.ts",
+        "src/planet/biomeFoliageLayer.ts",
+        "src/planet/biomeGeometryFactory.ts",
+        "src/planet/narcoChunk3dManager.ts",
+        "src/planet/localCanalMask.ts",
+        "src/planet/settlementBuilder.ts"
+      ],
+      "other": [
+        "three"
+      ],
+      "symbols": [
+        "class LocalEnvironment"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/planet/narcoChunk3dManager.ts",
+      "sha": "883fa854fd895a8a587c535bab20c4c54bb32a37",
+      "lines": 524,
+      "local": [
+        "src/geodesy/floatingOrigin.ts",
+        "src/geodesy/wgs84.ts",
+        "src/geospatial/geospatialPipeline.ts",
+        "src/types.ts",
+        "src/world/narcoWorldRepo.ts",
+        "src/world/worldRegistryTypes.ts",
+        "src/planet/chunkBuildingBuilder.ts",
+        "src/planet/chunkCorridorTopology.ts",
+        "src/planet/chunkDebugOverlayBuilder.ts",
+        "src/planet/chunkLandmarkBuilder.ts",
+        "src/planet/chunkRoadBuilder.ts",
+        "src/planet/chunkSurfaceProbe.ts",
+        "src/planet/chunkResidencyPlan.ts",
+        "src/planet/chunkRoadOwnership.ts",
+        "src/planet/chunkUrbanPropsBuilder.ts",
+        "src/planet/worldCollisionSystem.ts",
+        "src/planet/worldMaterialLibrary.ts"
+      ],
+      "other": [
+        "three"
+      ],
+      "symbols": [
+        "class NarcoChunk3dManager"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/planet/nationalFlagsMonument.ts",
+      "sha": "3985055d4782f6d71b8e93b78b4761b68b36c38b",
+      "lines": 95,
+      "local": [
+        "src/planet/chunkGeometryUtils.ts"
+      ],
+      "other": [],
+      "symbols": [
+        "interface MonumentSolid",
+        "const NATIONAL_FLAGS_POI",
+        "const NATIONAL_FLAGS_ROAD",
+        "function emitNationalFlagsMonument"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/planet/oceanSystem.ts",
+      "sha": "1b4a9ad4c0f78a91e9a2d18a649b1f0846ea8678",
+      "lines": 333,
+      "local": [
+        "src/constants.ts",
+        "src/geodesy/floatingOrigin.ts",
+        "src/geodesy/wgs84.ts",
+        "src/types.ts"
+      ],
+      "other": [
+        "three"
+      ],
+      "symbols": [
+        "class OceanSystem"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/planet/pallottiBridgeProfile.ts",
+      "sha": "9639237d4b93d53235ad3c7c149f752dd009e4d4",
+      "lines": 32,
+      "local": [
+        "src/planet/chunkBridgeProfile.ts"
+      ],
+      "other": [],
+      "symbols": [
+        "function pallottiProfile"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/planet/pedestrianDeckSupport.ts",
+      "sha": "f267b1a5fbc0939758dfd956e7beb043e3d6c5df",
+      "lines": 24,
+      "local": [],
+      "other": [],
+      "symbols": [
+        "type DeckVertex",
+        "type DeckTriangle",
+        "function deckTriangleElevation"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/planet/settlementBuilder.ts",
+      "sha": "614f71eab081515e0189d38e453a12676f288603",
+      "lines": 1458,
+      "local": [
+        "src/constants.ts",
+        "src/geodesy/floatingOrigin.ts",
+        "src/geodesy/wgs84.ts",
+        "src/geospatial/americasAtlas.ts",
+        "src/geospatial/geospatialPipeline.ts",
+        "src/types.ts",
+        "src/planet/signageFactory.ts"
+      ],
+      "other": [
+        "three"
+      ],
+      "symbols": [
+        "class SettlementBuilder"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/planet/signageFactory.ts",
+      "sha": "33bb42e4b295b4cbf5fb2b369808d8056cecc6ae",
+      "lines": 366,
+      "local": [
+        "src/types.ts"
+      ],
+      "other": [
+        "three"
+      ],
+      "symbols": [
+        "interface SignageResourceBag",
+        "function createCornerStreetSign",
+        "function createLandmarkPlaque",
+        "function createAerialLandmarkSprite"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/planet/terrainQuadtree.ts",
+      "sha": "92efca7f2f86353919b27aac103c0b82581e3658",
+      "lines": 678,
+      "local": [
+        "src/constants.ts",
+        "src/geodesy/floatingOrigin.ts",
+        "src/geodesy/wgs84.ts",
+        "src/geospatial/geospatialPipeline.ts",
+        "src/types.ts",
+        "src/planet/earthTextureBaker.ts",
+        "src/planet/terrainTile.ts"
+      ],
+      "other": [
+        "three"
+      ],
+      "symbols": [
+        "class TerrainQuadtree"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/planet/terrainTile.ts",
+      "sha": "7c48efaf1a5c72c960a7cceb291995063628e177",
+      "lines": 310,
+      "local": [
+        "src/geodesy/wgs84.ts",
+        "src/geospatial/geospatialPipeline.ts",
+        "src/types.ts"
+      ],
+      "other": [
+        "three"
+      ],
+      "symbols": [
+        "const TILE_GRID_SEGMENTS",
+        "interface TerrainTileKey",
+        "interface BuiltTerrainTile",
+        "function makeTileId",
+        "function buildTerrainTile"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/planet/worldCollisionSystem.ts",
+      "sha": "d4f637113116d2716f57222a73e5f12696c34bb0",
+      "lines": 702,
+      "local": [
+        "src/world/narcoHydrology.ts",
+        "src/types.ts",
+        "src/planet/pedestrianDeckSupport.ts"
+      ],
+      "other": [],
+      "symbols": [
+        "interface SurfaceStripCollider",
+        "interface SurfaceDiskCollider",
+        "interface BarrierSegmentCollider",
+        "interface BuildingCollider",
+        "interface ChunkCollisionBundle",
+        "interface CollisionStats",
+        "interface HorizontalResolveResult",
+        "class WorldCollisionSystem"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/planet/worldMaterialLibrary.ts",
+      "sha": "fc1bb0230803566b0d400f4f2c12b451ba5773aa",
+      "lines": 437,
+      "local": [],
+      "other": [
+        "three"
+      ],
+      "symbols": [
+        "interface WorldMaterialSet",
+        "function createWorldMaterialSet"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/planet/xrSessionBridge.ts",
+      "sha": "43e6e6ad97579a489b8dadecf30927fad550d0f0",
+      "lines": 151,
+      "local": [
+        "src/types.ts"
+      ],
+      "other": [
+        "three",
+        "three/addons/environments/RoomEnvironment.js",
+        "xrblocks"
+      ],
+      "symbols": [
+        "interface XrSpatialCallbacks",
+        "class XrSessionBridge"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/types.ts",
+      "sha": "204fa6d7016669ac2f942b0d3f59b453a9be30be",
+      "lines": 288,
+      "local": [],
+      "other": [],
+      "symbols": [
+        "interface GeodeticCoord",
+        "interface EcefVec3",
+        "interface EnuBasis",
+        "type BiomeType",
+        "type DataProvenance",
+        "type MapBasemapStyle",
+        "interface WalkableBridgeDeck",
+        "type SurfaceKind",
+        "interface SurfaceCollisionSample",
+        "interface InfrastructureDebugOptions",
+        "interface TerrainSample",
+        "interface GeospatialDatasetMeta",
+        "type SettlementKind",
+        "type ArchitecturalStyle",
+        "interface StreetSegmentSpec",
+        "interface LandmarkSpec",
+        "interface SettlementRecord",
+        "interface LocationContext",
+        "interface LocationPreset",
+        "type LocomotionState",
+        "type CameraPerspective",
+        "type AppMode",
+        "interface PlayerTelemetry",
+        "interface StreamingDiagnostics",
+        "type AuditStatus",
+        "interface VerificationResult"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/ui/devDiagnosticsTab.ts",
+      "sha": "d640537e2163c806843048c7a2e15e7e9a03f691",
+      "lines": 345,
+      "local": [
+        "src/constants.ts",
+        "src/planet/chunkBuildingDetails.ts",
+        "src/planet/worldCollisionSystem.ts",
+        "src/types.ts"
+      ],
+      "other": [],
+      "symbols": [
+        "interface DevDiagnosticsCallbacks",
+        "class DevDiagnosticsPanel"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/ui/devDrawerView.ts",
+      "sha": "b43e88b9d0a138fbdbdf8b24eb0c1b97c2f9f90c",
+      "lines": 475,
+      "local": [
+        "src/constants.ts",
+        "src/dev/geodesicMeasure.ts",
+        "src/types.ts",
+        "src/planet/chunkBuildingDetails.ts",
+        "src/planet/worldCollisionSystem.ts",
+        "src/ui/devDiagnosticsTab.ts",
+        "src/ui/worldBuildTab.ts"
+      ],
+      "other": [],
+      "symbols": [
+        "interface DevDrawerActions",
+        "class DevDrawerView"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/ui/fullMapInspector.ts",
+      "sha": "d2682a5301c89b5c6960b40d4e3411fd50600029",
+      "lines": 232,
+      "local": [
+        "src/geodesy/wgs84.ts",
+        "src/geospatial/geospatialPipeline.ts",
+        "src/types.ts",
+        "src/world/narcoWorldRepo.ts",
+        "src/world/worldRegistryTypes.ts",
+        "src/ui/internalMapRenderer.ts"
+      ],
+      "other": [],
+      "symbols": [
+        "interface InspectedSpot",
+        "function buildAtlasLayerPanel",
+        "function drawAtlasPlayerMarker",
+        "function drawAtlasInspectedPin",
+        "function renderAtlasSearchDropdown",
+        "function inspectAtlasCoordinate"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/ui/fullMapView.ts",
+      "sha": "c99ecbc12b8d65c6c242cdefd5f832e8497d11c2",
+      "lines": 474,
+      "local": [
+        "src/constants.ts",
+        "src/geospatial/geospatialPipeline.ts",
+        "src/geospatial/mercatorMath.ts",
+        "src/types.ts",
+        "src/world/narcoWorldRepo.ts",
+        "src/ui/fullMapInspector.ts",
+        "src/ui/internalMapRenderer.ts"
+      ],
+      "other": [],
+      "symbols": [
+        "interface FullMapCallbacks",
+        "class FullMapView"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/ui/hudController.ts",
+      "sha": "e9d0fc35810a5bcd278ac21b42c8163d238cb7c7",
+      "lines": 505,
+      "local": [
+        "src/constants.ts",
+        "src/geospatial/geospatialPipeline.ts",
+        "src/types.ts",
+        "src/planet/chunkBuildingDetails.ts",
+        "src/planet/worldCollisionSystem.ts",
+        "src/ui/devDrawerView.ts",
+        "src/ui/fullMapView.ts",
+        "src/ui/minimapView.ts"
+      ],
+      "other": [],
+      "symbols": [
+        "interface HudCallbacks",
+        "class HudController"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/ui/internalMapRenderer.ts",
+      "sha": "1f67ae84f94577c11e54e02222ba0f74d6756e75",
+      "lines": 263,
+      "local": [
+        "src/geospatial/geospatialPipeline.ts",
+        "src/geospatial/mercatorMath.ts",
+        "src/types.ts",
+        "src/world/narcoWorldRepo.ts",
+        "src/ui/mapVectorOverlay.ts"
+      ],
+      "other": [],
+      "symbols": [
+        "interface InternalMapRenderParams",
+        "class InternalMapRenderer"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/ui/mapVectorOverlay.ts",
+      "sha": "28e7d98ddcb9c60b02b6724397e700ac1d9170c1",
+      "lines": 469,
+      "local": [
+        "src/geospatial/americasAtlas.ts",
+        "src/geospatial/worldVectorData.ts",
+        "src/types.ts",
+        "src/world/narcoWorldRepo.ts",
+        "src/world/worldRegistryTypes.ts"
+      ],
+      "other": [],
+      "symbols": [
+        "interface InternalMapLayerFlags",
+        "interface LabelBox",
+        "type ProjectFn",
+        "function strokeLatLonPath",
+        "function drawBelizeOverviewLayer",
+        "function drawBelizeChunksLayer",
+        "function drawGlobalVectorsLayer",
+        "function drawAtlasLabelsLayer"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/ui/minimapView.ts",
+      "sha": "636eeb4632f9eedb84b95a02180007f0ce4ee6a4",
+      "lines": 532,
+      "local": [
+        "src/constants.ts",
+        "src/geospatial/continentData.ts",
+        "src/geospatial/geospatialPipeline.ts",
+        "src/types.ts",
+        "src/world/narcoHydrology.ts",
+        "src/world/narcoWorldRepo.ts",
+        "src/ui/internalMapRenderer.ts"
+      ],
+      "other": [],
+      "symbols": [
+        "class MinimapView"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/ui/worldBuildTab.ts",
+      "sha": "9df8fd5bd42e75bb3b0028d0b26887f0cfd0151b",
+      "lines": 297,
+      "local": [
+        "src/world/narcoWorldRepo.ts",
+        "src/world/runtimeNetworkGuard.ts",
+        "src/world/worldRegistryTypes.ts"
+      ],
+      "other": [],
+      "symbols": [
+        "interface WorldBuildTabCallbacks",
+        "class WorldBuildTab"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/world/artifactIntegrity.ts",
+      "sha": "f02e638c41b4ed28bc3019c99ff17fd881aeed63",
+      "lines": 18,
+      "local": [
+        "src/world/narcoIndexedDb.ts"
+      ],
+      "other": [],
+      "symbols": [
+        "function verifyBytes",
+        "function verifyJsonPayload"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/world/narcoElevationGrid.ts",
+      "sha": "c52ca1b7869ca1646760407ecba22fe33c41edba",
+      "lines": 179,
+      "local": [
+        "src/world/worldRegistryTypes.ts"
+      ],
+      "other": [],
+      "symbols": [
+        "interface ParsedElevationGrid",
+        "function parseNarcoElevationBinary",
+        "class NarcoElevationGrid",
+        "const narcoElevationGrid"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/world/narcoHydrology.ts",
+      "sha": "9d78c526eefae1a8e17dbfa0056334f79a515f46",
+      "lines": 342,
+      "local": [
+        "src/world/reconstructionCorrections.ts",
+        "src/world/waterwayDimensions.ts",
+        "src/world/worldRegistryTypes.ts"
+      ],
+      "other": [],
+      "symbols": [
+        "interface CoastlineQuery",
+        "interface WaterwayQuery",
+        "const narcoHydrology"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/world/narcoIndexedDb.ts",
+      "sha": "efed377927c5fa09ca901560661e94aed6ae6d3f",
+      "lines": 228,
+      "local": [],
+      "other": [],
+      "symbols": [
+        "type NarcoStoreName",
+        "interface PersistedRecord",
+        "interface IndexedDbStats",
+        "class NarcoIndexedDb",
+        "function sha256HexBrowser"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/world/narcoRepoStorage.ts",
+      "sha": "39c21c02aa4c5e115f6077c7cd183226494637e3",
+      "lines": 221,
+      "local": [
+        "src/world/artifactIntegrity.ts",
+        "src/world/narcoIndexedDb.ts",
+        "src/world/worldRegistryTypes.ts"
+      ],
+      "other": [],
+      "symbols": [
+        "interface IntegrityReport",
+        "function loadCachedJson",
+        "function loadCachedBinary",
+        "function loadCachedRaster",
+        "function hydrateRegionChunksToIdb",
+        "function verifySampledChunksInIdb"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/world/narcoSearchIndex.ts",
+      "sha": "e5af5f13c48f4d6900d211de4ef38b6c3771ed21",
+      "lines": 212,
+      "local": [
+        "src/geodesy/wgs84.ts",
+        "src/geospatial/americasAtlas.ts",
+        "src/world/worldRegistryTypes.ts"
+      ],
+      "other": [],
+      "symbols": [
+        "interface ActiveStreetMatch",
+        "interface InternalInspectResult",
+        "function pointToPolylineMeters",
+        "function searchInternalIndex",
+        "function findNearestStreetInChunks",
+        "function reverseInspectCoordinate"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/world/narcoWorldRepo.ts",
+      "sha": "1967c6635b8e49323f2b1ffd797f9936f3ba42bf",
+      "lines": 455,
+      "local": [
+        "src/world/narcoElevationGrid.ts",
+        "src/world/narcoHydrology.ts",
+        "src/world/artifactIntegrity.ts",
+        "src/world/narcoIndexedDb.ts",
+        "src/world/narcoRepoStorage.ts",
+        "src/world/narcoSearchIndex.ts",
+        "src/world/worldRegistryTypes.ts"
+      ],
+      "other": [],
+      "symbols": [
+        "const narcoWorldRepo"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/world/reconstructionCorrections.ts",
+      "sha": "3f82ca2449725a57877c7b59cfdab739ad379792",
+      "lines": 57,
+      "local": [
+        "src/world/worldRegistryTypes.ts"
+      ],
+      "other": [],
+      "symbols": [
+        "function reconstructWaterway",
+        "function reconstructOverviewWaterway",
+        "function correctedCarriagewayWidth",
+        "function pedestrianDeckWidth",
+        "function hasObservedYellowCanalRail"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/world/runtimeNetworkGuard.ts",
+      "sha": "79494a9a69b6a0c38379ddf73d63c000775e8bf9",
+      "lines": 272,
+      "local": [
+        "src/world/worldRegistryTypes.ts"
+      ],
+      "other": [],
+      "symbols": [
+        "const runtimeNetworkGuard"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/world/waterwayDimensions.ts",
+      "sha": "18300af86daaba9757368837bbce2acfba92ff75",
+      "lines": 13,
+      "local": [
+        "src/world/worldRegistryTypes.ts"
+      ],
+      "other": [],
+      "symbols": [
+        "function resolveWaterwayDimensions"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "src/world/worldRegistryTypes.ts",
+      "sha": "ded56c38142b5bec0229876bb55ca09d145324c7",
+      "lines": 259,
+      "local": [],
+      "other": [],
+      "symbols": [
+        "type ConstructionLifecycleState",
+        "type RuntimeMemoryState",
+        "interface GeoBounds",
+        "interface RegionMaturityMilestones",
+        "interface ArtifactMeta",
+        "interface ChunkDirectoryEntry",
+        "interface NarcoRegionRegistryEntry",
+        "interface NarcoWorldManifest",
+        "interface NarcoRoad",
+        "interface NarcoBuilding",
+        "interface NarcoWaterway",
+        "interface NarcoNaturalArea",
+        "interface NarcoPoi",
+        "interface NarcoChunkData",
+        "interface NarcoSearchEntry",
+        "interface NarcoOverviewData",
+        "interface ChunkRuntimeRecord",
+        "interface ExternalGeoRequestEvent",
+        "interface RuntimeNetworkGuardStats"
+      ],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "tests/artifact-integrity.ts",
+      "sha": "79666771b1f0c3997b3495562d9506dbd942b079",
+      "lines": 12,
+      "local": [
+        "src/world/artifactIntegrity.ts"
+      ],
+      "other": [
+        "node:assert/strict",
+        "node:crypto"
+      ],
+      "symbols": [],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "tests/bridge-parity.ts",
+      "sha": "44d271dacda267303ce2944b5d16e929a7596bf9",
+      "lines": 60,
+      "local": [
+        "src/geospatial/geospatialPipeline.ts",
+        "src/world/narcoHydrology.ts",
+        "src/world/narcoElevationGrid.ts",
+        "src/dev/surfaceParity.ts",
+        "src/planet/worldCollisionSystem.ts",
+        "src/planet/chunkRoadBuilder.ts",
+        "src/planet/chunkBuildingBuilder.ts"
+      ],
+      "other": [
+        "node:fs",
+        "three"
+      ],
+      "symbols": [],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "tests/browser/evidence.py",
+      "sha": "079c37b34545ed6b192c7d12d5250a732a324db7",
+      "lines": 97,
+      "local": [],
+      "other": [],
+      "symbols": [],
+      "coverage": "inventory only"
+    },
+    {
+      "p": "tests/browser/game_ui.py",
+      "sha": "dcf615bef9d53306ab33641e91b0f9c539ea3a01",
+      "lines": 193,
+      "local": [],
+      "other": [],
+      "symbols": [],
+      "coverage": "inventory only"
+    },
+    {
+      "p": "tests/browser/run_smoke.py",
+      "sha": "f2fefa8f60c5ab396cd507d773e3517262a2d338",
+      "lines": 170,
+      "local": [],
+      "other": [],
+      "symbols": [],
+      "coverage": "inventory only"
+    },
+    {
+      "p": "tests/building-envelope.ts",
+      "sha": "0c07ba5d13584cdf898f0f00d46c7bbcd9502053",
+      "lines": 10,
+      "local": [
+        "src/planet/buildingEnvelope.ts"
+      ],
+      "other": [
+        "node:assert/strict"
+      ],
+      "symbols": [],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "tests/building-height.mjs",
+      "sha": "34bf78ea7316cca685d5b3ad6c3460615c86d87b",
+      "lines": 8,
+      "local": [
+        "scripts/narco/buildingHeight.mjs"
+      ],
+      "other": [
+        "node:assert/strict"
+      ],
+      "symbols": [],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "tests/chunk-traversal.ts",
+      "sha": "f216755ef8bb1adc47b0b656b9a69938b11b52df",
+      "lines": 39,
+      "local": [
+        "src/planet/worldCollisionSystem.ts"
+      ],
+      "other": [
+        "node:assert/strict"
+      ],
+      "symbols": [],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "tests/corridor-reconstruction.ts",
+      "sha": "90d2bfad0be9f864e06661139bdfe96f1d9a007f",
+      "lines": 42,
+      "local": [
+        "src/world/reconstructionCorrections.ts",
+        "src/world/waterwayDimensions.ts",
+        "src/planet/channelCorridorConflicts.ts",
+        "src/planet/chunkBridgeBuilder.ts",
+        "src/planet/buildingEnvelope.ts",
+        "src/constants.ts",
+        "src/world/worldRegistryTypes.ts",
+        "src/planet/chunkCorridorTypes.ts"
+      ],
+      "other": [
+        "node:assert/strict",
+        "node:fs"
+      ],
+      "symbols": [],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "tests/fixed-step-clock.ts",
+      "sha": "73574fc928626a4e051c1dc9577036305b374189",
+      "lines": 17,
+      "local": [
+        "src/character/fixedStepClock.ts"
+      ],
+      "other": [
+        "node:assert/strict"
+      ],
+      "symbols": [],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "tests/north-front-traversal.ts",
+      "sha": "ea4425b636420e6b42241d7c79e75bbe8768eb31",
+      "lines": 81,
+      "local": [
+        "src/geospatial/geospatialPipeline.ts",
+        "src/world/narcoHydrology.ts",
+        "src/world/narcoElevationGrid.ts",
+        "src/planet/worldCollisionSystem.ts",
+        "src/planet/chunkRoadBuilder.ts",
+        "src/planet/chunkBuildingBuilder.ts"
+      ],
+      "other": [
+        "node:fs",
+        "three"
+      ],
+      "symbols": [],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "tests/physical-corridor-surfaces.ts",
+      "sha": "e2064ba8001cde1cfe083e90e9cb18b2f75df395",
+      "lines": 81,
+      "local": [
+        "src/planet/chunkGeometryUtils.ts",
+        "src/planet/chunkChannelGeometry.ts",
+        "src/planet/channelCrossingSpan.ts",
+        "src/planet/chunkCulvertStructures.ts",
+        "src/planet/chunkBridgeBuilder.ts",
+        "src/planet/worldCollisionSystem.ts",
+        "src/planet/chunkCorridorTypes.ts",
+        "src/world/worldRegistryTypes.ts",
+        "src/planet/pedestrianDeckSupport.ts",
+        "src/planet/nationalFlagsMonument.ts",
+        "src/planet/chunkRoundaboutBuilder.ts"
+      ],
+      "other": [
+        "node:assert/strict",
+        "node:fs",
+        "three"
+      ],
+      "symbols": [],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "tests/player-boundary.py",
+      "sha": "f7614703aab5d720f400a8dfb6a50a3a3c412909",
+      "lines": 35,
+      "local": [],
+      "other": [],
+      "symbols": [],
+      "coverage": "inventory only"
+    },
+    {
+      "p": "tests/road-geometry-ownership.ts",
+      "sha": "cfee7f64166e8c68a4380934e67069a2628920fd",
+      "lines": 70,
+      "local": [
+        "src/planet/chunkRoadOwnership.ts",
+        "src/geospatial/geospatialPipeline.ts",
+        "src/world/narcoElevationGrid.ts",
+        "src/world/narcoHydrology.ts",
+        "src/planet/chunkCorridorTopology.ts",
+        "src/planet/chunkRoadBuilder.ts",
+        "src/world/worldRegistryTypes.ts"
+      ],
+      "other": [
+        "node:assert/strict",
+        "node:fs"
+      ],
+      "symbols": [],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "tests/road-ownership.ts",
+      "sha": "ff271c6236a10875b1d4c5742ff89af1b4884ca6",
+      "lines": 23,
+      "local": [
+        "src/planet/chunkRoadOwnership.ts",
+        "src/world/worldRegistryTypes.ts"
+      ],
+      "other": [
+        "node:assert/strict",
+        "node:fs"
+      ],
+      "symbols": [],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "tests/search-dedup.ts",
+      "sha": "dedeeae5898175ea1878480d5b0ed5a0106f64ac",
+      "lines": 17,
+      "local": [
+        "src/world/narcoSearchIndex.ts",
+        "src/world/worldRegistryTypes.ts"
+      ],
+      "other": [],
+      "symbols": [],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "tests/surface-parity.ts",
+      "sha": "68d0d3d501c7558374f854495e77390c2b9fb349",
+      "lines": 11,
+      "local": [
+        "src/dev/surfaceParity.ts",
+        "src/types.ts"
+      ],
+      "other": [
+        "node:assert/strict"
+      ],
+      "symbols": [],
+      "coverage": "lexical TS/JS"
+    },
+    {
+      "p": "tests/waterway-dimensions.ts",
+      "sha": "a731bbde16f7d66a30cef077c5531cb794137809",
+      "lines": 10,
+      "local": [
+        "src/world/waterwayDimensions.ts"
+      ],
+      "other": [
+        "node:assert/strict"
+      ],
+      "symbols": [],
+      "coverage": "lexical TS/JS"
+    }
+  ]
+}

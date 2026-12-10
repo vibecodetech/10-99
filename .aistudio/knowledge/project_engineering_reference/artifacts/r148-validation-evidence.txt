@@ -1,0 +1,18 @@
+R148 evidence — 2026-12-09 America/Belize
+GitHub branch: engineering/smoke-remediation, eb672707cdfa2aefc30fe6224df9a17bf7758a4f. PASS
+GitHub push workflows: 0; combined statuses: 0. No passing GitHub CI inferred.
+Cloudflare build: 1fbc11e5-dad1-4fcc-b1ff-d081df1c889b; exact commit metadata matches; build_outcome success, stopped 2026-12-08T23:11:44.395Z. Published baseline only.
+Fresh R147 SHA256SUMS: 50/50 PASS.
+Git blob identities: hudController a0eb21e0f47453641815df0b1da816ae4245c3b4; index.html 298245cb015b31575532bad755050a6506449b90; tsconfig c4ea945df6b91df8e99dd927c9b8020613f19306; validateReleaseVersion c41cf9805b6ca7fdf26f3fdd7bd00b8d7b5f1564; package f976f59baf438774185f7134271dc4226f772b9f; releaseVersion 98b1af3126b398bce35fceb73a3e0d0e4e956095. 6/6 PASS.
+R147 baseline: CATALOGUE ADMISSION IDENTITY PASS; CATALOGUE BOUNDED ADMISSION PASS; Catalogue JSON PASS; CATALOGUE PATH ADMISSION PASS; RELEASE NOTES PASS: 18 negative controls, 3 positive controls, actual baked version; Release version PASS: 0.1.132-alpha; TITLE CHANGELOG DOM PASS; TITLE CHANGELOG HUD WIRING PASS.
+Actual R147 defect reproduction stdout:
+R147 accepts history truncation: 0.1.132-alpha
+R147 accepts duplicate root key: 0.1.132-alpha
+R147 accepts invalid UTF-8: 0.1.132-alpha
+R148 guarded integration: Validated 12 planned paths; Local proposal applied; full integration validation required.
+Current fixture: RELEASE NOTES PASS: 27 negative controls, 4 positive controls, actual baked version; Release version PASS: 0.1.132-alpha; TITLE CHANGELOG DOM PASS; TITLE CHANGELOG HUD WIRING PASS.
+Next synthetic fixture: initial incorrect version header substitution FAIL (gate detected actual unchanged literal); corrected exported declaration; RELEASE NOTES PASS: 27 negative controls, 4 positive controls, actual baked version; Release version PASS: 0.1.133-alpha; TITLE CHANGELOG DOM PASS; TITLE CHANGELOG HUD WIRING PASS; Identical test sources current/next PASS.
+Fresh inherited catalogue entry points: all four PASS (same source as R147).
+Node v22.16.0; TypeScript 5.8.3 explicit scoped override; Chromium real browser, unrelated HUD subsystem stubs. Header-only canonical changelog fixture; version-only lock fixture, not production data.
+Full locked application, native matrix, original PBF, world integrity, actual game browser/GPU/player: NOT RUN. Strict numerical compliance unresolved historical FAIL. Direct served release identity NOT VERIFIED.
+Archive materialization reported /mnt/data/recovery-r148/10-99_R142_published_release.zip (83,646,275 bytes); actual container path absent. getent hosts github.com returned no address. Exact GitHub archive download not verified. No owner request, no publication.

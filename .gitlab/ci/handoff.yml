@@ -1,0 +1,32 @@
+# File: .gitlab/ci/handoff.yml | GitLab repair evidence
+# Purpose/responsibility: aggregate the three local exact-SHA smoke reports.
+# Non-responsibilities: publish issues, deploy, mutate source or declare owner acceptance.
+# Layer/ownership: engineering CI; job-local handoff artifact and log.
+# Depends on: browser_local matrix artifacts; tests/browser/gitlab_handoff.py.
+# Consumers: .gitlab-ci.yml; scheduled GitLab repair automation; coordination issue #1.
+# Contracts: always preserve available evidence after ordinary failures; missing/stale
+# coverage BLOCKED; deployed suites remain independent; no credentials or GitHub.
+# Units: SHA, pipeline ID, suite/case identifiers; deterministic from input evidence.
+# Lifecycle: pipeline scoped; retains artifact 30 days; does not override suite failure.
+# Failures: malformed/missing reports explicitly blocked; test failures fail job.
+# Tests: tests/browser/test_gitlab_handoff.py.
+# Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/continuous-repair-loop.md
+# Status: implementation pending first GitLab run.
+
+repair_handoff:
+  stage: handoff
+  image: python:3.12-bookworm
+  timeout: 10m
+  when: always
+  # Only local smoke evidence; deployed jobs are optional and independently inspected.
+  dependencies:
+    - "browser_local: [core]"
+    - "browser_local: [flight]"
+    - "browser_local: [world]"
+  script:
+    - python tests/browser/test_gitlab_handoff.py
+    - python tests/browser/gitlab_handoff.py --input smoke-evidence/local --output repair-handoff
+  artifacts:
+    when: always
+    paths: [repair-handoff/]
+    expire_in: 30 days

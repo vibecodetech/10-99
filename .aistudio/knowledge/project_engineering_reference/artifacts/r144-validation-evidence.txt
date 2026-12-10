@@ -1,0 +1,37 @@
+R144 fresh focused validation — 2026-12-08 America/Belize
+Parent: 3e3929d0d98f4f82f9a8e50335a41e182a41e7f7
+R143 ZIP: unzip -t PASS; SHA256SUMS 11/11 PASS.
+Original Git blob checks:
+scripts/narco/catalogueArtifactBytes.mjs 9563171e7ad892f4a76fe204a64e8e13d039f247
+scripts/narco/catalogueJson.mjs bd966269312fc6a68a29d06521ee7f0576a1f4af
+scripts/narco/sourceArchiveSnapshot.mjs c7efa5d1cf18e528dd7654f0f14332b3813208d9
+tests/catalogue-json.mjs d3376aea84dbb2323d00aa776f9b4d405f8f9a20
+
+=== Fresh baseline ===
+AssertionError [ERR_ASSERTION]: Missing expected rejection.
+generatedMessage: false
+code: 'ERR_ASSERTION'
+actual: undefined
+expected: /checksum mismatch/
+operator: 'rejects'
+Node.js v22.16.0
+BASELINE_EXIT=1
+
+=== Fresh repaired registered test ===
+Catalogue JSON PASS: 8 malformed byte/value controls, 4 framing controls, canonical multi-block UTF-8, empty table and four exact-byte mismatch controls
+CATALOGUE ADMISSION IDENTITY PASS: 4 substitution controls, 2 valid pinned identities
+SYNTAX 4/4 PASS
+
+=== Exact tested Git blob transport ===
+0f41e26fd429dc67acfa74a409b55c44a482f89e MATCH
+000c32a647ca8ab8fe1585f22a91666da2298596 MATCH
+e204469bf3573ab8f8a7478a88437091c7045af9 MATCH
+9b6fdb1184c8dbf62fd93a7bb1d9b84b89ded621 MATCH
+Version field equivalence: 5/5 0.1.132-alpha; lock dependency graph unchanged. Existing release script not executed.
+Register original Git blob exact: 9dddc353d2ccd2b6c9ead38159912889280d6503.
+R144 full register new Git blob: 550b54721da8a0b94ef9cc3c222811776ac2206a.
+
+Direct Git: fatal: unable to access 'https://github.com/vibecodetech/10-99.git/': Could not resolve host: github.com
+Authenticated GitHub branch read PASS.
+R142 build receipt (prior independently verified): 300ff00b-26bc-4f44-9c9b-d34838c03f2a SUCCESS 2026-12-08T22:30:32.186Z.
+Full local validation and live served identity NOT RUN/NOT VERIFIED. No production promotion.

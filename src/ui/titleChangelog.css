@@ -1,0 +1,25 @@
+/* File: src/ui/titleChangelog.css — responsive title changelog styling.
+ * Frontend only; consumer index.html, markup titleChangelogView.ts.
+ * Owns modal presentation, no gameplay state; CSS px/rem and viewport units.
+ * No external assets. Tests title_changelog_ui.py; staged integration proposal.
+ */
+.title-changelog { pointer-events: auto; margin-block: .5rem; }
+.title-changelog-open, .title-changelog-close, .title-changelog-dialog select {
+  font: inherit; color: #f3f5f8; background: #26303c;
+  border: 1px solid #64748b; border-radius: .35rem; padding: .55rem .85rem;
+  max-width: 100%;
+}
+.title-changelog-dialog {
+  position: fixed; inset: 0; margin: auto; box-sizing: border-box;
+  width: min(42rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem);
+  padding: 1.25rem; overflow: auto; color: #f3f5f8; background: #141c26;
+  border: 1px solid #64748b; border-radius: .6rem; text-align: start;
+  pointer-events: auto; font-size: 1rem; line-height: 1.5; overflow-wrap: anywhere;
+}
+.title-changelog-dialog::backdrop { background: rgb(0 0 0 / .72); }
+.title-changelog-dialog h2, .title-changelog-dialog h3 { margin: 0 0 .7rem; }
+.title-changelog-dialog h4 { margin: .8rem 0 .25rem; color: #e5a93c; }
+.title-changelog-dialog ul { padding-inline-start: 1.4rem; margin: 0 0 .8rem; }
+.title-changelog-dialog label { display: block; margin-bottom: 1rem; }
+.title-changelog-dialog button:focus-visible, .title-changelog-open:focus-visible,
+.title-changelog-dialog select:focus-visible { outline: 2px solid #e5a93c; outline-offset: 2px; }

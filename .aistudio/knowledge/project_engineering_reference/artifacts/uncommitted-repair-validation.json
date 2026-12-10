@@ -1,0 +1,1154 @@
+{
+  "frozenCommit": "27ccd8bf4b9ed4d9935df86a5f89d596e91efacc",
+  "frozenTree": "b63542bcf619477e3dd6a5a6d4f0eccb933bb4c7",
+  "gameVersion": "0.1.116-alpha",
+  "validationMode": "Local archive working tree; direct Node 22.16.0 and TypeScript 5.8.3 transpileModule loader, not locked production TS7/tsx gate",
+  "geometryCounts": {
+    "BLOCKED_DEPENDENCY": 87,
+    "PASS": 44
+  },
+  "results": [
+    {
+      "path": "tests/adaptive-median-caps.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/adaptive-median-caps.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/albert-frontage-repair.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/albert-frontage-repair.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.<anonymous> (node:internal/modules/esm/worker:160:5)\n    at process.emit (node:events:518:28) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/albert-street-evidence.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/albert-street-evidence.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.<anonymous> (node:internal/modules/esm/worker:160:5)\n    at process.emit (node:events:518:28) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/archived-subsurface-migration.ts",
+      "status": "PASS",
+      "exit": 0,
+      "output": "923 exact buried source migrations, 48 buried-only overview records, stale evidence and exposed occupancy controls PASS\n",
+      "attempt": "continuation-17 local execution"
+    },
+    {
+      "path": "tests/bridge-parity.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/bridge-parity.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/building-concave-stairs.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/src/planet/buildingStairFootprint.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/building-construction-policy.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/src/planet/buildingInteriorShell.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/building-corridor-clearance.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/building-corridor-clearance.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.<anonymous> (node:internal/modules/esm/worker:160:5)\n    at process.emit (node:events:518:28) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/building-footprint-index.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/src/planet/buildingStairFootprint.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/building-foundation-skirt.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/src/planet/buildingInteriorShell.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/building-ground-access.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/src/planet/buildingGradeSampling.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/building-multi-storeys.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/building-multi-storeys.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/building-native-entry-mesh.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/src/planet/buildingInteriorShell.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/building-native-entry.ts",
+      "status": "PASS",
+      "exit": 0,
+      "output": "Mapped entry source offset, native wall normalization, dimension/restriction controls and exact dry threshold samples PASS\n",
+      "attempt": "continuation-17 local execution"
+    },
+    {
+      "path": "tests/building-openings.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/building-openings.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.<anonymous> (node:internal/modules/esm/worker:160:5)\n    at process.emit (node:events:518:28) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/building-ridge-roofs.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/building-ridge-roofs.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.<anonymous> (node:internal/modules/esm/worker:160:5)\n    at process.emit (node:events:518:28) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/building-roof-parity.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/building-roof-parity.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/building-room-partitions.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/building-room-partitions.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/building-two-storeys.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/building-two-storeys.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/camera-clearance.ts",
+      "status": "PASS",
+      "exit": 0,
+      "output": "Finite camera clearance, altitude, contraction and inactive registry verified\n",
+      "attempt": "continuation-17 local execution"
+    },
+    {
+      "path": "tests/channel-road-continuity.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/channel-road-continuity.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.<anonymous> (node:internal/modules/esm/worker:160:5)\n    at process.emit (node:events:518:28) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/character-flight.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/character-flight.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/chunk-traversal.ts",
+      "status": "PASS",
+      "exit": 0,
+      "output": "Continuous cross-boundary road support, railing, building and unload checks passed\n",
+      "attempt": "continuation-17 local execution"
+    },
+    {
+      "path": "tests/civil-area-partition.ts",
+      "status": "PASS",
+      "exit": 0,
+      "output": "Civil area partition PASS: exact 120m\u00b2 union, 8m\u00b2 refuge, retained road area, duplicate and conflict controls\n",
+      "attempt": "continuation-17 local execution"
+    },
+    {
+      "path": "tests/civil-bounded-index.ts",
+      "status": "PASS",
+      "exit": 0,
+      "output": "Civil bounds: 183 indexed versus exact scan queries PASS\n",
+      "attempt": "continuation-17 local execution"
+    },
+    {
+      "path": "tests/civil-corridor-integration.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/civil-corridor-integration.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/civil-finish-paint.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/src/planet/chunkGeometryUtils.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/civil-ground-grid-partition.ts",
+      "status": "PASS",
+      "exit": 0,
+      "output": "Civil ground grid partition PASS: preserved 3D area and seven support grades, exact shared seams, one-owner vertical walls, stable source identity\n",
+      "attempt": "continuation-17 local execution"
+    },
+    {
+      "path": "tests/civil-ground-replacement.ts",
+      "status": "PASS",
+      "exit": 0,
+      "output": "Civil ground replacement PASS: 112m\u00b2 native surface, explicit 8m\u00b2 opening, four support heights, two absent probes, legacy walls/paint removed, protected/missing/conflicting scope and geometry controls\n",
+      "attempt": "continuation-17 local execution"
+    },
+    {
+      "path": "tests/civil-native-occupancy.ts",
+      "status": "PASS",
+      "exit": 0,
+      "output": "Native occupancy PASS: actual pavement extent, true opening, finite corners and radius, legacy road/building/water controls\n",
+      "attempt": "continuation-17 local execution"
+    },
+    {
+      "path": "tests/civil-ownership-repair.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/civil-ownership-repair.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/civil-physical-footprints.ts",
+      "status": "PASS",
+      "exit": 0,
+      "output": "Civil finite footprints PASS: concave mapped area, shared bent sections, explicit crossing admission, two-carriageway paint, grade and unknown-source negatives\n",
+      "attempt": "continuation-17 local execution"
+    },
+    {
+      "path": "tests/civil-physical-surfaces.ts",
+      "status": "PASS",
+      "exit": 0,
+      "output": "Civil physical surfaces PASS: 120m\u00b2 native mesh, 9 render/support probes, ramp grades, T-junction, real opening, replacement and negative controls\n",
+      "attempt": "continuation-17 local execution"
+    },
+    {
+      "path": "tests/civil-relation-planning.ts",
+      "status": "PASS",
+      "exit": 0,
+      "output": "Civil multipolygon plan PASS: 93m\u00b2, two outer areas and 16m\u00b2 interior hole; negative controls passed\n",
+      "attempt": "continuation-17 local execution"
+    },
+    {
+      "path": "tests/civil-relations.mjs",
+      "status": "PASS",
+      "exit": 0,
+      "output": "Civil relation member assembly, independent coverage and persisted validation PASS\n",
+      "attempt": "continuation-17 local execution"
+    },
+    {
+      "path": "tests/civil-reviewed-ground.ts",
+      "status": "PASS",
+      "exit": 0,
+      "output": "Reviewed ground integration PASS: source-to-mesh 120m2, 3 support and 1 absence probes, explicit grades, CLI, atomic attachment, actual patched builder/validator, deterministic rebuild; stale archive and rehashed source rejected\n",
+      "attempt": "continuation-17 local execution"
+    },
+    {
+      "path": "tests/civil-roundabout-holes.ts",
+      "status": "PASS",
+      "exit": 0,
+      "output": "Civil roundabout holes PASS: 205m\u00b2 irregular circulation, 5 support and 4 absence probes, invalid hole controls\n",
+      "attempt": "continuation-17 local execution"
+    },
+    {
+      "path": "tests/civil-source-evidence.mjs",
+      "status": "PASS",
+      "exit": 0,
+      "output": "Civil source evidence and finite chunk coverage fixtures PASS\nCivil persisted evidence validation fixtures PASS\n",
+      "attempt": "continuation-17 local execution"
+    },
+    {
+      "path": "tests/coastal-building-ground.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/coastal-building-ground.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.<anonymous> (node:internal/modules/esm/worker:160:5)\n    at process.emit (node:events:518:28) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/compact-roundabout-ownership.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/compact-roundabout-ownership.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/complex-divider-polygons.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/complex-divider-polygons.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.<anonymous> (node:internal/modules/esm/worker:160:5)\n    at process.emit (node:events:518:28) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/compound-building-massing.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/compound-building-massing.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.<anonymous> (node:internal/modules/esm/worker:160:5)\n    at process.emit (node:events:518:28) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/construction-elevation-dependencies.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/src/planet/buildingInteriorShell.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/corridor-reconstruction.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/src/planet/chunkGeometryUtils.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/covered-culvert-surface.ts",
+      "status": "PASS",
+      "exit": 0,
+      "output": "Covered culvert exact source restoration, explicit-evidence precedence and competing exposed-channel ranking PASS\n",
+      "attempt": "continuation-17 local execution"
+    },
+    {
+      "path": "tests/covered-waterway-overview.mjs",
+      "status": "PASS",
+      "exit": 0,
+      "output": "Covered overview exact migration, exposed ownership and immutable input PASS\n",
+      "attempt": "continuation-17 local execution"
+    },
+    {
+      "path": "tests/curb-finish-policy.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/curb-finish-policy.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.<anonymous> (node:internal/modules/esm/worker:160:5)\n    at process.emit (node:events:518:28) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/curved-road-continuation.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/curved-road-continuation.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/dimensional-inspection.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/src/planet/chunkGeometryUtils.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/divider-area-reconstruction.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/divider-area-reconstruction.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.<anonymous> (node:internal/modules/esm/worker:160:5)\n    at process.emit (node:events:518:28) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/divider-road-edge-reconstruction.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/divider-road-edge-reconstruction.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.<anonymous> (node:internal/modules/esm/worker:160:5)\n    at process.emit (node:events:518:28) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/downtown-scale.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/downtown-scale.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/drain-cover-continuity.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/drain-cover-continuity.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/dump-truck.ts",
+      "status": "PASS",
+      "exit": 0,
+      "output": "Dump truck mass, load acceleration, stopping, reverse, steering, grade, geographic distance and prop clearance verified { stoppingM: 33.64073580217903, loadedSpeed: 13.693642231859487 }\nTruck registry fit, safe spawn, narrow-road rejection, parked collision and explicit road width verified\n",
+      "attempt": "continuation-17 local execution"
+    },
+    {
+      "path": "tests/finite-channel-ownership.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/src/planet/chunkGeometryUtils.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/finite-sidewalk-polygon-mesh.ts",
+      "status": "PASS",
+      "exit": 0,
+      "output": "Finite sidewalk polygon: 6.500m\u00b2 retained (2.5m\u00b2 more than station cut), 16 wall triangles, 0.353m\u00b2 clipped paint; grade, support, hard-cut and stale-chart controls PASS\n",
+      "attempt": "continuation-17 local execution"
+    },
+    {
+      "path": "tests/finite-sidewalk-vehicle-cuts.ts",
+      "status": "PASS",
+      "exit": 0,
+      "output": "Native full-chunk controlled grade: polygon-only 0.2598m\u00b2 restored, 22 independent supported witnesses\nNative full-chunk controlled grade: 0.646m recovered Cleghorn sidewalk; sampled road rise 0.000m over 5.821m; 15 positive, 12 negative, 7 numeric mesh/support probes; 547 eligible source roads\nNative full-chunk archived grade: polygon-only 0.2598m\u00b2 restored, 22 independent supported witnesses\nNative full-chunk numeric polygon audit: 1168 candidate spans, 5895 upward triangle support probes, 11608 non-top triangles; all finite\nNative full-chunk archived grade: 0.646m recovered Cleghorn sidewalk; sampled road rise -0.034m over 5.821m; 15 positive, 12 negative, 7 numeric mesh/support probes; 547 eligible source roads\nOblique miter residual/grade/structure controls PASS (7 positive finite cut pairs)\n",
+      "attempt": "continuation-17 local execution"
+    },
+    {
+      "path": "tests/geodetic-bridge-traversal.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/geodetic-bridge-traversal.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/horizontal-contact-evidence.ts",
+      "status": "PASS",
+      "exit": 0,
+      "output": "Horizontal contact evidence PASS\n",
+      "attempt": "continuation-17 local execution"
+    },
+    {
+      "path": "tests/hotel-crossings.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/hotel-crossings.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/hydrology-metric-scale.ts",
+      "status": "PASS",
+      "exit": 0,
+      "output": "Hydrology physical finite chords, directed coast, high-latitude radius, seam and wide channel PASS; real survey and global topology remain open.\nHydrology candidate reuse, hydration invalidation and oversized envelope coverage PASS\n",
+      "attempt": "continuation-17 local execution"
+    },
+    {
+      "path": "tests/inferred-sidewalk-fragments.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/inferred-sidewalk-fragments.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/inland-terrain-continuity.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/src/planet/terrainTile.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.<anonymous> (node:internal/modules/esm/worker:160:5)\n    at process.emit (node:events:518:28) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/junction-corner-apron.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/junction-corner-apron.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.<anonymous> (node:internal/modules/esm/worker:160:5)\n    at process.emit (node:events:518:28) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/junction-gap-surfaces.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/junction-gap-surfaces.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.<anonymous> (node:internal/modules/esm/worker:160:5)\n    at process.emit (node:events:518:28) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/library-concrete-frontage.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/src/planet/measuredPavementGeometry.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/local-physical-offsets.ts",
+      "status": "PASS",
+      "exit": 0,
+      "output": "Local physical offsets, bounded spawn rings and truck displacement PASS; global topology and actual traversal remain open.\n",
+      "attempt": "continuation-17 local execution"
+    },
+    {
+      "path": "tests/local-terrain-scale.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/local-terrain-scale.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/measured-princess-margaret.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/src/planet/measuredPavementGeometry.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/median-boundary-continuity.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/median-boundary-continuity.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/median-continuity-bounds.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/median-continuity-bounds.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/median-drain-parity.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/median-drain-parity.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.<anonymous> (node:internal/modules/esm/worker:160:5)\n    at process.emit (node:events:518:28) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/median-footprint-index.ts",
+      "status": "PASS",
+      "exit": 0,
+      "output": "Bounded median footprint index: 103 exact ordered brute-force parity queries, oversized and invalid bounds controls PASS\n",
+      "attempt": "continuation-17 local execution"
+    },
+    {
+      "path": "tests/median-owner-continuation.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/median-owner-continuation.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/median-road-footprints.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/median-road-footprints.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/median-station-continuity.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/median-station-continuity.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/median-station-partition.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/median-station-partition.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/median-turf-seams.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/median-turf-seams.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.<anonymous> (node:internal/modules/esm/worker:160:5)\n    at process.emit (node:events:518:28) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/median-way-continuation.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/median-way-continuation.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.<anonymous> (node:internal/modules/esm/worker:160:5)\n    at process.emit (node:events:518:28) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/narrow-median-taper.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/narrow-median-taper.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.<anonymous> (node:internal/modules/esm/worker:160:5)\n    at process.emit (node:events:518:28) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/native-civil-evidence.ts",
+      "status": "PASS",
+      "exit": 0,
+      "output": "w_25976873: prior 50.19m diameter and 9.74m band, 84 native core sectors\nw_376125508: prior 16.72m diameter and 6.23m band, 56 native core sectors\nNative civil source migration PASS: 12 exact ways; 280 mesh/support probes; 34 measured patches; irregular island rejected\n",
+      "attempt": "continuation-17 local execution"
+    },
+    {
+      "path": "tests/native-crossing-ladder.ts",
+      "status": "PASS",
+      "exit": 0,
+      "output": "Native Coney crossing PASS: 4 exact carriageways, 129 paint triangles, 2.2m provisional path width; ladder control area=4.600m\u00b2; no collision mutation\n",
+      "attempt": "continuation-17 local execution"
+    },
+    {
+      "path": "tests/native-crossing-passage.ts",
+      "status": "PASS",
+      "exit": 0,
+      "output": "Native Coney passage PASS: 31 upward mesh/support probes, 429 continuous centerline probes, 31 no-median-support probes, 8 inferred cells, 3.356m\u00b2 native passage removed from divider; no vehicle overlap, controlled grade and estimated widths\nArchived Coney dry passage PASS: 2.029, 2.019, 2.012, 2.001, 1.990, 1.979m; 31 residual triangles; genuine creek remains wet\n",
+      "attempt": "continuation-17 local execution"
+    },
+    {
+      "path": "tests/native-divider-sidewalk-ownership.ts",
+      "status": "PASS",
+      "exit": 0,
+      "output": "controlled {\"sidewalkTops\":26014,\"old\":{\"count\":147,\"sum\":13.095453740024384},\"now\":{\"count\":0,\"sum\":0},\"beforeM2\":21278.608979788623,\"afterM2\":21265.51352836588,\"removedM2\":13.0954514227451}\ncontrolled: divider reservations 26014 -> 211, identical divider plan and owned buffers\ncontrolled: 120 divider support probes, 34 shared measured polygon partitions\narchived {\"sidewalkTops\":26043,\"old\":{\"count\":158,\"sum\":13.505273972125824},\"now\":{\"count\":0,\"sum\":0},\"beforeM2\":21123.422644057595,\"afterM2\":21109.91737240244,\"removedM2\":13.505271655154502}\narchived: divider reservations 26043 -> 239, identical divider plan and owned buffers\narchived: 120 divider support probes, 34 shared measured polygon partitions\nArchived building exclusion admission: 172421 records, zero errors (existing small-ring gate retained)\n",
+      "attempt": "continuation-17 local execution"
+    },
+    {
+      "path": "tests/north-front-landing.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/src/planet/chunkGeometryUtils.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/north-front-real-crossing.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/north-front-real-crossing.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.<anonymous> (node:internal/modules/esm/worker:160:5)\n    at process.emit (node:events:518:28) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/north-front-traversal.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/north-front-traversal.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/north-front-truck.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/src/planet/chunkGeometryUtils.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/ordinary-divider-polygons.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/ordinary-divider-polygons.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/osm-pbf-extraction.mjs",
+      "status": "PASS",
+      "exit": 0,
+      "output": "Actual PBF decoder/extractor PASS: raw + zlib, signed offsets, native tags/precision, cycleway, cross-cell canals, complete local areas, untagged relation members, architecture, shared entrance identity/dimensions lossless catalogue round-trip, conflict and rehashed membership rejection, and four corrupt-input controls\n",
+      "attempt": "continuation-17 local execution"
+    },
+    {
+      "path": "tests/paired-carriageway-paint.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/paired-carriageway-paint.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at MessagePort.handleMessage (node:internal/modules/esm/worker:199:24)\n    at [nodejs.internal.kHybridDispatch] (node:internal/event_target:827:20)\n    at MessagePort.<anonymous> (node:internal/per_context/messageport:23:28) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/paired-median-edge-fit.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/paired-median-edge-fit.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.<anonymous> (node:internal/modules/esm/worker:160:5)\n    at process.emit (node:events:518:28) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/path-curve-continuity.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/src/planet/measuredPavementGeometry.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/physical-corridor-surfaces.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/physical-corridor-surfaces.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/princess-margaret-terminal.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/princess-margaret-terminal.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.<anonymous> (node:internal/modules/esm/worker:160:5)\n    at process.emit (node:events:518:28) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/reality-first.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/src/planet/chunkGeometryUtils.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/recorded-dry-ground-policy.ts",
+      "status": "PASS",
+      "exit": 0,
+      "output": "Recorded dry-ground policy PASS: unchanged heights clear contradictory mask, existing bounds and creek negative control retained\n",
+      "attempt": "continuation-17 local execution"
+    },
+    {
+      "path": "tests/recorded-dry-ground.ts",
+      "status": "PASS",
+      "exit": 0,
+      "output": "Later recorded route: 4 dry witnesses, 4 mapped wet witnesses excluded from dry assertions\nRecorded dry-ground archived DEM witnesses 5; retained mapped creek\n",
+      "attempt": "continuation-17 local execution"
+    },
+    {
+      "path": "tests/resident-civil-crossings.ts",
+      "status": "PASS",
+      "exit": 0,
+      "output": "Resident civil crossings PASS: cross-chunk evidence, 8m\u00b2 actual pavement paint, no median/bridge/interior support, grade/unknown negatives\n",
+      "attempt": "continuation-17 local execution"
+    },
+    {
+      "path": "tests/ribbon-boundary-join.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/ribbon-boundary-join.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.<anonymous> (node:internal/modules/esm/worker:160:5)\n    at process.emit (node:events:518:28) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/road-dimension-policy.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/src/planet/chunkGeometryUtils.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.<anonymous> (node:internal/modules/esm/worker:160:5)\n    at process.emit (node:events:518:28) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/road-geometry-ownership.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/src/planet/measuredPavementGeometry.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.<anonymous> (node:internal/modules/esm/worker:160:5)\n    at process.emit (node:events:518:28) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/road-grade-continuity.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/road-grade-continuity.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/road-ownership.ts",
+      "status": "PASS",
+      "exit": 0,
+      "output": "North Front Street has one deterministic owner; ownership transfers on unload.\n",
+      "attempt": "continuation-17 local execution"
+    },
+    {
+      "path": "tests/road-paint-junction-parity.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/road-paint-junction-parity.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/road-semantics.mjs",
+      "status": "PASS",
+      "exit": 0,
+      "output": "Road semantics and milepost provenance fixtures verified\n",
+      "attempt": "continuation-17 local execution"
+    },
+    {
+      "path": "tests/road-surface-appearance.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/src/planet/measuredPavementGeometry.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/road-surface-parity.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/road-surface-parity.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/road-width-defaults.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/road-width-defaults.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/roundabout-approach-sidewalks.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/roundabout-approach-sidewalks.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/roundabout-approach-widths.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/roundabout-approach-widths.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.<anonymous> (node:internal/modules/esm/worker:160:5)\n    at process.emit (node:events:518:28) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/roundabout-curves.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/roundabout-curves.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.<anonymous> (node:internal/modules/esm/worker:160:5)\n    at process.emit (node:events:518:28) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/search-dedup.ts",
+      "status": "PASS",
+      "exit": 0,
+      "output": "Search preserves distinct source identities.\n",
+      "attempt": "continuation-17 local execution"
+    },
+    {
+      "path": "tests/settlement-ground-scale.ts",
+      "status": "PASS",
+      "exit": 0,
+      "output": "Settlement ground chart and occupancy physical offsets PASS; fallback layout survey and browser parity remain open.\n",
+      "attempt": "continuation-17 local execution"
+    },
+    {
+      "path": "tests/short-median-continuity.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/short-median-continuity.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/sidewalk-continuation.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/sidewalk-continuation.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/sidewalk-corner-returns.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/sidewalk-corner-returns.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/site-source-evidence.mjs",
+      "status": "PASS",
+      "exit": 0,
+      "output": "Native architecture/water source evidence PASS: original parts, entrances, indoor levels, wetland distinction, relation holes and negative controls\n",
+      "attempt": "continuation-17 local execution"
+    },
+    {
+      "path": "tests/split-roundabout-ownership.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/split-roundabout-ownership.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.<anonymous> (node:internal/modules/esm/worker:160:5)\n    at process.emit (node:events:518:28) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/storey-mask-repair.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/src/planet/buildingInteriorShell.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/street-frontage-median.ts",
+      "status": "PASS",
+      "exit": 0,
+      "output": "Finite street-facing facade, transverse median opening and archived Leo Bradley junction source PASS; live traversal OPEN\n",
+      "attempt": "continuation-17 local execution"
+    },
+    {
+      "path": "tests/swing-bridge-assembly.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/src/planet/chunkGeometryUtils.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/terrain-atlas-query-parity.ts",
+      "status": "PASS",
+      "exit": 0,
+      "output": "Terrain height parity (cold/hydrated incl. actual Macal), exact viewport projection, stationary-marker invalidation PASS; browser timing OPEN.\n",
+      "attempt": "continuation-17 local execution"
+    },
+    {
+      "path": "tests/terrain-coverage.ts",
+      "status": "PASS",
+      "exit": 0,
+      "output": "Terrain coverage: cold, partial, full, eviction, culling, hysteresis and budget verified\n",
+      "attempt": "continuation-17 local execution"
+    },
+    {
+      "path": "tests/terrain-source-detail.mjs",
+      "status": "PASS",
+      "exit": 0,
+      "output": "Terrain source resolution, cross-tile interpolation and immutable archive fixtures PASS\n",
+      "attempt": "continuation-17 local execution"
+    },
+    {
+      "path": "tests/urban-detail-repair.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/urban-detail-repair.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.<anonymous> (node:internal/modules/esm/worker:160:5)\n    at process.emit (node:events:518:28) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/urban-engine-continuity.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/src/planet/terrainTile.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/waterway-precedence.ts",
+      "status": "PASS",
+      "exit": 0,
+      "output": "Northside Canal exact overview/detail match; detailed precedence in both hydration orders\n",
+      "attempt": "continuation-17 local execution"
+    },
+    {
+      "path": "tests/waterway-rail-policy.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/src/planet/chunkGeometryUtils.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/widening-dividers.ts",
+      "status": "BLOCKED_DEPENDENCY",
+      "exit": 1,
+      "output": "\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nError: Cannot find package '/mnt/data/10-99_worktree/node_modules/three/index.js' imported from /mnt/data/10-99_worktree/tests/widening-dividers.ts\n    at legacyMainResolve (node:internal/modules/esm/resolve:204:26)\n    at packageResolve (node:internal/modules/esm/resolve:778:12)\n    at moduleResolve (node:internal/modules/esm/resolve:854:18)\n    at defaultResolve (node:internal/modules/esm/resolve:984:11)\n    at nextResolve (node:internal/modules/esm/hooks:748:28)\n    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)\n    at handleMessage (node:internal/modules/esm/worker:199:24)\n    at Immediate.checkForMessages (node:internal/modules/esm/worker:141:28)\n    at process.processImmediate (node:internal/timers:485:21) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0\n",
+      "attempt": "continuation-13 local execution"
+    },
+    {
+      "path": "tests/world-metric-scale.ts",
+      "status": "PASS",
+      "exit": 0,
+      "output": "WORLD_METRIC {\"lat\":0,\"metersPerLat\":110574.27582159435,\"metersPerLon\":111319.49079327357}\nWORLD_METRIC {\"lat\":17.4956,\"metersPerLat\":110674.70416802588,\"metersPerLon\":106201.98861666466}\nWORLD_METRIC {\"lat\":45,\"metersPerLat\":111131.77741417562,\"metersPerLon\":78846.83509397812}\nWORLD_METRIC {\"lat\":60,\"metersPerLat\":111412.28745777943,\"metersPerLon\":55800.001572436144}\nWORLD_METRIC {\"lat\":80,\"metersPerLat\":111659.94041422333,\"metersPerLon\":19393.48552813215}\nWORLD_METRIC {\"lat\":89,\"metersPerLat\":111693.6356386667,\"metersPerLon\":1949.3267271149064}\nWorld local metric regression PASS; survey, vertical datum and global chart topology remain open.\n",
+      "attempt": "continuation-17 local execution"
+    }
+  ],
+  "releaseVersion": "PASS",
+  "packagedWorld": "PASS: 6 manifest artifacts, 5382 chunk records, 0 failures; 104 world files unchanged",
+  "strictSubset": "PASS five reconciled source evidence roots; expanded 11-root check BLOCKED_DEPENDENCY",
+  "npmOffline": "npm error code ENOTCACHED\nnpm error request to https://registry.npmjs.org/yoga-layout/-/yoga-layout-3.2.1.tgz failed: cache mode is 'only-if-cached' but no cached response is available.\nnpm error A complete log of this run can be found in: /home/oai/.npm/_logs/2026-12-01T22_26_00_495Z-debug-0.log\n",
+  "npmOnline": "Attempt timed out after 20 seconds. Explicit DNS lookup registry.npmjs.org returned EAI_AGAIN.",
+  "lint": "\n> 10-99@0.1.116-alpha lint\n> tsc --noEmit\n\nerror TS2688: Cannot find type definition file for 'dom-speech-recognition'.\n  The file is in the program because:\n    Entry point of type library 'dom-speech-recognition' specified in compilerOptions\nerror TS2688: Cannot find type definition file for 'node'.\n  The file is in the program because:\n    Entry point of type library 'node' specified in compilerOptions\ntsconfig.json(6,46): error TS6046: Argument for '--lib' option must be: 'es5', 'es6', 'es2015', 'es7', 'es2016', 'es2017', 'es2018', 'es2019', 'es2020', 'es2021', 'es2022', 'es2023', 'es2024', 'esnext', 'dom', 'dom.iterable', 'dom.asynciterable', 'webworker', 'webworker.importscripts', 'webworker.iterable', 'webworker.asynciterable', 'scripthost', 'es2015.core', 'es2015.collection', 'es2015.generator', 'es2015.iterable', 'es2015.promise', 'es2015.proxy', 'es2015.reflect', 'es2015.symbol', 'es2015.symbol.wellknown', 'es2016.array.include', 'es2016.intl', 'es2017.arraybuffer', 'es2017.date', 'es2017.object', 'es2017.sharedmemory', 'es2017.string', 'es2017.intl', 'es2017.typedarrays', 'es2018.asyncgenerator', 'es2018.asynciterable', 'es2018.intl', 'es2018.promise', 'es2018.regexp', 'es2019.array', 'es2019.object', 'es2019.string', 'es2019.symbol', 'es2019.intl', 'es2020.bigint', 'es2020.date', 'es2020.promise', 'es2020.sharedmemory', 'es2020.string', 'es2020.symbol.wellknown', 'es2020.intl', 'es2020.number', 'es2021.promise', 'es2021.string', 'es2021.weakref', 'es2021.intl', 'es2022.array', 'es2022.error', 'es2022.intl', 'es2022.object', 'es2022.string', 'es2022.regexp', 'es2023.array', 'es2023.collection', 'es2023.intl', 'es2024.arraybuffer', 'es2024.collection', 'es2024.object', 'es2024.promise', 'es2024.regexp', 'es2024.sharedmemory', 'es2024.string', 'esnext.array', 'esnext.collection', 'esnext.symbol', 'esnext.asynciterable', 'esnext.intl', 'esnext.disposable', 'esnext.bigint', 'esnext.string', 'esnext.promise', 'esnext.weakref', 'esnext.decorators', 'esnext.object', 'esnext.regexp', 'esnext.iterator', 'esnext.float16', 'decorators', 'decorators.legacy'.\n",
+  "productionBuild": "\n> 10-99@0.1.116-alpha build\n> vite build\n\nsh: 1: vite: not found\n",
+  "realPbf": "PASS \u2014 actual user-supplied PBF decoded, deduplicated catalogue written, independently reopened and verified; physical L2 regeneration NOT RUN",
+  "browser": "NOT RUN",
+  "commit": false,
+  "versionChanged": false,
+  "deployed": false,
+  "continuation9RerunCounts": {
+    "BLOCKED_DEPENDENCY": 2,
+    "PASS": 34
+  },
+  "continuation9": {
+    "scope": "Mapped building entrance capture, shared aperture integration, typed unsafe-grade gate",
+    "directTypeStripAttempt": "Failed to elide a pre-existing ArchitecturalStyle type import; rerun with existing transpileModule loader PASS",
+    "strictSubset": "PASS (4 source roots, TypeScript 5.8.3; no dependency stubs)",
+    "targetedBuildingTypecheck": "BLOCKED (missing three and consequent inference diagnostics in existing buildingStairFootprint.ts; no production compiler)",
+    "dependencyDNSRecheck": "registry.npmjs.org resolution unsuccessful",
+    "sourcePbf": "Not present in /mnt/data",
+    "worldIntegrity": "PASS \u2014 6 artifacts, 5382 chunks",
+    "releaseIdentity": "PASS \u2014 0.1.116-alpha",
+    "remoteHead": "27ccd8bf4b9ed4d9935df86a5f89d596e91efacc",
+    "browser": "NOT RUN",
+    "fullBuild": "BLOCKED",
+    "realLocationAcceptance": "NOT VERIFIED"
+  },
+  "continuation10": {
+    "status": "VALIDATED_SOURCE_CATALOGUE_ONLY",
+    "source": {
+      "relPath": "objects/5e/5e6c50552ec723d74ab07d9690f0a4132a2429845b43460315a617011d5ae839.osm.pbf",
+      "sha256": "5e6c50552ec723d74ab07d9690f0a4132a2429845b43460315a617011d5ae839",
+      "byteSize": 18295861,
+      "provenance": "user-supplied PBF; provider and survey accuracy not independently authenticated",
+      "originalName": "belize-261130.osm(1).pbf",
+      "license": "ODbL for OpenStreetMap data; attribution \u00a9 OpenStreetMap contributors"
+    },
+    "stats": {
+      "nodesParsed": 2975577,
+      "waysParsed": 282307,
+      "roads": 38311,
+      "bridges": 601,
+      "buildings": 172421,
+      "waterways": 15324,
+      "naturalAreas": 45262,
+      "coastlines": 2202,
+      "pois": 3137,
+      "places": 819,
+      "peaks": 139,
+      "civilSourceRecords": 955,
+      "civilIncompleteRecords": 0,
+      "civilUnlocatedRecords": 0,
+      "roadPartialWays": 0,
+      "siteSourceRecords": 188273,
+      "siteIncompleteRecords": 0,
+      "siteUnlocatedRecords": 0,
+      "buildingIncompleteOutlines": 0,
+      "naturalIncompleteAreas": 4
+    },
+    "chunkCount": 5498,
+    "unique": {
+      "roads": 38311,
+      "buildings": 172421,
+      "waterways": 17526,
+      "naturalAreas": 45262,
+      "pois": 4095,
+      "civilFeatures": 955,
+      "siteFeatures": 188273
+    },
+    "membershipCounts": {
+      "roads": 47575,
+      "buildings": 172421,
+      "waterways": 28702,
+      "naturalAreas": 45262,
+      "pois": 4095,
+      "civilFeatures": 1005,
+      "siteFeatures": 196775
+    },
+    "catalogueBytes": 307343611,
+    "sourceManifestSha256": "43fe2de950cf52bfdc24fc4435d0442037ef2a0da8507b2b9e59d130cad254ce",
+    "rawRepeatedFeatureBytesMeasured": 722548009,
+    "rawRepeatedSiteBytesMeasured": 508055892,
+    "siteCatalogueBytes": 135787310,
+    "physicalWorldRegeneration": "NOT_RUN",
+    "actualSourceValidation": "PASS",
+    "originalCombinedRun": "TIMEOUT_AFTER_CATALOGUE_WRITE; separate validator PASS; validated candidate moved to source-only directory",
+    "newProcessIsolatedCLI": "synthetic binary fixture PASS; full country invocation not rerun",
+    "productionPackIntegration": "NOT_IMPLEMENTED_FOR_CATALOGUE; current world builder still uses original embedded evidence arrays",
+    "existingPublishedFilesUnchanged": 104,
+    "dependencyGate": "BLOCKED; prior missing Three.js/TS7/npm dependencies; not rerun this continuation",
+    "elevationArchive": "NOT_ACQUIRED",
+    "priorityLocationsAccepted": 0
+  },
+  "continuation11": {
+    "reexecuted": 35,
+    "pass": 35,
+    "actualCatalogueMaterialization": "PASS",
+    "fullProductionBuild": "BLOCKED_DEPENDENCY",
+    "renderer": "NOT RUN"
+  },
+  "continuation12": {
+    "attempted": 43,
+    "pass": 38,
+    "blockedDependency": 5,
+    "priorBlockedNotRerun": 83,
+    "nativeConeyPassage": {
+      "meshSupportProbes": 31,
+      "centerlineProbes": 429,
+      "negativeMedianProbes": 31,
+      "medianAreaRemovedM2": 3.356,
+      "controlledGrade": true,
+      "archivedGradeAdmitted": true,
+      "archivedNodeElevationsM": [
+        2.029,
+        2.019,
+        2.012,
+        2.001,
+        1.99,
+        1.979
+      ],
+      "originalNorthEndpointM": -0.75,
+      "sourceEnclosure": "osm_tunnel:culvert",
+      "residualTriangles": 31
+    },
+    "fullCatalogue": {
+      "chunks": 5498,
+      "overviewBefore": 928,
+      "overviewAfter": 880,
+      "manifestSha256": "43fe2de950cf52bfdc24fc4435d0442037ef2a0da8507b2b9e59d130cad254ce"
+    },
+    "expandedTypecheck": "BLOCKED_DEPENDENCY exit 2; see uncommitted-continuation12-typecheck.txt",
+    "fullProductionBuild": "BLOCKED_DEPENDENCY",
+    "renderer": "NOT RUN",
+    "locationAcceptance": "NOT VERIFIED"
+  },
+  "continuation13": {
+    "attempted": 127,
+    "pass": 40,
+    "blockedDependency": 87,
+    "assertionFailures": 0,
+    "nativeCivilEvidence": {
+      "sourceWays": 12,
+      "roundaboutSectors": 140,
+      "meshSupportProbes": 280,
+      "measuredPavementPatches": 34,
+      "controlledGradeM": 2,
+      "completeLocationTest": false
+    },
+    "expandedTypecheck": "BLOCKED_DEPENDENCY exit 2; missing Three.js declarations",
+    "evidenceTypecheck": "PASS exit 0",
+    "packagedWorld": "PASS 6 artifacts / 5382 records",
+    "releaseVersion": "PASS 0.1.116-alpha",
+    "productionBuild": "BLOCKED_DEPENDENCY (not rerun)",
+    "browser": "NOT RUN",
+    "locationAcceptance": "NOT VERIFIED"
+  },
+  "continuation14": {
+    "attempted": 42,
+    "thisAttemptCounts": {
+      "PASS": 42
+    },
+    "previouslyBlockedNotRerun": 87,
+    "productionBuild": "BLOCKED_DEPENDENCY (not rerun)",
+    "browser": "NOT RUN",
+    "locationAcceptance": "NOT VERIFIED",
+    "cleghorn": {
+      "segmentM": 5.821,
+      "restoredSidewalkM": 0.646,
+      "oldArchivedRiseM": 2.137,
+      "correctedArchivedRiseM": -0.034,
+      "positiveProbesPerCase": 15,
+      "negativeProbesPerCase": 12,
+      "centroidProbesPerCase": 4,
+      "cases": 2,
+      "completeLocationTest": false
+    },
+    "archivedBuriedRecords": 923,
+    "buriedOnlyOverviewSignatures": 48,
+    "generatedDataReproducibility": "PASS",
+    "evidenceTypecheck": "PASS exit 0",
+    "expandedTypecheck": "BLOCKED_DEPENDENCY exit 2; missing Three.js declarations",
+    "packagedWorld": "PASS 6 artifacts / 5382 records",
+    "releaseVersion": "PASS 0.1.116-alpha",
+    "remoteHead": "27ccd8bf4b9ed4d9935df86a5f89d596e91efacc"
+  },
+  "continuation15": {
+    "attempted": 43,
+    "thisAttemptCounts": {
+      "PASS": 43
+    },
+    "previouslyBlockedNotRerun": 87,
+    "productionBuild": "BLOCKED_DEPENDENCY (not rerun)",
+    "browser": "NOT RUN",
+    "locationAcceptance": "NOT VERIFIED",
+    "nativePolygonAudit": {
+      "candidateSpans": 1168,
+      "upwardTriangleSupportProbes": 5895,
+      "nonTopTriangles": 11608,
+      "status": "PASS (numeric emitter, not full renderer or all-location acceptance)",
+      "cleghornAdditionalAreaM2": 0.2598,
+      "newSupportWitnessesPerGradeCase": 22
+    },
+    "expandedTypecheck": "BLOCKED_DEPENDENCY (exit 2, missing Three.js declarations)",
+    "worldIntegrity": "PASS (6 artifacts, 5382 chunk records)",
+    "releaseVersion": "PASS (0.1.116-alpha)"
+  },
+  "continuation16": {
+    "attempted": 44,
+    "thisAttemptCounts": {
+      "PASS": 44
+    },
+    "previouslyBlockedNotRerun": 87,
+    "productionBuild": "BLOCKED_DEPENDENCY (not rerun)",
+    "browser": "NOT RUN",
+    "locationAcceptance": "NOT VERIFIED"
+  },
+  "continuation17": {
+    "attempted": 44,
+    "durationSeconds": 30.496,
+    "productionValidation": "BLOCKED; npm dependencies missing",
+    "notes": "87 prior dependency-blocked suites not rerun; actual native optimized/unoptimized plan compared exactly"
+  }
+}

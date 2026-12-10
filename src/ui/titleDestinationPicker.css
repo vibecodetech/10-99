@@ -1,0 +1,33 @@
+/* File: src/ui/titleDestinationPicker.css — title destination form presentation.
+ * Linked by index.html; consumer titleSpawnView.ts; relies on src/index.css design tokens/title layout.
+ * UI only: responsive local scrolling, visible focus, no game geometry or state.
+ * CSS pixels; no network. DOM fixture tests/browser/title_destination_ui.py;
+ * knowledge gameplay.md, CHANGELOG v0.1.126-alpha. Implemented, visual gameplay unverified. */
+.title-overlay { overflow-y: auto; gap: 16px; }
+.title-header, .title-hero, .title-footer { flex-shrink: 0; }
+.title-spawn-view { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.title-destination-picker { grid-column: 1 / -1; display: grid; gap: 6px; min-width: 0; }
+.title-destination-picker label { color: var(--text-secondary); font-size: 11px; }
+.title-country-picker { position: relative; display: grid; gap: 5px; }
+.title-country-row { display: flex; gap: 6px; align-items: center; }
+.title-country-row .ui-input { min-width: 0; flex: 1; }
+.title-country-toggle.btn { padding: 0 12px; height: 36px; flex-shrink: 0; }
+.title-country-list { position: absolute; top: 100%; left: 0; right: 0; z-index: 5; max-height: 180px; overflow-y: auto; background: #101620; border: 1px solid var(--border-strong); border-radius: 6px; box-shadow: 0 8px 24px #0009; }
+.title-country-option { font-size: 13px; padding: 8px 12px; cursor: pointer; }
+.title-country-option:hover, .title-country-option[aria-selected='true'] { background: var(--surface-elevated); color: var(--accent-amber); }
+.title-country-list[hidden], .title-country-picker [hidden] { display: none; }
+.title-destination-filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(110px, 0.5fr); gap: 8px; }
+.title-destination-list { width: 100%; min-width: 0; padding: 4px; border-radius: 6px; border: 1px solid var(--border-hairline); color: var(--text-primary); background: #0a0e14; font: 12px var(--font-sans); }
+.title-destination-list option { padding: 4px; }
+.title-destination-list:focus-visible, .title-country-toggle:focus-visible, .title-destination-pagination button:focus-visible { outline: 2px solid var(--accent-amber); outline-offset: 2px; }
+.title-destination-pagination { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.title-destination-pagination .btn { height: 26px; padding: 0 8px; font-size: 11px; }
+.title-destination-status { font-size: 11px; color: var(--text-secondary); flex: 1; }
+.title-spawn-label { color: var(--accent-amber); text-align: right; overflow-wrap: anywhere; max-width: 65%; }
+.title-spawn-view button:disabled { opacity: .45; cursor: not-allowed; }
+.title-spawn-view .field-group { min-width: 0; }
+@media (max-width: 550px) {
+  .title-header { flex-wrap: wrap; gap: 8px; }
+  .title-meta { flex-wrap: wrap; }
+  .title-destination-filters { grid-template-columns: 1fr; }
+}

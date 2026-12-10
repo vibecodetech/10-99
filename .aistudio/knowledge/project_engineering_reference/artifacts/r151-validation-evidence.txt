@@ -1,0 +1,26 @@
+R151 scoped validation evidence — 2026-12-10
+Baseline R150 exact GitHub branch b1c782b945b6e77f950600b0f38ee74bb2e008d5; tree d41089c062b69f7c5a8008c5856ad79bb66455fd.
+Cloudflare preview exact SHA build fae6fc19-0df5-41a2-bc5f-87f8b97e187c success 2026-12-10T11:05:16.204Z.
+Node v22.16.0 (not pinned 22.23.5).
+Baseline exact local blobs:
+246e471ec613b9cca85cfd261ee96348aedc9760 scripts/validateReleaseLedgers.mjs
+36da6c159b71dab7dd15e41f31fa5cfc92f73e3d scripts/validateReleaseNotes.mjs
+8aa64e54449f5d5ffe8d9c60d92bf36220a7ae30 scripts/validateReleaseVersion.mjs
+Baseline node tests/release-heading-admission.mjs EXIT 1:
+AssertionError [ERR_ASSERTION]: Missing expected exception: indented stale canonical
+    at file:///mnt/data/r151-work/tests/release-heading-admission.mjs:36:14
+  actual: undefined, expected: undefined, operator: 'throws'
+Repaired node tests/release-heading-admission.mjs EXIT 0:
+R151 heading admission PASS: 34 rejection assertions, 4 positive assertions
+Exact inherited tests/release-ledgers.mjs blob 3525dabd00cde18103f5de807e3f6b4b85edc65e:
+Release ledger PASS: 15 rejection controls, 2 positive controls
+Node --check five scoped files PASS; git diff --check PASS for tracked source changes.
+Tested local / staged GitHub blob parity:
+33c1822928d6c91c5b647eca3362a7d828c1d243 scripts/releaseHeadingAdmission.mjs
+619b4dd055577ea7b6ec2dbf0e9a5669718fa928 scripts/validateReleaseLedgers.mjs
+a6bd3e12842736cf7765a932129838e386427ba1 scripts/validateReleaseNotes.mjs
+4671507991b6d63050bebc601e331384b4dfd2f9 scripts/validateReleaseVersion.mjs
+b8bf9b9eed878e82bf7a1a7114424c706a0c4ac0 tests/release-heading-admission.mjs
+36cbea469c456c242fd63757ae360e2d97f9d561 package.json (registered new test; full npm chain NOT RUN)
+Source-only staged tree 07acd686e128c38ab907bbacddebbefb660fa22d.
+Git direct and served release DNS failed; full local checkout and full release/physical tests not run.

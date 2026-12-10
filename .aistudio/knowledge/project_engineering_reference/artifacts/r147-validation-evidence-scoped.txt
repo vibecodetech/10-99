@@ -1,0 +1,21 @@
+R147 validation record, 2026-12-09
+GitHub head R144 eb672707cdfa2aefc30fe6224df9a17bf7758a4f; push workflow runs response []. No fresh Cloudflare receipt.
+R146 archive SHA256 manifest: 33/33 PASS.
+Fresh R146 catalogue tests: catalogue-admission-identity, catalogue-bounded-admission, catalogue-json, catalogue-path-admission PASS. Inherited R146 standalone notes/Chromium PASS.
+R146 reproduced: future 99.0.0-alpha historical entry admitted; coherent next version caused hardcoded test mismatch. R145 [Unreleased] caused real version gate mismatch. Corrected all three.
+Exact preimage Git hashes (local git hash-object == remote):
+src/ui/hudController.ts a0eb21e0f47453641815df0b1da816ae4245c3b4
+index.html 298245cb015b31575532bad755050a6506449b90
+tsconfig.json c4ea945df6b91df8e99dd927c9b8020613f19306
+scripts/validateReleaseVersion.mjs c41cf9805b6ca7fdf26f3fdd7bd00b8d7b5f1564
+package.json f976f59baf438774185f7134271dc4226f772b9f
+src/releaseVersion.ts 98b1af3126b398bce35fceb73a3e0d0e4e956095
+Canonical GitHub changelog blob 3e5f89e9539ef86f057bf2145f504f3f98b247c7: 133 headings unique, zero malformed version/date, 84 historical headings with no exact date.
+Guarded local application: 12 paths; 5 exact edited preimages + 7 added; PASS.
+Release version preflight with version-only lock fixture and heading extract: 0.1.132-alpha PASS; unknown history negative rejected; corrected unreleased heading PASS.
+RELEASE NOTES PASS: 18 negative controls, 3 positive controls, actual baked version.
+TITLE CHANGELOG DOM PASS: mobile modal, sections, history, escaped text, keyboard ownership, focus, close, disposal, stale version rejection.
+TITLE CHANGELOG HUD WIRING PASS: real HUD mount, release identity, mode exit, reentry, world callback, disposal; subsystem stubs.
+Synthetic 0.1.133-alpha coherent version bump: same preflight, 18 negative controls, three positive, both DOM tests PASS. No actual version increment.
+Node v22.16.0, TypeScript 5.8.3 (explicit scoped override), system Chromium. HUD fixture noCheck deliberately; isolated component strict. Original HTTP fixture blocked; local data modules pass, no network.
+Git DNS resolution failed; returned Library materialization path absent in active container. Full app lock/typecheck, native integration, world integrity and production build NOT RUN. No new browser gameplay/owner acceptance. Strict precision previously FAIL, not rerun. No owner download link verified.

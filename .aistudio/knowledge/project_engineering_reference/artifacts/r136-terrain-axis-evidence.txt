@@ -1,0 +1,442 @@
+R136 captured engineering evidence — 2026-12-08
+Package checksum successes: 70; source checksum successes: 1174.
+Actual command outputs below.
+
+=== baseline-tree.txt ===
+9afdc492aeddcef957afbec5c45d5515868dc06b
+
+=== r135-pbf.log ===
+Actual PBF decoder/extractor PASS: raw + zlib, signed offsets, native tags/precision, cycleway, cross-cell canals, complete local areas, untagged relation members, architecture, shared entrance identity/dimensions lossless catalogue round-trip, conflict and rehashed membership rejection, canonical manifest/table admission, byte substitution control, wrong-cell producer/full/selected reader, five other exact-coverage families and displaced-bounds producer/reader controls, and four corrupt-input controls
+
+=== r135-terrain-reproduction.log ===
+g++ (Debian 14.2.0-19) 14.2.0
+Copyright (C) 2024 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+NODE_REPLAY actual=2.0000000000730545 expected=2.0000000000020002
+terminate called after throwing an instance of 'std::runtime_error'
+  what():  represented source node lost exact elevation
+Traceback (most recent call last):
+  File "/mnt/data/r136/work/10-99-R135/scripts/testTerrain64.py", line 63, in <module>
+    main()
+    ~~~~^^
+  File "/mnt/data/r136/work/10-99-R135/scripts/testTerrain64.py", line 51, in main
+    result.check_returncode()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/subprocess.py", line 508, in check_returncode
+    raise CalledProcessError(self.returncode, self.args, self.stdout,
+                             self.stderr)
+subprocess.CalledProcessError: Command '['/tmp/terrain64-h9lg7mvg/terrain64-test', '/tmp/terrain64-h9lg7mvg/grid.bin', '/tmp/terrain64-h9lg7mvg/elevation_belize.bin', '/tmp/terrain64-h9lg7mvg/elevation_belize_city.bin', '/mnt/data/r136/work/10-99-R135/public/narco-world/regions/belize/elevation_belize.bin', '/mnt/data/r136/work/10-99-R135/public/narco-world/regions/belize/elevation_belize_city.bin']' died with <Signals.SIGABRT: 6>.
+
+=== r135-collapsed-grid-reproduction.log ===
+g++ (Debian 14.2.0-19) 14.2.0
+Copyright (C) 2024 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+NODE_REPLAY actual=2.0000000000730545 expected=2.0000000000020002
+terminate called after throwing an instance of 'std::runtime_error'
+  what():  invalid terrain input accepted
+Traceback (most recent call last):
+  File "/mnt/data/r136/work/10-99-R135/scripts/testTerrain64.py", line 63, in <module>
+    main()
+    ~~~~^^
+  File "/mnt/data/r136/work/10-99-R135/scripts/testTerrain64.py", line 51, in main
+    result.check_returncode()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/subprocess.py", line 508, in check_returncode
+    raise CalledProcessError(self.returncode, self.args, self.stdout,
+                             self.stderr)
+subprocess.CalledProcessError: Command '['/tmp/terrain64-cf4c76u5/terrain64-test', '/tmp/terrain64-cf4c76u5/grid.bin', '/tmp/terrain64-cf4c76u5/elevation_belize.bin', '/tmp/terrain64-cf4c76u5/elevation_belize_city.bin', '/mnt/data/r136/work/10-99-R135/public/narco-world/regions/belize/elevation_belize.bin', '/mnt/data/r136/work/10-99-R135/public/narco-world/regions/belize/elevation_belize_city.bin']' died with <Signals.SIGABRT: 6>.
+
+=== r136-terrain-gcc.log ===
+g++ (Debian 14.2.0-19) 14.2.0
+Copyright (C) 2024 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+NODE_REPLAY actual=2.0000000000020002 expected=2.0000000000020002
+REPRESENTED_AXIS PASS exact_nodes=18 collapsed_axes=2 narrow_positive=1
+NW 192075.53367539801 -6078152.6548487516 1904547.5024179334
+TERRAIN HIT 1152921504606846982 19.999999999944695
+BAKED ADMISSION visual_m=17.999999999301806 bed_m=19.999999999009216
+BAKED GRID 384x512 hit_m=19.999999999009216
+BAKED ADMISSION visual_m=17.999999999973184 bed_m=20.000000000169646
+BAKED GRID 512x512 hit_m=20.000000000169646
+TERRAIN64 PASS nodes=9 triangles=8 malformed=13 datum_explicit=1 baked_nodes=458752 legacy_rejected=2 physical_support_parity=3
+INDEPENDENT_WGS84_PASS error_m=1.6308535968561075e-09
+
+=== native-run.log ===
+Terrain64 g++ 0
+Terrain64 clang++ 0
+Terrain64 sanitize 0
+Renderer64 g++ 0
+Support64 clang++ 0
+Support64 g++ 0
+Renderer64 clang++ 0
+Support64 sanitize 0
+Civil64 clang++ 0
+Civil64 g++ 0
+Renderer64 sanitize 0
+Corridor64 clang++ 0
+Civil64 sanitize 0
+Corridor64 g++ 0
+CorridorEvidence64 g++ 0
+Corridor64 sanitize 0
+Orientation2d g++ 0
+Orientation2d sanitize 0
+Orientation2d clang++ 0
+CorridorEvidence64 clang++ 0
+CorridorEvidence64 sanitize 0
+
+=== source-world.log ===
+=== road-semantics ===
+Road semantics and milepost provenance fixtures verified
+=== civil-source-evidence ===
+Civil source evidence and finite chunk coverage fixtures PASS
+Civil persisted evidence validation fixtures PASS
+=== terrain-source-detail ===
+Terrain source resolution, cross-tile interpolation and immutable archive fixtures PASS
+=== elevation-baker-staging ===
+ELEVATION_BAKER_STAGING_PASS {"preserved":4,"ioPreserved":3,"successful":4,"idempotent":4,"tiles":50}
+=== asset-batch-publication ===
+ASSET_BATCH_PUBLICATION_PASS rollback_existing=1 rollback_new=1 recovery_retained=1 symlink_rejected=1 idempotent=3 staging_failure=1 published_cleanup_failure=1
+=== civil-relations ===
+Civil relation member assembly, independent coverage and persisted validation PASS
+=== site-source-evidence ===
+Native architecture/water source evidence PASS: original parts, entrances, indoor levels, wetland distinction, relation holes and negative controls
+=== osm-pbf-extraction ===
+Actual PBF decoder/extractor PASS: raw + zlib, signed offsets, native tags/precision, cycleway, cross-cell canals, complete local areas, untagged relation members, architecture, shared entrance identity/dimensions lossless catalogue round-trip, conflict and rehashed membership rejection, canonical manifest/table admission, byte substitution control, wrong-cell producer/full/selected reader, five other exact-coverage families and displaced-bounds producer/reader controls, and four corrupt-input controls
+=== catalogue-json ===
+Catalogue JSON PASS: 8 malformed byte/value controls, 4 framing controls, canonical multi-block UTF-8, empty table and four exact-byte mismatch controls
+=== covered-waterway-overview ===
+Covered overview exact migration, exposed ownership and immutable input PASS
+=== native-catalogue-manifest-recovery ===
+Native catalogue manifest exact-byte recovery PASS: identity, immutable source, existing-output, wrong digest and malformed contract
+=== release-identity ===
+Release identity regression PASS
+=== building-height ===
+Building height provenance, units and independent storeys verified
+=== building-storey-plan ===
+Building storey plan regression PASS
+Release version PASS: 0.1.130-alpha
+Verified packaged world: 6 artifact files, 5382 chunk records; failures=0
+
+=== python-all.log ===
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 1.419s
+
+OK
+PRECISION INVENTORY PASS: native narrowing, legacy and v3 independent controls
+
+=== precision.log ===
+{
+  "files_scanned": {
+    "src": 429,
+    "scripts": 84,
+    "tests": 301,
+    "native": 32
+  },
+  "matching_lines_by_scope_category": {
+    "src": {
+      "rounding-review": 287,
+      "float32-or-lower": 81,
+      "integer-or-byte-storage": 48,
+      "shader-precision": 88,
+      "float64": 17
+    },
+    "scripts": {
+      "float32-or-lower": 11,
+      "float64": 9,
+      "rounding-review": 51,
+      "integer-or-byte-storage": 15
+    },
+    "tests": {
+      "rounding-review": 54,
+      "integer-or-byte-storage": 95,
+      "float64": 73,
+      "float32-or-lower": 105
+    },
+    "native": {
+      "float64": 141,
+      "float32-or-lower": 1
+    }
+  },
+  "runtime_float32_candidate_files": 26,
+  "assets": [
+    {
+      "path": "public/narco-world/regions/belize/elevation_belize.bin",
+      "version": 1,
+      "width": 384,
+      "height": 512,
+      "samples": 196608,
+      "bytes": 393264,
+      "bounds": [
+        15.699999809265137,
+        18.600000381469727,
+        -89.3499984741211,
+        -87.3499984741211
+      ],
+      "bounds_bits": 32,
+      "payload": "int16",
+      "scale_m": 0.10000000149011612,
+      "header_min_m": -3791.98974609375,
+      "header_max_m": 1083.9974365234375,
+      "decoded_min_m": -3276.800048828125,
+      "decoded_max_m": 1084.0000161528587,
+      "saturated_min_count": 821,
+      "saturated_max_count": 0
+    },
+    {
+      "path": "public/narco-world/regions/belize/elevation_belize_city.bin",
+      "version": 1,
+      "width": 256,
+      "height": 256,
+      "samples": 65536,
+      "bytes": 131120,
+      "bounds": [
+        17.440000534057617,
+        17.559999465942383,
+        -88.26000213623047,
+        -88.13999938964844
+      ],
+      "bounds_bits": 32,
+      "payload": "int16",
+      "scale_m": 0.10000000149011612,
+      "header_min_m": -87.10606384277344,
+      "header_max_m": 139.57595825195312,
+      "decoded_min_m": -87.10000129789114,
+      "decoded_max_m": 139.6000020802021,
+      "saturated_min_count": 0,
+      "saturated_max_count": 0
+    }
+  ],
+  "limitations": "Lexical inventory, including comments/strings. Native C/C++ tokens included; no claim of full semantic or vendor coverage. Strict failure is evidence of unresolved candidates, not proof that every match is an error."
+}
+STRICT 64-BIT COMPLIANCE: FAIL/BLOCKED
+
+=== remote-and-access.txt ===
+GitHub engineering branch SHA 0f2a89b400005b5f8d55300fcfce1fae898c975b; Cloudflare build 429c5430-205e-4c1a-af17-82f2f8527577 stopped/success 2026-12-08T16:18:23.672Z; commit matches.
+Project Sources: 20 entries accessible, no original PBF/catalogue names. Materialization of both returned no artifacts, unauthorized raw-byte path.
+All seven historical 10-99 automations paused; no modifications.
+
+=== Civil64-clang++.log ===
+ARCHIVED ROAD Craig Street w_25977202 source_sha256=ce96e8391be8a408e0dacc3144e36d17b04986179097b75ff8f30cf3a357e637 width_m=7 derived_edges_and_heights=CONTROLLED
+CIVIL WIDTH station=0 archived_m=7 emitted_m=7.0000012575931772
+CIVIL WIDTH station=1 archived_m=7 emitted_m=7.0000022045942281
+CIVIL WIDTH station=2 archived_m=7 emitted_m=7.0000031512908931
+CIVIL64 PASS feature=w_25977202 stations=3 faces=4 global_dateline=5 independent_seam=1 outside=2 negative=24 thin_valid=1 actual_face_layout=7 curved_open=1 duplicate_loop=1 nonidentical_overlap=1 closed_ring=1 bounded_chart=2 visible_m=1.9749999999302938 solid_m=1.9999999998911677
+
+=== Civil64-g++.log ===
+ARCHIVED ROAD Craig Street w_25977202 source_sha256=ce96e8391be8a408e0dacc3144e36d17b04986179097b75ff8f30cf3a357e637 width_m=7 derived_edges_and_heights=CONTROLLED
+CIVIL WIDTH station=0 archived_m=7 emitted_m=7.0000012575931772
+CIVIL WIDTH station=1 archived_m=7 emitted_m=7.0000022045942281
+CIVIL WIDTH station=2 archived_m=7 emitted_m=7.0000031512908931
+CIVIL64 PASS feature=w_25977202 stations=3 faces=4 global_dateline=5 independent_seam=1 outside=2 negative=24 thin_valid=1 actual_face_layout=7 curved_open=1 duplicate_loop=1 nonidentical_overlap=1 closed_ring=1 bounded_chart=2 visible_m=1.9749999999302938 solid_m=1.9999999998911677
+
+=== Civil64-sanitize.log ===
+ARCHIVED ROAD Craig Street w_25977202 source_sha256=ce96e8391be8a408e0dacc3144e36d17b04986179097b75ff8f30cf3a357e637 width_m=7 derived_edges_and_heights=CONTROLLED
+CIVIL WIDTH station=0 archived_m=7 emitted_m=7.0000012575931772
+CIVIL WIDTH station=1 archived_m=7 emitted_m=7.0000022045942281
+CIVIL WIDTH station=2 archived_m=7 emitted_m=7.0000031512908931
+CIVIL64 PASS feature=w_25977202 stations=3 faces=4 global_dateline=5 independent_seam=1 outside=2 negative=24 thin_valid=1 actual_face_layout=7 curved_open=1 duplicate_loop=1 nonidentical_overlap=1 closed_ring=1 bounded_chart=2 visible_m=1.9749999999302938 solid_m=1.9999999998911677
+
+=== Corridor64-clang++.log ===
+ARCHIVED PAIRED CENTRELINES w_375406276 w_25981989 sha256=ce96e8391be8a408e0dacc3144e36d17b04986179097b75ff8f30cf3a357e637 widths=7,7 controlled_lanes_sidewalk_heights_median_role=YES
+CORRIDOR WIDTH station=0 west_m=7.0000021944330681 east_m=7.0000021944427653 median_gap_m=3.4874530119146718
+CORRIDOR WIDTH station=1 west_m=7.0000021938547121 east_m=7.0000021925073694 median_gap_m=3.4014217956015105
+CORRIDOR WIDTH station=2 west_m=7.0000021959527707 east_m=7.0000021959244316 median_gap_m=3.3153906652184153
+CORRIDOR64 PASS bands=7 lanes=2+2 faces=28 vertices=24 visible_probes=14 solid_probes=12 visual_only_probes=2 seam_cells=12 negative=17 undivided=1 isolated_gap_admitted=1 corridor_gap_rejected=1 global_dateline_3plus3=5 terminal_id=1
+
+=== Corridor64-g++.log ===
+ARCHIVED PAIRED CENTRELINES w_375406276 w_25981989 sha256=ce96e8391be8a408e0dacc3144e36d17b04986179097b75ff8f30cf3a357e637 widths=7,7 controlled_lanes_sidewalk_heights_median_role=YES
+CORRIDOR WIDTH station=0 west_m=7.0000021944330681 east_m=7.0000021944427653 median_gap_m=3.4874530119146718
+CORRIDOR WIDTH station=1 west_m=7.0000021938547121 east_m=7.0000021925073694 median_gap_m=3.4014217956015105
+CORRIDOR WIDTH station=2 west_m=7.0000021959527707 east_m=7.0000021959244316 median_gap_m=3.3153906652184153
+CORRIDOR64 PASS bands=7 lanes=2+2 faces=28 vertices=24 visible_probes=14 solid_probes=12 visual_only_probes=2 seam_cells=12 negative=17 undivided=1 isolated_gap_admitted=1 corridor_gap_rejected=1 global_dateline_3plus3=5 terminal_id=1
+
+=== Corridor64-sanitize.log ===
+ARCHIVED PAIRED CENTRELINES w_375406276 w_25981989 sha256=ce96e8391be8a408e0dacc3144e36d17b04986179097b75ff8f30cf3a357e637 widths=7,7 controlled_lanes_sidewalk_heights_median_role=YES
+CORRIDOR WIDTH station=0 west_m=7.0000021944330681 east_m=7.0000021944427653 median_gap_m=3.4874530119146718
+CORRIDOR WIDTH station=1 west_m=7.0000021938547121 east_m=7.0000021925073694 median_gap_m=3.4014217956015105
+CORRIDOR WIDTH station=2 west_m=7.0000021959527707 east_m=7.0000021959244316 median_gap_m=3.3153906652184153
+CORRIDOR64 PASS bands=7 lanes=2+2 faces=28 vertices=24 visible_probes=14 solid_probes=12 visual_only_probes=2 seam_cells=12 negative=17 undivided=1 isolated_gap_admitted=1 corridor_gap_rejected=1 global_dateline_3plus3=5 terminal_id=1
+
+=== CorridorEvidence64-clang++.log ===
+ARCHIVE QUALIFICATION w_375406276 stored_width_m=7 width_basis=unknown lane_count=missing sidewalk_widths=missing heights=missing
+ARCHIVE QUALIFICATION w_25981989 stored_width_m=7 width_basis=unknown lane_count=missing sidewalk_widths=missing heights=missing
+ARCHIVED PAIRED CENTRELINES w_375406276 w_25981989 sha256=ce96e8391be8a408e0dacc3144e36d17b04986179097b75ff8f30cf3a357e637 widths=7,7 controlled_lanes_sidewalk_heights_median_role=YES
+CORRIDOR_EVIDENCE64 PASS stations=3 anchors=18 derived=6 faces=28 width_claims=21 max_width_error_m=1.3672045717783021e-09 max_vertex_error_m=1.3678800314664841e-09 visible=14 solid=12 visual_only=2 negative=14 explicit_rows=3 antimeridian=2
+
+=== CorridorEvidence64-g++.log ===
+ARCHIVE QUALIFICATION w_375406276 stored_width_m=7 width_basis=unknown lane_count=missing sidewalk_widths=missing heights=missing
+ARCHIVE QUALIFICATION w_25981989 stored_width_m=7 width_basis=unknown lane_count=missing sidewalk_widths=missing heights=missing
+ARCHIVED PAIRED CENTRELINES w_375406276 w_25981989 sha256=ce96e8391be8a408e0dacc3144e36d17b04986179097b75ff8f30cf3a357e637 widths=7,7 controlled_lanes_sidewalk_heights_median_role=YES
+CORRIDOR_EVIDENCE64 PASS stations=3 anchors=18 derived=6 faces=28 width_claims=21 max_width_error_m=1.3672045717783021e-09 max_vertex_error_m=1.3678800314664841e-09 visible=14 solid=12 visual_only=2 negative=14 explicit_rows=3 antimeridian=2
+
+=== CorridorEvidence64-sanitize.log ===
+ARCHIVE QUALIFICATION w_375406276 stored_width_m=7 width_basis=unknown lane_count=missing sidewalk_widths=missing heights=missing
+ARCHIVE QUALIFICATION w_25981989 stored_width_m=7 width_basis=unknown lane_count=missing sidewalk_widths=missing heights=missing
+ARCHIVED PAIRED CENTRELINES w_375406276 w_25981989 sha256=ce96e8391be8a408e0dacc3144e36d17b04986179097b75ff8f30cf3a357e637 widths=7,7 controlled_lanes_sidewalk_heights_median_role=YES
+CORRIDOR_EVIDENCE64 PASS stations=3 anchors=18 derived=6 faces=28 width_claims=21 max_width_error_m=1.3672045717783021e-09 max_vertex_error_m=1.3678800314664841e-09 visible=14 solid=12 visual_only=2 negative=14 explicit_rows=3 antimeridian=2
+
+=== Orientation2d-clang++.log ===
+Independent exact-sign oracle: {-1: 9530, 0: 3569, 1: 9529}
+ORIENTATION64 PASS oracle_rows=22628 permutations=135768 domain_rejections=4 rounding_rejections=3
+
+=== Orientation2d-g++.log ===
+Independent exact-sign oracle: {-1: 9530, 0: 3569, 1: 9529}
+ORIENTATION64 PASS oracle_rows=22628 permutations=135768 domain_rejections=4 rounding_rejections=3
+
+=== Orientation2d-sanitize.log ===
+Independent exact-sign oracle: {-1: 9530, 0: 3569, 1: 9529}
+ORIENTATION64 PASS oracle_rows=22628 permutations=135768 domain_rejections=4 rounding_rejections=3
+
+=== Renderer64-clang++.log ===
+clang version 17.0.0 (https://github.com/swiftlang/llvm-project.git 10999b6d034fe318f3d56c83bddb6572593a8bb0)
+Target: x86_64-unknown-linux-gnu
+Thread model: posix
+InstalledDir: /usr/local/swift/usr/bin
+LOCAL offset=0 separation=0.0099999999999997868
+LOCAL offset=6378137 separation=0.0099999997764825821
+LOCAL offset=384400000 separation=0.0099999904632568359
+LOCAL offset=-384400000 separation=0.0099999904632568359
+CLIP_DEPTH PASS: 20 translated exact plane cases and 40 outside controls
+OBLIQUE_DEPTH PASS permutations=6 shared_edge=1
+SHARED_EDGE PASS: 8 seams and 16 interior controls
+DEEP separation=0.0099999904632568359
+CAMERA_BASIS PASS: six collinear rejections, three scales, compensated near-parallel orientation, valid camera
+FRAME 640x360 triangles=256 hits=39300 bytes=9216000 ms=57.435281000000003
+FRAME 1280x720 triangles=256 hits=157806 bytes=36864000 ms=197.55882500000001
+RENDERER64 PASS
+PACKET offset=0 delta_m=0.00099999999999944578 id=1152921504606846976
+PACKET offset=6378137 delta_m=0.0010000001639127731 id=1152921504606846976
+PACKET offset=384400000 delta_m=0.00099998712539672852 id=1152921504606846976
+ARCHIVED TRIANGLE b_375485568 depth_m=19.999999999989033 expected_m=20
+PACKET PASS: three translated cases, archived source triangle, seven malformed controls
+
+=== Renderer64-g++.log ===
+g++ (Debian 14.2.0-19) 14.2.0
+Copyright (C) 2024 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+LOCAL offset=0 separation=0.0099999999999997868
+LOCAL offset=6378137 separation=0.0099999997764825821
+LOCAL offset=384400000 separation=0.0099999904632568359
+LOCAL offset=-384400000 separation=0.0099999904632568359
+CLIP_DEPTH PASS: 20 translated exact plane cases and 40 outside controls
+OBLIQUE_DEPTH PASS permutations=6 shared_edge=1
+SHARED_EDGE PASS: 8 seams and 16 interior controls
+DEEP separation=0.0099999904632568359
+CAMERA_BASIS PASS: six collinear rejections, three scales, compensated near-parallel orientation, valid camera
+FRAME 640x360 triangles=256 hits=39300 bytes=9216000 ms=38.793719000000003
+FRAME 1280x720 triangles=256 hits=157806 bytes=36864000 ms=146.55920900000001
+RENDERER64 PASS
+PACKET offset=0 delta_m=0.00099999999999944578 id=1152921504606846976
+PACKET offset=6378137 delta_m=0.0010000001639127731 id=1152921504606846976
+PACKET offset=384400000 delta_m=0.00099998712539672852 id=1152921504606846976
+ARCHIVED TRIANGLE b_375485568 depth_m=19.999999999989033 expected_m=20
+PACKET PASS: three translated cases, archived source triangle, seven malformed controls
+
+=== Renderer64-sanitize.log ===
+g++ (Debian 14.2.0-19) 14.2.0
+Copyright (C) 2024 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+LOCAL offset=0 separation=0.0099999999999997868
+LOCAL offset=6378137 separation=0.0099999997764825821
+LOCAL offset=384400000 separation=0.0099999904632568359
+LOCAL offset=-384400000 separation=0.0099999904632568359
+CLIP_DEPTH PASS: 20 translated exact plane cases and 40 outside controls
+OBLIQUE_DEPTH PASS permutations=6 shared_edge=1
+SHARED_EDGE PASS: 8 seams and 16 interior controls
+DEEP separation=0.0099999904632568359
+CAMERA_BASIS PASS: six collinear rejections, three scales, compensated near-parallel orientation, valid camera
+FRAME 640x360 triangles=256 hits=39300 bytes=9216000 ms=400.710778
+FRAME 1280x720 triangles=256 hits=157806 bytes=36864000 ms=1495.4797920000001
+RENDERER64 PASS
+PACKET offset=0 delta_m=0.00099999999999944578 id=1152921504606846976
+PACKET offset=6378137 delta_m=0.0010000001639127731 id=1152921504606846976
+PACKET offset=384400000 delta_m=0.00099998712539672852 id=1152921504606846976
+ARCHIVED TRIANGLE b_375485568 depth_m=19.999999999989033 expected_m=20
+PACKET PASS: three translated cases, archived source triangle, seven malformed controls
+
+=== Support64-clang++.log ===
+PHYSICAL_ADMISSION PASS frames=4 bvh_orders=8 visual_depth_m=2 solid_depth_m=4 clip_underside_missing_invalid_controls=32
+SUPPORT offset=0 depth_m=1.9990000000000001 id=1152921504606846977
+SUPPORT offset=6378137 depth_m=1.9989999998360872 id=1152921504606846977
+SUPPORT offset=384400000 depth_m=1.9990000128746033 id=1152921504606846977
+SUPPORT offset=-384400000 depth_m=1.9990000128746033 id=1152921504606846977
+SUPPORT64 PASS coordinate_frames=4 invalid_queries=5 invalid_geometry=1 aligned_frames=4 tilted_frames=4 subnormal_direction=1 compensated_determinant=1 thin_face_positive_negative=1
+
+=== Support64-g++.log ===
+PHYSICAL_ADMISSION PASS frames=4 bvh_orders=8 visual_depth_m=2 solid_depth_m=4 clip_underside_missing_invalid_controls=32
+SUPPORT offset=0 depth_m=1.9990000000000001 id=1152921504606846977
+SUPPORT offset=6378137 depth_m=1.9989999998360872 id=1152921504606846977
+SUPPORT offset=384400000 depth_m=1.9990000128746033 id=1152921504606846977
+SUPPORT offset=-384400000 depth_m=1.9990000128746033 id=1152921504606846977
+SUPPORT64 PASS coordinate_frames=4 invalid_queries=5 invalid_geometry=1 aligned_frames=4 tilted_frames=4 subnormal_direction=1 compensated_determinant=1 thin_face_positive_negative=1
+
+=== Support64-sanitize.log ===
+PHYSICAL_ADMISSION PASS frames=4 bvh_orders=8 visual_depth_m=2 solid_depth_m=4 clip_underside_missing_invalid_controls=32
+SUPPORT offset=0 depth_m=1.9990000000000001 id=1152921504606846977
+SUPPORT offset=6378137 depth_m=1.9989999998360872 id=1152921504606846977
+SUPPORT offset=384400000 depth_m=1.9990000128746033 id=1152921504606846977
+SUPPORT offset=-384400000 depth_m=1.9990000128746033 id=1152921504606846977
+SUPPORT64 PASS coordinate_frames=4 invalid_queries=5 invalid_geometry=1 aligned_frames=4 tilted_frames=4 subnormal_direction=1 compensated_determinant=1 thin_face_positive_negative=1
+
+=== Terrain64-clang++.log ===
+clang version 17.0.0 (https://github.com/swiftlang/llvm-project.git 10999b6d034fe318f3d56c83bddb6572593a8bb0)
+Target: x86_64-unknown-linux-gnu
+Thread model: posix
+InstalledDir: /usr/local/swift/usr/bin
+NODE_REPLAY actual=2.0000000000020002 expected=2.0000000000020002
+REPRESENTED_AXIS PASS exact_nodes=18 collapsed_axes=2 narrow_positive=1
+NW 192075.53367539801 -6078152.6548487516 1904547.5024179334
+TERRAIN HIT 1152921504606846982 19.999999999944695
+BAKED ADMISSION visual_m=17.999999999301806 bed_m=19.999999999009216
+BAKED GRID 384x512 hit_m=19.999999999009216
+BAKED ADMISSION visual_m=17.999999999973184 bed_m=20.000000000169646
+BAKED GRID 512x512 hit_m=20.000000000169646
+TERRAIN64 PASS nodes=9 triangles=8 malformed=13 datum_explicit=1 baked_nodes=458752 legacy_rejected=2 physical_support_parity=3
+INDEPENDENT_WGS84_PASS error_m=1.6308535968561075e-09
+
+=== Terrain64-g++.log ===
+g++ (Debian 14.2.0-19) 14.2.0
+Copyright (C) 2024 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+NODE_REPLAY actual=2.0000000000020002 expected=2.0000000000020002
+REPRESENTED_AXIS PASS exact_nodes=18 collapsed_axes=2 narrow_positive=1
+NW 192075.53367539801 -6078152.6548487516 1904547.5024179334
+TERRAIN HIT 1152921504606846982 19.999999999944695
+BAKED ADMISSION visual_m=17.999999999301806 bed_m=19.999999999009216
+BAKED GRID 384x512 hit_m=19.999999999009216
+BAKED ADMISSION visual_m=17.999999999973184 bed_m=20.000000000169646
+BAKED GRID 512x512 hit_m=20.000000000169646
+TERRAIN64 PASS nodes=9 triangles=8 malformed=13 datum_explicit=1 baked_nodes=458752 legacy_rejected=2 physical_support_parity=3
+INDEPENDENT_WGS84_PASS error_m=1.6308535968561075e-09
+
+=== Terrain64-sanitize.log ===
+g++ (Debian 14.2.0-19) 14.2.0
+Copyright (C) 2024 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+NODE_REPLAY actual=2.0000000000020002 expected=2.0000000000020002
+REPRESENTED_AXIS PASS exact_nodes=18 collapsed_axes=2 narrow_positive=1
+NW 192075.53367539801 -6078152.6548487516 1904547.5024179334
+TERRAIN HIT 1152921504606846982 19.999999999944695
+BAKED ADMISSION visual_m=17.999999999301806 bed_m=19.999999999009216
+BAKED GRID 384x512 hit_m=19.999999999009216
+BAKED ADMISSION visual_m=17.999999999973184 bed_m=20.000000000169646
+BAKED GRID 512x512 hit_m=20.000000000169646
+TERRAIN64 PASS nodes=9 triangles=8 malformed=13 datum_explicit=1 baked_nodes=458752 legacy_rejected=2 physical_support_parity=3
+INDEPENDENT_WGS84_PASS error_m=1.6308535968561075e-09
+
+Census, retained-replay and registry: cmp against R135 returned 0 for all three.

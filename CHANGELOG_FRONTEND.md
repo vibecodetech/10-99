@@ -1,0 +1,33 @@
+# 10-99 — Player-visible frontend and in-game world changelog
+
+Companion to [overall release history](CHANGELOG.md) and [backend/engine changelog](CHANGELOG_BACKEND.md). Record only actual shipped or staged changes to playable world assets, rendering, controls, UI, character, vehicles, collision, streaming behavior or other observable mechanics. Each new entry must identify status (staged, deployed, runtime verified, owner accepted), actual affected locations/mechanics and reproducible smoke steps where applicable. Backend-only work must be explicitly labeled, never described as a new visual fix.
+
+## [0.1.135-alpha] — 2026-12-10 (R153–R155)
+
+- Canonical development address verified on v0.1.134-alpha; new version and bundled changelog. No physical-world, collision or gameplay change.
+- [Release audit](.aistudio/knowledge/project_engineering_reference/artifacts/r155-publication-audit.md).
+
+## [0.1.134-alpha] — 2026-12-10 (R151–R152)
+
+- Release version and locally bundled Changelog entry updated. No new playable-world geometry, collision, controls, vehicle or movement mechanics. Actual hosted title and owner acceptance separate. [Audit](.aistudio/knowledge/project_engineering_reference/artifacts/r152-release-audit.md).
+
+## [0.1.133-alpha] — 2026-12-10 (R145–R150)
+
+- **R149:** No new intentional player-visible changes. R148 main-screen changelog included in R150 candidate; actual gameplay/geometry/vehicle/terrain acceptance remains open.
+
+- **R148, included in R150 release candidate:** Main title screen adds a Changelog button for recorded releases, with backend/engine and frontend/playable-world sections. No new world geometry, collisions, vehicles or gameplay mechanics. At the title screen, open the dialog, switch release, then dismiss and confirm Enter World remains available.
+
+**R145–R147 catalogue work: no new player-visible changes.** These continuations change offline source admission, validation and construction metadata, not gameplay modules, permanent constructed world assets, controls, visuals, terrain meshes, collisions or vehicle mechanics. No new player smoke requested. This is not a claim that the existing game is defect-free.
+
+## [0.1.132-alpha] — 2026-12-08 (R143–R144)
+
+- Release identity updated; no new intended playable geometry or gameplay behavior. Hosted engineering build success verified; served release identity and actual browser/owner acceptance not verified.
+
+## Open visible acceptance targets (not a release-change list)
+
+- Actual divided-road lane continuity and roundabout geometry; road/sidewalk edge continuity, non-pedestrian median fills and canal rail placement.
+- Swing Bridge, BelCan Bridge and Manuel Esquivel Overpass: actual road/sidewalk dimensions and collision parity; accurate river, canal, coast and seawall adjacency.
+- Building scale, entrances and clearances; correct flat Belize District and real hills/mountains in Cayo, Stann Creek and Toledo; player and vehicle dimensions, movement and performance.
+- No item above is credited as resolved by R145–R147. The complete [Master Repair Register](.aistudio/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r149.txt), [roadmap](.aistudio/knowledge/project_engineering_reference/artifacts/physical-world-roadmap.md) and [current handoff](.aistudio/knowledge/project_engineering_reference/artifacts/continuation-state.md) control status.
+
+Earlier frontend history remains in [CHANGELOG.md](CHANGELOG.md). At the next cumulative commit, record actual visible differences from the published baseline and separate any proposed but unverified changes.

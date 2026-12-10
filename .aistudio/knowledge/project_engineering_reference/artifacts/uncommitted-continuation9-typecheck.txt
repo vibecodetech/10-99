@@ -1,0 +1,22 @@
+TypeScript 5.8.3 local alternate check, not locked TS7.
+Strict four-root command PASS:
+tsc --noEmit --strict --target es2022 --module es2022 --moduleResolution bundler --allowImportingTsExtensions --typeRoots /mnt/data/1099-empty-types src/planet/buildingAperture.ts src/planet/mappedBuildingEntrance.ts src/planet/buildingEntryPolicy.ts src/world/buildingEntranceEvidence.ts
+
+Targeted chunkBuildingBuilder.ts transitive typecheck BLOCKED, exit 2:
+src/planet/buildingGradeSampling.ts(11,34): error TS2307: Cannot find module 'three' or its corresponding type declarations.
+src/planet/buildingInteriorShell.ts(27,34): error TS2307: Cannot find module 'three' or its corresponding type declarations.
+src/planet/buildingNameSigns.ts(17,20): error TS2307: Cannot find module 'three' or its corresponding type declarations.
+src/planet/buildingStairFootprint.ts(14,34): error TS2307: Cannot find module 'three' or its corresponding type declarations.
+src/planet/buildingStairFootprint.ts(51,27): error TS7006: Parameter 'sum' implicitly has an 'any' type.
+src/planet/buildingStairFootprint.ts(51,32): error TS7031: Binding element 'a' implicitly has an 'any' type.
+src/planet/buildingStairFootprint.ts(51,34): error TS7031: Binding element 'b' implicitly has an 'any' type.
+src/planet/buildingStairFootprint.ts(51,36): error TS7031: Binding element 'c' implicitly has an 'any' type.
+src/planet/buildingStairFootprint.ts(54,36): error TS7006: Parameter 't' implicitly has an 'any' type.
+src/planet/buildingStairFootprint.ts(54,53): error TS7006: Parameter 's' implicitly has an 'any' type.
+src/planet/buildingStairFootprint.ts(54,55): error TS7006: Parameter 'i' implicitly has an 'any' type.
+src/planet/buildingStairFootprint.ts(54,88): error TS7006: Parameter 's' implicitly has an 'any' type.
+src/planet/buildingStairFootprint.ts(54,90): error TS7006: Parameter 'i' implicitly has an 'any' type.
+src/planet/buildingTwoStoreys.ts(19,34): error TS2307: Cannot find module 'three' or its corresponding type declarations.
+src/planet/chunkBuildingBuilder.ts(96,24): error TS2307: Cannot find module 'three' or its corresponding type declarations.
+src/planet/chunkBuildingSurfaces.ts(16,34): error TS2307: Cannot find module 'three' or its corresponding type declarations.
+src/planet/chunkGeometryUtils.ts(24,24): error TS2307: Cannot find module 'three' or its corresponding type declarations.

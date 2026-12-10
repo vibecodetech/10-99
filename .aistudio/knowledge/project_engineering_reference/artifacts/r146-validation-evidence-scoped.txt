@@ -1,0 +1,31 @@
+R146 fresh scoped evidence, Node 22.16.0; baseline R145 expected failure:
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: oversized descriptor was read before size admission
+
+2 !== 0
+
+    at file:///mnt/data/r146/tests/catalogue-bounded-admission.mjs:30:9
+    at ModuleJob.run (node:internal/modules/esm/module_job:274:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:644:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 2,
+  expected: 0,
+  operator: 'strictEqual'
+}
+
+Node.js v22.16.0
+Repaired independent patch application:
+Catalogue JSON PASS: 8 malformed byte/value controls, 4 framing controls, canonical multi-block UTF-8, empty table and four exact-byte mismatch controls
+CATALOGUE ADMISSION IDENTITY PASS: 4 substitution controls, 2 valid pinned identities
+CATALOGUE PATH ADMISSION PASS: 2 deferred symlinks, direct symlink, 2 nonregular, 2 valid, 2 digest controls and cancellation/reopen
+CATALOGUE BOUNDED ADMISSION PASS: oversize before read, lazy size, exact/empty/digest, growth and truncation
+Standalone UI validation:
+RELEASE NOTES PASS: bundled latest identity, 7 invalid cases, valid record
+Isolated strict tsc PASS
+TITLE CHANGELOG DOM PASS: mobile modal, sections, history, escaped text, keyboard ownership, focus, close, disposal, stale version rejection
+Full locked game integration, native matrix, CI of R146, deployment, owner acceptance: NOT RUN.

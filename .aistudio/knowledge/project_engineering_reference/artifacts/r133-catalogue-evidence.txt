@@ -1,0 +1,186 @@
+R133 actual tool logs — 2026-12-08
+types.d.ts: OK
+wrangler.jsonc: OK
+d5001e28f4ac84af07e48b47849bc956de72b46b
+Prior R132 negative reproduction:
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Missing expected rejection.
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async file:///mnt/data/r132-work/repo/tests/osm-pbf-extraction.mjs:147:3 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: undefined,
+  expected: /Noncanonical catalogue JSON/,
+  operator: 'rejects'
+}
+
+Node.js v22.16.0
+Actual PBF decoder/extractor PASS: raw + zlib, signed offsets, native tags/precision, cycleway, cross-cell canals, complete local areas, untagged relation members, architecture, shared entrance identity/dimensions lossless catalogue round-trip, conflict and rehashed membership rejection, canonical manifest/table admission, and four corrupt-input controls
+Catalogue JSON PASS: 8 malformed byte/value controls, 4 framing controls, canonical multi-block UTF-8 and empty table
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.007s
+
+OK
+Road semantics and milepost provenance fixtures verified
+Civil source evidence and finite chunk coverage fixtures PASS
+Civil persisted evidence validation fixtures PASS
+Terrain source resolution, cross-tile interpolation and immutable archive fixtures PASS
+ELEVATION_BAKER_STAGING_PASS {"preserved":4,"ioPreserved":3,"successful":4,"idempotent":4,"tiles":50}
+ASSET_BATCH_PUBLICATION_PASS rollback_existing=1 rollback_new=1 recovery_retained=1 symlink_rejected=1 idempotent=3 staging_failure=1 published_cleanup_failure=1
+Civil relation member assembly, independent coverage and persisted validation PASS
+Native architecture/water source evidence PASS: original parts, entrances, indoor levels, wetland distinction, relation holes and negative controls
+Actual PBF decoder/extractor PASS: raw + zlib, signed offsets, native tags/precision, cycleway, cross-cell canals, complete local areas, untagged relation members, architecture, shared entrance identity/dimensions lossless catalogue round-trip, conflict and rehashed membership rejection, and four corrupt-input controls
+Catalogue JSON PASS: 8 malformed byte/value controls, 4 framing controls, canonical multi-block UTF-8 and empty table
+Covered overview exact migration, exposed ownership and immutable input PASS
+Native catalogue manifest exact-byte recovery PASS: identity, immutable source, existing-output, wrong digest and malformed contract
+Release version PASS: 0.1.130-alpha
+Verified packaged world: 6 artifact files, 5382 chunk records; failures=0
+Native exit status (0=pass)
+g++	Terrain64	0
+g++	Renderer64	0
+g++	Support64	0
+g++	Orientation2d	0
+g++	Civil64	0
+g++	Corridor64	0
+g++	CorridorEvidence64	0
+clang++	Renderer64	0
+clang++	Terrain64	0
+clang++	Support64	0
+clang++	Orientation2d	0
+clang++	Civil64	0
+clang++	Corridor64	0
+clang++	CorridorEvidence64	0
+Terrain64	0
+Renderer64	0
+Support64	0
+Orientation2d	0
+Civil64	0
+Corridor64	0
+CorridorEvidence64	0
+Independent orientation
+/mnt/data/r133-evidence/native/Orientation2d-clang++.log
+Independent exact-sign oracle: {-1: 9530, 0: 3569, 1: 9529}
+ORIENTATION64 PASS oracle_rows=22628 permutations=135768 domain_rejections=4 rounding_rejections=3
+/mnt/data/r133-evidence/native/Orientation2d-g++.log
+Independent exact-sign oracle: {-1: 9530, 0: 3569, 1: 9529}
+ORIENTATION64 PASS oracle_rows=22628 permutations=135768 domain_rejections=4 rounding_rejections=3
+/mnt/data/r133-evidence/native/Orientation2d-sanitize.log
+Independent exact-sign oracle: {-1: 9530, 0: 3569, 1: 9529}
+ORIENTATION64 PASS oracle_rows=22628 permutations=135768 domain_rejections=4 rounding_rejections=3
+Registry
+{
+  "registrySha256": "b27fd74145dc6bb022b173f2ac1fd392bdd8eb2341a5a221d77c6b674dc7a037",
+  "entries": 20,
+  "repositoryBytesVerified": 5,
+  "blocked": 15,
+  "notVerified": 0,
+  "records": [
+    {
+      "id": "bz-pbf-original",
+      "access": "blocked",
+      "identityBasis": "historical-manifest"
+    },
+    {
+      "id": "bz-native-catalogue-zip",
+      "access": "blocked",
+      "identityBasis": "listed-size-only"
+    },
+    {
+      "id": "bz-catalogue-manifest",
+      "access": "repository-bytes",
+      "identityBasis": "repository-verified"
+    },
+    {
+      "id": "bz-catalogue-pretty-manifest",
+      "access": "repository-bytes",
+      "identityBasis": "repository-verified"
+    },
+    {
+      "id": "bz-catalogue-roads",
+      "access": "blocked",
+      "identityBasis": "historical-manifest"
+    },
+    {
+      "id": "bz-catalogue-buildings",
+      "access": "blocked",
+      "identityBasis": "historical-manifest"
+    },
+    {
+      "id": "bz-catalogue-waterways",
+      "access": "blocked",
+      "identityBasis": "historical-manifest"
+    },
+    {
+      "id": "bz-catalogue-naturalareas",
+      "access": "blocked",
+      "identityBasis": "historical-manifest"
+    },
+    {
+      "id": "bz-catalogue-pois",
+      "access": "blocked",
+      "identityBasis": "historical-manifest"
+    },
+    {
+      "id": "bz-catalogue-civilfeatures",
+      "access": "blocked",
+      "identityBasis": "historical-manifest"
+    },
+    {
+      "id": "bz-catalogue-sitefeatures",
+      "access": "blocked",
+      "identityBasis": "historical-manifest"
+    },
+    {
+      "id": "bz-catalogue-membership",
+      "access": "blocked",
+      "identityBasis": "historical-manifest"
+    },
+    {
+      "id": "bz-catalogue-overview",
+      "access": "blocked",
+      "identityBasis": "historical-manifest"
+    },
+    {
+      "id": "bz-catalogue-search",
+      "access": "blocked",
+      "identityBasis": "historical-manifest"
+    },
+    {
+      "id": "bz-retained-native-civil-evidence",
+      "access": "repository-bytes",
+      "identityBasis": "repository-verified"
+    },
+    {
+      "id": "bz-retained-native-sidewalk-context",
+      "access": "repository-bytes",
+      "identityBasis": "repository-verified"
+    },
+    {
+      "id": "bz-retained-coney-native-crossing",
+      "access": "repository-bytes",
+      "identityBasis": "repository-verified"
+    },
+    {
+      "id": "10-99_r83_conditional_geographical_evidence",
+      "access": "blocked",
+      "identityBasis": "unknown"
+    },
+    {
+      "id": "10-99_r83_independent_geographical_sources",
+      "access": "blocked",
+      "identityBasis": "unknown"
+    },
+    {
+      "id": "10-99_r46_san_ignacio_research_heightfield",
+      "access": "blocked",
+      "identityBasis": "unknown"
+    }
+  ]
+}
+Strict precision
+}
+STRICT 64-BIT COMPLIANCE: FAIL/BLOCKED

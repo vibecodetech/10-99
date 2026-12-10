@@ -1,0 +1,74 @@
+{
+  "releases": [
+    {
+      "version": "0.1.135-alpha",
+      "date": "2026-12-10",
+      "backend": [
+        "Single canonical development URL, preview routing disabled, and durable hosting configuration. Repository navigation and release identity synchronized."
+      ],
+      "frontend": [
+        "Updated title version and bundled changelog. Play at https://10-99.10-99.workers.dev/. No new world geometry or gameplay mechanics."
+      ],
+      "limitations": [
+        "Hosted validation for this commit is separate from previous R152 validation.",
+        "Native binary64 and physical-world acceptance remain open."
+      ]
+    },
+    {
+      "version": "0.1.134-alpha",
+      "date": "2026-12-10",
+      "backend": [
+        "R151: shared release heading admission and engineering documentation continuity repairs; no external dependency or permanent asset changes."
+      ],
+      "frontend": [
+        "Updated release identity and bundled title-screen changelog. No new playable world geometry or gameplay mechanics."
+      ],
+      "limitations": [
+        "Scoped release regressions passed; full hosted build and owner acceptance are separate gates.",
+        "Native binary64 compliance and physical-world reconstruction remain incomplete."
+      ]
+    },
+    {
+      "version": "0.1.133-alpha",
+      "date": "2026-12-10",
+      "backend": [
+        "R145–R149: bounded descriptor-bound archive and catalogue verification, independently pinned construction manifest, strict UTF-8 and canonical release notes.",
+        "R150: require synchronized version and date in the backend, frontend and canonical changelogs."
+      ],
+      "frontend": [
+        "Main title screen Changelog button with version selection, separate frontend and backend notes, and known limitations.",
+        "No new permanent world geometry, collision, vehicle or movement mechanics in this release."
+      ],
+      "limitations": [
+        "Strict binary64 numerical compliance and real-world reconstruction acceptance remain open.",
+        "Engineering preview publication, live gameplay and owner acceptance are separate gates."
+      ]
+    },
+    {
+      "version": "0.1.132-alpha",
+      "date": "2026-12-08",
+      "backend": [
+        "R143–R144: Pin catalogue path, expected byte count and SHA-256 before asynchronous reads; reject mismatched consumed bytes."
+      ],
+      "frontend": [
+        "No intentional visible or playable world change in this release."
+      ],
+      "limitations": [
+        "Full native numerical compliance and real-world reconstruction acceptance remain open. Owner gameplay acceptance is separate from the hosted build."
+      ]
+    },
+    {
+      "version": "0.1.131-alpha",
+      "date": "2026-12-08",
+      "backend": [
+        "R131–R142: Preserve source admission, numerical terrain and spatial contracts, role-aware geometry persistence and authenticated native residency. Reject empty replacement of resident chunks."
+      ],
+      "frontend": [
+        "No new production world assets or playable browser geometry in this release."
+      ],
+      "limitations": [
+        "Native reference fixtures do not establish live gameplay or physical-world acceptance."
+      ]
+    }
+  ]
+}

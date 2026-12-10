@@ -1,0 +1,312 @@
+/**
+ * NARCO System A — Persistent Elevation Grid & Regional Raster Baker
+ *
+ * Purpose:
+ *   Transforms archived Layer 1 Terrarium SRTM/GEBCO elevation tiles and
+ *   extracted Belize landcover/waterways into NARCO's permanent Layer 2 binary
+ *   elevation grids (`elevation_belize.bin`, `elevation_belize_city.bin`) and
+ *   baked regional albedo/relief PNGs (`belize_albedo.png`, `belize_relief.png`).
+ * Responsibilities:
+ *   - Decode archived Terrarium PNGs into exact meters-above-sea-level heights.
+ *   - Resample into deterministic Float64 binary grids with compact metadata.
+ *   - terrariumSampler.mjs owns continuous explicit-zoom interpolation;
+ *     missing/corrupt tiles cannot become zero elevation or a lower zoom.
+ *     elevationDetailPolicy.mjs owns city grid spacing and acquisition zoom.
+ *     Tests terrain-source-detail.mjs; staged, source packs not regenerated.
+ *   - Bake realistic regional landcover/bathymetry albedo and hillshaded relief
+ *     PNGs directly into Layer 2 for zero-external-call Earth Atlas, Minimap,
+ *     and local 3D terrain draping.
+ * Dependencies:
+ *   - `node:fs`, `node:path`, `./pngCodec.mjs`, `./sourceArchive.mjs`.
+ * Invariants:
+ *   - R114: elevationBinaryCodec.mjs writes NARE v3 binary64 metre samples,
+ *     bounds and extrema without signed-Int16 saturation or Float32 narrowing.
+ *     Legacy v1/v2 remain readable but are not precision compliant.
+ *     Tests elevation-binary-contract.ts; no archived assets rebaked.
+ *   - R115: complete grid and raster encoding before any output write.
+ *     R116: publishAssetBatch.mjs stages all targets and rolls back synchronous
+ *     replacement failures; not crash-atomic or concurrent-reader isolated.
+ *     Tests elevation-baker-staging.mjs and asset-batch-publication.mjs.
+ *   - Writes only when content SHA-256 changes (Idempotency Gate 2).
+ * Limitations:
+ *   - Regional albedo is synthesized from real DEM elevation, slope, bathymetry,
+ *     and OSM urban/water/wetland/reef classification rather than proprietary
+ *     high-resolution commercial aerial tiles.
+ */
+
+import fs from 'node:fs';
+import {decodePng, encodePngRgba} from './pngCodec.mjs';
+import {TerrariumSampler} from './terrariumSampler.mjs';
+import {encodeElevationBinary} from './elevationBinaryCodec.mjs';
+import {publishAssetBatch} from './publishAssetBatch.mjs';
+import {NATIONAL_TERRARIUM_ZOOM,CITY_TERRARIUM_ZOOM,CITY_GRID_SAMPLES} from './elevationDetailPolicy.mjs';
+import {
+  BELIZE_BOUNDS,
+  BELIZE_CITY_INSET_BOUNDS,
+} from './sourceArchive.mjs';
+
+function buildElevationGrid(sampler, bounds, width, height, requiredZoom) {
+  const samples = new Float64Array(width * height);
+  let minElev = Infinity;
+  let maxElev = -Infinity;
+
+  for (let row = 0; row < height; row++) {
+    // Row 0 = maxLat (North), Row height-1 = minLat (South)
+    const v = row / (height - 1);
+    const lat = bounds.maxLat - v * (bounds.maxLat - bounds.minLat);
+    for (let col = 0; col < width; col++) {
+      const u = col / (width - 1);
+      const lon = bounds.minLon + u * (bounds.maxLon - bounds.minLon);
+      const h = sampler.sample(lat, lon, requiredZoom);
+      samples[row * width + col] = h;
+      if (h < minElev) minElev = h;
+      if (h > maxElev) maxElev = h;
+    }
+  }
+  return {samples, width, height, bounds, minElev, maxElev};
+}
+
+function clampByte(v) {
+  return v < 0 ? 0 : v > 255 ? 255 : Math.round(v);
+}
+
+function lerp(a, b, t) {
+  return a + (b - a) * t;
+}
+
+function hash2d(x, y) {
+  const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
+  return s - Math.floor(s);
+}
+
+function sampleGridBilinear(grid, u, v) {
+  const gx = Math.max(0, Math.min(grid.width - 1, u * (grid.width - 1)));
+  const gy = Math.max(0, Math.min(grid.height - 1, v * (grid.height - 1)));
+  const x0 = Math.floor(gx);
+  const y0 = Math.floor(gy);
+  const x1 = Math.min(grid.width - 1, x0 + 1);
+  const y1 = Math.min(grid.height - 1, y0 + 1);
+  const fx = gx - x0;
+  const fy = gy - y0;
+  const i00 = grid.samples[y0 * grid.width + x0];
+  const i10 = grid.samples[y0 * grid.width + x1];
+  const i01 = grid.samples[y1 * grid.width + x0];
+  const i11 = grid.samples[y1 * grid.width + x1];
+  return (i00 * (1 - fx) + i10 * fx) * (1 - fy) + (i01 * (1 - fx) + i11 * fx) * fy;
+}
+
+/**
+ * Bakes persistent regional albedo (Satellite style) and hillshaded relief
+ * (Terrain style) PNG textures from the national elevation/bathymetry grid
+ * plus a rasterized urban/settlement density hint grid.
+ */
+function bakeRegionalRasters(nationalGrid, settlements, outWidth, outHeight) {
+  const albedo = new Uint8Array(outWidth * outHeight * 4);
+  const relief = new Uint8Array(outWidth * outHeight * 4);
+  const {minLat, maxLat, minLon, maxLon} = nationalGrid.bounds;
+
+  // Pre-project settlements for subtle baked urban tonal tint on satellite albedo
+  const urbanPts = settlements
+    .filter((s) => s.kind === 'city' || s.kind === 'town')
+    .map((s) => ({
+      u: (s.lon - minLon) / (maxLon - minLon),
+      v: (maxLat - s.lat) / (maxLat - minLat),
+      radius: s.kind === 'city' ? 0.022 : 0.011,
+    }));
+
+  const cellMetersX =
+    ((maxLon - minLon) * 111320 * Math.cos(((minLat + maxLat) * 0.5 * Math.PI) / 180)) /
+    outWidth;
+  const cellMetersY = ((maxLat - minLat) * 111320) / outHeight;
+
+  for (let y = 0; y < outHeight; y++) {
+    const v = y / (outHeight - 1);
+    const vPrev = Math.max(0, (y - 1) / (outHeight - 1));
+    const vNext = Math.min(1, (y + 1) / (outHeight - 1));
+
+    for (let x = 0; x < outWidth; x++) {
+      const u = x / (outWidth - 1);
+      const uPrev = Math.max(0, (x - 1) / (outWidth - 1));
+      const uNext = Math.min(1, (x + 1) / (outWidth - 1));
+
+      const h = sampleGridBilinear(nationalGrid, u, v);
+      const hL = sampleGridBilinear(nationalGrid, uPrev, v);
+      const hR = sampleGridBilinear(nationalGrid, uNext, v);
+      const hU = sampleGridBilinear(nationalGrid, u, vPrev);
+      const hD = sampleGridBilinear(nationalGrid, u, vNext);
+
+      const dzdx = (hR - hL) / (2 * cellMetersX);
+      const dzdy = (hD - hU) / (2 * cellMetersY);
+      const nx = -dzdx * 2.4;
+      const ny = -dzdy * 2.4;
+      const nz = 1.0;
+      const nLen = Math.hypot(nx, ny, nz);
+      // NW directional sunlight for classic cartographic hillshading
+      const shade = Math.max(
+        0.35,
+        Math.min(1.22, ((nx * -0.58 + ny * -0.58 + nz * 0.57) / nLen) * 1.15 + 0.32)
+      );
+
+      const grain = (hash2d(x * 0.35, y * 0.35) - 0.5) * 10;
+      let ar = 0;
+      let ag = 0;
+      let ab = 0;
+      let rr = 0;
+      let rg = 0;
+      let rb = 0;
+
+      if (h <= -0.15) {
+        // Caribbean Sea & Mesoamerican Barrier Reef bathymetry
+        const depth = Math.min(1, Math.abs(h) / 1400);
+        const shelf = Math.min(1, Math.abs(h) / 35);
+        // Turquoise shallow lagoon/reef transitioning to deep pelagic blue
+        ar = lerp(lerp(36, 18, shelf), 9, depth);
+        ag = lerp(lerp(132, 76, shelf), 32, depth);
+        ab = lerp(lerp(148, 118, shelf), 70, depth);
+
+        rr = lerp(lerp(116, 62, shelf), 24, depth);
+        rg = lerp(lerp(186, 130, shelf), 64, depth);
+        rb = lerp(lerp(204, 174, shelf), 112, depth);
+      } else {
+        // Land: coastal mangrove/sand -> lowland jungle -> pine ridge -> Maya Mts
+        const elevNorm = Math.min(1, h / 1124);
+        if (h < 2.2) {
+          // Coastal strand, mangrove & low cayes
+          ar = 74;
+          ag = 104;
+          ab = 72;
+          rr = 176;
+          rg = 204;
+          rb = 166;
+        } else if (h < 180) {
+          const t = (h - 2.2) / 177.8;
+          ar = lerp(44, 34, t);
+          ag = lerp(92, 78, t);
+          ab = lerp(46, 38, t);
+          rr = lerp(164, 134, t);
+          rg = lerp(196, 172, t);
+          rb = lerp(142, 118, t);
+        } else if (h < 650) {
+          const t = (h - 180) / 470;
+          ar = lerp(34, 52, t);
+          ag = lerp(78, 86, t);
+          ab = lerp(38, 44, t);
+          rr = lerp(134, 182, t);
+          rg = lerp(172, 176, t);
+          rb = lerp(118, 128, t);
+        } else {
+          const t = Math.min(1, (h - 650) / 480);
+          ar = lerp(52, 88, t);
+          ag = lerp(86, 94, t);
+          ab = lerp(44, 72, t);
+          rr = lerp(182, 214, t);
+          rg = lerp(176, 198, t);
+          rb = lerp(128, 182, t);
+        }
+
+        // Subtle urban footprint coloration around major cities & towns
+        let urbanBlend = 0;
+        for (const pt of urbanPts) {
+          const d = Math.hypot(u - pt.u, v - pt.v);
+          if (d < pt.radius) {
+            urbanBlend = Math.max(urbanBlend, (1 - d / pt.radius) * 0.55);
+          }
+        }
+        if (urbanBlend > 0) {
+          ar = lerp(ar, 136, urbanBlend);
+          ag = lerp(ag, 132, urbanBlend);
+          ab = lerp(ab, 122, urbanBlend);
+        }
+
+        ar = ar * (0.78 + 0.34 * shade) + grain * (0.7 + elevNorm * 0.4);
+        ag = ag * (0.78 + 0.34 * shade) + grain * (0.7 + elevNorm * 0.4);
+        ab = ab * (0.78 + 0.34 * shade) + grain * 0.5;
+
+        rr = rr * shade;
+        rg = rg * shade;
+        rb = rb * shade;
+      }
+
+      const idx = (y * outWidth + x) * 4;
+      albedo[idx] = clampByte(ar);
+      albedo[idx + 1] = clampByte(ag);
+      albedo[idx + 2] = clampByte(ab);
+      albedo[idx + 3] = 255;
+
+      relief[idx] = clampByte(rr);
+      relief[idx + 1] = clampByte(rg);
+      relief[idx + 2] = clampByte(rb);
+      relief[idx + 3] = 255;
+    }
+  }
+
+  return {
+    albedoPng: encodePngRgba(outWidth, outHeight, albedo),
+    reliefPng: encodePngRgba(outWidth, outHeight, relief),
+  };
+}
+
+/**
+ * Compiles persistent Layer 2 elevation grids and baked regional rasters.
+ */
+export function bakeBelizeElevationAndRasters(demTiles, settlements, outputDir) {
+  // Decode every requested source tile; corruption fails before output writes.
+  const sampler=new TerrariumSampler(demTiles.map(tile=>({...tile,...decodePng(fs.readFileSync(tile.filePath))})));
+  const nationalGrid=buildElevationGrid(sampler,BELIZE_BOUNDS,384,512,NATIONAL_TERRARIUM_ZOOM);
+  const cityGrid=buildElevationGrid(sampler,BELIZE_CITY_INSET_BOUNDS,CITY_GRID_SAMPLES,CITY_GRID_SAMPLES,CITY_TERRARIUM_ZOOM);
+
+  const nationalBin = encodeElevationBinary(nationalGrid);
+  const cityBin = encodeElevationBinary(cityGrid);
+
+  // Stage all derived payloads before changing any member of the previous
+  // generation. Invalid raster input must not publish new elevation alone.
+  const {albedoPng, reliefPng} = bakeRegionalRasters(
+    nationalGrid,
+    settlements,
+    768,
+    1024
+  );
+
+  // One reusable batch owns staging, destination admission and synchronous rollback.
+  const [nationalRes,cityRes,albedoRes,reliefRes]=publishAssetBatch(outputDir,[
+    ['elevation_belize.bin',nationalBin],['elevation_belize_city.bin',cityBin],
+    ['belize_albedo.png',albedoPng],['belize_relief.png',reliefPng],
+  ]);
+
+  return {
+    nationalGrid: {
+      file: 'elevation_belize.bin',
+      width: nationalGrid.width,
+      height: nationalGrid.height,
+      bounds: BELIZE_BOUNDS,
+      minElevMeters: nationalGrid.minElev,
+      maxElevMeters: nationalGrid.maxElev,
+      ...nationalRes,
+    },
+    cityInsetGrid: {
+      file: 'elevation_belize_city.bin',
+      width: cityGrid.width,
+      height: cityGrid.height,
+      bounds: BELIZE_CITY_INSET_BOUNDS,
+      minElevMeters: cityGrid.minElev,
+      maxElevMeters: cityGrid.maxElev,
+      ...cityRes,
+    },
+    bakedRasters: {
+      albedo: {
+        file: 'belize_albedo.png',
+        width: 768,
+        height: 1024,
+        bounds: BELIZE_BOUNDS,
+        ...albedoRes,
+      },
+      relief: {
+        file: 'belize_relief.png',
+        width: 768,
+        height: 1024,
+        bounds: BELIZE_BOUNDS,
+        ...reliefRes,
+      },
+    },
+  };
+}

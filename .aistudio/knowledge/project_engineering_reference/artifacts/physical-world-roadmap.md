@@ -1,0 +1,224 @@
+# 10-99 — Owner-approved physical world and Earth–Moon roadmap
+
+## R150 — v0.1.133-alpha cumulative engineering release candidate
+
+Five staged rounds completed; final release gate now binds specialized ledgers. Fresh full application PASS 211/211 geometry, 5382 world records; title component/HUD fixtures PASS; strict binary64 FAIL; actual hosted/owner acceptance separate. [Audit](r150-release-audit.md) · [Evidence](r150-validation-evidence.txt) · [Raw logs](r150-validation-raw.zip) · [Full register](milestone-1-master-repair-register-r150.txt) · [Dependency delta](r150-dependency-delta.md). No physical geometry changes.
+
+
+## R149 — staged update
+
+Recovered complete integrated candidate; prioritize source qualification and actual physical-world construction after cumulative release validation. No change to formal phase acceptance or strict precision failure.
+
+[R149 audit](r149-source-archive-audit.md) · [Validation evidence](r149-validation-evidence.txt) · [Raw logs](r149-validation-raw.zip) · [Full register](milestone-1-master-repair-register-r149.txt) · [Affected dependency map](r149-dependency-delta.md) · [Static map](generated-file-map.md).
+
+**Current checkpoint:** R150 cumulative engineering release candidate; publication receipt separate. [Continuation state](continuation-state.md) controls status; prior evidence remains historical.
+
+## R147 — staged update
+
+Phase 1 unchanged. Construction identity boundary repaired; real source qualification, native integration and physical acceptance still open. Prioritize actual constructed geometry when applicable gates permit.
+
+[Audit](r147-catalogue-pin-audit.md) · [Evidence](r147-validation-evidence.txt) · [Raw validation archive](r147-validation-raw.zip) · [Raw source-screening archive](r147-source-screening-raw.zip) · [Full register](milestone-1-master-repair-register-r147.txt) · [Dependency delta](r147-dependency-delta.md) · [Static map](generated-file-map.md).
+
+## R146 — staged update
+
+R146 (uncommitted 2/5): exact R142 tree 63c57f620a4fc3d80005c5c4de13f44df3357b15 and exact R145 tree afb22b16c4d12c030949e118a0b09bfe5c639ab4 recovered. Published R144 eb672707cdfa2aefc30fe6224df9a17bf7758a4f v0.1.132-alpha, Cloudflare build 1fbc11e5-dad1-4fcc-b1ff-d081df1c889b SUCCESS 2026-12-08T23:11:44.395Z; served SHA and live browser unverified. R145 source/test closure full npm validate PASS with consistent R142 release metadata; actual R145 PBF mutation fixture PASS. Reproduced manifest FIFO block (2s deadline); shared descriptor-bound bootstrap and matching canonical exclusive writer enforce 1 MiB schema-1 UTF-8 metadata budget. R146 canonical/identity/descriptor/manifest controls and actual PBF integration PASS; release identity, typecheck, unit, 5382 world records, production build, 210/210 geometry PASS, 15 Python tests PASS where stated. 105 locked Linux x64 payloads verified, offline npm ci PASS, Node 22.16.0 vs pinned 22.23.5. Static map 879 files regenerated using available TypeScript 5.8.3 vs prior 5.9.3; semantic/runtime/native linking not proven. Strict precision FAIL/BLOCKED (26 runtime candidates, 262144 legacy samples, 821 saturated); original PBF raw access denied, original catalogue/DEM unresolved. Native matrix historical, not rerun; actual actor/GPU/browser/owner acceptance unverified. No source geography, permanent asset, package or release version changes. Read-only hourly monitor restored, other six paused. No branch write; R147 next 3/5, R150 cumulative commit only after validation. Historical 139 requirements and 118 aliases preserved; 8 partial/139 (5.76%), 0 formally accepted; ETA unavailable.
+
+[Audit](r146-manifest-admission-audit.md) · [Evidence](r146-validation-evidence.txt) · [Full register](milestone-1-master-repair-register-r146.txt) · [Dependency delta](r146-dependency-delta.md) · [Static map](generated-file-map.md).
+
+## R145 — staged update
+
+Phase 1 unchanged. Offline file integrity repair does not establish qualified geography, native actor/GPU or live physical-world acceptance. Integration gate remains open.
+
+[R145 audit](r145-file-admission-audit.md) · [Evidence](r145-file-admission-evidence.txt) · [Full register](milestone-1-master-repair-register-r145.txt) · [Affected dependency delta](r145-dependency-delta.md).
+
+## R144 — scoped update
+
+Phase 1 remains active. Focused catalogue admission repair re-audited; full integration/hosted validation, original source data recovery, strict binary64 and physical-world acceptance remain open. No phase advancement.
+
+[Audit](r144-commit-audit.md) · [Evidence](r144-validation-evidence.txt) · [Full register](milestone-1-master-repair-register-r144.txt) · [Affected dependency delta](r144-dependency-delta.md).
+
+## R142 — scoped update
+
+Phase 1 unchanged; local locked application validation recovered, strict precision and actual integration remain open. [Audit](r142-release-audit.md) · [Evidence](r142-release-evidence.txt).
+
+## R141 — current scoped update
+
+Phase 1 remains active. R141 completes scoped exact-byte admission; next connect qualified construction to trusted generation manifest, durable publication, production streaming and actors. [Audit and tests](r141-asset-admission-audit.md).
+
+## R140 — current scoped update
+
+Phase 1 still active. R140 adds reference L2 chunk persistence and stable L3 owner lifetime; authenticated assets, qualified geographical geometry and production integration remain outstanding. No formal phase credit. [Audit](r140-chunk-audit.md) · [Evidence](r140-chunk-evidence.txt) · [Full register](milestone-1-master-repair-register-r140.txt).
+
+## R123 — Phase 1 active; civil physical admission
+
+R122 exact published baseline hosted validation passed. R123 introduces shared solid/visual-only domain and first explicit boundary-station finite civil strip construction in the native reference. Active Phase 1 corrective migration only, not Phase 2 acceptance or complete native road/land/building reconstruction. Authoritative source recovery, 5,608/411 conflict inventory, semantic physical precision, global road/lane/junction/sidewalk topology, buildings, native actor physics and GPU remain open. [R123 register](milestone-1-master-repair-register-r123.txt) · [Native physical](native-physical64.md).
+
+## R116 — current scope
+
+Phase 1 R116: shared binary64 triangle/BVH foundation moved out of renderer into spatial64; static physical support query implemented and checked against actual frame and native terrain. Terrain publication handles synchronous filesystem failures with staged backup/rollback. Authoritative source recovery, native civil construction, actor collision, residency, native GPU and full physical scale remain open. All 5,608/411 geographic conflicts and seven phases retained. [Native physical contract](native-physical64.md).
+
+## R115 — current native terrain integration
+
+Phase 1 R115: R114 audit, repaired pre-publication terrain construction staging and implemented native NARE v3 decoding, renderer-independent vector math, WGS84 forward projection and ECEF patch assembly. Native CPU reference integration passes controlled actual-baker output and visibility. Original L1 data, geoid/datum validation, canonical native civil construction and physical support/collision migration remain next priorities. Keep all seven phases and 5,608/411 conflict inventory open; no phase advancement or formal acceptance.
+
+## R114 — current native binary64 migration contract
+
+Phase 1 remains active at R114. Native reference shared-edge visibility repaired, NARE v3 storage reader/writer and construction baker connected, no existing L2 assets changed. Next recover original authorized elevation inputs and port all other canonical physical formats and construction/collision. Complete independent geographic source/mesh/collider and strict precision audits before phase advancement. The seven owner-approved phases and all original requirements remain. Read [native renderer ADR](native-renderer64.md), [precision audit](numeric-precision-audit.md), [terrain storage](native-terrain64.md) and [controlling roadmap](physical-world-roadmap.md). Earlier revision-specific evidence below remains historical; it does not describe a compliant native game.
+
+**Approved:** 2026-12-07, America/Belize. **Baseline:** R109, v0.1.128-alpha, commit `493b1867d26970083170f63d0dc2bac8660fd583`, tree `6aed5b334dddef8933c984b98ef0f7931af41968`. **Status:** R114 uncommitted implementation candidate; phase 1 audit in progress, no phase acceptance. This order supersedes earlier scheduler-first work sequencing, not technical or acceptance requirements.
+
+## Governing policy
+
+- One real 1:1 Earth, WGS84/ECEF/ENU metres, floating origin. Never scale Earth, relocate features, stretch streets, shrink buildings or compress Earth–Moon distance to mask errors.
+- Preserve immutable L1 source/provenance and durable L2 constructed data; L3 residency is disposable. No gameplay-time external geographical APIs. Record source licensing, dates, CRS, vertical datum, uncertainty and missing coverage. Unknowns are not measurements.
+- Prioritize observable physical reconstruction. GOV-005 streaming, memory accounting, scheduling and performance continue as enabling work tied to the active phase, or to independently reproduced correctness regressions. Do not launch unrelated optimization loops.
+- Audit previous work at every checkpoint, reproduce defects, replace repeatedly failing implementations at the owning boundary, re-audit, retain full tests and code governance. Commit only after explicit owner authorization. Phase acceptance is distinct from implementation, fixture passes, deployment and owner smoke.
+- Retain the entire [R109 master register](milestone-1-master-repair-register-r109.txt), all 139 existing requirements and 118 aliases. The seven phases below reorganize work; no historical requirement is retired or declared accepted. New celestial and weather acceptance gates do not silently change the historical progress denominator.
+
+## Seven execution phases (owner-specified order)
+
+| Phase | Deliverable and scope | Acceptance gate | Status |
+|---|---|---|---|
+| 1 — Global physical scale audit | Independently compare real city blocks, roads, parcel widths, buildings, player/vehicle size and actual engine geometry. Begin with Belize, generalize measurement worldwide. | Source/mesh/collider comparisons with explicit uncertainty, reproducible conflicts and positive controls; identify which coordinate, width, source or construction contract fails. No arbitrary scale correction. | In progress: R110/R111 geographic audit and context repairs; R112 precision audit; R113 native reference; R114 seam repair and NARE v3 codec; survey, recovery, full migration and physical census open |
+| 2 — Unified road, land and building reconstruction | Resolve finite civil and building footprints jointly, with road, parcel, sidewalk, median, drainage, grade and access ownership; rebuild shared rules. | No unauthorized solid building overlap with protected driving/walking space at the same grade; continuous lanes, traversable junctions, accurate dimensions and justified legal grade-separated exceptions; mesh/collision agreement and source-backed placement. | Planned |
+| 3 — Authoritative planetary terrain | Acquire and persist licensed elevation, coast, land/water, imagery and bathymetry sources, normalize horizontal/vertical reference; replace provisional landmasses and terrain. | Independent elevation/coast/route controls, versioned native assets, source-backed geographic coverage and explicit gaps; no invented high-confidence fallback, no external runtime requests. | Planned; prior partial foundations retained |
+| 4 — Continuous surface-to-space rendering | One geographically registered representation with continuous LOD, consistent physical coordinates and stable camera/origin at all distances. | Continuous ascent/descent with no land substitution, holes, unjustified scale or frame jumps; measured horizon/angular size, parent retention and cold/warm cache tests; native video and timings plus legacy comparison where applicable. | Planned; prior partial foundations retained |
+| 5 — Volumetric atmosphere and weather | Replace surface cloud shell with Earth-relative 3D density and continuous atmosphere scattering, cloud lighting/shadows, weather evolution and supported altitude layers. | Fly below, through and above the same cloud formation; depth, visibility and lighting consistent from ground and space, with measured performance; distinguish scientific approximations from observed weather. | Planned |
+| 6 — Earth–Moon celestial engine | Replace camera-relative placeholder with independent Moon position, physical dimensions, time-dependent ephemeris, lunar terrain, collision and gravity. Use inertial and body-fixed frames with documented transforms; preserve physical distances and integrated flight. | Independent ephemeris/radius/gravity checks, no camera-relative displacement; correct apparent size and parallax; continuous approach, lunar ground support, return-frame integrity. Developer high-speed flight distinct from realistic spacecraft trajectories. | Planned |
+| 7 — Complete Belize City–Moon acceptance | Depart a measured Belize City anchor, fly through atmosphere and orbit-altitude space, approach Moon, land and return to original anchor. | Continuous recorded journey, no teleport or hidden position reset, body-relative and inertial telemetry, distance/time reconciliation, Earth/Moon scale and visible geography, physical landing/walking, independent return-position check, no regressions, owner acceptance. | Planned |
+
+## R110: first concrete audit slice (in progress)
+
+1. Verify exact committed baseline, current Cloudflare outcome, source/package integrity and relevant prior regressions. Read [unified construction](unified-construction.md), [architectural reference standard](architectural-reference-standard.md), [geodesy](geodesy-physics.md), and existing repair history.
+2. Inventory native source records and final resolved road/sidewalk/building mesh and solid collision polygons. Compare common coordinates in metres, source to resolved plan to actual mesh to actual collider. Check lat/lon axis order, projection scale, chunk anchor, origin rebases, footprint simplification, duplicate identity, width semantics, grade and cross-chunk ownership. Do not infer parcel boundaries from leftover land.
+3. Whole-Belize native conflict census, with first reproducible detailed witnesses in Belize City (Albert Street, North Front Street, West/East Canal Street, Freetown/Cleghorn, Saint Thomas Street, Philip Goldson Highway and Princess Margaret Drive). These are historical audit targets, not claims of new measured defects. Include independent controls outside affected locations, multiple latitude bands, rotations, chunk boundaries and grade-separated structures.
+4. Emit a machine-readable witness register: source IDs/revision, source/provenance, coordinates, measurement method and uncertainty, source/resolved/mesh/collider widths and areas, same-grade overlap area and maximum encroachment, cross-section clear width, responsible subsystem and explicit unresolved evidence. Classify verified conflicts separately from suspected or legal overlap.
+5. Repair proven coordinate/geometry defects in the owning shared code, replacing incompatible paths where needed. Preserve source identities and non-defective geometry; add negative/positive fixtures and native-world cases. No unconditional suppression of buildings or arbitrary corridor resizing. Phase 2 reconstruction requires resolved evidence; don't claim physical acceptance without actual traversal.
+
+### Existing code to inspect (not a root-cause finding)
+
+- `src/constants.ts`, `src/geodesy/wgs84.ts`, `src/geodesy/localWgs84Metric.ts`, `src/geodesy/floatingOrigin.ts`, `src/planet/chunkGeodeticProjection.ts` — dimensional and frame contracts.
+- `src/planet/chunkBuildingBuilder.ts`, `buildingFootprintConflictIndex.ts`, `buildingRoadClearance.ts`, `buildingSidewalkClearance.ts`, `roadBuildingWidthFit.ts`, `chunkCorridorTopology.ts`, `roadBoundaryPlan.ts`, `worldCollisionSystem.ts` (same directory) — source-to-construction and physical clearance.
+- `src/geospatial/terrainSampleCore.ts`, `src/planet/terrainQuadtree.ts`, `terrainTile.ts`, `earthTextureBaker.ts`, `terrainMaterial.ts`, `oceanSystem.ts` — geography, terrain and LOD continuity. See [planetary continuity](planetary-continuity.md).
+- `src/planet/atmosphereSystem.ts`, `atmosphereShaders.ts`, `src/dev/freeFlightController.ts` — future atmosphere/celestial replacement and travel integration. R109 source lines 149–172 construct a cloud shell; lines 178–190 and 424–426 construct a 520 km radius sphere placed 22,000 km from the camera. These are confirmed placeholders, not physical lunar geometry. `src/constants.ts` retains WGS84 equatorial radius 6,378,137 m. Actual entire-world scale still requires verification.
+
+## Coverage, reporting and gates
+
+Phases 1–2 prioritize M1-P01–P05/P14, M1-B01–B04/B13/B14, all road/sidewalk/building and infrastructure requirements as applicable. Phases 3–4 address all terrain/vertical-reference, remaining planetary and LOD requirements. Phases 5–7 extend M1-P11/P12, M1-C06/C07, lighting, flight and physical acceptance into atmosphere and lunar travel. This is a priority mapping, not an exhaustive reassignment of each historical requirement. Cross-cutting governance, gameplay, performance, evidence, persistence and owner acceptance remain mandatory throughout. All old Task 16–22 and GOV-005 obligations remain open to their prior extent; do not close them by renaming phases.
+
+Each continuation reports completed work, full remaining scope via untruncated register, current task, questions/blockers, next smoke expectations, exact tests and deployment evidence, and ETA/progress only when defensibly measurable. Historical partial credit 8/139 (5.76%); formal 0/139 (0%). Seven-phase implementation completion is not yet measured; no ETA. R110 planning introduced no runtime change; the execution slice below does. R110 owner smoke requires explicit commit and confirmed deployment. Existing R109 smoke is separate.
+
+
+### R110 execution — first measured physical witness
+
+The national raw-source screen is now executable via `scripts/narco/auditArchivedRoadBuildingConflicts.py PACKS OUTPUT EPSG:32616` (Python, Shapely 2.1.2, pyproj 3.7.2; separate offline tooling, no application dependency). It independently uses projected polygon intersections with raw-width road envelopes and a WGS84 inverse for reported way length. All 97 packs / 5,382 chunks read; 38,283 unique roads (47,342 copies), 172,421 uniquely centre-owned buildings; no conflicting duplicate identities. 34,238 vehicle ways screened, 479 protected-grade/structure roads excluded, 706 sub-6 m² building footprints listed. 5,608 road-building pairs across 3,171 ways and 5,351 buildings meet the positive-overlap screen; all conflict widths are legacy unknown. 411 reported centreline intersections, 1,008 possible missing co-resident owner inputs (46 centreline cases). No surveyed dimensions or grade judgments; screen uses stored source coordinates and provisional widths, not resolved mesh footprints. Region-appropriate projected CRS required; no single worldwide planar projection. Results and source hashes in R110 evidence package; no L2 edits.
+
+**Verified production witness:** West Canal Street `w_375433983` (road owner `bz_r89_c57`), building `b_375485568` (`bz_r89_c58`), 17.4926695, -88.189178. WGS84 archived way length 817.452 m, projected building ring area 181.386 m², raw 4 m unknown-width envelope overlap 41.633 m², centreline 11.972 m. `tests/resident-building-road-context.ts` executes production staged neighborhood reconciliation, real Three.js projected road mesh ray and exact road collider triangles on isolated original records, flat 2 m terrain. Baseline visible/support true despite one building; repaired both false, building count remains one. Neighbor arrival/departure, same-ID replacement, road-owner transfer, ordering and duplicate-owner rejection controls pass. Source bytes unchanged. Supplementary full archived road-owner CPU build uses the real archived DEM and hydrology, seven ready chunks, 644 local roads, 6,254 local versus 16,247 shared footprints; West Canal support 1 -> 0. One run topology 3797 -> 4150 ms, road build 6006 -> 6601 ms under concurrent validation; not a performance acceptance or whole neighborhood build. No GPU timing.
+
+The correction shares co-resident building context with existing road topology and finite pavement/support masks, while original centre-owned architecture emission remains unchanged. It addresses a missing cross-chunk context input, NOT source centreline correction or proof of road accessibility. The existing conservative ground-mask policy still requires source/grade reconciliation; may remove an actual usable corridor if underlying geometry is wrong. No building/road translation, shrinkage, invented parcel boundaries or Earth rescaling. Full phase 1 source-to-resolved-to-mesh/collider census, grade exceptions, off-neighborhood ownership, live traversal and independent surveyed control remain open. Phase 2 is not accepted; no phase advancement.
+
+Independent acquisition targets (identified, not admitted to L2): [Belize National Spatial Data Infrastructure / Land Information Center](https://portal.bnsdi.gov.bz/lic) maintains surveys, parcels and building footprints; [Surveys and Mappings Section](https://naturalresources.gov.bz/index.php/surveys-and-mappings-section/) maintains horizontal/vertical control and authenticates surveys. [Belize Roads 2013 FeatureServer layer](https://services9.arcgis.com/mt4kvYhNXSa5AqLG/ArcGIS/rest/services/Belize_Roads_2013/FeatureServer/0) metadata documents mixed Ministry survey/imagery lineage, lane and survey-date attributes, UTM 16N; geometry query for the West Canal witness was inaccessible in this environment. No survey precision or redistribution rights verified; do not import as current authoritative geometry. [Belize City Council transport annex (2011)](https://belizecitycouncil.org/uploads/master-plan-docs/86529-Annex_03_Existing_Issues_of_Transport_in_Belize_City.pdf) is a historical reference candidate; page screenshot unavailable, no numerical cross-sections admitted. Seek source licence, dates, accuracy and actual surveyed parcel/road boundary data before any correction.
+
+### R111 — symmetric source context; Phase 1 remains in progress
+R110 ready building references protected foreign road owners, but a building still used only its own roads and footprints for access. R111 shares immutable whole-way roads and centre-owned footprints with architecture and prop clearance, while preserving original ownership and local classification. The actual manager negative control reproduces four treads admitted into a neighboring road; three latitude frames now reject unsafe mapped entry without changing dimensions. Independent triage of the R110 source CSV isolates 411 pairs (331 roads, 380 buildings) and eight pairs with no shared source chunk. Hibiscus isolated source-to-builder area comparison 30.876 vs 30.88679 m², not surveyed geometry. Current source, resolved physical and live clearance census remains open. See [R111 master register](milestone-1-master-repair-register-r111.txt); no phase acceptance.
+
+
+## R112 — Mandatory binary64 precision gate
+
+Owner directive: 64-bit mandatory everywhere, no 32-bit exception approved. See [complete precision audit and migration gate](numeric-precision-audit.md). Phase 1 now includes explicit precision tracing and versioned data migration planning. Strict gate FAIL/BLOCKED; renderer replacement and nonphysical encoded-format scope require architectural decision. Preserve R110/R111 repairs and all 139 requirements/118 aliases. No runtime migration or physical acceptance claimed.
+
+## R113 — owner-authorized native FP64 architecture
+
+Select C++20 binary64 software ray renderer as reference and compute-first native architecture; Vulkan FP64 candidate pending actual hardware. See [native renderer ADR and dependency map](native-renderer64.md). This is a Phase 1 precision gate, not a diversion into unrelated memory work. Keep all seven phases and R110/R111 geographical conflict work active; Phase 2 cannot be accepted on reference fixtures. Native/headless prototype implemented, legacy gameplay unchanged, strict compliance blocked.
+
+
+## R124 — bounded open-strip topology admission
+
+R124 reproduces an R123 open strip whose final cell duplicates its first despite all cells having locally outward winding. New `native/civil64/stripFootprint.hpp/.cpp` validates the emitted open strip in one bounded tangent chart: positive projected face orientation, simple perimeter, adjacent backtrack rejection, deterministic x-sorted edge sweep with explicit comparison budget. `buildStrip` now requires `FootprintLimits` (radius in metres, uint64 max_pairs); no geometry modification or tolerance widening. A nonidentical overlapping revisit, coincident closed ring, radius and work exhaustion reject; valid curved strip, five dateline fixtures, independently generated seam, archived Craig Street controlled dimensions and visual/solid separation pass. GCC/Clang/nonrecovering ASan/UBSan 12/12; 17 invalid civil controls; nine source-only geometry commands, three unit commands, 5382 world records, release identity, precision negative controls and synthetic npm recovery pass. Strict precision FAIL; full R124 web/strict test/browser/native GPU/actor acceptance not run. Published R122 SHA 57d5cabdccf89a516f74733121d1928305e3bc59 and Cloudflare successful build 2d7bd07d-37c4-4f03-af16-1e73f580b1ad verified unchanged. Reference open strips only; closed rings, grade-separated or cross-feature topology and source truth require separate admission; no universal exact-predicate or performance claim. No new commit, permanent asset, dependency or release change.
+
+[Complete R124 register](milestone-1-master-repair-register-r124.txt).
+
+
+## R125 — actual civil face connectivity admission (uncommitted)
+
+R125 reproduces a public footprint validator contract defect: R124 reused presumed station endpoints without validating all actual supplied faces. A malformed repeated vertex was accepted by the expanded native test. Validate finite, exact 3D equality of both previous station endpoints and both shared diagonal endpoints before projecting each next station; no snapping, tolerance or geometry mutation. Seven new direct malformed-face controls (six independently displaced endpoints, one NaN), valid direct admission, 24 total civil negative controls, prior curved/open, overlap, seam, Craig Street, role and five dateline fixtures pass. Fresh GCC/Clang/nonrecovering ASan/UBSan 12/12; nine source-only geometry commands, three unit commands, 5382 world records, release version, precision negative controls and synthetic npm recovery PASS. Strict precision FAIL; full R125 locked web/strict test/browser/native GPU/actor acceptance NOT RUN. Published R122 SHA 57d5cabdccf89a516f74733121d1928305e3bc59 and Cloudflare build 2d7bd07d-37c4-4f03-af16-1e73f580b1ad success verified unchanged. No new commit, permanent asset, dependency or release change; no phase advancement. Direct connectivity is not a cross-feature topology, grade, source survey or exact-predicate guarantee.
+
+[Complete R125 register](milestone-1-master-repair-register-r125.txt).
+
+
+## R126 — bounded exact-sign civil topology predicate (uncommitted)
+
+R126 independently reconstructs R125 tree `9ef5df1df1563b89bea6d7feaf901af940e566f9`; R125 footprint validation rejects a valid thin planar strip as boundary backtracking because coordinate subtraction rounds away a 2^-55 m separation before the compensated determinant. Replace all strip orientation tests with `native/math64/orientation2d.hpp`: a conservative separated-determinant filter, then error-free two-sum and FMA product expansions of the six original-coordinate products for uncertain signs. Fixed 12-double stack storage; represented chart coordinates zero or absolute value in [2^-200, 2^200], IEEE round-to-nearest, no fast-math/reassociation/contraction. Out-of-domain values explicitly reject. Exact sign is for the represented chart, not unrounded WGS84/projection coordinates, and not a general 3D intersection predicate. No geometry, epsilon, datum, IDs, or physical-role changes. Actual R125 regression exits nonzero with `civil footprint boundary backtracks`; repaired thin-strip control passes, as do the prior 24 negative civil controls, Craig Street controlled fixture and five dateline cases. Independent Python Fraction oracle (test only) evaluates 22,628 represented triples: 9,530 negative, 3,569 collinear, 9,529 positive; C++ tests all six permutations (135,768 checks/configuration) and four domain-rejection controls. Fresh GCC, Clang and nonrecovering ASan/UBSan 15/15 across renderer, terrain, support, civil and orientation. Nine source-only geometry commands, three unit commands, 5,382 persistent world records, release version, precision controls and synthetic locked npm recovery pass. Strict precision FAIL; full R126 web/strict test/browser/GPU/actor validation NOT RUN. Published R122 commit and successful Cloudflare build verified unchanged. No production performance or live gameplay acceptance claim. No new release commit, permanent asset, dependency or release change. No phase advancement.
+
+[Complete R126 register](milestone-1-master-repair-register-r126.txt).
+
+
+## R127 — enforced orientation execution contract
+
+R127 reproduces an exact-sign contract violation under a non-nearest FP mode: R126 yields +1 instead of zero for two identical represented points under FE_TOWARDZERO. New `std::fegetround()` guard rejects all unsupported modes before orientation arithmetic and leaves caller mode unchanged. New regression fails R126, passes R127; all 15 native configurations PASS, 407,304 rational oracle checks with zero mismatches, 3 rounding-mode controls per orientation configuration. Source-only 9 geometry + 3 units, world 5382/5382, release consistency, precision negative controls and synthetic recovery PASS. Strict precision FAIL; full locked R127 web/strict test/browser/GPU/actor gates NOT RUN. No geometry, assets, dependencies, version or deployment changes. Exact R122 GitHub/Cloudflare baseline verified. [Current handoff](continuation-state.md).
+
+[Complete R127 register](milestone-1-master-repair-register-r127.txt).
+
+
+## R128 — bounded shared road corridor admission
+
+R128 audits the exact R127 archive/tree and prior orientation/civil behavior; no new defect reproduced in that tested numerical scope. Within active Phase 1, replace isolated-strip-only admission with shared `validateGridFootprint` for finite explicit road corridors. `buildStrip` delegates to the same single-band path; private `stripConstruction.hpp` draft is only consumed by the single-strip and corridor constructors, and cannot be published before final admission. `corridor.hpp/.cpp` accept station-major WGS84 boundaries with explicit ellipsoid heights, ordered semantic bands, feature/source key and digest, role and bounded total IDs/triangles/edge/radius/sweep policy. Validate actual ECEF cross-band seams, all positive common-chart faces and the complete perimeter including terminal intermediate vertices. Owner divided-road policy requires equal opposing groups of >=2 supplied lanes per side, contiguous lane groups, one distinct median; reject interior sidewalks and missing/invalid lanes rather than widening or inventing source data. Direction ordering is independent of driving side. The archived Central American Boulevard fixture uses records w_375406276 and w_25981989 (both stored width 7 m), interpolated source centrelines and controlled derived 3.5 m lanes, 1.5 m sidewalks, 2 m ellipsoid height and visual-only median role, not surveyed widths/grades or real median classification. All 28 faces/24 vertices compared to independent ECEF oracle; 14 visible probes, 12 solid probes, 2 visual-only physical misses, 12 cross-band seam cells. Measured carriageway widths 7.0000021925–7.0000021960 m, derived median gap 3.3153906652–3.4874530119 m. Independent translated strip is individually admissible but rejected as an inconsistent corridor; 17 negative controls, undivided lane, exact terminal uint64 ID, five synthetic 3+3 dateline fixtures with reverse direction ordering PASS. All 18 GCC/Clang/nonrecovering ASan+UBSan configurations across renderer, terrain, support, civil, orientation and corridor PASS; 407304 orientation checks, 9 source-only geometry, 3 dependency-free unit, 5382 world records, release consistency, precision inventory controls and synthetic recovery PASS. Strict precision FAIL; locked web/typecheck/build, browser, GPU and actor acceptance NOT RUN. This is an experimental reference constructor, not real-world lane reconstruction or live browser repair. No source assets, lockfile, release or deployment changes. Cross-feature topology/closed rings, grade-separated junctions, actual source boundary acquisition, curb walls, traffic, role-aware persistence and actor contact remain open. No formal phase advancement.
+
+[Complete R128 register](milestone-1-master-repair-register-r128.txt) · [Current handoff](continuation-state.md).
+
+
+## R129 — anchored corridor source evidence
+
+R129 adds bounded anchored station reconciliation and a reproducible legacy source-field census. Production evidence, cross-feature ownership and persistent native construction remain outstanding; current validation and closure criteria are in [R129 source readiness and admission contract](corridor-source-readiness.md) · [Complete R129 register](milestone-1-master-repair-register-r129.txt) · [Current handoff](continuation-state.md).
+
+
+## R130 — retained native source recovery
+
+R130 fixes source-audit input admission, recovers exact historical catalogue manifest bytes, and inventories 634 retained native road IDs. Full original PBF/catalogue access remains blocked; no surveyed corridor or live gameplay claim. See [R130 source recovery](retained-corridor-evidence.md) for source identity, manual dependencies, fresh tests and closure gates.
+
+
+## R132 — shared native road metadata admission
+
+R132 shared metadata admission is a Phase 1 source-integrity repair, not production road geometry or phase advancement. Original-source qualification, strict precision, cross-feature construction, role-aware persistence and actor acceptance remain open; [current handoff](continuation-state.md).
+
+
+## R133 — canonical source admission and preservation
+
+R133 reproduces R132 accepting rehashed NDJSON with conflicting duplicate bridge keys. Replace all schema-1 catalogue read boundaries with fatal UTF-8/canonical JSON and LF row admission; manifest, membership, overview/search and NDJSON all validated. Synthetic PBF round trips and malformed controls PASS; 634 retained roads and 97-pack census replay exactly. New 20-record source registry: 5 repository bytes verified, 15 blocked, no invented backup links. Fresh 21/21 native configurations, 407,304 orientation checks, 10 source-only geometry fixtures, manifest recovery, 14 Python audit methods, world 5,382/5,382 and release PASS. Strict precision FAIL; original-source bytes BLOCKED, locked app/browser/GPU/actor/owner NOT RUN. No permanent world/runtime/dependency/release changes or phase advancement.
+
+[Audit](r133-catalogue-audit.md) · [Source registry and owner recovery policy](source-registry.md) · [Current handoff](continuation-state.md) · [Full register](milestone-1-master-repair-register-r133.txt).
+
+## R134 — current source identity continuation
+
+Phase 1 remains active; no additional physical geometry or milestone acceptance. Recover qualified source boundaries and heights before admitting real native construction.
+
+[Audit](r134-source-identity-audit.md) · [Current handoff](continuation-state.md) · [Complete register](milestone-1-master-repair-register-r134.txt).
+
+
+## R135 — spatial source membership
+
+Phase 1 remains open. Correct source-cell ownership is necessary for construction but does not qualify road widths, height or actual physical mesh. No phase advancement. See [audit and contracts](r135-spatial-membership-audit.md), [evidence](r135-spatial-membership-evidence.txt), [current handoff](continuation-state.md).
+
+
+## R136 — represented native terrain axes
+
+Phase 1 remains open. Source-node integrity is a scoped native numerical repair, not independent terrain authority or road boundary qualification. No phase or milestone credit.
+
+[Audit](r136-terrain-axis-audit.md) · [Evidence](r136-terrain-axis-evidence.txt) · [Current handoff](continuation-state.md) · [Full register](milestone-1-master-repair-register-r136.txt).
+
+
+## R137 — scoped continuation
+
+Phase 1 remains open; scoped native numerical environment repair is not a completed physical acceptance requirement. Original source recovery, qualified boundaries, connected physical construction and actor integration remain priorities. [Audit](r137-terrain-rounding-audit.md) · [Evidence](r137-terrain-rounding-evidence.txt) · [Complete register](milestone-1-master-repair-register-r137.txt).
+
+
+## R138 — scoped continuation
+
+R138 establishes diagnostic role serialization and spatial execution consistency in Phase 1. No formal advancement; original source recovery/qualification, actual connected physical reconstruction, role-aware permanent storage/streaming, GPU/actor integration and actual acceptance remain gates.
+
+[Audit](r138-spatial-role-audit.md) · [Evidence](r138-spatial-role-evidence.txt) · [Full register](milestone-1-master-repair-register-r138.txt).
+
+
+## R139 — resident geometry and diagnostic frame shape
+
+Phase 1 stays active; scoped native residency reference advances physical integration foundation, not phase acceptance. [Audit](r139-residency-audit.md) · [Evidence](r139-residency-evidence.txt) · [Full register](milestone-1-master-repair-register-r139.txt).
