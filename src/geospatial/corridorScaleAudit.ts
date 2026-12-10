@@ -17,7 +17,7 @@
  * Limits: sampled rather than exhaustive polygon intersection; building outlines
  * may represent roof overhangs; road edge/sidewalk/parcel boundaries are not inferred.
  * Failure: invalid/degenerate road or sampling parameters throw explicit errors.
- * Tests: tests/downtown-scale.ts. Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/world-reconstruction.md;
+ * Tests: tests/downtown-scale.ts. Knowledge: 10-99/knowledge/project_engineering_reference/artifacts/world-reconstruction.md;
  * CHANGELOG.md (0.1.8-alpha). Status: implemented, validation pending.
  */
 import {geodeticToEcef,getEnuBasis} from '../geodesy/wgs84.ts';

@@ -9,7 +9,7 @@
  * Side effects: writes dist/release.json only after the release checks succeed.
  * Failure modes: throws on an incomplete build, stale world bytes or exceeded limits.
  * State: job-local dist; units: bytes and Git SHA; deterministic for identical inputs.
- * Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/operations.md.
+ * Knowledge: 10-99/knowledge/project_engineering_reference/artifacts/operations.md.
  * R67 binds optional Vite review config to the verified stage via verifyTerrainReviewRelease.mjs.
  * Status: Cloudflare checkout identity guard and optional R66 reviewed terrain gate implemented; deployed verification pending. R66 tests/terrain-asset-catalogue.ts.
  */

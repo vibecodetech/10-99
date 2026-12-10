@@ -10,7 +10,7 @@ New mechanic/data/file/ADR/test records must specify physical numeric storage ty
 
 Source baseline: [14d2871](https://github.com/vibecodetech/10-99/commit/14d287150e1a1f831e7986be0b46c70c928c9fed). Requirements are normative; implementation and verification are separate.
 
-Templates are required fields, not assertions of implemented functionality. Use stable IDs and link exact repository paths/symbols and evidence. Unknown is explicit. Store each new item under .aistudio/knowledge/<snake_case>/metadata.json and artifacts/, or extend existing cohesive item.
+Templates are required fields, not assertions of implemented functionality. Use stable IDs and link exact repository paths/symbols and evidence. Unknown is explicit. Store each new item under 10-99/knowledge/<snake_case>/metadata.json and artifacts/, or extend existing cohesive item.
 
 ## Knowledge Item metadata
 ```json

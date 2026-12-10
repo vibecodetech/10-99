@@ -9,7 +9,7 @@
  * Consumer: scripts/validateGeometry.mjs. No persistent mutation/network.
  * Units: degrees, metres, ASL approximation; deterministic flat ground fixture.
  * Failure: assertion fails CI. Status: regression authored, execution pending.
- * Knowledge: .aistudio/knowledge/belize_city_reference_reconstruction/artifacts/research.md.
+ * Knowledge: 10-99/knowledge/belize_city_reference_reconstruction/artifacts/research.md.
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

@@ -17,7 +17,7 @@
  * faces retain the prior zero-normal behavior, not silent physical admission.
  * Tests: tests/building-entry-vertical-access.ts, building-entry-contact-coverage.ts,
  * building-entry-plan-contract.ts, building-entry-side-contact.ts, building-foundation-skirt.ts.
- * Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/consolidated-repair-working.md;
+ * Knowledge: 10-99/knowledge/project_engineering_reference/artifacts/consolidated-repair-working.md;
  * CHANGELOG.md. R40 candidate, numeric extraction; full GPU validation pending.
  */
 import {pushQuadUV,type PosNormUvBuf} from './meshQuadBuffer.ts';

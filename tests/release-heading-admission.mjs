@@ -5,7 +5,7 @@
  * scripts/validateReleaseNotes.mjs and scripts/validateReleaseLedgers.mjs.
  * Consumer: package.json test:unit. Deterministic UTF-8, version/date strings.
  * Failure propagates; temporary data removed in finally. No external dependencies.
- * Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/r151-continuity-audit.md.
+ * Knowledge: 10-99/knowledge/project_engineering_reference/artifacts/r151-continuity-audit.md.
  * Status: staged regression, not physical acceptance.
  */
 import assert from 'node:assert/strict';

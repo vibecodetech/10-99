@@ -22,7 +22,7 @@
  * Responsibilities: marking policy only; no dimensions, geometry or traffic-rule ownership.
  * Layer: L3 presentation; pure, no mutation. Public: shouldDrawOpposingCenterline,
  * shouldDrawProvisionalEdgeLines. Tests: tests/urban-engine-continuity.ts, tests/downtown-scale.ts.
- * Knowledge: .aistudio/knowledge/belize_city_reference_reconstruction/artifacts/research.md;
+ * Knowledge: 10-99/knowledge/belize_city_reference_reconstruction/artifacts/research.md;
  * CHANGELOG.md (0.1.8-alpha).
  * Status: implemented, visual verification pending.
  */

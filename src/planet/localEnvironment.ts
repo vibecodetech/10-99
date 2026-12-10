@@ -35,7 +35,7 @@
  * no change to source coverage. Browser handover verification pending.
  * prepareSpawnInfrastructure avoids pre-spawn duplicate micro-terrain construction; v0.1.18-alpha. Tests building-openings.ts;
  * CHANGELOG.md v0.1.17-alpha.
- * Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/planetary-continuity.md.
+ * Knowledge: 10-99/knowledge/project_engineering_reference/artifacts/planetary-continuity.md.
  * v0.1.116 shares visible canal raster and local patch basis with oceanSystem.ts;
  * no independent wet footprint, no texture ownership transfer.
  * R67 optional build-anchored native patch review uses actual micro grid/focus and

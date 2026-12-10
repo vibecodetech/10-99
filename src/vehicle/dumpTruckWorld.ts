@@ -17,7 +17,7 @@
  * Determinism/lifecycle: deterministic for fixed inputs; caller owns state and disposal.
  * Failure modes/limitations: Analytical registered support only; conservative rejection of unsupported terrain, no fall/crash response. No exact swept OBB.
  * Tests: tests/dump-truck.ts, tests/north-front-truck.ts, tests/local-physical-offsets.ts
- * Knowledge/decision/changelog: .aistudio/knowledge/project_engineering_reference/artifacts/dump-truck.md.
+ * Knowledge/decision/changelog: 10-99/knowledge/project_engineering_reference/artifacts/dump-truck.md.
  * Status: implemented source; exact-build validation pending.
  */
 import {isSubmergedSupport} from '../world/legacyTerrainSupport.ts';

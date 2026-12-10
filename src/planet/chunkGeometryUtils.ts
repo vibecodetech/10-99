@@ -13,7 +13,7 @@
  * R40: numeric primitives moved unchanged to meshPrimitiveBuffers.ts so physical
  * geometry and collision tests do not require an unrelated renderer import.
  * Tests: tests/building-openings.ts, road-surface-parity.ts and R40 entry suites.
- * Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/consolidated-repair-working.md;
+ * Knowledge: 10-99/knowledge/project_engineering_reference/artifacts/consolidated-repair-working.md;
  * CHANGELOG.md. R40 candidate; full renderer validation pending.
  */
 import * as THREE from 'three';

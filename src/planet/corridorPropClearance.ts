@@ -11,7 +11,7 @@
  * Determinism/lifecycle: deterministic for fixed inputs; caller owns state and disposal.
  * Failure modes/limitations: Conservative exclusion; no global neighbour geometry beyond supplied resolved corridor.
  * Tests: tests/dump-truck.ts
- * Knowledge/decision/changelog: .aistudio/knowledge/project_engineering_reference/artifacts/dump-truck.md.
+ * Knowledge/decision/changelog: 10-99/knowledge/project_engineering_reference/artifacts/dump-truck.md.
  * Status: implemented source; exact-build validation pending.
  */
 import {pointInMeasuredPavement} from './measuredCorridorPavements.ts';

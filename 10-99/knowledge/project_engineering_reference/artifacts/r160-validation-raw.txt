@@ -1,0 +1,417 @@
+10-99 R160 local validation logs
+Raw captured output; Python startup environment diagnostics retained.
+
+===== guard-unit.log =====
+Knowledge path PASS: 8 rejection controls, 3 positive controls
+
+===== map.log =====
+Wrote 10-99/knowledge/project_engineering_reference/artifacts/generated-file-map.md for 897 authored files.
+
+===== native-Civil.exit =====
+0
+
+===== native-Civil.log =====
+ARCHIVED ROAD Craig Street w_25977202 source_sha256=ce96e8391be8a408e0dacc3144e36d17b04986179097b75ff8f30cf3a357e637 width_m=7 derived_edges_and_heights=CONTROLLED
+CIVIL WIDTH station=0 archived_m=7 emitted_m=7.0000012575931772
+CIVIL WIDTH station=1 archived_m=7 emitted_m=7.0000022045942281
+CIVIL WIDTH station=2 archived_m=7 emitted_m=7.0000031512908931
+CIVIL_L2_L3 PASS feature=w_25977202 faces=8 exact face values, render/support, eviction and reload
+CIVIL64 PASS feature=w_25977202 stations=3 faces=4 global_dateline=5 independent_seam=1 outside=2 negative=24 thin_valid=1 actual_face_layout=7 curved_open=1 duplicate_loop=1 nonidentical_overlap=1 closed_ring=1 bounded_chart=2 visible_m=1.9749999999302938 solid_m=1.9999999998911677
+
+===== native-Corridor.exit =====
+0
+
+===== native-Corridor.log =====
+ARCHIVED PAIRED CENTRELINES w_375406276 w_25981989 sha256=ce96e8391be8a408e0dacc3144e36d17b04986179097b75ff8f30cf3a357e637 widths=7,7 controlled_lanes_sidewalk_heights_median_role=YES
+CORRIDOR WIDTH station=0 west_m=7.0000021944330681 east_m=7.0000021944427653 median_gap_m=3.4874530119146718
+CORRIDOR WIDTH station=1 west_m=7.0000021938547121 east_m=7.0000021925073694 median_gap_m=3.4014217956015105
+CORRIDOR WIDTH station=2 west_m=7.0000021959527707 east_m=7.0000021959244316 median_gap_m=3.3153906652184153
+CORRIDOR64 PASS bands=7 lanes=2+2 faces=28 vertices=24 visible_probes=14 solid_probes=12 visual_only_probes=2 seam_cells=12 negative=17 undivided=1 isolated_gap_admitted=1 corridor_gap_rejected=1 global_dateline_3plus3=5 terminal_id=1
+
+===== native-CorridorEvidence.exit =====
+0
+
+===== native-CorridorEvidence.log =====
+ARCHIVE QUALIFICATION w_375406276 stored_width_m=7 width_basis=unknown lane_count=missing sidewalk_widths=missing heights=missing
+ARCHIVE QUALIFICATION w_25981989 stored_width_m=7 width_basis=unknown lane_count=missing sidewalk_widths=missing heights=missing
+ARCHIVED PAIRED CENTRELINES w_375406276 w_25981989 sha256=ce96e8391be8a408e0dacc3144e36d17b04986179097b75ff8f30cf3a357e637 widths=7,7 controlled_lanes_sidewalk_heights_median_role=YES
+CORRIDOR_EVIDENCE64 PASS stations=3 anchors=18 derived=6 faces=28 width_claims=21 max_width_error_m=1.3672045717783021e-09 max_vertex_error_m=1.3678800314664841e-09 visible=14 solid=12 visual_only=2 negative=14 explicit_rows=3 antimeridian=2
+
+===== native-Support.exit =====
+0
+
+===== native-Support.log =====
+SPATIAL_ROUNDING accepted=0 expected=0 controls=18
+PHYSICAL_ADMISSION PASS frames=4 bvh_orders=8 visual_depth_m=2 solid_depth_m=4 clip_underside_missing_invalid_controls=32
+SUPPORT offset=0 depth_m=1.9990000000000001 id=1152921504606846977
+SUPPORT offset=6378137 depth_m=1.9989999998360872 id=1152921504606846977
+SUPPORT offset=384400000 depth_m=1.9990000128746033 id=1152921504606846977
+SUPPORT offset=-384400000 depth_m=1.9990000128746033 id=1152921504606846977
+SUPPORT64 PASS coordinate_frames=4 invalid_queries=5 invalid_geometry=1 aligned_frames=4 tilted_frames=4 subnormal_direction=1 compensated_determinant=1 thin_face_positive_negative=1
+
+===== native-Terrain.exit =====
+0
+
+===== native-Terrain.log =====
+g++ (Debian 14.2.0-19) 14.2.0
+Copyright (C) 2024 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+NODE_REPLAY actual=2.0000000000020002 expected=2.0000000000020002
+REPRESENTED_AXIS PASS exact_nodes=18 collapsed_axes=2 narrow_positive=1
+ROUNDING_CONTROL read mode=1024 rejected=1 preserved=1
+ROUNDING_CONTROL coordinates mode=1024 rejected=1 preserved=1
+ROUNDING_CONTROL sample mode=1024 rejected=1 preserved=1
+ROUNDING_CONTROL projection mode=1024 rejected=1 preserved=1
+ROUNDING_CONTROL patch mode=1024 rejected=1 preserved=1
+ROUNDING_CONTROL read mode=2048 rejected=1 preserved=1
+ROUNDING_CONTROL coordinates mode=2048 rejected=1 preserved=1
+ROUNDING_CONTROL sample mode=2048 rejected=1 preserved=1
+ROUNDING_CONTROL projection mode=2048 rejected=1 preserved=1
+ROUNDING_CONTROL patch mode=2048 rejected=1 preserved=1
+ROUNDING_CONTROL read mode=3072 rejected=1 preserved=1
+ROUNDING_CONTROL coordinates mode=3072 rejected=1 preserved=1
+ROUNDING_CONTROL sample mode=3072 rejected=1 preserved=1
+ROUNDING_CONTROL projection mode=3072 rejected=1 preserved=1
+ROUNDING_CONTROL patch mode=3072 rejected=1 preserved=1
+ROUNDING_CONTROL datum_callback rejected=1 preserved=1
+NW 192075.53367539801 -6078152.6548487516 1904547.5024179334
+TERRAIN HIT 1152921504606846982 19.999999999944695
+BAKED ADMISSION visual_m=17.999999999301806 bed_m=19.999999999009216
+BAKED GRID 384x512 hit_m=19.999999999009216
+BAKED ADMISSION visual_m=17.999999999973184 bed_m=20.000000000169646
+BAKED GRID 512x512 hit_m=20.000000000169646
+TERRAIN64 PASS nodes=9 triangles=8 malformed=13 datum_explicit=1 baked_nodes=458752 legacy_rejected=2 physical_support_parity=3
+INDEPENDENT_WGS84_PASS error_m=1.6308535968561075e-09
+
+===== native-clang.log =====
+Spreadsheet runtime warmup failed during python startup
+Traceback (most recent call last):
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/patches/warm_spreadsheet_runtime_on_startup.py", line 26, in warm_spreadsheet_runtime_on_startup
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/spreadsheet_warmup.py", line 785, in warm_spreadsheet_runtime
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/spreadsheet_warmup.py", line 718, in _warm_feature_flows
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/spreadsheet_warmup.py", line 509, in _warm_drawing_and_image_flows
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/generated/interface/models.py", line 32861, in bring_to_front
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/rpc/remote.py", line 764, in __call__
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/rpc/client.py", line 175, in call
+artifact_tool.rpc.client.RemoteError: Element ordering requires an owning element collection.
+clang version 17.0.0 (https://github.com/swiftlang/llvm-project.git 10999b6d034fe318f3d56c83bddb6572593a8bb0)
+Target: x86_64-unknown-linux-gnu
+Thread model: posix
+InstalledDir: /usr/local/swift/usr/bin
+LOCAL offset=0 separation=0.0099999999999997868
+LOCAL offset=6378137 separation=0.0099999997764825821
+LOCAL offset=384400000 separation=0.0099999904632568359
+LOCAL offset=-384400000 separation=0.0099999904632568359
+CLIP_DEPTH PASS: 20 translated exact plane cases and 40 outside controls
+OBLIQUE_DEPTH PASS permutations=6 shared_edge=1
+SHARED_EDGE PASS: 8 seams and 16 interior controls
+DEEP separation=0.0099999904632568359
+CAMERA_BASIS PASS: six collinear rejections, three scales, compensated near-parallel orientation, valid camera
+FRAME 640x360 triangles=256 hits=39300 bytes=9216000 ms=46.524887999999997
+FRAME 1280x720 triangles=256 hits=157806 bytes=36864000 ms=198.58908299999999
+RENDERER64 PASS
+FRAME_SHAPE64 PASS four malformed frame controls
+SCENE_ROLE_PACKET64 PASS four coordinate frames, exact octets and replay, visible/solid depth, legacy v1, 28 malformed controls
+RESIDENT_GEOMETRY64 PASS four frames, 36 rollback controls, replacement, eviction, reload, retained leases
+oversized borrowed batch allocations=1
+oversized rejected batch allocations=1
+RESIDENT_CAPACITY64 PASS: borrowed and moved rejection, stale borrowed rejection, nine rollback controls, balanced replacement, eviction/addition, visible/physical identities and leases
+SHA256 PASS 263 independent digest controls
+CHUNK_GEOMETRY64 PASS four file roundtrips, exact bytes/feature keys, role support, eviction/reload, 1484 negative cases (R140 structural cases also tested directly)
+Spreadsheet runtime warmup failed during python startup
+Traceback (most recent call last):
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/patches/warm_spreadsheet_runtime_on_startup.py", line 26, in warm_spreadsheet_runtime_on_startup
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/spreadsheet_warmup.py", line 785, in warm_spreadsheet_runtime
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/spreadsheet_warmup.py", line 718, in _warm_feature_flows
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/spreadsheet_warmup.py", line 509, in _warm_drawing_and_image_flows
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/generated/interface/models.py", line 32861, in bring_to_front
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/rpc/remote.py", line 764, in __call__
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/rpc/client.py", line 175, in call
+artifact_tool.rpc.client.RemoteError: Element ordering requires an owning element collection.
+PACKET offset=0 delta_m=0.00099999999999944578 id=1152921504606846976
+PACKET offset=6378137 delta_m=0.0010000001639127731 id=1152921504606846976
+PACKET offset=384400000 delta_m=0.00099998712539672852 id=1152921504606846976
+ARCHIVED TRIANGLE b_375485568 depth_m=19.999999999989033 expected_m=20
+PACKET PASS: three translated cases, archived source triangle, seven malformed controls
+
+===== native-gcc.log =====
+Spreadsheet runtime warmup failed during python startup
+Traceback (most recent call last):
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/patches/warm_spreadsheet_runtime_on_startup.py", line 26, in warm_spreadsheet_runtime_on_startup
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/spreadsheet_warmup.py", line 785, in warm_spreadsheet_runtime
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/spreadsheet_warmup.py", line 718, in _warm_feature_flows
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/spreadsheet_warmup.py", line 509, in _warm_drawing_and_image_flows
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/generated/interface/models.py", line 32861, in bring_to_front
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/rpc/remote.py", line 764, in __call__
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/rpc/client.py", line 175, in call
+artifact_tool.rpc.client.RemoteError: Element ordering requires an owning element collection.
+g++ (Debian 14.2.0-19) 14.2.0
+Copyright (C) 2024 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+LOCAL offset=0 separation=0.0099999999999997868
+LOCAL offset=6378137 separation=0.0099999997764825821
+LOCAL offset=384400000 separation=0.0099999904632568359
+LOCAL offset=-384400000 separation=0.0099999904632568359
+CLIP_DEPTH PASS: 20 translated exact plane cases and 40 outside controls
+OBLIQUE_DEPTH PASS permutations=6 shared_edge=1
+SHARED_EDGE PASS: 8 seams and 16 interior controls
+DEEP separation=0.0099999904632568359
+CAMERA_BASIS PASS: six collinear rejections, three scales, compensated near-parallel orientation, valid camera
+FRAME 640x360 triangles=256 hits=39300 bytes=9216000 ms=38.628301
+FRAME 1280x720 triangles=256 hits=157806 bytes=36864000 ms=140.733068
+RENDERER64 PASS
+FRAME_SHAPE64 PASS four malformed frame controls
+SCENE_ROLE_PACKET64 PASS four coordinate frames, exact octets and replay, visible/solid depth, legacy v1, 28 malformed controls
+RESIDENT_GEOMETRY64 PASS four frames, 36 rollback controls, replacement, eviction, reload, retained leases
+oversized borrowed batch allocations=1
+oversized rejected batch allocations=1
+RESIDENT_CAPACITY64 PASS: borrowed and moved rejection, stale borrowed rejection, nine rollback controls, balanced replacement, eviction/addition, visible/physical identities and leases
+SHA256 PASS 263 independent digest controls
+CHUNK_GEOMETRY64 PASS four file roundtrips, exact bytes/feature keys, role support, eviction/reload, 1484 negative cases (R140 structural cases also tested directly)
+Spreadsheet runtime warmup failed during python startup
+Traceback (most recent call last):
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/patches/warm_spreadsheet_runtime_on_startup.py", line 26, in warm_spreadsheet_runtime_on_startup
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/spreadsheet_warmup.py", line 785, in warm_spreadsheet_runtime
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/spreadsheet_warmup.py", line 718, in _warm_feature_flows
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/spreadsheet_warmup.py", line 509, in _warm_drawing_and_image_flows
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/generated/interface/models.py", line 32861, in bring_to_front
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/rpc/remote.py", line 764, in __call__
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/rpc/client.py", line 175, in call
+artifact_tool.rpc.client.RemoteError: Element ordering requires an owning element collection.
+PACKET offset=0 delta_m=0.00099999999999944578 id=1152921504606846976
+PACKET offset=6378137 delta_m=0.0010000001639127731 id=1152921504606846976
+PACKET offset=384400000 delta_m=0.00099998712539672852 id=1152921504606846976
+ARCHIVED TRIANGLE b_375485568 depth_m=19.999999999989033 expected_m=20
+PACKET PASS: three translated cases, archived source triangle, seven malformed controls
+
+===== native-sanitized-clean.log =====
+g++ (Debian 14.2.0-19) 14.2.0
+Copyright (C) 2024 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+==4336==ERROR: AddressSanitizer failed to allocate 0xdfff0001000 (15392894357504) bytes at address 2008fff7000 (errno: 12)
+==4336==ReserveShadowMemoryRange failed while trying to map 0xdfff0001000 bytes. Perhaps you're using ulimit -v
+Traceback (most recent call last):
+  File [35m"/mnt/data/r160-work/scripts/testRenderer64.py"[0m, line [35m83[0m, in [35m<module>[0m
+    [31mmain[0m[1;31m()[0m
+    [31m~~~~[0m[1;31m^^[0m
+  File [35m"/mnt/data/r160-work/scripts/testRenderer64.py"[0m, line [35m43[0m, in [35mmain[0m
+    [31msubprocess.run[0m[1;31m([str(executable)], cwd=root, check=True)[0m
+    [31m~~~~~~~~~~~~~~[0m[1;31m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  File [35m"/usr/lib/python3.13/subprocess.py"[0m, line [35m577[0m, in [35mrun[0m
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+[1;35msubprocess.CalledProcessError[0m: [35mCommand '['/tmp/renderer64-9pgket_2/renderer64-test']' died with <Signals.SIGABRT: 6>.[0m
+
+===== native-sanitized-container.log =====
+g++ (Debian 14.2.0-19) 14.2.0
+Copyright (C) 2024 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+LOCAL offset=0 separation=0.0099999999999997868
+LOCAL offset=6378137 separation=0.0099999997764825821
+LOCAL offset=384400000 separation=0.0099999904632568359
+LOCAL offset=-384400000 separation=0.0099999904632568359
+CLIP_DEPTH PASS: 20 translated exact plane cases and 40 outside controls
+OBLIQUE_DEPTH PASS permutations=6 shared_edge=1
+SHARED_EDGE PASS: 8 seams and 16 interior controls
+DEEP separation=0.0099999904632568359
+CAMERA_BASIS PASS: six collinear rejections, three scales, compensated near-parallel orientation, valid camera
+FRAME 640x360 triangles=256 hits=39300 bytes=9216000 ms=201.229356
+FRAME 1280x720 triangles=256 hits=157806 bytes=36864000 ms=835.93364299999996
+RENDERER64 PASS
+FRAME_SHAPE64 PASS four malformed frame controls
+SCENE_ROLE_PACKET64 PASS four coordinate frames, exact octets and replay, visible/solid depth, legacy v1, 28 malformed controls
+RESIDENT_GEOMETRY64 PASS four frames, 36 rollback controls, replacement, eviction, reload, retained leases
+oversized borrowed batch allocations=1
+oversized rejected batch allocations=1
+RESIDENT_CAPACITY64 PASS: borrowed and moved rejection, stale borrowed rejection, nine rollback controls, balanced replacement, eviction/addition, visible/physical identities and leases
+SHA256 PASS 263 independent digest controls
+
+===== native-sanitized.log =====
+Spreadsheet runtime warmup failed during python startup
+Traceback (most recent call last):
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/patches/warm_spreadsheet_runtime_on_startup.py", line 26, in warm_spreadsheet_runtime_on_startup
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/spreadsheet_warmup.py", line 785, in warm_spreadsheet_runtime
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/spreadsheet_warmup.py", line 718, in _warm_feature_flows
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/spreadsheet_warmup.py", line 509, in _warm_drawing_and_image_flows
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/generated/interface/models.py", line 32861, in bring_to_front
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/rpc/remote.py", line 764, in __call__
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/rpc/client.py", line 175, in call
+artifact_tool.rpc.client.RemoteError: Element ordering requires an owning element collection.
+g++ (Debian 14.2.0-19) 14.2.0
+Copyright (C) 2024 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+==3842==ASan runtime does not come first in initial library list; you should either link runtime to your application or manually preload it with LD_PRELOAD.
+Traceback (most recent call last):
+  File [35m"/mnt/data/r160-work/scripts/testRenderer64.py"[0m, line [35m83[0m, in [35m<module>[0m
+    [31mmain[0m[1;31m()[0m
+    [31m~~~~[0m[1;31m^^[0m
+  File [35m"/mnt/data/r160-work/scripts/testRenderer64.py"[0m, line [35m43[0m, in [35mmain[0m
+    [31msubprocess.run[0m[1;31m([str(executable)], cwd=root, check=True)[0m
+    [31m~~~~~~~~~~~~~~[0m[1;31m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  File [35m"/usr/lib/python3.13/subprocess.py"[0m, line [35m577[0m, in [35mrun[0m
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+[1;35msubprocess.CalledProcessError[0m: [35mCommand '['/tmp/renderer64-ux_kiq65/renderer64-test']' returned non-zero exit status 1.[0m
+
+===== npm-offline.log =====
+npm error code ENOTCACHED
+npm error request to https://registry.npmjs.org/yoga-layout/-/yoga-layout-3.2.1.tgz failed: cache mode is 'only-if-cached' but no cached response is available.
+npm error A complete log of this run can be found in: /home/oai/.npm/_logs/2026-12-10T19_10_51_749Z-debug-0.log
+
+===== registry-real.log =====
+{
+  "registrySha256": "cc12ad935f57515b9745308f2796a1a6b22d32e5bf4022c00e98bfabf5e9f73c",
+  "entries": 20,
+  "repositoryBytesVerified": 5,
+  "blocked": 15,
+  "notVerified": 0,
+  "records": [
+    {
+      "id": "bz-pbf-original",
+      "access": "blocked",
+      "identityBasis": "historical-manifest"
+    },
+    {
+      "id": "bz-native-catalogue-zip",
+      "access": "blocked",
+      "identityBasis": "listed-size-only"
+    },
+    {
+      "id": "bz-catalogue-manifest",
+      "access": "repository-bytes",
+      "identityBasis": "repository-verified"
+    },
+    {
+      "id": "bz-catalogue-pretty-manifest",
+      "access": "repository-bytes",
+      "identityBasis": "repository-verified"
+    },
+    {
+      "id": "bz-catalogue-roads",
+      "access": "blocked",
+      "identityBasis": "historical-manifest"
+    },
+    {
+      "id": "bz-catalogue-buildings",
+      "access": "blocked",
+      "identityBasis": "historical-manifest"
+    },
+    {
+      "id": "bz-catalogue-waterways",
+      "access": "blocked",
+      "identityBasis": "historical-manifest"
+    },
+    {
+      "id": "bz-catalogue-naturalareas",
+      "access": "blocked",
+      "identityBasis": "historical-manifest"
+    },
+    {
+      "id": "bz-catalogue-pois",
+      "access": "blocked",
+      "identityBasis": "historical-manifest"
+    },
+    {
+      "id": "bz-catalogue-civilfeatures",
+      "access": "blocked",
+      "identityBasis": "historical-manifest"
+    },
+    {
+      "id": "bz-catalogue-sitefeatures",
+      "access": "blocked",
+      "identityBasis": "historical-manifest"
+    },
+    {
+      "id": "bz-catalogue-membership",
+      "access": "blocked",
+      "identityBasis": "historical-manifest"
+    },
+    {
+      "id": "bz-catalogue-overview",
+      "access": "blocked",
+      "identityBasis": "historical-manifest"
+    },
+    {
+      "id": "bz-catalogue-search",
+      "access": "blocked",
+      "identityBasis": "historical-manifest"
+    },
+    {
+      "id": "bz-retained-native-civil-evidence",
+      "access": "repository-bytes",
+      "identityBasis": "repository-verified"
+    },
+    {
+      "id": "bz-retained-native-sidewalk-context",
+      "access": "repository-bytes",
+      "identityBasis": "repository-verified"
+    },
+    {
+      "id": "bz-retained-coney-native-crossing",
+      "access": "repository-bytes",
+      "identityBasis": "repository-verified"
+    },
+    {
+      "id": "10-99_r83_conditional_geographical_evidence",
+      "access": "blocked",
+      "identityBasis": "unknown"
+    },
+    {
+      "id": "10-99_r83_independent_geographical_sources",
+      "access": "blocked",
+      "identityBasis": "unknown"
+    },
+    {
+      "id": "10-99_r46_san_ignacio_research_heightfield",
+      "access": "blocked",
+      "identityBasis": "unknown"
+    }
+  ]
+}
+Spreadsheet runtime warmup failed during python startup
+Traceback (most recent call last):
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/patches/warm_spreadsheet_runtime_on_startup.py", line 26, in warm_spreadsheet_runtime_on_startup
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/spreadsheet_warmup.py", line 785, in warm_spreadsheet_runtime
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/spreadsheet_warmup.py", line 718, in _warm_feature_flows
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/spreadsheet_warmup.py", line 509, in _warm_drawing_and_image_flows
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/generated/interface/models.py", line 32861, in bring_to_front
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/rpc/remote.py", line 764, in __call__
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/rpc/client.py", line 175, in call
+artifact_tool.rpc.client.RemoteError: Element ordering requires an owning element collection.
+
+===== registry-unit.log =====
+Spreadsheet runtime warmup failed during python startup
+Traceback (most recent call last):
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/patches/warm_spreadsheet_runtime_on_startup.py", line 26, in warm_spreadsheet_runtime_on_startup
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/spreadsheet_warmup.py", line 785, in warm_spreadsheet_runtime
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/spreadsheet_warmup.py", line 718, in _warm_feature_flows
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/spreadsheet_warmup.py", line 509, in _warm_drawing_and_image_flows
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/generated/interface/models.py", line 32861, in bring_to_front
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/rpc/remote.py", line 764, in __call__
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/rpc/client.py", line 175, in call
+artifact_tool.rpc.client.RemoteError: Element ordering requires an owning element collection.
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.013s
+
+OK
+
+===== release-local.log =====
+Release version PASS: 0.1.136-alpha
+RELEASE NOTES PASS: 27 negative controls, 4 positive controls, actual baked version
+Release ledger PASS: 15 rejection controls, 2 positive controls
+R151 heading admission PASS: 34 rejection assertions, 4 positive assertions
+Knowledge path PASS: 8 rejection controls, 3 positive controls
+
+===== world.log =====
+Verified packaged world: 6 artifact files, 5382 chunk records; failures=0

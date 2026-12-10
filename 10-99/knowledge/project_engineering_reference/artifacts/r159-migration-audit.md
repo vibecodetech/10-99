@@ -1,0 +1,23 @@
+# R159 — Knowledge Base migration admission and source provenance
+
+**Status: Partially Implemented; staged attempt 4/4. Scoped regressions PASS; complete candidate release gates NOT RUN.** 2026-12-10 America/Belize.
+
+## Prior checkpoint audit
+
+R155 v0.1.135-alpha engineering 5efdebf6d33ad74933d4ced2336bc37d7adc8563, main fa3412587663cabc3890fa2d7784714122d4f45f, identical tree f41e3c5690131508542ef63dd93ef4a78c246af3. Primary Cloudflare exact build 4fcd7354-3cbd-4686-92b8-bb1726cdb8a0 remains SUCCESS; automatic engineering deployment enabled and both preview controls disabled. No fresh deployed source change. Exact R158 staged tree 502140e16b8c0738e6b8ecb9e34ac80599ed2c96 nontruncated, 1319 blobs. R158 scoped archive 7/7 SHA256SUMS and exact guard/test blob identities verified; original 5 negative/2 positive controls PASS. R157 archive 23/23 checksum and actual native residency GCC focused rerun PASS (borrowed and moved oversized batches each one ordinary allocation). Full native runner not executed.
+
+## Reproduced defects and global repairs
+
+R158 renamed live repository paths in source-registry.json while deliberately retaining immutable backup URLs. The existing auditor required identical current and pinned path strings, so two valid relocated manifest records would fail. Exact original auditSourceRegistry.py and sourceEvidenceJson.py recovered with matching Git blob hashes. New synthetic real-auditor test fails baseline exit 1 with invalid pinned GitHub backup URL. Repair admits only the exact current path or same suffix at the approved historical knowledge root, with mandatory size/SHA256, repository, 40-hex commit, exact path, no query/fragment and original provenance validation. No source-registry bytes or backup URLs changed in R159. No remote backup reachability claim. New three unittest methods (two valid links, eight bad links, changed-byte rejection) and original five exact registry methods PASS (8/8).
+
+R158 guard required files on disk but did not require them in tracked membership; new fixture fails exact baseline exit 1 Missing expected exception. Final-file lstat also follows symlink ancestors. Repair uses tracked membership for required records and component-by-component lstat for real directories/regular files, rejects malformed relative components. Existing seven controls plus untracked required file and two symlinked ancestor negatives and one restored positive pass (8 negative/3 positive). Contract assumes serialized trusted checkout, not hostile concurrent filesystem mutation. Standard Node/Python only; no gameplay, native runtime, permanent asset, package version or dependency graph changes. Four tested source/test blobs exactly match staged GitHub identities. Existing Node validate/unit wiring preserved. Add registry fixture discovery and actual registry audit to existing historical GitLab migration job and explicit knowledge gate to existing engineering validation job; not activated or executed in hosted CI.
+
+## Real registry evidence
+
+Read nontruncated historical 0f2a89b400005b5f8d55300fcfce1fae898c975b and candidate trees independently. All five repository-backed records match historical pinned Git blob and byte count exactly; three unique related paths resolve. Two relocated manifests retain exact original blob identities. 15 blocked records stay blocked. This is independent Git object identity comparison, not fresh local SHA256 replay of the complete registry.
+
+## Remaining gates and cadence
+
+Four staged attempts R156–R159 accumulated; R160 planned release audit, no automatic publication before complete applicable path/native/application and source registry gates. Zero fully eligible rounds so far; no release increment or ref update. Direct Git DNS still fails; Library lookup did not return a usable full archive. Public repo and exact published R155 commit/official GitHub archive endpoint template confirmed; direct binary retrieval not available. Recover R155 exact source archive, reconcile against full staged Git tree (including directory relocation and changed blobs), verify all file identities before full validation and regenerate dependency maps. Complete active path scan, current registry local byte audit, full native runner, locked application, strict precision, deployed/physical acceptance and original geography qualification remain open. Historical 8/139 partial, 0/139 formal and 118 aliases retained. No new owner gameplay smoke request; ETA unavailable.
+
+[Evidence](r159-migration-evidence.txt) · [Dependency delta](r159-dependency-delta.md) · [Full register](milestone-1-master-repair-register-r159.txt) · [Current handoff](continuation-state.md) · [R158 migration](r158-knowledge-migration-audit.md) · [Registry](source-registry.md).

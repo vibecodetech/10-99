@@ -11,7 +11,7 @@
  * Determinism/lifecycle: deterministic for fixed inputs; caller owns state and disposal.
  * Failure modes/limitations: Controlled fixtures only.
  * Tests: this file
- * Knowledge/decision/changelog: .aistudio/knowledge/project_engineering_reference/artifacts/dump-truck.md.
+ * Knowledge/decision/changelog: 10-99/knowledge/project_engineering_reference/artifacts/dump-truck.md.
  * Status: implemented source; exact-build validation pending.
  */
 import './shared-vehicle-dynamics.ts';

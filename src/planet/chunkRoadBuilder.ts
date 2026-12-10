@@ -55,7 +55,7 @@
  * Consumer: src/planet/narcoChunk3dManager.ts. Public: buildChunkRoadsGeometry, ChunkRoadGeometries, RoundaboutIslandSpec.
  * Non-responsibilities: surveyed street widths, source relocation, runtime asset persistence.
  * Units: construction east/up/south metres, WGS84 degrees, ASL metres; deterministic, no IO.
- * Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/world-reconstruction.md; CHANGELOG.md (0.1.13-alpha).
+ * Knowledge: 10-99/knowledge/project_engineering_reference/artifacts/world-reconstruction.md; CHANGELOG.md (0.1.13-alpha).
  * Status: implemented, owner acceptance and complete junction fidelity pending.
  * Global standalone path cuts: roadFootwaySpans.ts; tests/reality-first.ts; CHANGELOG.md (0.1.14-alpha).
  * Sidewalk spans delegated via roadSidewalkConstruction.ts to roadSidewalkSpans.ts; exact North Front endpoint miters from northFrontLanding.ts.

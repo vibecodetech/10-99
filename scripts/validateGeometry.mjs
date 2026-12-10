@@ -66,7 +66,7 @@
  * v0.1.48 storey-mask-repair.ts: narrow physical circulation and finite wet mask.
  * State: process exit status; deterministic test order; child process execution only.
  * Public: CLI; units: suite counts. Fail any nonzero or failed spawn; no silent skips.
- * Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/validation.md; CHANGELOG.md.
+ * Knowledge: 10-99/knowledge/project_engineering_reference/artifacts/validation.md; CHANGELOG.md.
  * Also runs coastal-building-ground.ts (actual source/DEM coastal ownership).
  * Also runs building-openings.ts (physical door, glazing, collision and state).
  * Also runs building-roof-parity.ts (actual roof mesh versus physical support).

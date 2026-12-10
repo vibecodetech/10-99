@@ -12,7 +12,7 @@
  * Deterministic; no generalization to other streets. Conflict notes reflect the
  * current legacy pack audit, not a fresh survey or future dataset verification.
  * Failure/limits: unresolved source walls remain; do not hide or clip buildings.
- * Knowledge: .aistudio/knowledge/belize_city_reference_reconstruction/artifacts/research.md;
+ * Knowledge: 10-99/knowledge/belize_city_reference_reconstruction/artifacts/research.md;
  * CHANGELOG.md (0.1.9-alpha). Status: evidence-backed diagnostics and provisional protection.
  */
 import type {NarcoRoad} from './worldRegistryTypes.ts';

@@ -1,5 +1,9 @@
 # 10-99 — permanent engineering constitution (unrestricted reference)
 
+## R158 — current owner policy
+
+Canonical knowledge root is `10-99/knowledge/`; [engineering hub](../README.md) and [handoff](continuation-state.md) govern current status. Four validated uncommitted rounds, then fifth-round cumulative publication with synchronized changelogs; explicit earlier Commit remains authorized. Historical five-round policies below are superseded, not deleted. Preserve original evidence and full-SHA history links. [Migration audit](r158-knowledge-migration-audit.md).
+
 ## R150 — v0.1.133-alpha cumulative engineering release candidate
 
 Five staged rounds completed; final release gate now binds specialized ledgers. Fresh full application PASS 211/211 geometry, 5382 world records; title component/HUD fixtures PASS; strict binary64 FAIL; actual hosted/owner acceptance separate. [Audit](r150-release-audit.md) · [Evidence](r150-validation-evidence.txt) · [Raw logs](r150-validation-raw.zip) · [Full register](milestone-1-master-repair-register-r150.txt) · [Dependency delta](r150-dependency-delta.md). No physical geometry changes.
@@ -54,7 +58,7 @@ Source baseline: [14d2871](https://github.com/vibecodetech/10-99/commit/14d28715
 - Product direction: owner decisions and the project instructions.
 - Implementation truth: exact repository revision, source, generated artifacts and reproducible evidence. A document cannot override actual behavior by assertion.
 - Canonical engineering repository: https://github.com/vibecodetech/10-99, branch engineering/smoke-remediation. GitLab project 89599650 is its synchronized secondary source. Both main branches are outside the engineering transition; no promotion. Historical CI workflows remain inactive.
-- Canonical knowledge: .aistudio/knowledge/; hub .aistudio/knowledge/project_engineering_reference/README.md. Read relevant records before work and reconcile contradictions. Historical records remain attributable to the revision/date; superseding information must be explicit.
+- Canonical knowledge: 10-99/knowledge/; hub 10-99/knowledge/project_engineering_reference/README.md. Read relevant records before work and reconcile contradictions. Historical records remain attributable to the revision/date; superseding information must be explicit.
 - Store each new Knowledge Item by snake_case topic, metadata.json and artifacts/. The hub uses separate artifacts for cohesive subjects; do not duplicate an existing item. Stable identifiers for mechanics, defects, requirements, tests, decisions and evidence allow machine navigation.
 - Changes are authorized by scope: routine corrections may proceed without repeated approvals. Stop for destructive data migration, incompatible contract changes, major architectural decisions, credentials/access changes, conflicting directives or unapproved design. Preserve unrelated changes, stable history and rollback capability.
 

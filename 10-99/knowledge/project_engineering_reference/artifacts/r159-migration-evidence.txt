@@ -1,0 +1,33 @@
+R159 evidence — 2026-12-10
+Published R155 5efdebf6d33ad74933d4ced2336bc37d7adc8563, main fa3412587663cabc3890fa2d7784714122d4f45f tree parity. Cloudflare primary 4fcd7354-3cbd-4686-92b8-bb1726cdb8a0 SUCCESS, previews disabled.
+R158 exact tree 502140e16b8c0738e6b8ecb9e34ac80599ed2c96, 1319 blobs. Scoped archive sha256sum -c SHA256SUMS 7/7 PASS. R157 archive 23/23 PASS; fresh GCC strict optimized real native residency:
+oversized borrowed batch allocations=1
+oversized rejected batch allocations=1
+RESIDENT_CAPACITY64 PASS: borrowed and moved rejection, stale borrowed rejection, nine rollback controls, balanced replacement, eviction/addition, visible/physical identities and leases
+R158 baseline local exact hashes:
+158681ca3aa60345b850753ed19ac1f704212aa8 scripts/validateKnowledgePaths.mjs
+cde7c92567f774a8c527a407eb4bc6e6db3b62b6 tests/knowledge-paths.mjs
+660712e0233ee5eae89416620c59efdc034de825 scripts/narco/auditSourceRegistry.py
+47bbd4e9d3817bc266042a0af3a071ab295f1d42 scripts/narco/sourceEvidenceJson.py
+ac438627f2ee43cb23382e2ec966e67c9e3f75fe tests/native/test_source_registry.py
+Baseline original Node fixture 5 rejection/2 positive PASS. Extended fixture exact baseline exit 1: AssertionError [ERR_ASSERTION]: Missing expected exception; expected /untracked canonical file/.
+Repaired Node v22.16.0 syntax and fixture PASS:
+Knowledge path PASS: 8 rejection controls, 3 positive controls
+Baseline actual Python auditor new test exit 1: ValueError: invalid pinned GitHub backup URL: a.
+Repaired python -m unittest discover -s tests/native -p 'test_*registry*.py' -v:
+Ran 8 tests in 0.015s
+OK
+Four local tested/staged hashes:
+e5246b9aeb5848126da7da99d47a8a71539b0c3e scripts/validateKnowledgePaths.mjs
+89b5fdaf8d3236a3b1af2dd9ca5f06c17978c801 tests/knowledge-paths.mjs
+6581f1104f6ff498abc851a41b34aa901916e403 scripts/narco/auditSourceRegistry.py
+8cc3cdd879f7537f5bdd82c4b4c2f8a39e89c395 tests/native/test_registry_relocation.py
+Source-only tree 65f9a40fd0970208efa180d8285e41a256e61996.
+Five historical/candidate Git blob identities and sizes MATCH:
+1b1a7a194fc86d1c5cb6fe4125b8e488e4a089d6 2524 recovered-native-source-manifest.json
+599ff7c2103f62e4d1615ce81b2f32689bb1d2a7 3178 uncommitted-native-source-manifest.json
+dfdcca1ac646d4de56aa817f36522bea7a79409a 20779 native-civil-evidence.json
+e015908c56c0ed08097a45ca7e689086c1606882 2160951 native-sidewalk-context.json
+7667a4ad5aaa7d3d8a4837c1832b77f80c084be3 9173 coney-native-crossing.json
+All 3 distinct related paths exist; 15 registry records blocked. Full local SHA256 replay NOT RUN.
+Direct Git DNS failure; full source archive binary not retrieved. Full integration, full static map and actual hosted candidate NOT RUN.

@@ -1,5 +1,9 @@
 # R133 — Source recovery and preservation registry
 
+## R159 — historical backup paths after relocation
+
+Keep immutable full-SHA original backup URLs unchanged. The current repository path may be at the new 10-99/knowledge root; auditor accepts only the same suffix at the approved historical root or exact current path, after exact local byte identity. Five current/historical Git blobs and sizes match; 15 records blocked. Actual full local registry audit pending. [Audit](r159-migration-audit.md) · [Evidence](r159-migration-evidence.txt) · [Relocation regression](../../../../tests/native/test_registry_relocation.py).
+
 ## R149 — staged update
 
 Hash-only verification bounded to 64 KiB for admitted archive objects; does not establish provider trust, new original bytes, survey, or a later parser lease. Keep previously retained provenance and independent catalogue pin.

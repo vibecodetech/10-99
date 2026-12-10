@@ -7,7 +7,7 @@
  * Contract: capture expected path, extent and digest once per stream admission.
  * Units: bytes and SHA-256; deterministic fixture, asynchronous read, always cleans up.
  * Failure: nonzero exit on admitted substitution or rejected valid pinned identity.
- * Evidence: .aistudio/knowledge/project_engineering_reference/artifacts/r143-admission-audit.md.
+ * Evidence: 10-99/knowledge/project_engineering_reference/artifacts/r143-admission-audit.md.
  * Status: implemented focused regression; full validation not run.
  */
 import assert from 'node:assert/strict';

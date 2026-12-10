@@ -13,7 +13,7 @@
  * Deterministic flat-ground mesh fixture; actual stored source ways and footprints.
  * Failure: assertion blocks CI. Known raw-source conflicts are reported OPEN, not
  * treated as a visual acceptance pass. No existing thresholds weakened.
- * Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/world-reconstruction.md;
+ * Knowledge: 10-99/knowledge/project_engineering_reference/artifacts/world-reconstruction.md;
  * CHANGELOG.md (0.1.8-alpha). Status: execution pending.
  */
 import assert from 'node:assert/strict';

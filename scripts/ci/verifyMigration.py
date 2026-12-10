@@ -10,7 +10,7 @@ Units: bytes, SHA-256, full Git SHA; no world coordinates.
 Determinism/lifecycle: read immutable Git objects, write migration-audit.json.
 Failure: malformed paths, missing blob, count or hash mismatch fail explicitly.
 Tests: CI byte comparison against preserved archive; no gameplay claims.
-Knowledge/ADR: .aistudio/knowledge/project_engineering_reference/artifacts/operations.md.
+Knowledge/ADR: 10-99/knowledge/project_engineering_reference/artifacts/operations.md.
 Status: implemented; first GitLab run pending.
 """
 import hashlib

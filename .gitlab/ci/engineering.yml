@@ -9,7 +9,7 @@
 # Lifecycle/determinism: scoped to pipeline SHA; no repository writes.
 # Failure: explicit failing job; preserve available evidence, never bypass gates.
 # Tests/evidence: Existing unit/geometry/world gates plus byte-for-byte archive verification.
-# Knowledge/ADR: .aistudio/knowledge/project_engineering_reference/artifacts/operations.md
+# Knowledge/ADR: 10-99/knowledge/project_engineering_reference/artifacts/operations.md
 # Status: implemented; first GitLab execution not yet verified.
 
 migration_source_audit:
@@ -20,6 +20,9 @@ migration_source_audit:
     GIT_DEPTH: "0"
   script:
     - python scripts/ci/verifyMigration.py
+    # R159: exercise the exact registry admission and relocated historical provenance.
+    - python -m unittest discover -s tests/native -p 'test_*registry*.py'
+    - python scripts/narco/auditSourceRegistry.py
   artifacts:
     when: always
     paths: [migration-audit.json]
@@ -37,6 +40,7 @@ engineering_validation:
   stage: validate
   timeout: 30m
   script:
+    - node scripts/validateKnowledgePaths.mjs
     - node scripts/validateWorldArtifacts.mjs
     - npm run lint
     - npm run test:unit

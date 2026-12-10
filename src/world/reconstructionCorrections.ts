@@ -10,7 +10,7 @@
  * pedestrianDeckWidth, hasObservedYellowCanalRail. Units: WGS84 degrees, metres.
  * Lifecycle: pure deterministic overlays, no IO; original data remains immutable.
  * Tests: tests/downtown-scale.ts, tests/corridor-reconstruction.ts, tests/physical-corridor-surfaces.ts.
- * Knowledge: .aistudio/knowledge/belize_city_reference_reconstruction/artifacts/research.md;
+ * Knowledge: 10-99/knowledge/belize_city_reference_reconstruction/artifacts/research.md;
  * CHANGELOG.md (0.1.8-alpha). Status: provisional, not owner accepted.
  * Invariants: deterministic, exact source IDs, unchanged unrelated records, no network or global scaling.
  * Limitations: widths are provisional corridor estimates, NOT surveyed dimensions. No extension

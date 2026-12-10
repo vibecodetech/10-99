@@ -1,5 +1,21 @@
 # Engineering operations, releases and hourly reporting
 
+## R160 — cumulative source release audit
+
+R156–R159 accumulated, R160 v0.1.136-alpha authorized. Original archive/tree and local native/registry/release gates verified; full hosted application separate. Check exact engineering ref, main snapshot and Cloudflare before reporting deployed. Four-round cadence resets on publication. No duplicate hosting/automation. [Audit](r160-release-audit.md) · [Handoff](continuation-state.md).
+
+## R159 — release audit readiness
+
+Four staged attempts R156–R159 now accumulated. R160 is next release audit, not a waiver of complete validation. Recover exact published source and reconcile staged tree; require full path, registry, native and application gates. [R159 audit](r159-migration-audit.md) · [Handoff](continuation-state.md). One canonical URL and one read-only monitor; no new deployment.
+
+## R158 — current directory and publication cadence
+
+Canonical knowledge root 10-99/knowledge/. Four validated uncommitted rounds then fifth-round cumulative publication; explicit earlier Commit allowed. R156–R158 are three staged attempts, R159 fourth, R160 planned release subject to gates. Current [handoff](continuation-state.md), [audit](r158-knowledge-migration-audit.md) and [path inventory](r158-knowledge-path-inventory.md) supersede conflicting historical policies. Preserve one engineering-only deployment and one read-only monitor.
+
+## R156 — R155 primary deployment audit
+
+Exact R155 engineering SHA 5efdebf6d33ad74933d4ced2336bc37d7adc8563; main identical tree, primary build 4fcd7354-3cbd-4686-92b8-bb1726cdb8a0 SUCCESS; previews disabled and engineering auto builds true. R156 is uncommitted attempt 1/5; no version increment. [Audit](r156-residency-capacity-audit.md) · [Handoff](continuation-state.md). New owner runtime acceptance separate. Preserve one read-only monitor and no duplicate deployment.
+
 ## R155 repository publication policy
 
 Engineering branch remains sole source and automatic deployment authority. Main is an owner-requested publication snapshot, preserving both histories; no separate automatic build. Prefer changing default branch to engineering to avoid redundant snapshot maintenance. [Audit](r155-publication-audit.md) · [Handoff](continuation-state.md). GitHub Release and About changes require separate supported settings actions. No new CI or billing.

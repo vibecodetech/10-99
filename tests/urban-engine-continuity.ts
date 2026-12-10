@@ -11,7 +11,7 @@
  * Consumer: scripts/validateGeometry.mjs. State: process-local test hydration only.
  * Units WGS84 degrees, metres ASL; deterministic read-only.
  * Failure: assertion blocks release. Knowledge:
- * .aistudio/knowledge/project_engineering_reference/artifacts/planetary-continuity.md;
+ * 10-99/knowledge/project_engineering_reference/artifacts/planetary-continuity.md;
  * CHANGELOG.md (0.1.7-alpha).
  * Status: CI pending.
  */

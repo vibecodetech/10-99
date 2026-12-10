@@ -26,7 +26,7 @@
  * Contract: use allocation capacity (instanceMatrix.count), not last visible count.
  * Units: metres and WGS84 coordinates; deterministic placement per grid sample.
  * Tests: browser reconstruction/streaming; no exact species survey.
- * Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/planetary-continuity.md.
+ * Knowledge: 10-99/knowledge/project_engineering_reference/artifacts/planetary-continuity.md.
  * R91: stage-aware habitat admission and detached instance transaction; depends
  * on legacyTerrainSupport.ts and foliageInstanceTransaction.ts. Wet depth is
  * local stage minus bed; terrestrial plants require dry classification, not

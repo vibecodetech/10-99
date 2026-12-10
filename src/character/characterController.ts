@@ -23,7 +23,7 @@
  * player intent and rig updates. Remaining continuous physics work tracked in quality-register.md.
  * Camera sweep is presentation only; no player mutation. Solid registered envelopes
  * only, not all render geometry. Tests: camera-clearance.ts, browser smoke.
- * Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/planetary-continuity.md.
+ * Knowledge: 10-99/knowledge/project_engineering_reference/artifacts/planetary-continuity.md.
  * Status: partial, full camera and locomotion acceptance pending.
  *
  * Physics operates in the local tangent East-North-Up (ENU) frame computed from

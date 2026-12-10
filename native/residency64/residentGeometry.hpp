@@ -6,8 +6,9 @@
 // Single noncopyable/nonmovable writer and externally serialized snapshot acquisition; retained snapshots are immutable.
 // Owner lifetime defines its revision namespace; assignment cannot reset it.
 // All replacements/removals validate before publication; failures leave previous revision intact.
-// Bounded resident face/chunk counts; old retained snapshots and staging memory are additional.
-// Tests scripts/testRenderer64.py; knowledge artifacts/r139-residency-audit.md, r142-release-audit.md, persistence.md.
+// R157 admits borrowed and moved requests before copying or transferring geometry.
+// Bounded resident face/chunk counts; caller input, old leases and BVH staging memory are additional.
+// Tests scripts/testRenderer64.py; knowledge artifacts/r139-residency-audit.md, r142-release-audit.md, r156-residency-capacity-audit.md, r157-residency-input-audit.md, persistence.md.
 // Status Experimental native L3 reference; not wired to browser or permanent world storage.
 #pragma once
 #include "../spatial64/triangleIndex.hpp"
@@ -29,9 +30,17 @@ public:
     std::shared_ptr<const Snapshot> snapshot() const {return current_;}
     // A transaction replaces nonempty whole chunk geometry or explicitly removes an existing chunk.
     // Revisions prevent stale prepared work from overwriting a newer physical scene.
-    void apply(std::uint64_t expectedRevision,std::vector<ChunkGeometry> replacements,
+    // Borrowed input is unchanged; moved input may be consumed after preflight.
+    void apply(std::uint64_t expectedRevision,const std::vector<ChunkGeometry>& replacements,
+               const std::vector<ChunkId>& removals);
+    void apply(std::uint64_t expectedRevision,std::vector<ChunkGeometry>&& replacements,
                const std::vector<ChunkId>& removals);
 private:
+    // Shared read-only admission; publication receives only capacity-admitted input.
+    std::size_t preflight(std::uint64_t expectedRevision,const std::vector<ChunkGeometry>& replacements,
+                          const std::vector<ChunkId>& removals) const;
+    void publish(std::uint64_t expectedRevision,std::vector<ChunkGeometry>&& replacements,
+                 const std::vector<ChunkId>& removals,std::size_t count);
     using Faces=std::shared_ptr<const std::vector<r64::Triangle>>;
     std::map<ChunkId,Faces> chunks_;
     std::shared_ptr<const Snapshot> current_;

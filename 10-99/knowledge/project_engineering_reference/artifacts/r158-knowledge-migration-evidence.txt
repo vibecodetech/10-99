@@ -1,0 +1,17 @@
+R158 scoped evidence — 2026-12-10
+R157 exact candidate d2b16c7f6af8c8881b2b86a4be40bcb4c53a9293 (1311 blobs).
+R157 archive sha256sum -c SHA256SUMS 23/23 PASS.
+38b3ab7341fbe4179bd71c36c209f4709884dd7a native/residency64/residentGeometry.cpp
+f724774a885315e4467e264e72b9487e073efc0f native/residency64/residentGeometry.hpp
+b1984b722ede7aef4179e790fbcf26ed9632b8a6 tests/native/residentCapacity64_test.cpp
+GCC -std=c++20 -Wall -Wextra -Werror -Wconversion -Wdouble-promotion -pedantic -fno-fast-math -ffp-contract=off -O3 native/spatial64/triangleIndex.cpp native/residency64/residentGeometry.cpp tests/native/residentCapacity64_test.cpp PASS
+oversized borrowed batch allocations=1
+oversized rejected batch allocations=1
+RESIDENT_CAPACITY64 PASS: borrowed and moved rejection, stale borrowed rejection, nine rollback controls, balanced replacement, eviction/addition, visible/physical identities and leases
+git ls-remote: Could not resolve host: github.com.
+53 external indexed search matches updated; five internal governance/registry/navigation files updated. Tree relocation 4bc06197e9f3d2f475451b16cab8cdfc728992cd verified 276 relocated blobs, zero legacy directory entries; no destination collision.
+Node v22.16.0 node tests/knowledge-paths.mjs exit 0:
+Knowledge path PASS: 5 rejection controls, 2 positive controls
+158681ca3aa60345b850753ed19ac1f704212aa8 scripts/validateKnowledgePaths.mjs
+cde7c92567f774a8c527a407eb4bc6e6db3b62b6 tests/knowledge-paths.mjs
+Exact local tested blob parity PASS. Full candidate npm validate / native runner / all-links check NOT RUN.

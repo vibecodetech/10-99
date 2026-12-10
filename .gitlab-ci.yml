@@ -9,7 +9,7 @@
 # Lifecycle/determinism: scoped to pipeline SHA; no repository writes.
 # Failure: explicit failing job; preserve available evidence, never bypass gates.
 # Tests/evidence: GitLab pipeline config evaluation and exact-SHA job outcomes.
-# Knowledge/ADR: .aistudio/knowledge/project_engineering_reference/artifacts/operations.md
+# Knowledge/ADR: 10-99/knowledge/project_engineering_reference/artifacts/operations.md
 # Status: inactive by owner decision 2026-11-29; historical job definitions retained.
 
 workflow:

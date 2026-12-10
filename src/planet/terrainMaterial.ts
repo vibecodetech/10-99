@@ -18,7 +18,7 @@
  * no absolute 2000 m altitude limit. tests/local-terrain-surface.ts; CPU shader wiring only.
  * tests/ground-relative-detail.ts checks shader wiring without a GPU.
  * Tests: browser smoke, terrain coverage integration; knowledge:
- * .aistudio/knowledge/project_engineering_reference/artifacts/planetary-continuity.md.
+ * 10-99/knowledge/project_engineering_reference/artifacts/planetary-continuity.md.
  * Status: extracted from existing implementation; exact build verification pending.
  */
 import * as THREE from 'three';

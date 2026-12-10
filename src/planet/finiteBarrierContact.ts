@@ -17,7 +17,7 @@
  * degenerate segments are excluded. Invalid finite geometry throws.
  * Tests/knowledge: tests/geodetic-bridge-traversal.ts,
  * tests/finite-short-barrier-contact.ts, tests/building-foundation-continuity.ts;
- * .aistudio/knowledge/project_engineering_reference/artifacts/geodesy-physics.md.
+ * 10-99/knowledge/project_engineering_reference/artifacts/geodesy-physics.md.
  * R42: retain radial normal and separate correction for missed capsule crossings.
  * R44: exact capsule entries also carry their normalized motion fraction; legacy
  * overlap/plane correction is not assigned a fictitious entry time.
