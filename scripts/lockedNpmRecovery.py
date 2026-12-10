@@ -1,20 +1,26 @@
 #!/usr/bin/env python3
 """File: scripts/lockedNpmRecovery.py — transfer exact locked npm payloads.
-Engineering tool; owns only a new transfer ZIP or explicit destination npm cache.
+Engineering tool; owns a new transfer ZIP or explicit destination npm cache.
+Resumable payload ownership delegated to lockedNpmPayloadStore.py (R163).
+Portable verified partial/full transfer assembly: lockedNpmTransfer.py (R164).
 Collect on a networked machine for Linux x64 (the audit runner), regardless of
 host OS; seed offline with npm's supported cache CLI. No dependency resolution,
 package execution, project/lock mutations, credentials, commits or deployment.
 Depends Python 3 stdlib, registry.npmjs.org (collect), npm (seed), package-lock.json
 v3 with SHA-512 registry tarballs. Consumers: offline engineering validation,
 tests/native/test_locked_npm_recovery.py, knowledge artifacts/validation.md.
-Public commands inventory, collect, seed; bytes/SHA-512, no geographic units.
+Public commands inventory, collect, seed, store-audit, store-import,
+store-export, store-import-archive, assemble; bytes/SHA-512.
+Inventory and store-audit stdout are strict JSON; status goes to stderr.
+An explicit --store preserves verified payloads across failed collections.
 Exact lock hash and payload digest gate transfer; reject unknown/missing members,
 bad integrity, unexpected URLs, or incompatible lock. R122 rejects redirects
 before contacting a non-admitted endpoint. Fail without publishing
 an incomplete archive; seed may leave verified content in its explicit cache on
 npm failure. Cache population is not an install or production validation.
 Status: implemented, synthetic offline integration verified; real acquisition
-requires network access. R121/R122 registers and decision log; no application dependency.
+requires network access. R121/R122/R163/R164 registers, r163-locked-payload-audit.md and
+r164-locked-transfer-audit.md; no application dependency.
 """
 import argparse
 import base64
@@ -24,13 +30,15 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 import urllib.parse
 import urllib.request
 import zipfile
 
 TARGET = {'os': 'linux', 'cpu': 'x64', 'libc': 'glibc'}
-MAX_PACKAGE_BYTES = 512 * 1024 * 1024
+from lockedNpmPayloadStore import PayloadStore, copy_verified
+from lockedNpmTransfer import export_partial, import_partial, assemble_complete
 
 
 def matches(constraints, value):
@@ -80,20 +88,6 @@ def inventory(lock_path):
             'excluded_entries': excluded, 'payloads': payloads}
 
 
-def copy_verified(source, destination, name):
-    """Bound and authenticate a tarball before it can enter the transfer/cache."""
-    digest = hashlib.sha512()
-    count = 0
-    with destination.open('xb') as output:
-        while chunk := source.read(1024 * 1024):
-            count += len(chunk)
-            if count > MAX_PACKAGE_BYTES:
-                raise ValueError('package exceeds transfer byte budget: ' + name)
-            digest.update(chunk)
-            output.write(chunk)
-    if count == 0 or digest.hexdigest() + '.tgz' != name:
-        raise ValueError('locked tarball integrity mismatch: ' + name)
-
 
 class RejectRegistryRedirect(urllib.request.HTTPRedirectHandler):
     """Never follow a response to a URL outside the exact lock admission."""
@@ -110,26 +104,28 @@ def open_registry_payload(url):
     return opener.open(url, timeout=120)
 
 
-def collect(manifest, output):
-    """Fetch only the admitted registry URLs; atomically publish complete ZIP."""
+def collect(manifest, output, store_path=None):
+    """Publish a complete ZIP; optional persistent verified spool survives failure."""
     if output.exists():
         raise FileExistsError(output)
     with tempfile.TemporaryDirectory(prefix='10-99-npm-', dir=output.parent) as directory:
         staging = Path(directory)
+        store = PayloadStore(store_path if store_path is not None else staging / 'payload-store',
+                             manifest['payloads'])
         archive = staging / 'transfer.zip'
         with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_STORED) as bundle:
             for i, (name, url) in enumerate(manifest['payloads'].items(), 1):
                 print(f"[{i}/{len(manifest['payloads'])}] {url}", flush=True)
-                local = staging / name
-                with open_registry_payload(url) as response:
-                    if response.geturl() != url:
-                        raise ValueError('unexpected registry redirect: ' + url)
-                    copy_verified(response, local, name)
-                bundle.write(local, 'payloads/' + name)
-                local.unlink()
+                local = store.get_or_fetch(name, open_registry_payload)
+                # Revalidate copied bytes before exposing the complete transfer.
+                # This also avoids trusting the name of a mutable store entry.
+                verified = staging / name
+                with local.open('rb') as source:
+                    copy_verified(source, verified, name)
+                bundle.write(verified, 'payloads/' + name)
+                verified.unlink()
             bundle.writestr('manifest.json', json.dumps(manifest, indent=2, sort_keys=True))
-        # Atomic no-clobber publication on the same filesystem. Fail explicitly
-        # on a competing target or a filesystem that cannot create hard links.
+        # The complete transfer remains atomic even when the partial spool persists.
         os.link(archive, output)
 
 
@@ -161,21 +157,42 @@ def seed(manifest, archive, cache):
 def main():
     """Explicit CLI; never defaults to downloading or altering a shared cache."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=['inventory', 'collect', 'seed'])
+    parser.add_argument('command', choices=['inventory', 'collect', 'seed', 'store-audit', 'store-import',
+                                            'store-export', 'store-import-archive', 'assemble'])
     parser.add_argument('--lock', required=True, type=Path)
     parser.add_argument('--archive', type=Path)
     parser.add_argument('--cache', type=Path)
+    parser.add_argument('--store', type=Path)
+    parser.add_argument('--payload', action='append', type=Path, default=[])
     args = parser.parse_args()
     manifest = inventory(args.lock)
-    if args.command == 'inventory':
+    if args.command == 'inventory' and not (args.archive or args.cache or args.store or args.payload):
         print(json.dumps(manifest, indent=2, sort_keys=True))
-    elif args.command == 'collect' and args.archive and not args.cache:
-        collect(manifest, args.archive.resolve())
-    elif args.command == 'seed' and args.archive and args.cache:
+    elif args.command == 'collect' and args.archive and not (args.cache or args.payload):
+        collect(manifest, args.archive.resolve(), args.store)
+    elif args.command == 'seed' and args.archive and args.cache and not (args.store or args.payload):
         seed(manifest, args.archive, args.cache)
+    elif args.command == 'store-audit' and args.store and not (args.archive or args.cache or args.payload):
+        store = PayloadStore(args.store, manifest['payloads'])
+        print(json.dumps({'lock_sha256': manifest['lock_sha256'], 'target': manifest['target'],
+                          **store.audit()}, indent=2, sort_keys=True))
+    elif args.command == 'store-import' and args.store and args.payload and not (args.archive or args.cache):
+        store = PayloadStore(args.store, manifest['payloads'])
+        for payload in args.payload:
+            print('IMPORTED ' + store.import_file(payload), flush=True)
+    elif args.command in ('store-export', 'store-import-archive', 'assemble') and args.store and args.archive and not (args.cache or args.payload):
+        # These explicit commands never invoke registry transport or npm.
+        operation = {'store-export': export_partial, 'store-import-archive': import_partial,
+                     'assemble': assemble_complete}[args.command]
+        count = (operation(manifest, args.archive, args.store) if args.command == 'store-import-archive'
+                 else operation(manifest, args.store, args.archive))
+        print(f'{args.command.upper()} transferred {count} verified payloads', flush=True)
     else:
-        parser.error('collect requires --archive; seed requires --archive and --cache')
-    print(f"{args.command.upper()} PASS: {len(manifest['payloads'])} exact Linux x64 payloads", flush=True)
+        parser.error('inventory: --lock; collect: --archive [--store]; seed: --archive --cache; '
+                     'store-audit: --store; store-import: --store --payload (repeatable); '
+                     'store-export/store-import-archive/assemble: --store --archive')
+    print(f"{args.command.upper()} PASS: {len(manifest['payloads'])} admitted Linux x64 payloads",
+          file=sys.stderr, flush=True)
 
 
 if __name__ == '__main__':

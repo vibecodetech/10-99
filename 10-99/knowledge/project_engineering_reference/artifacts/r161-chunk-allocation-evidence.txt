@@ -1,0 +1,14 @@
+R161 focused evidence (2026-12-10, America/Belize)
+Baseline engineering a40a73b2455d49b3203bc64b58a897b72f11c834; tree 5d388130538cf0fc71061624fc0fc147a8d4cfc6; 1328 blobs; main identical.
+Baseline allocation instrument: header 88 bytes / largest ordinary new 144000000; two-face prefix 340 bytes / 144000000; explicit regression failure.
+Repaired optimized g++ 14.2.0: TRUNCATED bytes=88 largest ordinary new=65
+TRUNCATED bytes=340 largest ordinary new=288
+CHUNK_ALLOCATION64 PASS: two bounded rejection controls and exact replay
+Repaired optimized clang++ 17.0.0: same measured values and PASS.
+Repaired clang++ 17.0.0 -fsanitize=address,undefined -fno-sanitize-recover=all: same measured values and PASS.
+Strict compiler flags -std=c++20 -Wall -Wextra -Werror -Wconversion -Wdouble-promotion -pedantic -fno-fast-math -ffp-contract=off. Optimized -O3. Sanitized -O1 -g -fno-omit-frame-pointer -no-pie. Python runner py_compile PASS.
+Tested blob IDs: native/persistence64/chunkGeometry.cpp 89a420d279c2cfb92c4f8f8e1bc1985ee5849168
+tests/native/chunkAllocation64_test.cpp 2a4288582647709022551e368d97daf52792a5b4
+scripts/testRenderer64.py 70d1ecae52b0d62f780cc7a508342b6d2b363c5f
+Hosted R160 only: Cloudflare build f300da5d-7a14-4e8d-9491-e5e4ce7897ea success; 211/211 geometry; 5382 world chunk records, failures=0; release identity a40a73b2455d49b3203bc64b58a897b72f11c834; 104 world files, 157 production files, largest asset 7859382 bytes, world manifest SHA256 a1cf73202d364beb3e5824bafd7a06a698b34f42471ac67dc1dba0c5c39b4137. Worker version 9316d3c6-e5d9-4e07-aac0-dd41a0a38450, 100%.
+Full R161 native and locked application suite NOT RUN; physical/owner acceptance NOT VERIFIED. No actual world asset change.

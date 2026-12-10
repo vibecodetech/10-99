@@ -244,3 +244,15 @@ R64SCN2 preserves physical participation through a diagnostic stream; writeScene
 ## R139 — resident geometry and diagnostic frame shape
 
 R139 is L3 only: snapshot leases survive replacement and eviction; no persistent writes, provenance authentication, crash recovery or concurrent transaction API. [Audit](r139-residency-audit.md) · [Evidence](r139-residency-evidence.txt) · [Full register](milestone-1-master-repair-register-r139.txt).
+
+
+## R161 — staged decoded-face storage admission
+
+The shared experimental R64CHK1 reader grows decoded face storage only after a complete record, with geometric requested capacity capped by the admitted count. Reject incomplete streams without reserving for absent faces. Existing byte authentication, format, EOF and shared geometry checks remain. Largest ordinary allocation in focused malformed-stream tests fell from 144000000 to 65/288 bytes; not total memory or production performance. No runtime or permanent world migration. [Audit](r161-chunk-allocation-audit.md) · [Evidence](r161-chunk-allocation-evidence.txt) · [Dependency delta](r161-dependency-delta.md).
+
+
+## R162 — staged engineering continuation
+
+Shared R162 capacity admission: structural R64CHK1 grows only for completed faces, authenticated input grows only after complete byte blocks, same SHA-verified buffer parsed without whole-buffer copy. Stable L2 asset format and L3 rollback unchanged. No total RAM cap, new asset activation or browser integration.
+
+[Audit](r162-stream-capacity-audit.md) · [Evidence](r162-stream-capacity-evidence.txt) · [Dependency delta](r162-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r162.txt).

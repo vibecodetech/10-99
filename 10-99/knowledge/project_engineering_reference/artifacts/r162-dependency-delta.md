@@ -1,0 +1,12 @@
+# R162 — native stream-capacity dependency delta
+| Owner | New or retained contract | Verified consumers |
+|---|---|---|
+| [decodedCapacity.hpp](../../../../native/io64/decodedCapacity.hpp) | Shared payload-backed bounded requested vector growth. No IO or geometry ownership. | [chunkGeometry.cpp](../../../../native/persistence64/chunkGeometry.cpp), [authenticatedChunk.cpp](../../../../native/persistence64/authenticatedChunk.cpp), [packet.cpp](../../../../native/renderer64/packet.cpp), [grid.cpp](../../../../native/terrain64/grid.cpp) |
+| [chunkGeometry.cpp](../../../../native/persistence64/chunkGeometry.cpp) | Complete OwnedFace before helper; original format/validation. | authenticatedChunk.cpp, native chunk/civil tests |
+| [authenticatedChunk.cpp](../../../../native/persistence64/authenticatedChunk.cpp) | Complete bounded byte blocks, digest before parsing, local VerifiedInputBuffer, no source reopen. | [chunkAssetAdmission.hpp](../../../../native/residency64/chunkAssetAdmission.hpp), chunk/civil fixtures |
+| [packet.cpp](../../../../native/renderer64/packet.cpp) | Both legacy and explicit-role records use shared growth. | renderer main, scene role and residency fixtures, packet CLI oracle |
+| [grid.cpp](../../../../native/terrain64/grid.cpp) | Complete finite binary64 sample before shared growth; axis/bounds/extrema unchanged. | surface.cpp through Grid, terrain fixture |
+| [decodedStreamCapacity64_test.cpp](../../../../tests/native/decodedStreamCapacity64_test.cpp) | Independent wire fixtures, actual scene/grid/authenticated chunk decoders (R161 structural test separate), ordinary allocation observer, nonseekable controls. | [testRenderer64.py](../../../../scripts/testRenderer64.py) |
+| [testRenderer64.py](../../../../scripts/testRenderer64.py) | New standalone fixture links actual packet/grid/chunk/auth/index/digest implementations. | Native validation; no live gameplay dependency |
+
+All eight changed/new authored files since published R160 reconciled with original 897-row map, 900 rows and 3560 forward edges. [Reconciled map](generated-file-map.md). Unchanged AST records retained only because exact Git identities unchanged. Native lexical include edges and explicit fixture linker relationships are separate from full runtime/semantic graph. No new packages. [Audit](r162-stream-capacity-audit.md) · [Evidence](r162-stream-capacity-evidence.txt) · [Raw logs](r162-native-validation-raw.txt.gz).

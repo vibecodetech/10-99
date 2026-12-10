@@ -1,22 +1,23 @@
 #!/usr/bin/env python3
 """File: tests/native/test_locked_npm_recovery.py — offline transfer regression.
-Engineering test; depends scripts/lockedNpmRecovery.py, Python stdlib and npm.
+Engineering test; depends scripts/lockedNpmRecovery.py, lockedNpmPayloadStore.py,
+Python stdlib and npm.
 Creates one synthetic npm package/lock, never fetches or executes package code.
 Owns temporary ZIP/cache/project only; no real lock, data or shared cache writes.
 Validates platform inventory, digest/membership/lock failures, R122 redirect
 rejection before a target GET, and actual offline
 npm ci from a registry URL seeded solely with authenticated local tarball bytes.
-Consumer R121 validation; artifacts/validation.md. Units bytes, digests, counts.
+Consumer R121/R163 validation; artifacts/validation.md. Units bytes, digests, counts.
 Status: synthetic local integration, not actual network/locked app validation.
 """
 import base64
 import hashlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-import importlib.util
 import io
 import json
 from pathlib import Path
 import subprocess
+import sys
 import tarfile
 import tempfile
 from threading import Thread
@@ -24,9 +25,9 @@ import zipfile
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
-spec = importlib.util.spec_from_file_location('locked_npm', ROOT / 'scripts/lockedNpmRecovery.py')
-module = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(module)
+# Import the CLI and its sibling store from the actual repository scripts.
+sys.path.insert(0, str(ROOT / 'scripts'))
+import lockedNpmRecovery as module
 
 
 def fixture(root):

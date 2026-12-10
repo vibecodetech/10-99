@@ -1,6 +1,6 @@
 # 10-99 — Permanent engineering knowledge base
 
-**Current authority:** [Canonical continuation handoff](artifacts/continuation-state.md). R160 v0.1.136-alpha cumulative source checkpoint; native optimized, registry, release preflight and world integrity PASS; hosted and physical acceptance separate. [Audit](artifacts/r160-release-audit.md) · [Raw logs](artifacts/r160-validation-raw.txt) · [Sanitizer supplement](artifacts/r160-sanitizer-supplement.txt) · [Regenerated static map](artifacts/generated-file-map.md) · [Complete register](artifacts/milestone-1-master-repair-register-r160.txt). Historical snapshots below are not current acceptance.
+**Current authority:** [Canonical continuation handoff](artifacts/continuation-state.md). R165 fifth-round v0.1.137-alpha engineering checkpoint; cumulative R161–R164 scoped repairs retained, fresh recovery regression PASS, local full application BLOCKED by 98 missing payloads. Branch, hosted build and owner acceptance independently verified after publication. [Release audit](artifacts/r165-release-audit.md) · [Raw evidence](artifacts/r165-validation-raw.txt) · [Lock inventory](artifacts/r165-locked-payload-inventory.json) · [Complete register](artifacts/milestone-1-master-repair-register-r165.txt) · [Map](artifacts/generated-file-map.md). Historical snapshots below are not current acceptance.
 
 ## R150 — v0.1.133-alpha cumulative engineering release candidate
 

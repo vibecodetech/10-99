@@ -96,3 +96,10 @@ R138 registry output byte-identical to R137 (5 verified repository resources; 15
 ## R139 — resident geometry and diagnostic frame shape
 
 Fresh exact registry replay unchanged; original PBF/catalogue raw authorization denied, no new backup or owner download. [Audit](r139-residency-audit.md) · [Evidence](r139-residency-evidence.txt) · [Full register](milestone-1-master-repair-register-r139.txt).
+
+
+## R162 — staged engineering continuation
+
+R162 actual exact registry replay 5/20 repository resources verified by SHA-256/byte count; 15 blocked; eight registry tests pass. Both historical original PBF Library records deny authorized raw bytes again. No original source replacement, source truth, rights claim or verified new download link.
+
+[Audit](r162-stream-capacity-audit.md) · [Evidence](r162-stream-capacity-evidence.txt) · [Dependency delta](r162-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r162.txt).

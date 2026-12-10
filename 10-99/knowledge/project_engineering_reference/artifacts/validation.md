@@ -365,3 +365,24 @@ R138 audited exact R137 tree `031cff43683e6d4c8c2108da6f24d0e856ced1f9` (75 pack
 ## R139 — resident geometry and diagnostic frame shape
 
 All 21 native configurations and scope-specific tests passed; strict precision fails and application/browser gates not run. [Audit](r139-residency-audit.md) · [Evidence](r139-residency-evidence.txt) · [Full register](milestone-1-master-repair-register-r139.txt).
+
+
+## R162 — staged engineering continuation
+
+R161 exact six optimized GCC native runners pass; R162 exact changed code 18/18 native configurations PASS (six optimized GCC, six optimized Clang, six Clang nonrecovering ASan/UBSan). Exact negative baseline fails; raw log archive retained. Full application locked dependencies unavailable, offline npm ci ENOTCACHED; no local full build/typecheck/browser acceptance.
+
+[Audit](r162-stream-capacity-audit.md) · [Evidence](r162-stream-capacity-evidence.txt) · [Dependency delta](r162-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r162.txt).
+
+
+## R163–R164 engineering continuation
+
+R164 reran both prior recovery regressions and new portable transfer regression PASS, actual seven exact tarballs restored, incomplete 98-missing assembly rejected, fresh complete GCC renderer exit 0 and 5382 packaged records PASS. R163 scoped tests retained. Whole application NOT RUN, original sources blocked, owner NOT VERIFIED.
+
+[R163 audit](r163-locked-payload-audit.md) · [R164 audit](r164-locked-transfer-audit.md) · [Exact inventory](r163-locked-payload-inventory.json) · [Evidence](r164-validation-evidence.txt) · [Complete register](milestone-1-master-repair-register-r164.txt).
+
+
+## R165 cumulative engineering checkpoint
+
+R165 fresh three recovery suites and exact lock-version transfer replay PASS; previous R162/R164 native and world evidence retained, not rerun. Independent content-level release consistency PASS. Full local application NOT RUN; hosted exact commit gate separate.
+
+[Release audit](r165-release-audit.md) · [Raw evidence](r165-validation-raw.txt) · [Complete register](milestone-1-master-repair-register-r165.txt).

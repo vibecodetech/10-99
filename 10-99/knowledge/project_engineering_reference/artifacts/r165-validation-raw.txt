@@ -1,0 +1,24 @@
+R165 fresh release checkpoint validation
+v22.16.0
+10.9.2
+Python 3.13.5
+[1/1] http://127.0.0.1:33823/admitted
+[1/1] https://registry.npmjs.org/recovery-fixture/-/recovery-fixture-1.0.0.tgz
+[1/1] https://registry.npmjs.org/recovery-fixture/-/recovery-fixture-1.0.0.tgz
+
+added 1 package in 197ms
+LOCKED NPM RECOVERY PASS: exact offline registry-lock install; corrupt/foreign lock and unexpected redirect rejected
+[1/2] https://registry.npmjs.org/fixture-1/-/fixture-1-1.0.0.tgz
+[2/2] https://registry.npmjs.org/fixture-2/-/fixture-2-1.0.0.tgz
+[1/2] https://registry.npmjs.org/fixture-1/-/fixture-1-1.0.0.tgz
+[2/2] https://registry.npmjs.org/fixture-2/-/fixture-2-1.0.0.tgz
+[1/2] https://registry.npmjs.org/fixture-1/-/fixture-1-1.0.0.tgz
+LOCKED PAYLOAD STORE PASS: interruption retained 1/2; resume fetched 1/2; exact archive; corrupt/foreign/empty/symlink/no-clobber; strict JSON CLI
+STORE-IMPORT-ARCHIVE transferred 2 verified payloads
+STORE-IMPORT-ARCHIVE PASS: 2 admitted Linux x64 payloads
+LOCKED TRANSFER PASS: portable exact subsets, repeat import, wrong lock, corrupt/duplicate/foreign/missing members, offline assembly, no clobber
+STORE-AUDIT PASS: 105 admitted Linux x64 payloads
+Actual archive replay identical
+6fe40640a678efb35cf9d9ae241f54e3ebe656496a9593d203cf24e03aa7f1c7  /mnt/data/r165/v0.1.137-verified-partial.zip
+eb15526eec0103de94a994302d17893dc23bad4e30212f28d55b49048b26360c  package-lock.json
+93586d63458ebd81afe937e0f1bb194f876bac41

@@ -1,0 +1,18 @@
+R162 engineering evidence — America/Belize 2026-12-10
+R161 exact tree d8b4afc52632c1a49ca8704b04d44431be4f1076; published R160 a40a73b2455d49b3203bc64b58a897b72f11c834; six optimized GCC runners PASS.
+R162 exact final test source 7b2352984c776710ce70838b02e4aa93c9c725e2.
+R161 baseline with final test: exit 134. SCENE1/2 112000000 per case; NARE3 8388608 per case; authenticated input 248000089 per case.
+R162 GCC/Clang/Clang ASan+UBSan: SCENE1 48/224, SCENE2 48/224, NARE3 47/47, AUTH_CHUNK 65/65536, AUTH_DIGEST 213; nine rejection controls, nonseekable v1/v2/terrain/authenticated single and multi-block positives PASS.
+Compiler flags -std=c++20 -Wall -Wextra -Werror -Wconversion -Wdouble-promotion -pedantic -fno-fast-math -ffp-contract=off; optimized -O3; sanitize -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -no-pie.
+Complete runner matrix: Renderer, Support, Terrain, Civil, Corridor, CorridorEvidence, all three configurations exit 0. Native suites include 1484 persistent chunk negative cases, 36 resident rollback cases, 263 digest oracle cases per renderer configuration; archive-controlled road/terrain results not surveyed world acceptance.
+Actual packaged world validator 5382 records failures=0; source registry 5 verified, 15 blocked, 8 Python tests PASS; 11 knowledge fixture controls PASS; npm ci offline exit 1 (ENOTCACHED yoga-layout 3.2.1); full R162 web suite NOT RUN.
+Raw archive 4366 bytes, SHA256 c87cac5e9aa23561c7f61c970909f85369943f4f438b00286e4709a6b9e4b401, Git blob 40d2ffdc8af44116193ad7a2aa585f3f45c45525.
+R162 exact changed code blobs:
+native/io64/decodedCapacity.hpp a7aec37874f160e202d0e4b2cd1d23ca564b074a
+native/persistence64/chunkGeometry.cpp 02a6184c6222c763b0d5f05db6197e54b04a242d
+native/persistence64/authenticatedChunk.cpp 1bbc34370e5ac8847d43ea86ead1062611c4b1a4
+native/renderer64/packet.cpp 863b8071b671032a13e55f407ce38b21e293ab67
+native/terrain64/grid.cpp b1b1da4b6c621b79c719741c4ca0c76dbd186375
+tests/native/decodedStreamCapacity64_test.cpp 7b2352984c776710ce70838b02e4aa93c9c725e2
+scripts/testRenderer64.py e7c2e0b69386b9362d0f911888c56c9510fabbc2
+Incremental static map 900 authored rows, 3560 literal forward/reverse edges, SHA bd43d2aa4eb04701298dd1b2865e9b58b29b73d5.

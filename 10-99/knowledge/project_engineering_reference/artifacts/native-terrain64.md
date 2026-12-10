@@ -81,3 +81,10 @@ Grid read/coordinates/sample, WGS84 projection and patch construction now explic
 R137 terrain guards remain unchanged; R138 now enforces their rounding contract on spatial consumers and renderer entry. Fresh terrain suite passes all three configurations. No source elevation replacement.
 
 [Audit](r138-spatial-role-audit.md) · [Evidence](r138-spatial-role-evidence.txt) · [Full register](milestone-1-master-repair-register-r138.txt).
+
+
+## R162 — staged engineering continuation
+
+NARE v3 samples grow only for completed finite words; all prior axis, datum and terrain mesh tests retained. 72-byte malformed grid header largest allocation 8388608 to 47 bytes. Actual synthetic baker 458752 nodes and independent WGS84 projection error 1.6308535968561075e-9 m pass; not surveyed terrain or production geometry change.
+
+[Audit](r162-stream-capacity-audit.md) · [Evidence](r162-stream-capacity-evidence.txt) · [Dependency delta](r162-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r162.txt).

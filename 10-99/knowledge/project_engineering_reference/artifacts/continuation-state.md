@@ -1,5 +1,45 @@
 # 10-99 — Current engineering state and continuation handoff
 
+## R165 — fifth-round cumulative v0.1.137-alpha checkpoint
+
+Exact R164 staged tree d1c198b1f95d18e59e7a2e3f145c562af778398a recovered; all 15 archive checksums, eight exact source/lock identities, all three recovery regression suites PASS fresh. Seven payloads re-exported against new version-only lock and independently restored; exact inventory unchanged except lock hash, 98 missing. R162 18/18 native configurations and R164 full renderer and 5382 world records historical PASS; not rerun during R165. Release version and all three changelogs plus bundled notes synchronized; independent content-level consistency check PASS (138 headings, seven notes); original Node release preflight/whole application NOT RUN locally. Cumulative commit authorized on fifth round; unchanged hosted build gate must verify exact published SHA. This record describes preparation; confirm actual branch and hosted deployment independently. No playable geometry, control, collision, public assets or runtime dependencies changed; only version and release notes in browser source. Native reference remains experimental. Registry 5/20 last verified, strict precision historical FAIL/BLOCKED, 8/139 partial, 0/139 formal, 118 aliases. No phase advance or ETA. Next R166: start next four-round cycle after branch publication, first verify exact hosted build, source recovery and physical reconstruction. Library /10-99_R165_v0.1.137_verified_npm_partial.zip, SHA256 6fe40640a678efb35cf9d9ae241f54e3ebe656496a9593d203cf24e03aa7f1c7.
+
+[Release audit](r165-release-audit.md) · [Raw evidence](r165-validation-raw.txt) · [Lock inventory](r165-locked-payload-inventory.json) · [Complete register](milestone-1-master-repair-register-r165.txt) · [Map](generated-file-map.md) · [R164 audit](r164-locked-transfer-audit.md).
+
+## Historical handoffs
+
+# 10-99 — Current engineering state and continuation handoff
+
+## R164 — portable exact locked payload recovery (attempt 4/4)
+
+Published R160 v0.1.136-alpha a40a73b2455d49b3203bc64b58a897b72f11c834; R162 verified staged tree e79254ef51c1a7096b63f45ff5feb8d50a42d589. R163 partial handoff closed in R164: exact source identities recovered, both recovery tests PASS again, complete R163 historical register appended. R164 adds distinct authenticated partial archive and offline complete assembly; all three recovery regressions PASS, actual seven tarballs exported/restored with identical exact lock inventory. 98/105 missing; no complete ZIP or application install; no substitutes. Fresh full GCC renderer PASS closes R163 time-limit gap; world integrity 5382 records zero failures; R162 prior 18/18 native matrix retained. Library /10-99_R164_verified_npm_partial.zip SHA256 87da0ad650ebe0e719182243999376e51017665e0d432cb5c70d70e73ec75a24 (73829 bytes). Static map 904 authored files, 3560 literal edges, explicit Python deltas; no fresh full AST/semantic runtime scan. Original source registry 5/20 last verified, 15 blocked. Strict precision historical FAIL/BLOCKED; milestone 8/139 partial, 0/139 formal, 118 aliases. Full application install/build/typecheck/geometry NOT RUN; owner/browser NOT VERIFIED; no runtime changes or geography phase advancement. Attempt 4/4; R165 is scheduled cumulative release round under applicable validation gates, not authorization to assert unverified readiness. No ETA. Preserve exact staged tree and complete history; no branch move or changelog release entry during R164.
+
+[R164 audit](r164-locked-transfer-audit.md) · [R163 audit](r163-locked-payload-audit.md) · [Inventory](r163-locked-payload-inventory.json) · [Evidence](r164-validation-evidence.txt) · [R164 dependency delta](r164-dependency-delta.md) · [R163 dependency delta](r163-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r164.txt) · [Map](generated-file-map.md).
+
+## Historical handoffs
+
+# 10-99 — Current engineering state and continuation handoff
+
+## R162 — shared native stream capacity admission (staged attempt 2/4)
+
+Published R160 v0.1.136-alpha a40a73b2455d49b3203bc64b58a897b72f11c834, exact Cloudflare build f300da5d-7a14-4e8d-9491-e5e4ce7897ea SUCCESS, active Worker version 9316d3c6-e5d9-4e07-aac0-dd41a0a38450 100%. Exact R161 staged tree d8b4afc52632c1a49ca8704b04d44431be4f1076, recovered 70 native source/test/runner, 105 public assets, 75 construction scripts and one fixture via matching path/blob fingerprints; complete GCC R161 native six runners PASS. R162 fixes shared decoded vector capacity across scene, terrain, authenticated byte and structural chunk readers. Exact final baseline fails eight allocation controls; repaired GCC/Clang/Clang ASan+UBSan 18/18 native configurations PASS, nine rejection controls and nonseekable single/multi-block replay. 5382 world records PASS; exact registry 5 verified/15 blocked, eight Python methods and 11 knowledge fixture controls PASS. Incremental map 900 authored paths/3560 edges; full fresh AST parse NOT RUN. Exact package/lock recovered; npm ci offline fails missing yoga-layout 3.2.1; local Node 22.16.0; full locked app NOT RUN, live browser/owner NOT VERIFIED. Original PBF authorization still blocked, no permanent world asset or browser gameplay change. No branch move, release increment or changelog version change. Attempt 2/4, fully release-eligible 0/4 until applicable gates pass; R163 next, R165 planned cumulative release conditional. Strict precision FAIL/BLOCKED historical, formal 0/139, 8/139 partial, 118 aliases, no ETA. Recover full candidate/locked dependency closure and re-audit before advancing qualified physical reconstruction.
+
+[Audit](r162-stream-capacity-audit.md) · [Evidence](r162-stream-capacity-evidence.txt) · [Raw logs](r162-native-validation-raw.txt.gz) · [Dependency delta](r162-dependency-delta.md) · [Map](generated-file-map.md) · [Complete register](milestone-1-master-repair-register-r162.txt).
+
+## Historical handoffs
+
+# 10-99 — Current engineering state and continuation handoff
+
+## R161 — native L2 allocation admission (staged attempt 1/4)
+
+Published R160 v0.1.136-alpha a40a73b2455d49b3203bc64b58a897b72f11c834; main 3930a46954a53bc1e833e62301ac6284516125e0 identical tree. Hosted exact build f300da5d-7a14-4e8d-9491-e5e4ce7897ea SUCCESS, 211/211 geometry, 5382 world records, active Worker version 9316d3c6-e5d9-4e07-aac0-dd41a0a38450 at 100%. R161 reproduces 144000000-byte speculative L2 face allocation from 88/340-byte truncated streams; shared decoder now grows after each complete face, GCC/Clang optimized and Clang ASan/UBSan focused PASS (65/288-byte largest ordinary allocation). Positive exact replay PASS, full native/application candidate suite NOT RUN; runner wired and syntax checked. Metadata reconciled, full historical register preserved. No actual geography, world assets, browser gameplay, dependency or release change. Attempt 1/4, zero fully eligible rounds until applicable gates pass; R162 next. Strict precision and original source recovery remain open; historical 8/139 partial, 0/139 formal, 118 aliases. Next recover complete candidate/locked environment, rerun applicable gates and regenerate maps before progressing qualified physical reconstruction. No ETA.
+
+[Audit](r161-chunk-allocation-audit.md) · [Evidence](r161-chunk-allocation-evidence.txt) · [Dependency delta](r161-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r161.txt).
+
+## Historical handoffs
+
+# 10-99 — Current engineering state and continuation handoff
+
 ## R160 — v0.1.136-alpha cumulative source publication
 
 R156–R159 accumulated, fourth-round release audit authorized. R155 published parent 5efdebf6d33ad74933d4ced2336bc37d7adc8563, exact original archive/tree recovered. R159 source reconciliation: 1035 non-knowledge/non-changelog paths fingerprint matches; real 5/5 registry byte verification, 15 originals blocked; split active path scan zero old live paths; 897-file static map regenerated. Complete optimized native renderer GCC/Clang and five other native runners PASS; split sanitizer coverage documented. Release metadata actual local preflight PASS; world 5382 zero failures. Full local locked application NOT RUN (npm cache/network), exact hosted build and served identity separate; check actual branch refs and build, not this prepublication receipt. Canonical root 10-99/knowledge/, one development URL https://10-99.10-99.workers.dev/. Four uncommitted rounds then fifth-round release; reset count on verified publication. No physical asset or new legacy gameplay change. Historical 8/139 partial, 0/139 formal, 118 aliases. Next exact hosted validation, qualify original sources and proceed with physical reconstruction only under applicable gates. No ETA.

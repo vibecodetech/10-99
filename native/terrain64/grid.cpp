@@ -1,5 +1,6 @@
 // File: native/terrain64/grid.cpp — NARE v3 decoding and source-node sampling.
-// L2 immutable native terrain owner implementation; depends grid.hpp, gridAxis.hpp, ../math64/roundingMode.hpp, stdlib.
+// L2 immutable native terrain owner implementation; depends grid.hpp, gridAxis.hpp,
+// ../math64/roundingMode.hpp, ../io64/decodedCapacity.hpp, stdlib.
 // Consumers surface.cpp and native terrain tests; binary64 degrees and metres,
 // uint64 counts; explicit little-endian decoding, no host endian assumption.
 // Reject legacy versions, corrupt metadata/extrema, nonfinite samples, trailing
@@ -7,11 +8,14 @@
 // up to that budget; no partial publication. No L1 write/datum/mesh/LOD work.
 // R136: exact represented-node sampling and monotonic axis admission.
 // R137 rejects non-nearest FP mode before coordinate admission or evaluation.
+// R162 samples grow only after complete finite words, without speculative header-sized reserve.
 // Bilinear source sampling is NOT the piecewise triangular rendered surface.
-// Tests scripts/testTerrain64.py; artifacts/native-terrain64.md. Experimental.
+// Tests scripts/testTerrain64.py and decodedStreamCapacity64_test.cpp via testRenderer64.py;
+// artifacts/native-terrain64.md, r162-stream-capacity-audit.md. Experimental.
 #include "grid.hpp"
 #include "gridAxis.hpp"
 #include "../math64/roundingMode.hpp"
+#include "../io64/decodedCapacity.hpp"
 #include <algorithm>
 #include <array>
 #include <bit>
@@ -58,10 +62,12 @@ Grid Grid::read(std::istream& in,std::uint64_t max_samples){
     detail::GridAxis{b.north,b.south,h,true}.validate();
     detail::GridAxis{b.west,b.east,w,false}.validate();
     double lo=std::numeric_limits<double>::infinity(),hi=-lo;
-    values.reserve(w*h);
     // Decode the entire admitted asset before handing ownership to the caller.
     for(std::uint64_t i=0;i<w*h;++i){
-        const auto v=real(in);values.push_back(v);lo=std::min(lo,v);hi=std::max(hi,v);
+        // Complete finite sample required before allocating its decoded storage.
+        const auto v=real(in);
+        io64::reserveDecodedCapacity(values,1,static_cast<std::size_t>(w*h));
+        values.push_back(v);lo=std::min(lo,v);hi=std::max(hi,v);
     }
     if(lo!=minimum||hi!=maximum||in.peek()!=std::char_traits<char>::eof()||in.bad())
         throw std::runtime_error("NARE v3 extrema or extent mismatch");

@@ -1,17 +1,20 @@
 // File: native/persistence64/chunkGeometry.cpp — bounded role-aware L2 chunk serialization.
 // Owns temporary decoded geometry only; no filesystem mutation or publication policy.
-// Depends chunkGeometry.hpp, chunkFormat.hpp, ../io64/geometryWords.hpp, ../spatial64/triangleIndex.hpp,
+// Depends chunkGeometry.hpp, chunkFormat.hpp, ../io64/geometryWords.hpp, ../io64/decodedCapacity.hpp, ../spatial64/triangleIndex.hpp,
 // ../math64/roundingMode.hpp and stdlib; consumers chunkAssetAdmission.hpp, native fixture.
 // R64CHK1 header: 8 magic, 8 chunk ID, 8 face count, 64 lowercase digest characters.
 // Each face: 8 key length, 1..128 ASCII key bytes, 112 geometry bytes (ID, role, vertices, RGB).
 // ECEF metres; uint64 IDs; exact octets, source record order preserved, no inferred roles.
 // For residency use authenticatedChunk.cpp; a matching manifest reference alone
 // is not authenticity. Invalid data throws; IO failures may leave partial output, caller owns recovery.
-// Tests scripts/testRenderer64.py; knowledge artifacts/r140-chunk-audit.md, persistence.md.
+// Decoded face storage grows only after a complete record, capped by declared count (R161/R162).
+// Tests scripts/testRenderer64.py, tests/native/chunkAllocation64_test.cpp; knowledge
+// artifacts/r140-chunk-audit.md, r161-chunk-allocation-audit.md, r162-stream-capacity-audit.md, persistence.md.
 // Status Experimental L2 reference, not production assets or world manifest activation.
 #include "chunkGeometry.hpp"
 #include "chunkFormat.hpp"
 #include "../io64/geometryWords.hpp"
+#include "../io64/decodedCapacity.hpp"
 #include "../spatial64/triangleIndex.hpp"
 #include "../math64/roundingMode.hpp"
 #include <algorithm>
@@ -59,7 +62,6 @@ ChunkAsset readChunk(std::istream& in,std::uint64_t expected_chunk,std::string_v
     requireHeader(id,count,max_faces,digest);
     if(id!=expected_chunk||digest!=expected_manifest)throw std::invalid_argument("chunk identity mismatch");
     ChunkAsset asset{id,std::move(digest),{}};
-    asset.faces.reserve(static_cast<std::size_t>(count));
     for(std::uint64_t i=0;i<count;++i){
         // Check variable-length key before allocating; each triangle carries its explicit role.
         const auto length=io64::readWord(in);
@@ -67,7 +69,13 @@ ChunkAsset readChunk(std::istream& in,std::uint64_t expected_chunk,std::string_v
         auto key=readText(in,length);requireKey(key);
         const auto primitive=io64::readWord(in);
         const auto role=io64::readRole(io64::readWord(in));
-        asset.faces.push_back({std::move(key),{io64::readVec(in),io64::readVec(in),io64::readVec(in),io64::readVec(in),primitive,role}});
+        // Decode the entire record before growing resident face storage. A legal header
+        // count alone is not evidence that its payload exists; truncated streams must
+        // not allocate storage for absent faces. Geometric growth remains bounded by
+        // the admitted count, including for non-seekable streams.
+        OwnedFace face{std::move(key),{io64::readVec(in),io64::readVec(in),io64::readVec(in),io64::readVec(in),primitive,role}};
+        io64::reserveDecodedCapacity(asset.faces,1,static_cast<std::size_t>(count));
+        asset.faces.push_back(std::move(face));
     }
     // Require exact stream extent and complete shared geometry validation before returning.
     if(in.peek()!=std::char_traits<char>::eof()||in.bad()||!in.eof())throw std::runtime_error("trailing or failed chunk data");

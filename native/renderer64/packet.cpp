@@ -1,6 +1,6 @@
 // File: native/renderer64/packet.cpp — versioned little-endian FP64 packet codec.
 // L3 engineering interchange, owns temporary parsed geometry only. Depends
-// packet.hpp, render.hpp, ../io64/geometryWords.hpp, stdlib. Consumers native/renderer64/main.cpp,
+// packet.hpp, render.hpp, ../io64/geometryWords.hpp, ../io64/decodedCapacity.hpp, stdlib. Consumers native/renderer64/main.cpp,
 // tests/native/test_renderer64_packet.py. Physical fields IEEE binary64;
 // integer sizes/IDs uint64. Byte transport is lossless, not physical arithmetic.
 // R64SCN1 has no participation field; legacy decoded faces are explicitly solid.
@@ -8,10 +8,12 @@
 // Reject malformed/oversized input before publication. No persistent asset
 // mutation, implicit float cast or runtime web dependency. Partial output on IO
 // failure is invalid (caller must require exit 0 and validate length).
-// R139 validates frame dimensions/cardinality before output.
-// Tests scripts/testRenderer64.py; ADR artifacts/native-renderer64.md. Experimental.
+// R139 validates frame dimensions/cardinality before output. R162 grows only for complete input records.
+// Tests scripts/testRenderer64.py, tests/native/decodedStreamCapacity64_test.cpp;
+// ADR artifacts/native-renderer64.md, r162-stream-capacity-audit.md. Experimental.
 #include "packet.hpp"
 #include "../io64/geometryWords.hpp"
+#include "../io64/decodedCapacity.hpp"
 #include <array>
 #include <string_view>
 namespace r64 {
@@ -35,12 +37,14 @@ ScenePacket readScene(std::istream& in){
     requirePacketSize(w,h,n);
     Camera c{readVec(in),readVec(in),readVec(in),readDouble(in),readDouble(in),readDouble(in)};
     std::vector<Triangle> triangles;
-    triangles.reserve(n);
     for(std::uint64_t i=0;i<n;++i){
         const auto id=readWord(in);
         // Only the historical v1 format has the implicit all-solid contract.
         const auto role=roleAware?readRole(readWord(in)):SurfaceRole::solid;
-        triangles.push_back({readVec(in),readVec(in),readVec(in),readVec(in),id,role});
+        // A complete wire record, not the count in the header, authorizes growth.
+        const Triangle triangle{readVec(in),readVec(in),readVec(in),readVec(in),id,role};
+        reserveDecodedCapacity(triangles,1,static_cast<std::size_t>(n));
+        triangles.push_back(triangle);
     }
     if(in.peek()!=std::char_traits<char>::eof()||in.bad())throw std::runtime_error("trailing or failed scene data");
     return {c,w,h,std::move(triangles)};

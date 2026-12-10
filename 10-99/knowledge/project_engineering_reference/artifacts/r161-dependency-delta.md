@@ -1,0 +1,6 @@
+# R161 — scoped dependency and responsibility delta
+
+- [chunkGeometry.cpp](../../../../native/persistence64/chunkGeometry.cpp) retains its existing public reader/writer and dependencies on chunkGeometry.hpp, chunkFormat.hpp, geometryWords.hpp, triangleIndex.hpp and roundingMode.hpp. Structural reads grow face storage only after a full record. Existing consumers: authenticatedChunk.cpp, native chunk and civil tests; no API, asset or runtime wiring changes.
+- [chunkAllocation64_test.cpp](../../../../tests/native/chunkAllocation64_test.cpp) depends on chunkGeometry.hpp and linked real chunkGeometry.cpp / triangleIndex.cpp; consumed by [testRenderer64.py](../../../../scripts/testRenderer64.py). Standalone synthetic allocation observation, not part of game process.
+- Runner adds focused executable in existing temporary directory; no package changes. Full-run execution NOT RUN. No global static map regeneration; [R160 generated map](generated-file-map.md) remains historical until regenerated. No new semantic edge claims.
+- [Audit](r161-chunk-allocation-audit.md) · [Evidence](r161-chunk-allocation-evidence.txt) · [Persistence](persistence.md) · [Register](milestone-1-master-repair-register-r161.txt).

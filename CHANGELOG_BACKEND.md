@@ -2,6 +2,12 @@
 
 Companion to [overall release history](CHANGELOG.md) and [player-visible changelog](CHANGELOG_FRONTEND.md). This ledger includes offline construction, native engine, simulation, persistence, networking and validation changes. Internal improvements do not establish visual or physical acceptance. Staged entries are not deployed.
 
+## [0.1.137-alpha] — 2026-12-10 (R161–R165)
+
+- R161–R162: shared native stream capacity admission eliminates speculative header-driven allocation; structural, authenticated, terrain and scene readers preserve exact format and role contracts.
+- R163–R164: resumable content-addressed locked npm recovery and verified portable partial transfers, no new dependencies. R165 re-audit and cumulative publication. Seven actual payloads recovered, 98 missing locally; hosted application gate separate.
+- [Release audit](10-99/knowledge/project_engineering_reference/artifacts/r165-release-audit.md).
+
 ## [0.1.136-alpha] — 2026-12-10 (R156–R160)
 
 - Native L3 residency preflight before borrowed copies or moved ownership; bounded oversized rejection and immutable snapshot rollback. Knowledge Base path migration and source provenance admission repaired; full native optimized and source-registry regressions pass. No new runtime dependencies or permanent assets.

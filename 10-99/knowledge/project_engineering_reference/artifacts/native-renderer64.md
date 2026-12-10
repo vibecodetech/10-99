@@ -130,3 +130,10 @@ R64SCN2 header remains 128 bytes; each triangle is uint64 ID, uint64 role (1 sol
 ## R139 — resident geometry and diagnostic frame shape
 
 R64FRM1 writer checks bounded dimensions and exact cardinality before output; valid packet bytes unchanged. New residency fixture invokes real renderer. [Audit](r139-residency-audit.md) · [Evidence](r139-residency-evidence.txt) · [Full register](milestone-1-master-repair-register-r139.txt).
+
+
+## R162 — staged engineering continuation
+
+R64SCN1 and R64SCN2 scene decoding now grow for complete records instead of the declared count. Largest ordinary allocation for 128-byte malformed header reduced from 112000000 to 48 bytes in controlled fixtures; v1 all-solid and v2 exact role replay retained. All complete native runners GCC/Clang/Clang sanitizers pass; no runtime GPU or actor acceptance.
+
+[Audit](r162-stream-capacity-audit.md) · [Evidence](r162-stream-capacity-evidence.txt) · [Dependency delta](r162-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r162.txt).

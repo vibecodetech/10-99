@@ -1,5 +1,12 @@
 # 10-99 game changelog
 
+## [0.1.137-alpha] — 2026-12-10
+
+- R161–R162: shared payload-backed native decode capacity for structural chunks, authenticated input, diagnostic scenes and terrain. Preserve exact formats, role identity, digest verification and rollback; 18/18 native compiler/sanitizer configurations passed during R162.
+- R163–R164: persistent SHA-512 payload store, strict JSON inventory, portable partial archives and offline complete assembly; seven exact tarballs preserved; 98 of 105 remain unavailable locally. R164 full native renderer and 5,382 packaged-world records passed.
+- R165: scheduled cumulative engineering publication, previous recovery archive and regression re-audit, synchronized version and all release ledgers. Local full application gate blocked; hosted locked build is a separate gate. No new browser gameplay or permanent world assets.
+- [Release audit](10-99/knowledge/project_engineering_reference/artifacts/r165-release-audit.md).
+
 ## [0.1.136-alpha] — 2026-12-10
 
 - R156–R157: native residency transaction capacity and revision admission before geometry staging or borrowed-input copying. Preserve physical/visible identity, rollback and immutable leases.

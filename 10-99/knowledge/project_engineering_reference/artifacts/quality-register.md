@@ -295,3 +295,24 @@ R138 repair at shared owners, not per-location patches. New role-packet fixture 
 ## R139 — resident geometry and diagnostic frame shape
 
 New native module and regression under shared contracts; full runtime dependency graph, concurrency and staging budget unresolved. [Audit](r139-residency-audit.md) · [Evidence](r139-residency-evidence.txt) · [Full register](milestone-1-master-repair-register-r139.txt).
+
+
+## R162 — staged engineering continuation
+
+R162 reproduced eight native speculative allocation cases across diagnostic scenes, terrain and authenticated chunk input. Native regression scope repaired; complete native matrix PASS. Whole locked application and actual physical acceptance remain outstanding; strict precision FAIL/BLOCKED historical. No change to 139 requirements or 118 alias acceptance.
+
+[Audit](r162-stream-capacity-audit.md) · [Evidence](r162-stream-capacity-evidence.txt) · [Dependency delta](r162-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r162.txt).
+
+
+## R163–R164 engineering continuation
+
+R163 malformed JSON and lost verified partial acquisitions repaired; R164 portable partial-transfer/strict offline assembly gap closed with synthetic and actual 7-payload tests. No physical defect acceptance or full locked application validation; 98 missing.
+
+[R163 audit](r163-locked-payload-audit.md) · [R164 audit](r164-locked-transfer-audit.md) · [Exact inventory](r163-locked-payload-inventory.json) · [Evidence](r164-validation-evidence.txt) · [Complete register](milestone-1-master-repair-register-r164.txt).
+
+
+## R165 cumulative engineering checkpoint
+
+R165 recovery re-audit passes, no new defect reproduced in scoped tests. 98 locked payloads still missing locally and source qualification, strict precision and owner acceptance remain open.
+
+[Release audit](r165-release-audit.md) · [Raw evidence](r165-validation-raw.txt) · [Complete register](milestone-1-master-repair-register-r165.txt).

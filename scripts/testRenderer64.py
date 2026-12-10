@@ -6,7 +6,8 @@ tests/native/renderer64_test.cpp, sceneRolePacket64_test.cpp, packet.cpp/main.cp
 physics64/support.cpp, residency64/residentGeometry.cpp, residentGeometry64_test.cpp,
 residentCapacity64_test.cpp (R156 allocation/transaction regression),
 persistence64/chunkGeometry.cpp, persistence64/authenticatedChunk.cpp, io64/sha256.cpp,
-chunkGeometry64_test.cpp, chunkDigest64_test.cpp, test_renderer64_packet.py; consumed by R113 renderer validation/ADR.
+chunkGeometry64_test.cpp, chunkDigest64_test.cpp, chunkAllocation64_test.cpp (R161), decodedStreamCapacity64_test.cpp (R162),
+terrain64/grid.cpp, test_renderer64_packet.py; consumed by R113 renderer validation/ADR.
 CLI --sanitize; fail immediately on undefined behavior (R115). Doubles in
 metres, test timing in ms. No network or permanent
 writes. Compile with strict warnings and disabled fast-math/contraction; fails
@@ -72,6 +73,18 @@ def main():
                         'native/residency64/residentGeometry.cpp','native/persistence64/chunkGeometry.cpp','native/persistence64/authenticatedChunk.cpp','native/io64/sha256.cpp',
                         'tests/native/chunkGeometry64_test.cpp','-o',str(chunk_test)],cwd=root,check=True)
         subprocess.run([str(chunk_test),str(Path(temp)/'fixture.r64chk')],cwd=root,check=True)
+        # R161 regression bounds speculative allocation from incomplete L2 records.
+        chunk_allocation_test=Path(temp)/'chunk-allocation-test'
+        subprocess.run([compiler,*flags,sources[0],'native/persistence64/chunkGeometry.cpp',
+                        'tests/native/chunkAllocation64_test.cpp','-o',str(chunk_allocation_test)],cwd=root,check=True)
+        subprocess.run([str(chunk_allocation_test)],cwd=root,check=True)
+        # R162 checks all native stream readers through one non-seekable allocation fixture.
+        stream_test=Path(temp)/'decoded-stream-capacity-test'
+        subprocess.run([compiler,*flags,sources[0],'native/renderer64/packet.cpp','native/terrain64/grid.cpp',
+                        'native/persistence64/chunkGeometry.cpp','native/persistence64/authenticatedChunk.cpp',
+                        'native/io64/sha256.cpp','tests/native/decodedStreamCapacity64_test.cpp',
+                        '-o',str(stream_test)],cwd=root,check=True)
+        subprocess.run([str(stream_test)],cwd=root,check=True)
         # The standalone CLI is independently tested through lossless binary packets.
         cli=Path(temp)/'renderer64-cli'
         subprocess.run([compiler,*flags,*sources[:2],'native/renderer64/packet.cpp',

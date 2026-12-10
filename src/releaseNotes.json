@@ -1,6 +1,21 @@
 {
   "releases": [
     {
+      "version": "0.1.137-alpha",
+      "date": "2026-12-10",
+      "backend": [
+        "R161–R162: native structural geometry, scene, terrain and authenticated chunk readers now grow storage only after consuming complete records or bounded blocks; preserve byte and role contracts.",
+        "R163–R164: resumable exact-lock dependency acquisition, verified portable partial archives and strictly offline complete assembly. R165 synchronizes release identity and preserves the cumulative engineering record."
+      ],
+      "frontend": [
+        "Updated title version and bundled changelog only. No new playable world geometry, collision, movement or vehicle changes."
+      ],
+      "limitations": [
+        "Scoped native and dependency recovery tests passed; local full application validation blocked by 98 missing locked payloads. Hosted validation and owner acceptance are separate.",
+        "Original geographical source qualification and strict binary64 physical-world acceptance remain open."
+      ]
+    },
+    {
       "version": "0.1.136-alpha",
       "date": "2026-12-10",
       "backend": [

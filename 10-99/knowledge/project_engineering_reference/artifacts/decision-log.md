@@ -274,3 +274,24 @@ ADR R138: extend existing nearest-rounding guard to shared spatial owner and ren
 ## R139 — resident geometry and diagnostic frame shape
 
 Decision: use revision-checked whole-chunk replacement and shared immutable index before optimizing incremental BVH; reject ambiguous operations, no mutation on failure. [Audit](r139-residency-audit.md) · [Evidence](r139-residency-evidence.txt) · [Full register](milestone-1-master-repair-register-r139.txt).
+
+
+## R162 — staged engineering continuation
+
+R162 engineering decision: consolidate native decoded payload storage growth in one reusable bounded vector helper. Reject speculative whole-extent allocation based solely on headers or expected identity; read complete records/blocks first, preserve exact formats and trust boundaries, keep geometry and publication separate. No dependency changes or new architecture phase.
+
+[Audit](r162-stream-capacity-audit.md) · [Evidence](r162-stream-capacity-evidence.txt) · [Dependency delta](r162-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r162.txt).
+
+
+## R163–R164 engineering continuation
+
+R163/R164: use a lock-addressed payload spool and separate verified partial transfer from complete offline assembly; never change dependency resolution or weaken integrity. Networked collection remains distinct from offline archive admission. No app architecture change.
+
+[R163 audit](r163-locked-payload-audit.md) · [R164 audit](r164-locked-transfer-audit.md) · [Exact inventory](r163-locked-payload-inventory.json) · [Evidence](r164-validation-evidence.txt) · [Complete register](milestone-1-master-repair-register-r164.txt).
+
+
+## R165 cumulative engineering checkpoint
+
+R165 fifth-round publication decision: preserve unchanged hosted locked build gate as full application validation where local package acquisition remains blocked. Do not treat scoped results or commit as live readiness. Rebind seven verified tarballs to exact version-only new lock without changing dependency graph.
+
+[Release audit](r165-release-audit.md) · [Raw evidence](r165-validation-raw.txt) · [Complete register](milestone-1-master-repair-register-r165.txt).

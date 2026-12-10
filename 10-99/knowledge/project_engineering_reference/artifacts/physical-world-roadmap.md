@@ -230,3 +230,24 @@ R138 establishes diagnostic role serialization and spatial execution consistency
 ## R139 — resident geometry and diagnostic frame shape
 
 Phase 1 stays active; scoped native residency reference advances physical integration foundation, not phase acceptance. [Audit](r139-residency-audit.md) · [Evidence](r139-residency-evidence.txt) · [Full register](milestone-1-master-repair-register-r139.txt).
+
+
+## R162 — staged engineering continuation
+
+R162 previous-task scoped audit completed: native stream admission global shared repair, R161 six and R162 eighteen native runner configurations pass. Whole application environment blocked by locked npm payload access. No geographical truth or phase advancement; recover exact source/dependencies and close applicable gates, then resume original geography qualification, physical scale/source-to-mesh/collider integration. Four uncommitted attempts then cumulative fifth release subject to validation.
+
+[Audit](r162-stream-capacity-audit.md) · [Evidence](r162-stream-capacity-evidence.txt) · [Dependency delta](r162-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r162.txt).
+
+
+## R163–R164 engineering continuation
+
+R164 scoped recovery and native re-audit complete, R163 handoff reconciled, four uncommitted attempts accumulated. R165 intended cumulative publication subject to gates. No physical phase advancement, source registry 5/20, strict precision historical FAIL/BLOCKED and no live gameplay changes.
+
+[R163 audit](r163-locked-payload-audit.md) · [R164 audit](r164-locked-transfer-audit.md) · [Exact inventory](r163-locked-payload-inventory.json) · [Evidence](r164-validation-evidence.txt) · [Complete register](milestone-1-master-repair-register-r164.txt).
+
+
+## R165 cumulative engineering checkpoint
+
+R165 scheduled engineering release; no physical phase advancement or milestone acceptance. Continue exact hosted validation, original geography qualification and 1:1 physical reconstruction. No runtime geometry changes.
+
+[Release audit](r165-release-audit.md) · [Raw evidence](r165-validation-raw.txt) · [Complete register](milestone-1-master-repair-register-r165.txt).
