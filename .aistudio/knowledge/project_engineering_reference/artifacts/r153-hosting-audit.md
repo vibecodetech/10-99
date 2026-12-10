@@ -1,0 +1,21 @@
+# R153 — single canonical development URL and R152 hosted audit
+
+**Status: Partially Implemented; staged round 1/5, cutover validation pending.** 2026-12-10 America/Belize. Owner explicitly authorizes replacing the stale primary deployment with the latest engineering release and eliminating redundant preview hosting. This supersedes the historical preserve-production-route rule for this development Worker only. No main merge, new Worker, billing or credential changes.
+
+## Exact R152 hosted validation
+
+GitHub engineering branch head `0947e81c1be8c84f64a832d245d7e443cce6c7b8`, tree `cf23e113893f5558d9469247dcc95b414370f654`, v0.1.134-alpha. Cloudflare preview build 9a1c3a06-eefc-47af-9490-ca9b2d8806eb exact SHA, SUCCESS 2026-12-10T17:24:31.638Z. Actual hosted log lines confirm 105 locked packages, release preflight, tsc, original 27/4 release-note controls, 15/2 ledger controls, 34/4 heading admission controls, 5382 chunk records zero failures, 211/211 geometry, production build and static release manifest. 104 world files, 157 production files, largest 7859382 bytes, manifest SHA256 a1cf73202d364beb3e5824bafd7a06a698b34f42471ac67dc1dba0c5c39b4137. Log API truncated; selected observed lines in evidence. Public release.json fetch not available; physical/native acceptance still unverified.
+
+## Root cause and applied account configuration
+
+Same Worker 10-99, tag 575ec8a9ec224d68b6fe4c0df420c520. The primary route was still 100% version a73c34f2-87fc-4093-bcd3-88b58b79fb9a, deployment eef07c70-2185-4fec-9a19-d49bdce40d0f, associated historical v0.1.36 build 28acb6a1-908e-453d-bdb6-1810575899ff. Main was watched; command only uploaded versions, while engineering used wrangler preview. Changed live Workers Builds configuration via PATCH: tracked branch engineering/smoke-remediation, deploy command npx wrangler deploy --assets ./dist --name 10-99. Re-read exact new configuration: auto builds true, npm run build:pages, Node 22.23.5, root / and existing token unchanged. Disabled auto_build on preview 36715ed210f04c03af3a4cde9e081519 and verified false. Started exact R152 primary build bd39bf69-fd0e-4c10-9466-1ef11b9dcf40 (2026-12-10T17:29:21.422Z); last observed RUNNING, no deployment success yet. Existing preview remains temporarily accessible for continuity. No duplicate automatic preview build on that branch.
+
+## Cutover acceptance and rollback
+
+Require exact primary build SUCCESS, final static release log with correct SHA, new 100% deployment and actual primary /release.json where accessible. Only then disable Workers Builds Previews globally and Version URLs (separate controls); retire branch preview routing without deleting unrelated assets or historical versions. If primary fails, retain fallback, investigate logs and restore old settings if necessary. Old primary version/deployment identity retained for rollback; no rollback executed. Do not claim one URL fully enforced until branch preview and version-route retirement verified. Two URLs do not imply twice the billed resources; previous logs show asset reuse. No measured cost saving.
+
+## Repository continuity
+
+Stage root README, deployment/smoke docs, current handoff, operations, hub, metadata, three staged changelogs, and Wrangler explicit preview_urls=false for future validated publication. Keep empty previews block for historical rollback tooling; account preview retirement is a separate operational gate. Browser run_smoke.py already defaults to canonical primary URL; no runtime source change. Existing hourly monitor updated to read primary build/deployment/served identity, still read-only; six other timers paused. No commit or release increment; completed eligible rounds 0/5 until cutover validated. No new game mechanics, physical geometry, native code or permanent assets. Historical 8/139 partial, 0/139 formal, 118 aliases; strict precision and original geography remain open. Next verify cutover then resume qualified physical reconstruction. No owner downloads required.
+
+[Evidence](r153-hosting-evidence.txt) · [Current handoff](continuation-state.md) · [Complete register](milestone-1-master-repair-register-r153.txt) · [R152 audit](r152-release-audit.md) · [Cloudflare operations](../../../../docs/cloudflare-pages.md) · [Smoke](../../../../docs/browser-smoke.md) · [Wrangler](../../../../wrangler.jsonc).

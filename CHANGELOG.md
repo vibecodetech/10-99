@@ -1,5 +1,10 @@
 # 10-99 game changelog
 
+## [0.1.135-alpha] — 2026-12-10
+
+- R153–R154: primary cutover and retirement of preview routes, verified against exact R152 hosted build and owner screenshots. R155: publish accumulated hosting configuration, synchronized release identity and repository landing documentation. No new gameplay or permanent world assets.
+- [Release audit](.aistudio/knowledge/project_engineering_reference/artifacts/r155-publication-audit.md).
+
 ## [0.1.134-alpha] — 2026-12-10
 
 ### R151–R152 owner-authorized engineering checkpoint

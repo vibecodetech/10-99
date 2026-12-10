@@ -1,6 +1,6 @@
 # 10-99 — Permanent engineering knowledge base
 
-**Current authority:** [Canonical continuation handoff](artifacts/continuation-state.md). R152 owner-authorized v0.1.134-alpha checkpoint; scoped tests passed, hosted and physical acceptance separate. [Audit](artifacts/r152-release-audit.md) · [Evidence](artifacts/r152-validation-evidence.txt) · [Complete register](artifacts/milestone-1-master-repair-register-r152.txt) · [R151 dependency delta](artifacts/r151-dependency-delta.md). All revision summaries below are historical snapshots.
+**Current authority:** [Canonical continuation handoff](artifacts/continuation-state.md). R155 owner-authorized v0.1.135-alpha source checkpoint; primary R152 hosting and title verified, R155 hosted validation separate. [Audit](artifacts/r155-publication-audit.md) · [Evidence](artifacts/r155-publication-evidence.txt) · [Complete register](artifacts/milestone-1-master-repair-register-r155.txt). Historical summaries are not current acceptance.
 
 ## R150 — v0.1.133-alpha cumulative engineering release candidate
 

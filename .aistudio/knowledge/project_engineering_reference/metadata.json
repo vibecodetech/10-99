@@ -2,7 +2,7 @@
   "topic": "project_engineering_reference",
   "title": "10-99 permanent engineering reference",
   "version": "2.0",
-  "baseline": "b1c782b945b6e77f950600b0f38ee74bb2e008d5",
+  "baseline": "0947e81c1be8c84f64a832d245d7e443cce6c7b8",
   "status": "PARTIALLY_IMPLEMENTED",
   "artifacts": [
     "README.md",
@@ -145,7 +145,16 @@
     "artifacts/milestone-1-master-repair-register-r151.txt",
     "artifacts/r152-release-audit.md",
     "artifacts/r152-validation-evidence.txt",
-    "artifacts/milestone-1-master-repair-register-r152.txt"
+    "artifacts/milestone-1-master-repair-register-r152.txt",
+    "artifacts/r153-hosting-audit.md",
+    "artifacts/r153-hosting-evidence.txt",
+    "artifacts/milestone-1-master-repair-register-r153.txt",
+    "artifacts/r154-hosting-audit.md",
+    "artifacts/r154-hosting-evidence.txt",
+    "artifacts/milestone-1-master-repair-register-r154.txt",
+    "artifacts/r155-publication-audit.md",
+    "artifacts/r155-publication-evidence.txt",
+    "artifacts/milestone-1-master-repair-register-r155.txt"
   ],
   "scope": "unrestricted engineering constitution, detailed technical reference and full scoped source snapshot",
   "limitations": "Static lexical map; native symbols/link edges require manual verification; semantic mapping and whole-engine precision compliance incomplete.",

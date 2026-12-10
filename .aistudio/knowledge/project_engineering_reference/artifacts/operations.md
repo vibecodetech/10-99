@@ -1,5 +1,17 @@
 # Engineering operations, releases and hourly reporting
 
+## R155 repository publication policy
+
+Engineering branch remains sole source and automatic deployment authority. Main is an owner-requested publication snapshot, preserving both histories; no separate automatic build. Prefer changing default branch to engineering to avoid redundant snapshot maintenance. [Audit](r155-publication-audit.md) · [Handoff](continuation-state.md). GitHub Release and About changes require separate supported settings actions. No new CI or billing.
+
+## R154 canonical deployment authority
+
+Primary https://10-99.10-99.workers.dev/ only; exact R152 build and owner manifest/title match. Workers Builds previews and public preview/version URLs disabled. Keep engineering automatic builds and full validation; preserve previous Worker versions for rollback. External negative routing test unavailable. [Audit](r154-hosting-audit.md) · [Evidence](r154-hosting-evidence.txt) · [Handoff](continuation-state.md). Historical procedures below are superseded where conflicting.
+
+## R153 current hosting policy
+
+Owner directs single canonical development URL https://10-99.10-99.workers.dev/. Engineering branch is the sole automatic primary deploy source; preview auto-build disabled. Full validated build retained. Primary cutover verification and preview retirement pending. [Audit](r153-hosting-audit.md) · [Evidence](r153-hosting-evidence.txt) · [Current handoff](continuation-state.md). Historical preview-only policy superseded. Read-only hourly monitor follows primary.
+
 ## R152 owner-authorized early publication
 
 [R152 audit](r152-release-audit.md) · [Current handoff](continuation-state.md). Explicit Commit supersedes the automatic sixth-round timing. Reset cadence only on successful publication; full hosted validation separate from scoped release tests. No main merge, production promotion or duplicate timer. Historical operations below are retained.

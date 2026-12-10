@@ -1,0 +1,25 @@
+R154 primary cutover evidence — 2026-12-10
+Exact published SHA 0947e81c1be8c84f64a832d245d7e443cce6c7b8.
+Cloudflare primary build bd39bf69-fd0e-4c10-9466-1ef11b9dcf40 SUCCESS 2026-12-10T17:38:31.826Z.
+Selected actual log lines (log API truncated):
+added 105 packages in 7s
+Release version PASS: 0.1.134-alpha
+> tsc --noEmit
+RELEASE NOTES PASS: 27 negative controls, 4 positive controls, actual baked version
+Release ledger PASS: 15 rejection controls, 2 positive controls
+R151 heading admission PASS: 34 rejection assertions, 4 positive assertions
+Verified packaged world: 6 artifact files, 5382 chunk records; failures=0
+Geometry regressions: 211/211 passed
+Pages release checks PASS: {"name":"10-99","version":"0.1.134-alpha","commit":"0947e81c1be8c84f64a832d245d7e443cce6c7b8","branch":"engineering/smoke-remediation","worldFiles":104,"worldManifestSha256":"a1cf73202d364beb3e5824bafd7a06a698b34f42471ac67dc1dba0c5c39b4137","productionFiles":157,"largestAssetBytes":7859382}
+Success: Build command completed
+https://10-99.10-99.workers.dev
+Current Version ID: e8f6e44e-93c2-4e56-9699-763a497d4854
+Success: Deploy command completed
+GET deployment 129d1914-e1d8-42d8-b5c2-3d88235e6113: version e8f6e44e-93c2-4e56-9699-763a497d4854, 100%.
+PATCH builds previews_enabled=false SUCCESS; POST subdomain enabled=true previews_enabled=false SUCCESS.
+GET builds branch engineering/smoke-remediation, auto_build_enabled=true, previews_enabled=false; preview list []; GET subdomain enabled=true previews_enabled=false.
+Owner evidence: image(20261210-174107).png (25414 bytes), SHA256 f667b02d542c3e3133707959c85df5de5a27da3d7e5211b4845ebd322331c1ee — primary /release.json matches manifest above.
+Owner evidence: image(20261210-174151).png (199625 bytes), SHA256 af7554a8d3791bd2366c27a0b1cf336c037933feef7f38fe65adec21da4f5c0a — primary title screen v0.1.134-alpha.
+Original screenshots are conversation uploads, not Git blobs; this text preserves their observed content and hashes.
+Independent direct HTTP for primary and retired preview unavailable; no external negative status claim.
+Monitor update SUCCESS, task 6b10bb1af4f0819198d5edd84526fd9d.

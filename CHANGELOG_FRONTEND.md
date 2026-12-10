@@ -2,6 +2,11 @@
 
 Companion to [overall release history](CHANGELOG.md) and [backend/engine changelog](CHANGELOG_BACKEND.md). Record only actual shipped or staged changes to playable world assets, rendering, controls, UI, character, vehicles, collision, streaming behavior or other observable mechanics. Each new entry must identify status (staged, deployed, runtime verified, owner accepted), actual affected locations/mechanics and reproducible smoke steps where applicable. Backend-only work must be explicitly labeled, never described as a new visual fix.
 
+## [0.1.135-alpha] — 2026-12-10 (R153–R155)
+
+- Canonical development address verified on v0.1.134-alpha; new version and bundled changelog. No physical-world, collision or gameplay change.
+- [Release audit](.aistudio/knowledge/project_engineering_reference/artifacts/r155-publication-audit.md).
+
 ## [0.1.134-alpha] — 2026-12-10 (R151–R152)
 
 - Release version and locally bundled Changelog entry updated. No new playable-world geometry, collision, controls, vehicle or movement mechanics. Actual hosted title and owner acceptance separate. [Audit](.aistudio/knowledge/project_engineering_reference/artifacts/r152-release-audit.md).

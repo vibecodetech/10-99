@@ -1,3 +1,7 @@
+# Cloudflare deployment — canonical development policy
+
+**Current authority:** [continuation handoff](../.aistudio/knowledge/project_engineering_reference/artifacts/continuation-state.md) and [R154 cutover audit](../.aistudio/knowledge/project_engineering_reference/artifacts/r154-hosting-audit.md). Sole target https://10-99.10-99.workers.dev/; exact release identity /release.json must be checked separately from build success. Cloudflare tracks engineering/smoke-remediation, npm run build:pages, npx wrangler deploy --assets ./dist --name 10-99. Exact primary build/deployment and owner title/manifest verified; Workers Builds previews and workers.dev preview/version URLs disabled. External negative routing probe remains unverified. Preserve previous Worker versions for rollback, not separate live previews. No GitHub Actions/GitLab CI, main merge or physical acceptance implied. The following original records are historical; do not execute superseded procedures.
+
 # Current deployment continuity — GitLab and Cloudflare Workers (2026-11-29)
 
 **Current checkpoint:** [R127 continuation state](../.aistudio/knowledge/project_engineering_reference/artifacts/continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R127 evidence.

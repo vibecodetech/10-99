@@ -1,0 +1,6 @@
+R155 publication evidence — 2026-12-10
+Engineering parent 0947e81c1be8c84f64a832d245d7e443cce6c7b8, R154 staged tree 5826dc49dd2ec05b68f56fc98e1c62fb70c52df3 (1299 blobs, nontruncated).
+Default branch main bf400bd5c6d4179794dce8751c7c1605ebd12ba2, tree 2c8c480478579a8118e4ba07030c27b15f29d1fe, README only.
+GitHub release listing: v0.1.0-alpha, target main, one release; default main; description 10-99; homepage null.
+Cloudflare readback: engineering/smoke-remediation, automatic builds true, previews false, subdomain enabled true, previews_enabled false, npx wrangler deploy --assets ./dist --name 10-99.
+Exact retrieved validator function bodies with in-memory decoded-text adapter: baseline 0.1.134-alpha PASS; candidate 0.1.135-alpha PASS; 4 prior notes objects retained; dependency lock graph unchanged except version fields. Wrangler contract PASS. Full local integration and live R155 NOT RUN. Prior R152 validation historical. No release/tag creation or metadata action exposed by connector. Final branch and build receipts verified separately after publication.

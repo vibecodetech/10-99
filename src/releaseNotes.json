@@ -1,6 +1,20 @@
 {
   "releases": [
     {
+      "version": "0.1.135-alpha",
+      "date": "2026-12-10",
+      "backend": [
+        "Single canonical development URL, preview routing disabled, and durable hosting configuration. Repository navigation and release identity synchronized."
+      ],
+      "frontend": [
+        "Updated title version and bundled changelog. Play at https://10-99.10-99.workers.dev/. No new world geometry or gameplay mechanics."
+      ],
+      "limitations": [
+        "Hosted validation for this commit is separate from previous R152 validation.",
+        "Native binary64 and physical-world acceptance remain open."
+      ]
+    },
+    {
       "version": "0.1.134-alpha",
       "date": "2026-12-10",
       "backend": [

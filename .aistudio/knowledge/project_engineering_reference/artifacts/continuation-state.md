@@ -1,5 +1,35 @@
 # 10-99 — Current engineering state and continuation handoff
 
+## R155 — owner-authorized v0.1.135-alpha repository publication
+
+R153–R154 accumulated hosting changes published subject to exact branch verification. Parent R152 0947e81c1be8c84f64a832d245d7e443cce6c7b8; R154 exact candidate 5826dc49dd2ec05b68f56fc98e1c62fb70c52df3. Primary development URL https://10-99.10-99.workers.dev/; R152 hosted PASS and owner manifest/title match; both preview controls disabled. R155 remote-text release metadata and Wrangler contract PASS, full hosted and served identity separate. Owner requests default homepage synchronization: main publication snapshot only, engineering/smoke-remediation remains sole engineering source and automatic deployment branch. No new gameplay or world asset change. Verify exact refs and hosted build separately; GitHub release listing and About metadata remain separate settings. Cadence resets on successful publication. Historical 8/139 partial, 0/139 formal, 118 aliases preserved; next return to original geographical source qualification and native/physical reconstruction after deployment verification.
+
+[Audit](r155-publication-audit.md) · [Evidence](r155-publication-evidence.txt) · [Complete register](milestone-1-master-repair-register-r155.txt) · [R154 audit](r154-hosting-audit.md).
+
+## Historical handoffs
+
+# 10-99 — Current engineering state and continuation handoff
+
+## R154 — single development URL control-plane cutover (staged attempt 2/5)
+
+Published R152 v0.1.134-alpha, 0947e81c1be8c84f64a832d245d7e443cce6c7b8. Primary https://10-99.10-99.workers.dev/ exact build bd39bf69-fd0e-4c10-9466-1ef11b9dcf40 SUCCESS; deployment 129d1914-e1d8-42d8-b5c2-3d88235e6113, version e8f6e44e-93c2-4e56-9699-763a497d4854 at 100%. Owner screenshots match manifest and title. Workers Builds previews false, preview list empty, workers.dev enabled true and preview URLs false; engineering auto-build true. External negative routing test unavailable. R153 primary cutover validated; R154 control-plane retirement verified, not independent HTTP retirement acceptance. Full staged config hosted validation separate. No new commit or version, two staged attempts, final cadence subject to validation. Historical 8/139 partial, 0/139 formal, 118 aliases. Next: verify routing when accessible, recover complete locked environment and qualified original geography; no physical asset change or ETA.
+
+[Audit](r154-hosting-audit.md) · [Evidence](r154-hosting-evidence.txt) · [Complete register](milestone-1-master-repair-register-r154.txt) · [R153 audit](r153-hosting-audit.md) · [Deployment procedure](../../../../docs/cloudflare-pages.md).
+
+## Historical handoffs
+
+# 10-99 — Current engineering state and continuation handoff
+
+## R153 — canonical single-URL development cutover (staged attempt 1/5)
+
+Published R152 v0.1.134-alpha, 0947e81c1be8c84f64a832d245d7e443cce6c7b8; exact hosted preview build SUCCESS 9a1c3a06-eefc-47af-9490-ca9b2d8806eb, 211/211 geometry, 5382 chunk records, release preflight. Owner directs primary URL https://10-99.10-99.workers.dev/ as sole development address. Live build branch and deployment command changed and independently read back; preview auto-build disabled. Exact primary build bd39bf69-fd0e-4c10-9466-1ef11b9dcf40 RUNNING at last observation. Preserve fallback until verified, then retire preview routing and disable version URLs. No main merge, new release, physical change or production-readiness claim. Eligible completed rounds 0/5 until cutover validated. Existing monitor now follows primary. Next verify exact primary deployment and served identity, retire preview then resume source qualification. Historical 8/139 partial, formal 0/139, 118 aliases; ETA unavailable.
+
+[Audit](r153-hosting-audit.md) · [Evidence](r153-hosting-evidence.txt) · [Complete register](milestone-1-master-repair-register-r153.txt) · [Deployment procedure](../../../../docs/cloudflare-pages.md).
+
+## Historical handoffs
+
+# 10-99 — Current engineering state and continuation handoff
+
 ## R152 — owner-authorized engineering release v0.1.134-alpha
 
 **Release:** R151 source repairs and R152 scoped publication. Parent R150 `b1c782b945b6e77f950600b0f38ee74bb2e008d5`, v0.1.133-alpha. This record is authored before branch publication; verify the actual branch head and exact Cloudflare receipt rather than treating the record as a deployment certificate. R151 source tree `5d9658072b1798cbcac490b9aa4323349ca9e8b6`.

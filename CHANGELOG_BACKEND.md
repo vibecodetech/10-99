@@ -2,6 +2,11 @@
 
 Companion to [overall release history](CHANGELOG.md) and [player-visible changelog](CHANGELOG_FRONTEND.md). This ledger includes offline construction, native engine, simulation, persistence, networking and validation changes. Internal improvements do not establish visual or physical acceptance. Staged entries are not deployed.
 
+## [0.1.135-alpha] — 2026-12-10 (R153–R155)
+
+- Primary engineering deployment, disabled preview/version URLs, explicit Wrangler config, and repository homepage synchronization; preserve all build validation. No new runtime engine or dependency changes.
+- [Release audit](.aistudio/knowledge/project_engineering_reference/artifacts/r155-publication-audit.md).
+
 ## [0.1.134-alpha] — 2026-12-10 (R151–R152)
 
 - Shared canonical release heading parser, strict UTF-8, duplicate detection and fenced-example handling; fresh scoped regressions pass. Stable README and knowledge-base handoff; no dependency, simulation or world asset changes. [Audit](.aistudio/knowledge/project_engineering_reference/artifacts/r152-release-audit.md).
