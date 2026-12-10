@@ -10,7 +10,7 @@
 # Lifecycle: pipeline scoped; retains artifact 30 days; does not override suite failure.
 # Failures: malformed/missing reports explicitly blocked; test failures fail job.
 # Tests: tests/browser/test_gitlab_handoff.py.
-# Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/continuous-repair-loop.md
+# Knowledge: 10-99/knowledge/project_engineering_reference/artifacts/continuous-repair-loop.md
 # Status: implementation pending first GitLab run.
 
 repair_handoff:

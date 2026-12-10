@@ -1,5 +1,13 @@
 # 10-99 — Owner-approved physical world and Earth–Moon roadmap
 
+## R157 — borrowed and moved residency inputs
+
+Shared read-only preflight precedes geometry ownership copying or transfer. Rejected borrowed 4096-chunk request 4098 ordinary allocations to 1; moved rejection remains 1. Borrowed input unchanged; rvalue faces may be consumed after preflight. Existing shared BVH and rollback retained. Scoped GCC/Clang/sanitizer PASS, full caller/native integration pending. [Audit](r157-residency-input-audit.md) · [Evidence](r157-residency-input-evidence.txt) · [Dependency delta](r157-dependency-delta.md).
+
+## R156 — native residency capacity admission
+
+Reject impossible operation cardinalities and aggregate face/chunk budgets before allocating the candidate membership map or shared face owners; old immutable leases and real visible/solid hit identity retained. Exact baseline rejected batch 12,291 ordinary allocations; repaired 1. GCC/Clang/ASan/UBSan scoped PASS; full native runner, browser integration, total memory and physical acceptance open. [Audit](r156-residency-capacity-audit.md) · [Evidence](r156-residency-capacity-evidence.txt) · [Dependency delta](r156-dependency-delta.md). No permanent asset changes.
+
 ## R150 — v0.1.133-alpha cumulative engineering release candidate
 
 Five staged rounds completed; final release gate now binds specialized ledgers. Fresh full application PASS 211/211 geometry, 5382 world records; title component/HUD fixtures PASS; strict binary64 FAIL; actual hosted/owner acceptance separate. [Audit](r150-release-audit.md) · [Evidence](r150-validation-evidence.txt) · [Raw logs](r150-validation-raw.zip) · [Full register](milestone-1-master-repair-register-r150.txt) · [Dependency delta](r150-dependency-delta.md). No physical geometry changes.
@@ -11,7 +19,7 @@ Recovered complete integrated candidate; prioritize source qualification and act
 
 [R149 audit](r149-source-archive-audit.md) · [Validation evidence](r149-validation-evidence.txt) · [Raw logs](r149-validation-raw.zip) · [Full register](milestone-1-master-repair-register-r149.txt) · [Affected dependency map](r149-dependency-delta.md) · [Static map](generated-file-map.md).
 
-**Current checkpoint:** R150 cumulative engineering release candidate; publication receipt separate. [Continuation state](continuation-state.md) controls status; prior evidence remains historical.
+**Current authority:** [Continuation state](continuation-state.md); dated records are historical.
 
 ## R147 — staged update
 

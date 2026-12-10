@@ -6,7 +6,7 @@ Non-responsibilities: networking, issue writes, deployment, world acceptance.
 Layer/ownership: engineering evidence; reads immutable artifacts and requirement
 register; owns only repair-handoff/handoff.json.
 Depends on: Python stdlib, smoke_suites.py, smoke_triage.py triage contract,
-.aistudio/knowledge/project_engineering_reference/artifacts/reality-acceptance.json.
+10-99/knowledge/project_engineering_reference/artifacts/reality-acceptance.json.
 Consumers: .gitlab/ci/handoff.yml; tests/browser/test_gitlab_handoff.py;
 GitLab repair automation and durable issue #1.
 Contracts: only exact verified SHA local reports; malformed/missing/duplicate
@@ -25,7 +25,7 @@ import re
 from pathlib import Path
 from smoke_suites import SUITES, required_cases
 
-REQUIREMENTS = Path(".aistudio/knowledge/project_engineering_reference/artifacts/reality-acceptance.json")
+REQUIREMENTS = Path("10-99/knowledge/project_engineering_reference/artifacts/reality-acceptance.json")
 
 
 def read_suite(path, sha, suite):

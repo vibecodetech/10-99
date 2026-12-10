@@ -14,7 +14,7 @@
  * Deterministic; no geographic rules. Invalid/non-finite inputs throw; this is
  * finite geometric clearance against estimated source widths, not a survey or
  * complete rendered corridor ownership/grade check.
- * Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/consolidated-repair-working.md;
+ * Knowledge: 10-99/knowledge/project_engineering_reference/artifacts/consolidated-repair-working.md;
  * CHANGELOG.md. R40 candidate; pure geometry regression required.
  */
 export type EntryCorridorSegment={ax:number;ay:number;bx:number;by:number};

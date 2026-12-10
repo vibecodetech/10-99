@@ -7,7 +7,7 @@ Depends on game_ui.py, evidence.py, Playwright; consumer run_smoke.py.
 Units: metres, seconds, geodetic degrees, milliseconds; no world mutation
 except ordinary UI controls. Determinism limited by real browser timing.
 Failure: missing telemetry, timeout, discontinuity or coverage failure fails.
-Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/planetary-continuity.md.
+Knowledge: 10-99/knowledge/project_engineering_reference/artifacts/planetary-continuity.md.
 Status: implemented, exact-build validation pending.
 """
 import math

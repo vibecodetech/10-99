@@ -1,0 +1,8 @@
+# R158 — affected path and dependency delta
+
+- [README](../../../../README.md) and three changelogs now link to canonical project-branded knowledge root; [governance](governance.md), [templates](templates.md), [operations](operations.md) and [handoff](continuation-state.md) control current paths/cadence.
+- [generateKnowledgeMap.mjs](../../../../scripts/generateKnowledgeMap.mjs) writes current [static map](generated-file-map.md); [GitHub workflow](../../../../.github/workflows/knowledge-map.yml) and [GitLab knowledge job](../../../../.gitlab/ci/knowledge.yml) collect the same renamed artifact. Actual regeneration not run.
+- [auditSourceRegistry.py](../../../../scripts/narco/auditSourceRegistry.py) defaults to [source-registry.json](source-registry.json); current repositoryPath/evidence path strings moved, pinned history URLs and source digests unchanged. Full registry audit pending.
+- [gitlab_handoff.py](../../../../tests/browser/gitlab_handoff.py) and [repair_handoff.py](../../../../tests/browser/repair_handoff.py) read relocated [reality-acceptance.json](reality-acceptance.json).
+- [validateKnowledgePaths.mjs](../../../../scripts/validateKnowledgePaths.mjs) invoked by [package.json](../../../../package.json) validate before other release gates; [knowledge-paths.mjs](../../../../tests/knowledge-paths.mjs) unit fixture verifies path rejection and evidence preservation. No package dependency or runtime import.
+- [Path inventory](r158-knowledge-path-inventory.md) maps all original 276 paths to current locations. Historical inventories are not new source-map evidence. [Audit](r158-knowledge-migration-audit.md) · [Evidence](r158-knowledge-migration-evidence.txt).

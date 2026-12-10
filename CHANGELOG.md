@@ -1,38 +1,45 @@
 # 10-99 game changelog
 
+## [0.1.136-alpha] — 2026-12-10
+
+- R156–R157: native residency transaction capacity and revision admission before geometry staging or borrowed-input copying. Preserve physical/visible identity, rollback and immutable leases.
+- R158–R159: relocate the Knowledge Base to `10-99/knowledge/`; migrate active references, validate tracked regular paths and preserve exact historical source backup identities. Four-round publication cadence.
+- R160: exact published archive verified; optimized native renderer/residency, support, terrain, civil, corridor and evidence runners pass; source registry and world integrity pass. Full hosted application gate separate. No new legacy gameplay or permanent world assets.
+- [Release audit](10-99/knowledge/project_engineering_reference/artifacts/r160-release-audit.md).
+
 ## [0.1.135-alpha] — 2026-12-10
 
 - R153–R154: primary cutover and retirement of preview routes, verified against exact R152 hosted build and owner screenshots. R155: publish accumulated hosting configuration, synchronized release identity and repository landing documentation. No new gameplay or permanent world assets.
-- [Release audit](.aistudio/knowledge/project_engineering_reference/artifacts/r155-publication-audit.md).
+- [Release audit](10-99/knowledge/project_engineering_reference/artifacts/r155-publication-audit.md).
 
 ## [0.1.134-alpha] — 2026-12-10
 
 ### R151–R152 owner-authorized engineering checkpoint
 - Backend: shared release heading admission rejects ambiguous stale headings, ignores fenced examples and enforces strict UTF-8; repair README and knowledge-base continuity. No dependency or permanent world asset changes.
 - Frontend: updated release identity and bundled changelog only; no new physical geometry or gameplay mechanics.
-- Validation: scoped regression and release metadata checks; full hosted build and physical acceptance separate. [Audit](.aistudio/knowledge/project_engineering_reference/artifacts/r152-release-audit.md).
+- Validation: scoped regression and release metadata checks; full hosted build and physical acceptance separate. [Audit](10-99/knowledge/project_engineering_reference/artifacts/r152-release-audit.md).
 
 ## [0.1.133-alpha] — 2026-12-10
 
 ### R145–R150 cumulative engineering release candidate
 - Backend: shared bounded descriptor verification for source archives and catalogue, externally pinned construction manifest, strict release history and specialized ledger parity.
 - Frontend: locally bundled title-screen Changelog, version selector, separate backend and playable-world sections, limitations. No new physical geometry or gameplay mechanics.
-- Scope: engineering preview, not physical-world acceptance. See [R150 audit](.aistudio/knowledge/project_engineering_reference/artifacts/r150-release-audit.md), [backend](CHANGELOG_BACKEND.md) and [frontend](CHANGELOG_FRONTEND.md).
+- Scope: engineering preview, not physical-world acceptance. See [R150 audit](10-99/knowledge/project_engineering_reference/artifacts/r150-release-audit.md), [backend](CHANGELOG_BACKEND.md) and [frontend](CHANGELOG_FRONTEND.md).
 
 
 ## R149 — staged source archive repair (5/5)
 
-- Engine: recover the complete reconciled source tree and 105 exact locked dependencies. Unify L1 snapshot, content-addressed reuse and pinned local OSM verification with shared bounded descriptor and SHA-256 admission. No source or runtime geometry change. [Audit](.aistudio/knowledge/project_engineering_reference/artifacts/r149-source-archive-audit.md).
+- Engine: recover the complete reconciled source tree and 105 exact locked dependencies. Unify L1 snapshot, content-addressed reuse and pinned local OSM verification with shared bounded descriptor and SHA-256 admission. No source or runtime geometry change. [Audit](10-99/knowledge/project_engineering_reference/artifacts/r149-source-archive-audit.md).
 - Frontend: no additional intentional visible world changes; retain the integrated R148 main-screen changelog candidate.
 
 ## R148 — staged release history and title UI (4/5)
 
 - Engine: preserve published release history; reject malformed UTF-8 and duplicate or noncanonical notes before build. Retain the full R147 catalogue manifest pin and descriptor bounds.
-- Frontend: staged main-screen Changelog with separate backend and playable-world sections; no new playable-world assets or mechanics. Not published. [Integration evidence](.aistudio/knowledge/project_engineering_reference/artifacts/r148-full-tree-integration.md).
+- Frontend: staged main-screen Changelog with separate backend and playable-world sections; no new playable-world assets or mechanics. Not published. [Integration evidence](10-99/knowledge/project_engineering_reference/artifacts/r148-full-tree-integration.md).
 
 ## R147 — staged engineering continuation (3/5)
 
-- Require separately retained manifest SHA-256 at construction admission; reject rehashed substitutions and invalid CLI pins before artifact IO. Importer emits validated observation. Repair reviewed-ground fixture dependency closure after first full run 209/210; final full application and synthetic PBF gates pass; strict precision still fails. No new player-visible changes. See [backend changelog](CHANGELOG_BACKEND.md), [frontend changelog](CHANGELOG_FRONTEND.md) and [R147 audit](.aistudio/knowledge/project_engineering_reference/artifacts/r147-catalogue-pin-audit.md).
+- Require separately retained manifest SHA-256 at construction admission; reject rehashed substitutions and invalid CLI pins before artifact IO. Importer emits validated observation. Repair reviewed-ground fixture dependency closure after first full run 209/210; final full application and synthetic PBF gates pass; strict precision still fails. No new player-visible changes. See [backend changelog](CHANGELOG_BACKEND.md), [frontend changelog](CHANGELOG_FRONTEND.md) and [R147 audit](10-99/knowledge/project_engineering_reference/artifacts/r147-catalogue-pin-audit.md).
 
 ## R146 — staged engineering continuation (2/5)
 
@@ -45,7 +52,7 @@
 ## [0.1.132-alpha] — 2026-12-08
 
 ### R143–R144 — pinned catalogue admission identity
-- Snapshot expected file path, byte count and SHA-256 before lazy iteration; verify exact consumed bytes without mutable caller reauthorization. Registered canonical JSON and focused substitution controls pass on Node 22.16.0. R144 repeats the failing R142 baseline and validates exact repaired blobs. No dependency, permanent world asset or playable geometry change. Owner-authorized scoped commit; full hosted build, integration and owner acceptance remain separate gates. See .aistudio/knowledge/project_engineering_reference/artifacts/r144-commit-audit.md.
+- Snapshot expected file path, byte count and SHA-256 before lazy iteration; verify exact consumed bytes without mutable caller reauthorization. Registered canonical JSON and focused substitution controls pass on Node 22.16.0. R144 repeats the failing R142 baseline and validates exact repaired blobs. No dependency, permanent world asset or playable geometry change. Owner-authorized scoped commit; full hosted build, integration and owner acceptance remain separate gates. See 10-99/knowledge/project_engineering_reference/artifacts/r144-commit-audit.md.
 
 ## [0.1.131-alpha] — 2026-12-08
 
@@ -54,15 +61,15 @@
 
 ## R141 — uncommitted engineering continuation
 
-- Require independently expected persistent chunk byte identity before native residency preparation. Reject valid altered geometry without losing previous support. Preserve R64CHK1 and diagnostic formats; shared format constants and native SHA256 oracle. No release, gameplay, permanent asset or dependency changes. See `.aistudio/knowledge/project_engineering_reference/artifacts/r141-asset-admission-audit.md`.
+- Require independently expected persistent chunk byte identity before native residency preparation. Reject valid altered geometry without losing previous support. Preserve R64CHK1 and diagnostic formats; shared format constants and native SHA256 oracle. No release, gameplay, permanent asset or dependency changes. See `10-99/knowledge/project_engineering_reference/artifacts/r141-asset-admission-audit.md`.
 
 ## R140 — uncommitted engineering continuation
 
-- Prevent resident-owner revision reset; add experimental R64CHK1 role-aware L2 geometry codec and staged L3 admission; validate exact temporary-file reload and constructed civil fixture. Repair stale knowledge metadata. No release, dependency, permanent asset or browser gameplay change. See `.aistudio/knowledge/project_engineering_reference/artifacts/r140-chunk-audit.md`.
+- Prevent resident-owner revision reset; add experimental R64CHK1 role-aware L2 geometry codec and staged L3 admission; validate exact temporary-file reload and constructed civil fixture. Repair stale knowledge metadata. No release, dependency, permanent asset or browser gameplay change. See `10-99/knowledge/project_engineering_reference/artifacts/r140-chunk-audit.md`.
 
 ## R139 — uncommitted engineering continuation
 
-- Reject malformed diagnostic frame shape before serialization. Add experimental revision-checked L3 resident chunk snapshots with shared render/support index. No release, dependency, permanent asset or gameplay change. See `.aistudio/knowledge/project_engineering_reference/artifacts/r139-residency-audit.md`.
+- Reject malformed diagnostic frame shape before serialization. Add experimental revision-checked L3 resident chunk snapshots with shared render/support index. No release, dependency, permanent asset or gameplay change. See `10-99/knowledge/project_engineering_reference/artifacts/r139-residency-audit.md`.
 
 The latest heading is the exact version displayed in the game title and HUD and in release.json. Each gameplay-affecting update increments the version. Commit SHA distinguishes exact builds, including documentation-only commits. No entry implies owner acceptance.
 

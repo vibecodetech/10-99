@@ -11,7 +11,7 @@
  * Public: pallottiProfile, modifies deckY/deckAsl of input SpanPoints.
  * Units: metres, ASL approximation, mapped WGS84 coordinates unchanged.
  * Tests: tests/geodetic-bridge-traversal.ts, tests/physical-corridor-surfaces.ts.
- * Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/planetary-continuity.md.
+ * Knowledge: 10-99/knowledge/project_engineering_reference/artifacts/planetary-continuity.md.
  * Status: implemented, exact-build validation pending.
  * Limitations: 5.35 m clearance, 4.2 m central deck and 2.2 m approach widths are
  * provisional; approach grade and actual dimensions require a field survey.

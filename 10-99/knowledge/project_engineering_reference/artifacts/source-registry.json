@@ -20,7 +20,7 @@
       ],
       "rights": "Redistribution rights not independently reviewed; review before raw publication.",
       "relatedPaths": [
-        ".aistudio/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
+        "10-99/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
         "scripts/narco/validateNativeSourceCatalogue.mjs",
         "tests/osm-pbf-extraction.mjs"
       ],
@@ -44,7 +44,7 @@
       ],
       "rights": "Redistribution rights not independently reviewed; review before raw publication.",
       "relatedPaths": [
-        ".aistudio/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
+        "10-99/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
         "scripts/narco/validateNativeSourceCatalogue.mjs",
         "tests/osm-pbf-extraction.mjs"
       ],
@@ -63,12 +63,12 @@
       "sha256": "43fe2de950cf52bfdc24fc4435d0442037ef2a0da8507b2b9e59d130cad254ce",
       "identityBasis": "repository-verified",
       "access": "repository-bytes",
-      "repositoryPath": ".aistudio/knowledge/project_engineering_reference/artifacts/recovered-native-source-manifest.json",
+      "repositoryPath": "10-99/knowledge/project_engineering_reference/artifacts/recovered-native-source-manifest.json",
       "backupUrl": "https://github.com/vibecodetech/10-99/blob/0f2a89b400005b5f8d55300fcfce1fae898c975b/.aistudio/knowledge/project_engineering_reference/artifacts/recovered-native-source-manifest.json",
       "locations": [],
       "rights": "Redistribution rights not independently reviewed; review before raw publication.",
       "relatedPaths": [
-        ".aistudio/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
+        "10-99/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
         "scripts/narco/validateNativeSourceCatalogue.mjs",
         "tests/osm-pbf-extraction.mjs"
       ],
@@ -87,12 +87,12 @@
       "sha256": "542dafa2e3b4e6e48918976933d95dae80b5d2507a03fc4d68a74c508def32ea",
       "identityBasis": "repository-verified",
       "access": "repository-bytes",
-      "repositoryPath": ".aistudio/knowledge/project_engineering_reference/artifacts/uncommitted-native-source-manifest.json",
+      "repositoryPath": "10-99/knowledge/project_engineering_reference/artifacts/uncommitted-native-source-manifest.json",
       "backupUrl": "https://github.com/vibecodetech/10-99/blob/0f2a89b400005b5f8d55300fcfce1fae898c975b/.aistudio/knowledge/project_engineering_reference/artifacts/uncommitted-native-source-manifest.json",
       "locations": [],
       "rights": "Redistribution rights not independently reviewed; review before raw publication.",
       "relatedPaths": [
-        ".aistudio/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
+        "10-99/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
         "scripts/narco/validateNativeSourceCatalogue.mjs",
         "tests/osm-pbf-extraction.mjs"
       ],
@@ -118,7 +118,7 @@
       ],
       "rights": "Redistribution rights not independently reviewed; review before raw publication.",
       "relatedPaths": [
-        ".aistudio/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
+        "10-99/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
         "scripts/narco/validateNativeSourceCatalogue.mjs",
         "tests/osm-pbf-extraction.mjs"
       ],
@@ -145,7 +145,7 @@
       ],
       "rights": "Redistribution rights not independently reviewed; review before raw publication.",
       "relatedPaths": [
-        ".aistudio/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
+        "10-99/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
         "scripts/narco/validateNativeSourceCatalogue.mjs",
         "tests/osm-pbf-extraction.mjs"
       ],
@@ -172,7 +172,7 @@
       ],
       "rights": "Redistribution rights not independently reviewed; review before raw publication.",
       "relatedPaths": [
-        ".aistudio/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
+        "10-99/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
         "scripts/narco/validateNativeSourceCatalogue.mjs",
         "tests/osm-pbf-extraction.mjs"
       ],
@@ -199,7 +199,7 @@
       ],
       "rights": "Redistribution rights not independently reviewed; review before raw publication.",
       "relatedPaths": [
-        ".aistudio/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
+        "10-99/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
         "scripts/narco/validateNativeSourceCatalogue.mjs",
         "tests/osm-pbf-extraction.mjs"
       ],
@@ -226,7 +226,7 @@
       ],
       "rights": "Redistribution rights not independently reviewed; review before raw publication.",
       "relatedPaths": [
-        ".aistudio/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
+        "10-99/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
         "scripts/narco/validateNativeSourceCatalogue.mjs",
         "tests/osm-pbf-extraction.mjs"
       ],
@@ -253,7 +253,7 @@
       ],
       "rights": "Redistribution rights not independently reviewed; review before raw publication.",
       "relatedPaths": [
-        ".aistudio/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
+        "10-99/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
         "scripts/narco/validateNativeSourceCatalogue.mjs",
         "tests/osm-pbf-extraction.mjs"
       ],
@@ -280,7 +280,7 @@
       ],
       "rights": "Redistribution rights not independently reviewed; review before raw publication.",
       "relatedPaths": [
-        ".aistudio/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
+        "10-99/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
         "scripts/narco/validateNativeSourceCatalogue.mjs",
         "tests/osm-pbf-extraction.mjs"
       ],
@@ -307,7 +307,7 @@
       ],
       "rights": "Redistribution rights not independently reviewed; review before raw publication.",
       "relatedPaths": [
-        ".aistudio/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
+        "10-99/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
         "scripts/narco/validateNativeSourceCatalogue.mjs",
         "tests/osm-pbf-extraction.mjs"
       ],
@@ -334,7 +334,7 @@
       ],
       "rights": "Redistribution rights not independently reviewed; review before raw publication.",
       "relatedPaths": [
-        ".aistudio/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
+        "10-99/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
         "scripts/narco/validateNativeSourceCatalogue.mjs",
         "tests/osm-pbf-extraction.mjs"
       ],
@@ -361,7 +361,7 @@
       ],
       "rights": "Redistribution rights not independently reviewed; review before raw publication.",
       "relatedPaths": [
-        ".aistudio/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
+        "10-99/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
         "scripts/narco/validateNativeSourceCatalogue.mjs",
         "tests/osm-pbf-extraction.mjs"
       ],
@@ -386,7 +386,7 @@
       "locations": [],
       "rights": "Redistribution rights not independently reviewed; review before raw publication.",
       "relatedPaths": [
-        ".aistudio/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
+        "10-99/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
         "scripts/narco/validateNativeSourceCatalogue.mjs",
         "tests/osm-pbf-extraction.mjs"
       ],
@@ -410,7 +410,7 @@
       "locations": [],
       "rights": "Redistribution rights not independently reviewed; review before raw publication.",
       "relatedPaths": [
-        ".aistudio/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
+        "10-99/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
         "scripts/narco/validateNativeSourceCatalogue.mjs",
         "tests/osm-pbf-extraction.mjs"
       ],
@@ -434,7 +434,7 @@
       "locations": [],
       "rights": "Redistribution rights not independently reviewed; review before raw publication.",
       "relatedPaths": [
-        ".aistudio/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
+        "10-99/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
         "scripts/narco/validateNativeSourceCatalogue.mjs",
         "tests/osm-pbf-extraction.mjs"
       ],
@@ -460,7 +460,7 @@
       ],
       "rights": "Redistribution rights not independently reviewed; review before raw publication.",
       "relatedPaths": [
-        ".aistudio/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
+        "10-99/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
         "scripts/narco/validateNativeSourceCatalogue.mjs",
         "tests/osm-pbf-extraction.mjs"
       ],
@@ -484,7 +484,7 @@
       ],
       "rights": "Redistribution rights not independently reviewed; review before raw publication.",
       "relatedPaths": [
-        ".aistudio/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
+        "10-99/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
         "scripts/narco/validateNativeSourceCatalogue.mjs",
         "tests/osm-pbf-extraction.mjs"
       ],
@@ -508,7 +508,7 @@
       ],
       "rights": "Redistribution rights not independently reviewed; review before raw publication.",
       "relatedPaths": [
-        ".aistudio/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
+        "10-99/knowledge/project_engineering_reference/artifacts/retained-corridor-evidence.md",
         "scripts/narco/validateNativeSourceCatalogue.mjs",
         "tests/osm-pbf-extraction.mjs"
       ],

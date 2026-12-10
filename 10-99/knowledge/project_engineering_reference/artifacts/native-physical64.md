@@ -1,6 +1,14 @@
 # R116–R118 — Shared native binary64 geometry and static support
 
-**Current checkpoint:** [R142 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R142 evidence.
+## R157 — borrowed and moved residency inputs
+
+Shared read-only preflight precedes geometry ownership copying or transfer. Rejected borrowed 4096-chunk request 4098 ordinary allocations to 1; moved rejection remains 1. Borrowed input unchanged; rvalue faces may be consumed after preflight. Existing shared BVH and rollback retained. Scoped GCC/Clang/sanitizer PASS, full caller/native integration pending. [Audit](r157-residency-input-audit.md) · [Evidence](r157-residency-input-evidence.txt) · [Dependency delta](r157-dependency-delta.md).
+
+## R156 — native residency capacity admission
+
+Reject impossible operation cardinalities and aggregate face/chunk budgets before allocating the candidate membership map or shared face owners; old immutable leases and real visible/solid hit identity retained. Exact baseline rejected batch 12,291 ordinary allocations; repaired 1. GCC/Clang/ASan/UBSan scoped PASS; full native runner, browser integration, total memory and physical acceptance open. [Audit](r156-residency-capacity-audit.md) · [Evidence](r156-residency-capacity-evidence.txt) · [Dependency delta](r156-dependency-delta.md). No permanent asset changes.
+
+**Current authority:** [Continuation state](continuation-state.md); dated records are historical.
 
 ## R142 — scoped update
 

@@ -15,7 +15,7 @@
  * Tests: tests/urban-engine-continuity.ts, tests/inland-terrain-continuity.ts,
  * tests/terrain-stage-eligibility.ts; R90 register.
  * v0.1.39: persistentTerrainRefresh.ts records national DEM coverage and revision.
- * Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/planetary-continuity.md;
+ * Knowledge: 10-99/knowledge/project_engineering_reference/artifacts/planetary-continuity.md;
  * CHANGELOG.md (0.1.7-alpha).
  * Status: implemented; runtime acceptance pending.
  */

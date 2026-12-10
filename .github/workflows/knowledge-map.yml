@@ -8,7 +8,7 @@
 # Invariants: read-only repository token; artifact is scoped to the run SHA.
 # Failure modes: dependency installation, parser or filesystem errors fail job.
 # Status: parser compatibility repair; fresh run outcome must be inspected independently.
-# Knowledge: .aistudio/knowledge/project_engineering_reference/README.md.
+# Knowledge: 10-99/knowledge/project_engineering_reference/README.md.
 # No runtime state, coordinates or gameplay code; generated artifact only.
 name: 10-99 knowledge map
 on:
@@ -41,6 +41,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: 10-99-knowledge-map
-          path: .aistudio/knowledge/project_engineering_reference/artifacts/generated-file-map.md
+          path: 10-99/knowledge/project_engineering_reference/artifacts/generated-file-map.md
           include-hidden-files: true
           if-no-files-found: error

@@ -4,6 +4,7 @@ Engineering tool; owns temporary executable only, not the game or GPU runtime.
 Depends C++20 compiler (CXX or g++), native/spatial64/triangleIndex.cpp and native/renderer64/render.cpp,
 tests/native/renderer64_test.cpp, sceneRolePacket64_test.cpp, packet.cpp/main.cpp,
 physics64/support.cpp, residency64/residentGeometry.cpp, residentGeometry64_test.cpp,
+residentCapacity64_test.cpp (R156 allocation/transaction regression),
 persistence64/chunkGeometry.cpp, persistence64/authenticatedChunk.cpp, io64/sha256.cpp,
 chunkGeometry64_test.cpp, chunkDigest64_test.cpp, test_renderer64_packet.py; consumed by R113 renderer validation/ADR.
 CLI --sanitize; fail immediately on undefined behavior (R115). Doubles in
@@ -53,6 +54,11 @@ def main():
                         'native/physics64/support.cpp','native/residency64/residentGeometry.cpp',
                         'tests/native/residentGeometry64_test.cpp','-o',str(resident_test)],cwd=root,check=True)
         subprocess.run([str(resident_test)],cwd=root,check=True)
+        # R156 regression measures rejected staging allocations and real BVH support.
+        capacity_test=Path(temp)/'resident-capacity-test'
+        subprocess.run([compiler,*flags,sources[0],'native/residency64/residentGeometry.cpp',
+                        'tests/native/residentCapacity64_test.cpp','-o',str(capacity_test)],cwd=root,check=True)
+        subprocess.run([str(capacity_test)],cwd=root,check=True)
         # Independent SHA-256 oracle covers padding boundaries, high-bit bytes and large messages.
         oracle=Path(temp)/'digest-oracle.txt'
         lengths=[*range(256), 511, 512, 513, 4096, 65536, 1000000]

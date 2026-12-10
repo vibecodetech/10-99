@@ -8,7 +8,7 @@
  * Contracts: shared vertices for deck support, continuous finite edge barriers;
  * deterministic metres/ASL, no persistent mutation or external calls.
  * Tests/knowledge: tests/physical-corridor-surfaces.ts and geodetic-bridge-traversal.ts;
- * .aistudio/knowledge/belize_city_reference_reconstruction/artifacts/research.md.
+ * 10-99/knowledge/belize_city_reference_reconstruction/artifacts/research.md.
  * R45: accept caller-prepared inland river grade from riverBridgeGrade.ts;
  * preserve pedestrian collision class and legacy non-river overpass behavior.
  * Tests inland-bridge-grade.ts; no measured deck datum or structural claim.

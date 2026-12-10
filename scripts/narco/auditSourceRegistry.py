@@ -8,7 +8,9 @@ SHA-256 and sizes in bytes. Deterministic, read-only, no network. Unknown or
 historical identity remains explicit; blocked locations never count as verified.
 Reject duplicate IDs, invalid identities, path traversal/symlinks, bad links
 and circular source provenance.
-Docs: source-registry.md, governance.md, continuation-state.md, R134 register.
+Docs: source-registry.md, governance.md, continuation-state.md, R134 register,
+R159 migration audit. Historical pinned paths may differ only by the approved
+Knowledge Base root relocation; local byte identity remains mandatory.
 Status: implemented initial scoped inventory; not exhaustive global acquisition.
 """
 import argparse
@@ -135,7 +137,14 @@ def audit_registry(root, registry):
                 raise ValueError(f'repository byte identity mismatch: {key}')
             # Link is a recorded publication location, not a live HTTP probe.
             parsed = urlparse(url) if isinstance(url, str) else None
-            if not parsed or parsed.scheme != 'https' or parsed.netloc != 'github.com' or not re.fullmatch(r'/vibecodetech/10-99/blob/[0-9a-f]{40}/'+re.escape(path), parsed.path) or parsed.query or parsed.fragment:
+            # Preserve the exact old pinned location after the R158 root move.
+            # Admit only the same suffix at either approved root, never arbitrary aliases.
+            allowed_paths = [path]
+            canonical_root = '10-99/knowledge/'
+            if path.startswith(canonical_root):
+                allowed_paths.append('.' + 'aistudio/knowledge/' + path[len(canonical_root):])
+            pattern = r'/vibecodetech/10-99/blob/[0-9a-f]{40}/(?:' + '|'.join(map(re.escape, allowed_paths)) + ')'
+            if not parsed or parsed.scheme != 'https' or parsed.netloc != 'github.com' or not re.fullmatch(pattern, parsed.path) or parsed.query or parsed.fragment:
                 raise ValueError(f'invalid pinned GitHub backup URL: {key}')
         elif access in ('blocked', 'not-verified'):
             if path is not None or url is not None or basis == 'repository-verified':
@@ -155,7 +164,7 @@ def main():
     """Run from any directory without modifying the archive or registry."""
     root = Path(__file__).resolve().parents[2]
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('registry', nargs='?', type=Path, default=root / '.aistudio/knowledge/project_engineering_reference/artifacts/source-registry.json')
+    parser.add_argument('registry', nargs='?', type=Path, default=root / '10-99/knowledge/project_engineering_reference/artifacts/source-registry.json')
     args = parser.parse_args()
     print(json.dumps(audit_registry(root, args.registry), indent=2))
 

@@ -13,7 +13,7 @@
  * Limits: unresolved coastline/DEM accuracy and coarse interpolation remain;
  * nonurban source freshness is outside this regional policy.
  * Tests: tests/urban-engine-continuity.ts.
- * Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/planetary-continuity.md;
+ * Knowledge: 10-99/knowledge/project_engineering_reference/artifacts/planetary-continuity.md;
  * CHANGELOG.md (0.1.7-alpha).
  * Status: implemented; CI and aerial visual verification pending.
  */

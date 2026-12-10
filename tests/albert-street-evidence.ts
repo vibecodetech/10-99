@@ -13,7 +13,7 @@
  * node:fs, node:assert/strict, three. Consumer: scripts/validateGeometry.mjs.
  * Units: WGS84 degrees, local metre distances; deterministic, no network or writes.
  * Failure: assertion fails CI; detection success never accepts known source conflicts.
- * Knowledge: .aistudio/knowledge/belize_city_reference_reconstruction/artifacts/research.md;
+ * Knowledge: 10-99/knowledge/belize_city_reference_reconstruction/artifacts/research.md;
  * CHANGELOG.md (0.1.9-alpha). Status: CI pending.
  */
 import assert from 'node:assert/strict';

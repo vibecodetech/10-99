@@ -1,6 +1,21 @@
 {
   "releases": [
     {
+      "version": "0.1.136-alpha",
+      "date": "2026-12-10",
+      "backend": [
+        "Native residency capacity and input admission now precede geometry staging and borrowed copies; preserve rollback and visible/solid support identities.",
+        "Project-branded Knowledge Base relocation, tracked path and source provenance validation, four-round publication cadence."
+      ],
+      "frontend": [
+        "Updated version and bundled changelog. No new legacy browser gameplay or permanent world geometry."
+      ],
+      "limitations": [
+        "Native reference tests passed in optimized builds; hosted application and live acceptance are separate.",
+        "Original geographical sources and full binary64 physical-world acceptance remain open."
+      ]
+    },
+    {
       "version": "0.1.135-alpha",
       "date": "2026-12-10",
       "backend": [

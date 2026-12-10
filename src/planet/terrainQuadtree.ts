@@ -29,7 +29,7 @@
  * Tests: tests/terrain-coverage.ts, tests/terrain-cache-admission.ts, tests/terrain-buffer-budget.ts,
  * urban-engine-continuity.ts, inland-terrain-continuity.ts.
  * v0.1.39 depends on persistentTerrainRefresh.ts.
- * Knowledge: .aistudio/knowledge/project_engineering_reference/artifacts/planetary-continuity.md;
+ * Knowledge: 10-99/knowledge/project_engineering_reference/artifacts/planetary-continuity.md;
  * CHANGELOG.md (0.1.7-alpha).
  * Status: implemented, full flight acceptance not verified.
  */

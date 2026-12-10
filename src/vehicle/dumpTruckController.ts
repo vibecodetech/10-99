@@ -12,7 +12,7 @@
  * Determinism/lifecycle: deterministic for fixed inputs; caller owns state and disposal.
  * Failure modes/limitations: One replaceable truck per session; no collision impulse, suspension, engine audio or durable save. Stop on invalid support.
  * Tests: tests/dump-truck.ts, tests/parked-vehicle-residency.ts, browser smoke
- * Knowledge/decision/changelog: .aistudio/knowledge/project_engineering_reference/artifacts/dump-truck.md.
+ * Knowledge/decision/changelog: 10-99/knowledge/project_engineering_reference/artifacts/dump-truck.md.
  * Status: implemented source; exact-build validation pending.
  */
 import * as THREE from 'three';

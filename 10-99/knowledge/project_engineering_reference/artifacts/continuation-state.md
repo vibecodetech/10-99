@@ -1,5 +1,55 @@
 # 10-99 — Current engineering state and continuation handoff
 
+## R160 — v0.1.136-alpha cumulative source publication
+
+R156–R159 accumulated, fourth-round release audit authorized. R155 published parent 5efdebf6d33ad74933d4ced2336bc37d7adc8563, exact original archive/tree recovered. R159 source reconciliation: 1035 non-knowledge/non-changelog paths fingerprint matches; real 5/5 registry byte verification, 15 originals blocked; split active path scan zero old live paths; 897-file static map regenerated. Complete optimized native renderer GCC/Clang and five other native runners PASS; split sanitizer coverage documented. Release metadata actual local preflight PASS; world 5382 zero failures. Full local locked application NOT RUN (npm cache/network), exact hosted build and served identity separate; check actual branch refs and build, not this prepublication receipt. Canonical root 10-99/knowledge/, one development URL https://10-99.10-99.workers.dev/. Four uncommitted rounds then fifth-round release; reset count on verified publication. No physical asset or new legacy gameplay change. Historical 8/139 partial, 0/139 formal, 118 aliases. Next exact hosted validation, qualify original sources and proceed with physical reconstruction only under applicable gates. No ETA.
+
+[Audit](r160-release-audit.md) · [Raw logs](r160-validation-raw.txt) · [Sanitizer supplement](r160-sanitizer-supplement.txt) · [Static map](generated-file-map.md) · [Complete register](milestone-1-master-repair-register-r160.txt) · [R159 audit](r159-migration-audit.md).
+
+## Historical handoffs
+
+# 10-99 — Current engineering state and continuation handoff
+
+## R159 — migration admission and source provenance (staged attempt 4/4)
+
+Published R155 v0.1.135-alpha engineering 5efdebf6d33ad74933d4ced2336bc37d7adc8563; main fa3412587663cabc3890fa2d7784714122d4f45f identical tree. Primary Cloudflare exact build 4fcd7354-3cbd-4686-92b8-bb1726cdb8a0 SUCCESS, previews disabled. R158 archive 7/7 and original path test PASS; R157 archive 23/23 and native focused GCC rerun PASS. R159 repairs historical pinned backup-path admission and tracked/ancestor path checks. 11 Node controls and 8 Python registry methods PASS; five actual historical/candidate blob identities and sizes match, 15 original sources blocked. Four tested blobs match staged source. Full tracked scan, registry SHA256 local replay, native/application integration and complete map NOT RUN. Four staged attempts R156–R159; R160 planned cumulative release audit subject to applicable gates, zero fully eligible rounds. No commit/version increment. Exact published R155 archive recovery required to reconstruct full candidate (direct Git DNS and binary retrieval unavailable); reconcile complete staged tree and verify all paths/blobs before full validation. Canonical root 10-99/knowledge/; historical paths retained only as evidence. Historical 8/139 partial, formal 0/139, 118 aliases; no gameplay or asset change. No ETA.
+
+[Audit](r159-migration-audit.md) · [Evidence](r159-migration-evidence.txt) · [Dependency delta](r159-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r159.txt) · [R158 audit](r158-knowledge-migration-audit.md).
+
+## Historical handoffs
+
+# 10-99 — Current engineering state and continuation handoff
+
+## R158 — branded Knowledge Base migration (staged attempt 3/4)
+
+Published R155 v0.1.135-alpha engineering 5efdebf6d33ad74933d4ced2336bc37d7adc8563; main fa3412587663cabc3890fa2d7784714122d4f45f. R157 recovery 23/23 checksum and fresh focused native GCC PASS. Owner changes canonical root to 10-99/knowledge/ and cadence to four uncommitted rounds, then fifth-round cumulative release subject to validation. R158 relocates 276 existing knowledge files, migrates 53 external indexed matches and current internal references; new path gate fixture 5 negative/2 positive PASS, wired into npm validate. Full active tracked path scan, full native/app/registry, complete maps and link audit NOT RUN. Preserve raw historical evidence, fixed-SHA links, old records as historical. Three staged attempts R156–R158; R159 fourth, R160 planned cumulative release; zero fully eligible rounds pending full applicable gates. No commit, version increment, physical-world asset or gameplay change. Next recover complete candidate, run path gate, full native/application validation and registry/map checks before qualified physical construction. Historical 8/139 partial, formal 0/139, 118 aliases. No ETA.
+
+[Audit](r158-knowledge-migration-audit.md) · [Evidence](r158-knowledge-migration-evidence.txt) · [Path inventory](r158-knowledge-path-inventory.md) · [Dependency delta](r158-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r158.txt) · [R157 audit](r157-residency-input-audit.md).
+
+## Historical handoffs
+
+# 10-99 — Current engineering state and continuation handoff
+
+## R157 — borrowed/moved native residency admission (staged attempt 2/5)
+
+R155 v0.1.135-alpha engineering 5efdebf6d33ad74933d4ced2336bc37d7adc8563; main fa3412587663cabc3890fa2d7784714122d4f45f, identical tree. Primary Cloudflare build 4fcd7354-3cbd-4686-92b8-bb1726cdb8a0 SUCCESS, previews disabled. R156 exact candidate recovered; 15 archive checksums and original scoped regression PASS. R157 fixes by-value public transaction copying before admission; borrowed 4096-chunk rejected request 4098 allocations to 1; moved request remains 1. Shared read-only preflight then copy/transfer and publication. GCC/Clang optimized and GCC ASan/UBSan focused PASS. Full native runner, caller integration, application and static map NOT RUN; no physical or legacy runtime change. Two staged attempts, zero fully eligible rounds until complete applicable gates. No commit/version change. Historical 8/139 partial, 0/139 formal, 118 aliases. Next recover full exact candidate and locked environment, validate then return to qualified physical construction; strict precision, source qualification, actor/GPU open. No ETA.
+
+[Audit](r157-residency-input-audit.md) · [Evidence](r157-residency-input-evidence.txt) · [Dependency delta](r157-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r157.txt) · [R156 audit](r156-residency-capacity-audit.md).
+
+## Historical handoffs
+
+# 10-99 — Current engineering state and continuation handoff
+
+## R156 — bounded native residency transaction (staged attempt 1/5)
+
+Published v0.1.135-alpha R155 5efdebf6d33ad74933d4ced2336bc37d7adc8563; main fa3412587663cabc3890fa2d7784714122d4f45f, exact tree parity. Primary Cloudflare build 4fcd7354-3cbd-4686-92b8-bb1726cdb8a0 SUCCESS at 2026-12-10T18:01:34.996Z; 211/211 geometry and 5382 chunk records, deployment at 100%; previews disabled. Independent served HTTP/new owner smoke unverified. R156 native residency repairs early capacity admission: exact baseline rejected 4096-chunk batch allocated 12291 ordinary blocks, repaired 1. GCC/Clang optimized and GCC ASan/UBSan focused tests PASS on exact native sources; full native runner and full candidate app NOT RUN. No legacy browser runtime or world asset changes. First staged attempt; eligible completed count 0/5 until applicable full gates pass. No commit/version change. Historical 8/139 partial, formal 0/139, 118 aliases. Next recover complete locked candidate and validate before proceeding to qualified original geography and physical construction; strict precision/actor/GPU remain open. No ETA.
+
+[Audit](r156-residency-capacity-audit.md) · [Evidence](r156-residency-capacity-evidence.txt) · [Dependency delta](r156-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r156.txt) · [R155 audit](r155-publication-audit.md).
+
+## Historical handoffs
+
+# 10-99 — Current engineering state and continuation handoff
+
 ## R155 — owner-authorized v0.1.135-alpha repository publication
 
 R153–R154 accumulated hosting changes published subject to exact branch verification. Parent R152 0947e81c1be8c84f64a832d245d7e443cce6c7b8; R154 exact candidate 5826dc49dd2ec05b68f56fc98e1c62fb70c52df3. Primary development URL https://10-99.10-99.workers.dev/; R152 hosted PASS and owner manifest/title match; both preview controls disabled. R155 remote-text release metadata and Wrangler contract PASS, full hosted and served identity separate. Owner requests default homepage synchronization: main publication snapshot only, engineering/smoke-remediation remains sole engineering source and automatic deployment branch. No new gameplay or world asset change. Verify exact refs and hosted build separately; GitHub release listing and About metadata remain separate settings. Cadence resets on successful publication. Historical 8/139 partial, 0/139 formal, 118 aliases preserved; next return to original geographical source qualification and native/physical reconstruction after deployment verification.

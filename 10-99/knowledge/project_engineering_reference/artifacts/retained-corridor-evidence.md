@@ -51,7 +51,7 @@ Manual dependency map (lexical map does not resolve Python/link runtime edges):
 
 ```sh
 python scripts/narco/auditCorridorSourceReadiness.py public/narco-world/regions/belize/chunk_packs
-python scripts/narco/auditRetainedCorridorEvidence.py .aistudio/knowledge/project_engineering_reference/artifacts/recovered-native-source-manifest.json tests/data/native-civil-evidence.json tests/data/native-sidewalk-context.json tests/data/coney-native-crossing.json --focus w_25981989 --focus w_375406276
+python scripts/narco/auditRetainedCorridorEvidence.py 10-99/knowledge/project_engineering_reference/artifacts/recovered-native-source-manifest.json tests/data/native-civil-evidence.json tests/data/native-sidewalk-context.json tests/data/coney-native-crossing.json --focus w_25981989 --focus w_375406276
 node tests/native-catalogue-manifest-recovery.mjs
 ```
 

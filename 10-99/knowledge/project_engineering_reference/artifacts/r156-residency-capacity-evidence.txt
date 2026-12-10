@@ -1,0 +1,26 @@
+R156 native residency evidence — 2026-12-10
+R155 primary build 4fcd7354-3cbd-4686-92b8-bb1726cdb8a0 SUCCESS 2026-12-10T18:01:34.996Z; exact SHA 5efdebf6d33ad74933d4ced2336bc37d7adc8563; 211/211 geometry, 5382 records zero failures; 100% Worker deployment; previews disabled. Hosted logs truncated; selected lines verified. Main tree parity PASS.
+Baseline local Git blob hashes:
+e3491ab000045eea3fb6789f6150934262c94ead native/residency64/residentGeometry.cpp
+b1fadc20591b0c67ca2b5cbf52e3ce231a433f3b native/residency64/residentGeometry.hpp
+917e38783302cfae27b07d09210d34dcceccead0 native/spatial64/geometry.hpp
+d5a58d4659b75c12d6ed544780a3dab53e0543a9 native/spatial64/triangleIndex.hpp
+5ede6509a02efc661365ed6b612ada2ced86a26c native/math64/roundingMode.hpp
+e70784d3f5fed779c9133eeabf5b2cd7ed41de0a native/math64/vec3.hpp
+a7a1b457e5a7518ebf90d5fb2a65f3de1821dea2 native/spatial64/triangleIndex.cpp
+28ff8e379293563173cf67e8f19c2ad617eb8e40 native/spatial64/projectedTriangleDepth.hpp
+Baseline GCC 14.2 -O3 exit 134:
+oversized rejected batch allocations=12291
+terminate called after throwing an instance of 'std::runtime_error'
+  what():  oversized batch allocated per-operation staging
+Repaired GCC 14.2 -O3, Clang 17 -O3, GCC -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -no-pie: each PASS
+oversized rejected batch allocations=1
+RESIDENT_CAPACITY64 PASS: bounded rejection, nine rollback controls, balanced replacement, eviction/addition, visible/physical identities and leases
+Common flags -std=c++20 -Wall -Wextra -Werror -Wconversion -Wdouble-promotion -pedantic -fno-fast-math -ffp-contract=off.
+Tested local/staged remote identities:
+12efe49e5b64ec1e3f376e7fb58f5081c32ca111 native/residency64/residentGeometry.cpp
+8ef2b38a8560ee92959a59e3cbd95bbadf80ca56 native/residency64/residentGeometry.hpp
+751147f600783326df4f06b36f1353fb7d773f18 tests/native/residentCapacity64_test.cpp
+afe27156a8be147c02c96d40985633b7b1dc3d5d scripts/testRenderer64.py (registered, full runner NOT RUN)
+Source-only tree 8634872a7712eb894e310419b05a31837a86fe8a.
+Direct Git DNS blocked; full candidate application/native suite NOT RUN.

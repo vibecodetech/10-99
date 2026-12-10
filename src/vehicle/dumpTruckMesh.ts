@@ -11,7 +11,7 @@
  * Determinism/lifecycle: deterministic for fixed inputs; caller owns state and disposal.
  * Failure modes/limitations: Procedural exterior, no licensed cabin or tipping hydraulics.
  * Tests: tests/dump-truck.ts, browser owner smoke
- * Knowledge/decision/changelog: .aistudio/knowledge/project_engineering_reference/artifacts/dump-truck.md.
+ * Knowledge/decision/changelog: 10-99/knowledge/project_engineering_reference/artifacts/dump-truck.md.
  * Status: implemented source; exact-build validation pending.
  */
 import * as THREE from 'three';

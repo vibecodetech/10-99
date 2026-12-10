@@ -14,7 +14,7 @@ from publish_smoke_issues import api, open_issues
 from smoke_suites import SUITES
 
 MARKER = "<!-- 10-99-repair-handoff-v1 -->"
-REQUIREMENTS = Path(".aistudio/knowledge/project_engineering_reference/artifacts/reality-acceptance.json")
+REQUIREMENTS = Path("10-99/knowledge/project_engineering_reference/artifacts/reality-acceptance.json")
 TARGETS = ("local", "deployed")
 
 def collect(root, sha, requirements, smoke_result, queue_result):

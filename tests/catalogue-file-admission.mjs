@@ -8,7 +8,7 @@
  * retain exact valid bytes, close descriptors on early cancellation and failure.
  * Linux/POSIX fixtures require symlink and mkfifo support; no silent skip.
  * No guarantee against hostile concurrent ancestor-directory replacement.
- * Evidence: .aistudio/knowledge/project_engineering_reference/artifacts/r145-file-admission-audit.md.
+ * Evidence: 10-99/knowledge/project_engineering_reference/artifacts/r145-file-admission-audit.md.
  * Status: implemented offline regression; not gameplay validation.
  */
 import assert from 'node:assert/strict';

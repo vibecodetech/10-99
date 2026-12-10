@@ -2,30 +2,35 @@
 
 Companion to [overall release history](CHANGELOG.md) and [player-visible changelog](CHANGELOG_FRONTEND.md). This ledger includes offline construction, native engine, simulation, persistence, networking and validation changes. Internal improvements do not establish visual or physical acceptance. Staged entries are not deployed.
 
+## [0.1.136-alpha] — 2026-12-10 (R156–R160)
+
+- Native L3 residency preflight before borrowed copies or moved ownership; bounded oversized rejection and immutable snapshot rollback. Knowledge Base path migration and source provenance admission repaired; full native optimized and source-registry regressions pass. No new runtime dependencies or permanent assets.
+- [Release audit](10-99/knowledge/project_engineering_reference/artifacts/r160-release-audit.md).
+
 ## [0.1.135-alpha] — 2026-12-10 (R153–R155)
 
 - Primary engineering deployment, disabled preview/version URLs, explicit Wrangler config, and repository homepage synchronization; preserve all build validation. No new runtime engine or dependency changes.
-- [Release audit](.aistudio/knowledge/project_engineering_reference/artifacts/r155-publication-audit.md).
+- [Release audit](10-99/knowledge/project_engineering_reference/artifacts/r155-publication-audit.md).
 
 ## [0.1.134-alpha] — 2026-12-10 (R151–R152)
 
-- Shared canonical release heading parser, strict UTF-8, duplicate detection and fenced-example handling; fresh scoped regressions pass. Stable README and knowledge-base handoff; no dependency, simulation or world asset changes. [Audit](.aistudio/knowledge/project_engineering_reference/artifacts/r152-release-audit.md).
+- Shared canonical release heading parser, strict UTF-8, duplicate detection and fenced-example handling; fresh scoped regressions pass. Stable README and knowledge-base handoff; no dependency, simulation or world asset changes. [Audit](10-99/knowledge/project_engineering_reference/artifacts/r152-release-audit.md).
 
 ## [0.1.133-alpha] — 2026-12-10 (R145–R150)
 
 - **R150:** require current version and date parity across all three ledgers; stale ledger rejection and final release audit.
 
-- **R149:** global bounded source archive hash-only verification; eliminate whole-file verification and final-path stat/reopen race; register regression and repair fixture dependency closure. [Audit](.aistudio/knowledge/project_engineering_reference/artifacts/r149-source-archive-audit.md).
+- **R149:** global bounded source archive hash-only verification; eliminate whole-file verification and final-path stat/reopen race; register regression and repair fixture dependency closure. [Audit](10-99/knowledge/project_engineering_reference/artifacts/r149-source-archive-audit.md).
 
 - **R148:** Validate canonical JSON, strict UTF-8, release identity, and the retained release history floor. No world data or dependency change.
 
-- **R145 — catalogue file admission:** pin root, path, extent and digest; validate regular-file descriptors at open, bound reads and close on failure or cancellation. Repair stale PBF race fixture to require observed replacement. No package dependency changes. [Audit](.aistudio/knowledge/project_engineering_reference/artifacts/r145-file-admission-audit.md).
-- **R146 — manifest bootstrap:** replace unrestricted manifest read with bounded descriptor admission and matching exclusive writer; schema-1 metadata limit 1 MiB. Recover complete source tree and locked dependency archive; complete synthetic PBF integration and 210 geometry regressions pass. [Audit](.aistudio/knowledge/project_engineering_reference/artifacts/r146-manifest-admission-audit.md).
-- **R147 — construction identity:** require independently retained manifest SHA-256 in the construction adapter and `--native-source-catalogue-sha256=<digest>` alongside `--native-source-catalogue=<root>`. Reject absent, invalid or mismatching pins before artifact IO; diagnostic validation without a pin remains untrusted. Import CLI emits the observed, validated manifest identity for separate retention. No signing/provider-authentication claim. [Audit](.aistudio/knowledge/project_engineering_reference/artifacts/r147-catalogue-pin-audit.md).
+- **R145 — catalogue file admission:** pin root, path, extent and digest; validate regular-file descriptors at open, bound reads and close on failure or cancellation. Repair stale PBF race fixture to require observed replacement. No package dependency changes. [Audit](10-99/knowledge/project_engineering_reference/artifacts/r145-file-admission-audit.md).
+- **R146 — manifest bootstrap:** replace unrestricted manifest read with bounded descriptor admission and matching exclusive writer; schema-1 metadata limit 1 MiB. Recover complete source tree and locked dependency archive; complete synthetic PBF integration and 210 geometry regressions pass. [Audit](10-99/knowledge/project_engineering_reference/artifacts/r146-manifest-admission-audit.md).
+- **R147 — construction identity:** require independently retained manifest SHA-256 in the construction adapter and `--native-source-catalogue-sha256=<digest>` alongside `--native-source-catalogue=<root>`. Reject absent, invalid or mismatching pins before artifact IO; diagnostic validation without a pin remains untrusted. Import CLI emits the observed, validated manifest identity for separate retention. No signing/provider-authentication claim. [Audit](10-99/knowledge/project_engineering_reference/artifacts/r147-catalogue-pin-audit.md).
 - Preserve complete registers, actual regression evidence and bidirectional static map; formal physical-world acceptance unchanged.
 
 ## [0.1.132-alpha] — 2026-12-08 (R143–R144)
 
-- Pin expected file path, extent and SHA-256 at invocation rather than dereferencing caller-owned mutable metadata after suspension. Canonical rows use the same consumed bytes. No dependency or permanent asset changes. Cloudflare exact engineering build success verified in R146. [Published audit](.aistudio/knowledge/project_engineering_reference/artifacts/r144-commit-audit.md).
+- Pin expected file path, extent and SHA-256 at invocation rather than dereferencing caller-owned mutable metadata after suspension. Canonical rows use the same consumed bytes. No dependency or permanent asset changes. Cloudflare exact engineering build success verified in R146. [Published audit](10-99/knowledge/project_engineering_reference/artifacts/r144-commit-audit.md).
 
 Earlier backend history remains in [CHANGELOG.md](CHANGELOG.md); this specialized ledger begins with the verified R144 baseline. Do not invent retroactive release evidence.

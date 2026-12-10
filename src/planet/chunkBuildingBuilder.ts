@@ -34,7 +34,7 @@
  * Additional dependencies: src/world/albertStreetEvidence.ts, src/world/albertFrontageOverlay.ts,
  * src/planet/albertStorefront.ts, chunkBuildingSurfaces.ts, buildingRoadClearance.ts, buildingEnvelope.ts, worldCollisionSystem.ts.
  * Tests: tests/albert-frontage-repair.ts, tests/albert-street-evidence.ts.
- * Knowledge: .aistudio/knowledge/belize_city_reference_reconstruction/artifacts/research.md; CHANGELOG.md (0.1.13-alpha).
+ * Knowledge: 10-99/knowledge/belize_city_reference_reconstruction/artifacts/research.md; CHANGELOG.md (0.1.13-alpha).
  * Dependencies: src/world/princessHotelEvidence.ts, buildingInteriorShell.ts; tests/hotel-crossings.ts.
  * Global ground shell eligibility via buildingAccessResolution.ts and its checked
  * admission dependencies; unsafe approaches remain unresolved solid proxies.

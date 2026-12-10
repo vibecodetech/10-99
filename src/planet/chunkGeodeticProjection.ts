@@ -17,7 +17,7 @@
  * curvature drops retain small height approximation; authored smooth normals
  * are retained (subdegree local distortion), not a surveyed datum correction.
  * Tests/knowledge: tests/geodetic-bridge-traversal.ts;
- * .aistudio/knowledge/belize_city_reference_reconstruction/artifacts/research.md.
+ * 10-99/knowledge/belize_city_reference_reconstruction/artifacts/research.md.
  * Status: Implemented, pending exact-build automated and owner validation.
  */
 import type {BufferGeometry,Matrix4,Vector3} from 'three';

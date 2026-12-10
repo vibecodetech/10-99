@@ -10,14 +10,14 @@
  * tracked Git mode or explicit --archive-base=<frozen commit> local archive mode.
  * Parser: KNOWLEDGE_TYPESCRIPT_MODULE points to isolated TypeScript 5.9.3; app compiler unchanged.
  * Depends on: TypeScript parser, Node fs/path/child_process, tracked repository.
- * Consumers: .gitlab/ci/knowledge.yml, historical .github/workflows/knowledge-map.yml, .aistudio/knowledge/project_engineering_reference/README.md.
+ * Consumers: .gitlab/ci/knowledge.yml, historical .github/workflows/knowledge-map.yml, 10-99/knowledge/project_engineering_reference/README.md.
  * Public surface: node scripts/generateKnowledgeMap.mjs [--archive-base=<sha>].
  * Invariants: deterministic sorted paths, no external requests; no fabricated edges.
  * Failure modes: missing checkout/dependency, invalid archive identity or
  * unreadable source fails. Archive mode maps present authored source and does
  * not assert Git history, verify the supplied SHA, stage or commit changes.
  * Tests/evidence: prior CI 46091185252 failed on TS7 ScriptTarget; rerun workflow after repair.
- * Knowledge/ADR: .aistudio/knowledge/project_engineering_reference/artifacts/decision-log.md.
+ * Knowledge/ADR: 10-99/knowledge/project_engineering_reference/artifacts/decision-log.md.
  * Units: physical lines, repository-relative paths; no geographic units.
  * Lifecycle: one build-time scan, writes generated Markdown; no runtime side effects.
  * Status: experimental until first execution and review.
@@ -108,7 +108,7 @@ for(const file of authored){
 }
 
 // Produce navigable Markdown from the same graph in both directions.
-const output='.aistudio/knowledge/project_engineering_reference/artifacts/generated-file-map.md';
+const output='10-99/knowledge/project_engineering_reference/artifacts/generated-file-map.md';
 const link=p=>'['+p+']('+path.posix.relative(path.posix.dirname(output),p)+')';
 const links=set=>[...(set??[])].sort().map(link).join('; ')||'—';
 const cell=s=>s.replace(/\|/g,'\\|').replace(/\r?\n/g,' ');
