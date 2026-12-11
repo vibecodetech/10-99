@@ -1,0 +1,13 @@
+R184 evidence — 2026-12-11
+R181 parent 1128d83b02a82212319b72c3c7f2e429769586f8 tree 9a1f4f6b72223d8a4a99123a05239867be83eab8, 1511 blobs.
+R182 sparse 10babff6d660e40fbcbf582c7e300a104e650395 ZIP SHA256 567e0fd0f0837af6614321c9a1f82f4282963fece8fc1ee25166221b09409a00
+R183 sparse c2b3f2a209ece51ef2858a91f98736e79396000a ZIP SHA256 a8e03cb167237c4980122af794c57e4f25e36fe9b5b8cef9b9cbe4ced95cbb92
+Both unzip -tq PASS. Six exact local source/test blob identities matched remote.
+Full cumulative tree c08af72f45c20b1c7269e2a2e781bd495d148873: 1525 blobs, 14 added, 9 modified, 0 removed, no unexpected paths/modes/hashes.
+Node 22.16.0, tsc 5.8.3; node --experimental-strip-types tests/provisional-climate.ts
+{"suite":"R182 provisional climate","checks":36744,"maxMoistureJump":9.597656225324158e-7,"maxColorJump":0.00000974999999825421,"status":"PASS"}
+node --experimental-strip-types tests/terrain-grid-topology.ts
+{"suite":"R183 terrain grid topology","checks":607,"legacyWrong":2,"alternateCount":2,"fullGridWorstCaseQueries":400,"status":"PASS"}
+tsc --noEmit --strict --target es2022 --module esnext --moduleResolution bundler --allowImportingTsExtensions src/geospatial/biomeClassifier.ts src/geospatial/provisionalClimate.ts src/geospatial/terrestrialBiomePalette.ts src/planet/terrainGridTopology.ts : exit 0 (isolated source; BiomeType excerpt fixture).
+Release metadata tree 5477badffabaf41ebbfc87426c786fc36d583e35. Exact production release validator bodies executed with decoded-text fs adapter: 0.1.143-alpha accepted; package, lock top, runtime literal, bundled notes, canonical/backend/frontend ledger, lock root mismatches all rejected (8/8). Not byte-level UTF8 or native Node CLI validation. 12 prior notes retained; dependency graph unchanged.
+Direct git DNS failed; exact pinned package archive materialization blocked. Full application, actual Three.js mesh tests, native/GPU/browser/performance NOT RUN locally. No owner acceptance. R181 hosted success is not R184 success.

@@ -1,3 +1,11 @@
+# R183 incremental dependency update
+
+[Scoped R183 dependency delta](r183-dependency-delta.md) and [R182 delta](r182-dependency-delta.md) supersede affected rows; full AST regeneration not run. Preserve history below.
+
+# R182 incremental dependency update
+
+[Scoped R182 bidirectional dependency delta](r182-dependency-delta.md) supersedes affected rows; full AST regeneration not run. Preserve prior records below.
+
 # R181 incremental dependency update
 
 [Scoped R181 dependency delta](r181-dependency-delta.md), [R180 delta](r180-dependency-delta.md), [R179 delta](r179-dependency-delta.md). Full AST regeneration pending. Historic map below preserved unchanged.

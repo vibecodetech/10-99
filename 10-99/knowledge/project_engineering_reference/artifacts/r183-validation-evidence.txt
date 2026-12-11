@@ -1,0 +1,24 @@
+R183 fresh audit — 2026-12-11 America/Belize
+GitHub head 1128d83b02a82212319b72c3c7f2e429769586f8; exact active Cloudflare deployment 80da2567-a106-447b-bce7-9cf507edf2f1, Worker e608c997-2076-4326-8a42-ab59f5fb43c1, 100% traffic, build outcome success.
+R182 remote sparse tree 10babff6d660e40fbcbf582c7e300a104e650395 untruncated, 15 paths.
+R182 ZIP integrity PASS; fresh SHA256 567e0fd0f0837af6614321c9a1f82f4282963fece8fc1ee25166221b09409a00.
+Node 22.16.0 recovered exact R182 test:
+{"suite":"R182 provisional climate","checks":36744,"maxMoistureJump":9.597656225324158e-7,"maxColorJump":0.00000974999999825421,"status":"PASS"}
+Git hash-object matches:
+1081f8958e1b6370f6fd9cea6e7d649d870428fb biomeClassifier.ts
+0d8c75fe9e2b3d049eb6bc1e451ea0e49cd4939f provisionalClimate.ts
+74610d5440ca3483d7d6424f539ede2d65da3696 terrestrialBiomePalette.ts
+6595875009010059652454c1ca5431603630e7e8 tests/provisional-climate.ts
+748eedbacd7a3fcd80cb00f2872007838cf47873 noise.ts
+tsc 5.8.3 --noEmit --strict --target es2022 --module nodenext --moduleResolution nodenext --allowImportingTsExtensions recovered four source modules exit 0; isolated BiomeType excerpt.
+R183 node --experimental-strip-types tests/terrain-grid-topology.ts:
+{"suite":"R183 terrain grid topology","checks":607,"legacyWrong":2,"alternateCount":2,"fullGridWorstCaseQueries":400,"status":"PASS"}
+tsc --noEmit --strict --target es2022 src/planet/terrainGridTopology.ts exit 0.
+Exact local blob IDs matched:
+350d755e0d6e138544cc457d182cca5613e234f9 src/planet/terrainGridTopology.ts
+202664723db2a6db21716f715315ac31ae11f7ba tests/terrain-grid-topology.ts
+Connector staged/readback:
+697b74f7e5d4cf9dbb5582dbe06ee8e5bcd628a4 src/planet/terrainTile.ts
+d34e2e300fecfe96f7ed936c693dfcb386636610 tests/terrain-grid-topology-mesh.ts
+863fdee7fb3eca92d95a78924b746889c922dd82 scripts/validateGeometry.mjs
+Direct Git DNS FAIL: Could not resolve host github.com. Full pinned Three.js mesh integration, full app/build/world/geometry/GPU NOT RUN. No new commit/deployment. Historical R181 222/222 hosted geometry and 5382 world records remain baseline only. No independent served HTTP check.

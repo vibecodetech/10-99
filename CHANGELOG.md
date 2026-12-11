@@ -1,5 +1,14 @@
 # 10-99 game changelog
 
+## [0.1.143-alpha] — 2026-12-11
+
+- R182: replace abrupt rectangular provisional humidity regions with continuous bounded climate envelopes and blend terrestrial albedo across legacy classification boundaries. Discrete biome labels and vegetation density retain their prior rules at fixed climate inputs.
+- R183: resolve ambiguous wet/dry terrain-grid diagonals using the shared physical center classification; retain vertex coordinates, source heights, skirts, fixed buffer layout and collision authority.
+- Provisional land colors transition more gradually across terrestrial climate regions; sampled mixed land/water cells connect the diagonal consistent with their center classification. These are world-engine-wide presentation and mesh-topology changes, not verified satellite land cover or a surveyed coastline.
+- R184 fresh exact scoped tests: climate 36,744/36,744; topology 607/607; isolated strict source typecheck passed. Full pinned application and actual Three.js mesh test are required in the hosted build; GPU and owner acceptance remain unverified.
+- Measured global DEM/bathymetry/landcover, source-constrained coastlines, LOD seams, streaming performance, historical civil defects and strict precision remain open. No permanent world data or dependency change.
+- [Release audit](10-99/knowledge/project_engineering_reference/artifacts/r184-release-audit.md).
+
 ## [0.1.142-alpha] — 2026-12-11
 
 - R179: preserve binary64 longitude and near-pole precision in the archived Natural Earth land-mask query; prioritize nearby edge buckets without changing the stored coastline.

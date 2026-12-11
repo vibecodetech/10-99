@@ -1,5 +1,29 @@
 # 10-99 — Current continuation checkpoint
 
+R184 cumulative engineering source release v0.1.143-alpha (R182–R184). R181 parent 1128d83b02a82212319b72c3c7f2e429769586f8 verified deployed; R182/R183 recovered exact staged overlays, fresh climate 36744/36744, topology 607/607, isolated strict tsc PASS. Full R183 cumulative tree 1525 blobs independently verified, no unrelated changes or removals. Release identity text-level production function bodies PASS; eight intentional identity mismatches rejected. Full candidate application/Three.js integration/build/GPU NOT RUN locally, hosted exact build and deployment separate. No permanent asset or dependency version change. Strict precision historical FAIL/BLOCKED; 8/139 historical partial, 0/139 formal, 118 aliases, source registry last 5/20. No owner acceptance or ETA. Next R185 uncommitted 1/2: verify R184 hosted result first, repair any failure; R186 uncommitted 2/2; R187 cumulative commit/changelogs.
+
+[Audit](r184-release-audit.md) · [Evidence](r184-validation-evidence.txt) · [Dependency delta](r184-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r184.txt)
+
+## Preserved checkpoints
+
+# 10-99 — Current continuation checkpoint
+
+R183 uncommitted 2/2; R184 cumulative commit and changelog gate. R181 v0.1.142-alpha remains deployed, exact commit 1128d83b02a82212319b72c3c7f2e429769586f8, Cloudflare build 92ac6788-61c8-4e6b-a83f-f6a53f183f9c SUCCESS, Worker e608c997-2076-4326-8a42-ab59f5fb43c1 at 100%, deployment 80da2567-a106-447b-bce7-9cf507edf2f1. R182 recovered ZIP integrity, four exact local source/test Git IDs and noise dependency match, 36744/36744 controls and isolated strict source tsc PASS fresh. R183 replaces fixed terrain-cell diagonal in ambiguous wet/dry checkerboards with center classification from shared physical sampler. Pure production index writer 607/607 checks PASS, isolated strict tsc PASS; 2/4 legacy saddle cases contradicted center class, candidate 4/4 correct. Existing 20x20 vertex grid, 960 triangles, five retained Float32 attributes and Uint32 index layout, source heights/coordinates and physics unchanged. Actual Three.js integration tests authored for all six faces/coarse+detail but NOT RUN; full app/build/GPU pending. Fixed-size grid still loses unsampled features; source-constrained coastline triangulation, measured elevation/landcover/bathymetry, LOD/DEM seams, special palette boundaries, swept collision/timeouts and historical civil defects open. Strict precision FAIL/BLOCKED; 8/139 historical partial, 0/139 formal, 118 aliases; no ETA.
+
+[Audit](r183-terrain-topology-audit.md) · [Evidence](r183-validation-evidence.txt) · [Dependency delta](r183-dependency-delta.md) · [Full register](milestone-1-master-repair-register-r183.txt).
+
+## Preserved checkpoints
+
+# 10-99 — Current continuation checkpoint
+
+R182 uncommitted 1/2; R183 second, R184 cumulative commit and changelog. R181 v0.1.142-alpha exact commit 1128d83b02a82212319b72c3c7f2e429769586f8, Cloudflare build 92ac6788-61c8-4e6b-a83f-f6a53f183f9c SUCCESS 2026-12-11 13:11:54 Belize; Worker e608c997-2076-4326-8a42-ab59f5fb43c1 100%, deployment 80da2567-a106-447b-bce7-9cf507edf2f1. Hosted 222/222 geometry, 5382 world records, 1218/1218 coastline, 317 independent source controls, 69/69 terrain and packaging PASS. R182 removes abrupt rectangular moisture switches and hard terrestrial palette switches; fixed-climate labels/densities retained, actual location classifications may change. Exact local source/test controls 36744/36744 PASS; isolated strict tsc including BiomeType excerpt PASS. No geometry, collision, scale, source assets or dependency mutation. Full candidate application/build/GPU not run; Git DNS blocked. Actual coastline topology, measured terrain/landcover/bathymetry, DEM seams, ice/coastal/urban color discontinuities, swept collision/timeouts and historical civil defects remain open. Strict precision FAIL/BLOCKED; 8/139 historical partial, 0/139 formal, 118 aliases. No ETA.
+
+[Audit](r182-climate-audit.md) · [Evidence](r182-validation-evidence.txt) · [Dependency delta](r182-dependency-delta.md) · [Full register](milestone-1-master-repair-register-r182.txt).
+
+## Preserved checkpoints
+
+# 10-99 — Current continuation checkpoint
+
 R181 / v0.1.142-alpha cumulative source release (R179–R181), based on exact R178 cfe857e1db2daa1ad93e7d44abed99dcae5bd434. Owner cadence changed to two uncommitted rounds then cumulative commit. R179 and R180 archive SHA256 and ZIP integrity reverified, 5 local R180 overlays authenticated to exact Git object IDs; R179 1218/1218, R180 61/61, R181 69/69 plus coverage regression, isolated strict typechecks PASS. R181 fixes transient zero-height canvas by preserving last valid height while invalid nonzero dimensions still throw. Release identity 8/8 connector-text controls passed via exact validator bodies and in-memory filesystem. No full pinned local checkout/build due to DNS; exact hosted build must validate before deployment. Current active baseline R178 v0.1.141-alpha, build 18595d03-7a79-4ce4-8f09-cdc6ad4c585f SUCCESS, Worker version 8c5bc804-9a18-465d-a5e3-d97d544189d4 at 100% prior to publication. No formal closure, 8/139 partial historical, 0/139 accepted, 118 aliases, strict precision FAIL/BLOCKED. Actual terrain detail, coastal topology, DEM seams, GPU/frame timing, measured global data and historical defects remain open.
 
 Next: exact R181 hosted build/deployment, then R182 first uncommitted round after published source. Re-audit R181 before new mechanics. [Release audit](r181-release-audit.md) · [Evidence](r181-validation-evidence.txt) · [Dependency delta](r181-dependency-delta.md) · [Full register](milestone-1-master-repair-register-r181.txt).

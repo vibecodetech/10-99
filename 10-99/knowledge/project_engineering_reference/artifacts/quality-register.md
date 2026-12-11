@@ -1,3 +1,19 @@
+# R183 — Scoped defect and acceptance update
+
+R183 uncommitted 2/2; R184 cumulative commit and changelog gate. R181 v0.1.142-alpha remains deployed, exact commit 1128d83b02a82212319b72c3c7f2e429769586f8, Cloudflare build 92ac6788-61c8-4e6b-a83f-f6a53f183f9c SUCCESS, Worker e608c997-2076-4326-8a42-ab59f5fb43c1 at 100%, deployment 80da2567-a106-447b-bce7-9cf507edf2f1. R182 recovered ZIP integrity, four exact local source/test Git IDs and noise dependency match, 36744/36744 controls and isolated strict source tsc PASS fresh. R183 replaces fixed terrain-cell diagonal in ambiguous wet/dry checkerboards with center classification from shared physical sampler. Pure production index writer 607/607 checks PASS, isolated strict tsc PASS; 2/4 legacy saddle cases contradicted center class, candidate 4/4 correct. Existing 20x20 vertex grid, 960 triangles, five retained Float32 attributes and Uint32 index layout, source heights/coordinates and physics unchanged. Actual Three.js integration tests authored for all six faces/coarse+detail but NOT RUN; full app/build/GPU pending. Fixed-size grid still loses unsampled features; source-constrained coastline triangulation, measured elevation/landcover/bathymetry, LOD/DEM seams, special palette boundaries, swept collision/timeouts and historical civil defects open. Strict precision FAIL/BLOCKED; 8/139 historical partial, 0/139 formal, 118 aliases; no ETA.
+
+[Audit](r183-terrain-topology-audit.md) · [Evidence](r183-validation-evidence.txt) · [Dependency delta](r183-dependency-delta.md) · [Full register](milestone-1-master-repair-register-r183.txt).
+
+## Prior records
+
+# R182 — Scoped defect and acceptance update
+
+R182 uncommitted 1/2; R183 second, R184 cumulative commit and changelog. R181 v0.1.142-alpha exact commit 1128d83b02a82212319b72c3c7f2e429769586f8, Cloudflare build 92ac6788-61c8-4e6b-a83f-f6a53f183f9c SUCCESS 2026-12-11 13:11:54 Belize; Worker e608c997-2076-4326-8a42-ab59f5fb43c1 100%, deployment 80da2567-a106-447b-bce7-9cf507edf2f1. Hosted 222/222 geometry, 5382 world records, 1218/1218 coastline, 317 independent source controls, 69/69 terrain and packaging PASS. R182 removes abrupt rectangular moisture switches and hard terrestrial palette switches; fixed-climate labels/densities retained, actual location classifications may change. Exact local source/test controls 36744/36744 PASS; isolated strict tsc including BiomeType excerpt PASS. No geometry, collision, scale, source assets or dependency mutation. Full candidate application/build/GPU not run; Git DNS blocked. Actual coastline topology, measured terrain/landcover/bathymetry, DEM seams, ice/coastal/urban color discontinuities, swept collision/timeouts and historical civil defects remain open. Strict precision FAIL/BLOCKED; 8/139 historical partial, 0/139 formal, 118 aliases. No ETA.
+
+[Audit](r182-climate-audit.md) · [Evidence](r182-validation-evidence.txt) · [Dependency delta](r182-dependency-delta.md) · [Full register](milestone-1-master-repair-register-r182.txt).
+
+## Prior records
+
 # R178 — current engineering increment
 
 R178 new actor visibility defect and orbital fake skin/coast distortion addressed in source. Actual GPU acceptance, coarse LOD coastline, measured terrain, source qualification, high-speed swept collision and lower-altitude timeout root cause remain OPEN.

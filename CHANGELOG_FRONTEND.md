@@ -2,6 +2,13 @@
 
 Companion to [overall release history](CHANGELOG.md) and [backend/engine changelog](CHANGELOG_BACKEND.md). Record only actual shipped or staged changes to playable world assets, rendering, controls, UI, character, vehicles, collision, streaming behavior or other observable mechanics. Each new entry must identify status (staged, deployed, runtime verified, owner accepted), actual affected locations/mechanics and reproducible smoke steps where applicable. Backend-only work must be explicitly labeled, never described as a new visual fix.
 
+## [0.1.143-alpha] — 2026-12-11 (R182–R184)
+
+- Provisional land colors transition more gradually across terrestrial climate regions; sampled mixed land/water cells connect the diagonal consistent with their center classification. These are world-engine-wide presentation and mesh-topology changes, not verified satellite land cover or a surveyed coastline.
+- R184 fresh exact scoped tests: climate 36,744/36,744; topology 607/607; isolated strict source typecheck passed. Full pinned application and actual Three.js mesh test are required in the hosted build; GPU and owner acceptance remain unverified.
+- Measured global DEM/bathymetry/landcover, source-constrained coastlines, LOD seams, streaming performance, historical civil defects and strict precision remain open. No permanent world data or dependency change.
+- [Release audit](10-99/knowledge/project_engineering_reference/artifacts/r184-release-audit.md).
+
 ## [0.1.142-alpha] — 2026-12-11 (R179–R181)
 
 - Planetary terrain now requests finer detail according to display resolution and camera projection. The estimated split/merge targets are 12/10.25 pixels; actual visual detail remains bounded by data and streaming budgets.

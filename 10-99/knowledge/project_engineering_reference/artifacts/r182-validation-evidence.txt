@@ -1,0 +1,25 @@
+R182 validation receipt — 2026-12-11 America/Belize
+R181 head 1128d83b02a82212319b72c3c7f2e429769586f8; base tree 9a1f4f6b72223d8a4a99123a05239867be83eab8, 1511 files. Cloudflare build 92ac6788-61c8-4e6b-a83f-f6a53f183f9c SUCCESS 2026-12-11T19:11:54.898Z; deployment 80da2567-a106-447b-bce7-9cf507edf2f1, Worker e608c997-2076-4326-8a42-ab59f5fb43c1 100% exact commit. Selected authentic hosted log excerpts:
+Knowledge path PASS: 10-99/knowledge
+Release version PASS: 0.1.142-alpha
+> tsc --noEmit
+Verified packaged world: 6 artifact files, 5382 chunk records; failures=0
+{"suite":"R180 screen detail and marine palette","checks":69,"status":"PASS"}
+{"status":"PASS","frames":280,"locations":35,"peakResidentDuringBuild":760,"peakMetadataNodes":454,"evictions":6670,"routeAdmissionDenials":0,"rootOnlyAdmissionDenials":24,"coverageFailures":0,"flushRecovery":true}
+{"status":"PASS","actualTileBytes":43020,"scratchBytes":9600,"rootOnlyCapacityBytes":310740,"rootOnlyResidentBytes":258120,"rootOnlyDeferred":24,"stagePeakBytes":310740,"flushRecovery":true,"failureRollback":true}
+{"suite":"R179 global land query","checks":1218,"failures":0,"edgeReads":128,"examples":[]}
+Global land mask: 317 independent controls, periodicity, poles and rejection passed
+Geometry regressions: 222/222 passed
+Pages release checks PASS: {"name":"10-99","version":"0.1.142-alpha","commit":"1128d83b02a82212319b72c3c7f2e429769586f8","branch":"engineering/smoke-remediation","worldFiles":104,"worldManifestSha256":"a1cf73202d364beb3e5824bafd7a06a698b34f42471ac67dc1dba0c5c39b4137","productionFiles":157,"largestAssetBytes":13206495}
+Public release.json independent read unavailable. Direct git ls-remote DNS FAIL (Could not resolve host: github.com).
+R182 actual Node 22.16.0 --experimental-strip-types tests/provisional-climate.ts first run FAIL moisture color continuity; widened bands, identical test rerun PASS:
+{"suite":"R182 provisional climate","checks":36744,"maxMoistureJump":9.597656225324158e-7,"maxColorJump":0.00000974999999825421,"status":"PASS"}
+Strict local tsc --noEmit --strict --skipLibCheck --target es2022 --module nodenext --moduleResolution nodenext --allowImportingTsExtensions --typeRoots <local node types> source/test exit 0; isolated exact BiomeType excerpt, not pinned application.
+Four exact local-to-Git blob matches:
+1081f8958e1b6370f6fd9cea6e7d649d870428fb src/geospatial/biomeClassifier.ts
+0d8c75fe9e2b3d049eb6bc1e451ea0e49cd4939f src/geospatial/provisionalClimate.ts
+74610d5440ca3483d7d6424f539ede2d65da3696 src/geospatial/terrestrialBiomePalette.ts
+6595875009010059652454c1ca5431603630e7e8 tests/provisional-climate.ts
+Runner staged e4adcc16073da37913eefc17edb514ec84b941ea, base 39c3961fa9d466752832396f524f9b9591de662f. Full runner not executed locally.
+Unchanged local noise.ts Git blob 748eedbacd7a3fcd80cb00f2872007838cf47873 matches.
+Baseline syntax-stripped witness moisture jump .35, max linear color jump .11064218442027354. Candidate actual local 1.5199908043328492e-7 moisture, zero linear color jump. Not measured geographical truth. Full R182 app/build/geometry/world/GPU/owner NOT RUN. No commit/deploy.

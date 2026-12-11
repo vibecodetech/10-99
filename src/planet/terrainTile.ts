@@ -4,7 +4,8 @@
  * Responsibilities: sampling, vertices, normals, colors, skirts and bounds.
  * Non-responsibilities: selection, persistence, player collision.
  * Depends on: geodesy/wgs84.ts, geospatial/geospatialPipeline.ts, geospatial/urbanTerrainPolicy.ts, world/legacyTerrainSupport.ts, types.ts, three.
- * Depends also on terrainTileColor.ts (R180 neutral marine surface palette).
+ * Depends also on terrainTileColor.ts (R180 neutral marine surface palette),
+ * terrainGridTopology.ts (R183 sampled saddle connectivity).
  * Consumers: terrainQuadtree.ts; tests/urban-engine-continuity.ts.
  * Public: TerrainTileKey, BuiltTerrainTile, TILE_GRID_SEGMENTS, makeTileId, buildTerrainTile.
  * State/lifecycle: caller owns emitted buffers; deterministic for fixed sampler.
@@ -21,6 +22,9 @@
  * R180 removes depth-derived orbital water coloring at every tile LOD; source
  * bed/stage, mapped inland water and local micro-terrain remain unchanged.
  * Tests terrain-screen-detail.ts; KB r180-terrain-audit.md.
+ * R183 uses shared physical center samples for ambiguous wet/dry cells only;
+ * normal buffer temporarily stores wet flags, overwritten before publication.
+ * Tests terrain-grid-topology.ts, terrain-grid-topology-mesh.ts; KB r183-terrain-topology-audit.md.
  * Status: implemented; runtime acceptance pending.
  */
 import * as THREE from 'three';
@@ -36,6 +40,7 @@ import {inPersistentNationalTerrain} from '../geospatial/persistentTerrainRefres
 import {EcefVec3} from '../types.ts';
 import {terrainWaterStage} from '../world/legacyTerrainSupport.ts';
 import {terrainTileColor} from './terrainTileColor.ts';
+import {writeTerrainGridIndices} from './terrainGridTopology.ts';
 
 export const TILE_GRID_SEGMENTS = 20;
 
@@ -82,7 +87,7 @@ export function makeTileId(key: TerrainTileKey): string {
 
 /**
  * Generates a single WGS84 Cube-Sphere terrain tile geometry with:
- * - Relative-To-Center (RTE) 64-bit ECEF origin for sub-millimetre 32-bit float precision
+ * - Relative-to-center binary64 ECEF origin; Float32 local precision depends on tile span
  * - Per-vertex unit ECEF direction (`aUnitDir`) for the geodetic local-patch hemisphere gate
  * - Outward-wound downward perimeter skirts compatible with FrontSide culling (eliminating
  *   double-sided backface bleed-through and coastal z-fighting)
@@ -137,7 +142,7 @@ export function buildTerrainTile(
   let samplesUrbanTerrain = false;
   let samplesNationalTerrain=inPersistentNationalTerrain(centerGeo.latDeg,centerGeo.lonDeg);
 
-  // Skirt drop proportional to tile physical span so no cracks ever appear
+  // Skirt drop proportional to tile span; mitigates gaps, not exact LOD stitching.
   const approxTileSpanMeters = 10_000_000 / (1 << key.level);
   const skirtDepth = Math.max(8.0, Math.min(28_000.0, approxTileSpanMeters * 0.06));
 
@@ -175,9 +180,9 @@ export function buildTerrainTile(
       positions[i3 + 1] = ly;
       positions[i3 + 2] = lz;
 
-      normals[i3] = tempDir.x;
-      normals[i3 + 1] = tempDir.y;
-      normals[i3 + 2] = tempDir.z;
+      // Temporarily reuse the normal array for wet flags; computeVertexNormals
+      // resets this attribute before any geometry is returned or rendered.
+      normals[i3] = stage===null?0:1;
 
       unitDirs[i3] = tempDir.x;
       unitDirs[i3 + 1] = tempDir.y;
@@ -211,22 +216,17 @@ export function buildTerrainTile(
   const gridIndicesCount = N * N * 6;
   const skirtIndicesCount = N * 4 * 6;
   const gridIndices = new Uint32Array(gridIndicesCount);
-  let ptr = 0;
-
-  for (let row = 0; row < N; row++) {
-    for (let col = 0; col < N; col++) {
-      const a = row * vertsPerSide + col;
-      const b = a + 1;
-      const c = (row + 1) * vertsPerSide + col;
-      const d = c + 1;
-      gridIndices[ptr++] = a;
-      gridIndices[ptr++] = b;
-      gridIndices[ptr++] = d;
-      gridIndices[ptr++] = a;
-      gridIndices[ptr++] = d;
-      gridIndices[ptr++] = c;
-    }
-  }
+  // Resolve ambiguous checkerboard cells using the same physical bed/stage
+  // sampler as grounding. No new vertices or scratch buffers are allocated.
+  let ptr=writeTerrainGridIndices(gridIndices,N,normals,(row,col)=>{
+    const u=uMin+((col+.5)/N)*span,v=vMin+((row+.5)/N)*span;
+    cubeFaceUvToUnitDir(key.face,u,v,tempDir);
+    const {latDeg,lonDeg}=unitDirToLatLon(tempDir.x,tempDir.y,tempDir.z);
+    // Center queries participate in source hydration invalidation too.
+    if(inBelizeCityTerrainRegion(latDeg,lonDeg))samplesUrbanTerrain=true;
+    if(inPersistentNationalTerrain(latDeg,lonDeg))samplesNationalTerrain=true;
+    return terrainWaterStage(pipeline.samplePhysicalTerrain(latDeg,lonDeg))!==null;
+  });
 
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
