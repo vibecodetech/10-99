@@ -1,5 +1,16 @@
 # 10-99 game changelog
 
+## [0.1.140-alpha] — 2026-12-11
+
+- R176: reject wall rings outside their collision envelope before index allocation, retaining conservative bounds and separately indexed roof eaves.
+- R177: local-clearance adaptive playable character flight, bounded descent and lateral velocity reset on flight exit; preserve existing WGS84 and collision integration.
+- Retain R176 regression controls and add flight-policy, actual controller and registry transaction tests.
+- Playable character accelerates progressively above 15 m local clearance. Press Q to toggle, Space to ascend, Ctrl/C to descend, WASD to move and hold Shift for faster high-altitude flight. Developer camera unchanged.
+- Flat 60 Hz policy simulation reaches 100 km clearance in 32.8 simulated seconds normally and 19.1 with Shift; actual browser timing and owner acceptance require testing.
+- R176 scoped 62/62 and R177 altitude policy 40/40 passed locally. Full pinned application, integrated actor and registry fixtures, world integrity and production build must pass hosted validation; owner acceptance separate.
+- Strict physical precision, high-speed swept collision, streaming performance, source qualification and world reconstruction remain open; no permanent world asset changes.
+- [Release audit](10-99/knowledge/project_engineering_reference/artifacts/r177-player-flight-audit.md).
+
 ## [0.1.139-alpha] — 2026-12-11
 
 - R171–R172: shared direct and analytic physical-query admission rejects invalid coordinates, heights, intervals, metric scales and used geometry operands before returning a hit or miss.

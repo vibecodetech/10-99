@@ -2,6 +2,14 @@
 
 Companion to [overall release history](CHANGELOG.md) and [backend/engine changelog](CHANGELOG_BACKEND.md). Record only actual shipped or staged changes to playable world assets, rendering, controls, UI, character, vehicles, collision, streaming behavior or other observable mechanics. Each new entry must identify status (staged, deployed, runtime verified, owner accepted), actual affected locations/mechanics and reproducible smoke steps where applicable. Backend-only work must be explicitly labeled, never described as a new visual fix.
 
+## [0.1.140-alpha] — 2026-12-11 (R176–R177)
+
+- Playable character accelerates progressively above 15 m local clearance. Press Q to toggle, Space to ascend, Ctrl/C to descend, WASD to move and hold Shift for faster high-altitude flight. Developer camera unchanged.
+- Flat 60 Hz policy simulation reaches 100 km clearance in 32.8 simulated seconds normally and 19.1 with Shift; actual browser timing and owner acceptance require testing.
+- R176 scoped 62/62 and R177 altitude policy 40/40 passed locally. Full pinned application, integrated actor and registry fixtures, world integrity and production build must pass hosted validation; owner acceptance separate.
+- Strict physical precision, high-speed swept collision, streaming performance, source qualification and world reconstruction remain open; no permanent world asset changes.
+- [Release audit](10-99/knowledge/project_engineering_reference/artifacts/r177-player-flight-audit.md).
+
 ## [0.1.139-alpha] — 2026-12-11 (R171–R175)
 
 - Global collision preparation and physical query reliability improvements. Title version and bundled changelog updated; no new permanent world geometry, dimensions, controls or vehicle assets.

@@ -3,9 +3,11 @@
  * Engineering fixture; depends on characterFlight.ts, characterController.ts,
  * geospatialPipeline.ts, floatingOrigin.ts, three, node assert.
  * Consumer validateGeometry.mjs. SI velocity/time; flat synthetic dry ground.
- * Actual controller integration, no developer camera, DOM or browser input.
+ * Actual controller integration, no developer camera or GPU. R177 uses synthetic
+ * DOM EventTargets with production CharacterInput listeners for held-key ascent.
  * No real-world route acceptance; assertion failure stops release.
- * Knowledge gameplay.md; CHANGELOG v0.1.54. Candidate.
+ * Knowledge gameplay.md, artifacts/r177-player-flight-audit.md;
+ * CHANGELOG v0.1.54 and v0.1.140-alpha. Candidate.
  */
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
@@ -39,5 +41,40 @@ assert.equal(c.getTelemetry().locomotion,'idle');
 assert.ok(Math.abs(c.geodetic.altMeters-2)<.001);
 c.togglePlayerFlight();c.spawnAt(17.5,-88.2);assert.equal(c.isPlayerFlying(),false);
 c.setEnabled(false);assert.equal(c.togglePlayerFlight(),false);
-c.dispose();
+// Exercise the real controller's held-key flight path from the surface into space.
+class FakeElement extends EventTarget{constructor(readonly tagName:string){super();}}
+const win=new EventTarget(),canvas=new FakeElement('CANVAS');
+const globals=Object.fromEntries(['window','document','HTMLElement'].map(k=>[k,Object.getOwnPropertyDescriptor(globalThis,k)]));
+let detach:(()=>void)|undefined;
+try{
+ for(const [key,value] of Object.entries({window:win,document:{pointerLockElement:null},HTMLElement:FakeElement}))
+  Object.defineProperty(globalThis,key,{configurable:true,writable:true,value});
+ const key=(code:string,down:boolean)=>win.dispatchEvent(Object.assign(new Event(down?'keydown':'keyup',{cancelable:true}),{code,repeat:false}));
+ const tick=()=>{c.update(1/60,origin,camera,false);origin.updateFromFocus(c.positionEcef);};
+ c.spawnAt(17.5,-88.2);origin.setOrigin(c.positionEcef);c.setEnabled(true);
+ detach=c.bindInputEvents(canvas as unknown as HTMLElement);
+ assert.equal(c.togglePlayerFlight(),true);
+ key('Space',true);key('ShiftLeft',true);
+ let steps=0;
+ while(c.geodetic.altMeters<100002&&steps<60*45){tick();steps++;}
+ assert.ok(c.geodetic.altMeters>=100002&&steps<60*45,'held-key actor ascent failed: '+c.geodetic.altMeters);
+ assert.equal(c.getTelemetry().locomotion,'fly');
+ assert.ok(Math.abs(c.geodetic.latDeg-17.5)<1e-7&&Math.abs(c.geodetic.lonDeg+88.2)<1e-7);
+ console.log('PLAYER_FLIGHT_ACTOR_ASCENT',JSON.stringify({steps,simulatedSeconds:steps/60,altitudeM:c.geodetic.altMeters}));
+ // Release ascent, test high horizontal speed then verify gravity-mode exit clears it.
+ key('Space',false);key('KeyW',true);for(let i=0;i<60;i++)tick();
+ assert.ok(c.getTelemetry().speedMetersPerSec>1000);
+ key('KeyW',false);key('ShiftLeft',false);
+ assert.equal(c.togglePlayerFlight(),false);assert.equal(c.getTelemetry().speedMetersPerSec,0);
+ // A mountaintop remains a low-clearance takeoff, not an absolute-altitude boost.
+ pipe.sampleTerrain=()=>({...terrain,elevationMeters:5000});pipe.sampleElevation=()=>5000;
+ c.spawnAt(17.5,-88.2);origin.setOrigin(c.positionEcef);
+ assert.equal(c.togglePlayerFlight(),true);key('Space',true);
+ for(let i=0;i<60;i++)tick();key('Space',false);
+ assert.ok(c.geodetic.altMeters>5000&&c.geodetic.altMeters<5006);
+ assert.ok(c.getTelemetry().speedMetersPerSec<=5.001);
+}finally{
+ detach?.();c.dispose();
+ for(const [k,d] of Object.entries(globals)){if(d)Object.defineProperty(globalThis,k,d);else Reflect.deleteProperty(globalThis,k);}
+}
 console.log('Playable character flight: bounded velocity, actual body takeoff/hover, gravity return and spawn reset PASS');

@@ -8,7 +8,9 @@
  * Knowledge: artifacts/r173-index-admission-audit.md, r173-dependency-delta.md;
  * R174: compare identity immediately before each failed replacement, since a
  * successful restoration now owns a new immutable snapshot.
- * CHANGELOG.md pending R175. Status: scoped R174 candidate.
+ * R177: add R176 wall-envelope rejection to real detached/active registry tests.
+ * Knowledge: artifacts/r176-ring-envelope-audit.md; CHANGELOG v0.1.140-alpha.
+ * Status: hosted integration required.
  */
 import assert from 'node:assert/strict';
 import {buildSpatialIndex} from '../src/planet/worldCollisionIndex.ts';
@@ -44,6 +46,10 @@ for(const [lat,lon] of [[17.5,-88.2],[-33,151],[70,20]]){
   {...base,buildings:[{...building,minLat:building.maxLat+.001}]},{...base,buildings:[{...building,roofElevM:-1}]},{...base,buildings:[{...building,ring:[p(0,0),p(1,1)]}]},
   {...base,buildings:[{...building,ring:[p(0,0),p(1,1),[lat,NaN]]}]},{...base,culvertCount:-1},{...base,maxLon:181},
   {...base,strips:[{...strip,triangles:[[[lat,NaN,2],tri[1],tri[2]]]}]});
+ // A finite wall ring outside any one declared envelope edge must reject both
+ // detached preparation and active replacement, preserving existing support.
+ for(const [field,value] of [['minLat',lat-.00001],['maxLat',lat+.00001],['minLon',lon-.00001],['maxLon',lon+.00001]] as const)
+  bad.push({...base,buildings:[{...building,[field]:value}]});
  // Moderate oversized rectangle is safe to reproduce on the old index; never run an infinite loop fixture there.
  bad.push({...base,disks:[{...disk,outerRadiusM:12000}]});
  const registry=new WorldCollisionSystem();registry.registerChunk(base);

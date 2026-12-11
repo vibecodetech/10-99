@@ -8,14 +8,15 @@
  * WGS84 degrees, legacy ASL/SI metres, cell counts.
  * Public validateCollisionBundle, createCollisionCellBudget; deterministic, synchronous.
  * Canonical nonpolar chunk bounds, finite collider fields, nonnegative extents,
- * ordered intervals, finite triangle vertices; no mutation or clipping of geometry.
+ * ordered intervals, finite triangle vertices, wall ring enclosed by its bounds;
+ * no mutation or clipping of geometry.
  * Oversized/unsafe packed rectangles throw RangeError before their enumeration.
  * Provisional resource limits: 65536 cells/collider, 2000000 references/build.
  * This is not a polar/seam chart, general mesh validator or measured memory budget.
  * Tests: tests/collision-index-admission.ts, tests/collision-index-budget.ts;
  * artifacts/r173-index-admission-audit.md,
- * r173-dependency-delta.md, r174-prepared-index-audit.md; CHANGELOG.md pending R175.
- * Status: R174 scoped candidate.
+ * r173-dependency-delta.md, r174-prepared-index-audit.md, r176-ring-envelope-audit.md;
+ * CHANGELOG.md v0.1.139-alpha baseline. Status: R176 scoped candidate.
  */
 import {requireCollisionPosition,requireCollisionHeight,requireCollisionRadius} from './collisionQueryInput.ts';
 import type {CollisionBundleSnapshot} from './worldCollisionTypes.ts';
@@ -77,6 +78,11 @@ export function validateCollisionBundle(b:CollisionBundleSnapshot):void{
   for(const vertex of building.ring){
    if(!Array.isArray(vertex)||vertex.length!==2)throw new RangeError('Invalid collision ring vertex');
    requireCollisionPosition(vertex[0],vertex[1]);
+   // Wall queries and cell indexing trust this envelope. Reject contradictory
+   // metadata, retaining conservative bounds and separately indexed roof eaves.
+   if(vertex[0]<building.minLat||vertex[0]>building.maxLat||
+      vertex[1]<building.minLon||vertex[1]>building.maxLon)
+    throw new RangeError('Collision building ring outside bounds');
   }
   triangles(building.roofTriangles);
  }

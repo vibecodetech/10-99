@@ -1,7 +1,8 @@
 /**
  * File: src/character/characterController.ts — player simulation and orchestration.
  * v0.1.54: characterFlight.ts provides independent Q player flight velocity.
- * Shared ECEF integration and collision remain in this controller;
+ * R177 supplies local support/bed/water clearance to the flight policy and
+ * removes high-speed lateral momentum when exiting flight. Shared ECEF integration and collision remain in this controller;
  * tests/character-flight.ts. No developer-camera coupling or collision bypass.
  * v0.1.22-alpha: rising head uses WorldCollisionSystem.queryInteriorCeiling;
  * physical slab/ceiling query clamps upward player velocity before horizontal contact.
@@ -24,6 +25,8 @@
  * Camera sweep is presentation only; no player mutation. Solid registered envelopes
  * only, not all render geometry. Tests: camera-clearance.ts, browser smoke.
  * Knowledge: 10-99/knowledge/project_engineering_reference/artifacts/planetary-continuity.md.
+ * R177 tests: tests/player-flight-altitude.ts, tests/character-flight.ts;
+ * knowledge artifacts/r177-player-flight-audit.md; CHANGELOG v0.1.140-alpha.
  * Status: partial, full camera and locomotion acceptance pending.
  *
  * Physics operates in the local tangent East-North-Up (ENU) frame computed from
@@ -150,6 +153,8 @@ export class CharacterController {
     this.coyoteTimer=0;this.jumpBufferTimer=0;
     // Brief takeoff impulse; releasing all flight controls damps to hover.
     this.vUp=this.playerFlight?PLAYER_FLIGHT.takeoffSpeed:0;
+    // High-altitude exploration momentum must never carry into walking/falling.
+    if(!this.playerFlight){this.vEast=0;this.vNorth=0;}
     return this.playerFlight;
   }
 
@@ -413,7 +418,10 @@ export class CharacterController {
       // Flight uses the same ENU body movement and collision path as walking.
       const vertical=(this.enabled&&this.input.keys.has('Space')?1:0)-(crouching?1:0);
       const boost=this.enabled&&(this.input.keys.has('ShiftLeft')||this.input.keys.has('ShiftRight'));
-      const v=playerFlightVelocity({east:this.vEast,north:this.vNorth,up:this.vUp},wishEast,wishNorth,vertical,boost,dt);
+      // Clearance above the highest locally sampled physical boundary preserves
+      // precise flight on mountains, bridges and above water, not just at sea level.
+      const clearanceM=this.geodetic.altMeters-Math.max(groundElev,sample.elevationMeters,waterSurface);
+      const v=playerFlightVelocity({east:this.vEast,north:this.vNorth,up:this.vUp},wishEast,wishNorth,vertical,boost,dt,clearanceM);
       this.vEast=v.east;this.vNorth=v.north;this.vUp=v.up;
       this.grounded=false;this.coyoteTimer=0;this.jumpBufferTimer=0;
     }else{
