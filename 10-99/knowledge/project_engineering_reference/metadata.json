@@ -2,7 +2,7 @@
   "topic": "project_engineering_reference",
   "title": "10-99 permanent engineering reference",
   "version": "2.0",
-  "baseline": "1a7ea06f1ab757c84dfc8030711aed3a3601f2c0",
+  "baseline": "a1b0583b54b696518f146e204321d391373c7da3",
   "status": "PARTIALLY_IMPLEMENTED",
   "artifacts": [
     "README.md",
@@ -270,7 +270,11 @@
     "artifacts/r177-player-flight-audit.md",
     "artifacts/r177-validation-evidence.txt",
     "artifacts/r177-dependency-delta.md",
-    "artifacts/milestone-1-master-repair-register-r177.txt"
+    "artifacts/milestone-1-master-repair-register-r177.txt",
+    "artifacts/r178-orbit-audit.md",
+    "artifacts/r178-validation-evidence.txt",
+    "artifacts/r178-dependency-delta.md",
+    "artifacts/milestone-1-master-repair-register-r178.txt"
   ],
   "scope": "unrestricted engineering constitution, detailed technical reference and full scoped source snapshot",
   "limitations": "Static lexical map; native symbols/link edges require manual verification; semantic mapping and whole-engine precision compliance incomplete.",

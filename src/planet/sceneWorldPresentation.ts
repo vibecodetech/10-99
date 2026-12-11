@@ -14,7 +14,11 @@
  * R96: forward the actual local patch geodetic up vector to coarse cutout.
  * Tests: tests/scene-world-presentation.ts, tests/free-flight-stage.ts; knowledge
  * planetary-continuity.md, unified-construction.md, quality-register.md; CHANGELOG R93–R95.
- * Status: uncommitted candidate.
+ * R178 physical camera near plane is independent of orbital clearance;
+ * only airborne actors above a conservative 18 km clearance release street-level
+ * infrastructure demand. Maintain the actor focus and re-admit before descent.
+ * Tests scene-world-presentation.ts; artifacts/r178-orbit-audit.md.
+ * Status: candidate.
  */
 import type {PerspectiveCamera,Scene} from 'three';
 import type {AppMode,EcefVec3,GeodeticCoord,PlayerTelemetry} from '../types.ts';
@@ -55,10 +59,18 @@ export class SceneWorldPresentation {
     // The title and detached flight own camera-only demand. Pausing a physical
     // actor does not relinquish its supporting world; the truck telemetry owns
     // focus while driving. No second unbounded resident neighborhood is added.
-    const requirePhysicalSupport=appMode!=='title'&&!inFreeFlight;
-    const focus=requirePhysicalSupport?getTelemetry().geodetic:geo;
+    const actorCamera=appMode!=='title'&&!inFreeFlight;
+    const actor=actorCamera?getTelemetry():null;
+    // A street collider cannot support an actor 18 km above the sampled bed.
+    // Preserve its horizontal focus, but use normal visual residency at this
+    // clearance. Reacquire physical demand far before the low-altitude handoff.
+    const highAirborne=actor!==null&&!actor.vehicleMode&&
+      (actor.locomotion==='fly'||actor.locomotion==='fall')&&actor.altitudeAglMeters>=18_000;
+    const requirePhysicalSupport=actorCamera&&!highAirborne;
+    const focus=actor?.geodetic??geo;
     const cameraMetrics=localEnv.update(focus,origin,geo,{reviewPatch:appMode==='playing',requirePhysicalSupport});
-    syncCameraNear(camera,cameraMetrics.nearestSurfaceClearanceM);
+    // Near-plane distance is to the metre-scale body, not to the planet below.
+    syncCameraNear(camera,cameraMetrics.nearestSurfaceClearanceM,actorCamera);
     getGeodeticNormal(geo.latDeg,geo.lonDeg,this.normal);
     atmosphere.update(dt,elapsedSec,ecef,this.normal,origin,geo.altMeters,scene,cameraMetrics,camera.position);
     // Physical actors must also see the parked vehicle whose barrier they can hit.

@@ -1,3 +1,11 @@
+# R178 — current engineering increment
+
+R178 deletes independent procedural orbit skin; terrain mesh colors/normals are authoritative for presentation. Global source coastline is Natural Earth 5.1.1, with 317/317 source parity controls. Coarse terrain sampling and global elevation remain open, no physical accuracy claim.
+
+[Audit](r178-orbit-audit.md) · [Evidence](r178-validation-evidence.txt) · [Dependency delta](r178-dependency-delta.md) · [Current handoff](continuation-state.md).
+
+## Prior record
+
 # Planetary continuity — 2026-11-27 owner recording remediation
 
 **Current checkpoint:** [R138 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R138 evidence.

@@ -7,7 +7,9 @@
  * DOM EventTargets with production CharacterInput listeners for held-key ascent.
  * No real-world route acceptance; assertion failure stops release.
  * Knowledge gameplay.md, artifacts/r177-player-flight-audit.md;
- * CHANGELOG v0.1.54 and v0.1.140-alpha. Candidate.
+ * R178: verify actual close chase-camera body visibility during fast flight,
+ * origin rebases and orbit near-plane transitions. Depends on sceneCameraNear.ts.
+ * CHANGELOG v0.1.141-alpha; artifacts/r178-orbit-audit.md. Candidate.
  */
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
@@ -15,6 +17,7 @@ import {playerFlightVelocity,PLAYER_FLIGHT} from '../src/character/characterFlig
 import {CharacterController} from '../src/character/characterController.ts';
 import {GeospatialPipeline} from '../src/geospatial/geospatialPipeline.ts';
 import {FloatingOrigin} from '../src/geodesy/floatingOrigin.ts';
+import {syncCameraNear} from '../src/planet/sceneCameraNear.ts';
 import type {TerrainSample} from '../src/types.ts';
 let v={east:0,north:0,up:0};
 for(let i=0;i<120;i++)v=playerFlightVelocity(v,1,1,1,true,1/60);
@@ -50,7 +53,19 @@ try{
  for(const [key,value] of Object.entries({window:win,document:{pointerLockElement:null},HTMLElement:FakeElement}))
   Object.defineProperty(globalThis,key,{configurable:true,writable:true,value});
  const key=(code:string,down:boolean)=>win.dispatchEvent(Object.assign(new Event(down?'keydown':'keyup',{cancelable:true}),{code,repeat:false}));
- const tick=()=>{c.update(1/60,origin,camera,false);origin.updateFromFocus(c.positionEcef);};
+ // Reproduce scene simulation's exact camera/rebase ordering, then measure the
+ // actual rig and camera in the same local chart.
+ const tick=(withCamera=false)=>{
+  c.update(1/60,origin,camera,false);
+  if(withCamera)c.updateCamera(1/60,origin,camera);
+  const prev={...origin.originEcef};
+  if(origin.updateFromFocus(c.positionEcef)){
+   const dx=prev.x-origin.originEcef.x,dy=prev.y-origin.originEcef.y,dz=prev.z-origin.originEcef.z;
+   c.shiftLocalCamera(dx,dy,dz);
+   if(withCamera){camera.position.x+=dx;camera.position.y+=dy;camera.position.z+=dz;}
+  }
+  origin.ecefToLocal(c.positionEcef,c.rig.position);
+ };
  c.spawnAt(17.5,-88.2);origin.setOrigin(c.positionEcef);c.setEnabled(true);
  detach=c.bindInputEvents(canvas as unknown as HTMLElement);
  assert.equal(c.togglePlayerFlight(),true);
@@ -62,7 +77,19 @@ try{
  assert.ok(Math.abs(c.geodetic.latDeg-17.5)<1e-7&&Math.abs(c.geodetic.lonDeg+88.2)<1e-7);
  console.log('PLAYER_FLIGHT_ACTOR_ASCENT',JSON.stringify({steps,simulatedSeconds:steps/60,altitudeM:c.geodetic.altMeters}));
  // Release ascent, test high horizontal speed then verify gravity-mode exit clears it.
- key('Space',false);key('KeyW',true);for(let i=0;i<60;i++)tick();
+ key('Space',false);key('KeyW',true);
+ // A detached orbital projection would clip the entire actor. Switch to the
+ // real close camera projection, advance at full speed and test camera space.
+ syncCameraNear(camera,100000,false);assert.ok(camera.near>100);
+ syncCameraNear(camera,100000,true);assert.equal(camera.near,.22);
+ for(let i=0;i<60;i++){
+  tick(true);camera.updateMatrixWorld(true);
+  const body=c.rig.position.clone().applyMatrix4(camera.matrixWorldInverse);
+  assert.ok(camera.position.distanceTo(c.rig.position)<20,'chase arm lost body');
+  assert.ok(-body.z>camera.near&&-body.z<camera.far,'body clipped by projection');
+  const ndc=c.rig.position.clone().project(camera);
+  assert.ok(Math.abs(ndc.x)<1&&Math.abs(ndc.y)<1,'body outside chase frame');
+ }
  assert.ok(c.getTelemetry().speedMetersPerSec>1000);
  key('KeyW',false);key('ShiftLeft',false);
  assert.equal(c.togglePlayerFlight(),false);assert.equal(c.getTelemetry().speedMetersPerSec,0);

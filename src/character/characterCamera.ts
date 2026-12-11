@@ -15,7 +15,9 @@
  * Limits: sampled camera sweep, not complete render geometry or hydraulic model.
  * Invalid terrain stage rejects; caller manages runtime camera exception policy.
  * Knowledge: planetary-continuity.md, gameplay.md, quality-register.md;
- * R90 register and CHANGELOG.md. Candidate, CPU tests only.
+ * R90 register and CHANGELOG.md. R178: track actor-relative chase arm in flight;
+ * fast falling recovery bounds stale chase displacement. Tests character-flight.ts;
+ * knowledge artifacts/r178-orbit-audit.md. Candidate; browser unverified.
  */
 import * as THREE from 'three';
 import {CHARACTER_CONSTANTS} from '../constants.ts';
@@ -104,7 +106,11 @@ export class CharacterCamera {
         // Contract before damping, then check the damped position as well:
         // a previous-frame camera may lie behind a newly encountered wall.
         this.limitCameraArm(this.worldCamTarget,this.desiredCamPos,origin,view.collision);
-        if (!this.camInitialized) {
+        // Do not damp world translation of a high-speed flying body. At orbital
+        // velocities even one frame of lag exceeds the entire chase arm. Zoom
+        // remains damped; the collision-limited relative arm is still respected.
+        if (!this.camInitialized || view.locomotion==='fly' ||
+          (view.locomotion==='fall'&&this.currentCamPos.distanceTo(this.desiredCamPos)>this.camDistance)) {
           this.currentCamPos.copy(this.desiredCamPos);
           this.camInitialized = true;
         } else {

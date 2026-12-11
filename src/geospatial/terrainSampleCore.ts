@@ -5,7 +5,7 @@
  * Non-responsibilities: biome/color classification, mesh construction, rendering, acquisition.
  * Layer: L2 sampling; reads DEM and hydrology singleton stores; owns no mutable state.
  * Depends on constants.ts, types.ts, world/narcoElevationGrid.ts, channelTerrainProfile.ts,
- * narcoHydrology.ts, urbanTerrainPolicy.ts, continentData.ts and noise.ts.
+ * narcoHydrology.ts, urbanTerrainPolicy.ts, globalLandMask.ts, reliefFallback.ts and noise.ts.
  * R88: legacyTerrainSupport.ts owns provisional bed/stage classification.
  * Consumer: geospatialPipeline.ts; public sampleTerrainCore and TerrainSampleCore.
  * Units: WGS84 degrees, metres in current game datum; unit direction and dimensionless mask/noise.
@@ -20,7 +20,9 @@
  * R31: physical elevation and mapped water are independent of requested rendering LOD.
  * Preserve source DEM metres without synthetic high-detail displacement; the
  * existing provisional urban/coastal and mapped water corrections still apply.
- * Status: R31 candidate, full runtime/owner acceptance unverified.
+ * R178: archived source polygons replace hand-drawn coastline and coast noise;
+ * fallback elevation remains provisional. Tests global-land-mask.ts; KB r178-orbit-audit.md.
+ * Status: candidate, runtime/owner acceptance unverified.
   * Surface carving uses narcoHydrology.querySurfaceWaterway; buried culverts are not exposed water.
  */
 import {applyObservedDryGround} from './observedDryTerrain.ts';
@@ -31,7 +33,8 @@ import {carveChannelTerrain,usesRetainedChannelBanks} from '../world/channelTerr
 import {classifyLegacyTerrainSupport,type LegacyTerrainSupport} from '../world/legacyTerrainSupport.ts';
 import {inBelizeCityTerrainRegion} from './urbanTerrainPolicy.ts';
 import {narcoHydrology} from '../world/narcoHydrology.ts';
-import {evaluateLandMask,RELIEF_FEATURES} from './continentData.ts';
+import {evaluateLandMask} from './globalLandMask.ts';
+import {RELIEF_FEATURES} from './reliefFallback.ts';
 import {fbm3D,ridged3D,smoothstep} from './noise.ts';
 
 const DEG_TO_RAD=Math.PI/180;
@@ -58,23 +61,14 @@ export function sampleTerrainCore(latDeg:number,lonDeg:number,_highDetail:boolea
   // 2. Evaluate persistent global coastline mask (baseline + climate context)
   const maskEval = evaluateLandMask(latDeg, lonDeg);
 
-  const inBelizeSurveyBox =
-    latDeg >= 15.6 && latDeg <= 19.2 && lonDeg >= -89.4 && lonDeg <= -87.4;
-  const noiseScale = inBelizeSurveyBox ? 0.04 : 1.0;
-
-  const coastNoise =
-    (fbm3D(nx * 14.0, ny * 14.0, nz * 14.0, 3) * 0.24 +
-      fbm3D(nx * 46.0, ny * 46.0, nz * 46.0, 2) * 0.06) *
-    noiseScale;
-
   const dLatBelize = latDeg - DEFAULT_SPAWN_BELIZE.latDeg;
   const dLonBelize = lonDeg - DEFAULT_SPAWN_BELIZE.lonDeg;
   const belizeDistDeg = Math.hypot(dLatBelize, dLonBelize);
   const belizeBlend = 1.0 - smoothstep(0.032, 0.095, belizeDistDeg);
 
-  let landMask = maskEval.signedDistDeg + coastNoise * (1.0 - belizeBlend);
+  let landMask = maskEval.signedDistDeg;
   let elevationMeters: number;
-  let provenance: DataProvenance = 'embedded-real-world';
+  let provenance: DataProvenance = 'procedural-detail';
 
   // A render quality request cannot select a different physical surface.
   // The same deterministic detail field is used by fallback and urban policy;
@@ -91,7 +85,7 @@ export function sampleTerrainCore(latDeg:number,lonDeg:number,_highDetail:boolea
     provenance = 'narco-persistent-dem';
   } else {
     // Offline fallback elevation synthesis
-    if (landMask >= 0) {
+    if (maskEval.isLand) {
       const inlandFactor = smoothstep(0.0, 2.2, landMask);
       const basePlain = 10.0 + inlandFactor * 240.0;
       const rollingHills =
@@ -163,6 +157,9 @@ export function sampleTerrainCore(latDeg:number,lonDeg:number,_highDetail:boolea
       detailNoise * localReliefAmp * (1.0 - belizeBlend * 0.85);
     const microNoise = fbm3D(nx * 1800.0, ny * 1800.0, nz * 1800.0, 2);
     elevationMeters += microNoise * 0.75 * (1.0 - belizeBlend * 0.9);
+    // Synthetic relief must not invent islands or cut through source land.
+    // Only fallback heights are constrained; DEM and mapped hydrology remain authoritative.
+    elevationMeters=maskEval.isLand?Math.max(.05,elevationMeters):Math.min(-.05,elevationMeters);
   }
 
   // 3. Authoritative OSM Coastline & Waterway Hydrological Alignment

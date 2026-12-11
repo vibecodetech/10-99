@@ -78,7 +78,7 @@ export function makeTileId(key: TerrainTileKey): string {
 /**
  * Generates a single WGS84 Cube-Sphere terrain tile geometry with:
  * - Relative-To-Center (RTE) 64-bit ECEF origin for sub-millimetre 32-bit float precision
- * - Per-vertex unit ECEF direction (`aUnitDir`) for seam-free orbital satellite texture sampling
+ * - Per-vertex unit ECEF direction (`aUnitDir`) for the geodetic local-patch hemisphere gate
  * - Outward-wound downward perimeter skirts compatible with FrontSide culling (eliminating
  *   double-sided backface bleed-through and coastal z-fighting)
  * - Biome vertex colors + optional LOD heat tint

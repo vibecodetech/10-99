@@ -1,3 +1,11 @@
+# R178 — current engineering increment
+
+R178 explicit early commit v0.1.141-alpha on engineering/smoke-remediation; no main promotion. Prior deployment exact R177 success. Release gates retained. Cadence reset R179–R182 uncommitted, R183 scheduled commit.
+
+[Audit](r178-orbit-audit.md) · [Evidence](r178-validation-evidence.txt) · [Dependency delta](r178-dependency-delta.md) · [Current handoff](continuation-state.md).
+
+## Prior record
+
 # R177 — Current playable flight and release handoff
 
 R177 owner-authorized early release v0.1.140-alpha on exact R176 staged tree 0d176e0183fd8b2a086fe70ea72159bd70735779, parent R175 1a7ea06f1ab757c84dfc8030711aed3a3601f2c0. R176 recovery checksums 11/11 and scoped fixtures 62/62 PASS fresh. R177 actual policy baseline 18/40 failures, repaired 40/40 PASS. Shared playable-character local clearance above highest bed, physical support or water stage; original horizontal 12/24 and vertical 5 m/s through 15 m clearance, then .5 per second gain (1 with Shift) capped at 6000/12000 m/s per horizontal magnitude and vertical component. Fixed-step damping, stale speed limiting, lateral reset on flight exit. 60 Hz flat reference ascent to 100 km clearance: normal 32.8167 s, Shift 19.1167 s, descent to .08766 m in 18.15 s. Not browser timing. Supplemental TS5.8.3 policy-only strict PASS; test typecheck blocked by local missing Node type declarations. Added real held-key character fixture and R176 registry transaction controls to geometry runner; full pinned application, integration, build and browser NOT RUN locally. R175 hosted exact 218/218 geometry and 5382 world records PASS. Full R177 hosted gate retained, no deployment claimed at preparation. Library executable recovery denied and direct Git DNS blocked. No dependency/L2 changes. Strict precision remains historical FAIL/BLOCKED; source registry 5/20; milestone 8/139 partial, 0/139 formal; 118 aliases. Owner early commit resets cadence, R178–R181 four uncommitted rounds, R182 next scheduled commit if no earlier owner instruction. Verify hosted exact build, actual actor and registry integration before proceeding. No ETA or owner acceptance.

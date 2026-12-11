@@ -1,5 +1,17 @@
 # 10-99 game changelog
 
+## [0.1.141-alpha] — 2026-12-11
+
+- R178: replace hand-authored global land polygons and coastline perturbation with archived Natural Earth 5.1.1 1:10m source coordinates, native binary64 indexed land/water queries, deterministic offline reconstruction and project-owned generated payload. Preserve detailed Belize DEM/hydrology precedence.
+- R178: remove the procedural orbital texture baker and satellite-style albedo/normal/specular/night overrides. Render streamed WGS84 terrain geometry using sampled vertex colors and geometry normals; retain local water handoff and physical patch cutout.
+- R178: separate physical camera projection from detached inspection, remove high-speed chase lag, release forced street-chunk residency for airborne actors at 18 km clearance, and preserve actor focus and descending re-admission.
+- Double maximum playable flight targets to 12 km/s normal and 24 km/s boosted per horizontal/vertical axis. Preserve near-ground precision and existing Q/Space/Shift controls.
+- Third-person flight camera retains a 0.22 m near plane and follows the actor-relative arm instead of trailing hundreds of metres at high speed; actual rendered character visibility awaits browser verification.
+- Remove the fabricated orbital skin; orbit and ground now use the same terrain source classification. Natural Earth is generalized coastline data, not complete measured elevations or exact canal geometry.
+- R177 hosted build passed 219/219 geometry suites and deployed v0.1.140-alpha. R178 fresh local exact-source flight 40/40 and camera policy 23/23 passed; independent source-index parity 317/317 passed. Full hosted release, generated archive reproducibility, shader execution, actor frustum and user smoke must pass separately.
+- Global measured relief/bathymetry, narrow inland waterways, coarse mesh shoreline interpolation, high-speed swept collision, streaming timeouts and strict numeric precision remain open. Provisional fallback elevations are explicitly classified as synthetic.
+- [Release audit](10-99/knowledge/project_engineering_reference/artifacts/r178-orbit-audit.md).
+
 ## [0.1.140-alpha] — 2026-12-11
 
 - R176: reject wall rings outside their collision envelope before index allocation, retaining conservative bounds and separately indexed roof eaves.

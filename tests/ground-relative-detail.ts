@@ -21,7 +21,6 @@ import {cameraTerrainMetrics} from '../src/world/cameraTerrainMetrics.ts';
 import {desiredCameraNear} from '../src/planet/sceneCameraNear.ts';
 import {FloatingOrigin} from '../src/geodesy/floatingOrigin.ts';
 import {geodeticToEcef,getGeodeticNormal} from '../src/geodesy/wgs84.ts';
-import type {BakedEarthTextures} from '../src/planet/earthTextureBaker.ts';
 import type {GeodeticCoord} from '../src/types.ts';
 const origin=new FloatingOrigin(),focus:GeodeticCoord={latDeg:27,lonDeg:86,altMeters:5002};
 const cameraGeo={latDeg:27.001,lonDeg:86.002,altMeters:5002};
@@ -38,8 +37,7 @@ const fixture={pipeline:{samplePhysicalTerrain:(lat:number,lon:number)=>{assert.
 const env=Object.assign(Object.create(LocalEnvironment.prototype),fixture) as LocalEnvironment;
 const atmosphere=new AtmosphereSystem(true),scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera();
-const baked:BakedEarthTextures={albedoMap:texture,normalMap:texture,specularMaskMap:texture,nightLightsMap:texture,dispose:()=>{}} as BakedEarthTextures;
-const {material,uniforms}=createTerrainMaterial(baked);
+const {material,uniforms}=createTerrainMaterial();
 const terrain=Object.assign(Object.create(TerrainQuadtree.prototype),{shaderUniforms:uniforms}) as TerrainQuadtree;
 const sun=new THREE.Vector3(0,0,1),records:unknown[]=[];
 try{
@@ -66,6 +64,8 @@ try{
  const shader={uniforms:{},vertexShader:'#include <common>\n#include <begin_vertex>\n#include <project_vertex>',fragmentShader:'#include <common>\n#include <clipping_planes_fragment>\n#include <color_fragment>\n#include <roughnessmap_fragment>\n#include <normal_fragment_maps>'};
  material.onBeforeCompile(shader as Parameters<typeof material.onBeforeCompile>[0],{} as THREE.WebGLRenderer);
  assert.match(shader.vertexShader,/smoothstep\(700\.0, 1400\.0, uCamAlt\)/);assert.match(shader.fragmentShader,/max\(uCamAgl, vTerrainViewDist \* 0\.45\)/);
+ assert.doesNotMatch(shader.fragmentShader,/uSat|orbitalBlend|textureGrad|satRidged/);
+ assert.match(shader.fragmentShader,/diffuseColor\.rgb/);
  const before=uniforms.uCamAgl.value;assert.throws(()=>terrain.syncRenderState(sun,0,{absoluteAltitudeM:5000,altitudeAglM:NaN},null,0),RangeError);assert.equal(uniforms.uCamAgl.value,before);
  bed=NaN;const clip=patchClip.value;assert.throws(()=>env.update(focus,origin,cameraGeo,{reviewPatch:false,requirePhysicalSupport:false}),RangeError);assert.equal(patchClip.value,clip);
 }finally{material.dispose();texture.dispose();atmosphere.dispose();}

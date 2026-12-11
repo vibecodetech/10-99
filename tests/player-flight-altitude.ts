@@ -6,7 +6,8 @@
  * Deterministic ascent/descent simulation, explicit failure; no IO except evidence.
  * Tests actual speed policy, not real-world aviation or browser acceptance.
  * Knowledge: artifacts/r177-player-flight-audit.md; CHANGELOG v0.1.140-alpha.
- * Status: scoped engineering regression.
+ * R178 asserts exact doubled caps (not just upper bounds); preserves existing controls.
+ * Status: scoped engineering regression; artifacts/r178-orbit-audit.md.
  */
 import assert from 'node:assert/strict';
 import {playerFlightVelocity,PLAYER_FLIGHT} from '../src/character/characterFlight.ts';
@@ -27,8 +28,8 @@ for(const clearance of [-100,0,5,15])for(const boost of [false,true]){
 const heights=[15,50,100,1000,10000,100000];
 for(const boost of [false,true]){
  for(let i=1;i<heights.length;i++)check('monotonic '+boost+' '+heights[i],()=>assert.ok(steady(heights[i],boost).up>steady(heights[i-1],boost).up));
- check('finite capped normal/boost',()=>assert.ok(steady(1e9,boost).up<=(boost?12000:6000)));
- check('finite capped horizontal',()=>assert.ok(Math.hypot(steady(1e9,boost,1,1,0).east,steady(1e9,boost,1,1,0).north)<=(boost?12000:6000)));
+ check('exact doubled vertical cap',()=>assert.ok(Math.abs(steady(1e9,boost).up-(boost?24000:12000))<1e-7));
+ check('exact doubled horizontal cap',()=>assert.ok(Math.abs(Math.hypot(steady(1e9,boost,1,1,0).east,steady(1e9,boost,1,1,0).north)-(boost?24000:12000))<1e-7));
 }
 check('boost speeds high ascent',()=>assert.ok(steady(1000,true).up>steady(1000,false).up));
 check('descent uses same magnitude',()=>assert.ok(Math.abs(steady(1000,false,0,0,-1).up+steady(1000,false).up)<1e-8));

@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "source": "Natural Earth",
+  "version": "5.1.1",
+  "scale": "1:10m cartographic land polygons",
+  "rights": "Public domain per https://www.naturalearthdata.com/about/terms-of-use/",
+  "sourceRepository": "https://github.com/nvkelso/natural-earth-vector",
+  "sourceTree": "9380cca83db5f9aef52d5e762765100745f84b27",
+  "sourcePath": "geojson/ne_10m_land.geojson",
+  "sourceGitBlobSha": "2d76878175b8054acd9c5a52917ee9ea59a36fc5",
+  "sourceBytes": 10157965,
+  "archive": "Concatenate ordered parts as raw UTF-8 bytes; verify Git SHA-1 and compute SHA-256 before construction.",
+  "parts": [
+    {
+      "path": "10-99/sources/natural_earth/v5.1.1/ne_10m_land.geojson.part-00",
+      "bytes": 720000,
+      "gitBlobSha": "8bc6fe35213f94fe85ce7aae9d2093113d948cb0"
+    },
+    {
+      "path": "10-99/sources/natural_earth/v5.1.1/ne_10m_land.geojson.part-01",
+      "bytes": 720000,
+      "gitBlobSha": "2195e5b7c0a912bcb39b448867df3e18f9fc948c"
+    },
+    {
+      "path": "10-99/sources/natural_earth/v5.1.1/ne_10m_land.geojson.part-02",
+      "bytes": 720000,
+      "gitBlobSha": "160811a1b800f10ed594f0d192e20f3fc0adab0b"
+    },
+    {
+      "path": "10-99/sources/natural_earth/v5.1.1/ne_10m_land.geojson.part-03",
+      "bytes": 720000,
+      "gitBlobSha": "7c01ccca5ea5483ba669e0587eb6eff889f747b2"
+    },
+    {
+      "path": "10-99/sources/natural_earth/v5.1.1/ne_10m_land.geojson.part-04",
+      "bytes": 720000,
+      "gitBlobSha": "3a9001777332b0fe3ee19681388354879e0b8178"
+    },
+    {
+      "path": "10-99/sources/natural_earth/v5.1.1/ne_10m_land.geojson.part-05",
+      "bytes": 720000,
+      "gitBlobSha": "597193c17bf375e24d7b2c438fa71778a3fabca7"
+    },
+    {
+      "path": "10-99/sources/natural_earth/v5.1.1/ne_10m_land.geojson.part-06",
+      "bytes": 720000,
+      "gitBlobSha": "72a46c3f88e7d281ee84ed7f95452ab9bf568145"
+    },
+    {
+      "path": "10-99/sources/natural_earth/v5.1.1/ne_10m_land.geojson.part-07",
+      "bytes": 720000,
+      "gitBlobSha": "54e3fa9cf0578cd93887f619425fef4e610dc93f"
+    },
+    {
+      "path": "10-99/sources/natural_earth/v5.1.1/ne_10m_land.geojson.part-08",
+      "bytes": 720000,
+      "gitBlobSha": "832e9e7ce5256b3d24f72dc2d492c7595dcdd432"
+    },
+    {
+      "path": "10-99/sources/natural_earth/v5.1.1/ne_10m_land.geojson.part-09",
+      "bytes": 720000,
+      "gitBlobSha": "1ec83d16ae26314d4a4da66a1b05ce2acc8cd195"
+    },
+    {
+      "path": "10-99/sources/natural_earth/v5.1.1/ne_10m_land.geojson.part-10",
+      "bytes": 720000,
+      "gitBlobSha": "3b97712d69031858457ae2c2018650d75257acc4"
+    },
+    {
+      "path": "10-99/sources/natural_earth/v5.1.1/ne_10m_land.geojson.part-11",
+      "bytes": 720000,
+      "gitBlobSha": "460bdf5a9751af24de87598df7d7a322b3c6f63f"
+    },
+    {
+      "path": "10-99/sources/natural_earth/v5.1.1/ne_10m_land.geojson.part-12",
+      "bytes": 720000,
+      "gitBlobSha": "359106cdffa80dfaf262168c2476c2f5b61c076f"
+    },
+    {
+      "path": "10-99/sources/natural_earth/v5.1.1/ne_10m_land.geojson.part-13",
+      "bytes": 720000,
+      "gitBlobSha": "24fca9703f108a93d36116e270c10658c9ce32ff"
+    },
+    {
+      "path": "10-99/sources/natural_earth/v5.1.1/ne_10m_land.geojson.part-14",
+      "bytes": 77965,
+      "gitBlobSha": "d262bd3393f8b7ab41add83ce7dec443ccc0d78f"
+    }
+  ]
+}

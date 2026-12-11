@@ -2,6 +2,15 @@
 
 Companion to [overall release history](CHANGELOG.md) and [backend/engine changelog](CHANGELOG_BACKEND.md). Record only actual shipped or staged changes to playable world assets, rendering, controls, UI, character, vehicles, collision, streaming behavior or other observable mechanics. Each new entry must identify status (staged, deployed, runtime verified, owner accepted), actual affected locations/mechanics and reproducible smoke steps where applicable. Backend-only work must be explicitly labeled, never described as a new visual fix.
 
+## [0.1.141-alpha] — 2026-12-11 (R178)
+
+- Double maximum playable flight targets to 12 km/s normal and 24 km/s boosted per horizontal/vertical axis. Preserve near-ground precision and existing Q/Space/Shift controls.
+- Third-person flight camera retains a 0.22 m near plane and follows the actor-relative arm instead of trailing hundreds of metres at high speed; actual rendered character visibility awaits browser verification.
+- Remove the fabricated orbital skin; orbit and ground now use the same terrain source classification. Natural Earth is generalized coastline data, not complete measured elevations or exact canal geometry.
+- R177 hosted build passed 219/219 geometry suites and deployed v0.1.140-alpha. R178 fresh local exact-source flight 40/40 and camera policy 23/23 passed; independent source-index parity 317/317 passed. Full hosted release, generated archive reproducibility, shader execution, actor frustum and user smoke must pass separately.
+- Global measured relief/bathymetry, narrow inland waterways, coarse mesh shoreline interpolation, high-speed swept collision, streaming timeouts and strict numeric precision remain open. Provisional fallback elevations are explicitly classified as synthetic.
+- [Release audit](10-99/knowledge/project_engineering_reference/artifacts/r178-orbit-audit.md).
+
 ## [0.1.140-alpha] — 2026-12-11 (R176–R177)
 
 - Playable character accelerates progressively above 15 m local clearance. Press Q to toggle, Space to ascend, Ctrl/C to descend, WASD to move and hold Shift for faster high-altitude flight. Developer camera unchanged.

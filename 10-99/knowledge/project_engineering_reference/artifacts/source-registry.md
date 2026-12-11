@@ -1,3 +1,11 @@
+# R178 — current engineering increment
+
+New separate Natural Earth 5.1.1 public-domain archive [manifest](../../../sources/natural_earth/v5.1.1/manifest.json): original source Git blob 2d76878175b8054acd9c5a52917ee9ea59a36fc5, 10157965 bytes, 15/15 part identity verified. L2 index committed; offline exact regeneration gate. Existing 20-entry Belize registry remains historical 5 verified/15 blocked; do not conflate.
+
+[Audit](r178-orbit-audit.md) · [Evidence](r178-validation-evidence.txt) · [Dependency delta](r178-dependency-delta.md) · [Current handoff](continuation-state.md).
+
+## Prior record
+
 # R133 — Source recovery and preservation registry
 
 ## R159 — historical backup paths after relocation

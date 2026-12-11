@@ -2,6 +2,15 @@
 
 Companion to [overall release history](CHANGELOG.md) and [player-visible changelog](CHANGELOG_FRONTEND.md). This ledger includes offline construction, native engine, simulation, persistence, networking and validation changes. Internal improvements do not establish visual or physical acceptance. Staged entries are not deployed.
 
+## [0.1.141-alpha] — 2026-12-11 (R178)
+
+- R178: replace hand-authored global land polygons and coastline perturbation with archived Natural Earth 5.1.1 1:10m source coordinates, native binary64 indexed land/water queries, deterministic offline reconstruction and project-owned generated payload. Preserve detailed Belize DEM/hydrology precedence.
+- R178: remove the procedural orbital texture baker and satellite-style albedo/normal/specular/night overrides. Render streamed WGS84 terrain geometry using sampled vertex colors and geometry normals; retain local water handoff and physical patch cutout.
+- R178: separate physical camera projection from detached inspection, remove high-speed chase lag, release forced street-chunk residency for airborne actors at 18 km clearance, and preserve actor focus and descending re-admission.
+- R177 hosted build passed 219/219 geometry suites and deployed v0.1.140-alpha. R178 fresh local exact-source flight 40/40 and camera policy 23/23 passed; independent source-index parity 317/317 passed. Full hosted release, generated archive reproducibility, shader execution, actor frustum and user smoke must pass separately.
+- Global measured relief/bathymetry, narrow inland waterways, coarse mesh shoreline interpolation, high-speed swept collision, streaming timeouts and strict numeric precision remain open. Provisional fallback elevations are explicitly classified as synthetic.
+- [Release audit](10-99/knowledge/project_engineering_reference/artifacts/r178-orbit-audit.md).
+
 ## [0.1.140-alpha] — 2026-12-11 (R176–R177)
 
 - R176: reject wall rings outside their collision envelope before index allocation, retaining conservative bounds and separately indexed roof eaves.

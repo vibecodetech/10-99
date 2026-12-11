@@ -250,7 +250,6 @@ export class EarthSceneScript extends xb.Script {
             this.pipeline,
             this.origin,
             this.collectDiagnostics(),
-            this.terrain.getEarthTextureDimensions(),
             this.localEnv.getCollisionSystem(),
             this.freeFlight.isActive()||this.truck.isDriving() ? null : this.character.getLastSurfaceSample(),
             this.freeFlight.isActive()||this.truck.isDriving() ? null : this.localEnv.probeVisibleSupport(this.character.geodetic, this.origin),

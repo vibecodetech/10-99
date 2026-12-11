@@ -13,7 +13,7 @@
  *   - Display the toggleable Location Dossier (`I`) with zero external calls.
  * Dependencies:
  *   - `./internalMapRenderer.ts`, `../geospatial/geospatialPipeline.ts`,
- *     `../geospatial/continentData.ts`, `../world/narcoWorldRepo.ts`,
+ *     `../geospatial/globalLandMask.ts`, `../world/narcoWorldRepo.ts`,
  *     `../types.ts`.
  * Invariants:
  *   - ZERO external map tile requests; never shows HTTP 403 error tiles.
@@ -22,7 +22,7 @@
  */
 
 import {DEFAULT_SPAWN_BELIZE} from '../constants.ts';
-import {evaluateLandMask} from '../geospatial/continentData.ts';
+import {evaluateLandMask} from '../geospatial/globalLandMask.ts';
 import {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
 import {
   GeodeticCoord,
@@ -342,9 +342,9 @@ export class MinimapView {
       const approxM = Math.max(5, Math.abs(mask.signedDistDeg) * METERS_PER_DEG_LAT);
       this.coastValueEl.textContent =
         elev < 0 && mask.signedDistDeg < 0
-          ? `Offshore ${formatDist(approxM)}`
+          ? `Offshore ≈${formatDist(approxM)}${mask.distanceCapped?' (capped)':''}`
           : approxM < 120
-            ? `Coast ${Math.round(approxM)} m`
+            ? `Coast ≈${Math.round(approxM)} m`
             : `Land ${Math.max(0, Math.round(elev))} m ASL`;
     }
 

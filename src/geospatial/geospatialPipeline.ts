@@ -19,7 +19,7 @@
  * Dependencies:
  *   - `../world/narcoElevationGrid.ts`, `../world/narcoHydrology.ts`,
  *     `../world/channelTerrainProfile.ts` (shared retained-bank/bed contract).
- *     `../world/narcoWorldRepo.ts`, `./biomeClassifier.ts`, `./continentData.ts`.
+ *     `../world/narcoWorldRepo.ts`, `./biomeClassifier.ts`, `./terrainSampleCore.ts` (source coastline and provisional relief).
  * v0.1.39: separate DEM revision for national tile refresh and local elevated
  * river stages from narcoHydrology.ts, not absolute sea level.
  * R93: samplePhysicalTerrain exposes the same bed/stage without biome work; consumers

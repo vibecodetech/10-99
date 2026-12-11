@@ -41,7 +41,6 @@ export function runPlanetVerificationSuite(
   pipeline: GeospatialPipeline,
   origin: FloatingOrigin,
   streaming: StreamingDiagnostics,
-  earthTexDims?: {width: number; height: number},
   collision?: WorldCollisionSystem,
   surfaceSample?: SurfaceCollisionSample | null,
   renderedElevM?: number | null,
@@ -231,24 +230,25 @@ export function runPlanetVerificationSuite(
   // 10. 10-99 Layer 2 Persistent Belize Repository & Binary DEM
   const belizeRegion = narcoWorldRepo.getBelizeRegion();
   const demGrids = pipeline.getPersistentDemGridCount();
-  const texW = earthTexDims?.width ?? 0;
-  const texH = earthTexDims?.height ?? 0;
   const repoPass =
     Boolean(belizeRegion) &&
     belizeRegion!.constructionStatus === 'READY' &&
     belizeRegion!.counts.chunks > 0 &&
-    demGrids >= 1 &&
-    texW >= 512 &&
-    texH >= 256;
+    belizeRegion!.counts.roads > 0 &&
+    belizeRegion!.counts.buildings > 0 &&
+    demGrids >= 1;
   results.push({
     id: 'narco-layer2-belize',
     title: '10-99 Layer 2 Persistent Belize World & Binary DEM',
     status: repoPass ? 'PASS' : 'FAIL',
     measured: belizeRegion
-      ? `${belizeRegion.counts.chunks} chunks · ${belizeRegion.counts.roads} roads · ${belizeRegion.counts.buildings} bldgs · ${demGrids} binary DEMs · ${texW}×${texH} orbital`
-      : `Manifest loading · ${demGrids} DEMs · ${texW}×${texH} orbital`,
-    expected: 'READY Belize manifest, >0 chunks/roads/buildings, >=1 binary DEM, >=512×256 orbital',
+      ? `${belizeRegion.counts.chunks} chunks · ${belizeRegion.counts.roads} roads · ${belizeRegion.counts.buildings} bldgs · ${demGrids} binary DEMs`
+      : `Manifest loading · ${demGrids} DEMs`,
+    expected: 'READY Belize manifest, >0 chunks/roads/buildings, >=1 binary DEM',
   });
+
+  // A coastline dataset is not evidence that all global terrain elevations are measured.
+  results.push({id:'orbital-source-coverage',title:'Global physical terrain source coverage',status:'NOT_VERIFIED',measured:'Natural Earth 5.1.1 coastline; global DEM incomplete; no orbital texture',expected:'Measured, datum-qualified terrain and validated geometry at every LOD'});
 
   // 11. Physical Infrastructure, Solid Building Colliders & Visual/Collider Parity
   if (collision) {

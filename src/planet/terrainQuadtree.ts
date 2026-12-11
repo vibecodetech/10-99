@@ -4,7 +4,7 @@
  * Responsibilities: tile cache, culling, mesh lifecycle and material state.
  * Non-responsibilities: physical player coordinates, source acquisition.
  * Layer/state: L3; owns tile cache, frontier and render material.
- * Depends on: terrainTile.ts, terrainBufferStorage.ts, terrainCoverage.ts, terrainMaterial.ts, earthTextureBaker.ts,
+ * Depends on: terrainTile.ts, terrainBufferStorage.ts, terrainCoverage.ts, terrainMaterial.ts,
  * ../world/streaming/residentVictim.ts,
  * ../geodesy/wgs84.ts, ../geodesy/floatingOrigin.ts, ../geospatial/geospatialPipeline.ts,
  * ../geospatial/urbanTerrainPolicy.ts, ../constants.ts, ../types.ts, three.
@@ -51,7 +51,6 @@ import {
 } from '../geodesy/wgs84.ts';
 import {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
 import {EcefVec3} from '../types.ts';
-import {BakedEarthTextures, bakeOfflineEarthTextures} from './earthTextureBaker.ts';
 import {
   buildTerrainTile,
   BuiltTerrainTile,
@@ -80,9 +79,7 @@ const BUILDS_PER_FRAME = 10;
  * (level 0, ~10,000 km) down to street-adjacent patches (level 13, ~1.2 km).
  *
  * Orbital & Ground Visual Upgrades:
- * - Seam-free spherical projection of offline baked satellite albedo, 3D Sobel
- *   topographic relief normals, ocean specular glint mask, night-side city lights,
- *   and drifting cloud shadows from space.
+ * - R178: source-derived terrain vertex colors, no orbital texture or fake relief.
  * - FrontSide culling with outward-wound skirts (zero backface bleed-through).
  * - Analytical circular local-patch cutout (`uLocalCutoutCenter/Radius`) so
  *   quadtree tiles never overlap or z-fight with LocalEnvironment's micro-terrain.
@@ -95,7 +92,6 @@ export class TerrainQuadtree extends THREE.Group {
   private readonly activeMeshes = new Map<string, THREE.Mesh>();
   private readonly buildQueue: TerrainTileKey[] = [];
   private readonly queuedIds = new Set<string>();
-  private readonly earthTextures: BakedEarthTextures;
   private readonly material: THREE.MeshStandardMaterial;
   private readonly shaderUniforms: TerrainShaderUniforms;
 
@@ -133,10 +129,9 @@ export class TerrainQuadtree extends THREE.Group {
     this.name = 'WGS84TerrainQuadtree';
     this.maxLodLevel = isSoftwareGl ? 9 : MAX_LOD_LEVEL;
     this.defaultBuildsPerFrame = isSoftwareGl ? 3 : BUILDS_PER_FRAME;
-    this.earthTextures = bakeOfflineEarthTextures(pipeline, isSoftwareGl);
 
     // Shader presentation is independently maintained from terrain residency.
-    const render=createTerrainMaterial(this.earthTextures);
+    const render=createTerrainMaterial();
     this.shaderUniforms=render.uniforms;
     this.material=render.material;
 
@@ -188,13 +183,13 @@ export class TerrainQuadtree extends THREE.Group {
   }
 
   /**
-   * Synchronizes orbital lighting, time, camera altitude, and the LocalEnvironment
+   * Synchronizes camera altitude and the LocalEnvironment
    * circular cutout window with its geodetic up vector, so the same footprint
    * remains applicable on mountains (R96; tests/local-terrain-surface.ts).
    */
   syncRenderState(
-    sunDir: THREE.Vector3,
-    elapsedSec: number,
+    _sunDir: THREE.Vector3, // retained caller contract; lighting is scene-owned
+    _elapsedSec: number,
     viewHeight: {absoluteAltitudeM:number;altitudeAglM:number},
     localCutoutCenter: THREE.Vector3 | null,
     localCutoutRadius: number,
@@ -209,8 +204,6 @@ export class TerrainQuadtree extends THREE.Group {
       (localCutoutRadius>1&&(!localCutoutCenter||!localCutoutUp||
        ![...localCutoutCenter.toArray(),...localCutoutUp.toArray()].every(Number.isFinite)||Math.abs(localCutoutUp.lengthSq()-1)>1e-6)))
       throw new RangeError('Invalid local terrain cutout');
-    this.shaderUniforms.uSunDir.value.copy(sunDir);
-    this.shaderUniforms.uTime.value = elapsedSec;
     this.shaderUniforms.uCamAlt.value = viewHeight.absoluteAltitudeM;
     this.shaderUniforms.uCamAgl.value = viewHeight.altitudeAglM;
     this.shaderUniforms.uUrbanWaterHandoff.value=urbanWaterHandoff?1:0;
@@ -221,10 +214,6 @@ export class TerrainQuadtree extends THREE.Group {
     } else {
       this.shaderUniforms.uLocalCutoutRadius.value = 0;
     }
-  }
-
-  getEarthTextureDimensions(): {width: number; height: number} {
-    return {width: this.earthTextures.width, height: this.earthTextures.height};
   }
 
   clearTileCache(): void {
@@ -495,7 +484,6 @@ export class TerrainQuadtree extends THREE.Group {
 
   dispose(): void {
     this.clearTileCache();
-    this.earthTextures.dispose();
     this.material.dispose();
   }
 }

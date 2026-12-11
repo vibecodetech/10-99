@@ -7,18 +7,19 @@
  * fixed-step seconds. Explicit fictional exploration, not realistic human or orbital physics.
  * Preserve near-surface 12/24 m/s horizontal and 5 m/s vertical, then increase
  * continuously with clearance above the highest local support/bed/water stage.
- * Normal/boost per-axis limits 6000/12000 m/s; clamp stale momentum when clearance
+ * Normal/boost per-axis limits 12000/24000 m/s (R178 owner-requested); clamp stale momentum when clearance
  * falls. Exponential response on admitted velocity; dt=0 leaves state untouched.
  * CharacterController retains WGS84 integration, collision and gravity on exit.
  * No developer camera, teleport, world scaling or collision bypass; no IO.
  * Finite input required; invalid values/overflow throw. Not continuous swept collision
  * or a performance guarantee; abrupt changes in terrain can still require caller recovery.
  * Knowledge: artifacts/r177-player-flight-audit.md, gameplay.md; CHANGELOG v0.1.140-alpha.
- * Status: R177 candidate; hosted integration and owner acceptance separate.
+ * R178 owner cap update; tests/player-flight-altitude.ts; artifacts/r178-orbit-audit.md.
+ * Status: candidate; hosted integration and owner acceptance separate.
  */
 export type FlightVelocity={east:number;north:number;up:number};
 export const PLAYER_FLIGHT={speed:12,boostSpeed:24,verticalSpeed:5,response:8,takeoffSpeed:5,
- clearanceThresholdM:15,clearanceGainPerSec:.5,maxSpeed:6000,maxBoostSpeed:12000} as const;
+ clearanceThresholdM:15,clearanceGainPerSec:.5,maxSpeed:12000,maxBoostSpeed:24000} as const;
 
 /** Limit horizontal magnitude without changing heading; normalize before scaling. */
 function boundedHorizontal(east:number,north:number,limit:number):[number,number]{

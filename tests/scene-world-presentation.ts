@@ -7,7 +7,9 @@
  * R94 camera geodetic contract and explicit AGL render/vehicle admission.
  * Each frame changes sample availability during hydration and checks order/identity;
  * deterministic assertions propagate. R93 register, planetary-continuity.md, CHANGELOG.
- * R96 asserts the actual patch up-vector contract. Status: uncommitted candidate.
+ * R96 asserts the actual patch up-vector contract. R178 exercises near-plane
+ * mode handoff and high-airborne demand without changing parked actor ownership.
+ * Knowledge artifacts/r178-orbit-audit.md. Status: candidate.
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -46,7 +48,16 @@ expectedFocus=cameraGeo;expectedActor=false;expectedTruck=false;presenter.update
 clearance=5000;cameraGeo.altMeters=5109;expectedFocus=playerGeo;expectedActor=true;expectedDemand=true;expectedTruck=true;expectedVisible=true;
 presenter.update({...base,cameraEcef:geodeticToEcef(cameraGeo.latDeg,cameraGeo.lonDeg,cameraGeo.altMeters),inFreeFlight:false});assert.deepEqual(calls.splice(0),sequence);
 expectedFocus=cameraGeo;expectedActor=false;expectedTruck=false;expectedVisible=false;expectedSpeed=2;
-presenter.update({...base,cameraEcef:geodeticToEcef(cameraGeo.latDeg,cameraGeo.lonDeg,cameraGeo.altMeters),inFreeFlight:true});assert.deepEqual(calls,sequence);
+presenter.update({...base,cameraEcef:geodeticToEcef(cameraGeo.latDeg,cameraGeo.lonDeg,cameraGeo.altMeters),inFreeFlight:true});assert.deepEqual(calls.splice(0),sequence);
+// Airborne actor at orbital clearance retains its focus and close camera, but
+// releases forced street-detail residency. Descent reacquires it before ground.
+telemetry.locomotion='fly';telemetry.altitudeAglMeters=100000;clearance=100000;
+cameraGeo.altMeters=100109;expectedFocus=playerGeo;expectedActor=false;expectedTruck=false;expectedVisible=true;expectedSpeed=3;
+presenter.update({...base,cameraEcef:geodeticToEcef(cameraGeo.latDeg,cameraGeo.lonDeg,cameraGeo.altMeters),inFreeFlight:false});
+assert.equal(camera.near,.22);assert.deepEqual(calls.splice(0),sequence);
+telemetry.altitudeAglMeters=17999;clearance=17999;cameraGeo.altMeters=18108;expectedActor=true;expectedTruck=true;
+presenter.update({...base,cameraEcef:geodeticToEcef(cameraGeo.latDeg,cameraGeo.lonDeg,cameraGeo.altMeters),inFreeFlight:false});
+assert.equal(camera.near,.22);assert.deepEqual(calls.splice(0),sequence);
 // Ensure the real script's update path delegates once before reading revisions; the
 // original regression moved hydration into init instead of the frame path.
 const source=fs.readFileSync('src/planet/earthSceneScript.ts','utf8'),frame=source.slice(source.indexOf('  update(): void {'),source.indexOf('  private pushLiveHudSnapshot'));

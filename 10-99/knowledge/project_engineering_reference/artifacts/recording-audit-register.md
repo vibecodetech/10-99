@@ -1,3 +1,11 @@
+# R178 — current engineering increment
+
+R178 two owner videos: new missing-body and coastline distortion, prior speed improvement acknowledged. See exact hashes and sampled observations in audit; A07/A10/A12 remain partial, new camera policy and streaming demand implemented, browser acceptance open.
+
+[Audit](r178-orbit-audit.md) · [Evidence](r178-validation-evidence.txt) · [Dependency delta](r178-dependency-delta.md) · [Current handoff](continuation-state.md).
+
+## Prior record
+
 # Full recording audit register — 118 tracked requirements
 
 [Hub](../README.md) · [Planetary continuity and exact evidence](planetary-continuity.md). Scope derived from the owner recording audit, 2026-11-27. Items mix observed defects, hypotheses and quality targets. No owner acceptance or complete closure asserted. Source references are subsystem candidates, not proof of complete causal relationships.
