@@ -4,20 +4,29 @@
  * Responsibilities: immutable geometry reference indexing, conservative metre
  * padding and triangle bounds. Non-responsibilities: activation, query policy,
  * mesh generation, persistence, player state or IO.
- * L3 construction; registry owns the returned bundle and cell map. Depends on
- * localWgs84Metric.ts, collisionCellCoverage.ts, worldCollisionTypes.ts (types).
+ * L3 construction; immutable detached snapshot, private backing cell map. Depends on
+ * localWgs84Metric.ts, collisionCellCoverage.ts, collisionIndexAdmission.ts,
+ * worldCollisionTypes.ts (types), collisionIndexSnapshot.ts.
  * Consumer worldCollisionSystem.ts; horizontalCollisionResolution.ts uses types.
- * Public buildSpatialIndex, IndexedChunk, SpatialCell; WGS84 degrees/metres.
+ * Public buildSpatialIndex, requirePreparedCollisionIndex, IndexedChunk,
+ * SpatialCell, CollisionCellLookup, ReadonlySpatialCell; WGS84 degrees/metres.
  * Deterministic index creation, no mutation of supplied bundle. Existing finite
  * nonpolar chart and padding preserved exactly. No antimeridian redesign.
- * Failure: malformed metric or nonfinite/reversed chunk bounds throw (R87);
- * individual collider validation remains caller-owned.
+ * R173: validate every typed collider before allocation; bound cell references
+ * before each enumeration. Failure throws before detached index publication.
+ * Tests: tests/collision-index-admission.ts; artifacts/r173-index-admission-audit.md,
+ * r173-dependency-delta.md. No clipping; provisional budget, no seam/polar redesign.
+ * R174: authenticate only builder-created immutable indexes; caller data remains
+ * mutable, published bundle/cells immutable at runtime. Tests prepared-collision-ownership.ts,
+ * artifacts/r174-prepared-index-audit.md, r174-dependency-delta.md.
  * Tests tests/chunk-traversal.ts, finite-barrier-sweep.ts, camera-clearance.ts;
- * knowledge consolidated-repair-working.md; CHANGELOG.md. R42 extraction.
+ * knowledge consolidated-repair-working.md; CHANGELOG.md pending R175; scoped candidate.
  */
 import {localWgs84Metric} from '../geodesy/localWgs84Metric.ts';
 import {CELL_LAT,CELL_LON,packCellKey} from './collisionCellCoverage.ts';
-import type {SurfaceStripCollider,SurfaceDiskCollider,BarrierSegmentCollider,BuildingCollider,ChunkCollisionBundle} from './worldCollisionTypes.ts';
+import {validateCollisionBundle,createCollisionCellBudget} from './collisionIndexAdmission.ts';
+import {snapshotCollisionBundle,sealCollisionCells} from './collisionIndexSnapshot.ts';
+import type {SurfaceStripCollider,SurfaceDiskCollider,BarrierSegmentCollider,BuildingCollider,CollisionBundleSnapshot} from './worldCollisionTypes.ts';
 
 export interface SpatialCell {
   strips: SurfaceStripCollider[];
@@ -28,9 +37,22 @@ export interface SpatialCell {
   buildings: BuildingCollider[];
 }
 
+/** Query-only lookup: expose no mutable backing Map or iterator. */
+export type ReadonlySpatialCell={readonly [K in keyof SpatialCell]:ReadonlyArray<Readonly<SpatialCell[K][number]>>};
+export type CollisionCellLookup=Readonly<Pick<ReadonlyMap<number,ReadonlySpatialCell>,'size'|'get'>>;
+
 export interface IndexedChunk {
-  bundle: ChunkCollisionBundle;
-  cells: Map<number, SpatialCell>;
+  readonly bundle: CollisionBundleSnapshot;
+  readonly cells: CollisionCellLookup;
+}
+
+// Only this builder can authenticate completed immutable preparations. Weak
+// identity does not extend the lifetime of evicted indexes.
+const preparedIndexes=new WeakSet<IndexedChunk>();
+
+/** Reject forged structural objects before registry ownership changes. */
+export function requirePreparedCollisionIndex(index:IndexedChunk):void{
+  if(!preparedIndexes.has(index))throw new RangeError('Invalid prepared collision index');
 }
 
 function getOrCreateCell(cells: Map<number, SpatialCell>, row: number, col: number): SpatialCell {
@@ -43,11 +65,11 @@ function getOrCreateCell(cells: Map<number, SpatialCell>, row: number, col: numb
   return cell;
 }
 
-export function buildSpatialIndex(bundle: ChunkCollisionBundle): IndexedChunk {
-  // Reject malformed chunk envelopes before metric selection can hide a NaN
-  // in the unused branch of the conservative padding calculation.
-  if(![bundle.minLat,bundle.maxLat,bundle.minLon,bundle.maxLon].every(Number.isFinite)||
-    bundle.minLat>bundle.maxLat||bundle.minLon>bundle.maxLon)throw Error("Invalid collision chunk bounds");
+export function buildSpatialIndex(source: CollisionBundleSnapshot): IndexedChunk {
+  // Validate the exact owned copy, not a mutable alias of caller geometry.
+  const bundle=snapshotCollisionBundle(source);
+  validateCollisionBundle(bundle);
+  const reserveCells=createCollisionCellBudget();
   const cells = new Map<number, SpatialCell>();
   // Use conservative metric minima over chunk latitude bounds so finite
   // metre padding is not reduced at the edges of the local spatial index.
@@ -71,6 +93,8 @@ export function buildSpatialIndex(bundle: ChunkCollisionBundle): IndexedChunk {
     }
     const r0=Math.floor((minLat-padLat)/CELL_LAT),r1=Math.floor((maxLat+padLat)/CELL_LAT);
     const c0=Math.floor((minLon-padLon)/CELL_LON),c1=Math.floor((maxLon+padLon)/CELL_LON);
+    // Prove bounded, injective enumeration before entering either loop.
+    reserveCells(r0,r1,c0,c1);
     for (let r = r0; r <= r1; r++) {
       for (let c = c0; c <= c1; c++) {
         const cell=getOrCreateCell(cells,r,c);
@@ -92,6 +116,8 @@ export function buildSpatialIndex(bundle: ChunkCollisionBundle): IndexedChunk {
     const r1 = Math.floor(maxLat / CELL_LAT);
     const c0 = Math.floor(minLon / CELL_LON);
     const c1 = Math.floor(maxLon / CELL_LON);
+    // Prove bounded, injective enumeration before entering either loop.
+    reserveCells(r0,r1,c0,c1);
     for (let r = r0; r <= r1; r++) {
       for (let c = c0; c <= c1; c++) {
         getOrCreateCell(cells, r, c).disks.push(d);
@@ -107,6 +133,8 @@ export function buildSpatialIndex(bundle: ChunkCollisionBundle): IndexedChunk {
     const r1 = Math.floor((Math.max(bar.lat1, bar.lat2) + padLat) / CELL_LAT);
     const c0 = Math.floor((Math.min(bar.lon1, bar.lon2) - padLon) / CELL_LON);
     const c1 = Math.floor((Math.max(bar.lon1, bar.lon2) + padLon) / CELL_LON);
+    // Prove bounded, injective enumeration before entering either loop.
+    reserveCells(r0,r1,c0,c1);
     for (let r = r0; r <= r1; r++) {
       for (let c = c0; c <= c1; c++) {
         getOrCreateCell(cells, r, c).barriers.push(bar);
@@ -128,6 +156,8 @@ export function buildSpatialIndex(bundle: ChunkCollisionBundle): IndexedChunk {
     const r1 = Math.floor((maxLat + padLat) / CELL_LAT);
     const c0 = Math.floor((minLon - padLon) / CELL_LON);
     const c1 = Math.floor((maxLon + padLon) / CELL_LON);
+    // Prove bounded, injective enumeration before entering either loop.
+    reserveCells(r0,r1,c0,c1);
     for (let r = r0; r <= r1; r++) {
       for (let c = c0; c <= c1; c++) {
         const cell=getOrCreateCell(cells,r,c);cell.buildings.push(b);
@@ -136,5 +166,8 @@ export function buildSpatialIndex(bundle: ChunkCollisionBundle): IndexedChunk {
     }
   }
 
-  return {bundle, cells};
+  // Membership and bundle data are sealed before a preparation can be installed.
+  const index:IndexedChunk=Object.freeze({bundle,cells:sealCollisionCells(cells)});
+  preparedIndexes.add(index);
+  return index;
 }

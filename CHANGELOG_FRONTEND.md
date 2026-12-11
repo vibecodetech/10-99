@@ -2,6 +2,14 @@
 
 Companion to [overall release history](CHANGELOG.md) and [backend/engine changelog](CHANGELOG_BACKEND.md). Record only actual shipped or staged changes to playable world assets, rendering, controls, UI, character, vehicles, collision, streaming behavior or other observable mechanics. Each new entry must identify status (staged, deployed, runtime verified, owner accepted), actual affected locations/mechanics and reproducible smoke steps where applicable. Backend-only work must be explicitly labeled, never described as a new visual fix.
 
+## [0.1.139-alpha] — 2026-12-11 (R171–R175)
+
+- Global collision preparation and physical query reliability improvements. Title version and bundled changelog updated; no new permanent world geometry, dimensions, controls or vehicle assets.
+- Smoke after hosted validation: title/changelog, repeated chunk residency and replacement, bridge and sidewalk traversal, roof/slab camera and ordinary vehicle movement.
+- Exact source application typecheck, unit tests, production build and packaged-world integrity passed. Full geometry/native evidence is recorded in the R175 engineering audit; hosted release identity and interactive owner acceptance are separate.
+- Strict planetary precision, source qualification, geometry envelope consistency, query-radius coverage, snapshot performance and real-world visual acceptance remain open.
+- [Release audit](10-99/knowledge/project_engineering_reference/artifacts/r175-release-audit.md).
+
 ## [0.1.138-alpha] — 2026-12-11 (R166–R170)
 
 - Layered road/deck/roof support and slab contacts select eligible surfaces before reduction; malformed physics requests fail explicitly rather than returning false clearance.

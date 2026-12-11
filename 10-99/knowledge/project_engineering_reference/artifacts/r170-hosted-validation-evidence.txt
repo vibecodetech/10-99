@@ -1,0 +1,59 @@
+R170 exact hosted build and deployment evidence
+{
+  "build": {
+    "id": "220a3eab-5b7f-4a8a-85e9-2f940aca89bc",
+    "status": "stopped",
+    "outcome": "success",
+    "sha": "04af9667a2f8cee5f0c270d9426ab41a38d9765e",
+    "stopped": "2026-12-11T12:31:56.315Z"
+  },
+  "deployment": [
+    {
+      "id": "52aa78df-f726-4da1-a750-aa3be1e9698e",
+      "versions": [
+        {
+          "version_id": "6d815823-cdd5-42bf-9fa5-79a33af5f8a2",
+          "percentage": 100
+        }
+      ],
+      "created": "2026-12-11T12:31:53.294509Z"
+    }
+  ],
+  "release": {
+    "name": "10-99",
+    "version": "0.1.138-alpha",
+    "commit": "04af9667a2f8cee5f0c270d9426ab41a38d9765e",
+    "branch": "engineering/smoke-remediation",
+    "worldFiles": 104,
+    "worldManifestSha256": "a1cf73202d364beb3e5824bafd7a06a698b34f42471ac67dc1dba0c5c39b4137",
+    "productionFiles": 157,
+    "largestAssetBytes": 7859382
+  },
+  "totalLogLines": 1061,
+  "truncated": true
+}
+Selected actual validation/build/deploy log lines (timestamp milliseconds since epoch):
+2026-12-11T12:25:36.967Z > node scripts/validateKnowledgePaths.mjs && node scripts/validateReleaseVersion.mjs && npm run lint && npm run test:unit && npm run test:world && npm run test:geometry && npm run build
+2026-12-11T12:25:37.046Z Knowledge path PASS: 10-99/knowledge
+2026-12-11T12:25:37.089Z Release version PASS: 0.1.138-alpha
+2026-12-11T12:25:37.201Z > tsc --noEmit
+2026-12-11T12:25:38.478Z > 10-99@0.1.138-alpha test:unit
+2026-12-11T12:25:38.513Z Knowledge path PASS: 8 rejection controls, 3 positive controls
+2026-12-11T12:25:42.285Z > 10-99@0.1.138-alpha test:world
+2026-12-11T12:25:44.872Z Verified packaged world: 6 artifact files, 5382 chunk records; failures=0
+2026-12-11T12:25:45.038Z > 10-99@0.1.138-alpha test:geometry
+2026-12-11T12:28:22.096Z LAYERED_SURFACE_SUPPORT {"checks":378,"failures":0,"examples":[]}
+2026-12-11T12:28:22.365Z COLLISION_QUERY_ADMISSION {"checks":1247,"failures":0,"examples":[]}
+2026-12-11T12:31:33.795Z Geometry regressions: 213/213 passed
+2026-12-11T12:31:35.107Z ✓ built in 1.03s
+2026-12-11T12:31:35.108Z - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+2026-12-11T12:31:35.778Z Pages release checks PASS: {"name":"10-99","version":"0.1.138-alpha","commit":"04af9667a2f8cee5f0c270d9426ab41a38d9765e","branch":"engineering/smoke-remediation","worldFiles":104,"worldManifestSha256":"a1cf73202d364beb3e5824bafd7a06a698b34f42471ac67dc1dba0c5c39b4137","productionFiles":157,"largestAssetBytes":7859382}
+2026-12-11T12:31:35.799Z Success: Build command completed
+2026-12-11T12:31:36.071Z Executing user deploy command: npx wrangler deploy --assets ./dist --name 10-99
+2026-12-11T12:31:36.818Z npm warn exec The following package was not found and will be installed: wrangler@4.173.1
+2026-12-11T12:31:53.882Z Uploaded 10-99 (3.96 sec)
+2026-12-11T12:31:54.414Z Deployed 10-99 triggers (0.53 sec)
+2026-12-11T12:31:54.416Z Current Version ID: 6d815823-cdd5-42bf-9fa5-79a33af5f8a2
+2026-12-11T12:31:54.470Z Success: Deploy command completed
+2026-12-11T12:31:54.675Z ✨ Success! Build completed.
+Direct served HTTP release.json lookup inaccessible; no live gameplay or owner acceptance.

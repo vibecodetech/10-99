@@ -2,6 +2,15 @@
 
 Companion to [overall release history](CHANGELOG.md) and [player-visible changelog](CHANGELOG_FRONTEND.md). This ledger includes offline construction, native engine, simulation, persistence, networking and validation changes. Internal improvements do not establish visual or physical acceptance. Staged entries are not deployed.
 
+## [0.1.139-alpha] — 2026-12-11 (R171–R175)
+
+- R171–R172: shared direct and analytic physical-query admission rejects invalid coordinates, heights, intervals, metric scales and used geometry operands before returning a hit or miss.
+- R173–R174: validate detached collider bundles and bound cell enumeration; publish independent immutable collision snapshots with authenticated preparation and typed read-only query views. Rejected replacements preserve previous physical support.
+- R175: recover exact application/native/build inputs and all locked dependencies, reconcile stale recovery files, and synchronize release metadata and engineering continuity.
+- Exact source application typecheck, unit tests, production build and packaged-world integrity passed. Full geometry/native evidence is recorded in the R175 engineering audit; hosted release identity and interactive owner acceptance are separate.
+- Strict planetary precision, source qualification, geometry envelope consistency, query-radius coverage, snapshot performance and real-world visual acceptance remain open.
+- [Release audit](10-99/knowledge/project_engineering_reference/artifacts/r175-release-audit.md).
+
 ## [0.1.138-alpha] — 2026-12-11 (R166–R170)
 
 - R166–R167: shared native terminal stream admission rejects failed reads and trailing bytes while accepting clean EOF with caller-enabled exceptions; structural, authenticated, scene and terrain readers retain exact wire formats.

@@ -273,3 +273,23 @@ Directional grounding requires finite current altitude before any registry looku
 ## R169 — shared public collision-query domain
 
 Canonical WGS84 latitude +/-90 and longitude +/-180, finite signed height and finite nonnegative radius/margin required before lookup. Empty registry does not waive admission. Exact canonical pole and seam endpoints may be admitted; detailed local chart support remains limited. Explicit spawn ignores only its unused directional altitude; zero-radius and negative-elevation queries remain valid. Direct low-level helpers/collider data and caller recovery are separate contracts. No datum, scale or reach change. [R169 audit](r169-collision-query-audit.md) · [Evidence](r169-validation-evidence.txt) · [Dependency delta](r169-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r169.txt) · [Map](generated-file-map.md).
+
+
+## R172 — analytic physical-top contract
+
+Canonical query coordinates and ordered selection apply before all top calculations. Legacy disk/strip calculations admit finite positive metres-per-degree scales, used canonical coordinates, signed finite elevations and nonnegative extents (annulus inner ≤ outer). Nonfinite derived projection/station/distance/selected elevation rejects explicitly. Actual triangles retain priority; unused analytic metadata is not a direct-query operand, but index publication owns its used fields. No geodesy formula change, polar/seam solution, full collider admission or visual acceptance. [R172 audit](r172-analytic-surface-audit.md) · [Evidence](r172-validation-evidence.txt) · [Dependency delta](r172-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r172.txt).
+
+
+## R173 — detached spatial index admission
+
+Validate canonical typed geometry before cell allocation, including finite signed elevations, nonnegative extents, ordered volume intervals/annuli and finite triangle vertices. Reuse shared physical-query admission. Reserve safe integer ranges before all four collider loops; reject rather than truncate excessive rectangles. Provisional caps: 65536 cells/collider, 2000000 primary references/build. Existing nonpolar, nonwrapping chart limitations and packed key domain remain. Geometry topology, ring-envelope agreement, immutable prepared index ownership and real-world source accuracy remain open. [R173 audit](r173-index-admission-audit.md) · [Evidence](r173-validation-evidence.txt) · [Dependency delta](r173-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r173.txt).
+
+
+## R174 — immutable L3 physical ownership
+
+Construction geometry remains mutable until the detached builder copies its plain-data bundle. The owned graph is recursively frozen and validated, cell membership sealed behind a private Map lookup, and only completed builder-issued indexes are admitted by the registry. Read-only CollisionBundleSnapshot and ReadonlySpatialCell express the ownership contract. No change to dimensions, coordinates or source geometry; snapshot overhead, revision freshness, ring-envelope consistency, derived overflow, query-radius coverage and seam/pole charts remain unverified. [R174 audit](r174-prepared-index-audit.md) · [Evidence](r174-validation-evidence.txt) · [Dependency delta](r174-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r174.txt).
+
+
+## R175 — cumulative collision integration
+
+Full exact R174 executable tree geometry runner 218/218 PASS, including all new admission/ownership fixtures and actual bridge/road/building/vehicle and neighborhood transactions. Strict precision inventory still FAIL/BLOCKED (26 runtime candidate files, 262144 legacy samples, 821 national lower saturations). No measured source/visual acceptance or changed permanent assets; ring-envelope consistency, derived arithmetic, query radius, revision freshness and resource profiling remain open. [R175 audit](r175-release-audit.md) · [Evidence](r175-validation-evidence.txt) · [Complete register](milestone-1-master-repair-register-r175.txt).

@@ -317,3 +317,23 @@ Do not allow nonfinite selection bounds to erase reach restrictions via JS NaN c
 ## R169 — reject malformed physical-query operands at shared registry boundary
 
 One pure admission module, no per-country fixes. Invalid queries throw before lookup; valid queries retain current physical result. Do not conflate malformed-input regression with owner acceptance or real geography. Keep version/changelog synchronized only at R170 authorized cumulative release. [R169 audit](r169-collision-query-audit.md) · [Evidence](r169-validation-evidence.txt) · [Dependency delta](r169-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r169.txt) · [Map](generated-file-map.md).
+
+
+## R172 — shared analytic admission decision
+
+Reuse common guards and preserve triangle authority; validate only used analytic fields and finite computed operands. No extra dependency, special Belize rule or automatic correction of malformed input. Keep index publication admission separate with explicit failure, bounded allocation and transactional preservation requirements. No milestone acceptance. [R172 audit](r172-analytic-surface-audit.md) · [Evidence](r172-validation-evidence.txt) · [Dependency delta](r172-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r172.txt).
+
+
+## R173 — fail-closed detached index admission
+
+Preserve existing staged construction transaction and chunk-bounds diagnostic. New pure validation and per-build reservation closure reject invalid/oversized input before publication; do not alter physical source geometry. Provisional caps require profiling and partitioning for legitimate large colliders, not geographic compression. No new dependency. R174 must address remaining ownership and coverage contracts and integration. [R173 audit](r173-index-admission-audit.md) · [Evidence](r173-validation-evidence.txt) · [Dependency delta](r173-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r173.txt).
+
+
+## R174 — independent immutable physical snapshots
+
+Use native structuredClone, recursive plain-data freezing, read-only lookup facade and a private WeakSet identity instead of mutable shared construction/index references. Authenticate before registry writes. Keep construction types mutable and published bundle/cell views read-only. Copy/freeze only during preparation, not each query; no new dependency or world asset change. Preserve R173's rejected-replacement assertions with the immediate pre-attempt identity. Clone overhead and whole-candidate integration remain open. R175 release must first resolve mixed-archive identity gaps and run exact-candidate gates. [R174 audit](r174-prepared-index-audit.md) · [Evidence](r174-validation-evidence.txt) · [Dependency delta](r174-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r174.txt).
+
+
+## R175 — recover exact executable inputs before release
+
+Reconcile historical archives by Git identity, not filename; restore exact terrain contracts rather than modifying working production algorithms to satisfy stale files. Authenticate all 1058 non-KB paths, retain 374 exact remote KB objects; separately check active path and metadata membership. Reuse all 105 exact locked payloads. Full geometry 218/218, native runners 6/6 and Python 18 PASS; final eight release identity files only. No dependency substitution, geometry or permanent world change. Treat strict precision FAIL/BLOCKED and owner acceptance separately from ordinary engineering release validation. [R175 audit](r175-release-audit.md) · [Evidence](r175-validation-evidence.txt) · [Complete register](milestone-1-master-repair-register-r175.txt).

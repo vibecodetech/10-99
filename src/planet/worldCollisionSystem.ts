@@ -28,6 +28,9 @@
  * R43 horizontal admission clips graded barrier heights before finite contact.
  * R87: installPrepared accepts prebuilt worldCollisionIndex.ts data for
  * detached neighborhood construction; registerChunk remains compatible.
+ * R174: only authentic immutable preparations may be installed; active bundles
+ * expose typed read-only frozen snapshots; builders retain mutable input types.
+ * Tests tests/prepared-collision-ownership.ts; artifacts/r174-prepared-index-audit.md.
  * Invariants:
  *   - No global flat-city collision override; registered source/derived geometry
  *     and the terrain fallback determine physical queries.
@@ -72,7 +75,7 @@
  * R44: global firstBarrierEntry.ts arbitration before horizontal recovery;
  * fixed-height finite first entry, initial overlap gate, no within-step slide.
  * Tests: ordered-barrier-entry.ts; residual polygon/multi-overlap recovery pending.
- * Status: R169 candidate; scoped checks PASS, pinned application and owner acceptance pending.
+ * Status: R174 scoped candidate; pinned application and owner acceptance pending.
  * R88: legacyTerrainSupport.ts shares provisional mapped bed/stage classification
  * with terrainSampleCore.ts; retain stage alongside elevated collider support.
  * Surface collision uses querySurfaceWaterway, excluding explicitly buried culverts.
@@ -112,13 +115,13 @@ import {diskTopElevation,stripTopElevation} from './surfaceTopElevation.ts';
 import type {SurfaceElevationSelection} from './pedestrianDeckSupport.ts';
 
 
-import {buildSpatialIndex,type IndexedChunk} from './worldCollisionIndex.ts';
+import {buildSpatialIndex,requirePreparedCollisionIndex,type IndexedChunk} from './worldCollisionIndex.ts';
 import {isPointInPolygonDeg} from './collisionFootprintMath.ts';
 import {resolveHorizontalContact} from './horizontalCollisionResolution.ts';
-import type {ChunkCollisionBundle,CollisionStats,HorizontalResolveResult} from './worldCollisionTypes.ts';
+import type {CollisionBundleSnapshot,CollisionStats,HorizontalResolveResult} from './worldCollisionTypes.ts';
 // Existing builders and tests import these contracts from the registry facade.
 export type {SurfaceStripCollider,SurfaceDiskCollider,BarrierSegmentCollider,BuildingCollider,
-  ChunkCollisionBundle,CollisionStats,HorizontalResolveResult} from './worldCollisionTypes.ts';
+  ChunkCollisionBundle,CollisionBundleSnapshot,CollisionStats,HorizontalResolveResult} from './worldCollisionTypes.ts';
 
 export class WorldCollisionSystem {
   private readonly contactEvidence=new ContactEvidenceStore();
@@ -132,7 +135,7 @@ export class WorldCollisionSystem {
     this.localTerrainFallback=query;
   }
 
-  registerChunk(bundle: ChunkCollisionBundle): void {
+  registerChunk(bundle: CollisionBundleSnapshot): void {
     this.installPrepared(buildSpatialIndex(bundle));
   }
 
@@ -157,6 +160,8 @@ export class WorldCollisionSystem {
 
   /** Publish a fully constructed detached index without further geometry work. */
   installPrepared(index:IndexedChunk):void {
+    // Admission must precede any registry mutation, including activation.
+    requirePreparedCollisionIndex(index);
     this.indexed.set(index.bundle.chunkId,index);
     this.activeChunkIds.add(index.bundle.chunkId);
   }
@@ -211,8 +216,9 @@ export class WorldCollisionSystem {
     return Number.isFinite(best)?best:null;
   }
 
-  getActiveBundles(): ChunkCollisionBundle[] {
-    const out: ChunkCollisionBundle[] = [];
+  /** Return a fresh list of immutable physical snapshots; no caller-owned alias. */
+  getActiveBundles(): CollisionBundleSnapshot[] {
+    const out: CollisionBundleSnapshot[] = [];
     for (const id of this.activeChunkIds) {
       const idx = this.indexed.get(id);
       if (idx) out.push(idx.bundle);

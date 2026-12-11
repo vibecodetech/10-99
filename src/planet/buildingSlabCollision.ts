@@ -1,7 +1,7 @@
 /**
  * File: src/planet/buildingSlabCollision.ts — finite interior slab contacts.
  * Layer L3 pure collision query; no registry ownership, no player state or IO.
- * Depends on pedestrianDeckSupport.ts and worldCollisionSystem.ts type only.
+ * Depends on pedestrianDeckSupport.ts, collisionQueryInput.ts and worldCollisionSystem.ts type only.
  * Consumers worldCollisionSystem.ts, tests/building-two-storeys.ts.
  * Public slabBlocksCamera, ceilingCrossing. WGS84 degrees, metres ASL.
  * A physical slab occupies its emitted triangle top minus known thickness;
@@ -12,12 +12,19 @@
  * R166: select any top overlapping the camera vertical interval and the first
  * reachable underside, rather than only the highest face in a collection.
  * Tests layered-surface-support.ts; artifacts/r166-layered-support-audit.md.
- * Status experimental, CI/browser acceptance pending.
+ * R171: direct camera/head query admission before empty or descending returns.
+ * Tests: tests/direct-physical-query-admission.ts; artifacts/r171-direct-query-audit.md,
+ * r171-dependency-delta.md. Status scoped candidate; full app/owner gates open.
  */
 import {deckTriangleElevation} from './pedestrianDeckSupport.ts';
+import {requireCollisionPosition,requireCollisionHeight,requireCollisionRadius} from './collisionQueryInput.ts';
 import type {SurfaceStripCollider,BuildingCollider} from './worldCollisionSystem.ts';
 
 export function slabBlocksCamera(strips:readonly SurfaceStripCollider[],lat:number,lon:number,alt:number,radius:number):boolean{
+ // Empty geometry cannot authorize invalid camera operands as a clear path.
+ requireCollisionPosition(lat,lon);
+ requireCollisionHeight(alt,'camera altitude');
+ requireCollisionRadius(radius,'camera radius');
  for(const strip of strips){
   if(!strip.solidThicknessM||!strip.triangles)continue;
   // A slab occupies [top-thickness,top]; retain the exact original contact
@@ -41,6 +48,10 @@ function inRing(b:BuildingCollider,lat:number,lon:number):boolean{
  * A cap is admitted only for a constructed interior, not arbitrary buildings. */
 export function ceilingCrossing(strips:readonly SurfaceStripCollider[],buildings:readonly BuildingCollider[],
  lat:number,lon:number,fromHead:number,toHead:number):number|null{
+ // Direction classification is valid only after both signed heights are admitted.
+ requireCollisionPosition(lat,lon);
+ requireCollisionHeight(fromHead,'previous head altitude');
+ requireCollisionHeight(toHead,'next head altitude');
  if(toHead<=fromHead)return null;
  let best=Infinity;
  const consider=(y:number)=>{if(fromHead<=y+.001&&toHead>=y)best=Math.min(best,y);};

@@ -1,0 +1,11 @@
+# R171 exact static dependency delta
+
+Incremental lexical mapping, not full AST/runtime graph. Four new direct imports of shared guard:
+- [src/planet/buildingRoofSupport.ts](../../../../src/planet/buildingRoofSupport.ts) → [src/planet/collisionQueryInput.ts](../../../../src/planet/collisionQueryInput.ts)
+- [src/planet/buildingSlabCollision.ts](../../../../src/planet/buildingSlabCollision.ts) → [src/planet/collisionQueryInput.ts](../../../../src/planet/collisionQueryInput.ts)
+- [src/planet/pedestrianDeckSupport.ts](../../../../src/planet/pedestrianDeckSupport.ts) → [src/planet/collisionQueryInput.ts](../../../../src/planet/collisionQueryInput.ts)
+- [src/planet/surfaceTopElevation.ts](../../../../src/planet/surfaceTopElevation.ts) → [src/planet/collisionQueryInput.ts](../../../../src/planet/collisionQueryInput.ts)
+
+New fixture [tests/direct-physical-query-admission.ts](../../../../tests/direct-physical-query-admission.ts) imports [src/planet/buildingRoofSupport.ts](../../../../src/planet/buildingRoofSupport.ts), [src/planet/buildingSlabCollision.ts](../../../../src/planet/buildingSlabCollision.ts), [src/planet/pedestrianDeckSupport.ts](../../../../src/planet/pedestrianDeckSupport.ts), [src/planet/surfaceTopElevation.ts](../../../../src/planet/surfaceTopElevation.ts), [src/planet/worldCollisionSystem.ts](../../../../src/planet/worldCollisionSystem.ts) (worldCollisionSystem type only), node:assert/strict. Existing runner [scripts/validateGeometry.mjs](../../../../scripts/validateGeometry.mjs) invokes it by list entry. New exported symbol requireValidSelection in [src/planet/pedestrianDeckSupport.ts](../../../../src/planet/pedestrianDeckSupport.ts), consumed by [src/planet/buildingRoofSupport.ts](../../../../src/planet/buildingRoofSupport.ts) and [src/planet/surfaceTopElevation.ts](../../../../src/planet/surfaceTopElevation.ts). Reverse edges and physical LOC updated. 910→911 rows, 3573→3582 literal edges. No new package. Prior map preserved; no full scan, runtime event graph or all consumer headers certified.
+
+[R171 audit](r171-direct-query-audit.md) · [Evidence](r171-validation-evidence.txt) · [Dependency delta](r171-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r171.txt) · [Static map](generated-file-map.md) · [R170 receipt](r170-publication-receipt.json).

@@ -1,0 +1,47 @@
+{
+  "checkpoint": "R170_PUBLISHED_R171_SEED",
+  "publishedVersion": "0.1.138-alpha",
+  "publishedCommit": "04af9667a2f8cee5f0c270d9426ab41a38d9765e",
+  "publishedTree": "d08683fa65641166db0ac2dc0feef3d4770b8b4c",
+  "publishedParent": "db432330bf40459a749b3c907f82c9276944df48",
+  "branch": "engineering/smoke-remediation",
+  "cycle": "0/4 for R171–R174; R175 next cumulative commit",
+  "release": {
+    "name": "10-99",
+    "version": "0.1.138-alpha",
+    "commit": "04af9667a2f8cee5f0c270d9426ab41a38d9765e",
+    "branch": "engineering/smoke-remediation",
+    "worldFiles": 104,
+    "worldManifestSha256": "a1cf73202d364beb3e5824bafd7a06a698b34f42471ac67dc1dba0c5c39b4137",
+    "productionFiles": 157,
+    "largestAssetBytes": 7859382
+  },
+  "hostedBuild": {
+    "id": "220a3eab-5b7f-4a8a-85e9-2f940aca89bc",
+    "status": "stopped",
+    "outcome": "success",
+    "sha": "04af9667a2f8cee5f0c270d9426ab41a38d9765e",
+    "stopped": "2026-12-11T12:31:56.315Z"
+  },
+  "deployment": [
+    {
+      "id": "52aa78df-f726-4da1-a750-aa3be1e9698e",
+      "versions": [
+        {
+          "version_id": "6d815823-cdd5-42bf-9fa5-79a33af5f8a2",
+          "percentage": 100
+        }
+      ],
+      "created": "2026-12-11T12:31:53.294509Z"
+    }
+  ],
+  "scope": {
+    "geometry": "213/213 PASS",
+    "worldRecords": 5382,
+    "localOfflineDependencyInstall": "105/105 PASS",
+    "owner": "NOT VERIFIED",
+    "servedHttp": "NOT VERIFIED"
+  },
+  "dependencyInventoryBlob": "dae9694c9bd3d73e231c5fb8ec19f619dd7468ff",
+  "postpublicationTreeIdentity": "external receipt, not self-referential"
+}

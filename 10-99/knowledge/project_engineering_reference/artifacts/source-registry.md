@@ -108,3 +108,18 @@ R162 actual exact registry replay 5/20 repository resources verified by SHA-256/
 ## R168 retrieval recheck
 
 Both original belize-261130.osm.pbf Library entries (18,295,861 listed bytes) located again; both raw-byte requests rejected for lack of authorized materialization path. No fresh original bytes, provider identity, or verified direct download link. Last verified 5/20 status retained, not a fresh 20-entry validation. R165 locked dependency partial archive and seven SHA512 payloads verified against fresh cache; 98/105 absent. No source substitute or permanent asset change. [R168 audit](r168-vertical-query-audit.md) · [Handoff](continuation-state.md).
+
+
+## R170 dependency recovery (not geography)
+
+Complete historical npm payload archive recovered and independently validated against current lock, 105/105. Original geographic sources remain unchanged, last registry 5/20. [Dependency recovery](r170-dependency-recovery.md).
+
+
+## R172 — engineering dependency recovery
+
+Authorized raw recovery of original historical dependency tar SHA256 953bde5e8736f53131ecf836d1e8d025b59e68d54861c9657bd79c3ae8ce4de9; all 105 exact URL/SHA512 payloads for current lock 04f66cbb483db3ada9b840ab11f124432d71f5a5cb91d29b1f1edadd6e1ff394 verified. Fresh offline npm ci PASS. R150/R153 source archives recovered for identity-matched scope. Newer R170 archives raw access denied; recovery succeeded without those files. Geographic source registry unchanged last 5/20. [R172 audit](r172-analytic-surface-audit.md) · [Evidence](r172-validation-evidence.txt) · [Dependency delta](r172-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r172.txt).
+
+
+## R175 — exact source and dependency recovery
+
+Recovered all 1058 non-KB inputs using authenticated R150/R153 archives, intervening archives and exact blob deltas. No source-provider acquisition or geographic registry credit. Original historical dependency archive supplies all 105 current required URL/SHA512 payloads, offline install PASS, no new dependency versions. Source qualification last verified 5/20; raw geographic blockers remain. [R175 audit](r175-release-audit.md) · [Evidence](r175-validation-evidence.txt) · [Complete register](milestone-1-master-repair-register-r175.txt).

@@ -3,11 +3,11 @@
  * L3 pure collision query; caller owns immutable geographic triangles.
  * Consumers: worldCollisionSystem.ts, buildingRoofSupport.ts, buildingSlabCollision.ts.
  * Public DeckVertex, DeckTriangle, SurfaceElevationSelection, eligibleSurfaceElevation,
- * deckTriangleElevation. Deterministic, no IO.
+ * deckTriangleElevation, requireValidSelection. Deterministic, no IO.
  * v0.1.93: scale-relative determinant error bound rather than fixed degree²
  * area rejection; small representable polygon triangles retain support.
  * Tests complex-divider-polygons.ts and civil-corridor-integration.ts.
- * Status: R168 candidate; scoped regression PASS, pinned application/owner gates open.
+ * Status: R171 scoped candidate; full application and owner gates open.
  * Responsibilities: pure barycentric point-in-triangle and elevation query.
  * R166: apply caller-owned vertical interval before min/max selection so a
  * triangle collection is equivalent to separate single-top colliders.
@@ -16,10 +16,15 @@
  * Validate once before traversing even an empty triangle collection.
  * Tests: tests/layered-surface-support.ts; artifacts/r166-layered-support-audit.md, r168-vertical-query-audit.md.
  * Non-responsibilities: mesh generation, registration or terrain sampling.
- * Dependencies: none. Units: degrees for coordinates and metres ASL.
+ * Depends on collisionQueryInput.ts; units: degrees for coordinates and metres ASL.
  * Invariants: bounded barycentric edge tolerance; singular triangles skipped; invalid intervals throw.
+ * R171: canonical coordinate admission before traversal; export interval guard
+ * for scalar top consumers. Tests: tests/direct-physical-query-admission.ts;
+ * artifacts/r171-direct-query-audit.md, r171-dependency-delta.md; CHANGELOG.md pending R175.
  * Limitations: local geographical interpolation, no ceiling or volumetric collision.
  */
+import {requireCollisionPosition} from './collisionQueryInput.ts';
+
 export type DeckVertex=readonly [lat:number,lon:number,elev:number];
 export type DeckTriangle=readonly [DeckVertex,DeckVertex,DeckVertex];
 /** Caller-owned inclusive vertical interval; omitted bounds are unbounded.
@@ -28,7 +33,7 @@ export type DeckTriangle=readonly [DeckVertex,DeckVertex,DeckVertex];
 export type SurfaceElevationSelection=Readonly<{minElevM?:number;maxElevM?:number;lowest?:boolean;accept?:(elevM:number)=>boolean}>;
 
 /** Reject malformed caller intervals rather than treating NaN as unbounded. */
-function requireValidSelection(selection?:SurfaceElevationSelection):void{
+export function requireValidSelection(selection?:SurfaceElevationSelection):void{
  if(!selection)return;
  const {minElevM,maxElevM}=selection;
  if((minElevM!==undefined&&!Number.isFinite(minElevM))||
@@ -51,6 +56,8 @@ export function eligibleSurfaceElevation(elev:number,selection?:SurfaceElevation
 }
 
 export function deckTriangleElevation(triangles:readonly DeckTriangle[],lat:number,lon:number,selection?:SurfaceElevationSelection):number|null{
+ // Direct callers must obey the registry contract even without triangles.
+ requireCollisionPosition(lat,lon);
  requireValidSelection(selection);
  let best:number|null=null;
  for(const [a,b,c] of triangles){

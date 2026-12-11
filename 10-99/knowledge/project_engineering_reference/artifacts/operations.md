@@ -374,3 +374,8 @@ R138 native/source validation complete; locked app/build/browser NOT RUN. Publis
 ## R139 — resident geometry and diagnostic frame shape
 
 R130 GitHub/Cloudflare baseline verified, seven automations paused; no new commit or deployment. Full locked app build not run. [Audit](r139-residency-audit.md) · [Evidence](r139-residency-evidence.txt) · [Full register](milestone-1-master-repair-register-r139.txt).
+
+
+## R175 — cumulative release preparation
+
+Exact executable inventory 1058, restored locked payloads 105/105, final eight release metadata files synchronized to v0.1.139-alpha. Full exact R174 geometry, native, unit, world and build pass; final release metadata/type/unit/world/build pass. Local Node22.16 requires explicit TS stripping for release preflight; actual hosted checkout uses pinned22.23.5. Local scratch manifest is not served identity. Preserve existing engineering branch and canonical Worker; no force or main promotion. Verify actual hosted commit and build independently. [R175 audit](r175-release-audit.md) · [Evidence](r175-validation-evidence.txt) · [Complete register](milestone-1-master-repair-register-r175.txt).
