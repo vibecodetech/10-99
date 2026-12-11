@@ -2,6 +2,15 @@
 
 Companion to [overall release history](CHANGELOG.md) and [player-visible changelog](CHANGELOG_FRONTEND.md). This ledger includes offline construction, native engine, simulation, persistence, networking and validation changes. Internal improvements do not establish visual or physical acceptance. Staged entries are not deployed.
 
+## [0.1.144-alpha] — 2026-12-11 (R185–R187)
+
+- R185: retain the six root faces and frame-protected terrain while allowing dormant level 1–3 tiles to yield slots when no safe detail victim exists.
+- R186: publish replacement cache and mesh ownership before obsolete geometry retirement; propagate disposal failures without orphaning logical buffer leases.
+- R187: detach cache ownership before full cleanup, attempt every retirement, preserve single or aggregate errors, reject cleanup reentry and retire the material even when tile retirement fails.
+- Exact uploaded R184 source tree and pinned Three.js 0.186.1 authenticated; actual CPU terrain admission, disposal faults, 280-frame route, tile buffer and topology tests passed. Full pinned application build, hosted validation, browser/GPU and owner acceptance are separate gates.
+- Strict precision, measured DEM/bathymetry/landcover, source-constrained coastlines, seams, collision and historical civil defects remain open. No permanent world assets or dependency versions changed.
+- [Release audit](10-99/knowledge/project_engineering_reference/artifacts/r187-release-audit.md).
+
 ## [0.1.143-alpha] — 2026-12-11 (R182–R184)
 
 - R182: replace abrupt rectangular provisional humidity regions with continuous bounded climate envelopes and blend terrestrial albedo across legacy classification boundaries. Discrete biome labels and vegetation density retain their prior rules at fixed climate inputs.

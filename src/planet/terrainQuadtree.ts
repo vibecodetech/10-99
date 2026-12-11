@@ -6,7 +6,9 @@
  * Layer/state: L3; owns tile cache, frontier and render material.
  * Depends on: terrainTile.ts, terrainBufferStorage.ts, terrainCoverage.ts, terrainMaterial.ts,
  * terrainScreenDetail.ts (R180 projected grid pitch),
- * ../world/streaming/residentVictim.ts,
+ * terrainResidentVictim.ts (detail-first eviction with dormant coarse fallback),
+ * terrainTilePublication.ts (R186 publish before retirement callbacks),
+ * terrainCacheCleanup.ts (R187 complete detached retirement and aggregate errors),
  * ../geodesy/wgs84.ts, ../geodesy/floatingOrigin.ts, ../geospatial/geospatialPipeline.ts,
  * ../geospatial/urbanTerrainPolicy.ts, ../constants.ts, ../types.ts, three.
  * Consumers: earthSceneScript.ts; tests/terrain-coverage.ts exercises selection helper.
@@ -24,6 +26,13 @@
  * R97: enforce the resident tile count before publication, protect current meshes
  * and consulted fallback/sibling tiles, prune obsolete hierarchy metadata;
  * admission pressure defers detail rather than opening coverage holes.
+ * R185: only roots are unconditional pins; inactive coarse representations can
+ * yield a slot after all safe detail victims are exhausted. Frame leases retain priority.
+ * Tests terrain-resident-victim.ts, terrain-cache-coarse-reclamation.ts; KB r185-cache-admission-audit.md.
+ * R186: publish reachable ownership before disposal; retirement failures propagate.
+ * Tests terrain-tile-publication.ts; KB r186-terrain-publication-audit.md.
+ * R187: detach flush ownership before callbacks, retire all owners, reject flush
+ * reentry and propagate errors; tests terrain-cache-cleanup.ts, KB r187-release-audit.md.
  * Lifecycle: bounded synchronous tile work; individual tile may exceed budget.
  * R98: terrainBufferStorage.ts bounds declared retained and detached CPU typed-array
  * bytes; countCapacity may be reduced by explicit byte budget.
@@ -41,7 +50,9 @@ import * as THREE from 'three';
 import {selectTerrainFrontier,buildWithinBudget} from './terrainCoverage.ts';
 import {shouldRefineTerrain,terrainProjectionScalePx,resolveTerrainViewportHeight} from './terrainScreenDetail.ts';
 import {TerrainBufferStorage,terrainBufferCapacity} from './terrainBufferStorage.ts';
-import {selectResidentVictim} from '../world/streaming/residentVictim.ts';
+import {selectTerrainResidentVictim} from './terrainResidentVictim.ts';
+import {publishTerrainReplacement} from './terrainTilePublication.ts';
+import {completeTerrainCleanup} from './terrainCacheCleanup.ts';
 import {createTerrainMaterial,type TerrainShaderUniforms} from './terrainMaterial.ts';
 import {needsUrbanTileRefresh} from '../geospatial/urbanTerrainPolicy.ts';
 import {needsNationalTerrainRefresh} from '../geospatial/persistentTerrainRefresh.ts';
@@ -101,6 +112,8 @@ export class TerrainQuadtree extends THREE.Group {
   private readonly shaderUniforms: TerrainShaderUniforms;
 
   private readonly splitHistory=new Set<string>();
+  // Cleanup callbacks cannot start another flush or reconstruct the detached cache.
+  private clearingCache=false;
   private frameCounter = 0;
   private lodHeatEnabled = false;
   private lastActiveCount = 0;
@@ -188,6 +201,7 @@ export class TerrainQuadtree extends THREE.Group {
   }
 
   setLodHeatMode(enabled: boolean): void {
+    if(this.clearingCache)throw Error('Terrain cache cleanup in progress');
     if (this.lodHeatEnabled === enabled) return;
     this.lodHeatEnabled = enabled;
     this.shaderUniforms.uLodHeat.value = enabled ? 1.0 : 0.0;
@@ -230,23 +244,26 @@ export class TerrainQuadtree extends THREE.Group {
   }
 
   clearTileCache(): void {
-    for (const mesh of this.activeMeshes.values()) {
-      this.remove(mesh);
-    }
-    this.activeMeshes.clear();
-    for (const tile of this.tileCache.values()) {
-      this.buffers.retire(tile);
-    }
-    this.tileCache.clear();
-    this.buildQueue.length = 0;
-    this.queuedIds.clear();
-    this.splitHistory.clear();
-    // Deterministic children are metadata, not persisted terrain. A full flush
-    // must not keep the previously explored hierarchy alive.
-    for(const root of this.roots)root.children=null;
-    // Diagnostic snapshots must not describe the discarded draw frontier.
-    this.lastActiveCount=0;this.lastTriangles=0;this.lastMaxLod=0;
-    this.lastBuildCount=0;this.lastBuildMs=0;this.lastCoverageFailures=0;this.lastAdmissionDenials=0;
+    if(this.clearingCache)throw Error('Terrain cache cleanup in progress');
+    // Detach every logical owner and reset diagnostics before callbacks. A failed
+    // notification cannot make a later flush retry an already retired tile.
+    const meshes=[...this.activeMeshes.values()];
+    const tiles=[...this.tileCache.values()];
+    this.clearingCache=true;
+    try{
+      this.activeMeshes.clear();
+      this.tileCache.clear();
+      this.buildQueue.length=0;
+      this.queuedIds.clear();
+      this.splitHistory.clear();
+      // Discard only deterministic transient hierarchy metadata, not L2 assets.
+      for(const root of this.roots)root.children=null;
+      this.lastActiveCount=0;this.lastTriangles=0;this.lastMaxLod=0;
+      this.lastBuildCount=0;this.lastBuildMs=0;this.lastCoverageFailures=0;this.lastAdmissionDenials=0;
+      // Retire all detached owners even if an individual Three.js callback throws.
+      completeTerrainCleanup([...meshes.map(mesh=>()=>{this.remove(mesh);}),
+        ...tiles.map(tile=>()=>this.buffers.retire(tile))]);
+    }finally{this.clearingCache=false;}
   }
 
   /**
@@ -266,6 +283,7 @@ export class TerrainQuadtree extends THREE.Group {
     origin: FloatingOrigin,
     maxBuildsThisFrame = this.defaultBuildsPerFrame,
   ): void {
+    if(this.clearingCache)throw Error('Terrain cache cleanup in progress');
     this.frameCounter += 1;
     this.ensureRootCoverage();
 
@@ -353,22 +371,16 @@ export class TerrainQuadtree extends THREE.Group {
       // A replacement uses its existing resident slot. New detail first needs
       // a free slot or a safe victim; never exceed the cap then repair afterward.
       const needsSlot=!previous&&this.tileCache.size>=this.cacheCapacity;
-      const victim=needsSlot?selectResidentVictim(this.tileCache.values(),
-        t=>t.key.level>3&&!protectedIds.has(t.id),t=>t.lastUsedFrame,t=>t.id):null;
+      const victim=needsSlot?selectTerrainResidentVictim(this.tileCache,protectedIds):null;
       if(needsSlot&&!victim){this.lastAdmissionDenials++;return;}
       // Build before removing an inactive victim so a throwing builder cannot
       // discard the old representation. This stages at most one extra tile.
       const built=this.buildAccountedTile(key);
       built.lastUsedFrame=this.frameCounter;
-      if(victim){
-        this.tileCache.delete(victim.id);
-        this.buffers.retire(victim);
-      }
-      this.tileCache.set(id,built);
-      protectedIds.add(id);
-      const mesh=this.activeMeshes.get(id);
-      if(mesh)mesh.geometry=built.geometry;
-      if(previous)this.buffers.retire(previous);
+      // Publish before irreversible retirement; a disposal exception cannot
+      // strand the accounted replacement outside the cache ownership map.
+      publishTerrainReplacement(this.tileCache,this.activeMeshes,protectedIds,built,previous,victim,
+        tile=>this.buffers.retire(tile));
       this.lastBuildCount++;
     });
     this.lastBuildMs=performance.now()-buildStart;
@@ -499,7 +511,8 @@ export class TerrainQuadtree extends THREE.Group {
   }
 
   dispose(): void {
-    this.clearTileCache();
-    this.material.dispose();
+    if(this.clearingCache)throw Error('Terrain cache cleanup in progress');
+    // Material retirement must still run if detached tile retirement reports a fault.
+    completeTerrainCleanup([()=>this.clearTileCache(),()=>this.material.dispose()]);
   }
 }

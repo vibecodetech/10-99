@@ -5,13 +5,13 @@
  * tie-break by stable identifier. Non-responsibilities: deciding ownership/pins,
  * disposal, cache capacity, physical admission, bytes, geographic IO, or L2 deletion.
  * Layer L3; pure, no owned state. Depends on ECMAScript.
- * Consumers: ../chunkRamCache.ts, ../../planet/terrainQuadtree.ts.
+ * Consumers: ../chunkRamCache.ts, ../../planet/terrainResidentVictim.ts.
  * Public selectResidentVictim. Units: owner-supplied comparable recency (frames/ms).
  * Invariant: never returns an ineligible item; no candidate returns null.
  * Determinism: finite comparable recency and unique stable IDs yield the same victim
  * independent of insertion order; no side effects. Callers own admission/rollback.
  * Tests tests/world-streaming-leases.ts, tests/terrain-cache-admission.ts,
- * tests/chunk-ram-cache.ts; knowledge hierarchical-world-streaming.md, persistence.md;
+ * tests/chunk-ram-cache.ts, tests/terrain-resident-victim.ts; knowledge hierarchical-world-streaming.md, persistence.md;
  * GOV-005; CHANGELOG R97. Status: candidate, runtime CPU validation only.
  */
 export function selectResidentVictim<T>(records:Iterable<T>,eligible:(record:T)=>boolean,

@@ -1,3 +1,9 @@
+# R187 — Current legacy terrain ownership contracts
+
+R185 only root LOD0 unconditionally pinned; frame-protected tiles excluded, detail-first LRU then inactive coarse fallback. R186 publish reachable replacement and mesh ownership before irreversible retirement. R187 full flush detaches cache/mesh ownership and metadata before callbacks, runs all cleanup actions, preserves errors, rejects clear-time reentry; material retirement still attempted. Logical bytes only, not GPU/heap lifetime or native binary64 acceptance. Actual CPU integration and prior route PASS, hosted full gate separate. [Audit](r187-release-audit.md) · [Raw evidence](r187-raw-validation.txt) · [Dependency map](r187-dependency-delta.md) · [Handoff](continuation-state.md).
+
+## Preserved history
+
 # Global hierarchical world representation and streaming
 
 **Current checkpoint:** [R142 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R142 evidence.

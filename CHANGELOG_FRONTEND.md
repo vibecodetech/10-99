@@ -2,6 +2,13 @@
 
 Companion to [overall release history](CHANGELOG.md) and [backend/engine changelog](CHANGELOG_BACKEND.md). Record only actual shipped or staged changes to playable world assets, rendering, controls, UI, character, vehicles, collision, streaming behavior or other observable mechanics. Each new entry must identify status (staged, deployed, runtime verified, owner accepted), actual affected locations/mechanics and reproducible smoke steps where applicable. Backend-only work must be explicitly labeled, never described as a new visual fix.
 
+## [0.1.144-alpha] — 2026-12-11 (R185–R187)
+
+- World-engine-wide terrain residency and recovery hardening; inactive coarse tiles can be reclaimed under cache pressure. No new measured geography, mesh-detail increase or verified FPS gain.
+- Exact uploaded R184 source tree and pinned Three.js 0.186.1 authenticated; actual CPU terrain admission, disposal faults, 280-frame route, tile buffer and topology tests passed. Full pinned application build, hosted validation, browser/GPU and owner acceptance are separate gates.
+- Strict precision, measured DEM/bathymetry/landcover, source-constrained coastlines, seams, collision and historical civil defects remain open. No permanent world assets or dependency versions changed.
+- [Release audit](10-99/knowledge/project_engineering_reference/artifacts/r187-release-audit.md).
+
 ## [0.1.143-alpha] — 2026-12-11 (R182–R184)
 
 - Provisional land colors transition more gradually across terrestrial climate regions; sampled mixed land/water cells connect the diagonal consistent with their center classification. These are world-engine-wide presentation and mesh-topology changes, not verified satellite land cover or a surveyed coastline.

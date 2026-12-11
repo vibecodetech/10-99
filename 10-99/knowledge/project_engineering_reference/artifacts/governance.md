@@ -1,3 +1,7 @@
+# R187 — Current owner publication policy
+
+Canonical root 10-99/knowledge/. Owner directive: two uncommitted rounds, then third-round cumulative publication and synchronized changelogs, preserving applicable validation and evidence distinctions. Earlier four/five-round policies below are superseded historical records. [Current checkpoint](continuation-state.md) controls status. No main promotion or false deployment/owner acceptance.
+
 # 10-99 — permanent engineering constitution (unrestricted reference)
 
 ## R158 — current owner policy

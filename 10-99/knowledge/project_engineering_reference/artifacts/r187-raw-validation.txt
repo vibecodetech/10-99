@@ -1,0 +1,266 @@
+R187 raw local validation transcript; actual pinned Three.js 0.186.1, Node 22.16.0, TypeScript 5.8.3.
+Test timings not gameplay measurements. Full pinned production build not run locally.
+
+=== Local temporary TS transpilation loader ===
+import ts from '/opt/nvm/versions/node/v22.16.0/lib/node_modules/typescript/lib/typescript.js';
+import {readFile} from 'node:fs/promises';
+export async function load(url,context,nextLoad){
+ if(url.startsWith('file:')&&url.endsWith('.ts')&&!url.includes('/node_modules/')){
+  const src=await readFile(new URL(url),'utf8');
+  const {outputText}=ts.transpileModule(src,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,verbatimModuleSyntax:false}});
+  return {format:'module',source:outputText,shortCircuit:true};
+ }
+ return nextLoad(url,context);
+}
+
+
+=== budget-final.log ===
+(node:1988) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("../ts-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"status":"PASS","actualTileBytes":43020,"scratchBytes":9600,"rootOnlyCapacityBytes":310740,"rootOnlyResidentBytes":258120,"rootOnlyDeferred":24,"stagePeakBytes":310740,"flushRecovery":true,"failureRollback":true}
+
+
+=== cache-route-final.log ===
+(node:1975) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("../ts-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"status":"PASS","frames":280,"locations":35,"peakResidentDuringBuild":760,"peakMetadataNodes":454,"evictions":6670,"routeAdmissionDenials":0,"rootOnlyAdmissionDenials":24,"coverageFailures":0,"flushRecovery":true}
+
+
+=== cleanup-baseline.log ===
+(node:1912) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("../ts-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+1 !== 6
+
+    at file:///mnt/data/r187_work/vibecodetech-10-99-1e868a4/tests/terrain-cache-cleanup.ts:51:12
+    at ModuleJob.run (node:internal/modules/esm/module_job:274:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:644:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 1,
+  expected: 6,
+  operator: 'strictEqual'
+}
+
+Node.js v22.16.0
+
+
+=== cleanup-candidate.log ===
+(node:1949) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("../ts-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"suite":"R187 terrain full cleanup","cases":2,"status":"PASS"}
+
+
+=== coarse-candidate.log ===
+(node:1962) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("../ts-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"suite":"R185 actual dormant coarse cache reclamation","reclaimed":4,"builds":4,"injectedRetirementFault":false,"coverageFailures":0,"status":"PASS"}
+{"suite":"R185 actual dormant coarse cache reclamation","reclaimed":4,"builds":3,"injectedRetirementFault":true,"coverageFailures":0,"status":"PASS"}
+
+
+=== identity-and-scoped-final.log ===
+v22.16.0
+Version 5.8.3
+(node:2430) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"suite":"R185 terrain residency policy","checks":779,"failures":0,"reclaimed":4,"status":"PASS"}
+(node:2441) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"suite":"R186 terrain publication","checks":58,"failures":0,"status":"PASS"}
+Verified packaged world: 6 artifact files, 5382 chunk records; failures=0
+Knowledge path PASS: 10-99/knowledge
+Release version PASS: 0.1.144-alpha
+RELEASE NOTES PASS: 27 negative controls, 4 positive controls, actual baked version
+Release ledger PASS: 15 rejection controls, 2 positive controls
+R151 heading admission PASS: 34 rejection assertions, 4 positive assertions
+Release identity regression PASS
+Knowledge path PASS: 8 rejection controls, 3 positive controls
+Isolated strict TypeScript: exit 0
+
+
+=== terrain-regressions.log ===
+=== terrain-buffer-budget ===
+(node:1769) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("../ts-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"status":"PASS","actualTileBytes":43020,"scratchBytes":9600,"rootOnlyCapacityBytes":310740,"rootOnlyResidentBytes":258120,"rootOnlyDeferred":24,"stagePeakBytes":310740,"flushRecovery":true,"failureRollback":true}
+=== terrain-grid-topology-mesh ===
+(node:1786) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("../ts-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"suite":"R183 actual terrain grid topology","tiles":24,"centerQueries":24,"status":"PASS"}
+=== terrain-cache-admission ===
+(node:1798) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("../ts-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"status":"PASS","frames":280,"locations":35,"peakResidentDuringBuild":760,"peakMetadataNodes":454,"evictions":6670,"routeAdmissionDenials":0,"rootOnlyAdmissionDenials":24,"coverageFailures":0,"flushRecovery":true}
+=== terrain-coverage ===
+(node:1810) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("../ts-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS projection 480/30/250
+PASS projection 480/30/1000
+PASS projection 480/30/1362365
+PASS projection 480/60/250
+PASS projection 480/60/1000
+PASS projection 480/60/1362365
+PASS projection 480/90/250
+PASS projection 480/90/1000
+PASS projection 480/90/1362365
+PASS projection 960/30/250
+PASS projection 960/30/1000
+PASS projection 960/30/1362365
+PASS projection 960/60/250
+PASS projection 960/60/1000
+PASS projection 960/60/1362365
+PASS projection 960/90/250
+PASS projection 960/90/1000
+PASS projection 960/90/1362365
+PASS projection 1080/30/250
+PASS projection 1080/30/1000
+PASS projection 1080/30/1362365
+PASS projection 1080/60/250
+PASS projection 1080/60/1000
+PASS projection 1080/60/1362365
+PASS projection 1080/90/250
+PASS projection 1080/90/1000
+PASS projection 1080/90/1362365
+PASS projection 2160/30/250
+PASS projection 2160/30/1000
+PASS projection 2160/30/1362365
+PASS projection 2160/60/250
+PASS projection 2160/60/1000
+PASS projection 2160/60/1362365
+PASS projection 2160/90/250
+PASS projection 2160/90/1000
+PASS projection 2160/90/1362365
+PASS recorded 960px view requests detail earlier
+PASS resolution responds to real pixel count
+PASS narrow FOV refines earlier
+PASS hysteresis and merge
+PASS children halve projected pitch
+PASS zero distance refines
+PASS zero-height framebuffer preserves previous height
+PASS restored framebuffer adopts new height
+PASS invalid framebuffer height
+PASS invalid framebuffer height
+PASS invalid framebuffer height
+PASS invalid framebuffer height
+PASS invalid framebuffer height
+PASS invalid framebuffer height
+PASS bad projection
+PASS bad projection
+PASS bad projection
+PASS bad projection
+PASS bad pitch
+PASS bad pitch
+PASS bad pitch
+PASS bad pitch
+PASS bad pitch
+PASS uniform marine coral_reef
+PASS uniform marine continental_shelf
+PASS uniform marine abyssal_ocean
+PASS uniform marine ocean_trench
+PASS preserve dry
+PASS preserve mapped river
+PASS preserve elevated lake
+PASS preserve ice
+PASS invalid stage
+PASS invalid retained color
+{"suite":"R180 screen detail and marine palette","checks":69,"status":"PASS"}
+Terrain coverage: cold, partial, full, eviction, culling, hysteresis and budget verified
+=== terrain-screen-detail ===
+(node:1822) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("../ts-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS projection 480/30/250
+PASS projection 480/30/1000
+PASS projection 480/30/1362365
+PASS projection 480/60/250
+PASS projection 480/60/1000
+PASS projection 480/60/1362365
+PASS projection 480/90/250
+PASS projection 480/90/1000
+PASS projection 480/90/1362365
+PASS projection 960/30/250
+PASS projection 960/30/1000
+PASS projection 960/30/1362365
+PASS projection 960/60/250
+PASS projection 960/60/1000
+PASS projection 960/60/1362365
+PASS projection 960/90/250
+PASS projection 960/90/1000
+PASS projection 960/90/1362365
+PASS projection 1080/30/250
+PASS projection 1080/30/1000
+PASS projection 1080/30/1362365
+PASS projection 1080/60/250
+PASS projection 1080/60/1000
+PASS projection 1080/60/1362365
+PASS projection 1080/90/250
+PASS projection 1080/90/1000
+PASS projection 1080/90/1362365
+PASS projection 2160/30/250
+PASS projection 2160/30/1000
+PASS projection 2160/30/1362365
+PASS projection 2160/60/250
+PASS projection 2160/60/1000
+PASS projection 2160/60/1362365
+PASS projection 2160/90/250
+PASS projection 2160/90/1000
+PASS projection 2160/90/1362365
+PASS recorded 960px view requests detail earlier
+PASS resolution responds to real pixel count
+PASS narrow FOV refines earlier
+PASS hysteresis and merge
+PASS children halve projected pitch
+PASS zero distance refines
+PASS zero-height framebuffer preserves previous height
+PASS restored framebuffer adopts new height
+PASS invalid framebuffer height
+PASS invalid framebuffer height
+PASS invalid framebuffer height
+PASS invalid framebuffer height
+PASS invalid framebuffer height
+PASS invalid framebuffer height
+PASS bad projection
+PASS bad projection
+PASS bad projection
+PASS bad projection
+PASS bad pitch
+PASS bad pitch
+PASS bad pitch
+PASS bad pitch
+PASS bad pitch
+PASS uniform marine coral_reef
+PASS uniform marine continental_shelf
+PASS uniform marine abyssal_ocean
+PASS uniform marine ocean_trench
+PASS preserve dry
+PASS preserve mapped river
+PASS preserve elevated lake
+PASS preserve ice
+PASS invalid stage
+PASS invalid retained color
+{"suite":"R180 screen detail and marine palette","checks":69,"status":"PASS"}
+=== provisional-climate ===
+(node:1834) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("../ts-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"suite":"R182 provisional climate","checks":36744,"maxMoistureJump":9.597656225324158e-7,"maxColorJump":0.00000974999999825421,"status":"PASS"}
+=== terrain-grid-topology ===
+(node:1846) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("../ts-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"suite":"R183 terrain grid topology","checks":607,"legacyWrong":2,"alternateCount":2,"fullGridWorstCaseQueries":400,"status":"PASS"}

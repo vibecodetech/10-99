@@ -1,3 +1,7 @@
+# R187 — Current owner release cadence
+
+Two uncommitted rounds, third-round cumulative commit and synchronized overall/backend/frontend changelogs. R185/R186 accumulated, R187 scheduled source release v0.1.144-alpha; actual affected CPU terrain validation passed; full hosted validation and deployment independently required. R188/R189 uncommitted, R190 next scheduled commit. No main promotion. [Current checkpoint](continuation-state.md) supersedes historical cadence below.
+
 # R178 — current engineering increment
 
 R178 explicit early commit v0.1.141-alpha on engineering/smoke-remediation; no main promotion. Prior deployment exact R177 success. Release gates retained. Cadence reset R179–R182 uncommitted, R183 scheduled commit.

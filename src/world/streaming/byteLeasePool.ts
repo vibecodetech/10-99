@@ -5,7 +5,8 @@
  * idempotent release and immutable statistics. Non-responsibilities: allocation,
  * garbage collection, GPU residency, scheduling, cache policy, L2 storage.
  * Layer L3; owns counters only. Depends on ECMAScript. Consumers:
- * src/planet/terrainBufferStorage.ts, tests/terrain-buffer-budget.ts.
+ * src/planet/terrainBufferStorage.ts, tests/terrain-buffer-budget.ts,
+ * tests/terrain-tile-publication.ts (R186 logical ownership fault regression).
  * Exports ByteLeasePool. Units: bytes. Deterministic, synchronous, no IO.
  * Invariants: 0 <= charged <= capacity; never reset outstanding leases.
  * Failure: invalid extent/capacity throws; insufficient capacity returns null.

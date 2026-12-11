@@ -1,0 +1,26 @@
+R185 evidence — 2026-12-11
+Exact R184 parent 1e868a4f196107622a6241be60e17fe5cbdcdacc; parent tree f075ba0a3612cc3ae48fa2dd1a7117af083d8de0.
+R184 recovered local blobs: biomeClassifier 1081f8958e1b6370f6fd9cea6e7d649d870428fb, provisionalClimate 0d8c75fe9e2b3d049eb6bc1e451ea0e49cd4939f, terrestrialBiomePalette 74610d5440ca3483d7d6424f539ede2d65da3696, noise 748eedbacd7a3fcd80cb00f2872007838cf47873, terrainGridTopology 350d755e0d6e138544cc457d182cca5613e234f9, tests 6595875009010059652454c1ca5431603630e7e8 and 202664723db2a6db21716f715315ac31ae11f7ba.
+Fresh Node22.16.0 --experimental-strip-types: R182 36744 PASS, R183 607 PASS. tsc5.8.3 strict isolated source PASS (same recovered BiomeType excerpt).
+R184 hosted build 865e75e7-3624-4582-8237-b8e65c1ea670 running at capture; 1029 log lines; release identity PASS: 0.1.143-alpha; 5382 chunk records failures=0.
+Hosted R182: {"suite":"R182 provisional climate","checks":36744,"maxMoistureJump":9.597656225324158e-7,"maxColorJump":0.00000974999999825421,"status":"PASS"}
+Hosted R183: {"suite":"R183 terrain grid topology","checks":607,"legacyWrong":2,"alternateCount":2,"fullGridWorstCaseQueries":400,"status":"PASS"}
+Hosted R183 actual: {"suite":"R183 actual terrain grid topology","tiles":24,"centerQueries":24,"status":"PASS"}
+Hosted R184 prior cache: {"status":"PASS","frames":280,"locations":35,"peakResidentDuringBuild":760,"peakMetadataNodes":454,"evictions":6670,"routeAdmissionDenials":0,"rootOnlyAdmissionDenials":24,"coverageFailures":0,"flushRecovery":true}
+Active Worker e608c997-2076-4326-8a42-ab59f5fb43c1 at 100% (R181) at capture. No final R184 build result claimed.
+R185 baseline selector actual blob 7517ab54546d618415bf86ed63a9bbe7e1cf01a1, quadtree b872fc14e001fb7ee7407e3d26ca1ca8a09d3182. Adapter reproduces exact old eligibility expression, not full quadtree.
+Baseline exit 1: {"suite":"R185 terrain residency policy","checks":779,"failures":47,"reclaimed":0,"status":"FAIL"}
+Candidate exit 0: {"suite":"R185 terrain residency policy","checks":779,"failures":0,"reclaimed":4,"status":"PASS"}
+tsc --noEmit --strict --target es2022 --module esnext --moduleResolution bundler --allowImportingTsExtensions src/planet/terrainResidentVictim.ts src/world/streaming/residentVictim.ts: exit 0.
+node --experimental-strip-types --check tests/terrain-cache-coarse-reclamation.ts: exit 0 (syntax only).
+Exact staged source tree ab5d46546ee51e35b86490d9fff1c4a0bb9cde98; local code/test blob identities:
+bb0194bafa21f6a9c19ea75add37573918dbccc2 src/planet/terrainResidentVictim.ts
+9202fa273c81cf654b8f13abf90a07ea59528dd4 src/world/streaming/residentVictim.ts
+bef4e9b8a88264f437adb850f005b7b8a34ec73e tests/terrain-resident-victim.ts
+9ea827412664422acae5bfd4df9d44d9f56830c5 tests/terrain-cache-coarse-reclamation.ts
+95ad9c1c2e53dbb9872f8ae64439c44aa3f01000 src/planet/terrainQuadtree.ts (connector edit)
+523b4dedafb0f230ddcbcfa9d5317fff58138157 scripts/validateGeometry.mjs (connector edit)
+R185 actual mesh integration, pinned application, full geometry, world/build, browser/GPU NOT RUN. No milestone closure.
+
+
+Final R184 hosted receipt: exact build 865e75e7-3624-4582-8237-b8e65c1ea670 SUCCESS at 2026-12-11T23:22:07.392Z. Geometry 225/225; world 5382 records failures=0; packaged release preflight exact v0.1.143-alpha and SHA 1e868a4f196107622a6241be60e17fe5cbdcdacc, 104 world files, 157 production files, largest asset 13209422 bytes, world manifest a1cf73202d364beb3e5824bafd7a06a698b34f42471ac67dc1dba0c5c39b4137. Active deployment 81756baf-c560-4299-ba2e-848f96aeb8d6, Worker e507878f-42d3-4d95-ba5d-d409f5c1a92b at 100% from 2026-12-11T23:22:03.485069Z. R184 hosted gate PASS; public HTTP manifest, browser/GPU and owner acceptance remain separate. R185 is NOT deployed; its actual new integration and full validation remain pending. Historical in-progress observations retained.

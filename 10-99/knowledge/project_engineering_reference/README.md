@@ -1,5 +1,37 @@
 # 10-99 — Permanent engineering reference
 
+**Current source release checkpoint:** [R187 continuation handoff](artifacts/continuation-state.md).
+
+R187 cumulative source release v0.1.144-alpha (R185–R187). Exact uploaded R184 source tree f075ba0a3612cc3ae48fa2dd1a7117af083d8de0, 1529 blobs; authenticated Three.js 0.186.1 lock integrity; nine exact R186 source/test/runner hashes. Actual R185/R186 normal and fault mesh admission PASS (four reclaimed each); R187 related full flush failure reproduced 1/6 disposals, corrected all retirements, error propagation, reentry denial during flush, material retirement and zero logical byte charge; two real cleanup cases PASS. Fresh 779 residency, 58 publication, 280-frame/35-location cache route with zero coverage failures, 24 topology meshes, buffer/coverage, 36744 climate, 607 topology, 69 detail, 5382 world records, native release/knowledge tests and isolated strict tsc PASS. Local Node22.16.0/TS5.8.3 transpile-only loader with exact Three.js; complete pinned npm ci/application/229-suite/build pending hosted validation. Prior R184 deployed SUCCESS 225/225, Worker e507878f-42d3-4d95-ba5d-d409f5c1a92b 100%. Static map fully regenerated and exact blob verified, 963 authored files/3661 direct edges; dynamic/native semantic and formal governed LOC audit separate. No permanent assets/dependency versions changed, no GPU/owner acceptance. Strict precision historical FAIL/BLOCKED; 8/139 partial, 0/139 formal, 118 aliases, source registry last 5/20. No ETA. R188 uncommitted 1/2: verify exact R187 hosted gate/deployment first; R189 2/2; R190 cumulative commit/changelogs.
+
+[Audit](artifacts/r187-release-audit.md) · [Evidence](artifacts/r187-validation-evidence.txt) · [Dependency delta](artifacts/r187-dependency-delta.md) · [Complete register](artifacts/milestone-1-master-repair-register-r187.txt) · [Raw validation](artifacts/r187-raw-validation.txt)
+
+## Preserved history
+
+# 10-99 — Permanent engineering reference
+
+**Current staged checkpoint:** [R186 continuation handoff](artifacts/continuation-state.md).
+
+R186 staged uncommitted 2/2, based on exact R184 1e868a4f196107622a6241be60e17fe5cbdcdacc, v0.1.143-alpha. R184 hosted build 865e75e7-3624-4582-8237-b8e65c1ea670 SUCCESS, 225/225 geometry, 5382 world records, 104 persistent world files, Worker e507878f-42d3-4d95-ba5d-d409f5c1a92b at 100%, deployment 81756baf-c560-4299-ba2e-848f96aeb8d6. R185 recovery ZIP integrity and four local SHA256/Git IDs PASS; fresh residency 779/779 and strict isolated tsc PASS. Related lifecycle audit finds old eviction retirement before publishing newly accounted replacement can strand a lease on a throwing disposal callback. Extracted native TypeScript terrainTilePublication commits cache/protection/active mesh ownership before irreversible retirement, propagates errors, no change to selection, root protection, count/byte limits or physical data. Identical fault fixture with actual ByteLeasePool: original-order adapter 50/58 (8 failures), corrected 58/58 PASS; strict isolated tsc PASS. Real R185 mesh fixture retained and expanded with actual disposal listener failure and subsequent frame/flush checks; NOT RUN. Full candidate application/geometry/build/GPU/owner acceptance BLOCKED by inaccessible pinned dependencies/source checkout; no renderer mock. No branch/version/changelog/permanent asset/dependency change. Strict precision historical FAIL/BLOCKED; 8/139 partial, 0/139 formal, 118 aliases, source registry last 5/20. R187 is scheduled cumulative commit round but release gate remains blocked until exact integration and applicable validation; no new unrelated mechanic. No ETA.
+
+[Audit](artifacts/r186-terrain-publication-audit.md) · [Evidence](artifacts/r186-validation-evidence.txt) · [Dependency delta](artifacts/r186-dependency-delta.md) · [Complete register](artifacts/milestone-1-master-repair-register-r186.txt)
+
+## Preserved history
+
+# 10-99 — Permanent engineering reference
+
+**Final R184 hosted verification:** Final R184 hosted receipt: exact build 865e75e7-3624-4582-8237-b8e65c1ea670 SUCCESS at 2026-12-11T23:22:07.392Z. Geometry 225/225; world 5382 records failures=0; packaged release preflight exact v0.1.143-alpha and SHA 1e868a4f196107622a6241be60e17fe5cbdcdacc, 104 world files, 157 production files, largest asset 13209422 bytes, world manifest a1cf73202d364beb3e5824bafd7a06a698b34f42471ac67dc1dba0c5c39b4137. Active deployment 81756baf-c560-4299-ba2e-848f96aeb8d6, Worker e507878f-42d3-4d95-ba5d-d409f5c1a92b at 100% from 2026-12-11T23:22:03.485069Z. R184 hosted gate PASS; public HTTP manifest, browser/GPU and owner acceptance remain separate. R185 is NOT deployed; its actual new integration and full validation remain pending. Historical in-progress observations retained.
+
+**Current staged checkpoint:** [R185 continuation handoff](artifacts/continuation-state.md).
+
+R185 uncommitted candidate 1/2 after R184 published v0.1.143-alpha at 1e868a4f196107622a6241be60e17fe5cbdcdacc. Fresh R184 climate 36744/36744, topology 607/607, isolated strict tsc PASS. Exact R184 hosted build 865e75e7-3624-4582-8237-b8e65c1ea670 still running at observation; application/unit/world (5382 records), actual Three.js topology 24/24, prior cache route 280 frames/35 locations/0 coverage failures PASS. R181 remains active Worker e608c997-2076-4326-8a42-ab59f5fb43c1 100% at that observation. R185 reproduces unconditional coarse LOD eviction exclusion at shared terrain residency policy: 47/779 failures, 0/4 reclaimed; detail-first, dormant non-root fallback 779/779 PASS, 4/4 reclaimed, isolated strict source tsc PASS. Roots and frame leases protected; byte budget unchanged. Actual new mesh/lease fixture registered but NOT RUN; full candidate app/build/GPU/owner unverified. No branch/version/changelog or permanent asset/dependency changes. Strict precision historical FAIL/BLOCKED, 8/139 partial, 0/139 formal, 118 aliases, source registry last 5/20. R186 second uncommitted round only after re-audit and R184 terminal hosted gate; R187 cumulative commit/changelogs conditional on validation. No ETA.
+
+[Audit](artifacts/r185-cache-admission-audit.md) · [Evidence](artifacts/r185-validation-evidence.txt) · [Dependency delta](artifacts/r185-dependency-delta.md) · [Complete register](artifacts/milestone-1-master-repair-register-r185.txt)
+
+## Preserved history
+
+# 10-99 — Permanent engineering reference
+
 **Current source checkpoint:** [R184 continuation handoff](artifacts/continuation-state.md).
 
 R184 cumulative engineering source release v0.1.143-alpha (R182–R184). R181 parent 1128d83b02a82212319b72c3c7f2e429769586f8 verified deployed; R182/R183 recovered exact staged overlays, fresh climate 36744/36744, topology 607/607, isolated strict tsc PASS. Full R183 cumulative tree 1525 blobs independently verified, no unrelated changes or removals. Release identity text-level production function bodies PASS; eight intentional identity mismatches rejected. Full candidate application/Three.js integration/build/GPU NOT RUN locally, hosted exact build and deployment separate. No permanent asset or dependency version change. Strict precision historical FAIL/BLOCKED; 8/139 historical partial, 0/139 formal, 118 aliases, source registry last 5/20. No owner acceptance or ETA. Next R185 uncommitted 1/2: verify R184 hosted result first, repair any failure; R186 uncommitted 2/2; R187 cumulative commit/changelogs.
