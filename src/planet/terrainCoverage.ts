@@ -1,12 +1,13 @@
 /**
  * File: src/planet/terrainCoverage.ts
  * Purpose: guarantee a complete ready terrain frontier during LOD selection.
- * Responsibilities: atomic parent/child handover, hysteresis, build budget.
+ * Responsibilities: atomic parent/child handover and build budget.
+ * R180: screen refinement/hysteresis belongs to terrainScreenDetail.ts.
  * Non-responsibilities: geometry, culling, GPU or persistent world ownership.
  * Layer/state: L3; pure functions, caller owns cache and visibility.
  * Depends on: no modules. Consumers: terrainQuadtree.ts, tests/terrain-coverage.ts.
- * Public contracts: selectTerrainFrontier, shouldRefineTerrain, buildWithinBudget.
- * Units: metres, milliseconds, dimensionless split factors.
+ * Public contracts: selectTerrainFrontier, buildWithinBudget.
+ * Units: milliseconds, node identities.
  * Invariants: a split never exposes an incomplete sibling set; missing
  * descendants retain ready ancestor; no overlapping parent/child selections.
  * Lifecycle/side effects: requested builds via callback, no IO.
@@ -35,10 +36,6 @@ export function selectTerrainFrontier<T extends CoverageNode>(
    }
  }
  selected.add(node.id);return true;
-}
-export function shouldRefineTerrain(distanceM:number,spanM:number,previouslySplit:boolean):boolean{
- // Hysteresis avoids repeated mesh swaps near a threshold.
- return distanceM<spanM*(previouslySplit?2.85:2.45);
 }
 export function buildWithinBudget<T>(queue:readonly T[],limit:number,budgetMs:number,now:()=>number,build:(item:T)=>void):number{
  // At least one item progresses; subsequent builds require remaining time.

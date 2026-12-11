@@ -1,0 +1,10 @@
+R181 fresh verification — 2026-12-11
+Recovery ZIP SHA256 and unzip -tq PASS for R179/R180.
+R180 exact 5 local overlay SHA256 and Git blob identity PASS. R179 node --experimental-strip-types tests/global-land-mask-precision.ts: 1218 checks, 0 failures, 128 edge reads. tsc --noEmit --strict --target es2022 src/geospatial/globalLandMaskQuery.ts PASS.
+R180 node --experimental-strip-types tests/terrain-coverage.ts: 61/61 + coverage PASS. R181 same exact scoped command: 69/69 + coverage PASS. tsc --noEmit --strict --target es2022 src/planet/terrainScreenDetail.ts src/planet/terrainCoverage.ts PASS.
+R181 exact local-to-Git blob hashes:
+7b7390a97035024e18bbb27e78899e04ec13bcdf src/planet/terrainScreenDetail.ts
+6ea79f337f761ff206055831348e4a3f29090181 tests/terrain-screen-detail.ts
+b872fc14e001fb7ee7407e3d26ca1ca8a09d3182 src/planet/terrainQuadtree.ts (connector integration, not locally executed)
+Release validator exact bodies executed over decoded connector text in memory: valid v0.1.142-alpha and seven independent version mutations rejected, 8/8 PASS; initial negative fixture corrected to mutate actual export, not comment. 12 notes retained. Not full Node byte-level release suite.
+R178 current hosted build confirmed success, exact SHA cfe857e1db2daa1ad93e7d44abed99dcae5bd434, Worker version 8c5bc804-9a18-465d-a5e3-d97d544189d4 100%. Direct Git DNS FAILED. Full candidate application, actual packed TypeScript controls, Three.js cache/mesh, world, production build and GPU browser NOT RUN locally. Hosted verification separately recorded by exact SHA.

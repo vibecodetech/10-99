@@ -1,3 +1,33 @@
+# 10-99 — Permanent engineering reference
+
+**Current authority:** [R181 release handoff](artifacts/continuation-state.md).
+
+R181 / v0.1.142-alpha cumulative source release (R179–R181), based on exact R178 cfe857e1db2daa1ad93e7d44abed99dcae5bd434. Owner cadence changed to two uncommitted rounds then cumulative commit. R179 and R180 archive SHA256 and ZIP integrity reverified, 5 local R180 overlays authenticated to exact Git object IDs; R179 1218/1218, R180 61/61, R181 69/69 plus coverage regression, isolated strict typechecks PASS. R181 fixes transient zero-height canvas by preserving last valid height while invalid nonzero dimensions still throw. Release identity 8/8 connector-text controls passed via exact validator bodies and in-memory filesystem. No full pinned local checkout/build due to DNS; exact hosted build must validate before deployment. Current active baseline R178 v0.1.141-alpha, build 18595d03-7a79-4ce4-8f09-cdc6ad4c585f SUCCESS, Worker version 8c5bc804-9a18-465d-a5e3-d97d544189d4 at 100% prior to publication. No formal closure, 8/139 partial historical, 0/139 accepted, 118 aliases, strict precision FAIL/BLOCKED. Actual terrain detail, coastal topology, DEM seams, GPU/frame timing, measured global data and historical defects remain open.
+
+[Release audit](artifacts/r181-release-audit.md) · [Evidence](artifacts/r181-validation-evidence.txt) · [Dependency delta](artifacts/r181-dependency-delta.md) · [Full register](artifacts/milestone-1-master-repair-register-r181.txt).
+
+## Preserved history
+
+# 10-99 — Permanent engineering knowledge base
+
+**Staged current authority:** [R180 continuation handoff](artifacts/continuation-state.md).
+
+R180 (uncommitted 2/2, R181 scheduled cumulative commit): owner records v0.1.141-alpha orbit blockiness, exaggerated marine bands, rectangular transitions; actor remains visible in sampled footage. R179 exact scoped 1218/1218 and supplemental packed-source JS 317/317 PASS. R180 removes projection-independent LOD threshold, uses live viewport/projected grid pitch 12/10.25 px; removes procedural bathymetry-derived planetary marine palette. 61/61 scoped tests, existing coverage and isolated strict typecheck PASS. Full pinned app/mesh/cache/packed TS/browser gates NOT RUN. Source topology, real elevation/landcover/bathymetry, DEM seams and performance outstanding. No formal milestone closure; 8/139 partial, 0/139 formal, 118 aliases. No new release; changelog and synchronized version at R181 conditional on validation.
+
+[Audit](artifacts/r180-terrain-audit.md) · [Evidence](artifacts/r180-validation-evidence.txt) · [Dependency delta](artifacts/r180-dependency-delta.md) · [Full register](artifacts/milestone-1-master-repair-register-r180.txt).
+
+## Preserved history
+
+# 10-99 — Permanent engineering knowledge base
+
+**Staged current authority:** [R179 continuation handoff](artifacts/continuation-state.md).
+
+R179 (uncommitted 1/4): exact R178 hosted build SUCCESS, 222/222 geometry and 5382/5382 world records; active deployment verified, owner/browser unverified. Shared land-query precision and center-first bounded search repaired; baseline 1214/1218, candidate 1218/1218 synthetic controls, 576→128 edge reads on fixture, strict isolated typecheck PASS. Full candidate/source/GPU gates NOT RUN. No milestone closures. R183 scheduled commit.
+
+[Audit](artifacts/r179-land-query-audit.md) · [Evidence](artifacts/r179-validation-evidence.txt) · [Dependency delta](artifacts/r179-dependency-delta.md) · [Full register](artifacts/milestone-1-master-repair-register-r179.txt).
+
+## Preserved history
+
 # 10-99 — Permanent engineering knowledge base
 
 **Current authority:** [R178 continuation handoff](artifacts/continuation-state.md).

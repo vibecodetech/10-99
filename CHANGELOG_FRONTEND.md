@@ -2,6 +2,14 @@
 
 Companion to [overall release history](CHANGELOG.md) and [backend/engine changelog](CHANGELOG_BACKEND.md). Record only actual shipped or staged changes to playable world assets, rendering, controls, UI, character, vehicles, collision, streaming behavior or other observable mechanics. Each new entry must identify status (staged, deployed, runtime verified, owner accepted), actual affected locations/mechanics and reproducible smoke steps where applicable. Backend-only work must be explicitly labeled, never described as a new visual fix.
 
+## [0.1.142-alpha] — 2026-12-11 (R179–R181)
+
+- Planetary terrain now requests finer detail according to display resolution and camera projection. The estimated split/merge targets are 12/10.25 pixels; actual visual detail remains bounded by data and streaming budgets.
+- Remove synthetic seabed-depth-derived planetary ocean color bands; use a neutral provisional open-sea palette while preserving physical terrain, inland water and ice.
+- Fresh local R179 numerical controls 1218/1218, R180 baseline 61/61 and R181 expanded terrain controls 69/69 passed; coverage regression and isolated strict TypeScript checks passed. Full pinned application, hosted build and browser/GPU acceptance remain separate gates.
+- Regular-grid coastline loss, DEM seams, measured global elevations, bathymetry, land cover, high-speed swept collision, streaming timeouts and strict precision remain open. The legacy browser reference is not a completed native engine.
+- [Release audit](10-99/knowledge/project_engineering_reference/artifacts/r181-release-audit.md).
+
 ## [0.1.141-alpha] — 2026-12-11 (R178)
 
 - Double maximum playable flight targets to 12 km/s normal and 24 km/s boosted per horizontal/vertical axis. Preserve near-ground precision and existing Q/Space/Shift controls.

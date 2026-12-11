@@ -1,0 +1,12 @@
+R179 staged validation receipt — 2026-12-11 America/Belize
+Base commit cfe857e1db2daa1ad93e7d44abed99dcae5bd434; published version v0.1.141-alpha.
+R178 Cloudflare exact build 18595d03-7a79-4ce4-8f09-cdc6ad4c585f SUCCESS; active version 8c5bc804-9a18-465d-a5e3-d97d544189d4; deployment 58253af5-23bb-4322-a16f-718da30256e6; 222/222 geometry; 5382 world records, failures=0; 317 source controls; 15 archive parts; source SHA256 1ac90796408bc6ad6911d69448485d3c4dbf2190370080368a09976e1c9f7416.
+Local Node 22.16.0 experimental type stripping, exact base query blob 2fb45ffd88e9251afdbfba62933a6c2918a35d6b:
+Baseline 1218 checks / 4 failures / 576 edge reads / exit 1. Failure controls Greenwich west, east dateline interior, near north pole, near-coast edge work.
+Candidate 1218 checks / 0 failures / 128 edge reads / exit 0. Strict isolated query tsc --noEmit --strict --target es2022 exit 0.
+Remote blob identities match locally tested candidate:
+src/geospatial/globalLandMaskQuery.ts 7731098e0f290272fef91ebbe18a7f7c5c9927b9
+tests/global-land-mask.ts 82766fe8fec6103004f7f547aabbfd5cb1ecbc31
+tests/global-land-mask-precision.ts de3523d6bfbad0edf0b2d37306d3a9190c3695f4
+Code-only delta tree 116d74b419dfe0c2e4c8a7d1155a05362f029e90. This is not a full repository tree.
+Recovery ZIP 10-99_R179_uncommitted_delta.zip SHA256 a3ef02a119fb9e7917e0f19ef443d4c11bdb5b119abd61792d2cf255992c4ec7; exact local execution logs, sparse overlay, two baseline blob preconditions and patch. Saved to ChatGPT Library. No production source changes, no new external dependencies, no generated data changes. Full R179 pinned validation, actual packed source, GPU/browser and owner acceptance NOT RUN. No GitHub ref advance until authorized publication.

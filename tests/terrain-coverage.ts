@@ -4,7 +4,8 @@
  * Responsibilities: cold, incomplete, ready, evicted and culled child fixtures.
  * Non-responsibilities: visual GPU acceptance or measured performance.
  * Layer: engineering test; no persistent state.
- * Depends on: src/planet/terrainCoverage.ts, node:assert/strict.
+ * Depends on: src/planet/terrainCoverage.ts, terrainScreenDetail.ts,
+ * terrain-screen-detail.ts, node:assert/strict. R180 retains coverage and budget tests.
  * Consumer: scripts/validateGeometry.mjs.
  * Units: metres and synthetic milliseconds. Deterministic, no external IO.
  * Invariants: positive and negative coverage cases; no tolerance weakening.
@@ -12,7 +13,10 @@
  * Status: implemented, execution pending.
  */
 import assert from 'node:assert/strict';
-import {selectTerrainFrontier,shouldRefineTerrain,buildWithinBudget,type CoverageNode} from '../src/planet/terrainCoverage.ts';
+import {selectTerrainFrontier,buildWithinBudget,type CoverageNode} from '../src/planet/terrainCoverage.ts';
+import {shouldRefineTerrain} from '../src/planet/terrainScreenDetail.ts';
+// Run the new production policy and palette controls through the existing CI entry.
+import './terrain-screen-detail.ts';
 const leaf=(id:string):CoverageNode=>({id,children:null});
 const root:CoverageNode={id:'root',children:[{id:'a',children:[leaf('a0'),leaf('a1'),leaf('a2'),leaf('a3')]},leaf('b'),leaf('c'),leaf('d')]};
 const ready=new Set(['root','a','b','c']);
@@ -31,8 +35,8 @@ ready.delete('d');assert.deepEqual(render().selected,['root']);
 ready.delete('root');assert.equal(render().covered,false);
 ready.add('root');ready.add('d');assert.deepEqual(render('b').selected,['a','c','d']);
 // Hysteresis and time budget do not depend on wall-clock test timing.
-assert.equal(shouldRefineTerrain(260,100,false),false);
-assert.equal(shouldRefineTerrain(260,100,true),true);
+assert.equal(shouldRefineTerrain(260,100,false,588,20),false);
+assert.equal(shouldRefineTerrain(260,100,true,588,20),true);
 let time=0;const built:number[]=[];
 assert.equal(buildWithinBudget([1,2,3,4],4,5,()=>time,n=>{built.push(n);time+=3;}),2);
 assert.deepEqual(built,[1,2]);

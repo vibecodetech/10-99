@@ -1,3 +1,15 @@
+# R181 incremental dependency update
+
+[Scoped R181 dependency delta](r181-dependency-delta.md), [R180 delta](r180-dependency-delta.md), [R179 delta](r179-dependency-delta.md). Full AST regeneration pending. Historic map below preserved unchanged.
+
+# R180 incremental dependency update
+
+[Verified scoped dependency delta](r180-dependency-delta.md); full regeneration NOT RUN. Preserve prior map and history below.
+
+# R179 incremental dependency update
+
+[Verified scoped dependency delta](r179-dependency-delta.md); full regeneration NOT RUN. Historical inventory retained below unchanged.
+
 # Generated static dependency map
 
 R178 incremental source map, base R177 a1b0583b54b696518f146e204321d391373c7da3. Removed obsolete orbital baker and continent rows, reconciled affected edges, added new authored modules. 20 generated L2 data modules separately classified; manifest imports 19 shards. Full compiler inventory regeneration remains blocked locally; see r178-dependency-delta.md for runtime/build edges.

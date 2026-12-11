@@ -1,0 +1,5 @@
+# R179 dependency delta
+
+- [globalLandMaskQuery.ts](../../../../src/geospatial/globalLandMaskQuery.ts): existing pure L2 query; no imports or new public exports. Existing consumer [globalLandMask.ts](../../../../src/geospatial/globalLandMask.ts) remains unchanged; transitive consumers terrainSampleCore.ts and minimapView.ts.
+- [global-land-mask-precision.ts](../../../../tests/global-land-mask-precision.ts): new test; imports node:assert/strict and globalLandMaskQuery.ts (query and type). Direct consumer [global-land-mask.ts](../../../../tests/global-land-mask.ts) via side-effect import. Existing runner scripts/validateGeometry.mjs remains unchanged.
+- [global-land-mask.ts](../../../../tests/global-land-mask.ts): existing source controls remain intact; adds precision fixture dependency. No generated data/package changes. Full semantic inventory regeneration NOT RUN; this incremental delta does not replace the historical map. [Audit](r179-land-query-audit.md) · [Evidence](r179-validation-evidence.txt).

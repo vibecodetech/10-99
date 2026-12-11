@@ -2,6 +2,15 @@
 
 Companion to [overall release history](CHANGELOG.md) and [player-visible changelog](CHANGELOG_FRONTEND.md). This ledger includes offline construction, native engine, simulation, persistence, networking and validation changes. Internal improvements do not establish visual or physical acceptance. Staged entries are not deployed.
 
+## [0.1.142-alpha] — 2026-12-11 (R179–R181)
+
+- R179: preserve binary64 longitude and near-pole precision in the archived Natural Earth land-mask query; prioritize nearby edge buckets without changing the stored coastline.
+- R180: replace the altitude/distance-only terrain refinement policy with framebuffer-aware projected grid spacing. Retain atomic coverage, existing tile grid and memory budgets.
+- R181: retain the last valid viewport height during transient zero-height canvas states; reject malformed dimensions. No new external dependency or persistent terrain modification.
+- Fresh local R179 numerical controls 1218/1218, R180 baseline 61/61 and R181 expanded terrain controls 69/69 passed; coverage regression and isolated strict TypeScript checks passed. Full pinned application, hosted build and browser/GPU acceptance remain separate gates.
+- Regular-grid coastline loss, DEM seams, measured global elevations, bathymetry, land cover, high-speed swept collision, streaming timeouts and strict precision remain open. The legacy browser reference is not a completed native engine.
+- [Release audit](10-99/knowledge/project_engineering_reference/artifacts/r181-release-audit.md).
+
 ## [0.1.141-alpha] — 2026-12-11 (R178)
 
 - R178: replace hand-authored global land polygons and coastline perturbation with archived Natural Earth 5.1.1 1:10m source coordinates, native binary64 indexed land/water queries, deterministic offline reconstruction and project-owned generated payload. Preserve detailed Belize DEM/hydrology precedence.

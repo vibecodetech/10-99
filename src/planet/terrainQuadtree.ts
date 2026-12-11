@@ -5,15 +5,19 @@
  * Non-responsibilities: physical player coordinates, source acquisition.
  * Layer/state: L3; owns tile cache, frontier and render material.
  * Depends on: terrainTile.ts, terrainBufferStorage.ts, terrainCoverage.ts, terrainMaterial.ts,
+ * terrainScreenDetail.ts (R180 projected grid pitch),
  * ../world/streaming/residentVictim.ts,
  * ../geodesy/wgs84.ts, ../geodesy/floatingOrigin.ts, ../geospatial/geospatialPipeline.ts,
  * ../geospatial/urbanTerrainPolicy.ts, ../constants.ts, ../types.ts, three.
  * Consumers: earthSceneScript.ts; tests/terrain-coverage.ts exercises selection helper.
  * Public surface: TerrainQuadtree, updateStreaming, syncRenderState, getStats,
- * prewarmAround, clearTileCache, setWireframe, setLodHeatMode, dispose.
+ * prewarmAround, clearTileCache, setWireframe, setLodHeatMode, setViewportHeightProvider, dispose.
  * Units: ECEF metres, geodetic altitude and camera bed clearance metres, milliseconds, tile levels.
- * R94: shader absolute altitude is distinct from ground-relative detail; orbital
- * culling/refinement continues to use geodetic altitude and ECEF distance.
+ * R94: shader absolute altitude is distinct from ground-relative detail.
+ * R180 replaces distance/altitude LOD threshold with projected grid spacing;
+ * earthSceneScript.ts supplies drawing-buffer height; ECEF distance remains an estimate.
+ * R181 retains last valid height for a transient zero-sized drawing buffer.
+ * Tests terrain-screen-detail.ts; KB r180-terrain-audit.md, r181-release-audit.md.
  * Invariants: ready roots pinned, full sibling readiness before refinement;
  * visible stale urban or national DEM samples refresh before optional finer tiles; previous
  * mesh retained until replacement is ready; no permanent data deletion or runtime external requests.
@@ -34,7 +38,8 @@
  * Status: implemented, full flight acceptance not verified.
  */
 import * as THREE from 'three';
-import {selectTerrainFrontier,shouldRefineTerrain,buildWithinBudget} from './terrainCoverage.ts';
+import {selectTerrainFrontier,buildWithinBudget} from './terrainCoverage.ts';
+import {shouldRefineTerrain,terrainProjectionScalePx,resolveTerrainViewportHeight} from './terrainScreenDetail.ts';
 import {TerrainBufferStorage,terrainBufferCapacity} from './terrainBufferStorage.ts';
 import {selectResidentVictim} from '../world/streaming/residentVictim.ts';
 import {createTerrainMaterial,type TerrainShaderUniforms} from './terrainMaterial.ts';
@@ -45,7 +50,6 @@ import {WGS84_A, WGS84_B} from '../constants.ts';
 import {FloatingOrigin} from '../geodesy/floatingOrigin.ts';
 import {
   cubeFaceUvToUnitDir,
-  ecefToGeodetic,
   geodeticToEcef,
   unitDirToLatLon,
 } from '../geodesy/wgs84.ts';
@@ -53,6 +57,7 @@ import {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
 import {EcefVec3} from '../types.ts';
 import {
   buildTerrainTile,
+  TILE_GRID_SEGMENTS,
   BuiltTerrainTile,
   makeTileId,
   TerrainTileKey,
@@ -113,6 +118,9 @@ export class TerrainQuadtree extends THREE.Group {
 
   private readonly maxLodLevel: number;
   private readonly defaultBuildsPerFrame: number;
+  // A reference viewport is explicit for headless tests before a renderer is bound.
+  private viewportHeightProvider:()=>number=()=>1080;
+  private lastViewportHeightPx=1080;
 
   constructor(
     private readonly pipeline: GeospatialPipeline,
@@ -168,6 +176,11 @@ export class TerrainQuadtree extends THREE.Group {
       approxSpanMeters: (Math.PI * 0.5 * WGS84_A) / (1 << key.level),
       children: null,
     };
+  }
+
+  /** Bind live framebuffer dimensions once the renderer owns the canvas. */
+  setViewportHeightProvider(provider:()=>number):void {
+    this.viewportHeightProvider=provider;
   }
 
   setWireframe(enabled: boolean): void {
@@ -265,8 +278,10 @@ export class TerrainQuadtree extends THREE.Group {
     this.frustum.setFromProjectionMatrix(this.projScreenMatrix);
 
     const camRadius = Math.hypot(cameraEcef.x, cameraEcef.y, cameraEcef.z);
-    // Use ellipsoidal geodetic altitude, not radius minus polar radius.
-    const camAltitude = Math.max(1.0,ecefToGeodetic(cameraEcef.x,cameraEcef.y,cameraEcef.z).altMeters);
+    // Use current projection and physical framebuffer height, not an altitude heuristic.
+    // A zero-height canvas during initialization/resize retains the last drawable height.
+    this.lastViewportHeightPx=resolveTerrainViewportHeight(this.viewportHeightProvider(),this.lastViewportHeightPx);
+    const focalPx=terrainProjectionScalePx(this.lastViewportHeightPx,camera.projectionMatrix.elements[5]);
     const effectiveHorizonR = WGS84_B - 18_000;
     const horizonCos = Math.min(
       0.985,
@@ -289,7 +304,7 @@ export class TerrainQuadtree extends THREE.Group {
         this.roots[i],
         cameraEcef,
         camRadius,
-        camAltitude,
+        focalPx,
         horizonCos,
         origin,
         desiredIds,
@@ -392,7 +407,7 @@ export class TerrainQuadtree extends THREE.Group {
     node: QuadNode,
     cameraEcef: EcefVec3,
     camRadius: number,
-    camAltitude: number,
+    focalPx: number,
     horizonCos: number,
     origin: FloatingOrigin,
     desiredIds: Set<string>,
@@ -420,7 +435,8 @@ export class TerrainQuadtree extends THREE.Group {
       return true;
     },n=>{
       const dist=Math.hypot(n.centerEcef.x-cameraEcef.x,n.centerEcef.y-cameraEcef.y,n.centerEcef.z-cameraEcef.z);
-      const split=n.key.level<this.maxLodLevel&&shouldRefineTerrain(dist,n.approxSpanMeters*(1-.10*THREE.MathUtils.smoothstep(camAltitude,100000,140000)),this.splitHistory.has(n.id));
+      // Existing level, cache and atomic coverage gates remain authoritative.
+      const split=n.key.level<this.maxLodLevel&&shouldRefineTerrain(dist,n.approxSpanMeters,this.splitHistory.has(n.id),focalPx,TILE_GRID_SEGMENTS);
       if(!split)return null;
       nextSplits.add(n.id);
       if(!n.children){

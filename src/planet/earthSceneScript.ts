@@ -66,6 +66,8 @@ import {restoreParkedActor} from './sceneFlightReturn.ts';
  * shared terrain-stage policy in world/cameraTerrainMetrics.ts. Test: tests/free-flight-stage.ts.
  * R67 forwards actual playing focus demand to LocalEnvironment native patch review;
  * no live terrain authority transfer. Tests player-terrain-patch-review.ts.
+ * R180: binds live canvas pixel height to TerrainQuadtree's screen detail policy;
+ * KB r180-terrain-audit.md, tests/terrain-screen-detail.ts. XR viewport unverified.
  * Main XR Blocks Script orchestrating 10-99 — Full-Scale Planet Earth.
  * Connects runtime-independent WGS84 Geodesy, Floating Origin, Cube-Sphere
  * Quadtree Streaming, NARCO Layer 2 Persistent Belize Chunks & Binary DEM,
@@ -159,6 +161,9 @@ export class EarthSceneScript extends xb.Script {
     );
 
     const canvas = renderer.domElement;
+    // R180: read the live drawing-buffer height for every planetary LOD selection.
+    // Canvas pixels already include renderer pixel ratio; no CSS-size approximation.
+    this.terrain.setViewportHeightProvider(()=>canvas.height);
     this.character.setCollisionSystem(this.localEnv.getCollisionSystem());
     this.character.setCallbacks({
       onFootstep: (biome) => this.audio.playFootstep(biome),

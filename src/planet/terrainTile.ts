@@ -4,6 +4,7 @@
  * Responsibilities: sampling, vertices, normals, colors, skirts and bounds.
  * Non-responsibilities: selection, persistence, player collision.
  * Depends on: geodesy/wgs84.ts, geospatial/geospatialPipeline.ts, geospatial/urbanTerrainPolicy.ts, world/legacyTerrainSupport.ts, types.ts, three.
+ * Depends also on terrainTileColor.ts (R180 neutral marine surface palette).
  * Consumers: terrainQuadtree.ts; tests/urban-engine-continuity.ts.
  * Public: TerrainTileKey, BuiltTerrainTile, TILE_GRID_SEGMENTS, makeTileId, buildTerrainTile.
  * State/lifecycle: caller owns emitted buffers; deterministic for fixed sampler.
@@ -17,6 +18,9 @@
  * v0.1.39: persistentTerrainRefresh.ts records national DEM coverage and revision.
  * Knowledge: 10-99/knowledge/project_engineering_reference/artifacts/planetary-continuity.md;
  * CHANGELOG.md (0.1.7-alpha).
+ * R180 removes depth-derived orbital water coloring at every tile LOD; source
+ * bed/stage, mapped inland water and local micro-terrain remain unchanged.
+ * Tests terrain-screen-detail.ts; KB r180-terrain-audit.md.
  * Status: implemented; runtime acceptance pending.
  */
 import * as THREE from 'three';
@@ -31,6 +35,7 @@ import {inBelizeCityTerrainRegion} from '../geospatial/urbanTerrainPolicy.ts';
 import {inPersistentNationalTerrain} from '../geospatial/persistentTerrainRefresh.ts';
 import {EcefVec3} from '../types.ts';
 import {terrainWaterStage} from '../world/legacyTerrainSupport.ts';
+import {terrainTileColor} from './terrainTileColor.ts';
 
 export const TILE_GRID_SEGMENTS = 20;
 
@@ -157,7 +162,6 @@ export function buildTerrainTile(
       const sample = pipeline.sampleTerrain(latDeg, lonDeg, highDetail);
 
       const stage=terrainWaterStage(sample);
-      const isOrbitalOcean=!highDetail&&stage===0&&!sample.isInlandWaterway;
       const vertexAlt=highDetail?sample.elevationMeters:stage??sample.elevationMeters;
       geodeticToEcef(latDeg, lonDeg, vertexAlt, tempEcef);
 
@@ -183,29 +187,8 @@ export function buildTerrainTile(
       const lift=stage===null?0:stage-vertexAlt;
       seaLift[i3]=tempDir.x*lift;seaLift[i3+1]=tempDir.y*lift;seaLift[i3+2]=tempDir.z*lift;
 
-      let cr = sample.colorR;
-      let cg = sample.colorG;
-      let cb = sample.colorB;
-
-      if (isOrbitalOcean && sample.biome !== 'glacier_ice') {
-        const depth = -sample.elevationMeters;
-        if (sample.biome === 'coral_reef' || depth < 45) {
-          const t = Math.min(1, depth / 45);
-          cr = 0.07 - t * 0.03;
-          cg = 0.44 - t * 0.16;
-          cb = 0.56 - t * 0.08;
-        } else if (depth < 350) {
-          const t = (depth - 45) / 305;
-          cr = 0.04 - t * 0.02;
-          cg = 0.28 - t * 0.14;
-          cb = 0.48 - t * 0.14;
-        } else {
-          const t = Math.min(1, (depth - 350) / 5500);
-          cr = 0.02 - t * 0.012;
-          cg = 0.14 - t * 0.095;
-          cb = 0.34 - t * 0.2;
-        }
-      }
+      // No fabricated reef or continental-shelf rings from provisional bed depth.
+      const [cr,cg,cb]=terrainTileColor(sample,stage);
 
       if (lodHeatMode) {
         colors[i3] = cr * 0.45 + heatRgb[0] * 0.55;

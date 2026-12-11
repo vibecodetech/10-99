@@ -1,0 +1,14 @@
+R180 validation receipt — 2026-12-11 America/Belize
+Base cfe857e1db2daa1ad93e7d44abed99dcae5bd434, v0.1.141-alpha, active exact Cloudflare success build 18595d03-7a79-4ce4-8f09-cdc6ad4c585f; Worker 8c5bc804-9a18-465d-a5e3-d97d544189d4 100%; prior hosted 222/222 geometry, 5382/5382 world records.
+R179 ZIP SHA256 matched a3ef02a119fb9e7917e0f19ef443d4c11bdb5b119abd61792d2cf255992c4ec7; exact local Node 22.16.0 regression 1218/1218 PASS, 128 reads; strict isolated query tsc exit 0. Direct Git DNS FAIL. Supplemental packed source: 19 actual GitHub shards decoded to 892350 float64 coordinates, 16201 uint32 offsets, 447492 uint32 edge refs, 16200 parity cells. Native JS transcription passed 317/317 expected controls including periodicity and bounded finite distance; first five seeded coordinates matched fixture. This supplemental path is not full packed TypeScript module execution.
+R180 local Node --experimental-strip-types tests/terrain-screen-detail.ts 61/61 PASS; exact tests/terrain-coverage.ts imports it and existing atomic coverage/budget regression PASS. tsc --noEmit --strict --target es2022 src/planet/terrainScreenDetail.ts src/planet/terrainCoverage.ts exit 0. Exact local hashes:
+2f6af66af0fe15c8a199b27f7d8d15b5c58e0610 src/planet/terrainScreenDetail.ts
+240bc5af77724e2c60c5a774ab40bdc881cf20c9 src/planet/terrainTileColor.ts
+169b7c1c0cf8c3e258e1299a6417f10f67f2c5ed tests/terrain-screen-detail.ts
+f987ffe429a8941ce9103f6597f6a4924904b109 src/planet/terrainCoverage.ts
+a0daae6765e153e908d216166296eef6549cdd3e tests/terrain-coverage.ts
+Other integration staged/read back:
+06210aa432401afe23e823097d6fb9cd8dac8d5a src/planet/terrainQuadtree.ts
+55abd60cfe375a530a4f11693c25cd850b892eda src/planet/earthSceneScript.ts
+dc87b603e91b8860d7808137ec0e5afe8079b1c8 src/planet/terrainTile.ts
+Lexical governed line estimates 366 quadtree, 494 scene, 260 tile. Full pinned application, strict test typecheck, packed exact TS fixture, Three.js mesh/cache integration, production build, GPU/browser and owner visual R180 NOT RUN. Source-only sparse tree 014114cc0abc202662abbcfd8efa7b0da9aaf49d includes R179 knowledge and code; not a full tree. No new commit, deployment, external dependency or L2 change. R181 scheduled cumulative release under new 2+1 cadence.
