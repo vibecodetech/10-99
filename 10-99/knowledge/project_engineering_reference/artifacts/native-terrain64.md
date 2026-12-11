@@ -88,3 +88,15 @@ R137 terrain guards remain unchanged; R138 now enforces their rounding contract 
 NARE v3 samples grow only for completed finite words; all prior axis, datum and terrain mesh tests retained. 72-byte malformed grid header largest allocation 8388608 to 47 bytes. Actual synthetic baker 458752 nodes and independent WGS84 projection error 1.6308535968561075e-9 m pass; not surveyed terrain or production geometry change.
 
 [Audit](r162-stream-capacity-audit.md) · [Evidence](r162-stream-capacity-evidence.txt) · [Dependency delta](r162-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r162.txt).
+
+
+## R166 — staged continuation (2026-12-10)
+
+NARE v3 terminal read validation now rejects failbit even when peek returns EOF. Actual baseline/candidate reproduction and GCC, Clang, sanitizer checks completed.
+
+Evidence: [audit](r166-stream-end-audit.md), [validation](r166-validation-evidence.txt), [dependency delta](r166-dependency-delta.md), [repair register](milestone-1-master-repair-register-r166.txt), [continuation state](continuation-state.md).
+
+
+## R167 — terminal admission re-audit
+
+Actual NARE v3 codec accepts clean masked EOF and rejects failed probes. Native terrain runner PASS; no coordinates or source asset change. [R167 native stream audit](r167-stream-mask-audit.md) · [Evidence](r167-validation-evidence.txt) · [Dependency delta](r167-dependency-delta.md) · [Handoff](continuation-state.md).

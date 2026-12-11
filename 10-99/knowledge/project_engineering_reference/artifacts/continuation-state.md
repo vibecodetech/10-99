@@ -1,5 +1,63 @@
 # 10-99 — Current engineering state and continuation handoff
 
+## R170 — cumulative release checkpoint
+
+R170 resumed fifth-round release v0.1.138-alpha: prior preparation tree eee98fdd41e3a8c14602a9f7880b2825cac18dd6 recovered exactly, with seven version/changelog changes relative to R169 and no source loss. Corrected the interrupted knowledge staging operation using small explicit tree entries. Reverified 179 recovery checksums and 136 source/fixture hashes, independent remote fingerprints, eight fresh browser-source fixtures (1247 admission,378 layered,6 adjacent) and supplemental strict TS5.8.3 PASS. Prior R170 six optimized GCC native runners' retained exit files/logs verified (six exit 0); full native matrix not rerun in this resume. Independent release content parity PASS (139 canonical headings,8 retained notes, version-only lock/package). Older local R153 release preflight files rejected as stale, original Node release preflight and full pinned local application NOT RUN. Hosted validation remains a separate gate. No new geometry or dependency packages. Source registry last 5/20, historical strict precision FAIL/BLOCKED,8/139 partial,0/139 formal,118 aliases. Commit/deployment identity requires external verification; no physical acceptance or ETA.
+
+[Release audit](r170-release-audit.md) · [Evidence](r170-validation-evidence.txt) · [Dependency delta](r170-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r170.txt) · [Map](generated-file-map.md).
+
+Verify exact published branch and hosted outcome externally. R171 starts a new four-round cycle only after actual commit; repair any failed release gate before further work.
+
+## Historical R169 handoff
+
+# 10-99 — Current engineering state and continuation handoff
+
+## R169 — fourth cumulative uncommitted round
+
+R169 fourth uncommitted engineering round (4/4): exact R168 tree and 153 archive checksums, 83 native and 51 browser source/fixture identities verified. Prior layered support 378/378 and six adjacent suites PASS, native stream helper 39/39 and actual decoder integration PASS fresh. Global public collision-query admission defect reproduced (705 failures/1247) and repaired by shared canonical coordinate, finite height and nonnegative radius guards at registry boundaries; new fixture 1247/1247 PASS, all seven prior browser fixtures PASS again. Supplemental TS5.8.3 strict noEmit and geometry-runner syntax PASS. Four tested source blobs matched staged GitHub. Fresh Cloudflare R165 exact build success and current Worker version at 100%; no R169 deployment. Full pinned app/typecheck/geometry/world/build/browser NOT RUN; live and owner acceptance NOT VERIFIED. Exact R165 partial npm archive 7/105 payloads verified, 98 absent from archive; no fresh exhaustive cache inventory. Original geography qualification remains blocked; last source registry 5/20, historical strict precision FAIL/BLOCKED; 8/139 partial, 0/139 formal, 118 aliases. No new world asset or phase credit. R170 cumulative commit and changelog next, conditional on applicable validation; no version, changelog, branch or deployment change this round. No ETA.
+
+[R169 audit](r169-collision-query-audit.md) · [Evidence](r169-validation-evidence.txt) · [Dependency delta](r169-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r169.txt) · [Map](generated-file-map.md).
+
+Next R170: recover the exact R169 staged tree from the receipt, check branch and competing continuation identities, re-audit query admission and all accumulated changes, execute applicable release gates and publish the authorized fifth-round cumulative version/changelog only when requirements allow. Preserve prior history; do not restart at published R165 or discard uncommitted changes. If pinned local validation remains blocked, explicitly distinguish hosted validation and owner acceptance; do not weaken tests or claim complete physical acceptance. Tree identity is external to its own contents in the receipt.
+
+## Historical R168 handoff
+
+# 10-99 — Current engineering state and continuation handoff
+
+## R168 — directional support and interval admission
+
+R168 third uncommitted round (3/4): recovered exact R167 combined tree, 147 archive checksums, 83 native/fixture and 45 browser source identities verified. Fresh native EOF helper and actual decoder integration PASS; original layered fixture and adjacent six suites PASS. New invalid vertical interval and directional altitude defect reproduced (99 failures/378), repaired shared validation and registry boundary (378/378), six adjacent collision suites PASS. Strict supplemental TS5.8.3 check PASS after exact six missing type inputs recovered. Full pinned application, geometry/world/build/browser NOT RUN; no owner acceptance. Locked cache verified 7/105 payloads, 98 absent; original PBF raw access still blocked. No new asset, dependency, branch, version, deployment or milestone acceptance. Source registry last verified 5/20; strict precision historical FAIL/BLOCKED, 8/139 partial, 0/139 formal, 118 aliases. Next R169 fourth uncommitted round; R170 fifth-round cumulative release conditional, changelogs and version update only at release. No ETA.
+
+[R168 audit](r168-vertical-query-audit.md) · [Evidence](r168-validation-evidence.txt) · [Dependency delta](r168-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r168.txt) · [Map](generated-file-map.md).
+
+Next R169: first verify exact R168 staged tree from receipt and absence of competing candidates; re-audit changed query contract and pursue full application/physical source qualification before R170 cumulative release. Do not restart from R165 or publish before fourth uncommitted round. Tree identity is external to its own contents in the receipt. No milestone credit for controlled regression alone.
+
+## Historical R167 handoff
+
+# 10-99 — Current engineering state and continuation handoff
+
+## R167 — reconciled engineering candidate
+
+R167 second uncommitted round (2/4): independently recovered both R166 trees, merged disjoint native and browser collision source changes, preserved both exact conflicting document snapshots and reconciled map/register. Native closure 69 and browser closure 45 exact path/blob fingerprints. R166 integrated native admission PASS; R167 shared clean EOF with caller-enabled exceptions repaired, 9 positive/30 negative helper controls, 10 terminal rejection/5 clean masked controls in actual wire paths, GCC optimized and Clang ASan/UBSan scoped PASS. All six optimized native runners PASS. Browser layered support 270/270 and six adjacent suites PASS fresh using Node 22.16 type stripping. No pinned complete application/typecheck/geometry/world/build or deployed/owner acceptance for combined candidate. R165 prior hosted 211/211 and 5382 world records PASS, no current branch move. R170 fifth-round commit and changelog conditional. Source registry last verified 5/20; strict precision historical FAIL/BLOCKED, 8/139 partial, 0/139 formal, 118 aliases. No phase advancement or ETA.
+
+[Continuity audit](r167-continuity-audit.md) · [Stream audit](r167-stream-mask-audit.md) · [Evidence](r167-validation-evidence.txt) · [Dependency delta](r167-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r167.txt) · [Map](generated-file-map.md)
+
+Next R168: recover exact combined staged tree using receipt; verify full pinned application and strict physical/geographic acceptance, do not publish until cumulative checkpoint. Both exact prior R166 candidates archived; original stage receipts remain recoverable by tree identity. The final R167 tree identity is external to its own contents (receipt). Do not start a new sibling candidate from R165 without checking for existing staged work.
+
+## Historical R166 native handoff
+
+# 10-99 — Current engineering state and continuation handoff
+
+## R166 — native exact terminal stream admission
+
+R166 uncommitted 1/4. R165 exact hosted build and release identity PASS, 211/211 geometry, 5382 world records, active Worker version c92b58f6-3c2e-491a-a047-95358cde0882 100%. Shared native EOF failure reproduced in both prior predicates and actual exact NARE3, repair standalone and real terrain GCC/Clang/sanitizer PASS. Four native readers wired; full integrated fixture/native matrix/app NOT RUN locally. Exact four tested blobs matched source stage 0282c21e1560fc40da7975b15545ab6df299cd97. No branch/version or permanent world changes. Registry 5/20 last verified, 15 blocked; strict precision historical FAIL/BLOCKED; 8/139 partial, 0/139 formal, 118 aliases. Next R167 recover exact integrated candidate and validate all readers before moving to physical reconstruction. R170 scheduled fifth-round release. No ETA.
+
+[Audit](r166-stream-end-audit.md) · [Evidence](r166-validation-evidence.txt) · [Dependency delta](r166-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r166.txt) · [Map](generated-file-map.md).
+
+## Historical handoffs
+
+# 10-99 — Current engineering state and continuation handoff
+
 ## R165 — fifth-round cumulative v0.1.137-alpha checkpoint
 
 Exact R164 staged tree d1c198b1f95d18e59e7a2e3f145c562af778398a recovered; all 15 archive checksums, eight exact source/lock identities, all three recovery regression suites PASS fresh. Seven payloads re-exported against new version-only lock and independently restored; exact inventory unchanged except lock hash, 98 missing. R162 18/18 native configurations and R164 full renderer and 5382 world records historical PASS; not rerun during R165. Release version and all three changelogs plus bundled notes synchronized; independent content-level consistency check PASS (138 headings, seven notes); original Node release preflight/whole application NOT RUN locally. Cumulative commit authorized on fifth round; unchanged hosted build gate must verify exact published SHA. This record describes preparation; confirm actual branch and hosted deployment independently. No playable geometry, control, collision, public assets or runtime dependencies changed; only version and release notes in browser source. Native reference remains experimental. Registry 5/20 last verified, strict precision historical FAIL/BLOCKED, 8/139 partial, 0/139 formal, 118 aliases. No phase advance or ETA. Next R166: start next four-round cycle after branch publication, first verify exact hosted build, source recovery and physical reconstruction. Library /10-99_R165_v0.1.137_verified_npm_partial.zip, SHA256 6fe40640a678efb35cf9d9ae241f54e3ebe656496a9593d203cf24e03aa7f1c7.

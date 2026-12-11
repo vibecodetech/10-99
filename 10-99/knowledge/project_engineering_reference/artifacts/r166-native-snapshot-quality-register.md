@@ -1,0 +1,325 @@
+# Modularity, headers, comments and traceability register
+
+**Current checkpoint:** [R142 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R142 evidence.
+
+## R142 — scoped update
+
+Empty replacement regression fixed; independent chunk capacity control preserved; no change to runtime browser assets. [Audit](r142-release-audit.md) · [Evidence](r142-release-evidence.txt).
+
+## R141 — current scoped update
+
+Reproduced valid altered L2 file admission, repaired mandatory expected byte identity; shared schema constants prevent drift. Full-buffer allocation and native digest implementation require throughput and independent review before production. [Audit and tests](r141-asset-admission-audit.md).
+
+## R140 — current scoped update
+
+R139 owner-copy revision-reset defect repaired by noncopyable/nonmovable owner. R132-stale metadata index repaired with all 23 omitted historical artifacts and R140 entries. Shared geometry byte codec avoids duplicate code. L2 authenticity, performance and semantic map limitations remain. [Audit](r140-chunk-audit.md) · [Evidence](r140-chunk-evidence.txt) · [Full register](milestone-1-master-repair-register-r140.txt).
+
+## R116 — current scope
+
+R116 reproduced R115 mixed-generation output on non-file destination and accepted finite cross product with overflowing norm. Shared batch preflight/staging/rollback and strict index admission repair these witnesses. Actual geometry conflicts, native actor/civil migration, power-loss atomicity and reader isolation remain open. [Native physical contract](native-physical64.md).
+
+## R115 — current native terrain integration
+
+R115 includes new native terrain/math/geodesy source and tests; keep shared vector math independent of renderer, explicit data/geometry/visibility ownership, finite validation, resource admission and negative controls. Generated static dependency map is not full semantic/link graph; native invocation contracts in native-terrain64.md. No lower-precision fallback in native grid/patch path.
+
+## R114 — current native binary64 migration contract
+
+Native headers, include/link edges, compiler flags, ABI and packet contracts are governed source. Review Float32/other narrowing, exact integers, external dependency precision and compiler/device evidence. R114 native shared-edge replacement and NARE v3 codec are separately tested; generated static map is not a semantic proof. Preserve SRP and historical LOC findings. Read [native renderer ADR](native-renderer64.md), [precision audit](numeric-precision-audit.md), [terrain storage](native-terrain64.md) and [controlling roadmap](physical-world-roadmap.md). Earlier revision-specific evidence below remains historical; it does not describe a compliant native game.
+
+[Knowledge hub](../README.md) · [Source inventory](source-inventory.md) · [Governance](governance.md)
+
+Source baseline: [14d2871](https://github.com/vibecodetech/10-99/commit/14d287150e1a1f831e7986be0b46c70c928c9fed). Requirements are normative; implementation and verification are separate.
+
+The full baseline source scan covers 114 scoped files, with 15 physical-LOC candidates. This is screening, not an automatic finding that each is a god file. Counts and exact paths in [source inventory](source-inventory.md). The user requires fewer than 500 governed lines per authored source file, with responsibility-based decomposition and truthful exceptions. Review generated-like data separately.
+
+| Priority candidate | Baseline physical lines | Proposed review direction (not implemented) |
+|---|---:|---|
+| [src/planet/earthSceneScript.ts](../../../../src/planet/earthSceneScript.ts) | 902 | Separate bootstrap/lifecycle, mode/input routing, spawn/teleport, simulation orchestration, telemetry |
+| [src/character/characterController.ts](../../../../src/character/characterController.ts) | 777 | Input, locomotion integration, support/horizontal collision, camera, animation/telemetry |
+| [src/planet/worldCollisionSystem.ts](../../../../src/planet/worldCollisionSystem.ts) | 702 | Spatial index/registration, support selection, barrier/building movement, query contracts |
+| [src/planet/chunkCorridorTopology.ts](../../../../src/planet/chunkCorridorTopology.ts) | 790 | Road/junction resolution, water/culvert conflicts, bridge abutments, shared topology contracts |
+| [src/planet/terrainQuadtree.ts](../../../../src/planet/terrainQuadtree.ts) | 678 | LOD selection, build queue, cache lifecycle, rendering metrics |
+| [src/planet/atmosphereSystem.ts](../../../../src/planet/atmosphereSystem.ts) | 853 | Shader/material, physical parameters, lifecycle and render integration |
+| [src/planet/settlementBuilder.ts](../../../../src/planet/settlementBuilder.ts) | 1458 | Separate location-specific data, architecture emission, orchestration |
+| [src/geospatial/americasAtlas.ts](../../../../src/geospatial/americasAtlas.ts) | 1801 | Data versus location query/logic; preserve source provenance |
+| [src/geospatial/worldVectorData.ts](../../../../src/geospatial/worldVectorData.ts) | 1299 | Classify coordinate datasets versus authored logic |
+| [src/index.css](../../../../src/index.css) | 1418 | Review cohesive style modules and cascade dependencies |
+| [src/planet/chunkRoadBuilder.ts](../../../../src/planet/chunkRoadBuilder.ts) | 557 | Road, sidewalk/junction, markings, physical registration boundaries |
+| [src/ui/minimapView.ts](../../../../src/ui/minimapView.ts) | 532 | Projection/render, interaction, lifecycle |
+| [src/planet/chunkBuildingBuilder.ts](../../../../src/planet/chunkBuildingBuilder.ts) | 524 | Envelope, geometry emission, facade and collision contracts |
+| [src/planet/narcoChunk3dManager.ts](../../../../src/planet/narcoChunk3dManager.ts) | 524 | Ownership/residency, mesh assembly, collision/disposal |
+| [src/ui/hudController.ts](../../../../src/ui/hudController.ts) | 505 | UI lifecycle, telemetry presentation and event binding |
+
+Each plan requires source-level review and acceptance fixtures, not artificial splits. Do not modify gameplay solely to satisfy documentation. Priority ordering proposed for owner review based on centrality and risk, not an approved refactor schedule.
+
+```mermaid
+xychart-beta
+  title "Largest baseline physical-line candidates"
+  x-axis ["Atlas","Settlement","CSS","Vectors","Scene","Atmosphere","Corridor","Character","Collision","Terrain"]
+  y-axis "Physical lines" 0 --> 1900
+  bar [1801,1458,1418,1299,902,853,790,777,702,678]
+  line [500,500,500,500,500,500,500,500,500,500]
+```
+
+## Audit matrix and gate
+| Requirement | Current disposition |
+|---|---|
+| Scoped file catalog and blob identity | 114/114 inspected, exact pre-expansion snapshot |
+| Bidirectional literal import candidates | Lexical snapshot, 358 candidate edges |
+| Named exported declarations | 328 lexical candidates; not member or semantic inventory |
+| AST automated regeneration | Previous run FAIL; correction requires fresh CI |
+| Complete semantic runtime call/events/data ownership | Partial; manual review open |
+| Standardized headers on all source | NOT VERIFIED; known inconsistent legacy headers, audit individually |
+| Meaningful comments in every block | NOT VERIFIED; audit individually |
+| Governed LOC and no god files | Partial screening only; 15 candidates, decomposition outstanding |
+| Actual test associations for each file/symbol | Partial; source maps detect test imports, not exhaustive coverage |
+| Documentation cross-link closure | Hub and relative links; semantic cross-reference completeness open |
+
+## Decomposition procedure
+Inventory actual responsibilities, contracts and consumers. Define baseline tests and measurements. Extract cohesive modules using stable interfaces; retain exact behavior, no threshold relaxation. Run regression suite and verify dependency graph, header/consumer updates, comments, runtime and release. Record before/after physical/governed LOC, changed symbols, ownership and cycles, tests and risk. Avoid new god helpers; record exceptions with rationale and review milestone. No refactors implemented by this documentation expansion.
+
+
+## v0.1.18-alpha bounded decomposition follow-up
+New narrow modules buildingDoorBatch.ts and spawnPreparation.ts separate render buffer ownership from door state, and async request/lease/deadline from scene orchestration. Existing oversized earthSceneScript.ts remains a documented refactor candidate (not closed); touched integration removes inline spawn preparation block, no new subsystem embedded. No full LOC compliance or owner acceptance asserted. Map CI validates updated lexical inventory; tests and runtime evidence pending.
+
+
+## Issue #1 v0.1.22-alpha scoped modularity audit
+New narrow planning, slab/stair emission and slab-contact modules; no new god manager. Existing oversized chunkBuildingBuilder.ts, worldCollisionSystem.ts and characterController.ts remain refactor debt (hard gate not fully satisfied); integration touches those existing owners instead of replacing unrelated behavior. Extract facade/ground construction, spatial index/query and character integration responsibilities as follow-up. Generated dependency/LOC inventory CI pending. No claim of full header/SRP compliance or gameplay acceptance.
+
+## v0.1.23 scoped modularity
+Four narrow siblings isolate containment, exact source policy, raised mass emission and dry foundation emission. Existing oversized chunkBuildingBuilder.ts remains hard-gate refactor debt; no full compliance claim. New tests and generated map validation pending.
+
+### v0.1.26 architecture audit
+Removed obsolete decorative fallback blocks from chunkBuildingBuilder.ts rather than expanding the existing orchestrator; physical room planning/emission in sibling buildingRoomPartitions.ts. Existing oversized builder and settlementBuilder.ts still need responsibility-based decomposition; no claim of complete source-wide governance. Generated map workflow must be verified for exact revision. Legacy facade helper consumers and non-chunk settlement rendering need follow-up audit.
+
+## 2026-11-28 broad re-audit — baseline a83777af
+Git tree recursive listing complete (not full semantic file review). Critical type failure from removed dirX/dirZ in nameplate call; repaired. Current source findings and dispositions:
+| Scope | Finding | Disposition |
+|---|---|---|
+| chunkBuildingBuilder.ts | Per eligible building projects all remaining source rings; short facade edges skipped; order-dependent bIdx geometry seeds | Broad phase implemented; edge normalization/stable identities open |
+| buildingRoomPartitions.ts | Only strict convex quadrilaterals, one divider, reserved stairs/entry/window openings; no room use/furniture | Partial; general polygon partitioning and evidence-specific design open |
+| buildingInteriorGrade.ts / buildingEntryPolicy.ts | Bounded sampled grade; larger conflicts retain prior shell; one inferred primary entry | Open; grade/foundation and alternate entrance survey |
+| buildingMultiStoreyPlan.ts / raisedBuildingMass.ts | Complete stack only if straight flights fit; 2–12 provisional; hotel upper solid proxy | Open; general stairwell/shaft/circulation system |
+| buildingRoofGeometry.ts | Footprint-constrained fallback and connected eaves; unsurveyed roofs | Open; source-specific profile, soffits and exact roof volume |
+| roadSidewalkSpans.ts | Normalized epsilon discarded positive cuts | Repaired via shared interval subtraction |
+| chunkCorridorTopology.ts / chunkRoadBuilder.ts | Planar crossing topology, circular junction disks, inferred markings | Open; grade-aware polygonal junctions and surveyed crossing ownership |
+| localEnvironment.ts / settlementBuilder.ts | Fallback updated before ownership setter; synthetic streets/buildings not in chunk collision registry | Order repaired; fallback fidelity/physical eligibility open |
+| narcoChunk3dManager.ts | Synchronous topology and GPU rebuild on active set/elevation changes | Open; budgeted staged construction and profiling |
+| terrainQuadtree.ts / geospatialPipeline.ts | Bounded tile work but individual tile may exceed budget; coarse global terrain | Open; measured frame budget and high-detail coverage |
+| worldCollisionSystem.ts / characterController.ts | Analytical finite barriers, support triangles and scalar caps, not full swept 3D collision | Open; capsule/mesh parity and runtime traversal |
+| narcoWorldRepo.ts / chunkRamCache.ts | Bounded RAM and stale request handling present; persistent L2 reconstruction maturity incomplete | Open; restart, cache and region evidence |
+| runtimeNetworkGuard.ts | fetch/XHR/Image.src interception; not comprehensive browser network instrumentation | Open; browser request evidence and broader channels |
+| dumpTruckController.ts | One session-local truck; no durable save, suspension or collision impulse | Open; gameplay architecture |
+| generateKnowledgeMap.mjs | Static AST map only; no full semantic event/symbol map or governed LOC certification | Open; expand mapping and headers |
+Physical line counts from fetched baseline source: settlementBuilder 1459, earthSceneScript 966, chunkCorridorTopology 824, characterController 813, worldCollisionSystem 761, chunkBuildingBuilder 568 (physical, not governed LOC). Do not claim complete SRP compliance. Existing generated/geographic data separately classified. Audit not exhaustive; detailed code/test and real runtime evidence still required. v0.1.27 CI pending.
+
+### MS06 shared-domain policy
+Do not create a god module. One canonical domain policy/assembly contract, specialized sibling planners and emitters, evidence overlays as inputs, explicit incomplete states, versioned persistent assembly and derived LOD/collider parity. v0.1.30 extracts building decisions and removes corrected-frontage blanket exclusion; hotel raised mass still separate unresolved emitter, fallback and roads migration open. Browser local core/flight timeout failures remain open. Full source-wide governance not certified.
+
+### v0.1.31 modularity audit
+Confirmed ID-only bank protection and duplicated rail emitters, now normalized evidence policy and shared physical emitter. Generic bridge width bypass, settlement fallback, large corridor/scene/collision modules remain. Full recursive Git tree enumerated; selected domain code inspected, not exhaustive semantic audit. No universal SRP compliance. New rail profile supports metal whole-way only; current common crossing union may remove opposite bank unnecessarily. New tests pending. No measured performance claim.
+
+### v0.1.32 audit
+Confirmed type regression, road/bridge width duplication and common parallel bank cuts. Repairs implemented with dedicated road dimension policy and focused tests. Generic bridge class estimate can change physical dimensions and requires existing and new parity regressions plus owner acceptance. Legacy settlement fallback, compound building plans, raised crossings, partial rail evidence, civil survey, L2 migration, large module decomposition and performance remain open. No universal modularity or visual certification.
+
+### v0.1.33 construction dependency audit
+Manager previously checked active IDs plus elevation revision, with asset signature sampling centres/POIs/natural-area vertices but not all actual builder samples. Exact revision-aware cache and recorded builder/projection dependencies address this gap; replacement source references trigger reconciliation. New sibling modules avoid further mixing sampling ownership with GPU orchestration. Existing oversized manager, corridor topology and settlement builder remain decomposition candidates. Source assumed immutable after verification; in-place mutations unsupported. No performance speedup or full semantic map claim pending CI/runtime evidence.
+
+## v0.1.35 bounded responsibility extraction
+src/character/characterSpawnLocation.ts now owns spawn candidate search formerly embedded in characterController.ts; src/geodesy/localEnuOffset.ts owns local ECEF tangent offsets used by character slope/search and dumpTruckWorld.ts. New tests/local-physical-offsets.ts. Character controller remains an oversized pre-existing refactor candidate; extraction reduces one cohesive concern, not a complete governed-LOC closure. Remaining camera/input/locomotion/state decomposition and source-wide header audit stay open. No new large module introduced. New generated map CI pending.
+
+## v0.1.38 legacy ground concern
+settlementBuilder.ts pre-existing oversized module receives truthful header and delegates terrain sampling/inverse occupancy to settlementGroundFrame.ts; chart reused from localTerrainFrame.ts. No arbitrary splitting or claim of full SRP closure; rendering, signage, regional procedural layouts and legacy landmark construction remain decomposition candidates. tests/settlement-ground-scale.ts registered. Generated maps require CI (quota blocked).
+
+### v0.1.40 responsibility extraction
+geospatialPipeline.ts delegates height/hydrology to terrainSampleCore.ts; fullMapView.ts uses atlasDrawPolicy.ts; internalMapRenderer.ts uses mercatorViewport.ts. Consumer/import/test mapping and headers updated at touched boundaries; full generated map refresh and historical oversized module refactors remain open (GitLab quota). No generated or vendor source edited.
+
+### v0.1.54 audit
+Legacy characterController.ts and earthSceneScript.ts remain oversized, narrow flight velocity policy extracted to sibling characterFlight.ts. Existing full decomposition and map inventory gates outstanding. Measured clipping optimization preserves sample union; actual browser responsiveness not verified. No complete acceptance claim.
+
+### v0.1.98 scope and debt
+Median segment index isolates one responsibility; source candidate/join changes preserve existing topology module boundaries. Existing oversized chunkCorridorTopology.ts still requires decomposition; full generated inventory and runtime profiling not performed. Browser unresponsiveness evidence must be investigated independently; index optimization does not prove root cause. No arbitrary global infill, no tests weakened.
+
+### v0.1.99 scoped audit
+
+New single-purpose medianFootprintIndex module bounds broad-phase cell work, no geometry decisions. Existing medianEndCaps and medianTaperProfile retain distinct join/material responsibilities; changed types and consumers documented. Full source inventory/header audit and pre-existing oversized module decomposition not completed; no full quality gate closure.
+
+
+### v0.1.100 candidate
+Extracted sidewalk crossing topology from existing oversized corridor resolver; new modules separate spatial bounds, median station partition, road clearance, pedestrian clearance, finish selection, and exact archive evidence. Existing oversized legacy resolver/builder debt remains; no exception claimed closed. New headers describe ownership and limitations. No source archive mutation or silent geometry omission for oversized queries. Provisional road-width fit only eligible local source lines; incompatible minimum clearance remains explicit diagnostic. Validation pending; owner video and runtime acceptance remain open.
+
+
+### v0.1.102 production median rewrite audit
+
+Removed production rounded emitter file and old candidate inference/cap path, separated new road edge, cell continuity, cell inference, physical exclusion, and actual contact modules. Historical behavior only in explicit test fixtures; dormant legacy helper files/types retained for those tests. Actual dependency map updated; full inventory generation and existing oversized-module decomposition remain outstanding. New provisional direction/width/grade thresholds and group-axis limitations documented. Exact Cloudflare validation and actual visual/runtime acceptance not verified at authoring.
+
+### R90 — character controller responsibility decomposition
+R89 controller measured 792 physical/630 governed lines using comment/blank exclusion. R90 extracts `characterCamera.ts` (155 physical lines) and `characterInput.ts` (78 physical lines) with explicit synchronous view and callback contracts. Final controller 474 governed lines (physical line count remains above 500 due comments/formatting). Same positive dry input/camera trace at eight checkpoints; new input listeners have exact cleanup, and view state is rebased without player mutation. This closes the scoped governed-line gate for this controller, not all pre-existing oversized modules or complete runtime/symbol map coverage.
+
+### R93 — decomposition audit (uncommitted)
+
+Extracted six unchanged atmospheric GLSL constants into `src/planet/atmosphereShaders.ts` (423 physical lines); `atmosphereSystem.ts` 463 lines. Extracted listener ownership into `sceneInputBindings.ts`, detached-flight HUD/measurement into `sceneFlightTelemetry.ts`, adaptive projection into `sceneCameraNear.ts`, and pure shared stage metrics into `src/world/cameraTerrainMetrics.ts`. Ordered per-frame hydration/rendering/audio is further extracted into `sceneWorldPresentation.ts` (tests/scene-world-presentation.ts). Main `earthSceneScript.ts` remains oversized (787 physical lines versus 974 R92); this is partial responsibility-based decomposition, not a complete hard-gate closure. No unrelated refactor of player/truck/LOD/render lifecycle. `tests/free-flight-stage.ts`, `tests/scene-input-routing.ts` and `tests/scene-world-presentation.ts` exercise real controller/presentation and instrumented input consumers; browser acceptance open. Static map regenerated with available TS5.8.3 parser, not prescribed 5.9.3.
+
+
+### R94 — main scene-controller governed-line closure (uncommitted)
+`earthSceneScript.ts` 787→562 physical lines; same isolated TS5.8.3 AST leaf-token-bearing line count (skip JSDoc, syntax-list-only and EOF tokens, nonblank lines) 703→486, both parseDiagnostics=0. Prior R93 reported lower-bound 604 using a different method; comparable R94 method is recorded here. Scoped under-500 governed-line gate satisfied; other existing oversized modules including settlementBuilder.ts remain open. Extracted sceneSimulation.ts, sceneDiagnostics.ts, sceneLocationContext.ts, sceneHudPresentation.ts, sceneTerrainWarmup.ts and geospatial/locationPresets.ts, not artificial file splitting. Fixed circular initialization exposed by atlas-first HUD fixture, not test import reordering. Four registered new tests; expanded settlement-ground-scale.ts anchors. Static map 742 authored files, available TS5.8.3 rather than specified 5.9.3. Dynamic/event/semantic relationships and whole-code header audit remain partial; no runtime acceptance.
+
+### R95 — scoped module governance
+Extracted `localFrameTerrain.ts` (54 physical lines) and `sceneFlightReturn.ts` (44 physical lines) rather than expanding primary controllers with revision retry or asynchronous control gate ownership. The main scene controller remains 489 token-bearing lines under the R94 comparable TS5.8.3 AST method; `localEnvironment.ts` 345 and `narcoChunk3dManager.ts` 350 governed lines. Existing broader oversized modules and semantic runtime dependency mapping remain open. New modules and tests include source paths, units, responsibilities, failure boundaries, limitations and links. Regenerate static inventory; isolated prescribed TS5.9.3 parser is unavailable in this local environment. See R95 register for actual validation and map results.
+
+
+### R96 — scoped governance and navigation
+New `localTerrainSurface.ts` (50 governed / 80 physical lines) and `canalMaskPixels.ts` (15/27) own independent bounded surface indexing and packed raster sampling. `localEnvironment.ts` 365/505, `worldCollisionSystem.ts` 263/426, `terrainQuadtree.ts` 327/431, `terrainMaterial.ts` 275/318, `localCanalMask.ts` 41/68; scene controller remains 489/570. Same TS5.8.3 AST leaf-token-bearing method, zero parse diagnostics. 752 authored files in regenerated static map; full semantic call/event and legacy module decomposition not completed. No new god file by governed LOC.
+
+### R97 — scoped shared admission and diagnostics
+New `workLeasePool.ts` 31 governed/57 physical lines and `residentVictim.ts` 10/28; terrain quadtree 354/480, main scene controller unchanged 489/570, chunk cache 96/130, sector cache 38/57, repository 325/406, HUD 441/531, world-build tab 240/309, diagnostics tab 318/380, scene diagnostics 52/68, core types 241/322. Same available TS5.8.3 AST leaf-token method, comments/blanks excluded. No changed runtime module exceeds 500 governed lines. Two new registered tests; historical cache fixture typing fixed without changing assertions. Static map regeneration and final test results recorded in R97 receipt. Broader oversized modules and semantic event mapping remain open.
+
+R97 final static map: 756 authored files; full local validation exit 0, 198/198 geometry/source suites; 872/872 final input hashes.
+
+### R98 — resource/lifecycle scope
+New modules `src/world/streaming/byteLeasePool.ts` and `src/planet/terrainBufferStorage.ts` isolate byte admission from renderer/cache policy. Sector cache identity and repository verification wiring audited. Scope excludes existing unrelated legacy oversize and full runtime semantic mapping. See R98 governed LOC evidence and regenerated map.
+
+
+### R99 — optional resource ownership and re-audit
+Actual R98 mirror backlog and map/actor demand conflicts reproduced. First map repair also reproduced repeated optional eviction churn, corrected with request-local retention and required eviction precedence. New narrowly scoped `chunkInspectionView.ts`; `deferredChunkMirror.ts` rewritten as one optional work owner, cache victim policy reused, repository/UI wiring and two regression files updated. Runtime source is frozen for final validation; actual governed LOC, static map and final evidence in R99 register. Existing legacy oversized modules, full semantic dependency graph, source hydrology lifecycle, physical construction and performance gates remain open.
+
+R99 final map: 762 authored files; changed runtime modules 27–337 governed lines (TS5.8.3 leaf-token method), no scoped file over 500.
+
+
+### R100 — title UI responsibility split
+Extract title-only spawn fields and callback gating from legacy HudController; separate pure catalogue projection, dropdown and destination list view, and title CSS. No new oversized runtime module. New static inventory and actual governed-line counts in release evidence. The DOM fixture validates UI behavior but does not prove GPU, live world entry or reconstruction. Prior R99 repairs and unresolved Task 17 defects remain preserved.
+
+
+### R101 — shared UI and pending-travel responsibility separation
+Extract `atlasDestinationSearch.ts` and `atlasTravelGate.ts` instead of expanding the legacy map/controller with form and promise lifecycle responsibilities. Reuse title catalogue/filter/dropdown with namespaced IDs. Preserve the existing map controls/legacy search and actor placement gate. All 11 touched TS runtime files within 500 AST leaf-token start lines (largest `earthSceneScript.ts` 492; `fullMapView.ts` 418; `hudController.ts` 362); new CSS isolated from legacy index.css. TS5.8.3 parser available instead of 5.9.3; static map 776 authored files, not a complete runtime dependency graph. Existing oversized unrelated modules remain recorded.
+
+### R102 — entry/atlas lifecycle scoped repair
+Replaced direct SDK bypass and unguarded repeated scene commands; scoped request ownership in xrEntryRequest.ts, existing atlasTravelGate.ts and spawnPreparation.ts. Source header and dependency-map audit required at release. No claim of repository-wide governance closure or completed terrain reconstruction.
+
+
+### R105 — staged physical residency and deadline ownership (uncommitted)
+R105 changed source/tests: six runtime files and four regression files; AST token governed lines 494 earthSceneScript, 365 localEnvironment, 362 narcoChunk3dManager, 160 spawnPreparation, 123 chunkRamCache, 340 narcoWorldRepo, 89 chunk-inspection-demand, 120 chunk-ram-cache, 203 chunk-replacement-transaction, 122 spawn-preparation. Zero parse diagnostics or changed files over 500 governed LOC. Static map regenerated for 778 authored files; parser TS 5.8.3 rather than pinned 5.9.3. Main scene controller remains near hard gate; no new responsibility added there beyond forwarding the existing contract.
+
+
+### R106 — postcommit retirement and callback generation ownership (uncommitted)
+R106 adds a narrow `chunkRetirementQueue.ts` sibling and extends the actual manager/cache regressions. No main scene controller change. Static import map regenerated. Changed-file AST governed counts in evidence; complete runtime event graph and standardized header coverage remain open.
+
+
+### R107 — immutable retirement ownership and failure reporting (uncommitted)
+Two runtime modules and two test modules modified. Governed AST token lines: chunkGpuResources 31, chunkRamCache 126, chunk-ram-cache 141, chunk-replacement-transaction 240. All changed-file parse diagnostics zero. Static map regenerated for 779 authored files (available JS parser 5.8.3, prescribed 5.9.3 unavailable in local environment). No main scene controller modification or new oversized modules.
+
+### R108 recovery / R109 — scope and modularity
+New `ownedBufferLedger.ts` and `chunkBufferAccounting.ts` have separate allocation-accounting and Three.js collection responsibilities. Existing manager owns only wiring and publication; the scene controller is not enlarged. Small cohesive modules below the preferred 150-line minimum are intentional. The regenerated static map is lexical, not a complete runtime call graph. Actual measured GPU memory, full actor/prop rollback, and world-wide asset coverage remain open.
+
+R109 governed-line audit: 24 cumulative changed authored source/test/tool files, zero parse errors and no file at or above 500 governed lines; main scene controller unchanged from R107 at 494. Static map 782 authored files with TS parser 5.8.3 rather than prescribed 5.9.3.
+
+
+## R110 scoped quality audit
+New `residentRoadBuildingContext.ts` narrowly owns immutable co-resident road occupancy references. Changed manager, cache, signature and GPU candidate modules retain existing boundaries; no new building emitter or runtime asset store. Python offline audit tool is independent from runtime; static generator inventories Python but cannot resolve Python semantic imports, see header for manual dependency record. Conservative all-ready footprint context and exact serialized signature may increase staging cost; full archived one-owner CPU comparison measured 9.803 vs 10.751 s under concurrent tests, not a hardware budget. Full source dimension adjudication and player/GPU validation remain open.
+
+## R111 scoped audit
+The first broader context over-invalidated road-only bundles, repaired before final gate. Unchanged replacement transaction passes. Shared context may enlarge input signatures and clearance indices; no runtime performance claim. Regenerated static map 786 authored files (TS 5.8.3 parser); incremental authored modules below 500 governed lines, no parse diagnostics. See R111 evidence and register.
+
+
+## R127 — enforced orientation execution contract
+
+R127 reproduces an exact-sign contract violation under a non-nearest FP mode: R126 yields +1 instead of zero for two identical represented points under FE_TOWARDZERO. New `std::fegetround()` guard rejects all unsupported modes before orientation arithmetic and leaves caller mode unchanged. New regression fails R126, passes R127; all 15 native configurations PASS, 407,304 rational oracle checks with zero mismatches, 3 rounding-mode controls per orientation configuration. Source-only 9 geometry + 3 units, world 5382/5382, release consistency, precision negative controls and synthetic recovery PASS. Strict precision FAIL; full locked R127 web/strict test/browser/GPU/actor gates NOT RUN. No geometry, assets, dependencies, version or deployment changes. Exact R122 GitHub/Cloudflare baseline verified. [Current handoff](continuation-state.md).
+
+[Complete R127 register](milestone-1-master-repair-register-r127.txt).
+
+
+## R128 — bounded shared road corridor admission
+
+R128 audits the exact R127 archive/tree and prior orientation/civil behavior; no new defect reproduced in that tested numerical scope. Within active Phase 1, replace isolated-strip-only admission with shared `validateGridFootprint` for finite explicit road corridors. `buildStrip` delegates to the same single-band path; private `stripConstruction.hpp` draft is only consumed by the single-strip and corridor constructors, and cannot be published before final admission. `corridor.hpp/.cpp` accept station-major WGS84 boundaries with explicit ellipsoid heights, ordered semantic bands, feature/source key and digest, role and bounded total IDs/triangles/edge/radius/sweep policy. Validate actual ECEF cross-band seams, all positive common-chart faces and the complete perimeter including terminal intermediate vertices. Owner divided-road policy requires equal opposing groups of >=2 supplied lanes per side, contiguous lane groups, one distinct median; reject interior sidewalks and missing/invalid lanes rather than widening or inventing source data. Direction ordering is independent of driving side. The archived Central American Boulevard fixture uses records w_375406276 and w_25981989 (both stored width 7 m), interpolated source centrelines and controlled derived 3.5 m lanes, 1.5 m sidewalks, 2 m ellipsoid height and visual-only median role, not surveyed widths/grades or real median classification. All 28 faces/24 vertices compared to independent ECEF oracle; 14 visible probes, 12 solid probes, 2 visual-only physical misses, 12 cross-band seam cells. Measured carriageway widths 7.0000021925–7.0000021960 m, derived median gap 3.3153906652–3.4874530119 m. Independent translated strip is individually admissible but rejected as an inconsistent corridor; 17 negative controls, undivided lane, exact terminal uint64 ID, five synthetic 3+3 dateline fixtures with reverse direction ordering PASS. All 18 GCC/Clang/nonrecovering ASan+UBSan configurations across renderer, terrain, support, civil, orientation and corridor PASS; 407304 orientation checks, 9 source-only geometry, 3 dependency-free unit, 5382 world records, release consistency, precision inventory controls and synthetic recovery PASS. Strict precision FAIL; locked web/typecheck/build, browser, GPU and actor acceptance NOT RUN. This is an experimental reference constructor, not real-world lane reconstruction or live browser repair. No source assets, lockfile, release or deployment changes. Cross-feature topology/closed rings, grade-separated junctions, actual source boundary acquisition, curb walls, traffic, role-aware persistence and actor contact remain open. No formal phase advancement.
+
+[Complete R128 register](milestone-1-master-repair-register-r128.txt) · [Current handoff](continuation-state.md).
+
+
+## R129 — anchored corridor source evidence
+
+R129 adds bounded anchored station reconciliation and a reproducible legacy source-field census. Production evidence, cross-feature ownership and persistent native construction remain outstanding; current validation and closure criteria are in [R129 source readiness and admission contract](corridor-source-readiness.md) · [Complete R129 register](milestone-1-master-repair-register-r129.txt) · [Current handoff](continuation-state.md).
+
+
+## R130 — retained native source recovery
+
+R130 recovers exact R129 tree `7e9e7a9bfe4e38d348d8539749c56140db0fab92`, 116 archive and 962 frozen checksums; fresh R129 GCC evidence suite PASS. Reproduce three source-census defects: duplicate JSON chunk key silently erases roads, malformed numeric/geographic coordinates and empty coordinate arrays are accepted. Replace permissive parser/line admission with shared `scripts/narco/sourceEvidenceJson.py`: reject duplicate keys, nonfinite and out-of-range coordinates, booleans/strings, short/degenerate lines, duplicate chunk ownership and local road membership. Preserve exact archived source; corrected full 97-pack census is byte-identical to R129 (47,342 occurrences, 38,283 unique). New `auditRetainedCorridorEvidence.py` audits three retained native extracts and exact source identities: 651 occurrences, 634 unique roads, 17 identical duplicates, 3,168 unique shared source nodes, no conflicting records or node locations, all marked complete. 366 type-estimated widths, 267 lane-derived estimates, one explicit OSM width tag; 267 raw lane tags, two right-side sidewalk tags, one elevation tag, zero fully 3D records. Both R128/R129 boulevard source IDs have raw `lanes=2`, `oneway=yes`, concrete and 7.2m lane-derived estimate, vs legacy 7m unknown provenance. No measured chord, lane boundary, sidewalk/median extent or ellipsoid height established. Recover exact original compact catalogue manifest via `recoverNativeCatalogueManifest.mjs`; 2,524 bytes SHA256 `43fe2de950cf52bfdc24fc4435d0442037ef2a0da8507b2b9e59d130cad254ce`, matches independent historical materialization receipt and retained sidewalk fixture. Pretty copy `542dafa2e3b4e6e48918976933d95dae80b5d2507a03fc4d68a74c508def32ea` preserved. Both original PBF copies and native source catalogue ZIP located in `/10-99` Library folder; two materialization calls covering six files returned no artifacts, authorization error on each. Exact raw PBF bytes and NDJSON table validation remain BLOCKED; no substitution or inferred survey. New tool optionally verifies original PBF bytes if supplied; does not re-extract or certify. Fresh 21 native configurations, 407,304 orientation checks, 9 source-only geometry, 3 prior units, 5,382 world records, release, precision inventory controls and synthetic npm recovery PASS. Eight Python source-audit methods and standalone manifest recovery regression PASS; strict precision FAIL (26 candidates and legacy elevation). No native runtime source, public assets, release, dependencies or remote branch changes. Full locked web/typecheck/build and browser/GPU/actor acceptance NOT RUN. No formal phase advancement. See [retained source recovery](retained-corridor-evidence.md).
+
+
+## R131 — retained evidence replay and release audit
+
+R131 adds one narrow offline JS verifier and a single Python subprocess boundary. Manual cross-language edges in retained-corridor-evidence.md; static lexical map regenerated using available TS 5.8.3 rather than prescribed 5.9.3; pinned-parser validation remains open.
+
+
+## R132 — shared native road metadata admission
+
+R132 adds one narrow pure metadata module and reuses it at three admission boundaries; no new dependency. Existing extractor remains a decomposition candidate. Generated static map refreshed with available TypeScript 5.8.3, not pinned 5.9.3; Python subprocess and native linkage edges require manual mapping. See [audit](r132-road-semantics-audit.md).
+
+
+## R133 — canonical source admission and preservation
+
+R133 reproduces R132 accepting rehashed NDJSON with conflicting duplicate bridge keys. Replace all schema-1 catalogue read boundaries with fatal UTF-8/canonical JSON and LF row admission; manifest, membership, overview/search and NDJSON all validated. Synthetic PBF round trips and malformed controls PASS; 634 retained roads and 97-pack census replay exactly. New 20-record source registry: 5 repository bytes verified, 15 blocked, no invented backup links. Fresh 21/21 native configurations, 407,304 orientation checks, 10 source-only geometry fixtures, manifest recovery, 14 Python audit methods, world 5,382/5,382 and release PASS. Strict precision FAIL; original-source bytes BLOCKED, locked app/browser/GPU/actor/owner NOT RUN. No permanent world/runtime/dependency/release changes or phase advancement.
+
+[Audit](r133-catalogue-audit.md) · [Source registry and owner recovery policy](source-registry.md) · [Current handoff](continuation-state.md) · [Full register](milestone-1-master-repair-register-r133.txt).
+
+## R134 — current source identity continuation
+
+Single-responsibility artifact byte helper added, old double-read helper removed, explicit errors. No new oversized source module; static map regenerated with existing local parser 5.8.3. Runtime and semantic mapping remain incomplete.
+
+[Audit](r134-source-identity-audit.md) · [Current handoff](continuation-state.md) · [Complete register](milestone-1-master-repair-register-r134.txt).
+
+
+## R135 — spatial source membership
+
+New narrow source-grid membership module; no runtime migration. Additional per-family membership memory cost must be measured on original national source. See [audit and contracts](r135-spatial-membership-audit.md), [evidence](r135-spatial-membership-evidence.txt), [current handoff](continuation-state.md).
+
+
+## R136 — represented native terrain axes
+
+R136 new small grid-axis helper has one responsibility; source files and tests updated with actual ownership and limitations. Static mapping remains lexical and cannot certify full runtime graph.
+
+[Audit](r136-terrain-axis-audit.md) · [Evidence](r136-terrain-axis-evidence.txt) · [Current handoff](continuation-state.md) · [Full register](milestone-1-master-repair-register-r136.txt).
+
+
+## R137 — scoped continuation
+
+One narrow shared header and eight existing source/test files changed. Static inventory regenerated; runtime graph and pinned parser still incomplete. No unrelated source rewrite. [Audit](r137-terrain-rounding-audit.md) · [Evidence](r137-terrain-rounding-evidence.txt) · [Complete register](milestone-1-master-repair-register-r137.txt).
+
+
+## R138 — scoped continuation
+
+R138 repair at shared owners, not per-location patches. New role-packet fixture is single-responsibility. Static map regenerated with local TypeScript 5.8.3 (prescribed 5.9.3 unavailable); semantic dynamic graph remains incomplete.
+
+[Audit](r138-spatial-role-audit.md) · [Evidence](r138-spatial-role-evidence.txt) · [Full register](milestone-1-master-repair-register-r138.txt).
+
+
+## R139 — resident geometry and diagnostic frame shape
+
+New native module and regression under shared contracts; full runtime dependency graph, concurrency and staging budget unresolved. [Audit](r139-residency-audit.md) · [Evidence](r139-residency-evidence.txt) · [Full register](milestone-1-master-repair-register-r139.txt).
+
+
+## R162 — staged engineering continuation
+
+R162 reproduced eight native speculative allocation cases across diagnostic scenes, terrain and authenticated chunk input. Native regression scope repaired; complete native matrix PASS. Whole locked application and actual physical acceptance remain outstanding; strict precision FAIL/BLOCKED historical. No change to 139 requirements or 118 alias acceptance.
+
+[Audit](r162-stream-capacity-audit.md) · [Evidence](r162-stream-capacity-evidence.txt) · [Dependency delta](r162-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r162.txt).
+
+
+## R163–R164 engineering continuation
+
+R163 malformed JSON and lost verified partial acquisitions repaired; R164 portable partial-transfer/strict offline assembly gap closed with synthetic and actual 7-payload tests. No physical defect acceptance or full locked application validation; 98 missing.
+
+[R163 audit](r163-locked-payload-audit.md) · [R164 audit](r164-locked-transfer-audit.md) · [Exact inventory](r163-locked-payload-inventory.json) · [Evidence](r164-validation-evidence.txt) · [Complete register](milestone-1-master-repair-register-r164.txt).
+
+
+## R165 cumulative engineering checkpoint
+
+R165 recovery re-audit passes, no new defect reproduced in scoped tests. 98 locked payloads still missing locally and source qualification, strict precision and owner acceptance remain open.
+
+[Release audit](r165-release-audit.md) · [Raw evidence](r165-validation-raw.txt) · [Complete register](milestone-1-master-repair-register-r165.txt).
+
+
+## R166 — staged continuation (2026-12-10)
+
+R166 shared validator replaces four repeated incomplete terminal checks. Scope validated locally for the helper and actual terrain decoder; broader integration not run.
+
+Evidence: [audit](r166-stream-end-audit.md), [validation](r166-validation-evidence.txt), [dependency delta](r166-dependency-delta.md), [repair register](milestone-1-master-repair-register-r166.txt), [continuation state](continuation-state.md).

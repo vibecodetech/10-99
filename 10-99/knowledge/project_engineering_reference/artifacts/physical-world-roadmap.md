@@ -251,3 +251,32 @@ R164 scoped recovery and native re-audit complete, R163 handoff reconciled, four
 R165 scheduled engineering release; no physical phase advancement or milestone acceptance. Continue exact hosted validation, original geography qualification and 1:1 physical reconstruction. No runtime geometry changes.
 
 [Release audit](r165-release-audit.md) · [Raw evidence](r165-validation-raw.txt) · [Complete register](milestone-1-master-repair-register-r165.txt).
+
+
+## R166 — staged continuation (2026-12-10)
+
+No phase advancement or geometry change. R166 addresses a shared native data-admission prerequisite; full native integration and physical acceptance remain open.
+
+Evidence: [audit](r166-stream-end-audit.md), [validation](r166-validation-evidence.txt), [dependency delta](r166-dependency-delta.md), [repair register](milestone-1-master-repair-register-r166.txt), [continuation state](continuation-state.md).
+
+
+## R167 — no physical phase advance
+
+Parallel R166 browser-layered support repair retained: per-face eligibility before highest/lowest reduction, 270/270 scoped controls plus six adjacent collision suites PASS fresh. Native reference six optimized runners PASS, but source qualification, strict precision, actual geometry and runtime acceptance remain open. No terrain/road dimensions changed. [Continuity audit](r167-continuity-audit.md) · [Stream audit](r167-stream-mask-audit.md) · [Evidence](r167-validation-evidence.txt) · [Dependency delta](r167-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r167.txt) · [Map](generated-file-map.md)
+
+
+## R168 — shared support query validity, no physical phase advance
+
+Invalid directional altitudes and explicit nonfinite/reversed bounds rejected globally at the shared query boundary; no new source-qualified mesh, terrain datum or lane dimensions. Existing 0.32 m threshold retained. Full physical/gameplay and strict precision gates remain open. [R168 audit](r168-vertical-query-audit.md) · [Evidence](r168-validation-evidence.txt) · [Dependency delta](r168-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r168.txt) · [Map](generated-file-map.md).
+
+
+## R169 — public collision input boundary, no geographical phase advance
+
+Shared registry input admission now rejects invalid coordinates, heights and radii prior to spatial lookup across terrain, support, camera, occupancy, ceiling and motion queries. Existing valid geometry and reach rules unchanged. Controlled 1247/1247 PASS; original-world dimensions and physical acceptance remain open. [R169 audit](r169-collision-query-audit.md) · [Evidence](r169-validation-evidence.txt) · [Dependency delta](r169-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r169.txt) · [Map](generated-file-map.md).
+
+
+## R170 — cumulative reliability release, no physical phase advancement
+
+R170 resumed fifth-round release v0.1.138-alpha: prior preparation tree eee98fdd41e3a8c14602a9f7880b2825cac18dd6 recovered exactly, with seven version/changelog changes relative to R169 and no source loss. Corrected the interrupted knowledge staging operation using small explicit tree entries. Reverified 179 recovery checksums and 136 source/fixture hashes, independent remote fingerprints, eight fresh browser-source fixtures (1247 admission,378 layered,6 adjacent) and supplemental strict TS5.8.3 PASS. Prior R170 six optimized GCC native runners' retained exit files/logs verified (six exit 0); full native matrix not rerun in this resume. Independent release content parity PASS (139 canonical headings,8 retained notes, version-only lock/package). Older local R153 release preflight files rejected as stale, original Node release preflight and full pinned local application NOT RUN. Hosted validation remains a separate gate. No new geometry or dependency packages. Source registry last 5/20, historical strict precision FAIL/BLOCKED,8/139 partial,0/139 formal,118 aliases. Commit/deployment identity requires external verification; no physical acceptance or ETA.
+
+[Release audit](r170-release-audit.md) · [Evidence](r170-validation-evidence.txt) · [Dependency delta](r170-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r170.txt) · [Map](generated-file-map.md).

@@ -11,10 +11,13 @@
 // Tests scripts/testRenderer64.py, tests/native/chunkAllocation64_test.cpp; knowledge
 // artifacts/r140-chunk-audit.md, r161-chunk-allocation-audit.md, r162-stream-capacity-audit.md, persistence.md.
 // Status Experimental L2 reference, not production assets or world manifest activation.
+// R166: exactStreamEnd.hpp owns fresh clean EOF admission; no failbit acceptance.
+// Regression: tests/native/exactStreamEnd64_test.cpp, artifacts/r166-stream-end-audit.md.
 #include "chunkGeometry.hpp"
 #include "chunkFormat.hpp"
 #include "../io64/geometryWords.hpp"
 #include "../io64/decodedCapacity.hpp"
+#include "../io64/exactStreamEnd.hpp"
 #include "../spatial64/triangleIndex.hpp"
 #include "../math64/roundingMode.hpp"
 #include <algorithm>
@@ -78,7 +81,7 @@ ChunkAsset readChunk(std::istream& in,std::uint64_t expected_chunk,std::string_v
         asset.faces.push_back(std::move(face));
     }
     // Require exact stream extent and complete shared geometry validation before returning.
-    if(in.peek()!=std::char_traits<char>::eof()||in.bad()||!in.eof())throw std::runtime_error("trailing or failed chunk data");
+    io64::requireExactStreamEnd(in,"trailing or failed chunk data");
     validate(asset,max_faces);
     return asset;
 }

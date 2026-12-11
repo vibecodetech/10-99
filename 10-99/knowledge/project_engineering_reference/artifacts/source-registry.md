@@ -103,3 +103,8 @@ Fresh exact registry replay unchanged; original PBF/catalogue raw authorization 
 R162 actual exact registry replay 5/20 repository resources verified by SHA-256/byte count; 15 blocked; eight registry tests pass. Both historical original PBF Library records deny authorized raw bytes again. No original source replacement, source truth, rights claim or verified new download link.
 
 [Audit](r162-stream-capacity-audit.md) · [Evidence](r162-stream-capacity-evidence.txt) · [Dependency delta](r162-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r162.txt).
+
+
+## R168 retrieval recheck
+
+Both original belize-261130.osm.pbf Library entries (18,295,861 listed bytes) located again; both raw-byte requests rejected for lack of authorized materialization path. No fresh original bytes, provider identity, or verified direct download link. Last verified 5/20 status retained, not a fresh 20-entry validation. R165 locked dependency partial archive and seven SHA512 payloads verified against fresh cache; 98/105 absent. No source substitute or permanent asset change. [R168 audit](r168-vertical-query-audit.md) · [Handoff](continuation-state.md).

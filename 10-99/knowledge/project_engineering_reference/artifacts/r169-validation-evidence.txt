@@ -1,0 +1,42 @@
+10-99 R169 selected fresh validation evidence, 2026-12-11 America/Belize.
+R168 exact archive SHA256SUMS 153/153 PASS, native 83 FNV64 b9f4445a709c4c02, browser 51 FNV64 af87c77a1cba04f6, all local Git blob identities match receipt and independent remote tree fingerprints.
+R168 original browser fixtures: LAYERED_SURFACE_SUPPORT {"checks":378,"failures":0,"examples":[]} and six adjacent suites exit 0.
+New test on unchanged R168:
+COLLISION_QUERY_ADMISSION {"checks":1247,"failures":705,"examples":["empty invalid position NaN,-88.2 infrastructure: false != true","empty invalid position NaN,-88.2 camera: false != true","empty invalid position NaN,-88.2 ceiling: false != true","empty invalid position NaN,-88.2 occupancy: false != true","empty invalid position NaN,-88.2 movement origin: false != true","empty invalid position NaN,-88.2 movement destination: false != true","empty invalid position Infinity,-88.2 infrastructure: false != true","empty invalid position Infinity,-88.2 camera: false != true","empty invalid position Infinity,-88.2 ceiling: false != true","empty invalid position Infinity,-88.2 occupancy: false != true","empty invalid position Infinity,-88.2 movement origin: false != true","empty invalid position Infinity,-88.2 movement destination: false != true"]}
+baseline_exit=1
+R169 corrected implementation, Node v22.16.0 --experimental-strip-types:
+COLLISION_QUERY_ADMISSION {"checks":1247,"failures":0,"examples":[]}
+repaired_exit=0
+LAYERED_SURFACE_SUPPORT {"checks":378,"failures":0,"examples":[]}
+Finite camera clearance, altitude, contraction and inactive registry verified
+FINITE_BARRIER_RADIUS_COVERAGE {"tally":{"long":60,"stationary":60,"short":60,"above":60,"clear":60,"stop":60},"failures":{}}
+FINITE_BARRIER_SWEEP_PASS {"caps":240,"seams":60,"negative":300,"above":240,"inactive":60,"stopChecks":300,"sideExits":240,"capOverlap":240}
+GRADED_BARRIER_SWEEP {"tally":{"risingTop":120,"fallingBase":120,"sill":24,"clearLow":120,"clearOverhead":120,"clearOffset":120,"reverse":120,"stopChecks":240},"failures":{}}
+GRADED_BARRIER_BOUNDARY_PASS {"singleton":6,"split":6,"invalid":4}
+Horizontal contact evidence PASS
+ORDERED_BARRIER_ENTRY {"tally":{"earliest":480,"stop":480,"order":480,"farOnly":120,"above":120,"clear":120,"normal":480},"failures":{}}
+INITIAL_OVERLAP_ORDER {"overlap":120,"retreat":120,"failures":{}}
+ORDERED_BARRIER_TIE_THICKNESS_PASS {"ties":12,"thickness":24}
+Eight scoped browser-source fixtures PASS.
+TypeScript 5.8.3 strict --noEmit --target ES2022 --module NodeNext --moduleResolution NodeNext --allowImportingTsExtensions --typeRoots global ts-node/node declarations tests/collision-query-admission.ts tests/layered-surface-support.ts: exit 0.
+node --check scripts/validateGeometry.mjs PASS. New primary test entry exactly once (202 primary fixture names); whole runner not executed.
+GCC strict optimized -std=c++20 -Wall -Wextra -Werror -Wconversion -Wdouble-promotion -pedantic -fno-fast-math -ffp-contract=off -O2:
+EXACT STREAM END PASS: 9 positive, 30 negative controls; exception masks preserved
+SCENE1 input_bytes=128 largest_ordinary_new=48
+SCENE1 input_bytes=345 largest_ordinary_new=224
+SCENE2 input_bytes=128 largest_ordinary_new=48
+SCENE2 input_bytes=361 largest_ordinary_new=224
+NARE3 input_bytes=72 largest_ordinary_new=47
+NARE3 input_bytes=97 largest_ordinary_new=47
+AUTH_CHUNK input_bytes=0 largest_ordinary_new=65
+AUTH_CHUNK input_bytes=65539 largest_ordinary_new=65536
+AUTH_DIGEST input_bytes=213 largest_ordinary_new=213
+EXACT STREAM END INTEGRATION PASS: 10 real decoder rejection controls, 5 masked clean EOF controls
+DECODED_STREAM_CAPACITY64 PASS: 9 rejection controls, nonseekable v1/v2/terrain/authenticated single/multi-block positives
+Exact local tested and uploaded Git blob IDs:
+src/planet/collisionQueryInput.ts fcfc0da718cc9786be31ba9262087120ebc28ca0
+src/planet/worldCollisionSystem.ts 46d42b31b3f15ba10af14c8aae525fc9d833b097
+tests/collision-query-admission.ts 9fdc8ec2c1307226c6d4d29ab19995a19274cfd8
+scripts/validateGeometry.mjs dac245de6090950ee3ae05a4ddc52c76abffa506
+Fresh Cloudflare API exact R165 build c3d105c3-4456-4fa4-a45f-a040da6ed8fa build_outcome=success, stopped_on=2026-12-10T23:12:20.962Z, commit_hash=db432330bf40459a749b3c907f82c9276944df48. Latest deployment id=8b9c4c0d-b679-4b27-ab72-095c52095e7b, version_id=c92b58f6-3c2e-491a-a047-95358cde0882, percentage=100. GitHub push workflow_runs=[].
+R165 npm partial archive 7/105 verified payloads, 98 absent from archive; local Git/npm DNS no addresses. Complete native matrix, pinned application, geometry, world/build/browser NOT RUN; physical source, live owner acceptance NOT VERIFIED. Hourly task get 404 action unavailable. No new deployment.

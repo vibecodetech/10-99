@@ -1,0 +1,4 @@
+# R167 — merged dependencies and traceability
+[R166 native delta](r166-native-snapshot-r166-dependency-delta.md) · [R166 layered delta](r166-layered-snapshot-r166-dependency-delta.md).
+R167 changes [shared IO helper](../../../../native/io64/exactStreamEnd.hpp), [unit](../../../../tests/native/exactStreamEnd64_test.cpp), [integration](../../../../tests/native/decodedStreamCapacity64_test.cpp). Physical LOC 34/76/182. No new literal dependencies; four existing codec consumers retain identical includes and signatures. Existing [renderer runner](../../../../scripts/testRenderer64.py) executes the fixtures. Browser layered runtime exact R166, no new dependencies. Incremental 908 rows/3570 literal local edges, not semantic runtime graph.
+[Map](generated-file-map.md) · [Audit](r167-stream-mask-audit.md) · [Continuity](r167-continuity-audit.md) · [Evidence](r167-validation-evidence.txt).

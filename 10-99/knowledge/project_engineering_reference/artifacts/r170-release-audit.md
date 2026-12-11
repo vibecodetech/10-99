@@ -1,0 +1,20 @@
+# R170 — resumed cumulative release audit
+
+Date 2026-12-11 America/Belize. Fifth round after four uncommitted rounds, authorized v0.1.138-alpha. This record is prepublication evidence, not a deployed status claim.
+
+## Interrupted checkpoint and recovery
+
+R165 parent db432330bf40459a749b3c907f82c9276944df48, baseline tree ef2271d09af5c3e669578db3b9daad1031b3a2ea. R169 tree a8760d2a140341a7711a76bdee45eb6711e61c5c. Prior R170 stage eee98fdd41e3a8c14602a9f7880b2825cac18dd6 was recovered unchanged: 1400 blobs, 7 changed release paths relative to R169, no deletions. Previous Knowledge Base staging script failed to parse before mutation. Replaced that failed operation with explicitly constructed tree entries and independent final recursive verification; no repository code change for transport failure. Recovered local release_preflight directory held stale R153 files, not exact current release inputs; excluded from current validation.
+
+## Validated scope
+
+R170 resumed fifth-round release v0.1.138-alpha: prior preparation tree eee98fdd41e3a8c14602a9f7880b2825cac18dd6 recovered exactly, with seven version/changelog changes relative to R169 and no source loss. Corrected the interrupted knowledge staging operation using small explicit tree entries. Reverified 179 recovery checksums and 136 source/fixture hashes, independent remote fingerprints, eight fresh browser-source fixtures (1247 admission,378 layered,6 adjacent) and supplemental strict TS5.8.3 PASS. Prior R170 six optimized GCC native runners' retained exit files/logs verified (six exit 0); full native matrix not rerun in this resume. Independent release content parity PASS (139 canonical headings,8 retained notes, version-only lock/package). Older local R153 release preflight files rejected as stale, original Node release preflight and full pinned local application NOT RUN. Hosted validation remains a separate gate. No new geometry or dependency packages. Source registry last 5/20, historical strict precision FAIL/BLOCKED,8/139 partial,0/139 formal,118 aliases. Commit/deployment identity requires external verification; no physical acceptance or ETA.
+
+Prior R170 optimized native runners (renderer, terrain, civil, corridor, corridor evidence, support) retained exit files all 0 and corresponding logs. Fresh browser-source replay runs actual code, not mocks. Local Node22.16 and TypeScript5.8.3 supplemental, not production-pinned Node22.23.5/TS7. Exact current package and lock differ from parent only in project version. Prior seven bundled notes retained exactly. Rechecked shared heading restrictions and version/date parity on fetched exact GitHub content, not the original Node release preflight. No changes to validation commands or tests to get a pass.
+
+## Release boundary and remaining work
+
+Four accumulated engineering rounds retain native exact EOF and stream-mask behavior, per-face support eligibility, finite ordered bounds and public collision query admission. These are shared reliability repairs, not new surveyed world geometry. R165 hosted build was verified in R169, not R170 evidence. Publish engineering checkpoint using unchanged protected validation/build pipeline; separately confirm exact source commit, hosted outcome and active traffic. Failed hosted gate must be repaired before accepting release. Full pinned app/typecheck/world/geometry/build, browser and owner acceptance remain unverified locally; original geography and strict precision unresolved. Direct low-level geometry/collider admission, caller recovery and polar/seam topology remain open. Incremental static map is not a complete runtime semantic graph. No phase advance. R171 begins new cycle only after successful commit and release audit.
+
+[Release audit](r170-release-audit.md) · [Evidence](r170-validation-evidence.txt) · [Dependency delta](r170-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r170.txt) · [Map](generated-file-map.md).
+[Previous R169 audit](r169-collision-query-audit.md) · [R168 audit](r168-vertical-query-audit.md) · [R167 continuity](r167-continuity-audit.md) · [Handoff](continuation-state.md).

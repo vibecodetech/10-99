@@ -2,6 +2,13 @@
 
 Companion to [overall release history](CHANGELOG.md) and [backend/engine changelog](CHANGELOG_BACKEND.md). Record only actual shipped or staged changes to playable world assets, rendering, controls, UI, character, vehicles, collision, streaming behavior or other observable mechanics. Each new entry must identify status (staged, deployed, runtime verified, owner accepted), actual affected locations/mechanics and reproducible smoke steps where applicable. Backend-only work must be explicitly labeled, never described as a new visual fix.
 
+## [0.1.138-alpha] — 2026-12-11 (R166–R170)
+
+- Layered road/deck/roof support and slab contacts select eligible surfaces before reduction; malformed physics requests fail explicitly rather than returning false clearance.
+- Title version and bundled changelog updated. No permanent world geometry, source dimensions, controls or vehicle asset changes.
+- Smoke after hosted validation: title/changelog, bridge and pedestrian deck traversal, roof/slab camera and ordinary walking/vehicle movement; owner acceptance pending.
+- [Release audit](10-99/knowledge/project_engineering_reference/artifacts/r170-release-audit.md).
+
 ## [0.1.137-alpha] — 2026-12-10 (R161–R165)
 
 - Engineering release checkpoint: title version and bundled changelog updated. No new legacy gameplay, control, collision, building, road, terrain, vehicle or permanent world geometry changes. Hosted release and owner acceptance remain separate gates.

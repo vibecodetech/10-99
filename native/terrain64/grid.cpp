@@ -12,10 +12,13 @@
 // Bilinear source sampling is NOT the piecewise triangular rendered surface.
 // Tests scripts/testTerrain64.py and decodedStreamCapacity64_test.cpp via testRenderer64.py;
 // artifacts/native-terrain64.md, r162-stream-capacity-audit.md. Experimental.
+// R166: exactStreamEnd.hpp owns fresh clean EOF admission; no failbit acceptance.
+// Regression: tests/native/exactStreamEnd64_test.cpp, artifacts/r166-stream-end-audit.md.
 #include "grid.hpp"
 #include "gridAxis.hpp"
 #include "../math64/roundingMode.hpp"
 #include "../io64/decodedCapacity.hpp"
+#include "../io64/exactStreamEnd.hpp"
 #include <algorithm>
 #include <array>
 #include <bit>
@@ -69,8 +72,8 @@ Grid Grid::read(std::istream& in,std::uint64_t max_samples){
         io64::reserveDecodedCapacity(values,1,static_cast<std::size_t>(w*h));
         values.push_back(v);lo=std::min(lo,v);hi=std::max(hi,v);
     }
-    if(lo!=minimum||hi!=maximum||in.peek()!=std::char_traits<char>::eof()||in.bad())
-        throw std::runtime_error("NARE v3 extrema or extent mismatch");
+    if(lo!=minimum||hi!=maximum)throw std::runtime_error("NARE v3 extrema mismatch");
+    io64::requireExactStreamEnd(in,"NARE v3 extent mismatch");
     return Grid(w,h,b,std::move(values));
 }
 double Grid::at(std::uint64_t row,std::uint64_t col) const{

@@ -2,6 +2,13 @@
 
 Companion to [overall release history](CHANGELOG.md) and [player-visible changelog](CHANGELOG_FRONTEND.md). This ledger includes offline construction, native engine, simulation, persistence, networking and validation changes. Internal improvements do not establish visual or physical acceptance. Staged entries are not deployed.
 
+## [0.1.138-alpha] — 2026-12-11 (R166–R170)
+
+- R166–R167: shared native terminal stream admission rejects failed reads and trailing bytes while accepting clean EOF with caller-enabled exceptions; structural, authenticated, scene and terrain readers retain exact wire formats.
+- R166–R169: global physical support eligibility before reduction, finite ordered vertical intervals, and canonical coordinate, height and radius admission at public collision-query boundaries. Preserve valid reach, spawn and signed-height semantics.
+- Fresh scoped browser-source regressions (1,247 admission and 378 layered checks, six adjacent suites), supplemental strict TypeScript and six optimized native runners passed. Full pinned application and hosted build must be verified separately.
+- [Release audit](10-99/knowledge/project_engineering_reference/artifacts/r170-release-audit.md).
+
 ## [0.1.137-alpha] — 2026-12-10 (R161–R165)
 
 - R161–R162: shared native stream capacity admission eliminates speculative header-driven allocation; structural, authenticated, terrain and scene readers preserve exact format and role contracts.

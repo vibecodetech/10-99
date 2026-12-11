@@ -11,9 +11,12 @@
 // R139 validates frame dimensions/cardinality before output. R162 grows only for complete input records.
 // Tests scripts/testRenderer64.py, tests/native/decodedStreamCapacity64_test.cpp;
 // ADR artifacts/native-renderer64.md, r162-stream-capacity-audit.md. Experimental.
+// R166: exactStreamEnd.hpp owns fresh clean EOF admission; no failbit acceptance.
+// Regression: tests/native/exactStreamEnd64_test.cpp, artifacts/r166-stream-end-audit.md.
 #include "packet.hpp"
 #include "../io64/geometryWords.hpp"
 #include "../io64/decodedCapacity.hpp"
+#include "../io64/exactStreamEnd.hpp"
 #include <array>
 #include <string_view>
 namespace r64 {
@@ -46,7 +49,7 @@ ScenePacket readScene(std::istream& in){
         reserveDecodedCapacity(triangles,1,static_cast<std::size_t>(n));
         triangles.push_back(triangle);
     }
-    if(in.peek()!=std::char_traits<char>::eof()||in.bad())throw std::runtime_error("trailing or failed scene data");
+    requireExactStreamEnd(in,"trailing or failed scene data");
     return {c,w,h,std::move(triangles)};
 }
 void writeScene(std::ostream& out,const ScenePacket& p){

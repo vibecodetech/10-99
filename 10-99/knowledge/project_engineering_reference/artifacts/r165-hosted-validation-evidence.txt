@@ -1,0 +1,56 @@
+R165 exact hosted build c3d105c3-4456-4fa4-a45f-a040da6ed8fa; SHA db432330bf40459a749b3c907f82c9276944df48.
+Retrieved selected relevant log lines verbatim from 1057 total Cloudflare log lines (timestamps UTC epoch ms); full log retained by Cloudflare, not copied here.
+1796943912751 Detected the following tools from environment: nodejs@22.23.5, bun@1.4.4, npm@10.9.2
+1796943921348 added 105 packages in 5s
+1796943921582 Knowledge path PASS: 10-99/knowledge
+1796943921622 Release version PASS: 0.1.137-alpha
+1796943921736 > tsc --noEmit
+1796943923129 Knowledge path PASS: 8 rejection controls, 3 positive controls
+1796943926997 Building storey plan regression PASS
+1796943929883 Verified packaged world: 6 artifact files, 5382 chunk records; failures=0
+1796943957034 Raw-DEM support discrepancy {
+1796943957034   la: 17.4963764,
+1796943957034   lo: -88.1873582,
+1796943957034   terrain: -2,
+1796943957034   available: 1.5842519783002085,
+1796943957034   kind: 'road',
+1796943957034   name: 'North Front Street',
+1796943957034   mesh: 1.5842487998241208
+1796943957034 }
+1796943957037 Raw-DEM support discrepancy {
+1796943957037   la: 17.496363600000002,
+1796943957037   lo: -88.1873468,
+1796943957037   terrain: -2,
+1796943957037   available: 1.2230457167914974,
+1796943957037   kind: 'road',
+1796943957037   name: 'North Front Street',
+1796943957037   mesh: 1.2230407092742819
+1796943957037 }
+1796943957040 Raw-DEM support discrepancy {
+1796943957041   la: 17.496350800000002,
+1796943957041   lo: -88.18733540000001,
+1796943957041   terrain: -2,
+1796943957041   available: 0.8630897188104175,
+1796943957041   kind: 'road',
+1796943957041   name: 'North Front Street',
+1796943957041   mesh: 0.8630837788017386
+1796943957041 }
+1796943957044 Raw-DEM support discrepancy {
+1796943957044   la: 17.496338,
+1796943957044   lo: -88.187324,
+1796943957045   terrain: -2,
+1796943957045   available: 0.5031337206411659,
+1796943957045   kind: 'road',
+1796943957045   name: 'North Front Street',
+1796943957045   mesh: 0.5031273956986111
+1796943957045 }
+1796943957046 North Front Street: 295 outside-owner positions retain visible-surface support; 4 raw-DEM queries require separate approach verification.
+1796943957095 North Front Street continuous support samples { direction: 1, samples: 5345 }
+1796943957142 North Front Street continuous support samples { direction: -1, samples: 5345 }
+1796944090652 North Front real DEM crossing {"probes":750,"truckSteps":150,"failures":0,"failureGroups":{},"firstFailures":[]}
+1796944316629 Geometry regressions: 211/211 passed
+1796944318957 Pages release checks PASS: {"name":"10-99","version":"0.1.137-alpha","commit":"db432330bf40459a749b3c907f82c9276944df48","branch":"engineering/smoke-remediation","worldFiles":104,"worldManifestSha256":"a1cf73202d364beb3e5824bafd7a06a698b34f42471ac67dc1dba0c5c39b4137","productionFiles":157,"largestAssetBytes":7859382}
+1796944318981 Success: Build command completed
+1796944339349 Current Version ID: c92b58f6-3c2e-491a-a047-95358cde0882
+1796944339415 Success: Deploy command completed
+1796944339557 ✨ Success! Build completed.

@@ -256,3 +256,20 @@ WGS84 toEcef rejects non-nearest mode before projection; terrain patch assembly 
 TriangleIndex and renderer enforce the existing geodesy/terrain rounding contract. Physical probe inherits traceImpl guard. Diagnostic packet tests independently preserve visible/solid separation, not actor collision acceptance.
 
 [Audit](r138-spatial-role-audit.md) · [Evidence](r138-spatial-role-evidence.txt) · [Full register](milestone-1-master-repair-register-r138.txt).
+
+
+## R166 layered support and hosted closure
+
+R166 global legacy L3 vertical contact: apply reach before triangle max, choose ground min, preserve per-face slab contact predicates and spawn/cover policy. No source/coordinate/metric, actual physical footprint or datum change; multi-height controlled fixture proves grouping invariance only. North Front raw terrain below road is not a collider absence.
+
+[Audit](r166-layered-support-audit.md) · [Evidence](r166-layered-support-evidence.txt) · [R165 hosted evidence](r165-hosted-validation-evidence.txt) · [Register](milestone-1-master-repair-register-r166.txt).
+
+
+## R168 — finite vertical selection contract
+
+Directional grounding requires finite current altitude before any registry lookup; explicit interval endpoints must be finite and ordered, equal endpoints valid, omitted endpoints unbounded. Actual triangle tops admitted before reduction, preserving grouped/split invariance and the 0.32 m reach threshold. Spawn remains explicitly distinct. No change to approximate legacy datum, projection, geometric dimensions or slab contact arithmetic. Invalid state throws RangeError; caller recovery/physical data qualification remain open. [R168 audit](r168-vertical-query-audit.md) · [Evidence](r168-validation-evidence.txt) · [Dependency delta](r168-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r168.txt) · [Map](generated-file-map.md).
+
+
+## R169 — shared public collision-query domain
+
+Canonical WGS84 latitude +/-90 and longitude +/-180, finite signed height and finite nonnegative radius/margin required before lookup. Empty registry does not waive admission. Exact canonical pole and seam endpoints may be admitted; detailed local chart support remains limited. Explicit spawn ignores only its unused directional altitude; zero-radius and negative-elevation queries remain valid. Direct low-level helpers/collider data and caller recovery are separate contracts. No datum, scale or reach change. [R169 audit](r169-collision-query-audit.md) · [Evidence](r169-validation-evidence.txt) · [Dependency delta](r169-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r169.txt) · [Map](generated-file-map.md).

@@ -1,0 +1,40 @@
+R166 scoped collision regression; Node 22.16.0, TypeScript 5.8.3 (local supplemental).
+Original exact R165 tree ef2271d09af5c3e669578db3b9daad1031b3a2ea. R153/R150 outer archive checks pass. 41 original runtime/test identities fingerprint 002fcc9670b69471 matched remote. Geometry runner baseline fd89024dcecf5e27bec03560a69c7fdcb80cf9f6. 
+Baseline new test exit 1:
+LAYERED_SURFACE_SUPPORT {"checks":270,"failures":60,"examples":["17.5/strip grouped: 0 != 2","17.5/strip grouped: 0 != 2.25","17.5/strip lowest ground seating: 6 != 2","17.5/disk grouped: 0 != 2","17.5/disk grouped: 0 != 2.25","17.5/disk lowest ground seating: 6 != 2","17.5/roof grouped: 0 != 2","17.5/roof grouped: 0 != 2.25","lower camera occupied: false != true","first ceiling underside: 5.75 != 1.75","17.5/strip grouped: 0 != 2","17.5/strip grouped: 0 != 2.25"]}
+Final executed regression log:
+=== layered-surface-support ===
+LAYERED_SURFACE_SUPPORT {"checks":270,"failures":0,"examples":[]}
+EXIT=0
+=== finite-barrier-sweep ===
+FINITE_BARRIER_SWEEP_PASS {"caps":240,"seams":60,"negative":300,"above":240,"inactive":60,"stopChecks":300,"sideExits":240,"capOverlap":240}
+EXIT=0
+=== graded-barrier-sweep ===
+GRADED_BARRIER_SWEEP {"tally":{"risingTop":120,"fallingBase":120,"sill":24,"clearLow":120,"clearOverhead":120,"clearOffset":120,"reverse":120,"stopChecks":240},"failures":{}}
+GRADED_BARRIER_BOUNDARY_PASS {"singleton":6,"split":6,"invalid":4}
+EXIT=0
+=== finite-barrier-radius-coverage ===
+FINITE_BARRIER_RADIUS_COVERAGE {"tally":{"long":60,"stationary":60,"short":60,"above":60,"clear":60,"stop":60},"failures":{}}
+EXIT=0
+=== ordered-barrier-entry ===
+ORDERED_BARRIER_ENTRY {"tally":{"earliest":480,"stop":480,"order":480,"farOnly":120,"above":120,"clear":120,"normal":480},"failures":{}}
+INITIAL_OVERLAP_ORDER {"overlap":120,"retreat":120,"failures":{}}
+ORDERED_BARRIER_TIE_THICKNESS_PASS {"ties":12,"thickness":24}
+EXIT=0
+=== camera-clearance ===
+Finite camera clearance, altitude, contraction and inactive registry verified
+EXIT=0
+=== horizontal-contact-evidence ===
+Horizontal contact evidence PASS
+EXIT=0
+Scoped local strict tsc --noEmit (5.8.3, local Node type declarations) exit 0. Original pinned full app not run. terrain-stage-eligibility blocked missing three; no full suite claim.
+7 exact tested source/test Git identities:
+089127a524aa9bd14e1de0cc1658a38b555f3ee8 src/planet/pedestrianDeckSupport.ts
+6cc484d793a0c5faaada7926145d69c48a3fe27a src/planet/surfaceTopElevation.ts
+54d012b5d1d1d5b9f780c0374269a2bc5a32239d src/planet/buildingRoofSupport.ts
+b61dade9371b440583ec22638dd98c8847610039 src/planet/buildingSlabCollision.ts
+1550e4ca75d3b8b2786759fde2428c6e77a4db47 src/planet/worldCollisionSystem.ts
+c5a004aa630f64b8cc9c69a72c76c042baee5184 scripts/validateGeometry.mjs
+62bdd4bbfad7aa34d744b0aeb1953c89aa434b68 tests/layered-surface-support.ts
+R166 static map 905 authored files, 3564 literal edges, seven changed/new files local AST diagnostics 0, blob 2dbffc9fc10493b01d08519d0c4efc99ddb6a87a.
+R165 exact hosted log excerpt blob 4b5c6b0467c369b0591c33b406f8ffe734e5f61a; 211/211 geometry PASS and active deployment 100% only for published commit.

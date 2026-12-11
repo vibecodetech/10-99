@@ -256,3 +256,15 @@ The shared experimental R64CHK1 reader grows decoded face storage only after a c
 Shared R162 capacity admission: structural R64CHK1 grows only for completed faces, authenticated input grows only after complete byte blocks, same SHA-verified buffer parsed without whole-buffer copy. Stable L2 asset format and L3 rollback unchanged. No total RAM cap, new asset activation or browser integration.
 
 [Audit](r162-stream-capacity-audit.md) · [Evidence](r162-stream-capacity-evidence.txt) · [Dependency delta](r162-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r162.txt).
+
+
+## R166 — staged continuation (2026-12-10)
+
+Structural and authenticated chunk readers share exact stream-end admission. Full integrated chunk regression remains outstanding.
+
+Evidence: [audit](r166-stream-end-audit.md), [validation](r166-validation-evidence.txt), [dependency delta](r166-dependency-delta.md), [repair register](milestone-1-master-repair-register-r166.txt), [continuation state](continuation-state.md).
+
+
+## R167 — exact terminal state and exception masks
+
+Structural and authenticated L2 readers share clean EOF contract; digest and geometry validation unchanged. Actual integrated controls PASS. [R167 native stream audit](r167-stream-mask-audit.md) · [Evidence](r167-validation-evidence.txt) · [Dependency delta](r167-dependency-delta.md) · [Handoff](continuation-state.md).

@@ -1,0 +1,40 @@
+R166 exact GitHub/Cloudflare and local scoped evidence, 2026-12-10 America/Belize
+Published db432330bf40459a749b3c907f82c9276944df48 tree ef2271d09af5c3e669578db3b9daad1031b3a2ea
+Cloudflare build c3d105c3-4456-4fa4-a45f-a040da6ed8fa, commit_hash matches, build_outcome success, stopped_on 2026-12-10T23:12:20.962Z
+added 105 packages in 5s
+> node scripts/validateKnowledgePaths.mjs && node scripts/validateReleaseVersion.mjs && npm run lint && npm run test:unit && npm run test:world && npm run test:geometry && npm run build
+> tsc --noEmit
+Verified packaged world: 6 artifact files, 5382 chunk records; failures=0
+Geometry regressions: 211/211 passed
+Pages release checks PASS: {"name":"10-99","version":"0.1.137-alpha","commit":"db432330bf40459a749b3c907f82c9276944df48","branch":"engineering/smoke-remediation","worldFiles":104,"worldManifestSha256":"a1cf73202d364beb3e5824bafd7a06a698b34f42471ac67dc1dba0c5c39b4137","productionFiles":157,"largestAssetBytes":7859382}
+Current Version ID: c92b58f6-3c2e-491a-a047-95358cde0882
+Success: Deploy command completed
+Deployment id 8b9c4c0d-b679-4b27-ab72-095c52095e7b, version percentage 100
+Local actual Git: fatal: unable to access 'https://github.com/vibecodetech/10-99.git/': Could not resolve host: github.com
+Local compiler/fixture raw stdout:
+g++ (Debian 14.2.0-19) 14.2.0
+clang version 17.0.0 (https://github.com/swiftlang/llvm-project.git 10999b6d034fe318f3d56c83bddb6572593a8bb0)
+terrain/scene old rejected=0 fail=1 eof=1
+chunk/auth old rejected=0 fail=1 eof=1
+g++ strict optimized
+EXACT STREAM END PASS: 1 positive, 6 negative controls
+clang++ strict optimized
+EXACT STREAM END PASS: 1 positive, 6 negative controls
+Clang ASan+UBSan
+EXACT STREAM END PASS: 1 positive, 6 negative controls
+R165 exact terrain closure hashes verified
+ACTUAL NARE3: clean sample=2.5 m; failed terminal rejected=0
+baseline exit=1
+g++ actual NARE3 strict optimized
+ACTUAL NARE3: clean sample=2.5 m; failed terminal rejected=1
+clang++ actual NARE3 strict optimized
+ACTUAL NARE3: clean sample=2.5 m; failed terminal rejected=1
+Clang actual NARE3 ASan+UBSan
+ACTUAL NARE3: clean sample=2.5 m; failed terminal rejected=1
+Baseline hashes: grid.cpp b1b1da4b6c621b79c719741c4ca0c76dbd186375, grid.hpp 233fb53272d85f2199a7f459570388194c4fed8f, gridAxis.hpp 2937be0e4e9dee7a0a1e8336aee6ea756b84f58e, roundingMode.hpp 5ede6509a02efc661365ed6b612ada2ced86a26c, decodedCapacity.hpp a7aec37874f160e202d0e4b2cd1d23ca564b074a.
+Candidate hash matches remotely staged tree: grid.cpp 8051b5da279a9c7e053ccafccdb8a1425592f3e8; exactStreamEnd.hpp 69efeca0520a5751bfd5efaf55489bf6d38b4b40; exactStreamEnd64_test.cpp d3727541ec75d5b1916bfe5057aaf4576029d8f5; gridTerminal64_test.cpp e0f02be2d6e29672ba8e9ccd99475e7d8cbed711.
+Reproduction commands from repository root:
+g++ -std=c++20 -Wall -Wextra -Werror -Wconversion -Wdouble-promotion -pedantic -fno-fast-math -ffp-contract=off -O3 tests/native/exactStreamEnd64_test.cpp -o /tmp/end && /tmp/end
+g++ -std=c++20 -Wall -Wextra -Werror -Wconversion -Wdouble-promotion -pedantic -fno-fast-math -ffp-contract=off -O3 native/terrain64/grid.cpp tests/native/gridTerminal64_test.cpp -o /tmp/grid && /tmp/grid
+clang++ same strict flags; sanitizer flags -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all.
+Full R166 runner and integration NOT RUN, local whole application NOT RUN, deployed R166 NOT APPLICABLE.

@@ -316,3 +316,32 @@ R163 malformed JSON and lost verified partial acquisitions repaired; R164 portab
 R165 recovery re-audit passes, no new defect reproduced in scoped tests. 98 locked payloads still missing locally and source qualification, strict precision and owner acceptance remain open.
 
 [Release audit](r165-release-audit.md) · [Raw evidence](r165-validation-raw.txt) · [Complete register](milestone-1-master-repair-register-r165.txt).
+
+
+## R166 — staged continuation (2026-12-10)
+
+R166 shared validator replaces four repeated incomplete terminal checks. Scope validated locally for the helper and actual terrain decoder; broader integration not run.
+
+Evidence: [audit](r166-stream-end-audit.md), [validation](r166-validation-evidence.txt), [dependency delta](r166-dependency-delta.md), [repair register](milestone-1-master-repair-register-r166.txt), [continuation state](continuation-state.md).
+
+
+## R167 — native stream-mask and continuity findings
+
+Shared IO helper now admits clean EOF regardless of caller exception mask without changing mask or accepting failure bits. Both R166 runtime candidates are retained, not overwritten. Three changed native files 34/76/182 physical lines. No new literal dependencies; map reconciled 908 authored rows/3570 literal local edges. This is incremental lexical/AST reconciliation, not full runtime map. [Continuity audit](r167-continuity-audit.md) · [Stream audit](r167-stream-mask-audit.md) · [Evidence](r167-validation-evidence.txt) · [Dependency delta](r167-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r167.txt) · [Map](generated-file-map.md)
+
+
+## R168 — invalid vertical-query state
+
+Baseline 99 failures in expanded fixture; 378/378 corrected. Three modified files 73/438/89 physical lines; no new dependency edges. Shared selection validation once per collection, registry height validation before lookup; no silent NaN reach bypass. Incremental map 908 rows, 3570 literal edges. Scoped TS strict PASS; whole application blocked. [R168 audit](r168-vertical-query-audit.md) · [Evidence](r168-validation-evidence.txt) · [Dependency delta](r168-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r168.txt) · [Map](generated-file-map.md).
+
+
+## R169 — shared physical-query admission
+
+Reproduced 705/1247 failed controls; fixed 1247/1247. Four files 33/469/109/147 physical lines; two new modules (helper and fixture), no package change. Three new literal local edges, 910 authored rows/3573 edges, incremental static reconciliation only. No full application or live caller-recovery validation. [R169 audit](r169-collision-query-audit.md) · [Evidence](r169-validation-evidence.txt) · [Dependency delta](r169-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r169.txt) · [Map](generated-file-map.md).
+
+
+## R170 — cumulative release recovery
+
+R170 resumed fifth-round release v0.1.138-alpha: prior preparation tree eee98fdd41e3a8c14602a9f7880b2825cac18dd6 recovered exactly, with seven version/changelog changes relative to R169 and no source loss. Corrected the interrupted knowledge staging operation using small explicit tree entries. Reverified 179 recovery checksums and 136 source/fixture hashes, independent remote fingerprints, eight fresh browser-source fixtures (1247 admission,378 layered,6 adjacent) and supplemental strict TS5.8.3 PASS. Prior R170 six optimized GCC native runners' retained exit files/logs verified (six exit 0); full native matrix not rerun in this resume. Independent release content parity PASS (139 canonical headings,8 retained notes, version-only lock/package). Older local R153 release preflight files rejected as stale, original Node release preflight and full pinned local application NOT RUN. Hosted validation remains a separate gate. No new geometry or dependency packages. Source registry last 5/20, historical strict precision FAIL/BLOCKED,8/139 partial,0/139 formal,118 aliases. Commit/deployment identity requires external verification; no physical acceptance or ETA.
+
+[Release audit](r170-release-audit.md) · [Evidence](r170-validation-evidence.txt) · [Dependency delta](r170-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r170.txt) · [Map](generated-file-map.md).

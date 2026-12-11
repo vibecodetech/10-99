@@ -7,7 +7,7 @@ physics64/support.cpp, residency64/residentGeometry.cpp, residentGeometry64_test
 residentCapacity64_test.cpp (R156 allocation/transaction regression),
 persistence64/chunkGeometry.cpp, persistence64/authenticatedChunk.cpp, io64/sha256.cpp,
 chunkGeometry64_test.cpp, chunkDigest64_test.cpp, chunkAllocation64_test.cpp (R161), decodedStreamCapacity64_test.cpp (R162),
-terrain64/grid.cpp, test_renderer64_packet.py; consumed by R113 renderer validation/ADR.
+terrain64/grid.cpp, tests/native/exactStreamEnd64_test.cpp and gridTerminal64_test.cpp (R166), test_renderer64_packet.py; consumed by R113 renderer validation/ADR.
 CLI --sanitize; fail immediately on undefined behavior (R115). Doubles in
 metres, test timing in ms. No network or permanent
 writes. Compile with strict warnings and disabled fast-math/contraction; fails
@@ -85,6 +85,14 @@ def main():
                         'native/io64/sha256.cpp','tests/native/decodedStreamCapacity64_test.cpp',
                         '-o',str(stream_test)],cwd=root,check=True)
         subprocess.run([str(stream_test)],cwd=root,check=True)
+        # R166 exercises the shared terminal-state boundary independently of geometry.
+        end_test=Path(temp)/'exact-stream-end-test'
+        subprocess.run([compiler,*flags,'tests/native/exactStreamEnd64_test.cpp','-o',str(end_test)],cwd=root,check=True)
+        subprocess.run([str(end_test)],cwd=root,check=True)
+        # R166 independently checks a complete real NARE grid and failed terminal probe.
+        grid_end_test=Path(temp)/'grid-terminal-test'
+        subprocess.run([compiler,*flags,'native/terrain64/grid.cpp','tests/native/gridTerminal64_test.cpp','-o',str(grid_end_test)],cwd=root,check=True)
+        subprocess.run([str(grid_end_test)],cwd=root,check=True)
         # The standalone CLI is independently tested through lossless binary packets.
         cli=Path(temp)/'renderer64-cli'
         subprocess.run([compiler,*flags,*sources[:2],'native/renderer64/packet.cpp',

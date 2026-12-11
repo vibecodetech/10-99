@@ -1,0 +1,50 @@
+10-99 R168 selected validation results, 2026-12-10 America/Belize. Full baseline and repaired browser logs, scoped compiler output, exact test closures and recovery receipt retained in local recovery ZIP; selected result excerpts below.
+R167 tree 38e46fb1cc03277d23718d3c4021bb9e0a24dfdf; 147 archive SHA256 checks PASS. Exact native source/fixture identities 83, FNV64 b9f4445a709c4c02; browser source 45, cbdd1de598534b18. Remote recursive tree untruncated; head db432330bf40459a749b3c907f82c9276944df48 unchanged.
+Baseline original (Node 22.16.0 --experimental-strip-types):
+LAYERED_SURFACE_SUPPORT {"checks":270,"failures":0,"examples":[]}
+Six adjacent suites exit 0.
+Expanded fixture with unchanged R167 source:
+LAYERED_SURFACE_SUPPORT {"checks":378,"failures":99,"examples":["invalid scalar bound: false != true","invalid triangle bound: false != true","invalid empty triangle bound: false != true","invalid scalar bound: false != true","invalid triangle bound: false != true","invalid empty triangle bound: false != true","invalid directional altitude: false != true","invalid directional altitude: false != true","invalid directional altitude: false != true","invalid directional altitude: false != true","invalid scalar bound: false != true","invalid triangle bound: false != true"]}
+baseline_exit=1
+R168 repaired:
+LAYERED_SURFACE_SUPPORT {"checks":378,"failures":0,"examples":[]}
+Finite camera clearance, altitude, contraction and inactive registry verified
+FINITE_BARRIER_RADIUS_COVERAGE {"tally":{"long":60,"stationary":60,"short":60,"above":60,"clear":60,"stop":60},"failures":{}}
+FINITE_BARRIER_SWEEP_PASS {"caps":240,"seams":60,"negative":300,"above":240,"inactive":60,"stopChecks":300,"sideExits":240,"capOverlap":240}
+GRADED_BARRIER_SWEEP {"tally":{"risingTop":120,"fallingBase":120,"sill":24,"clearLow":120,"clearOverhead":120,"clearOffset":120,"reverse":120,"stopChecks":240},"failures":{}}
+GRADED_BARRIER_BOUNDARY_PASS {"singleton":6,"split":6,"invalid":4}
+Horizontal contact evidence PASS
+ORDERED_BARRIER_ENTRY {"tally":{"earliest":480,"stop":480,"order":480,"farOnly":120,"above":120,"clear":120,"normal":480},"failures":{}}
+INITIAL_OVERLAP_ORDER {"overlap":120,"retreat":120,"failures":{}}
+ORDERED_BARRIER_TIE_THICKNESS_PASS {"ties":12,"thickness":24}
+Seven repaired browser-source fixture commands exit 0.
+GCC strict optimized -std=c++20 -Wall -Wextra -Werror -Wconversion -Wdouble-promotion -pedantic -fno-fast-math -ffp-contract=off -O2:
+EXACT STREAM END PASS: 9 positive, 30 negative controls; exception masks preserved
+SCENE1 input_bytes=128 largest_ordinary_new=48
+SCENE1 input_bytes=345 largest_ordinary_new=224
+SCENE2 input_bytes=128 largest_ordinary_new=48
+SCENE2 input_bytes=361 largest_ordinary_new=224
+NARE3 input_bytes=72 largest_ordinary_new=47
+NARE3 input_bytes=97 largest_ordinary_new=47
+AUTH_CHUNK input_bytes=0 largest_ordinary_new=65
+AUTH_CHUNK input_bytes=65539 largest_ordinary_new=65536
+AUTH_DIGEST input_bytes=213 largest_ordinary_new=213
+EXACT STREAM END INTEGRATION PASS: 10 real decoder rejection controls, 5 masked clean EOF controls
+DECODED_STREAM_CAPACITY64 PASS: 9 rejection controls, nonseekable v1/v2/terrain/authenticated single/multi-block positives
+Native full matrix historical R167 only.
+TypeScript 5.8.3 scoped strict --noEmit --target ES2022 --module NodeNext --moduleResolution NodeNext --allowImportingTsExtensions --typeRoots global ts-node node declarations tests/layered-surface-support.ts; initial missing declarations exit 2, six exact historical source inputs recovered and checked against tree; final exit 0. No pinned full application typecheck.
+node --check scripts/validateGeometry.mjs PASS.
+Exact tested new Git blobs:
+src/planet/pedestrianDeckSupport.ts 5c5d8ddc79ab430e3004478409d54a1780291a4e
+src/planet/worldCollisionSystem.ts f33124392c0da284b258e9d44c116015d7e1fbdf
+tests/layered-surface-support.ts 0c043c75154881f56902c170c285022cd9df06d4
+Recovered type closure:
+src/world/buildingEntranceEvidence.ts 9e0761e4b0226af2b65c4cce273d97ef947c119a
+src/world/civilGroundAssembly.ts fbc0136a83e1b0900f8985244d2343139c25387a
+src/world/civilSourceEvidence.ts c5a71c3d0456b3f258c9bd84929a41e784342c1b
+src/world/siteSourceEvidence.ts 32c9cd4e9c8f73f66e232e5834d8098936f58b69
+src/world/streaming/ownedBufferLedger.ts 23615ad5e055949458228bfc46503ea0ed8a515e
+src/world/worldRegistryTypes.ts 393d42e122ee35ae7ce67824ea26a462c5674c9b
+Fresh cache exact 7/105, 98 absent; partial archive verified. Both original PBF Library raw-byte materialization attempts denied. Full pinned application/world/geometry/build NOT RUN; owner/deployment NOT VERIFIED. No physical acceptance increment.
+
+Final comment/header-only revision: all seven browser-source commands rerun exit 0; expanded fixture 378/378 PASS; strict supplemental TS exit 0; runner syntax PASS. Above hashes are final tested blobs.

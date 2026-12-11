@@ -1,6 +1,22 @@
 {
   "releases": [
     {
+      "version": "0.1.138-alpha",
+      "date": "2026-12-11",
+      "backend": [
+        "R166–R167: shared native terminal stream admission rejects failed reads and trailing bytes while accepting clean EOF with caller-enabled exceptions; structural, authenticated, scene and terrain readers retain exact wire formats.",
+        "R166–R169: global physical support eligibility before reduction, finite ordered vertical intervals, and canonical coordinate, height and radius admission at public collision-query boundaries. Preserve valid reach, spawn and signed-height semantics."
+      ],
+      "frontend": [
+        "Layered road/deck/roof support and slab contacts select eligible surfaces before reduction; malformed physics requests fail explicitly rather than returning false clearance.",
+        "Title version and bundled changelog updated. No permanent world geometry, source dimensions, controls or vehicle asset changes."
+      ],
+      "limitations": [
+        "Fresh scoped browser-source regressions (1,247 admission and 378 layered checks, six adjacent suites), supplemental strict TypeScript and six optimized native runners passed. Full pinned application and hosted build must be verified separately.",
+        "Strict physical precision, original geographical source qualification, live caller recovery and owner gameplay acceptance remain open."
+      ]
+    },
+    {
       "version": "0.1.137-alpha",
       "date": "2026-12-10",
       "backend": [

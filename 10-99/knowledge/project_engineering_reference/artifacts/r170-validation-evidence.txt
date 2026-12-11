@@ -1,0 +1,17 @@
+R170 resume evidence, 2026-12-11 America/Belize
+Exact prior release tree eee98fdd41e3a8c14602a9f7880b2825cac18dd6. Remote recursive tree untruncated. R169 source tree unchanged except seven release paths.
+sha256sum -c SHA256SUMS: exit 0 (179 recorded entries).
+All 136 recovered Git blob identities match receipt, local and remote FNV64 native 83 b9f4445a709c4c02; browser 53 6e6c60b03747de2f.
+Fresh Node v22.16.0 type stripping replay:
+COLLISION_QUERY_ADMISSION {"checks":1247,"failures":0,"examples":[]}
+LAYERED_SURFACE_SUPPORT {"checks":378,"failures":0,"examples":[]}
+Finite camera clearance, altitude, contraction and inactive registry verified
+FINITE_BARRIER_RADIUS_COVERAGE {"tally":{"long":60,"stationary":60,"short":60,"above":60,"clear":60,"stop":60},"failures":{}}
+FINITE_BARRIER_SWEEP_PASS {"caps":240,"seams":60,"negative":300,"above":240,"inactive":60,"stopChecks":300,"sideExits":240,"capOverlap":240}
+GRADED_BARRIER_BOUNDARY_PASS {"singleton":6,"split":6,"invalid":4}
+Horizontal contact evidence PASS
+ORDERED_BARRIER_TIE_THICKNESS_PASS {"ties":12,"thickness":24}
+Eight commands exit 0; node --check scripts/validateGeometry.mjs PASS; tsc --strict --noEmit on both collision test closures exit 0, supplemental TS5.8.3.
+Prior R170 retained local native runner exit files inspected: testCivil64.py 0, testCorridor64.py 0, testCorridorEvidence64.py 0, testRenderer64.py 0, testSupport64.py 0, testTerrain64.py 0. Not new native runs in resumed session.
+Exact remote release content independent checks: 139 unique canonical headings,8 bundled notes, previous seven exact, package+lock project version only, date/version parity PASS. Original Node release preflight NOT RUN; stale R153 directory excluded. Full pinned local app/world/geometry/build and owner/browser NOT RUN/NOT VERIFIED.
+Previous staging syntax error before mutation; retry explicit tree construction and verification.

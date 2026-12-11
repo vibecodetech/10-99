@@ -1,5 +1,5 @@
 /**
- * 10-99 System B — Unified Infrastructure & Solid Building Physical Collision System
+ * File: src/planet/worldCollisionSystem.ts — Unified Infrastructure & Solid Building Physical Collision System
  *
  * Purpose:
  *   Provides the shared physical collision store for registered road,
@@ -14,23 +14,24 @@
  *     lookup is hash-based, total query work depends on active candidates.
  *   - Resolve vertical grounding (`querySurface`) from registered analytic
  *     and triangle support; mesh parity requires independent measurement.
- *   - Resolve 2-pass iterative horizontal capsule pushout against railings,
+ *   - Delegate ordered horizontal contacts and overlap recovery against railings,
  *     bridge parapets, seawalls, and closed 2D solid building polygons so the
  *     character is constrained by registered solid footprints and finite rail contacts.
  * Dependencies:
  *   - ./horizontalCollisionResolution.ts; ./worldCollisionIndex.ts;
- *     ./worldCollisionTypes.ts; ./collisionCellCoverage.ts;
+ *     ./worldCollisionTypes.ts; ./collisionCellCoverage.ts; ./collisionQueryInput.ts;
  *     ./pedestrianDeckSupport.ts; ./cameraObstruction.ts;
  *     ./horizontalContactEvidence.ts; ./buildingRoofSupport.ts;
  *     ./buildingSlabCollision.ts; ./collisionFootprintMath.ts;
- *     ../geodesy/localWgs84Metric.ts; ../world/narcoHydrology.ts; ../types.ts.
+ *     ./surfaceTopElevation.ts; ../geodesy/localWgs84Metric.ts; ../world/narcoHydrology.ts;
+ *     ../world/legacyTerrainSupport.ts; ../geospatial/urbanTerrainPolicy.ts; ../types.ts.
  * R43 horizontal admission clips graded barrier heights before finite contact.
  * R87: installPrepared accepts prebuilt worldCollisionIndex.ts data for
  * detached neighborhood construction; registerChunk remains compatible.
  * Invariants:
  *   - No global flat-city collision override; registered source/derived geometry
  *     and the terrain fallback determine physical queries.
- *   - Ground-level surfaces register analytical support; no guarantee of
+ *   - Actual triangles override analytic tops; no guarantee of
  *     non-tunneling without regression evidence.
  * Limitations:
  *   - Uses analytic WGS84 tangent-plane 2D capsules/strips/disks/polygons for
@@ -38,8 +39,10 @@
  * File: src/planet/worldCollisionSystem.ts; owns L3 collider registry.
  * Optional sourceRoadIds associates emitted vehicle tops with native crossing
  * paint; civilCrossingMesh.ts consumes it, collision queries unchanged.
- * Consumers include characterController.ts, narcoChunk3dManager.ts and diagnostics.
- * Public camera query uses radius/altitude, not player body extents.
+ * Consumers: characterController.ts, characterCamera.ts, characterSpawnLocation.ts, dumpTruckWorld.ts;
+ * narcoChunk3dManager.ts and diagnostics; exact file-level links: artifacts/generated-file-map.md.
+ * Public WorldCollisionSystem registry/lifecycle, support, spawn, camera, ceiling and movement APIs.
+ * WGS84 degrees, metres legacy game ASL. Synchronous queries; no IO or mesh construction.
  * Tests: camera-clearance.ts, geodetic-bridge-traversal.ts, road-surface-parity.ts.
  * Spatial indexing includes actual triangle bounds; terrain drape excludes elevated decks.
  * v0.1.64 non-enterable drainage covers recover bodies below exact slab footprints.
@@ -69,7 +72,7 @@
  * R44: global firstBarrierEntry.ts arbitration before horizontal recovery;
  * fixed-height finite first entry, initial overlap gate, no within-step slide.
  * Tests: ordered-barrier-entry.ts; residual polygon/multi-overlap recovery pending.
- * Status: R44 candidate; pinned validation and browser acceptance pending.
+ * Status: R169 candidate; scoped checks PASS, pinned application and owner acceptance pending.
  * R88: legacyTerrainSupport.ts shares provisional mapped bed/stage classification
  * with terrainSampleCore.ts; retain stage alongside elevated collider support.
  * Surface collision uses querySurfaceWaterway, excluding explicitly buried culverts.
@@ -79,7 +82,18 @@
  * R96: optional resident dry terrain fallback from LocalEnvironment; never replaces
  * eligible infrastructure or changes raw water-stage classification. The provider
  * admits only revision-current unmasked local triangles; no L2 source mutation.
- * Tests: tests/micro-terrain-seating.ts, tests/local-terrain-surface.ts; R89/R96 registers. Local candidate.
+ * Tests: tests/micro-terrain-seating.ts, tests/local-terrain-surface.ts; historical R89/R96 registers.
+ * R166: vertical eligibility precedes per-collection triangle reduction; ground
+ * seating uses the lowest actual top and directional support the highest reachable.
+ * Keep spawn, wet fallback, cover recovery and roof volume semantics unchanged.
+ * R168: reject nonfinite directional altitude before querying any candidate;
+ * spawn remains explicitly unbounded. Tests tests/layered-surface-support.ts;
+ * artifacts/r166-layered-support-audit.md, r168-vertical-query-audit.md.
+ * R169: all public physical queries admit canonical coordinates, used finite
+ * heights and nonnegative radii/margins before lookup. Invalid input throws;
+ * empty/inactive registries do not bypass admission. Query-only contract, not
+ * collider admission or polar/seam redesign. Tests tests/collision-query-admission.ts;
+ * artifacts/r169-collision-query-audit.md, r169-dependency-delta.md.
  */
 
 import {narcoHydrology} from '../world/narcoHydrology.ts';
@@ -89,11 +103,13 @@ import {localWgs84Metric} from '../geodesy/localWgs84Metric.ts';
 import type {SurfaceCollisionSample, SurfaceKind} from '../types.ts';
 
 import {CELL_LAT,CELL_LON,packCellKey} from './collisionCellCoverage.ts';
+import {requireCollisionPosition,requireCollisionHeight,requireCollisionRadius} from './collisionQueryInput.ts';
 import {cameraPointBlocked} from './cameraObstruction.ts';
 import {ContactEvidenceStore} from './horizontalContactEvidence.ts';
 import {roofSupportAt,roofVolumeTopAt} from './buildingRoofSupport.ts';
 import {ceilingCrossing,slabBlocksCamera} from './buildingSlabCollision.ts';
 import {diskTopElevation,stripTopElevation} from './surfaceTopElevation.ts';
+import type {SurfaceElevationSelection} from './pedestrianDeckSupport.ts';
 
 
 import {buildSpatialIndex,type IndexedChunk} from './worldCollisionIndex.ts';
@@ -123,6 +139,9 @@ export class WorldCollisionSystem {
   /** The ground-only query is also used by the vehicle chase camera; retain
    * registered obstacle handling in the existing separate camera query. */
   queryTerrainElevation(lat:number,lon:number,rawTerrainElevM:number):number{
+    // Admit the request before any hydrology/cache lookup.
+    requireCollisionPosition(lat,lon);
+    requireCollisionHeight(rawTerrainElevM,'raw terrain elevation');
     const ground=classifyLegacyTerrainSupport(rawTerrainElevM,
       narcoHydrology.querySurfaceWaterway(lat,lon),inBelizeCityTerrainRegion(lat,lon));
     return this.resolveTerrainFallback(lat,lon,ground);
@@ -162,6 +181,10 @@ export class WorldCollisionSystem {
 
   /** Nearby camera sphere query uses the same active spatial registry. */
   isCameraObstructed(lat:number,lon:number,alt:number,radius=.24):boolean {
+    // A malformed sphere is not an unobstructed camera.
+    requireCollisionPosition(lat,lon);
+    requireCollisionHeight(alt,'camera altitude');
+    requireCollisionRadius(radius,'camera radius');
     const key=packCellKey(Math.floor(lat/CELL_LAT),Math.floor(lon/CELL_LON));
     for(const id of this.activeChunkIds){
       const cell=this.indexed.get(id)?.cells.get(key);
@@ -173,6 +196,10 @@ export class WorldCollisionSystem {
 
   /** Resolve rising head against an actual interior slab or cap. No spawn lift. */
   queryInteriorCeiling(lat:number,lon:number,fromHead:number,toHead:number):number|null{
+    // Both head samples are required; valid descending motion still returns no ceiling.
+    requireCollisionPosition(lat,lon);
+    requireCollisionHeight(fromHead,'initial head elevation');
+    requireCollisionHeight(toHead,'target head elevation');
     const key=packCellKey(Math.floor(lat/CELL_LAT),Math.floor(lon/CELL_LON));
     let best=Infinity;
     for(const id of this.activeChunkIds){
@@ -226,12 +253,15 @@ export class WorldCollisionSystem {
    * poking through constructed asphalt or curbing.
    */
   queryInfrastructureSupportElev(latDeg: number, lonDeg: number): number | null {
+    // A missing candidate must not mask invalid coordinates.
+    requireCollisionPosition(latDeg,lonDeg);
     // No active detailed colliders at an exact pole; use a neutral metric
     // only when no geometry can be queried. A real polar chart is separate.
     const {metersPerLat:mPerLat,metersPerLon:mPerLon}=this.activeChunkIds.size===0?
       {metersPerLat:1,metersPerLon:1}:localWgs84Metric(latDeg);
     const cellKey = packCellKey(Math.floor(latDeg / CELL_LAT), Math.floor(lonDeg / CELL_LON));
     let best: number | null = null;
+    const groundTop:SurfaceElevationSelection={lowest:true};
 
     for (const id of this.activeChunkIds) {
       const entry = this.indexed.get(id);
@@ -242,13 +272,13 @@ export class WorldCollisionSystem {
       // Use the same top footprint as physical grounding. Select the lowest
       // eligible ground top so terrain cannot poke through a stacked ground surface.
       for (const d of cell.disks) {
-        const elev=diskTopElevation(d,latDeg,lonDeg,mPerLat,mPerLon);
+        const elev=diskTopElevation(d,latDeg,lonDeg,mPerLat,mPerLon,groundTop);
         if(elev!==null&&(best===null||elev<best))best=elev;
       }
       for (const s of cell.strips) {
         // Grade-separated decks and culvert covers do not own the underlying bed.
         if(s.isElevated||s.kind==='bridge'||s.kind==='overpass'||s.kind==='culvert')continue;
-        const elev=stripTopElevation(s,latDeg,lonDeg,mPerLat,mPerLon);
+        const elev=stripTopElevation(s,latDeg,lonDeg,mPerLat,mPerLon,groundTop);
         if(elev!==null&&(best===null||elev<best))best=elev;
       }
     }
@@ -260,6 +290,10 @@ export class WorldCollisionSystem {
    * active solid building footprint at `altM`.
    */
   isPointInsideBuilding(latDeg: number, lonDeg: number, altM: number, marginM = 0.35): boolean {
+    // Occupancy admission is independent of active building membership.
+    requireCollisionPosition(latDeg,lonDeg);
+    requireCollisionHeight(altM,'building query altitude');
+    requireCollisionRadius(marginM,'building margin');
     // No active detailed colliders at an exact pole; use a neutral metric
     // only when no geometry can be queried. A real polar chart is separate.
     const {metersPerLat:mPerLat,metersPerLon:mPerLon}=this.activeChunkIds.size===0?
@@ -325,6 +359,11 @@ export class WorldCollisionSystem {
     rawTerrainElevM: number,
     forSpawn = false
   ): SurfaceCollisionSample {
+    // Validate before spatial lookup; no active candidates must not hide invalid state.
+    requireCollisionPosition(latDeg,lonDeg);
+    requireCollisionHeight(rawTerrainElevM,'raw terrain elevation');
+    // Spawn does not use the directional altitude; preserve that distinct contract.
+    if(!forSpawn)requireCollisionHeight(currentAltM,'directional support altitude');
     // No active detailed colliders at an exact pole; use a neutral metric
     // only when no geometry can be queried. A real polar chart is separate.
     const {metersPerLat:mPerLat,metersPerLon:mPerLon}=this.activeChunkIds.size===0?
@@ -332,6 +371,8 @@ export class WorldCollisionSystem {
     const cellKey = packCellKey(Math.floor(latDeg / CELL_LAT), Math.floor(lonDeg / CELL_LON));
 
     let bestColliderElev = -Infinity;
+    // Apply the existing step allowance to each top, not to a preselected maximum.
+    const reachable:SurfaceElevationSelection|undefined=forSpawn?undefined:{maxElevM:currentAltM+.32};
     // Never infer water from the absolute bed sign in a mapped inland channel.
     // Raw elevations remain in the same legacy game datum as all colliders.
     const ground=classifyLegacyTerrainSupport(rawTerrainElevM,
@@ -350,10 +391,8 @@ export class WorldCollisionSystem {
       // 1. Check circular junction & roundabout ring colliders
       for (let i = 0; i < cell.disks.length; i++) {
         const d = cell.disks[i];
-        const elev=diskTopElevation(d,latDeg,lonDeg,mPerLat,mPerLon);
+        const elev=diskTopElevation(d,latDeg,lonDeg,mPerLat,mPerLon,reachable);
         if(elev===null)continue;
-        // Junctions obey the same upward reach as strips.
-        if (!forSpawn && elev > currentAltM + 0.32) continue;
         if (!hasCollider || elev > bestColliderElev) {
           bestColliderElev = elev;
           bestKind = d.kind;
@@ -367,12 +406,11 @@ export class WorldCollisionSystem {
       for (let i = 0; i < cell.strips.length; i++) {
         const s = cell.strips[i];
         if(forSpawn&&s.excludeFromSpawn)continue;
-        const elev=stripTopElevation(s,latDeg,lonDeg,mPerLat,mPerLon);
-        if(elev===null)continue;
-
         // Only explicitly non-enterable, triangle-backed drainage covers recover
         // a body trapped underneath. Real bridges/interior slabs keep step reach.
-        if (!forSpawn && elev > currentAltM + 0.32 && !(s.nonEnterableCover&&s.triangles)) continue;
+        const elev=stripTopElevation(s,latDeg,lonDeg,mPerLat,mPerLon,
+          s.nonEnterableCover&&s.triangles?undefined:reachable);
+        if(elev===null)continue;
 
         if (!hasCollider || elev > bestColliderElev) {
           bestColliderElev = elev;
@@ -387,8 +425,8 @@ export class WorldCollisionSystem {
       for (let i = 0; i < cell.buildings.length; i++) {
         const b = cell.buildings[i];
         if(forSpawn)continue;
-        const roof=roofSupportAt(b,latDeg,lonDeg);
-        if(roof===null||roof>currentAltM+.32)continue;
+        const roof=roofSupportAt(b,latDeg,lonDeg,reachable);
+        if(roof===null)continue;
         if (!hasCollider || roof > bestColliderElev) {
           bestColliderElev = roof;
           bestKind = 'building_roof';
@@ -420,6 +458,11 @@ export class WorldCollisionSystem {
   /** Delegate horizontal physics while retaining registry state ownership. */
   resolveHorizontalMovement(fromLat:number,fromLon:number,toLat:number,toLon:number,
     altM:number,radiusM=.34):HorizontalResolveResult {
+    // Reject invalid motion before the resolver can publish a result or contact evidence.
+    requireCollisionPosition(fromLat,fromLon);
+    requireCollisionPosition(toLat,toLon);
+    requireCollisionHeight(altM,'movement altitude');
+    requireCollisionRadius(radiusM,'movement radius');
     return resolveHorizontalContact(this.indexed,this.activeChunkIds,this.contactEvidence,
       fromLat,fromLon,toLat,toLon,altM,radiusM);
   }

@@ -9,6 +9,9 @@
  * Point-horizontal sample (not a swept radius), conservative roof-cap polygon;
  * full 3D continuous collision remains open. Deterministic, no state mutation.
  * Knowledge geodesy-physics.md; Issue #1; CHANGELOG.md v0.1.22-alpha.
+ * R166: select any top overlapping the camera vertical interval and the first
+ * reachable underside, rather than only the highest face in a collection.
+ * Tests layered-surface-support.ts; artifacts/r166-layered-support-audit.md.
  * Status experimental, CI/browser acceptance pending.
  */
 import {deckTriangleElevation} from './pedestrianDeckSupport.ts';
@@ -17,8 +20,11 @@ import type {SurfaceStripCollider,BuildingCollider} from './worldCollisionSystem
 export function slabBlocksCamera(strips:readonly SurfaceStripCollider[],lat:number,lon:number,alt:number,radius:number):boolean{
  for(const strip of strips){
   if(!strip.solidThicknessM||!strip.triangles)continue;
-  const top=deckTriangleElevation(strip.triangles,lat,lon);
-  if(top!==null&&alt+radius>=top-strip.solidThicknessM&&alt-radius<=top)return true;
+  // A slab occupies [top-thickness,top]; retain the exact original contact
+  // comparisons for each face, without rounding a translated interval.
+  const thickness=strip.solidThicknessM;
+  const top=deckTriangleElevation(strip.triangles,lat,lon,{accept:y=>alt+radius>=y-thickness&&alt-radius<=y});
+  if(top!==null)return true;
  }
  return false;
 }
@@ -40,7 +46,9 @@ export function ceilingCrossing(strips:readonly SurfaceStripCollider[],buildings
  const consider=(y:number)=>{if(fromHead<=y+.001&&toHead>=y)best=Math.min(best,y);};
  for(const strip of strips){
   if(!strip.solidThicknessM||!strip.triangles)continue;
-  const top=deckTriangleElevation(strip.triangles,lat,lon);
+  // Restrict top selection to crossed undersides before choosing the first.
+  const thickness=strip.solidThicknessM;
+  const top=deckTriangleElevation(strip.triangles,lat,lon,{lowest:true,accept:y=>fromHead<=y-thickness+.001&&toHead>=y-thickness});
   if(top!==null)consider(top-strip.solidThicknessM);
  }
  for(const b of buildings)if(b.interiorCeilingM!==undefined&&inRing(b,lat,lon))consider(b.interiorCeilingM);

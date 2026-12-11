@@ -137,3 +137,15 @@ R64FRM1 writer checks bounded dimensions and exact cardinality before output; va
 R64SCN1 and R64SCN2 scene decoding now grow for complete records instead of the declared count. Largest ordinary allocation for 128-byte malformed header reduced from 112000000 to 48 bytes in controlled fixtures; v1 all-solid and v2 exact role replay retained. All complete native runners GCC/Clang/Clang sanitizers pass; no runtime GPU or actor acceptance.
 
 [Audit](r162-stream-capacity-audit.md) · [Evidence](r162-stream-capacity-evidence.txt) · [Dependency delta](r162-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r162.txt).
+
+
+## R166 — staged continuation (2026-12-10)
+
+Both scene packet formats now call the shared exact stream-end validator. Integrated scene regression execution remains outstanding.
+
+Evidence: [audit](r166-stream-end-audit.md), [validation](r166-validation-evidence.txt), [dependency delta](r166-dependency-delta.md), [repair register](milestone-1-master-repair-register-r166.txt), [continuation state](continuation-state.md).
+
+
+## R167 — exception-mask safe admission
+
+Shared clean EOF correction; full optimized native renderer runner PASS, scoped sanitizer PASS. No format/production rendering change. [R167 native stream audit](r167-stream-mask-audit.md) · [Evidence](r167-validation-evidence.txt) · [Dependency delta](r167-dependency-delta.md) · [Handoff](continuation-state.md).

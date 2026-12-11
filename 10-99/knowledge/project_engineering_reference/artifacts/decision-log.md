@@ -295,3 +295,25 @@ R163/R164: use a lock-addressed payload spool and separate verified partial tran
 R165 fifth-round publication decision: preserve unchanged hosted locked build gate as full application validation where local package acquisition remains blocked. Do not treat scoped results or commit as live readiness. Rebind seven verified tarballs to exact version-only new lock without changing dependency graph.
 
 [Release audit](r165-release-audit.md) · [Raw evidence](r165-validation-raw.txt) · [Complete register](milestone-1-master-repair-register-r165.txt).
+
+
+## R166 — staged continuation (2026-12-10)
+
+Adopt a single exact stream-end admission contract in native decoding instead of independent incomplete EOF predicates. This is a staged engineering decision, not a released version.
+
+Evidence: [audit](r166-stream-end-audit.md), [validation](r166-validation-evidence.txt), [dependency delta](r166-dependency-delta.md), [repair register](milestone-1-master-repair-register-r166.txt), [continuation state](continuation-state.md).
+
+
+## R167 — exception masks and checkpoint reconciliation
+
+Preserve caller's exception mask and reject actual failure bits; preserve both parallel R166 candidates and reconcile documentation instead of last-writer replacement. One R166 receipt malformed persistence blob corrected from tree. No production commit until fifth-round gate. [Audit](r167-stream-mask-audit.md) · [Continuity](r167-continuity-audit.md).
+
+
+## R168 — explicit invalid physical-state rejection
+
+Do not allow nonfinite selection bounds to erase reach restrictions via JS NaN comparison. Validate shared scalar/triangle selection interval, and registry directional altitude before any spatial candidate. Preserve deliberate spawn unbounded query and existing valid geometry behavior. No new dependencies or engine replacement justified for this root cause. Native prior scope replayed; full pinned/physical release gates open. [R168 audit](r168-vertical-query-audit.md) · [Evidence](r168-validation-evidence.txt) · [Dependency delta](r168-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r168.txt) · [Map](generated-file-map.md).
+
+
+## R169 — reject malformed physical-query operands at shared registry boundary
+
+One pure admission module, no per-country fixes. Invalid queries throw before lookup; valid queries retain current physical result. Do not conflate malformed-input regression with owner acceptance or real geography. Keep version/changelog synchronized only at R170 authorized cumulative release. [R169 audit](r169-collision-query-audit.md) · [Evidence](r169-validation-evidence.txt) · [Dependency delta](r169-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r169.txt) · [Map](generated-file-map.md).

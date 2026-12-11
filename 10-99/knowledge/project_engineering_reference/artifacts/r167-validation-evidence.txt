@@ -1,0 +1,53 @@
+10-99 R167 — selected verbatim result lines and validation record (full local logs in recovery ZIP).
+Fresh independent probe R166:
+valid EOF rejected: basic_ios::clear: iostream error eof=1 fail=0
+baseline_exit=1
+R167: valid EOF accepted
+R166 GCC optimized:
+EXACT STREAM END INTEGRATION PASS: 5 real decoder rejection controls
+DECODED_STREAM_CAPACITY64 PASS: 9 rejection controls, nonseekable v1/v2/terrain/authenticated single/multi-block positives
+R167 GCC optimized and Clang ASan/UBSan:
+SCENE1 input_bytes=128 largest_ordinary_new=48
+SCENE1 input_bytes=345 largest_ordinary_new=224
+SCENE2 input_bytes=128 largest_ordinary_new=48
+SCENE2 input_bytes=361 largest_ordinary_new=224
+NARE3 input_bytes=72 largest_ordinary_new=47
+NARE3 input_bytes=97 largest_ordinary_new=47
+AUTH_CHUNK input_bytes=0 largest_ordinary_new=65
+AUTH_CHUNK input_bytes=65539 largest_ordinary_new=65536
+AUTH_DIGEST input_bytes=213 largest_ordinary_new=213
+EXACT STREAM END INTEGRATION PASS: 10 real decoder rejection controls, 5 masked clean EOF controls
+DECODED_STREAM_CAPACITY64 PASS: 9 rejection controls, nonseekable v1/v2/terrain/authenticated single/multi-block positives
+EXACT STREAM END PASS: 9 positive, 30 negative controls; exception masks preserved
+Six native runners CXX=g++ python scripts/test{Renderer,Terrain,Civil,Corridor,CorridorEvidence,Support}64.py all exit 0. Selected results:
+RENDERER64 PASS
+FRAME_SHAPE64 PASS four malformed frame controls
+SCENE_ROLE_PACKET64 PASS four coordinate frames, exact octets and replay, visible/solid depth, legacy v1, 28 malformed controls
+RESIDENT_GEOMETRY64 PASS four frames, 36 rollback controls, replacement, eviction, reload, retained leases
+RESIDENT_CAPACITY64 PASS: borrowed and moved rejection, stale borrowed rejection, nine rollback controls, balanced replacement, eviction/addition, visible/physical identities and leases
+SHA256 PASS 263 independent digest controls
+CHUNK_GEOMETRY64 PASS four file roundtrips, exact bytes/feature keys, role support, eviction/reload, 1484 negative cases (R140 structural cases also tested directly)
+CHUNK_ALLOCATION64 PASS: two bounded rejection controls and exact replay
+ACTUAL NARE3: clean sample=2.5 m; failed terminal rejected=1
+PACKET PASS: three translated cases, archived source triangle, seven malformed controls
+TERRAIN64 PASS nodes=9 triangles=8 malformed=13 datum_explicit=1 baked_nodes=458752 legacy_rejected=2 physical_support_parity=3
+INDEPENDENT_WGS84_PASS error_m=1.6308535968561075e-09
+CIVIL64 PASS feature=w_25977202 stations=3 faces=4 global_dateline=5 independent_seam=1 outside=2 negative=24 thin_valid=1 actual_face_layout=7 curved_open=1 duplicate_loop=1 nonidentical_overlap=1 closed_ring=1 bounded_chart=2 visible_m=1.9749999999302938 solid_m=1.9999999998911677
+CORRIDOR64 PASS bands=7 lanes=2+2 faces=28 vertices=24 visible_probes=14 solid_probes=12 visual_only_probes=2 seam_cells=12 negative=17 undivided=1 isolated_gap_admitted=1 corridor_gap_rejected=1 global_dateline_3plus3=5 terminal_id=1
+ARCHIVE QUALIFICATION w_375406276 stored_width_m=7 width_basis=unknown lane_count=missing sidewalk_widths=missing heights=missing
+ARCHIVE QUALIFICATION w_25981989 stored_width_m=7 width_basis=unknown lane_count=missing sidewalk_widths=missing heights=missing
+CORRIDOR_EVIDENCE64 PASS stations=3 anchors=18 derived=6 faces=28 width_claims=21 max_width_error_m=1.3672045717783021e-09 max_vertex_error_m=1.3678800314664841e-09 visible=14 solid=12 visual_only=2 negative=14 explicit_rows=3 antimeridian=2
+SUPPORT64 PASS coordinate_frames=4 invalid_queries=5 invalid_geometry=1 aligned_frames=4 tilted_frames=4 subnormal_direction=1 compensated_determinant=1 thin_face_positive_negative=1
+Node 22.16.0 --experimental-strip-types on recovered layered source:
+LAYERED_SURFACE_SUPPORT {"checks":270,"failures":0,"examples":[]}
+Finite camera clearance, altitude, contraction and inactive registry verified
+FINITE_BARRIER_RADIUS_COVERAGE {"tally":{"long":60,"stationary":60,"short":60,"above":60,"clear":60,"stop":60},"failures":{}}
+FINITE_BARRIER_SWEEP_PASS {"caps":240,"seams":60,"negative":300,"above":240,"inactive":60,"stopChecks":300,"sideExits":240,"capOverlap":240}
+GRADED_BARRIER_SWEEP {"tally":{"risingTop":120,"fallingBase":120,"sill":24,"clearLow":120,"clearOverhead":120,"clearOffset":120,"reverse":120,"stopChecks":240},"failures":{}}
+GRADED_BARRIER_BOUNDARY_PASS {"singleton":6,"split":6,"invalid":4}
+Horizontal contact evidence PASS
+ORDERED_BARRIER_ENTRY {"tally":{"earliest":480,"stop":480,"order":480,"farOnly":120,"above":120,"clear":120,"normal":480},"failures":{}}
+INITIAL_OVERLAP_ORDER {"overlap":120,"retreat":120,"failures":{}}
+ORDERED_BARRIER_TIE_THICKNESS_PASS {"ties":12,"thickness":24}
+Exact tested R167 blobs: native/io64/exactStreamEnd.hpp 3e4aaf8859d03b2fba560eb4b07b87826e815a05; tests/native/exactStreamEnd64_test.cpp 976d14d8b416817eb30e6efad33bf6561e71d87c; tests/native/decodedStreamCapacity64_test.cpp 931a4471d86fc86604e138507709c22d702354c7.
+Full native optimized runners PASS; complete multi-compiler sanitizer matrix NOT RUN. Combined full pinned app/typecheck/geometry/world/build NOT RUN; browser/deployed/owner NOT VERIFIED. Historical R165 hosted evidence separate.

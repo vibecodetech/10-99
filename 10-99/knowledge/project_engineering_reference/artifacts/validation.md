@@ -386,3 +386,32 @@ R164 reran both prior recovery regressions and new portable transfer regression 
 R165 fresh three recovery suites and exact lock-version transfer replay PASS; previous R162/R164 native and world evidence retained, not rerun. Independent content-level release consistency PASS. Full local application NOT RUN; hosted exact commit gate separate.
 
 [Release audit](r165-release-audit.md) · [Raw evidence](r165-validation-raw.txt) · [Complete register](milestone-1-master-repair-register-r165.txt).
+
+
+## R166 — staged continuation (2026-12-10)
+
+R166 scoped helper and terrain checks passed in GCC, Clang and Clang ASan/UBSan (six configurations). Full native runner and candidate application validation not run.
+
+Evidence: [audit](r166-stream-end-audit.md), [validation](r166-validation-evidence.txt), [dependency delta](r166-dependency-delta.md), [repair register](milestone-1-master-repair-register-r166.txt), [continuation state](continuation-state.md).
+
+
+## R167 — exact scoped integration replay
+
+R166 native integration PASS. R167 optimized GCC 6/6 native runners PASS, scoped Clang ASan/UBSan helper and cross-reader integration PASS. Layered support 270/270, six adjacent browser-source collision suites PASS via Node 22.16.0 type stripping. Combined full pinned application, full geometry, world validation, production build and deployed/owner acceptance NOT RUN/NOT VERIFIED. [Continuity audit](r167-continuity-audit.md) · [Stream audit](r167-stream-mask-audit.md) · [Evidence](r167-validation-evidence.txt) · [Dependency delta](r167-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r167.txt) · [Map](generated-file-map.md)
+
+
+## R168 — exact re-audit and expanded vertical-support regression
+
+147 archive checksums, 83 native/fixture and 45 browser exact source identities; prior original 270/270 plus six adjacent PASS. Native helper 39/39 and integrated codec regression PASS fresh GCC optimized. Expanded fixture baseline 99/378 failures, corrected 378/378 PASS and six adjacent PASS. Strict supplemental TS5.8.3 closure exit 0 after recovering six exact declaration inputs. Full pinned app/typecheck/geometry/world/build/browser NOT RUN; deployed/owner NOT VERIFIED. Prior six native optimized runners and sanitizer matrix historical only. [R168 audit](r168-vertical-query-audit.md) · [Evidence](r168-validation-evidence.txt) · [Dependency delta](r168-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r168.txt) · [Map](generated-file-map.md).
+
+
+## R169 — prior exact recovery and public-query regression
+
+153 archive checksums, 83 native and 51 browser input identities matched. Native helper 39/39 and actual decoder integration PASS fresh. New actual collision fixture R168 baseline 705/1247 failures, R169 corrected 1247/1247; seven prior browser fixtures PASS, supplemental strict TS5.8.3 and runner syntax PASS. Four exact source blobs staged. Full pinned application/geometry/world/build and complete native matrix NOT RUN; live and owner acceptance NOT VERIFIED. R165 hosted exact build and active version freshly reverified, not R169 validation. [R169 audit](r169-collision-query-audit.md) · [Evidence](r169-validation-evidence.txt) · [Dependency delta](r169-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r169.txt) · [Map](generated-file-map.md).
+
+
+## R170 — resumed release validation
+
+R170 resumed fifth-round release v0.1.138-alpha: prior preparation tree eee98fdd41e3a8c14602a9f7880b2825cac18dd6 recovered exactly, with seven version/changelog changes relative to R169 and no source loss. Corrected the interrupted knowledge staging operation using small explicit tree entries. Reverified 179 recovery checksums and 136 source/fixture hashes, independent remote fingerprints, eight fresh browser-source fixtures (1247 admission,378 layered,6 adjacent) and supplemental strict TS5.8.3 PASS. Prior R170 six optimized GCC native runners' retained exit files/logs verified (six exit 0); full native matrix not rerun in this resume. Independent release content parity PASS (139 canonical headings,8 retained notes, version-only lock/package). Older local R153 release preflight files rejected as stale, original Node release preflight and full pinned local application NOT RUN. Hosted validation remains a separate gate. No new geometry or dependency packages. Source registry last 5/20, historical strict precision FAIL/BLOCKED,8/139 partial,0/139 formal,118 aliases. Commit/deployment identity requires external verification; no physical acceptance or ETA.
+
+[Release audit](r170-release-audit.md) · [Evidence](r170-validation-evidence.txt) · [Dependency delta](r170-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r170.txt) · [Map](generated-file-map.md).

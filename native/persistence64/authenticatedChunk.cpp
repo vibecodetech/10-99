@@ -9,10 +9,13 @@
 // Tests scripts/testRenderer64.py, scripts/testCivil64.py, decodedStreamCapacity64_test.cpp;
 // artifacts/r141-asset-admission-audit.md, r162-stream-capacity-audit.md.
 // Experimental; no claim of signed source provenance or nationwide throughput.
+// R166: exactStreamEnd.hpp owns fresh clean EOF admission; no failbit acceptance.
+// Regression: tests/native/exactStreamEnd64_test.cpp, artifacts/r166-stream-end-audit.md.
 #include "authenticatedChunk.hpp"
 #include "chunkFormat.hpp"
 #include "../io64/sha256.hpp"
 #include "../io64/decodedCapacity.hpp"
+#include "../io64/exactStreamEnd.hpp"
 #include "../math64/roundingMode.hpp"
 #include <algorithm>
 #include <array>
@@ -48,7 +51,7 @@ ChunkAsset readAuthenticatedChunk(std::istream& input,ChunkIdentity expected,std
         io64::reserveDecodedCapacity(bytes,length,extent);
         bytes.insert(bytes.end(),block.data(),block.data()+length);
     }
-    if(input.peek()!=std::char_traits<char>::eof()||input.bad()||!input.eof())throw std::runtime_error("authenticated chunk extent mismatch");
+    io64::requireExactStreamEnd(input,"authenticated chunk extent mismatch");
     // Verify the exact buffer to be decoded, rather than hashing and reopening a mutable path.
     if(io64::sha256Hex(std::string_view(bytes.data(),bytes.size()))!=expected.asset_sha256)throw std::runtime_error("authenticated chunk SHA-256 mismatch");
     math64::requireNearestRounding();

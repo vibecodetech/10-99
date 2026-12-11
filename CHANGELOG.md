@@ -1,5 +1,13 @@
 # 10-99 game changelog
 
+## [0.1.138-alpha] — 2026-12-11
+
+- R166–R167: shared native terminal stream admission rejects failed reads and trailing bytes while accepting clean EOF with caller-enabled exceptions; structural, authenticated, scene and terrain readers retain exact wire formats.
+- R166–R169: global physical support eligibility before reduction, finite ordered vertical intervals, and canonical coordinate, height and radius admission at public collision-query boundaries. Preserve valid reach, spawn and signed-height semantics.
+- R170: cumulative publication checkpoint; Fresh scoped browser-source regressions (1,247 admission and 378 layered checks, six adjacent suites), supplemental strict TypeScript and six optimized native runners passed. Full pinned application and hosted build must be verified separately.
+- Strict physical precision, original geographical source qualification, live caller recovery and owner gameplay acceptance remain open.
+- [Release audit](10-99/knowledge/project_engineering_reference/artifacts/r170-release-audit.md).
+
 ## [0.1.137-alpha] — 2026-12-10
 
 - R161–R162: shared payload-backed native decode capacity for structural chunks, authenticated input, diagnostic scenes and terrain. Preserve exact formats, role identity, digest verification and rollback; 18/18 native compiler/sanitizer configurations passed during R162.

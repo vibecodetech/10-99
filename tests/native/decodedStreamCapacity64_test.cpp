@@ -9,7 +9,10 @@
 // explicit/legacy roles, sample values and authenticated geometry. Non-seekable inputs must work.
 // No total memory guarantee or live performance claim; fails explicitly on any acceptance mismatch.
 // Knowledge: 10-99/knowledge/project_engineering_reference/artifacts/r162-stream-capacity-audit.md.
-// Status Experimental native reference regression; no permanent asset changes.
+// R166 injects failbit at terminal underflow into all four actual readers, including both scene formats.
+// R167 covers clean EOF with enabled exceptions and failure rejection under the same mask.
+// Knowledge artifacts/r166-stream-end-audit.md, r167-stream-mask-audit.md.
+// Status Experimental; no permanent asset changes.
 #include "../../native/renderer64/packet.hpp"
 #include "../../native/terrain64/grid.hpp"
 #include "../../native/persistence64/authenticatedChunk.hpp"
@@ -37,6 +40,32 @@ class NonSeekable final:public std::streambuf{
 public:
     explicit NonSeekable(std::string& bytes){setg(bytes.data(),bytes.data(),bytes.data()+bytes.size());}
 };
+// Supply complete bytes but signal a failed terminal read; no seek or truncation.
+class FailedTerminal final:public std::streambuf{
+public:
+    std::istream* owner=nullptr;
+    explicit FailedTerminal(std::string& bytes){setg(bytes.data(),bytes.data(),bytes.data()+bytes.size());}
+protected:
+    int_type underflow() override{
+        owner->setstate(std::ios::failbit);
+        return traits_type::eof();
+    }
+};
+// Real decoder integration must reject despite all expected payload bytes being present.
+template<class F> void rejectTerminal(std::string& bytes,F read){
+    // Default and all-enabled masks must both reject the terminal failure.
+    for(auto mask:{std::ios::goodbit,std::ios::eofbit|std::ios::failbit|std::ios::badbit}){
+        FailedTerminal buffer(bytes);std::istream in(&buffer);buffer.owner=&in;in.exceptions(mask);
+        bool rejected=false;
+        try{read(in);}catch(const std::runtime_error&){rejected=true;}
+        require(rejected&&in.exceptions()==mask,"failed terminal probe accepted or mask changed");
+    }
+    // The identical complete bytes must be accepted under the all-enabled mask.
+    NonSeekable complete(bytes);std::istream valid(&complete);
+    const auto mask=std::ios::eofbit|std::ios::failbit|std::ios::badbit;
+    valid.exceptions(mask);read(valid);
+    require(valid.eof()&&!valid.fail()&&valid.exceptions()==mask,"valid masked EOF rejected or mask changed");
+}
 // Canonical scene camera and records, with a legacy or explicit role tag.
 std::string scene(bool roleAware,std::uint64_t count,std::size_t complete,bool partial){
     std::string bytes=roleAware?"R64SCN2\n":"R64SCN1\n";
@@ -138,6 +167,16 @@ int main(){
     auto altered=bytes;altered.back()^=1;
     bounded=rejectBounded("AUTH_DIGEST",std::move(altered),blockBytes,
         [&](std::istream& in){(void)readAuthenticatedChunk(in,pin,1);})&&bounded;
+    // R166: complete records, valid terrain, and a correctly pinned chunk must
+    // nevertheless be rejected when the underlying terminal probe reports failure.
+    for(bool v2:{false,true}){
+        auto sceneBytes=scene(v2,3,3,false);
+        rejectTerminal(sceneBytes,[](std::istream& in){(void)r64::readScene(in);});
+    }
+    rejectTerminal(terrain,[](std::istream& in){(void)terrain64::Grid::read(in,4);});
+    rejectTerminal(bytes,[](std::istream& in){(void)readChunk(in,42,std::string(64,'a'),1);});
+    rejectTerminal(bytes,[&](std::istream& in){(void)readAuthenticatedChunk(in,pin,1);});
+    std::cout<<"EXACT STREAM END INTEGRATION PASS: 10 real decoder rejection controls, 5 masked clean EOF controls\n";
     require(bounded,"speculative allocation from declared extent");
     std::cout<<"DECODED_STREAM_CAPACITY64 PASS: 9 rejection controls, nonseekable v1/v2/terrain/authenticated single/multi-block positives\n";
 }
