@@ -1,5 +1,16 @@
 # 10-99 game changelog
 
+## [0.1.147-alpha] — 2026-12-12
+
+- R194: replace per-sample decimal-string dependency keys with exact adaptive numeric rows and ordered snapshots; retain original bounds, overflow, signed-zero, consistency and invalidation behavior.
+- R195: retain local and shared construction context as three exact serialized strings rather than repeatedly nesting and escaping the complete neighborhood. Preserve every existing physical dependency and access-road scope; no hashes or approximate equality.
+- R196: centralize production signature assembly and extend the independent legacy-equality regression to actual source records, road ownership and elevation sample order. An omitted shared-road component is rejected by the new regression; recover and reconcile interrupted R195 evidence.
+- Scoped synthetic recorder replay shows 55.0–75.2% lower recording time with identical snapshot digests. Six paired nine-chunk synthetic signature builds averaged 200.03 to 32.87 ms (83.6% lower), with exact reconstruction of every old signature. Distinct serialized content falls from 39,558,844 to 6,224,581 UTF-16 code units, not measured heap memory.
+- No geographical asset changes or new verified visual or player-entry improvement. Owner-reported slow world entry remains open. R193 v0.1.146-alpha previously passed 237/237 hosted geometry suites and deployed successfully.
+- Fresh R194 275,000 reference operations; R195 117,992 exact string equality comparisons; R196 1,024 actual signature comparisons and 32 local-field/sampler-order controls passed. Intentional omission of road context fails, restored exact source passes. Scoped source checks only; full R196 pinned application, 239-suite hosted geometry and browser/GPU validation outstanding at source publication.
+- Full local pinned archive/dependencies unavailable. Unchanged hosted build gates required before deployment. Strict precision, geographical authority, civil realism, whole-entry measurement and full semantic/runtime mapping remain open. No permanent world asset or dependency-version changes.
+- [Release audit](10-99/knowledge/project_engineering_reference/artifacts/r196-release-audit.md).
+
 ## [0.1.146-alpha] — 2026-12-12
 
 - R191: replace prototype-only terrain regression fixtures with constructed lifecycle owners; retain original physical and shader assertions. Replace decimal-string construction memo lookup with an exact bounded numeric-coordinate LRU.

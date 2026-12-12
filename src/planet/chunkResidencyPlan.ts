@@ -17,12 +17,19 @@
  * R110: co-resident road-building occupancy signature invalidates clipped
  * pavement even when resolved road widths and own source identity are unchanged.
  * Consumer narcoChunk3dManager.ts; tests/resident-building-road-context.ts.
+ * R195: manager passes a fixed empty context slot and compares the separately
+ * serialized shared building/access inputs via residentAssetSignature.ts.
+ * Standalone chunkAssetSignature retains the original complete-string contract.
+ * R196: residentChunkAssetSignature owns tuple assembly; tested against the
+ * original complete signature, including every non-context field and sampled elevation.
+ * Knowledge r195-resident-signature-audit.md, r196-release-audit.md; staged integration pending.
  */
 import {GAME_VERSION} from '../releaseVersion.ts';
 import type {NarcoChunkData} from '../world/worldRegistryTypes.ts';
 import type {CivilSourceEvidence} from '../world/civilSourceEvidence.ts';
 import type {ResolvedChunkCorridor} from './chunkCorridorTypes.ts';
 import type {ElevationSampler} from './constructionElevationMemo.ts';
+import type {ResidentAssetSignature} from './residentAssetSignature.ts';
 
 export function assignWaterwayOwners(chunks: readonly NarcoChunkData[], corridors: ReadonlyMap<string, ResolvedChunkCorridor>): Map<string, string> {
   const owners = new Map<string, string>();
@@ -71,4 +78,17 @@ export function chunkAssetSignature(
     corridor.roads,[...corridor.junctions],corridor.roundabouts,corridor.waterwaySegments,
     corridor.dividerCandidates,corridor.measuredPavements,corridor.culverts,[...corridor.bridgeAbutments],otherElevations,
   ]);
+}
+
+/** Share the full serialized context without altering the original local fields.
+ * The manager selects the correct access-road scope before calling this function. */
+export function residentChunkAssetSignature(
+  chunk: NarcoChunkData, corridor: ResolvedChunkCorridor,
+  roadOwners: ReadonlyMap<string,string>, junctionOwners: ReadonlyMap<string,string>,
+  waterOwners: ReadonlyMap<string,string>, pipeline: ElevationSampler,
+  civilEvidence: readonly CivilSourceEvidence[], buildings:string, accessRoads:string,
+): ResidentAssetSignature {
+  // A fixed context slot makes the split representation injective relative to
+  // legacy JSON equality, while keeping physical dependency samples unchanged.
+  return [chunkAssetSignature(chunk,corridor,roadOwners,junctionOwners,waterOwners,pipeline,civilEvidence,''),buildings,accessRoads];
 }

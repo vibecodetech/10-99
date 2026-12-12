@@ -1,0 +1,25 @@
+Reproduction: recover exact R193 trace blob 4e45ea9ab03523bdbbf0ee9334381e0c7e55c098 as src/planet/constructionElevationTrace.baseline.ts, candidate 4c5ad5dff60242346fb4b31e7d861e0077e240c4, memo/LRU exact as listed in evidence. Save below as evidence/trace-benchmark.ts, run node --expose-gc --experimental-transform-types evidence/trace-benchmark.ts. Synthetic benchmark only.
+
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {createConstructionElevationTrace as old} from '../src/planet/constructionElevationTrace.baseline.ts';
+import {createConstructionElevationTrace as revised} from '../src/planet/constructionElevationTrace.ts';
+const source={sampleElevation:(a:number,b:number)=>a+b};
+const cases=['dense-repeat','unique-latitude','mixed-overflow','grid-promotion'] as const;
+const n=300000;let seed=42;
+function rnd(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed;}
+for(const name of cases){
+ const lat=new Float64Array(n),lon=new Float64Array(n),height=new Float64Array(n);
+ for(let i=0;i<n;i++){
+  let a:number,b:number;
+  if(name==='dense-repeat'){a=17.5+(rnd()%257)*1e-6;b=-88.2+(rnd()%71)*1e-6;}
+  else if(name==='unique-latitude'){a=17.5+i*1e-8;b=-88.2+(i%13)*1e-8;}
+  else if(name==='mixed-overflow'){const j=i%3===0?i:rnd()%30000;a=17.5+j*1e-8;b=-88.2+(j%23)*1e-8;}
+  else {a=17.5+(i%400)*1e-6;b=-88.2+(Math.floor(i/400)%70)*1e-6;}
+  lat[i]=a;lon[i]=b;height[i]=a+b;
+ }
+ const run=(make:typeof old)=>{global.gc?.();const start=performance.now();const trace=make(source);for(let i=0;i<n;i++)trace.record(lat[i],lon[i],height[i]);const snap=trace.finish();const ms=performance.now()-start;const hash=createHash('sha256').update(JSON.stringify(snap)).digest('hex');return {ms,hash,count:snap.samples.length,overflow:snap.overflow};};
+ const first=run(old),second=run(revised);assert.equal(first.hash,second.hash);
+ const base:number[]=[],candidate:number[]=[];for(let i=0;i<6;i++){let a:ReturnType<typeof run>,b:ReturnType<typeof run>;if(i%2===0){a=run(old);b=run(revised)}else{b=run(revised);a=run(old)}assert.equal(a.hash,b.hash);assert.equal(a.hash,first.hash);base.push(a.ms);candidate.push(b.ms);}
+ const mean=(x:number[])=>x.reduce((a,b)=>a+b,0)/x.length;console.log(JSON.stringify({name,n,pairs:6,base,candidate,baselineMean:mean(base),candidateMean:mean(candidate),reduction:1-mean(candidate)/mean(base),hash:first.hash,samples:first.count,overflow:first.overflow}));
+}

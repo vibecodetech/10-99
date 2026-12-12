@@ -2,6 +2,14 @@
 
 Companion to [overall release history](CHANGELOG.md) and [backend/engine changelog](CHANGELOG_BACKEND.md). Record only actual shipped or staged changes to playable world assets, rendering, controls, UI, character, vehicles, collision, streaming behavior or other observable mechanics. Each new entry must identify status (staged, deployed, runtime verified, owner accepted), actual affected locations/mechanics and reproducible smoke steps where applicable. Backend-only work must be explicitly labeled, never described as a new visual fix.
 
+## [0.1.147-alpha] — 2026-12-12 (R194–R196)
+
+- Scoped synthetic recorder replay shows 55.0–75.2% lower recording time with identical snapshot digests. Six paired nine-chunk synthetic signature builds averaged 200.03 to 32.87 ms (83.6% lower), with exact reconstruction of every old signature. Distinct serialized content falls from 39,558,844 to 6,224,581 UTF-16 code units, not measured heap memory.
+- No geographical asset changes or new verified visual or player-entry improvement. Owner-reported slow world entry remains open. R193 v0.1.146-alpha previously passed 237/237 hosted geometry suites and deployed successfully.
+- Fresh R194 275,000 reference operations; R195 117,992 exact string equality comparisons; R196 1,024 actual signature comparisons and 32 local-field/sampler-order controls passed. Intentional omission of road context fails, restored exact source passes. Scoped source checks only; full R196 pinned application, 239-suite hosted geometry and browser/GPU validation outstanding at source publication.
+- Full local pinned archive/dependencies unavailable. Unchanged hosted build gates required before deployment. Strict precision, geographical authority, civil realism, whole-entry measurement and full semantic/runtime mapping remain open. No permanent world asset or dependency-version changes.
+- [Release audit](10-99/knowledge/project_engineering_reference/artifacts/r196-release-audit.md).
+
 ## [0.1.146-alpha] — 2026-12-12 (R191–R193)
 
 - Scoped world-entry CPU improvements preserve source records, geometry and colliders. R191 archived 600-building paired mean 8.163 to 5.780 seconds; R192 synthetic metric 55 m and 550 m mean reductions about 41% and 16%. These are not player loading times.

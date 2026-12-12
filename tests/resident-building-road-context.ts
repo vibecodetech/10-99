@@ -15,7 +15,9 @@
  * source ownership and unchanged geometry retention must remain intact.
  * Knowledge physical-world-roadmap.md, unified-construction.md, R110 register.
  * Status: R110 candidate.
+ * R195: fixture signature map uses exact ResidentAssetSignature tuple; residentAssetSignature.ts.
  */
+import type {ResidentAssetSignature} from '../src/planet/residentAssetSignature.ts';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as T from 'three';
@@ -53,7 +55,7 @@ const manager=Object.assign(Object.setPrototypeOf(new T.Group(),NarcoChunk3dMana
  pipeline,isSoftwareGl:true,collision:new WorldCollisionSystem(),loaded:new Map<string,LoadedChunkGpu>(),doorRuntime:new BuildingDoorRuntime(),
  tempQuat:new T.Quaternion(),materials:new Proxy({},{get:(_target,key)=>['asphaltMat','concreteRoadMat','unpavedMat'].includes(String(key))?roadMat:otherMat}),
  foliage:new Proxy({},{get:(_target,key)=>String(key).endsWith('Mat')?otherMat:baseGeo}),
- bufferLedger:new OwnedBufferLedger<LoadedChunkGpu>(),debugOptions:{},debugMats:createInfraDebugMaterials(),revision:0,ownershipSignature:'',assetSignatures:new Map<string,string>(),sourceInputs:new Map<string,NarcoChunkData>(),
+ bufferLedger:new OwnedBufferLedger<LoadedChunkGpu>(),debugOptions:{},debugMats:createInfraDebugMaterials(),revision:0,ownershipSignature:'',assetSignatures:new Map<string,ResidentAssetSignature>(),sourceInputs:new Map<string,NarcoChunkData>(),
  constructionElevation:new RevisionElevationMemo(pipeline),corridorCache:new ResidentCorridorCache(),reconciling:false,
 }) as NarcoChunk3dManager;
 Reflect.set(manager,'retirement',new ChunkRetirementQueue<LoadedChunkGpu>(entry=>Reflect.get(manager,'disposeEntry').call(manager,entry)));

@@ -12,6 +12,7 @@
  * ../geodesy/floatingOrigin.ts, ../geodesy/localWgs84Metric.ts, ../types.ts,
  * ./chunkGpuCandidate.ts, ./chunkGpuResources.ts, ./chunkCorridorTopology.ts,
  * ./residentCorridorCache.ts, ./chunkResidencyPlan.ts, ./chunkRoadOwnership.ts,
+ * ./residentAssetSignature.ts (exact split local/shared context identity),
  * ./residentCivilEvidence.ts, ./residentRoadBuildingContext.ts, ./constructionElevationMemo.ts,
  * ./constructionElevationTrace.ts, ./chunkDebugOverlayBuilder.ts,
  * ./chunkGeodeticProjection.ts, ./worldCollisionSystem.ts, ./worldCollisionIndex.ts,
@@ -57,7 +58,11 @@
  * R110: co-resident building context follows whole-way road ownership;
  * original architecture emission remains with its centre chunk.
  * Tests: tests/resident-building-road-context.ts.
- * Status: R111 candidate; browser/deployed acceptance pending.
+ * R195: retain exact local and shared serialized signature components without
+ * duplicating nested context strings per chunk. Tests resident-asset-signature.ts;
+ * R196: shared signature assembly is owned by chunkResidencyPlan.ts.
+ * KB r195-resident-signature-audit.md, r196-release-audit.md. No change to physical admission order.
+ * Status: R195 staged; full pinned integration and owner acceptance pending.
  */
 
 import * as THREE from 'three';
@@ -86,7 +91,8 @@ import {
 // Exact render-frame conversion preserves the source coordinates used by collision.
 import {ChunkGeodeticProjection} from './chunkGeodeticProjection.ts';
 import {probeChunkSurface} from './chunkSurfaceProbe.ts';
-import {assignWaterwayOwners, chunkAssetSignature} from './chunkResidencyPlan.ts';
+import {assignWaterwayOwners, residentChunkAssetSignature} from './chunkResidencyPlan.ts';
+import {sameResidentAssetSignature,type ResidentAssetSignature} from './residentAssetSignature.ts';
 import {mergeResidentCivilEvidence} from './residentCivilEvidence.ts';
 import {mergeResidentRoadBuildings,mergeResidentAccessRoads,residentAccessRoadsForChunk} from './residentRoadBuildingContext.ts';
 import type {CivilCrossingAudit} from './civilCrossingMesh.ts';
@@ -131,7 +137,7 @@ export class NarcoChunk3dManager extends THREE.Group {
   private readonly bufferLedger=new OwnedBufferLedger<LoadedChunkGpu>();
   private readonly retirement=new ChunkRetirementQueue<LoadedChunkGpu>(entry=>this.disposeEntry(entry));
   private ownershipSignature = '';
-  private readonly assetSignatures = new Map<string, string>();
+  private readonly assetSignatures = new Map<string, ResidentAssetSignature>();
   private sourceInputs=new Map<string,NarcoChunkData>();
   private readonly constructionElevation:RevisionElevationMemo;
   private readonly corridorCache=new ResidentCorridorCache();
@@ -350,19 +356,21 @@ export class NarcoChunk3dManager extends THREE.Group {
       // Retain unchanged mesh/collider bundles. Rebuild only owners or inputs that
       // actually change; all topology is resolved before touching active assets.
       const waterOwners = assignWaterwayOwners(ordered, corridors);
-      const next = new Map<string, string>();
+      const next = new Map<string, ResidentAssetSignature>();
       for (const chunk of ordered) {
         const corridor = corridors.get(chunk.id)!;
         // A road-only chunk has no entrance or milepost dependency on foreign
         // roads. Keep its retained bundle when only unrelated road demand leaves.
         const access=residentAccessRoadsForChunk(chunk,accessRoads);
-        const contextSignature=JSON.stringify([roadBuildingSignature,access===accessRoads?accessRoadSignature:JSON.stringify(access)]);
-        next.set(chunk.id, chunkAssetSignature(chunk, corridor, roadOwners, junctionOwners, waterOwners, this.constructionElevation,civilEvidence,contextSignature));
+        // Factor the exact shared strings out of the local JSON signature. A fixed
+        // placeholder retains every other field; tuple equality is lossless.
+        next.set(chunk.id,residentChunkAssetSignature(chunk,corridor,roadOwners,junctionOwners,waterOwners,this.constructionElevation,civilEvidence,
+          roadBuildingSignature,access===accessRoads?accessRoadSignature:JSON.stringify(access)));
       }
       // Build and index the entire next neighborhood before touching resident state.
       const retained=new Map<string,LoadedChunkGpu>();
       for(const [id,entry] of this.loaded){
-        if(next.has(id)&&next.get(id)===this.assetSignatures.get(id)&&
+        if(sameResidentAssetSignature(next.get(id),this.assetSignatures.get(id))&&
            (entry.elevationRevision===elevationRevision||!elevationTraceChanged(entry.elevationTrace,this.constructionElevation)))retained.set(id,entry);
       }
       const staged:LoadedChunkGpu[]=[];

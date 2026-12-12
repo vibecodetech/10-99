@@ -2,6 +2,15 @@
 
 Companion to [overall release history](CHANGELOG.md) and [player-visible changelog](CHANGELOG_FRONTEND.md). This ledger includes offline construction, native engine, simulation, persistence, networking and validation changes. Internal improvements do not establish visual or physical acceptance. Staged entries are not deployed.
 
+## [0.1.147-alpha] — 2026-12-12 (R194–R196)
+
+- R194: replace per-sample decimal-string dependency keys with exact adaptive numeric rows and ordered snapshots; retain original bounds, overflow, signed-zero, consistency and invalidation behavior.
+- R195: retain local and shared construction context as three exact serialized strings rather than repeatedly nesting and escaping the complete neighborhood. Preserve every existing physical dependency and access-road scope; no hashes or approximate equality.
+- R196: centralize production signature assembly and extend the independent legacy-equality regression to actual source records, road ownership and elevation sample order. An omitted shared-road component is rejected by the new regression; recover and reconcile interrupted R195 evidence.
+- Fresh R194 275,000 reference operations; R195 117,992 exact string equality comparisons; R196 1,024 actual signature comparisons and 32 local-field/sampler-order controls passed. Intentional omission of road context fails, restored exact source passes. Scoped source checks only; full R196 pinned application, 239-suite hosted geometry and browser/GPU validation outstanding at source publication.
+- Full local pinned archive/dependencies unavailable. Unchanged hosted build gates required before deployment. Strict precision, geographical authority, civil realism, whole-entry measurement and full semantic/runtime mapping remain open. No permanent world asset or dependency-version changes.
+- [Release audit](10-99/knowledge/project_engineering_reference/artifacts/r196-release-audit.md).
+
 ## [0.1.146-alpha] — 2026-12-12 (R191–R193)
 
 - R191: replace prototype-only terrain regression fixtures with constructed lifecycle owners; retain original physical and shader assertions. Replace decimal-string construction memo lookup with an exact bounded numeric-coordinate LRU.

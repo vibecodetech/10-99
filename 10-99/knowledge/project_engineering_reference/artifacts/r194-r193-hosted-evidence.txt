@@ -1,0 +1,270 @@
+Cloudflare R193 build 0dc8c7b1-35c9-4093-9ddb-4a82b23a8fea; exact SHA ef521d1c4c63043c1bbf2f09e27cad748d7bbbfb; selected raw log lines with neighboring context, not full log. Active Worker 126bc94d-736f-407d-a8b8-f5cc58e1c6f7 100%. GitHub push runs empty. 
+{
+  "total": 1190,
+  "lines": [
+    [
+      1797057513922,
+      "SKIP_DEPENDENCY_INSTALL is present in environment. Skipping automatic dependency installation."
+    ],
+    [
+      1797057514025,
+      "Executing user build command: npm run build:pages"
+    ],
+    [
+      1797057514340,
+      ""
+    ],
+    [
+      1797057514341,
+      "> 10-99@0.1.146-alpha build:pages"
+    ],
+    [
+      1797057514341,
+      "> npm ci --no-audit --no-fund && npm run validate && node scripts/preparePagesRelease.mjs"
+    ],
+    [
+      1797057514341,
+      ""
+    ],
+    [
+      1797057521195,
+      "> 10-99@0.1.146-alpha validate"
+    ],
+    [
+      1797057521196,
+      "> node scripts/validateKnowledgePaths.mjs && node scripts/validateReleaseVersion.mjs && npm run lint && npm run test:unit && npm run test:world && npm run test:geometry && npm run build"
+    ],
+    [
+      1797057521196,
+      ""
+    ],
+    [
+      1797057521324,
+      "Knowledge path PASS: 10-99/knowledge"
+    ],
+    [
+      1797057521390,
+      "Release version PASS: 0.1.146-alpha"
+    ],
+    [
+      1797057521581,
+      ""
+    ],
+    [
+      1797057521582,
+      "> 10-99@0.1.146-alpha lint"
+    ],
+    [
+      1797057521582,
+      "> tsc --noEmit"
+    ],
+    [
+      1797057521582,
+      ""
+    ],
+    [
+      1797057523529,
+      ""
+    ],
+    [
+      1797057523529,
+      "> 10-99@0.1.146-alpha test:unit"
+    ],
+    [
+      1797057523529,
+      "> node tests/knowledge-paths.mjs && node tests/release-notes.mjs && node tests/release-ledgers.mjs && node tests/release-heading-admission.mjs && node --import tsx tests/building-footprint-index.ts && node tests/release-identity.mjs && node --import tsx tests/fixed-step-clock.ts && node --import tsx tests/building-envelope.ts && node --import tsx tests/waterway-dimensions.ts && node tests/building-height.mjs && node --import tsx tests/artifact-integrity.ts && node --import tsx tests/surface-parity.ts && node --import tsx tests/chunk-ram-cache.ts && node --import tsx tests/spawn-preparation.ts && node --import tsx tests/deferred-chunk-mirror.ts && node tests/building-storey-plan.mjs"
+    ],
+    [
+      1797057523529,
+      ""
+    ],
+    [
+      1797057523583,
+      "Knowledge path PASS: 8 rejection controls, 3 positive controls"
+    ],
+    [
+      1797057523641,
+      "RELEASE NOTES PASS: 27 negative controls, 4 positive controls, actual baked version"
+    ],
+    [
+      1797057523682,
+      "Release ledger PASS: 15 rejection controls, 2 positive controls"
+    ],
+    [
+      1797057528228,
+      ""
+    ],
+    [
+      1797057531662,
+      "Verified packaged world: 6 artifact files, 5382 chunk records; failures=0"
+    ],
+    [
+      1797057531860,
+      ""
+    ],
+    [
+      1797057531860,
+      "> 10-99@0.1.146-alpha test:geometry"
+    ],
+    [
+      1797057746240,
+      "Shared road and bridge width, evidence precedence and opposite-bank protection PASS"
+    ],
+    [
+      1797057746254,
+      "=== construction-elevation-dependencies ==="
+    ],
+    [
+      1797057746880,
+      "Exact bounded elevation memo and production construction dependency invalidation PASS"
+    ],
+    [
+      1797057746889,
+      "Resident corridor topology reuse, exact invalidation and eviction PASS"
+    ],
+    [
+      1797057746901,
+      "=== construction-coordinate-lru ==="
+    ],
+    [
+      1797057747326,
+      "{\"status\":\"PASS\",\"operationControls\":69345,\"capacities\":5,\"invalidControls\":9,\"revisionControls\":7}"
+    ],
+    [
+      1797057747336,
+      "=== hydrology-metric-bounds ==="
+    ],
+    [
+      1797057748037,
+      "{\"status\":\"PASS\",\"checks\":618730,\"rejected\":118450,\"eligible\":323758,\"rankingControls\":2,\"invalidControls\":2}"
+    ],
+    [
+      1797057748059,
+      "=== world-metric-scale ==="
+    ],
+    [
+      1797057748343,
+      "WORLD_METRIC {\"lat\":0,\"metersPerLat\":110574.27582159435,\"metersPerLon\":111319.49079327357}"
+    ],
+    [
+      1797057752229,
+      "{\"status\":\"PASS\",\"positiveControls\":40,\"rejectionControls\":5,\"actualMacalBed\":109.23738796890493,\"actualMacalStage\":112.67738796890494,\"wetMesh\":109.23738861083984,\"dryMesh\":-1.0800000429153442}"
+    ],
+    [
+      1797057752251,
+      "=== local-terrain-surface ==="
+    ],
+    [
+      1797057754251,
+      "{\"status\":\"PASS\",\"probes\":84,\"maxErrorM\":8.502945014754459e-10,\"negativeControls\":70,\"cutoutChecks\":90,\"rawSupportM\":10,\"visibleM\":8.456772637334169,\"repairedSupportM\":8.456772637334169,\"baselineDeltaM\":1.5432273626658315}"
+    ],
+    [
+      1797057754286,
+      "=== local-canal-mask-transaction ==="
+    ],
+    [
+      1797057754701,
+      "{\"status\":\"PASS\",\"pixelChecks\":19,\"transactionFailureControls\":4,\"successfulReplacementControls\":3,\"readbacks\":3}"
+    ],
+    [
+      1797057754719,
+      "=== archived-local-terrain-surface ==="
+    ],
+    [
+      1797057756033,
+      "{\"status\":\"PASS\",\"reports\":[{\"name\":\"Belize City\",\"dry\":67,\"wet\":25,\"mixed\":8,\"maxRawDeltaM\":0.0030577573392278623,\"maxRepairedDeltaM\":1.2780279057267308e-9,\"maxMixedDeltaM\":6.462156103295676},{\"name\":\"Macal River\",\"dry\":87,\"wet\":9,\"mixed\":4,\"maxRawDeltaM\":1.9208465563199866,\"maxRepairedDeltaM\":1.2340990451775724e-9,\"maxMixedDeltaM\":1.946690916949649},{\"name\":\"Maya Mountains\",\"dry\":100,\"wet\":0,\"mixed\":0,\"maxRawDeltaM\":0.029926423336888774,\"maxRepairedDeltaM\":1.4320562513603363e-9,\"maxMixedDeltaM\":0}]}"
+    ],
+    [
+      1797057756054,
+      "=== terrain-stage-eligibility ==="
+    ],
+    [
+      1797057760071,
+      "Scene world presentation PASS: six frames, high-camera actor and inspection routes, shared local physical snapshot, title and actor focus, shared cutout/medium, pause and real scene wiring"
+    ],
+    [
+      1797057760081,
+      "=== ground-relative-detail ==="
+    ],
+    [
+      1797057761252,
+      "{\"status\":\"PASS\",\"detailControls\":55,\"samples\":56,\"records\":[{\"bed\":-100,\"clearance\":2,\"patchClipM\":290,\"foliage\":true,\"shadow\":true},{\"bed\":-100,\"clearance\":1800,\"patchClipM\":145,\"foliage\":false,\"shadow\":false},{\"bed\":-100,\"clearance\":2400,\"patchClipM\":0,\"foliage\":false,\"shadow\":false},{\"bed\":0,\"clearance\":2,\"patchClipM\":290,\"foliage\":true,\"shadow\":true},{\"bed\":0,\"clearance\":1800,\"patchClipM\":145,\"foliage\":false,\"shadow\":false},{\"bed\":0,\"clearance\":2400,\"patchClipM\":0,\"foliage\":false,\"shadow\":false},{\"bed\":1500,\"clearance\":2,\"patchClipM\":290,\"foliage\":true,\"shadow\":true},{\"bed\":1500,\"clearance\":1800,\"patchClipM\":145,\"foliage\":false,\"shadow\":false},{\"bed\":1500,\"clearance\":2400,\"patchClipM\":0,\"foliage\":false,\"shadow\":false},{\"bed\":5000,\"clearance\":2,\"patchClipM\":290,\"foliage\":true,\"shadow\":true},{\"bed\":5000,\"clearance\":1800,\"patchClipM\":145,\"foliage\":false,\"shadow\":false},{\"bed\":5000,\"clearance\":2400,\"patchClipM\":0,\"foliage\":false,\"shadow\":false},{\"bed\":9000,\"clearance\":2,\"patchClipM\":290,\"foliage\":true,\"shadow\":true},{\"bed\":9000,\"clearance\":1800,\"patchClipM\":145,\"foliage\":false,\"shadow\":false},{\"bed\":9000,\"clearance\":2400,\"patchClipM\":0,\"foliage\":false,\"shadow\":false}],\"autoFlightSpeedsMps\":[7.999999999019595,7.999999999019595,7.999999999019595,7.999999999019595,7.999999999019595],\"deepWaterControls\":4,\"idleAltitudeM\":12.2}"
+    ],
+    [
+      1797057761284,
+      "=== scene-simulation-routing ==="
+    ],
+    [
+      1797057999980,
+      "{\"sourceSha256\":\"1ac90796408bc6ad6911d69448485d3c4dbf2190370080368a09976e1c9f7416\",\"sourceBytes\":10157965,\"vertices\":446175,\"polygons\":6837,\"rings\":6838,\"segments\":439321,\"cellReferences\":447492,\"modules\":20,\"mode\":\"--check\"}"
+    ],
+    [
+      1797058000009,
+      "Geometry regressions: 237/237 passed"
+    ],
+    [
+      1797058000155,
+      ""
+    ],
+    [
+      1797058000155,
+      "> 10-99@0.1.146-alpha build"
+    ],
+    [
+      1797058000155,
+      ""
+    ],
+    [
+      1797058000413,
+      "vite v8.4.0 building client environment for production..."
+    ],
+    [
+      1797058000433,
+      "transforming..."
+    ],
+    [
+      1797058001034,
+      "✓ 810 modules transformed."
+    ],
+    [
+      1797058002108,
+      "✓ built in 1.69s"
+    ],
+    [
+      1797058003043,
+      "Pages release checks PASS: {\"name\":\"10-99\",\"version\":\"0.1.146-alpha\",\"commit\":\"ef521d1c4c63043c1bbf2f09e27cad748d7bbbfb\",\"branch\":\"engineering/smoke-remediation\",\"worldFiles\":104,\"worldManifestSha256\":\"a1cf73202d364beb3e5824bafd7a06a698b34f42471ac67dc1dba0c5c39b4137\",\"productionFiles\":157,\"largestAssetBytes\":13218988}"
+    ],
+    [
+      1797058003072,
+      "Success: Build command completed"
+    ],
+    [
+      1797058003204,
+      "Executing user deploy command: npx wrangler deploy --assets ./dist --name 10-99"
+    ],
+    [
+      1797058025314,
+      "  https://10-99.10-99.workers.dev"
+    ],
+    [
+      1797058025314,
+      "Current Version ID: 126bc94d-736f-407d-a8b8-f5cc58e1c6f7"
+    ],
+    [
+      1797058025318,
+      ""
+    ],
+    [
+      1797058025318,
+      "Cloudflare collects anonymous telemetry about your usage of Wrangler. Learn more at https://github.com/cloudflare/workers-sdk/tree/main/packages/wrangler/telemetry.md"
+    ],
+    [
+      1797058025393,
+      "Success: Deploy command completed"
+    ],
+    [
+      1797058025493,
+      "✨ Success! Build completed."
+    ]
+  ]
+}

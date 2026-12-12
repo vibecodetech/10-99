@@ -2,7 +2,7 @@
 
 ## Development access
 
-**Engineering release:** v0.1.146-alpha (source checkpoint; [live release manifest](https://10-99.10-99.workers.dev/release.json) identifies the actually deployed version).
+**Engineering release:** v0.1.147-alpha (source checkpoint; [live release manifest](https://10-99.10-99.workers.dev/release.json) identifies the actually deployed version).
 
 [Play 10-99](https://10-99.10-99.workers.dev/) · [Authoritative engineering source](https://github.com/vibecodetech/10-99/tree/engineering/smoke-remediation) · [Engineering knowledge base](https://github.com/vibecodetech/10-99/tree/engineering/smoke-remediation/10-99/knowledge/project_engineering_reference) · [Release history](https://github.com/vibecodetech/10-99/blob/engineering/smoke-remediation/CHANGELOG.md)
 

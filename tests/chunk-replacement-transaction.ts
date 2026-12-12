@@ -19,7 +19,9 @@
  * R108 recovery: diagnostic attachment guard and real backing-buffer accounting.
  * R95 adds actor-owned high-camera residency and camera-only release controls.
  * R87/R95 registers, unified-construction.md, CHANGELOG.md. Deterministic; no IO or L2 writes.
+ * R195: fixture signature map uses exact ResidentAssetSignature tuple; residentAssetSignature.ts.
  */
+import type {ResidentAssetSignature} from '../src/planet/residentAssetSignature.ts';
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import {NarcoChunk3dManager} from '../src/planet/narcoChunk3dManager.ts';
@@ -53,7 +55,7 @@ const doorRuntime=new BuildingDoorRuntime();
 const manager=Object.assign(Object.setPrototypeOf(new T.Group(),NarcoChunk3dManager.prototype),{
  pipeline,isSoftwareGl:true,collision:new WorldCollisionSystem(),loaded:new Map<string,LoadedChunkGpu>(),doorRuntime,
  tempQuat:new T.Quaternion(),materials:new Proxy({},{get:()=>material}),foliage:new Proxy({},{get:()=>material}),
- bufferLedger:new OwnedBufferLedger<LoadedChunkGpu>(),debugOptions:{},debugMats:createInfraDebugMaterials(),revision:0,ownershipSignature:'',assetSignatures:new Map<string,string>(),sourceInputs:new Map<string,NarcoChunkData>(),
+ bufferLedger:new OwnedBufferLedger<LoadedChunkGpu>(),debugOptions:{},debugMats:createInfraDebugMaterials(),revision:0,ownershipSignature:'',assetSignatures:new Map<string,ResidentAssetSignature>(),sourceInputs:new Map<string,NarcoChunkData>(),
  constructionElevation:new RevisionElevationMemo(pipeline),corridorCache:new ResidentCorridorCache(),reconciling:false,
 }) as NarcoChunk3dManager;
 // The production constructor is bypassed only for browser material fixtures.

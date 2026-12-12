@@ -1,0 +1,33 @@
+/**
+ * File: evidence/resident-signature-benchmark.ts — R196 scoped synthetic CPU evidence.
+ * Owns synthetic shared source arrays and paired timing; no real geography, GPU or persistence.
+ * Depends on production chunkResidencyPlan.ts, residentAssetSignature.ts, node:assert/strict.
+ * Run Node 22 --expose-gc --experimental-transform-types from recovery root.
+ * Measures milliseconds and UTF-16 code-unit totals, not heap bytes or game entry.
+ * Deterministic record counts based on historical R190 neighborhood size; contents synthetic.
+ * Contract: exact legacy reconstruction for every tuple, six paired runs, no external IO.
+ * KB r195-resident-signature-audit.md and r196-release-audit.md; evidence only.
+ */
+import assert from 'node:assert/strict';
+import {chunkAssetSignature,residentChunkAssetSignature} from '../src/planet/chunkResidencyPlan.ts';
+import type {NarcoChunkData,NarcoBuilding,NarcoRoad} from '../src/world/worldRegistryTypes.ts';
+import type {ResolvedChunkCorridor} from '../src/planet/chunkCorridorTypes.ts';
+import type {ResidentAssetSignature} from '../src/planet/residentAssetSignature.ts';
+// Use historical record counts, not archived real coordinates or actual building geometry.
+const buildings:NarcoBuilding[]=Array.from({length:12686},(_,i)=>{const a=17+i/100000,b=-88-i/100000;return {id:'b'+i,name:'Building '+i,kind:'residential',height:4,roofShape:'flat',center:[a,b],footprint:[[a,b],[a+.00001,b],[a+.00001,b+.00001],[a,b+.00001]]};});
+const roads:NarcoRoad[]=Array.from({length:1652},(_,i)=>({id:'r'+i,name:'Road '+i,ref:'',highway:'residential',surface:'concrete',bridge:false,width:7,coords:[[17+i/100000,-88],[17+i/100000,-87.999]]}));
+const chunks:NarcoChunkData[]=Array.from({length:9},(_,i)=>({id:'chunk'+i,row:i%3,col:Math.floor(i/3),bounds:{minLat:17,maxLat:18,minLon:-89,maxLon:-88},roads:roads.slice(i*184,(i+1)*184),buildings:buildings.slice(i*1410,(i+1)*1410),waterways:[],pois:[],naturalAreas:[]}));
+const corridor:ResolvedChunkCorridor={roads:[],junctions:new Map(),roundabouts:[],waterwaySegments:[],medians:[],culverts:[],bridgeAbutments:new Map(),toLocalRaw:()=>({east:0,south:0,elev:0,rawElev:0,curveDrop:0})};
+const owners=new Map<string,string>();for(const c of chunks)for(const r of c.roads)owners.set(r.id,c.id);
+const sampler={sampleElevation:(a:number,b:number)=>a+b};
+// Both paths include shared serialization once, as in the production manager.
+function old(){const b=JSON.stringify(buildings),r=JSON.stringify(roads);return chunks.map(c=>chunkAssetSignature(c,corridor,owners,owners,owners,sampler,[],JSON.stringify([b,r])));}
+function revised(){const b=JSON.stringify(buildings),r=JSON.stringify(roads);return chunks.map(c=>residentChunkAssetSignature(c,corridor,owners,owners,owners,sampler,[],b,r));}
+function reconstruct(tuple:ResidentAssetSignature){const fields=JSON.parse(tuple[0]);fields[3]=JSON.stringify([tuple[1],tuple[2]]);return JSON.stringify(fields);}
+const o=old(),n=revised();assert.deepEqual(n.map(reconstruct),o);
+const oldUnits=o.reduce((a,b)=>a+b.length,0),splitUnits=n.reduce((a,b)=>a+b[0].length,0)+n[0][1].length+n[0][2].length;
+const measure=<T,>(run:()=>T):[number,T]=>{global.gc?.();const start=performance.now(),out=run();return [performance.now()-start,out];};
+const base:number[]=[],candidate:number[]=[];
+for(let i=0;i<6;i++){const order=i%2===0;let a:[number,string[]],b:[number,ResidentAssetSignature[]];if(order){a=measure(old);b=measure(revised);}else{b=measure(revised);a=measure(old);}assert.deepEqual(b[1].map(reconstruct),a[1]);base.push(a[0]);candidate.push(b[0]);}
+const mean=(a:number[])=>a.reduce((x,y)=>x+y,0)/a.length;
+console.log(JSON.stringify({chunks:chunks.length,buildings:buildings.length,roads:roads.length,pairs:6,base,candidate,baseMean:mean(base),candidateMean:mean(candidate),reduction:1-mean(candidate)/mean(base),oldUnits,splitUnits,unitReduction:1-splitUnits/oldUnits,exactReconstruction:true}));
