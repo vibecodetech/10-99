@@ -1,0 +1,55 @@
+R190 exact hosted failure; build 45efa912-807b-4a6e-94f5-fe6ac2ee0d4f; commit f18f21e137dfc307acd5f52ec3aa53bff7e63371; finished 2026-12-12T03:01:17.077Z. Selected actual log lines (epoch milliseconds, message):
+[
+  [
+    1797044086510,
+    "added 105 packages in 6s"
+  ],
+  [
+    1797044086814,
+    "Knowledge path PASS: 10-99/knowledge"
+  ],
+  [
+    1797044086861,
+    "Release version PASS: 0.1.145-alpha"
+  ],
+  [
+    1797044086989,
+    "> tsc --noEmit"
+  ],
+  [
+    1797044088618,
+    "Knowledge path PASS: 8 rejection controls, 3 positive controls"
+  ],
+  [
+    1797044095219,
+    "Verified packaged world: 6 artifact files, 5382 chunk records; failures=0"
+  ],
+  [
+    1797044121710,
+    "=== bridge-parity ==="
+  ],
+  [
+    1797044283515,
+    "TypeError: Cannot read properties of undefined (reading 'assertIdle')"
+  ],
+  [
+    1797044283532,
+    "FAIL local-terrain-surface 1"
+  ],
+  [
+    1797044288734,
+    "TypeError: Cannot read properties of undefined (reading 'assertIdle')"
+  ],
+  [
+    1797044288745,
+    "FAIL ground-relative-detail 1"
+  ],
+  [
+    1797044475406,
+    "Geometry regressions: 233/235 passed"
+  ],
+  [
+    1797044475459,
+    "Failed: error occurred while running build command"
+  ]
+]

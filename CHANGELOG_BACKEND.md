@@ -2,6 +2,15 @@
 
 Companion to [overall release history](CHANGELOG.md) and [player-visible changelog](CHANGELOG_FRONTEND.md). This ledger includes offline construction, native engine, simulation, persistence, networking and validation changes. Internal improvements do not establish visual or physical acceptance. Staged entries are not deployed.
 
+## [0.1.146-alpha] — 2026-12-12 (R191–R193)
+
+- R191: replace prototype-only terrain regression fixtures with constructed lifecycle owners; retain original physical and shader assertions. Replace decimal-string construction memo lookup with an exact bounded numeric-coordinate LRU.
+- R192: conservatively reject out-of-range finite hydrology chords before full projection; preserve exact distance, side, interpolation, width-aware eligibility and source precedence.
+- R193: independently compare both bounded and unbounded metrics with the frozen R190 projection; a reversed-side mutation passes the prior self-comparison but fails the repaired regression. Reconcile the engineering archive, dependency map and release ledgers.
+- R190 hosted build failed 233/235 geometry suites (two constructor-bypassing terrain fixtures); R191 historical pinned Three/BVH scoped repairs passed. R193 fresh 69,345 LRU controls and 618,730 metric comparisons passed using native TypeScript transform and archived geodesy excerpts. Scoped strict source checks passed.
+- Full local pinned source archive and dependencies inaccessible; unchanged hosted application/typecheck/unit/world/237-suite geometry/build gates must pass before deployment. Browser/GPU and owner acceptance separate. Strict precision, geographical authority, civil realism and semantic mapping remain open. No permanent world asset or dependency version change.
+- [Release audit](10-99/knowledge/project_engineering_reference/artifacts/r193-release-audit.md).
+
 ## [0.1.145-alpha] — 2026-12-11 (R188–R190)
 
 - R188: enforce exclusive planetary terrain lifecycle ownership through streaming, cleanup and terminal disposal; retain complete ready coverage while deferring optional entry refinement.

@@ -40,7 +40,9 @@
  * v0.1.37 candidate repair: reuse per-query distance scratch; avoid ECEF
  * frame construction for empty candidate envelopes. Tests hydrology-metric-scale.ts.
  * v0.1.39: inlandRiverDatum.ts supplies DEM-relative stage after ranking.
- * Status: implementation changed, exact CI and owner acceptance pending.
+ * R192: bounded metric rejection preserves exact coast and width-aware channel ranking.
+ * Tests: tests/hydrology-metric-bounds.ts; KB r192-hydrology-query-audit.md.
+ * Status: staged candidate, full index and owner acceptance pending.
   * querySurfaceWaterway excludes explicit buried culverts before ranking; diagnostic queryWaterway retains them.
  */
 
@@ -282,7 +284,8 @@ export class NarcoHydrologyIndex {
     for(const s of candidates){
       // Only the same proven feature interval can supersede an older source.
       if(s.ownership&&s.ownership.priority<(this.coastAuthority.get(s.ownership.key)??0))continue;
-      const hit=frame.distance(s,scratch);
+      // Conservative broad rejection; keep the exact strict nearest-coast rule.
+      const hit=frame.distance(s,scratch,maxSearchM);
       if(hit&&hit.distSq<bestDistSq){
         bestDistSq=hit.distSq;bestSign=hit.sign;found=true;
       }
@@ -317,7 +320,8 @@ export class NarcoHydrologyIndex {
       if(surfaceOnly&&s.subsurface)continue;
       if(s.overviewKey&&this.detailedKeys.has(s.overviewKey))continue;
       if(s.seedLowerHaulover&&this.ingestedIds.has('rw_947451685'))continue;
-      const hit=frame.distance(s,scratch);
+      // A wide channel can qualify outside the default radius; retain that rule.
+      const hit=frame.distance(s,scratch,Math.max(maxSearchM,s.halfWidthM));
       if(!hit||hit.distSq>Math.max(maxSq,s.halfWidthM*s.halfWidthM))continue;
       const distM=Math.sqrt(hit.distSq),score=distM-s.halfWidthM;
       if(score<bestScore){

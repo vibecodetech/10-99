@@ -1,3 +1,9 @@
+## R191 checkpoint — bounded shared construction cache (uncommitted 1/2)
+
+Global exact numeric-coordinate LRU retains 32768-entry limit and revision invalidation; actual paired archived building geometry remains identical. Mean construction time 8.163→5.780 s on four CPU trials; peak process RSS +2.36%. No persistent asset or runtime acquisition changes. Hosted R190 failed two lifecycle fixtures; repaired locally with actual constructor, final scoped 15/15 PASS. R187 remains deployed. Full entry handoff and browser/GPU acceptance outstanding. Investigate deterministic construction-time packets keyed by immutable source/context/algorithm/DEM/hydrology identities, with validated mesh/collision/inspection metadata, bounded admission and no skipped actor support. Native authoritative binary64 geometry must not be inferred from float32 render data. Packet architecture is planned, not implemented. [Audit](r191-release-audit.md) · [Dependency delta](r191-dependency-delta.md) · [Handoff](continuation-state.md).
+
+---
+
 # Unified world construction — owner directive MS06
 
 **Current checkpoint:** [R138 continuation state](continuation-state.md) controls current status, open gates, source authority and next-task order. Earlier dated evidence is historical; do not treat prior validation as fresh R138 evidence.
@@ -175,3 +181,10 @@ Exact represented source node lookup is now shared with the native grid owner, b
 ## R137 — scoped continuation
 
 Patch assembly rejects unsupported FP mode including leaked datum callback before local geometry is returned. Existing civil topology and geographical sources unchanged. [Audit](r137-terrain-rounding-audit.md) · [Evidence](r137-terrain-rounding-evidence.txt) · [Complete register](milestone-1-master-repair-register-r137.txt).
+
+
+## R193 cumulative release gate
+
+R193 / v0.1.146-alpha cumulative R191–R193 source release (2026-12-12 America/Belize). R190 f18f21e137dfc307acd5f52ec3aa53bff7e63371 hosted build 45efa912-807b-4a6e-94f5-fe6ac2ee0d4f FAIL 233/235; R187 73ccf278b504e2e3075adfe7c3be9d6a633f3c38 remained deployed at preparation (Worker d6fb574a-9c9a-46fe-be1f-e402abb77c45 100%). R191 historical actual pinned Three/BVH repaired both constructor-bypassing fixtures; 15/15 scoped tests. R192 exact tree and archive identities reverified. R193 fresh 69,345 LRU controls, 618,730 bounded/unbounded versus frozen R190 metric comparisons (118,450 rejections, 323,758 eligible), mutation control (old self-comparison PASS on reversed sign, new FAIL), scoped strict tsc and runner syntax PASS. Local metric uses archived geodesy excerpts; no full pinned application or archived index rerun. Source archive and binary dependencies located but raw access blocked; unchanged hosted full gates required before deployment. 237 registered suites, no removed tests. Source release not deployment/owner acceptance. World entry 5–10 min owner report OPEN; no end-to-end speedup measured. 8/139 historical partial, 0/139 formal, 118 aliases; source registry last 5/20; strict precision FAIL/BLOCKED historically. No permanent asset/dependency change. R194 first uncommitted round: verify exact hosted terminal result, repair failures before further features; profile whole actor entry only after release gate. No ETA.
+
+[r193-release-audit.md](r193-release-audit.md) · [r193-validation-evidence.txt](r193-validation-evidence.txt) · [r193-dependency-delta.md](r193-dependency-delta.md) · [milestone-1-master-repair-register-r193.txt](milestone-1-master-repair-register-r193.txt) · [r192-hydrology-query-audit.md](r192-hydrology-query-audit.md) · [r192-validation-evidence.txt](r192-validation-evidence.txt) · [r192-dependency-delta.md](r192-dependency-delta.md) · [milestone-1-master-repair-register-r192.txt](milestone-1-master-repair-register-r192.txt)

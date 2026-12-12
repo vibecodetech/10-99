@@ -4,17 +4,19 @@
  * atmosphere lights and FreeFlightController input. Fixture boundaries replace only DOM,
  * construction and persistent data, not actual clearance/visibility rules.
  * Depends on ../src/planet/{localEnvironment,terrainQuadtree,terrainMaterial,atmosphereSystem}.ts,
- * ../src/dev/freeFlightController.ts, ../src/world/cameraTerrainMetrics.ts,
+ * ../src/geospatial/geospatialPipeline.ts, ../src/dev/freeFlightController.ts, ../src/world/cameraTerrainMetrics.ts,
  * ../src/geodesy/{floatingOrigin,wgs84}.ts, three, assert. Runner validateGeometry.mjs.
  * Legacy positive-up metres, ECEF, seconds; no external sources or GPU/browser acceptance.
  * Deterministic controls; errors must not silently mutate resident or navigation state.
+ * R191: actual constructed TerrainQuadtree, not prototype bypass; KB r191-release-audit.md.
  * Knowledge planetary-continuity.md, quality-register.md, gameplay.md; CHANGELOG R94.
  */
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {LocalEnvironment} from '../src/planet/localEnvironment.ts';
 import {TerrainQuadtree} from '../src/planet/terrainQuadtree.ts';
-import {createTerrainMaterial} from '../src/planet/terrainMaterial.ts';
+import type {TerrainShaderUniforms} from '../src/planet/terrainMaterial.ts';
+import {GeospatialPipeline} from '../src/geospatial/geospatialPipeline.ts';
 import {AtmosphereSystem} from '../src/planet/atmosphereSystem.ts';
 import {FreeFlightController} from '../src/dev/freeFlightController.ts';
 import {cameraTerrainMetrics} from '../src/world/cameraTerrainMetrics.ts';
@@ -37,8 +39,9 @@ const fixture={pipeline:{samplePhysicalTerrain:(lat:number,lon:number)=>{assert.
 const env=Object.assign(Object.create(LocalEnvironment.prototype),fixture) as LocalEnvironment;
 const atmosphere=new AtmosphereSystem(true),scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera();
-const {material,uniforms}=createTerrainMaterial();
-const terrain=Object.assign(Object.create(TerrainQuadtree.prototype),{shaderUniforms:uniforms}) as TerrainQuadtree;
+// Construct the real owner so the lifecycle gate and material share one lifetime.
+const terrain=new TerrainQuadtree(new GeospatialPipeline(),true,6);
+const {material:material,shaderUniforms:uniforms}=terrain as unknown as {material:THREE.MeshStandardMaterial;shaderUniforms:TerrainShaderUniforms};
 const sun=new THREE.Vector3(0,0,1),records:unknown[]=[];
 try{
  for(const base of [-100,0,1500,5000,9000]){
@@ -68,7 +71,7 @@ try{
  assert.match(shader.fragmentShader,/diffuseColor\.rgb/);
  const before=uniforms.uCamAgl.value;assert.throws(()=>terrain.syncRenderState(sun,0,{absoluteAltitudeM:5000,altitudeAglM:NaN},null,0),RangeError);assert.equal(uniforms.uCamAgl.value,before);
  bed=NaN;const clip=patchClip.value;assert.throws(()=>env.update(focus,origin,cameraGeo,{reviewPatch:false,requirePhysicalSupport:false}),RangeError);assert.equal(patchClip.value,clip);
-}finally{material.dispose();texture.dispose();atmosphere.dispose();}
+}finally{terrain.dispose();texture.dispose();atmosphere.dispose();}
 // Real automatic flight input: translated terrain retains the same speed, and
 // a deep offshore bed does not accelerate or clip a camera near the water stage.
 class FakeElement extends EventTarget{constructor(readonly tagName:string){super();}}

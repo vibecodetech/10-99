@@ -1,6 +1,23 @@
 {
   "releases": [
     {
+      "version": "0.1.146-alpha",
+      "date": "2026-12-12",
+      "backend": [
+        "R191: replace prototype-only terrain regression fixtures with constructed lifecycle owners; retain original physical and shader assertions. Replace decimal-string construction memo lookup with an exact bounded numeric-coordinate LRU.",
+        "R192: conservatively reject out-of-range finite hydrology chords before full projection; preserve exact distance, side, interpolation, width-aware eligibility and source precedence.",
+        "R193: independently compare both bounded and unbounded metrics with the frozen R190 projection; a reversed-side mutation passes the prior self-comparison but fails the repaired regression. Reconcile the engineering archive, dependency map and release ledgers."
+      ],
+      "frontend": [
+        "Scoped world-entry CPU improvements preserve source records, geometry and colliders. R191 archived 600-building paired mean 8.163 to 5.780 seconds; R192 synthetic metric 55 m and 550 m mean reductions about 41% and 16%. These are not player loading times.",
+        "No verified new visual reconstruction, FPS gain or end-to-end entry improvement. Owner-reported slow world entry remains open; prior deployed build R187 v0.1.144-alpha."
+      ],
+      "limitations": [
+        "R190 hosted build failed 233/235 geometry suites (two constructor-bypassing terrain fixtures); R191 historical pinned Three/BVH scoped repairs passed. R193 fresh 69,345 LRU controls and 618,730 metric comparisons passed using native TypeScript transform and archived geodesy excerpts. Scoped strict source checks passed.",
+        "Full local pinned source archive and dependencies inaccessible; unchanged hosted application/typecheck/unit/world/237-suite geometry/build gates must pass before deployment. Browser/GPU and owner acceptance separate. Strict precision, geographical authority, civil realism and semantic mapping remain open. No permanent world asset or dependency version change."
+      ]
+    },
+    {
       "version": "0.1.145-alpha",
       "date": "2026-12-11",
       "backend": [

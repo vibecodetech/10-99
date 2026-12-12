@@ -1,10 +1,11 @@
 /**
  * File: tests/local-terrain-surface.ts — resident local triangle support integration.
+ * R191: actual constructed TerrainQuadtree; KB r191-release-audit.md.
  * CPU test of actual mesh construction, independent Three.js mesh raycast,
  * registry selection and LocalEnvironment publication gate. Also checks shader
  * cutout contract and terrain-quadtree uniform publication, not GLSL execution.
  * Depends on localTerrainSurface/Frame/Grid/Geometry, localEnvironment,
- * worldCollisionSystem, terrainMaterial, terrainQuadtree, dumpTruckWorld, WGS84.
+ * worldCollisionSystem, terrainMaterial, terrainQuadtree, geospatialPipeline, dumpTruckWorld, WGS84.
  * Consumer scripts/validateGeometry.mjs. Degrees, ENU and positive-up legacy metres.
  * Fixed global fixtures, temporary geometry only; errors propagate; no survey,
  * water simulation, browser, GPU, or persistent mutation. Knowledge R96 register,
@@ -19,12 +20,12 @@ import {rebuildMicroTerrainGeometry} from '../src/planet/microTerrainGeometry.ts
 import {WorldCollisionSystem} from '../src/planet/worldCollisionSystem.ts';
 import {LocalEnvironment} from '../src/planet/localEnvironment.ts';
 import {TerrainQuadtree} from '../src/planet/terrainQuadtree.ts';
-import {createTerrainMaterial} from '../src/planet/terrainMaterial.ts';
+import type {TerrainShaderUniforms} from '../src/planet/terrainMaterial.ts';
+import {GeospatialPipeline} from '../src/geospatial/geospatialPipeline.ts';
 import {TruckWorld} from '../src/vehicle/dumpTruckWorld.ts';
 import {localWgs84Metric} from '../src/geodesy/localWgs84Metric.ts';
 import {geodeticToEcef,getGeodeticNormal} from '../src/geodesy/wgs84.ts';
 import {setEnuQuaternion} from '../src/geodesy/enuQuaternion.ts';
-import type {GeospatialPipeline} from '../src/geospatial/geospatialPipeline.ts';
 import type {TerrainSample,GeodeticCoord} from '../src/types.ts';
 const sample=(height:number):TerrainSample=>({elevationMeters:height,colorR:.2,colorG:.3,colorB:.4,isLand:true,landMask:1,biome:'urban_coastal',temperatureC:0,moisture:0,vegetationDensity:0,provenance:'procedural-detail'});
 const material=new THREE.MeshBasicMaterial();
@@ -87,8 +88,9 @@ registry.setLocalTerrainFallback(()=>NaN);assert.throws(hit,/Invalid local terra
 registry.setLocalTerrainFallback(null);assert.equal(hit().elevM,10);negativeControls++;
 // Independent CPU evaluation of the new GLSL tangent/hemisphere predicate;
 // actual shader hook and quadtree publication are checked, not GPU execution.
-const {material:terrainMaterial,uniforms}=createTerrainMaterial();
-const tree=Object.assign(Object.create(TerrainQuadtree.prototype),{shaderUniforms:uniforms}) as TerrainQuadtree;
+// Construct the real owner so the lifecycle gate and material share one lifetime.
+const tree=new TerrainQuadtree(new GeospatialPipeline(),true,6);
+const {material:terrainMaterial,shaderUniforms:uniforms}=tree as unknown as {material:THREE.MeshStandardMaterial;shaderUniforms:TerrainShaderUniforms};
 const shader={uniforms:{},vertexShader:'#include <common>\n#include <begin_vertex>\n#include <project_vertex>',fragmentShader:'#include <common>\n#include <clipping_planes_fragment>\n#include <color_fragment>'};
 terrainMaterial.onBeforeCompile(shader as Parameters<typeof terrainMaterial.onBeforeCompile>[0],{} as THREE.WebGLRenderer);
 assert.match(shader.fragmentShader,/dot\(earthUnit, uLocalCutoutUp\) > 0\.0/);assert.match(shader.fragmentShader,/dCut - uLocalCutoutUp \* dot\(dCut, uLocalCutoutUp\)/);assert.doesNotMatch(shader.fragmentShader,/abs\(dot\(dCut, earthUnit\)\) < 2000/);
@@ -100,5 +102,5 @@ for(const la of [-80,-45,0,45,80,90])for(const h of [-100,0,1500,5000,9000]){
  assert.equal(discard(f.coordinate(100,0)),true);assert.equal(discard(f.coordinate(300,0)),false);assert.equal(discard({latDeg:-la,lonDeg:-.001,altMeters:h}),false);cutoutChecks+=3;
 }
 const prev=uniforms.uLocalCutoutRadius.value;assert.throws(()=>tree.syncRenderState(new THREE.Vector3(0,0,1),0,{absoluteAltitudeM:1,altitudeAglM:1},new THREE.Vector3(),10,false),/Invalid local terrain cutout/);assert.equal(uniforms.uLocalCutoutRadius.value,prev);
-g.dispose();material.dispose();terrainMaterial.dispose();texture.dispose();
+g.dispose();material.dispose();tree.dispose();texture.dispose();
 console.log(JSON.stringify({status:'PASS',probes,maxErrorM:maxError,negativeControls,cutoutChecks,rawSupportM:10,visibleM:visual,repairedSupportM:visual,baselineDeltaM:10-visual}));

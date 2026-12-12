@@ -1,0 +1,3 @@
+# R191 — static dependency regeneration
+
+976 authored paths, 3699 direct literal edges; full alternate-parser regeneration exact map blob 94ca9dfc34d0985cf3488bcc71ccfee972555d57. Seven changed map rows: validation runner, geospatialPipeline reverse edges, new constructionCoordinateLru, constructionElevationMemo, new construction-coordinate-lru test, ground-relative-detail, local-terrain-surface. Native helper owns numeric pair key/recency only; memo owns source/revision policy; actual test owner depends on GeospatialPipeline and TerrainQuadtree. No new external dependencies. [Map](generated-file-map.md) · [Audit](r191-release-audit.md). Dynamic/semantic/native-link and governed LOC certification remain separate.

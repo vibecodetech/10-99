@@ -1,0 +1,253 @@
+R191 local execution evidence (Node 22.16.0, TypeScript 5.8.3 alternate loader, lock-verified Three.js and BVH).
+
+=== subtree-receipt.json ===
+{
+  "src": {
+    "reconstructedBaseline": "37825ee4b6cf3bf173209f73a1f7ee93ebd97ef4",
+    "expected": "37825ee4b6cf3bf173209f73a1f7ee93ebd97ef4",
+    "candidate": "69f4d5b67e9b122d30f55bcc645c0f4b3198fb4e"
+  },
+  "scripts": {
+    "reconstructedBaseline": "d368d8d66c5027d4f5fe92e6bdf958cf9def30fb",
+    "expected": "d368d8d66c5027d4f5fe92e6bdf958cf9def30fb",
+    "candidate": "2f57498a1ca3f9721e66f4815cf45ec16358a7c4"
+  },
+  "tests": {
+    "reconstructedBaseline": "fc9a0e99b99b887f537cb56256f85ca3caf2aebb",
+    "expected": "fc9a0e99b99b887f537cb56256f85ca3caf2aebb",
+    "candidate": "3b496b02e84fdac8a88da27942d3f23e09b5752c"
+  },
+  "native": {
+    "reconstructedBaseline": "e3af2f60aa80c265e09ebb789d19838e0e55dd63",
+    "expected": "e3af2f60aa80c265e09ebb789d19838e0e55dd63",
+    "candidate": "e3af2f60aa80c265e09ebb789d19838e0e55dd63"
+  },
+  "public": {
+    "reconstructedBaseline": "467888c68a7fadcb0379b2d0cb1a9a2130d6591f",
+    "expected": "467888c68a7fadcb0379b2d0cb1a9a2130d6591f",
+    "candidate": "467888c68a7fadcb0379b2d0cb1a9a2130d6591f"
+  }
+}
+
+=== source-receipt.json ===
+[
+  {
+    "path": "src/planet/constructionCoordinateLru.ts",
+    "sha": "61034ada3d81b22f073705010c377f40c68799cc",
+    "parts": 5,
+    "bytes": 3580
+  },
+  {
+    "path": "src/planet/constructionElevationMemo.ts",
+    "sha": "fb05668eccb66d8f2adbb405f1ccf3480edd86f3",
+    "parts": 5,
+    "bytes": 3036
+  },
+  {
+    "path": "tests/construction-coordinate-lru.ts",
+    "sha": "8509c73b50631b8fd604d733a4637b15e7daf743",
+    "parts": 6,
+    "bytes": 4275
+  },
+  {
+    "path": "tests/ground-relative-detail.ts",
+    "sha": "2eeec70654f8109da5ae1cc3e29f76af7c032778",
+    "parts": 13,
+    "bytes": 9104
+  },
+  {
+    "path": "tests/local-terrain-surface.ts",
+    "sha": "b265db0e56e4b3481dab492a8063d65ea9ee0fe1",
+    "parts": 15,
+    "bytes": 10626
+  },
+  {
+    "path": "scripts/validateGeometry.mjs",
+    "sha": "e4bddb9ea5d5a61bc0d680e543e6f52d709ad7fd",
+    "parts": 26,
+    "bytes": 19228
+  }
+]
+
+=== replay.jsonl ===
+{"name": "archived-local-terrain-surface", "exit": 0, "seconds": 4.53}
+{"name": "local-terrain-surface", "exit": 1, "seconds": 5.77}
+{"name": "ground-relative-detail", "exit": 1, "seconds": 4.52}
+{"name": "local-frame-terrain", "exit": 0, "seconds": 4.49}
+{"name": "local-patch-publication", "exit": 0, "seconds": 4.93}
+{"name": "bridge-parity", "exit": 0, "seconds": 125.03}
+
+=== local-terrain-surface.log ===
+file:///mnt/data/r190/vibecodetech-10-99-73ccf27/src/planet/terrainQuadtree.ts:184
+        this.lifecycle.assertIdle();
+                       ^
+
+TypeError: Cannot read properties of undefined (reading 'assertIdle')
+    at TerrainQuadtree.syncRenderState (file:///mnt/data/r190/vibecodetech-10-99-73ccf27/src/planet/terrainQuadtree.ts:184:24)
+    at file:///mnt/data/r190/vibecodetech-10-99-73ccf27/tests/local-terrain-surface.ts:151:14
+    at ModuleJob.run (node:internal/modules/esm/module_job:274:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:644:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+
+Node.js v22.16.0
+
+=== ground-relative-detail.log ===
+file:///mnt/data/r190/vibecodetech-10-99-73ccf27/src/planet/terrainQuadtree.ts:184
+        this.lifecycle.assertIdle();
+                       ^
+
+TypeError: Cannot read properties of undefined (reading 'assertIdle')
+    at TerrainQuadtree.syncRenderState (file:///mnt/data/r190/vibecodetech-10-99-73ccf27/src/planet/terrainQuadtree.ts:184:24)
+    at file:///mnt/data/r190/vibecodetech-10-99-73ccf27/tests/ground-relative-detail.ts:60:21
+    at ModuleJob.run (node:internal/modules/esm/module_job:274:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:644:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+
+Node.js v22.16.0
+
+=== local-terrain-surface.fixed.log ===
+{"status":"PASS","probes":84,"maxErrorM":8.502945014754459e-10,"negativeControls":70,"cutoutChecks":90,"rawSupportM":10,"visibleM":8.456772637334169,"repairedSupportM":8.456772637334169,"baselineDeltaM":1.5432273626658315}
+
+=== ground-relative-detail.fixed.log ===
+{"status":"PASS","detailControls":55,"samples":56,"records":[{"bed":-100,"clearance":2,"patchClipM":290,"foliage":true,"shadow":true},{"bed":-100,"clearance":1800,"patchClipM":145,"foliage":false,"shadow":false},{"bed":-100,"clearance":2400,"patchClipM":0,"foliage":false,"shadow":false},{"bed":0,"clearance":2,"patchClipM":290,"foliage":true,"shadow":true},{"bed":0,"clearance":1800,"patchClipM":145,"foliage":false,"shadow":false},{"bed":0,"clearance":2400,"patchClipM":0,"foliage":false,"shadow":false},{"bed":1500,"clearance":2,"patchClipM":290,"foliage":true,"shadow":true},{"bed":1500,"clearance":1800,"patchClipM":145,"foliage":false,"shadow":false},{"bed":1500,"clearance":2400,"patchClipM":0,"foliage":false,"shadow":false},{"bed":5000,"clearance":2,"patchClipM":290,"foliage":true,"shadow":true},{"bed":5000,"clearance":1800,"patchClipM":145,"foliage":false,"shadow":false},{"bed":5000,"clearance":2400,"patchClipM":0,"foliage":false,"shadow":false},{"bed":9000,"clearance":2,"patchClipM":290,"foliage":true,"shadow":true},{"bed":9000,"clearance":1800,"patchClipM":145,"foliage":false,"shadow":false},{"bed":9000,"clearance":2400,"patchClipM":0,"foliage":false,"shadow":false}],"autoFlightSpeedsMps":[7.999999999019595,7.999999999019595,7.999999999019595,7.999999999019595,7.999999999019595],"deepWaterControls":4,"idleAltitudeM":12.2}
+
+=== bridge-parity.log ===
+w_279042011 Orange Street: L=4.090m legacy interval overlap=0.150m new clear opening=2.454m
+w_279041855 Church Street: L=4.588m legacy interval overlap=0.000m new clear opening=2.753m
+w_279042066 Water Lane: L=2.298m legacy interval overlap=2.844m new clear opening=1.379m
+w_947458863 Water Lane: L=1.214m legacy interval overlap=4.066m new clear opening=0.729m
+PASS: 4 archived spans, 456 geometry cases, 9 bypass cases, 8 invalid-input cases
+Swing Bridge 0 mesh delta (m) 0.00019034970033970922
+Swing Bridge 4.15 mesh delta (m) 0.00019034970018960706
+BelCan Bridge 0 mesh delta (m) 0.0000016457327700614144
+BelCan Bridge 4.15 mesh delta (m) 0
+
+=== construction-coordinate-lru.log ===
+{"status":"PASS","operationControls":69345,"capacities":5,"invalidControls":9,"revisionControls":7}
+
+=== scoped-tsc.log ===
+
+=== benchmark-baseline.log ===
+{"activeChunks":6,"sharedBuildings":12686,"sharedRoads":1652,"samples":10000,"sampleMs":102.955825,"checksum":20385.571806638713,"cacheWarmCalls":61107,"buildingRecords":600,"buildingColliders":599,"buildingMs":8830.663379,"samplerCalls":317122,"hash":"06a130e0ff2b3e41d53ff99ab2ba81bc6dadc3b007d0e1a367be1d95ab21e8ea"}
+
+=== benchmark-candidate.log ===
+{"activeChunks":6,"sharedBuildings":12686,"sharedRoads":1652,"samples":10000,"sampleMs":100.38843300000008,"checksum":20385.571806638713,"cacheWarmCalls":61107,"buildingRecords":600,"buildingColliders":599,"buildingMs":6743.084453999999,"samplerCalls":317122,"hash":"06a130e0ff2b3e41d53ff99ab2ba81bc6dadc3b007d0e1a367be1d95ab21e8ea"}
+
+=== pair-bench-status.jsonl ===
+{"run": 0, "variant": "baseline", "exit": 0}
+{"run": 1, "variant": "candidate", "exit": 0}
+{"run": 2, "variant": "candidate", "exit": 0}
+{"run": 3, "variant": "baseline", "exit": 0}
+
+=== pair-0-baseline.log ===
+{"activeChunks":6,"sharedBuildings":12686,"sharedRoads":1652,"samples":10000,"sampleMs":103.82058899999993,"checksum":20385.571806638713,"cacheWarmCalls":61107,"buildingRecords":600,"buildingColliders":599,"buildingMs":7884.279636999999,"samplerCalls":317122,"hash":"06a130e0ff2b3e41d53ff99ab2ba81bc6dadc3b007d0e1a367be1d95ab21e8ea"}
+peakRSSKiB=810084
+
+=== pair-1-candidate.log ===
+{"activeChunks":6,"sharedBuildings":12686,"sharedRoads":1652,"samples":10000,"sampleMs":95.65787300000011,"checksum":20385.571806638713,"cacheWarmCalls":61107,"buildingRecords":600,"buildingColliders":599,"buildingMs":5747.813951,"samplerCalls":317122,"hash":"06a130e0ff2b3e41d53ff99ab2ba81bc6dadc3b007d0e1a367be1d95ab21e8ea"}
+peakRSSKiB=843124
+
+=== pair-2-candidate.log ===
+{"activeChunks":6,"sharedBuildings":12686,"sharedRoads":1652,"samples":10000,"sampleMs":94.27204000000029,"checksum":20385.571806638713,"cacheWarmCalls":61107,"buildingRecords":600,"buildingColliders":599,"buildingMs":5811.495933,"samplerCalls":317122,"hash":"06a130e0ff2b3e41d53ff99ab2ba81bc6dadc3b007d0e1a367be1d95ab21e8ea"}
+peakRSSKiB=867260
+
+=== pair-3-baseline.log ===
+{"activeChunks":6,"sharedBuildings":12686,"sharedRoads":1652,"samples":10000,"sampleMs":93.19402400000035,"checksum":20385.571806638713,"cacheWarmCalls":61107,"buildingRecords":600,"buildingColliders":599,"buildingMs":8441.742453,"samplerCalls":317122,"hash":"06a130e0ff2b3e41d53ff99ab2ba81bc6dadc3b007d0e1a367be1d95ab21e8ea"}
+peakRSSKiB=860824
+
+=== retest.jsonl ===
+{"name": "construction-coordinate-lru", "exit": 0, "seconds": 1.43}
+{"name": "construction-elevation-dependencies", "exit": 0, "seconds": 3.77}
+{"name": "terrain-physical-projection", "exit": 0, "seconds": 4.65}
+{"name": "archived-local-terrain-surface", "exit": 0, "seconds": 4.65}
+{"name": "local-terrain-surface", "exit": 0, "seconds": 9.53}
+{"name": "ground-relative-detail", "exit": 0, "seconds": 8.05}
+{"name": "local-frame-terrain", "exit": 0, "seconds": 6.41}
+{"name": "resident-building-road-context", "exit": 0, "seconds": 5.13}
+{"name": "local-patch-publication", "exit": 0, "seconds": 6.01}
+{"name": "terrain-mutation-gate", "exit": 0, "seconds": 1.08}
+{"name": "resident-building-access-context", "exit": 0, "seconds": 5.48}
+{"name": "terrain-scene-membership", "exit": 0, "seconds": 3.5}
+{"name": "chunk-replacement-transaction", "exit": 0, "seconds": 5.08}
+{"name": "hydrology-metric-scale", "exit": 0, "seconds": 1.33}
+{"name": "bridge-parity", "exit": 0, "seconds": 108.55}
+
+=== map.log ===
+Wrote 10-99/knowledge/project_engineering_reference/artifacts/generated-file-map.md for 976 authored files.
+
+=== archived-local-terrain-surface.candidate.log ===
+{"status":"PASS","reports":[{"name":"Belize City","dry":67,"wet":25,"mixed":8,"maxRawDeltaM":0.0030577573392278623,"maxRepairedDeltaM":1.2780279057267308e-9,"maxMixedDeltaM":6.462156103295676},{"name":"Macal River","dry":87,"wet":9,"mixed":4,"maxRawDeltaM":1.9208465563199866,"maxRepairedDeltaM":1.2340990451775724e-9,"maxMixedDeltaM":1.946690916949649},{"name":"Maya Mountains","dry":100,"wet":0,"mixed":0,"maxRawDeltaM":0.029926423336888774,"maxRepairedDeltaM":1.4320562513603363e-9,"maxMixedDeltaM":0}]}
+
+=== bridge-parity.candidate.log ===
+w_279042011 Orange Street: L=4.090m legacy interval overlap=0.150m new clear opening=2.454m
+w_279041855 Church Street: L=4.588m legacy interval overlap=0.000m new clear opening=2.753m
+w_279042066 Water Lane: L=2.298m legacy interval overlap=2.844m new clear opening=1.379m
+w_947458863 Water Lane: L=1.214m legacy interval overlap=4.066m new clear opening=0.729m
+PASS: 4 archived spans, 456 geometry cases, 9 bypass cases, 8 invalid-input cases
+Swing Bridge 0 mesh delta (m) 0.00019034970033970922
+Swing Bridge 4.15 mesh delta (m) 0.00019034970018960706
+BelCan Bridge 0 mesh delta (m) 0.0000016457327700614144
+BelCan Bridge 4.15 mesh delta (m) 0
+
+=== chunk-replacement-transaction.candidate.log ===
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":1,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":1,"chunkCount":1,"elapsedMs":3}
+R105 cancelled destination attachment preserves previous physical ownership PASS
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":3,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":3,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":3,"chunkCount":1,"elapsedMs":3}
+SPAWN_PREPARATION_PHASE {"event":"construct_end","phase":"construct","reason":"none","generation":3,"chunkCount":1,"elapsedMs":15}
+R106 postcommit retirement callback runs after actor admission PASS
+R105 real repository + physical neighborhood demand transaction PASS
+Actor-owned residency PASS: four high-camera clearances retain actual road mesh and support 8.14000049050317
+R107 immutable retirement ownership PASS
+{"status":"PASS","failedNeighborhoods":8,"retries":8,"retainedSupport":true,"resourceRetirement":true,"cleanupAfterCommit":true,"doorPoseRetention":true,"doorDiagnosticControls":1,"projectionCleanupControls":1,"instanceCleanupControls":1,"signPageCleanupControls":1}
+
+=== construction-coordinate-lru.candidate.log ===
+{"status":"PASS","operationControls":69345,"capacities":5,"invalidControls":9,"revisionControls":7}
+
+=== construction-elevation-dependencies.candidate.log ===
+Exact bounded elevation memo and production construction dependency invalidation PASS
+Resident corridor topology reuse, exact invalidation and eviction PASS
+
+=== ground-relative-detail.candidate.log ===
+{"status":"PASS","detailControls":55,"samples":56,"records":[{"bed":-100,"clearance":2,"patchClipM":290,"foliage":true,"shadow":true},{"bed":-100,"clearance":1800,"patchClipM":145,"foliage":false,"shadow":false},{"bed":-100,"clearance":2400,"patchClipM":0,"foliage":false,"shadow":false},{"bed":0,"clearance":2,"patchClipM":290,"foliage":true,"shadow":true},{"bed":0,"clearance":1800,"patchClipM":145,"foliage":false,"shadow":false},{"bed":0,"clearance":2400,"patchClipM":0,"foliage":false,"shadow":false},{"bed":1500,"clearance":2,"patchClipM":290,"foliage":true,"shadow":true},{"bed":1500,"clearance":1800,"patchClipM":145,"foliage":false,"shadow":false},{"bed":1500,"clearance":2400,"patchClipM":0,"foliage":false,"shadow":false},{"bed":5000,"clearance":2,"patchClipM":290,"foliage":true,"shadow":true},{"bed":5000,"clearance":1800,"patchClipM":145,"foliage":false,"shadow":false},{"bed":5000,"clearance":2400,"patchClipM":0,"foliage":false,"shadow":false},{"bed":9000,"clearance":2,"patchClipM":290,"foliage":true,"shadow":true},{"bed":9000,"clearance":1800,"patchClipM":145,"foliage":false,"shadow":false},{"bed":9000,"clearance":2400,"patchClipM":0,"foliage":false,"shadow":false}],"autoFlightSpeedsMps":[7.999999999019595,7.999999999019595,7.999999999019595,7.999999999019595,7.999999999019595],"deepWaterControls":4,"idleAltitudeM":12.2}
+
+=== hydrology-metric-scale.candidate.log ===
+Hydrology physical finite chords, directed coast, high-latitude radius, seam and wide channel PASS; real survey and global topology remain open.
+Hydrology candidate reuse, hydration invalidation and oversized envelope coverage PASS
+
+=== local-frame-terrain.candidate.log ===
+{"status":"PASS","hydrationControls":2,"stableSample":1,"actorPrefetchControls":2,"boundedChurnAttempts":3,"lateRevisionRollback":1,"successfulRetry":1,"samples":12,"prefetches":12,"syncs":8,"builds":4}
+
+=== local-patch-publication.candidate.log ===
+{"status":"PASS","failedStageControls":4,"successfulRetries":4,"cutoutWithdrawn":true,"revisionPreserved":true,"physicalFallbackWithdrawn":true,"chunkRevisionControl":1}
+
+=== local-terrain-surface.candidate.log ===
+{"status":"PASS","probes":84,"maxErrorM":8.502945014754459e-10,"negativeControls":70,"cutoutChecks":90,"rawSupportM":10,"visibleM":8.456772637334169,"repairedSupportM":8.456772637334169,"baselineDeltaM":1.5432273626658315}
+
+=== resident-building-access-context.candidate.log ===
+Foreign road entry witness {"lat":17.5,"initial":{"levels":2,"steps":4,"height":6.4,"width":9.000002413056418,"depth":11.999999934955346},"blocked":{"levels":0,"steps":0,"height":6.4,"width":9.000002413056418,"depth":11.999999934955346}}
+Foreign footprint entry witness {"lat":17.5,"overlap":{"levels":0,"steps":0,"height":6.4,"width":9.000002413056418,"depth":11.999999934955346}}
+Foreign park/roof occupancy witness {"lat":17.5,"planted":6,"blocked":0}
+Foreign road entry witness {"lat":-33,"initial":{"levels":2,"steps":4,"height":6.4,"width":8.999994388683056,"depth":12.000000103348897},"blocked":{"levels":0,"steps":0,"height":6.4,"width":8.999994388683056,"depth":12.000000103348897}}
+Foreign footprint entry witness {"lat":-33,"overlap":{"levels":0,"steps":0,"height":6.4,"width":8.999994388683056,"depth":12.000000103348897}}
+Foreign park/roof occupancy witness {"lat":-33,"planted":6,"blocked":0}
+Foreign road entry witness {"lat":70,"initial":{"levels":2,"steps":4,"height":6.4,"width":9.000021795615083,"depth":11.999999927356878},"blocked":{"levels":0,"steps":0,"height":6.4,"width":9.000021795615083,"depth":11.999999927356878}}
+Foreign footprint entry witness {"lat":70,"overlap":{"levels":0,"steps":0,"height":6.4,"width":9.000021795615083,"depth":11.999999927356878}}
+Foreign park/roof occupancy witness {"lat":70,"planted":6,"blocked":0}
+Symmetric co-resident building access and immutable ownership PASS
+
+=== resident-building-road-context.candidate.log ===
+West Canal source witness {"alone":{"visible":true,"support":true,"buildings":0},"together":{"visible":false,"support":false,"buildings":1},"lat":17.4926695,"lon":-88.189178,"roadId":"w_375433983","buildingId":"b_375485568"}
+Cross-chunk road occupancy and source ownership PASS
+
+=== terrain-mutation-gate.candidate.log ===
+R188 terrain mutation gate: 46/46 PASS
+
+=== terrain-physical-projection.candidate.log ===
+{"suite":"R190 exact physical terrain projection","count":2062,"wet":1042,"dry":1020,"dem":1981,"fallback":81,"status":"PASS"}
+
+=== terrain-scene-membership.candidate.log ===
+{"suite":"R189 actual terrain scene membership","faults":2,"status":"PASS"}

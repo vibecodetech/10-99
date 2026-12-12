@@ -1,0 +1,5 @@
+# R193 dependency delta
+
+- [tests/hydrology-metric-bounds.ts](../../../../tests/hydrology-metric-bounds.ts): frozen R190 independent projection, new import [src/geodesy/wgs84.ts](../../../../src/geodesy/wgs84.ts); keeps [metric](../../../../src/world/hydrologySegmentMetric.ts). Reverse link updated. [Runner](../../../../scripts/validateGeometry.mjs) unchanged: existing R192 registered suite retained.
+- [src/releaseVersion.ts](../../../../src/releaseVersion.ts) and [release notes](../../../../src/releaseNotes.json): version/content only; imports unchanged. [package](../../../../package.json), [lock](../../../../package-lock.json), [overall](../../../../CHANGELOG.md), [frontend](../../../../CHANGELOG_FRONTEND.md), [backend](../../../../CHANGELOG_BACKEND.md), [README](../../../../README.md) synchronized.
+- 977 existing map rows, one additional literal dependency edge, two rows updated for new regression. No full scanner replay or semantic/native/event coverage claim. [Static map](generated-file-map.md) · [R192 delta](r192-dependency-delta.md) · [R191 delta](r191-dependency-delta.md).

@@ -2,6 +2,14 @@
 
 Companion to [overall release history](CHANGELOG.md) and [backend/engine changelog](CHANGELOG_BACKEND.md). Record only actual shipped or staged changes to playable world assets, rendering, controls, UI, character, vehicles, collision, streaming behavior or other observable mechanics. Each new entry must identify status (staged, deployed, runtime verified, owner accepted), actual affected locations/mechanics and reproducible smoke steps where applicable. Backend-only work must be explicitly labeled, never described as a new visual fix.
 
+## [0.1.146-alpha] — 2026-12-12 (R191–R193)
+
+- Scoped world-entry CPU improvements preserve source records, geometry and colliders. R191 archived 600-building paired mean 8.163 to 5.780 seconds; R192 synthetic metric 55 m and 550 m mean reductions about 41% and 16%. These are not player loading times.
+- No verified new visual reconstruction, FPS gain or end-to-end entry improvement. Owner-reported slow world entry remains open; prior deployed build R187 v0.1.144-alpha.
+- R190 hosted build failed 233/235 geometry suites (two constructor-bypassing terrain fixtures); R191 historical pinned Three/BVH scoped repairs passed. R193 fresh 69,345 LRU controls and 618,730 metric comparisons passed using native TypeScript transform and archived geodesy excerpts. Scoped strict source checks passed.
+- Full local pinned source archive and dependencies inaccessible; unchanged hosted application/typecheck/unit/world/237-suite geometry/build gates must pass before deployment. Browser/GPU and owner acceptance separate. Strict precision, geographical authority, civil realism and semantic mapping remain open. No permanent world asset or dependency version change.
+- [Release audit](10-99/knowledge/project_engineering_reference/artifacts/r193-release-audit.md).
+
 ## [0.1.145-alpha] — 2026-12-11 (R188–R190)
 
 - Title and world entry have separate bottlenecks. The archived paired 600-building CPU workload fell from 13.43 s to 8.75 s with identical mesh/physical-record digest; source elevation calls fell from 640,882 to 317,122. No source records, terrain dimensions, colliders or L2 assets were removed.

@@ -1,0 +1,7 @@
+R192 scoped local validation: original metric Git blob 0fa3ec2b14ca08f34e97e09c693c932a967d9679; candidate 4bd098221f8d6d6bd4173a9b57376e7351a0ca4a; regression d80a7ab9c1ca99343205069f37932ff4970d3af2.
+R191 fresh numeric LRU: 69345 controls, 5 capacities, 9 invalid, 7 revision; isolated strict typecheck PASS.
+R192 native Node --experimental-transform-types comparison: {"status":"PASS","checks":618730,"rejected":118450,"eligible":323758,"rankingControls":2,"invalidControls":2}
+Synthetic CPU pairs (ms, old/new):
+55m: 31.921568/18.742243, 34.03744/20.190371, 29.732816/18.296983, 31.677691/18.445917; hits 3070; checksum 4224319.14969944.
+550m: 31.456709/27.954421, 33.767665/28.262884, 32.786539/27.261117, 34.787189/27.988015; hits 226237; checksum 34040904348.141777.
+990000 comparisons per run. All checksums and hit counts matched. Full pinned index/archived-world/app/browser NOT RUN; no new deployment.
