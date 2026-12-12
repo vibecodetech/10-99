@@ -1,0 +1,25 @@
+R188 — two independently staged workstreams, reconciled at R189. Original evidence follows; not fresh merged validation.
+
+=== Terrain lifecycle ===
+
+R188 scoped local validation
+Node v22.16.0
+node --experimental-strip-types tests/terrain-mutation-gate.ts
+R188 terrain mutation gate: 46/46 PASS
+tsc --noEmit --strict --target ES2022 --module nodenext --moduleResolution nodenext --allowImportingTsExtensions src/world/streaming/terrainMutationGate.ts
+exit 0 (no diagnostic)
+git hash-object src/world/streaming/terrainMutationGate.ts tests/terrain-mutation-gate.ts
+acd8f90cea7e01f089641aaff6f02166a23c13e6
+529a8b45006df6a482d282ae51f43c7746a66b6a
+Git ls-remote failed: Could not resolve host: github.com
+Exact remote source tree 9f57586a39ea8a51be433aa03e77edd4ab91e101: verified 1551 blobs, six changed/new, zero deleted against R187.
+R187 hosted exact SHA 73ccf278b504e2e3075adfe7c3be9d6a633f3c38, geometry 229/229, preflight PASS, deployment SUCCESS. Candidate actual mesh, full pinned build and browser NOT RUN.
+
+=== World-entry/browser startup ===
+
+R188 evidence — December 11, 2026 America/Belize
+Exact R187 commit 73ccf278b504e2e3075adfe7c3be9d6a633f3c38; tree c97aab3df3b23a7e7c43e767e972576c6ba5bb07, 1549 blobs. 20/20 local affected file identities verified. Hosted exact build 85cc8eb5-0eb0-4da4-b315-dfcfea580ad1 SUCCESS 2026-12-12T00:06:28.062Z; 229/229 geometry; 5382 records zero failures; release preflight version 0.1.144-alpha exact SHA, 104 world files, 157 production files, largest asset 13211436 bytes, manifest a1cf73202d364beb3e5824bafd7a06a698b34f42471ac67dc1dba0c5c39b4137. Deployment 6c552eb7-c647-4cfc-a078-9ef80a82a957 created 2026-12-12T00:06:25.000148Z; Worker d6fb574a-9c9a-46fe-be1f-e402abb77c45 100%. GitHub exact push/dispatch/schedule runs empty.
+Live Playwright system Chromium navigation ERR_BLOCKED_BY_ADMINISTRATOR at https://10-99.10-99.workers.dev/; same on local fixture http://127.0.0.1:4173/; curl DNS failure. No title/player/visual or actual frame observation. Owner reports slow startup. Older recorded startup #13 not current timing.
+R188 actual baseline test exit 1: samples 108732 vs 2652 expected (240 optional tiles). Candidate actual entry test PASS 8 destinations, 192 normal builds, 8 refined, 8 relocations, 8 flush recoveries, zero optional entry builds. Node22.16.0/TS5.8.3 loader and exact Three.js 0.186.1. Archive CPU pair title 220.74ms→2.93ms; entry 209.30ms→0.54ms; samples 14586/16796→0; candidate first frame 21.48ms vs baseline 8.46ms. Six available Swing Bridge chunk records in two verified packs. Physical constructor failed missing browser Canvas (document undefined); no mock or claimed actual construction timing. Raw transcript blob 8b0fd22e8375d1e25ba570eb6993d7280d2eef36 includes exact temporary profile and failed attempts.
+11 targeted CPU suites PASS; existing route 280 frames/35 locations/760 peak/6670 evictions/0 coverage failure, actual 24 topology meshes, residency 779, publication 58, two reclamation cases, two cleanup cases, buffer 43020 retained/9600 scratch, scene routing/presentation/coverage. Smoke timing unit 4 PASS, prior spawn diagnostics 2/triage 4/issue queue 1 PASS. Python compileall/shell syntax/Node runner syntax PASS. Full pinned app/230 suites/build/browser/GPU NOT RUN. No formal closure.
+Exact source staged tree e0c70f464a3c8824f3021d52f78cb7fbfcc23ba1 (10 blobs including raw log), map 4f7bed181c7c96e811ccc6ea3357d1f43719619a exact regenerated 965 authored rows, 3667 edges, 11 changed rows, none removed. No dependency or world assets mutated. R188 remains uncommitted.

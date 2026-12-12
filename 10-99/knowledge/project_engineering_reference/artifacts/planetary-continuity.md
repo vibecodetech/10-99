@@ -1,3 +1,37 @@
+## R190 — cumulative v0.1.145-alpha candidate (2026-12-11)
+
+Owner reports title fast but world entry 5–10 minutes; keep entry performance OPEN. R187 exact archive and R189 source overlay recovered with actual pinned Three.js. Seven R189 integration suites passed. Shared physical DEM projection plus bounded LRU: 2062 exact parity probes, paired 600-building CPU time 13.429→8.749 seconds, source calls 640882→317122, identical geometry/physical hash. Not a browser result. Broad alternate-loader replay 229/235 PASS, five dependency-blocked, one timeout. Scoped strict typecheck PASS; full pinned build/actual browser pending. Static map regenerated 974 paths/3695 edges. No permanent asset/dependency version change. Next: profile complete physical handoff and investigate deterministic persistent construction packets, preserve actor support and source provenance. All historical requirements and evidence retained; 8/139 partial, 0 formal. [Audit](r190-entry-performance-audit.md) · [Evidence](r190-validation-evidence.txt) · [Dependency delta](r190-dependency-delta.md) · [Register](milestone-1-master-repair-register-r190.txt)
+
+# R189 — reconciled engineering checkpoint
+
+R189 reconciled uncommitted 2/2. Both R188–R189 lineages preserved; R187 v0.1.144-alpha remains deployed. Fresh native lifecycle 46/46, membership 65/65 and isolated strict source tsc PASS; old ordering control fails; merged syntax and suite registration PASS. Actual merged Three.js integration, full pinned application/build/geometry/browser/GPU NOT RUN. Combined incremental map 972 authored files/3682 direct literal edges; full regeneration and formal governed LOC pending. No permanent assets, dependencies, branch, changelog or version changes. R190 cumulative commit conditional on applicable validation. Historical precision FAIL/BLOCKED, 8/139 partial, 0/139 accepted, 118 aliases; no ETA.
+
+[Reconciliation audit](r189-continuity-reconciliation.md) · [Fresh validation](r189-reconciliation-validation.txt) · [Dependency delta](r189-reconciliation-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r189.txt).
+
+## Preserved lifecycle checkpoint (historical)
+
+# R188 — staged global terrain lifecycle audit
+
+R188 uncommitted 1/2. Exact R187 73ccf278b504e2e3075adfe7c3be9d6a633f3c38 v0.1.144-alpha hosted SUCCESS 229/229, Worker d6fb574a-9c9a-46fe-be1f-e402abb77c45 100%. Native synchronous terrain mutation lifecycle replaces fragmented clear-only flag; terminal no resurrection, nonterminal recovery and error propagation. Exact gate/test local Git identities 46/46 PASS and isolated strict tsc PASS. Real Three.js callback regression authored, full candidate application/build/geometry/browser NOT RUN; DNS blocks local checkout. No L2/dependency/release/changelog/branch changes. Full static map regeneration and governed LOC audit pending. Strict precision historical FAIL/BLOCKED, 8/139 historical partial, 0/139 formal, 118 aliases, source registry last 5/20. No ETA. R189 re-audit and actual integration first; R190 cumulative commit/changelogs conditional on applicable validation.
+
+[Audit](r188-terrain-lifecycle-audit.md) · [Evidence](r188-validation-evidence.txt) · [Dependency delta](r188-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r188.txt).
+
+## Preserved history
+
+
+## Preserved independent checkpoints (historical)
+
+# R188 — Ready-frontier entry preparation
+
+R188 uncommitted 1/2. R187 v0.1.144-alpha exact commit 73ccf278b504e2e3075adfe7c3be9d6a633f3c38 hosted build 85cc8eb5-0eb0-4da4-b315-dfcfea580ad1 SUCCESS, 229/229 geometry, 5382 records, 104 world files, 157 production files, 13211436 largest asset, unchanged manifest. Active Worker d6fb574a-9c9a-46fe-be1f-e402abb77c45 100%, deployment 6c552eb7-c647-4cfc-a078-9ef80a82a957. Owner slow load/world-entry report is priority OPEN; exact-SHA GitHub Actions queries empty and Chromium live/local navigation denied ERR_BLOCKED_BY_ADMINISTRATOR. No current end-to-end smoke timing. Historical startup #13/46.72s cold case and 111395.5ms maximum software frame not current measurements. R188 removes repeated synchronous optional planetary LOD warmup, preserving root/ancestor coverage and physical actor support. Actual baseline 240 optional builds under fixed clock; candidate zero, eight destinations/relocations/flush recoveries, 192 normal-frame builds, all refine, zero coverage failures. One archived-data CPU pair title 220.74→2.93ms, entry 209.30→0.54ms, optional samples 14586/16796→0; normal first frame 8.46→21.48ms. Coarser initial coverage, no claim complete loading delay fixed. Actual physical construction profile blocked by Canvas/document; no mock. Eleven targeted real CPU suites PASS with authenticated Three.js and local TS5.8.3 loader; smoke timing unit 4/4 plus prior 7/7 PASS, syntax PASS; full pinned candidate app/230-suite/build/browser/GPU/owner NOT RUN. Smoke driver now separates nav/DOM/title/pointer/verified-player timings, no weakened gates or CI activation. Static map 965 authored files/3667 direct edges, Python/semantic/native manual. No dependency/assets/version changes. Strict precision historical FAIL/BLOCKED; 8/139 partial, 0/139 formal, 118 aliases, source registry last 5/20. R189 uncommitted 2/2: re-audit R188, prioritize complete cold-start and physical neighborhood profiling, not unrelated work; R190 cumulative commit/changelogs conditional on validation. No ETA.
+
+[Audit](r188-world-entry-audit.md) · [Evidence](r188-validation-evidence.txt) · [Dependency delta](r188-dependency-delta.md) · [Complete register](milestone-1-master-repair-register-r188.txt) · [Raw validation](r188-raw-validation.txt)
+
+## Preserved history
+
+
+## Shared R187 and prior history
+
 # R187 — Terrain lifecycle cumulative source release
 
 R187 cumulative source release v0.1.144-alpha (R185–R187). Exact uploaded R184 source tree f075ba0a3612cc3ae48fa2dd1a7117af083d8de0, 1529 blobs; authenticated Three.js 0.186.1 lock integrity; nine exact R186 source/test/runner hashes. Actual R185/R186 normal and fault mesh admission PASS (four reclaimed each); R187 related full flush failure reproduced 1/6 disposals, corrected all retirements, error propagation, reentry denial during flush, material retirement and zero logical byte charge; two real cleanup cases PASS. Fresh 779 residency, 58 publication, 280-frame/35-location cache route with zero coverage failures, 24 topology meshes, buffer/coverage, 36744 climate, 607 topology, 69 detail, 5382 world records, native release/knowledge tests and isolated strict tsc PASS. Local Node22.16.0/TS5.8.3 transpile-only loader with exact Three.js; complete pinned npm ci/application/229-suite/build pending hosted validation. Prior R184 deployed SUCCESS 225/225, Worker e507878f-42d3-4d95-ba5d-d409f5c1a92b 100%. Static map fully regenerated and exact blob verified, 963 authored files/3661 direct edges; dynamic/native semantic and formal governed LOC audit separate. No permanent assets/dependency versions changed, no GPU/owner acceptance. Strict precision historical FAIL/BLOCKED; 8/139 partial, 0/139 formal, 118 aliases, source registry last 5/20. No ETA. R188 uncommitted 1/2: verify exact R187 hosted gate/deployment first; R189 2/2; R190 cumulative commit/changelogs.

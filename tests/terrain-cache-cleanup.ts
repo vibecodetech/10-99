@@ -7,7 +7,8 @@
  * Consumer scripts/validateGeometry.mjs. ECEF metres, bytes, counts; no external IO.
  * Tests all resident retirement, first/multiple errors, root recovery and material
  * cleanup; exact errors are observable. KB r187-release-audit.md; CHANGELOG R187.
- * Status: candidate CPU integration; hardware acceptance separate.
+ * R188 adds material notification reentry and terminal idempotence controls.
+ * KB r188-terrain-lifecycle-audit.md; integration pending; hardware acceptance separate.
  */
 import assert from 'node:assert/strict';
 import {PerspectiveCamera,Vector3,type MeshStandardMaterial} from 'three';
@@ -39,7 +40,17 @@ for(const count of [1,2]){
   }
   if(i<count)throw errors[i];
  });
- state.material.addEventListener('dispose',()=>materialDisposed++);
+ state.material.addEventListener('dispose',()=>{
+  materialDisposed++;
+  // Terminal disposal holds the same gate even after the cache is detached.
+  assert.throws(()=>tree.updateStreaming(ecef,camera,origin,0),/cleanup in progress/);
+  assert.throws(()=>tree.clearTileCache(),/cleanup in progress/);
+  assert.throws(()=>tree.setLodHeatMode(true),/cleanup in progress/);
+  assert.throws(()=>tree.prewarmAround(ecef,camera,origin),/cleanup in progress/);
+  assert.throws(()=>tree.setWireframe(true),/cleanup in progress/);
+  assert.throws(()=>tree.setViewportHeightProvider(()=>1080),/cleanup in progress/);
+  assert.throws(()=>tree.dispose(),/cleanup in progress/);
+ });
  let error:unknown;
  try{tree.clearTileCache();}catch(e){error=e;}
  assert.ok(count===1?error===errors[0]:error instanceof AggregateError&&error.errors.length===2&&error.errors.every((e,i)=>e===errors[i]));
@@ -50,6 +61,11 @@ for(const count of [1,2]){
  next[0].geometry.addEventListener('dispose',()=>{throw finalError;});
  assert.throws(()=>tree.dispose(),e=>e===finalError);
  assert.equal(materialDisposed,1);assert.equal(tree.getStats().terrainBufferBytes,0);assert.equal(tree.getStats().cachedTiles,0);assert.equal(tree.children.length,0);
+ // A failed terminal disposal cannot resurrect a cache or retry material retirement.
+ assert.throws(()=>tree.updateStreaming(ecef,camera,origin,0),/disposed/);
+ assert.throws(()=>tree.clearTileCache(),/disposed/);
+ assert.throws(()=>tree.setLodHeatMode(true),/disposed/);
+ tree.dispose();assert.equal(materialDisposed,1);
  cases++;
 }
 console.log(JSON.stringify({suite:'R187 terrain full cleanup',cases,status:'PASS'}));

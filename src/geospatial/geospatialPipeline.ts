@@ -29,6 +29,9 @@
  * world/legacyTerrainSupport.ts; sampleTerrain exposes a local stage for wet ground.
  * v0.1.40: terrainSampleCore.ts owns height/hydrology; this facade owns
  * presentation classification and revision access. No duplicate height algorithm.
+ * R190: physical projections share corrected height/stage without unnecessary
+ * global presentation sampling on persisted DEM hits. tests/terrain-physical-projection.ts;
+ * KB r190-entry-performance-audit.md.
  * Tests: tests/inland-terrain-continuity.ts, tests/terrain-atlas-query-parity.ts.
  * Invariants:
  *   - Strictly synchronous, deterministic, and 100% free of external HTTP calls.
@@ -47,7 +50,7 @@ import {narcoHydrology} from '../world/narcoHydrology.ts';
 import {narcoWorldRepo} from '../world/narcoWorldRepo.ts';
 import {classifyBiome} from './biomeClassifier.ts';
 import {fbm3D} from './noise.ts';
-import {sampleTerrainCore} from './terrainSampleCore.ts';
+import {sampleTerrainCore,sampleTerrainPhysicalCore} from './terrainSampleCore.ts';
 
 export class GeospatialPipeline {
   // Cache notifications are not elevation edits. Revision ownership stays
@@ -116,7 +119,7 @@ export class GeospatialPipeline {
   /** Physical terrain-only projection of the same source sample; no biome/noise
    * presentation pass. Used by flight clearance, audio and surface diagnostics. */
   samplePhysicalTerrain(latDeg:number,lonDeg:number):Pick<TerrainSample,'elevationMeters'|'isLand'|'waterSurfaceElevM'> {
-    const {elevationMeters,groundSupport}=sampleTerrainCore(latDeg,lonDeg,true);
+    const {elevationMeters,groundSupport}=sampleTerrainPhysicalCore(latDeg,lonDeg);
     return {elevationMeters,isLand:groundSupport.kind==='terrain',
       ...(groundSupport.waterSurfaceElevM===null?{}:{waterSurfaceElevM:groundSupport.waterSurfaceElevM})};
   }
@@ -126,6 +129,6 @@ export class GeospatialPipeline {
    */
   sampleElevation(latDeg: number, lonDeg: number): number {
     // Physics/grounding must not pay for presentation-only climate and biome work.
-    return sampleTerrainCore(latDeg,lonDeg,true).elevationMeters;
+    return sampleTerrainPhysicalCore(latDeg,lonDeg).elevationMeters;
   }
 }

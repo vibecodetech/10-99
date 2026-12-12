@@ -1,0 +1,278 @@
+R188 raw validation — 2026-12-11 America/Belize
+Node v22.16.0
+Available TypeScript loader: TS5.8.3, actual authenticated Three.js 0.186.1.
+CPU fixture directly hydrates verified local archives (not production browser IndexedDB/image/bootstrap).
+No DOM/Canvas material substitution; civil attempt failed at document.createElement. No end-to-end browser smoke.
+
+=== browser-baseline.txt ===
+BLOCKED Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:4173/
+Call log:
+  - navigating to "http://127.0.0.1:4173/", waiting until "domcontentloaded"
+
+
+=== candidate-targeted-regressions.txt ===
+=== terrain-entry-warmup ===
+{"suite":"R188 terrain entry warmup","cases":8,"optionalEntryBuilds":0,"normalBuilds":192,"refinedCases":8,"relocations":8,"flushRecoveries":8,"status":"PASS"}
+=== terrain-cache-admission ===
+{"status":"PASS","frames":280,"locations":35,"peakResidentDuringBuild":760,"peakMetadataNodes":454,"evictions":6670,"routeAdmissionDenials":0,"rootOnlyAdmissionDenials":24,"coverageFailures":0,"flushRecovery":true}
+=== terrain-cache-coarse-reclamation ===
+{"suite":"R185 actual dormant coarse cache reclamation","reclaimed":4,"builds":4,"injectedRetirementFault":false,"coverageFailures":0,"status":"PASS"}
+{"suite":"R185 actual dormant coarse cache reclamation","reclaimed":4,"builds":3,"injectedRetirementFault":true,"coverageFailures":0,"status":"PASS"}
+=== terrain-cache-cleanup ===
+{"suite":"R187 terrain full cleanup","cases":2,"status":"PASS"}
+=== terrain-buffer-budget ===
+{"status":"PASS","actualTileBytes":43020,"scratchBytes":9600,"rootOnlyCapacityBytes":310740,"rootOnlyResidentBytes":258120,"rootOnlyDeferred":24,"stagePeakBytes":310740,"flushRecovery":true,"failureRollback":true}
+=== terrain-grid-topology-mesh ===
+{"suite":"R183 actual terrain grid topology","tiles":24,"centerQueries":24,"status":"PASS"}
+=== terrain-resident-victim ===
+{"suite":"R185 terrain residency policy","checks":779,"failures":0,"reclaimed":4,"status":"PASS"}
+=== terrain-tile-publication ===
+{"suite":"R186 terrain publication","checks":58,"failures":0,"status":"PASS"}
+=== scene-simulation-routing ===
+Scene simulation routing PASS: 11 owner/pause/map/XR cases, ECEF rebase, raw diagnostic time, two entry warmup sequences and real scene wiring
+=== scene-world-presentation ===
+Scene world presentation PASS: six frames, high-camera actor and inspection routes, shared local physical snapshot, title and actor focus, shared cutout/medium, pause and real scene wiring
+=== terrain-coverage ===
+PASS projection 480/30/250
+PASS projection 480/30/1000
+PASS projection 480/30/1362365
+PASS projection 480/60/250
+PASS projection 480/60/1000
+PASS projection 480/60/1362365
+PASS projection 480/90/250
+PASS projection 480/90/1000
+PASS projection 480/90/1362365
+PASS projection 960/30/250
+PASS projection 960/30/1000
+PASS projection 960/30/1362365
+PASS projection 960/60/250
+PASS projection 960/60/1000
+PASS projection 960/60/1362365
+PASS projection 960/90/250
+PASS projection 960/90/1000
+PASS projection 960/90/1362365
+PASS projection 1080/30/250
+PASS projection 1080/30/1000
+PASS projection 1080/30/1362365
+PASS projection 1080/60/250
+PASS projection 1080/60/1000
+PASS projection 1080/60/1362365
+PASS projection 1080/90/250
+PASS projection 1080/90/1000
+PASS projection 1080/90/1362365
+PASS projection 2160/30/250
+PASS projection 2160/30/1000
+PASS projection 2160/30/1362365
+PASS projection 2160/60/250
+PASS projection 2160/60/1000
+PASS projection 2160/60/1362365
+PASS projection 2160/90/250
+PASS projection 2160/90/1000
+PASS projection 2160/90/1362365
+PASS recorded 960px view requests detail earlier
+PASS resolution responds to real pixel count
+PASS narrow FOV refines earlier
+PASS hysteresis and merge
+PASS children halve projected pitch
+PASS zero distance refines
+PASS zero-height framebuffer preserves previous height
+PASS restored framebuffer adopts new height
+PASS invalid framebuffer height
+PASS invalid framebuffer height
+PASS invalid framebuffer height
+PASS invalid framebuffer height
+PASS invalid framebuffer height
+PASS invalid framebuffer height
+PASS bad projection
+PASS bad projection
+PASS bad projection
+PASS bad projection
+PASS bad pitch
+PASS bad pitch
+PASS bad pitch
+PASS bad pitch
+PASS bad pitch
+PASS uniform marine coral_reef
+PASS uniform marine continental_shelf
+PASS uniform marine abyssal_ocean
+PASS uniform marine ocean_trench
+PASS preserve dry
+PASS preserve mapped river
+PASS preserve elevated lake
+PASS preserve ice
+PASS invalid stage
+PASS invalid retained color
+{"suite":"R180 screen detail and marine palette","checks":69,"status":"PASS"}
+Terrain coverage: cold, partial, full, eviction, culling, hysteresis and budget verified
+
+=== entry-baseline-regression.txt ===
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: entry must not build optional terrain
+
+108732 !== 2652
+
+    at file:///mnt/data/r187_work/vibecodetech-10-99-1e868a4/tests/terrain-entry-warmup.ts:46:20
+    at ModuleJob.run (node:internal/modules/esm/module_job:274:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:644:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 108732,
+  expected: 2652,
+  operator: 'strictEqual'
+}
+
+Node.js v22.16.0
+
+=== entry-candidate-regression.txt ===
+{"suite":"R188 terrain entry warmup","cases":8,"optionalEntryBuilds":0,"normalBuilds":192,"refinedCases":8,"status":"PASS"}
+
+=== live-browser.txt ===
+BLOCKED Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at https://10-99.10-99.workers.dev/
+Call log:
+  - navigating to "https://10-99.10-99.workers.dev/", waiting until "domcontentloaded"
+ elapsed_s 0.03
+
+=== profile-baseline-final.txt ===
+{"name":"verified local archive decode and DEM/overview hydration","ms":255.94}
+{"name":"six-root construction","ms":175.16,"activeTiles":0,"cachedTiles":6,"queuedBuilds":0,"maxLodLevel":0,"visibleTriangles":0,"terrainBuildMs":0,"terrainBuildCount":0,"terrainCoverageFailures":0,"terrainCacheCapacity":760,"terrainAdmissionDenials":0,"terrainBufferBytes":258120,"terrainBufferCapacityBytes":32747820,"terrainPeakBufferBytes":267720}
+{"name":"title prewarm","ms":251.43,"activeTiles":21,"cachedTiles":32,"queuedBuilds":82,"maxLodLevel":1,"visibleTriangles":20160,"terrainBuildMs":20.44876099999965,"terrainBuildCount":4,"terrainCoverageFailures":0,"terrainCacheCapacity":760,"terrainAdmissionDenials":0,"terrainBufferBytes":1376640,"terrainBufferCapacityBytes":32747820,"terrainPeakBufferBytes":1386240,"vertexSamples":11492}
+{"name":"required local chunk records, verify + ingest","ms":413.14,"chunks":6,"packs":2}
+file:///mnt/data/r187_work/vibecodetech-10-99-1e868a4/src/planet/worldMaterialLibrary.ts:32
+    const canvas = document.createElement('canvas');
+                   ^
+
+ReferenceError: document is not defined
+    at makeCanvas (file:///mnt/data/r187_work/vibecodetech-10-99-1e868a4/src/planet/worldMaterialLibrary.ts:32:20)
+    at buildAsphaltTextures (file:///mnt/data/r187_work/vibecodetech-10-99-1e868a4/src/planet/worldMaterialLibrary.ts:56:25)
+    at createWorldMaterialSet (file:///mnt/data/r187_work/vibecodetech-10-99-1e868a4/src/planet/worldMaterialLibrary.ts:293:21)
+    at new NarcoChunk3dManager (file:///mnt/data/r187_work/vibecodetech-10-99-1e868a4/src/planet/narcoChunk3dManager.ts:118:26)
+    at file:///mnt/data/r187_work/vibecodetech-10-99-1e868a4/tests/.r188-profile.ts:76:25
+
+Node.js v22.16.0
+
+=== profile-baseline-terrain.txt ===
+{"name":"verified local archive decode and DEM/overview hydration","ms":114.03}
+{"name":"six-root construction","ms":134.72,"activeTiles":0,"cachedTiles":6,"queuedBuilds":0,"maxLodLevel":0,"visibleTriangles":0,"terrainBuildMs":0,"terrainBuildCount":0,"terrainCoverageFailures":0,"terrainCacheCapacity":760,"terrainAdmissionDenials":0,"terrainBufferBytes":258120,"terrainBufferCapacityBytes":32747820,"terrainPeakBufferBytes":267720}
+{"name":"title prewarm","ms":220.74,"activeTiles":27,"cachedTiles":39,"queuedBuilds":102,"maxLodLevel":2,"visibleTriangles":25920,"terrainBuildMs":22.145542999999634,"terrainBuildCount":3,"terrainCoverageFailures":0,"terrainCacheCapacity":760,"terrainAdmissionDenials":0,"terrainBufferBytes":1677780,"terrainBufferCapacityBytes":32747820,"terrainPeakBufferBytes":1687380,"vertexSamples":14586}
+{"name":"required local chunk records, verify + ingest","ms":228.84,"chunks":6,"packs":2}
+{"name":"entry prewarm","ms":209.3,"activeTiles":11,"cachedTiles":76,"queuedBuilds":42,"maxLodLevel":2,"visibleTriangles":10560,"terrainBuildMs":25.393215999999484,"terrainBuildCount":4,"terrainCoverageFailures":0,"terrainCacheCapacity":760,"terrainAdmissionDenials":0,"terrainBufferBytes":3269520,"terrainBufferCapacityBytes":32747820,"terrainPeakBufferBytes":3279120,"vertexSamples":16796}
+{"name":"first streaming frame","ms":8.46,"activeTiles":14,"cachedTiles":77,"queuedBuilds":54,"maxLodLevel":2,"visibleTriangles":13440,"terrainBuildMs":7.84125800000038,"terrainBuildCount":1,"terrainCoverageFailures":0,"terrainCacheCapacity":760,"terrainAdmissionDenials":0,"terrainBufferBytes":3312540,"terrainBufferCapacityBytes":32747820,"terrainPeakBufferBytes":3322140,"vertexSamples":442}
+
+=== profile-baseline.txt ===
+{"name":"verified local archive decode and DEM/overview hydration","ms":105.92}
+{"name":"six-root construction","ms":115.87,"activeTiles":0,"cachedTiles":6,"queuedBuilds":0,"maxLodLevel":0,"visibleTriangles":0,"terrainBuildMs":0,"terrainBuildCount":0,"terrainCoverageFailures":0,"terrainCacheCapacity":760,"terrainAdmissionDenials":0,"terrainBufferBytes":258120,"terrainBufferCapacityBytes":32747820,"terrainPeakBufferBytes":267720}
+{"name":"title prewarm","ms":249.33,"activeTiles":24,"cachedTiles":38,"queuedBuilds":93,"maxLodLevel":1,"visibleTriangles":23040,"terrainBuildMs":30.22862299999997,"terrainBuildCount":5,"terrainCoverageFailures":0,"terrainCacheCapacity":760,"terrainAdmissionDenials":0,"terrainBufferBytes":1634760,"terrainBufferCapacityBytes":32747820,"terrainPeakBufferBytes":1644360,"vertexSamples":14144}
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+6 !== 9
+
+    at file:///mnt/data/r187_work/vibecodetech-10-99-1e868a4/tests/.r188-profile.ts:52:8
+    at ModuleJob.run (node:internal/modules/esm/module_job:274:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:644:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 6,
+  expected: 9,
+  operator: 'strictEqual'
+}
+
+Node.js v22.16.0
+
+=== profile-candidate-terrain.txt ===
+{"name":"verified local archive decode and DEM/overview hydration","ms":307.38}
+{"name":"six-root construction","ms":225.06,"activeTiles":0,"cachedTiles":6,"queuedBuilds":0,"maxLodLevel":0,"visibleTriangles":0,"terrainBuildMs":0,"terrainBuildCount":0,"terrainCoverageFailures":0,"terrainCacheCapacity":760,"terrainAdmissionDenials":0,"terrainBufferBytes":258120,"terrainBufferCapacityBytes":32747820,"terrainPeakBufferBytes":267720}
+{"name":"title prewarm","ms":2.93,"activeTiles":6,"cachedTiles":6,"queuedBuilds":24,"maxLodLevel":0,"visibleTriangles":5760,"terrainBuildMs":0.04092100000070786,"terrainBuildCount":0,"terrainCoverageFailures":0,"terrainCacheCapacity":760,"terrainAdmissionDenials":0,"terrainBufferBytes":258120,"terrainBufferCapacityBytes":32747820,"terrainPeakBufferBytes":267720,"vertexSamples":0}
+{"name":"required local chunk records, verify + ingest","ms":265.87,"chunks":6,"packs":2}
+{"name":"entry prewarm","ms":0.54,"activeTiles":6,"cachedTiles":6,"queuedBuilds":25,"maxLodLevel":0,"visibleTriangles":5760,"terrainBuildMs":0.004066999999849941,"terrainBuildCount":0,"terrainCoverageFailures":0,"terrainCacheCapacity":760,"terrainAdmissionDenials":0,"terrainBufferBytes":258120,"terrainBufferCapacityBytes":32747820,"terrainPeakBufferBytes":267720,"vertexSamples":0}
+{"name":"first streaming frame","ms":21.48,"activeTiles":6,"cachedTiles":6,"queuedBuilds":25,"maxLodLevel":0,"visibleTriangles":5760,"terrainBuildMs":20.37389600000006,"terrainBuildCount":1,"terrainCoverageFailures":0,"terrainCacheCapacity":760,"terrainAdmissionDenials":0,"terrainBufferBytes":258120,"terrainBufferCapacityBytes":32747820,"terrainPeakBufferBytes":310740,"vertexSamples":442}
+
+=== smoke-harness-validation.txt ===
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.020s
+
+OK
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+OK
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+
+=== source-identities.txt ===
+20/20 R187 affected file identities PASS
+
+=== startup-timing-unit.txt ===
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.008s
+
+OK
+
+=== Exact temporary CPU archive profile fixture (not production code) ===
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import * as THREE from 'three';
+import {narcoWorldRepo} from '../src/world/narcoWorldRepo.ts';
+import {narcoElevationGrid,parseNarcoElevationBinary} from '../src/world/narcoElevationGrid.ts';
+import {narcoHydrology} from '../src/world/narcoHydrology.ts';
+import {GeospatialPipeline} from '../src/geospatial/geospatialPipeline.ts';
+import {TerrainQuadtree} from '../src/planet/terrainQuadtree.ts';
+import {FloatingOrigin} from '../src/geodesy/floatingOrigin.ts';
+import {geodeticToEcef} from '../src/geodesy/wgs84.ts';
+import {setEnuQuaternion} from '../src/geodesy/enuQuaternion.ts';
+import {NarcoChunk3dManager} from '../src/planet/narcoChunk3dManager.ts';
+import type {ChunkRamCache} from '../src/world/chunkRamCache.ts';
+const log=(name:string,start:number,extra={})=>console.log(JSON.stringify({name,ms:+(performance.now()-start).toFixed(2),...extra}));
+const base='public/narco-world/';const start=performance.now();
+const manifest=JSON.parse(fs.readFileSync(base+'manifest.json','utf8'));const reg=manifest.regions.find(r=>r.geographicalCoverage.iso3==='BLZ');assert.ok(reg);const regionBase='public'+reg.artifacts.basePath;
+const file=(meta:any)=>{const b=fs.readFileSync(regionBase+meta.file);assert.equal(createHash('sha256').update(b).digest('hex'),meta.sha256);return b};
+const a=reg.artifacts;const national=file(a.nationalElevation),city=file(a.cityInsetElevation),overview=file(a.overviewVectors);
+const toArray=(b:Buffer)=>b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);
+const n=parseNarcoElevationBinary('belize_national',toArray(national)),c=parseNarcoElevationBinary('belize_city',toArray(city));assert.ok(n&&c);narcoElevationGrid.setNationalGrid(n);narcoElevationGrid.setCityInsetGrid(c);narcoHydrology.ingestOverview(JSON.parse(overview.toString()));
+// Explicit test adapter: publish exact archived region metadata, bypass browser-only storage/image decode. No renderer or geometry substitution.
+Reflect.set(narcoWorldRepo,'manifest',manifest);Reflect.set(narcoWorldRepo,'belizeRegion',reg);log('verified local archive decode and DEM/overview hydration',start);
+const pipe=new GeospatialPipeline(),origin=new FloatingOrigin(),camera=new THREE.PerspectiveCamera(60,1.6,.15,50_000_000);camera.updateProjectionMatrix();
+const title=geodeticToEcef(17.5,-70,3150000);origin.setOrigin(title);camera.position.set(0,0,0);setEnuQuaternion(17.5,-70,camera.quaternion);camera.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI*.44,-.35,0,'YXZ')));
+let t=performance.now();const tree=new TerrainQuadtree(pipe,true);log('six-root construction',t,tree.getStats());
+let sampleCount=0;const sample=pipe.sampleTerrain.bind(pipe);pipe.sampleTerrain=(...args)=>{sampleCount++;return sample(...args)};
+t=performance.now();tree.prewarmAround(title,camera,origin);log('title prewarm',t,{...tree.getStats(),vertexSamples:sampleCount});
+const geo={lat:17.495376,lon:-88.186983};const ids=narcoWorldRepo.getNeighborhoodChunkIds(geo.lat,geo.lon,1);assert.ok(ids.length>0&&ids.length<=9);const release=narcoWorldRepo.reserveSpawnChunks(ids);const packs=new Map();
+try{
+ t=performance.now();const cache=Reflect.get(narcoWorldRepo,'ramChunks') as ChunkRamCache;for(const id of ids){const entry=reg.chunks[id];let data;if(entry.pack){let pack=packs.get(entry.pack);if(!pack){pack=JSON.parse(fs.readFileSync(regionBase+'chunk_packs/'+entry.pack+'.json','utf8'));packs.set(entry.pack,pack)}data=pack[id]}else data=JSON.parse(fs.readFileSync(regionBase+'chunks/'+id+'.json','utf8'));assert.equal(createHash('sha256').update(JSON.stringify(data)).digest('hex'),entry.sha256);assert.ok(await cache.load(id,async()=>({data,source:'narco-repo'}),d=>narcoHydrology.ingestChunk(d),e=>{throw Error(JSON.stringify(e))}));}log('required local chunk records, verify + ingest',t,{chunks:ids.length,packs:packs.size});
+ if(process.argv.includes('--civil')){const manager=new NarcoChunk3dManager(pipe,true);t=performance.now();manager.syncAround(geo.lat,geo.lon,origin,0,true);log('real physical neighborhood construction',t,{active:manager.hasActiveGeometry(),revision:manager.getRevision(),chunks:ids.length});assert.ok(manager.hasActiveGeometry());}
+}finally{release()}
+const ecef=geodeticToEcef(geo.lat,geo.lon,4);origin.setOrigin(ecef);camera.position.set(0,0,0);setEnuQuaternion(geo.lat,geo.lon,camera.quaternion);camera.updateMatrixWorld(true);
+sampleCount=0;t=performance.now();tree.prewarmAround(ecef,camera,origin);log('entry prewarm',t,{...tree.getStats(),vertexSamples:sampleCount});
+sampleCount=0;t=performance.now();tree.updateStreaming(ecef,camera,origin);log('first streaming frame',t,{...tree.getStats(),vertexSamples:sampleCount});tree.dispose();assert.equal(tree.getStats().terrainBufferBytes,0);
+
+=== Temporary TS loader (not pinned application build) ===
+import ts from '/opt/nvm/versions/node/v22.16.0/lib/node_modules/typescript/lib/typescript.js';
+import {readFile} from 'node:fs/promises';
+export async function load(url,context,nextLoad){
+ if(url.startsWith('file:')&&url.endsWith('.ts')&&!url.includes('/node_modules/')){
+  const src=await readFile(new URL(url),'utf8');
+  const {outputText}=ts.transpileModule(src,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,verbatimModuleSyntax:false}});
+  return {format:'module',source:outputText,shortCircuit:true};
+ }
+ return nextLoad(url,context);
+}

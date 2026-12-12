@@ -5,7 +5,10 @@ Depends on Playwright, evidence.py and read-only UI telemetry/Atlas coordinates.
 Consumers run_smoke.py, world_route_smoke.py, planetary_flight.py, dump_truck_smoke.py.
 Units: WGS84 degrees, metres ASL, milliseconds. Missing data or failed actions fail.
 Knowledge docs/browser-smoke.md; v0.1.18-alpha separates input latency from observed physical spawn.
-Both remain required, no synthetic retry or relaxed timeout. Status: validation pending.
+Both remain required, no synthetic retry or relaxed timeout.
+R188 measures navigation-to-title and input-to-verified-player elapsed time
+without conflating pointer latency with world readiness. Tests test_game_ui_startup_timing.py.
+Knowledge r188-world-entry-audit.md. Status: browser execution pending.
 Responsibility: UI interaction only. No internal scene access, bundle rewriting,
 artificial player movement, or fabricated physical measurements.
 """
@@ -22,15 +25,23 @@ from evidence import NotVerified
 class GameUI:
     def __init__(self, page, url):
         self.page, self.url = page, url
+        # Keep monotonic anchors even when click dispatch times out. No retry.
+        self.navigation_started = None
+        self.enter_started = None
 
     def button(self, text):
         return self.page.get_by_role("button", name=text, exact=True)
 
     def launch(self):
+        self.navigation_started = time.monotonic()
         response = self.page.goto(self.url, wait_until="domcontentloaded", timeout=90000)
+        dom_ready = time.monotonic()
         assert response and response.ok, "Game document did not load successfully"
         expect(self.button("Enter World")).to_be_visible(timeout=150000)
-        return {"http": response.status, "title": self.page.title()}
+        title_ready = time.monotonic()
+        return {"http": response.status, "title": self.page.title(),
+                "navigation_to_dom_seconds": round(dom_ready-self.navigation_started, 3),
+                "navigation_to_title_seconds": round(title_ready-self.navigation_started, 3)}
 
     def hud(self):
         node=self.page.locator('.hud-coords')
@@ -67,9 +78,9 @@ class GameUI:
         """Dispatch exactly one genuine pointer action; keep the hard 30 s gate."""
         self.page.locator("#spawn-lat").fill(str(lat))
         self.page.locator("#spawn-lon").fill(str(lon))
-        started=time.monotonic()
+        self.enter_started=time.monotonic()
         self.button("Enter World").click(timeout=30000)
-        elapsed=time.monotonic()-started
+        elapsed=time.monotonic()-self.enter_started
         assert elapsed<=30.0, f"Enter World input took {elapsed:.3f} seconds"
         return {"input_elapsed_seconds":elapsed,"limit_seconds":30}
 
@@ -80,7 +91,13 @@ class GameUI:
         expect(self.page.locator('.title-overlay')).to_have_class(re.compile(r'\bhidden\b'),timeout=15000)
         actual=self.near({'lat':lat,'lon':lon},tolerance=1.0)
         assert actual.get("precision")=="engine telemetry" and actual.get("mode")=="player", str(actual)
-        return actual
+        # Timestamp only after the actual mode, title and destination checks pass.
+        # Null denotes an unavailable anchor (e.g. input fill failed before click).
+        # Navigation total includes harness interaction and any intervening capture.
+        ready=time.monotonic()
+        return {**actual,
+                "input_to_verified_player_seconds": None if self.enter_started is None else round(ready-self.enter_started,3),
+                "navigation_to_verified_player_seconds": None if self.navigation_started is None else round(ready-self.navigation_started,3)}
 
     def open_dev(self, tab):
         drawer = self.page.locator(".dev-drawer")

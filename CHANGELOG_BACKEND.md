@@ -2,6 +2,15 @@
 
 Companion to [overall release history](CHANGELOG.md) and [player-visible changelog](CHANGELOG_FRONTEND.md). This ledger includes offline construction, native engine, simulation, persistence, networking and validation changes. Internal improvements do not establish visual or physical acceptance. Staged entries are not deployed.
 
+## [0.1.145-alpha] — 2026-12-11 (R188–R190)
+
+- R188: enforce exclusive planetary terrain lifecycle ownership through streaming, cleanup and terminal disposal; retain complete ready coverage while deferring optional entry refinement.
+- R189: reconcile terrain scene membership around throwing attachment/removal callbacks, initialize transforms before notifications, and defer optional verified bootstrap mirrors until runtime readiness.
+- R190: use the shared corrected physical DEM projection without redundant global coastline-distance and presentation noise; keep exact construction samples in a bounded least-recently-used memo. Add exact parity regression and archived entry CPU benchmark.
+- Exact R187 tree and Three.js 0.186.1 authenticated. Seven reconciled targeted suites and 2,062 exact terrain height/stage parity probes passed; retained physical terrain and construction checks passed. Local pinned full application/production build unavailable; hosted full validation remains a separate gate.
+- Strict precision, source authority, detailed civil reconstruction, full static semantic/runtime mapping and owner acceptance remain open. No dependency version or persistent world asset change.
+- [Release audit](10-99/knowledge/project_engineering_reference/artifacts/r190-entry-performance-audit.md).
+
 ## [0.1.144-alpha] — 2026-12-11 (R185–R187)
 
 - R185: retain the six root faces and frame-protected terrain while allowing dormant level 1–3 tiles to yield slots when no safe detail victim exists.

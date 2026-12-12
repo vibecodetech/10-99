@@ -7,7 +7,10 @@
  * Depends on constants.ts, types.ts, world/narcoElevationGrid.ts, channelTerrainProfile.ts,
  * narcoHydrology.ts, urbanTerrainPolicy.ts, globalLandMask.ts, reliefFallback.ts and noise.ts.
  * R88: legacyTerrainSupport.ts owns provisional bed/stage classification.
- * Consumer: geospatialPipeline.ts; public sampleTerrainCore and TerrainSampleCore.
+ * Consumer: geospatialPipeline.ts; public sampleTerrainCore, sampleTerrainPhysicalCore, TerrainSampleCore.
+ * R190: persisted DEM physical queries omit global coastline mask and presentation
+ * noise; fallback still uses them. Both projections share the exact height/hydrology path.
+ * Tests tests/terrain-physical-projection.ts; KB r190-entry-performance-audit.md; CHANGELOG v0.1.145-alpha.
  * Units: WGS84 degrees, metres in current game datum; unit direction and dimensionless mask/noise.
  * Deterministic for fixed source revision; no network, writes or coordinate quantization.
  * Limitations: coarse DEM, provisional fallback/urban corrections and river stages; not survey.
@@ -46,8 +49,26 @@ export interface TerrainSampleCore {
   groundSupport:LegacyTerrainSupport; provenance:DataProvenance;
 }
 
-/** Preserve the same physical sampler for rendering and collision; callers select presentation separately. */
+type PhysicalTerrainCore=Pick<TerrainSampleCore,'elevationMeters'|'groundSupport'>;
+
+/** Full presentation retains the exact archived coastline classification. */
 export function sampleTerrainCore(latDeg:number,lonDeg:number,_highDetail:boolean):TerrainSampleCore {
+  return sampleCore(latDeg,lonDeg,true);
+}
+
+/** Construction, collision and clearance need height/stage, not a visual mask.
+ * On missing DEM data the shared fallback still evaluates mask and detail. */
+export function sampleTerrainPhysicalCore(latDeg:number,lonDeg:number):PhysicalTerrainCore {
+  return sampleCore(latDeg,lonDeg,false);
+}
+
+function sampleCore(latDeg:number,lonDeg:number,presentation:true):TerrainSampleCore;
+function sampleCore(latDeg:number,lonDeg:number,presentation:false):PhysicalTerrainCore;
+/** One physical algorithm; only presentation-only work can be omitted. */
+function sampleCore(latDeg:number,lonDeg:number,presentation:boolean):TerrainSampleCore|PhysicalTerrainCore {
+  // Validate the shared geographic domain even if the global mask is skipped.
+  if(!Number.isFinite(latDeg)||Math.abs(latDeg)>90||!Number.isFinite(lonDeg)||Math.abs(lonDeg)>180)
+    throw new RangeError('Invalid terrain geographic coordinate');
   const latRad = latDeg * DEG_TO_RAD;
   const lonRad = lonDeg * DEG_TO_RAD;
   const cosLat = Math.cos(latRad);
@@ -58,33 +79,37 @@ export function sampleTerrainCore(latDeg:number,lonDeg:number,_highDetail:boolea
   // 1. Sample NARCO Layer 2 persistent binary DEM first (Belize + Belize City inset)
   const persistedDemElev = narcoElevationGrid.sampleElevation(latDeg, lonDeg);
 
-  // 2. Evaluate persistent global coastline mask (baseline + climate context)
-  const maskEval = evaluateLandMask(latDeg, lonDeg);
+  // 2. Source coastline distance influences fallback relief and presentation,
+  // never a persisted DEM's corrected physical height/stage. Do not compute
+  // this expensive global field for an elevation-only query with a DEM hit.
+  const maskEval = presentation||persistedDemElev===null?evaluateLandMask(latDeg,lonDeg):null;
 
   const dLatBelize = latDeg - DEFAULT_SPAWN_BELIZE.latDeg;
   const dLonBelize = lonDeg - DEFAULT_SPAWN_BELIZE.lonDeg;
   const belizeDistDeg = Math.hypot(dLatBelize, dLonBelize);
   const belizeBlend = 1.0 - smoothstep(0.032, 0.095, belizeDistDeg);
 
-  let landMask = maskEval.signedDistDeg;
+  // Neutral scratch mask is never exposed when physical-only DEM sampling.
+  let landMask = maskEval?.signedDistDeg??0;
   let elevationMeters: number;
   let provenance: DataProvenance = 'procedural-detail';
 
   // A render quality request cannot select a different physical surface.
   // The same deterministic detail field is used by fallback and urban policy;
   // persisted elevations retain their source metre values before corrections.
-  const detailNoise = fbm3D(nx * 240.0, ny * 240.0, nz * 240.0, 3);
+  const detailNoise = presentation||persistedDemElev===null?fbm3D(nx * 240.0, ny * 240.0, nz * 240.0, 3):0;
 
   if (persistedDemElev !== null) {
     elevationMeters = persistedDemElev;
     if (elevationMeters >= 0.05) {
-      landMask = Math.max(0.06, Math.abs(maskEval.signedDistDeg) + 0.06);
+      landMask = Math.max(0.06, Math.abs(landMask) + 0.06);
     } else if (elevationMeters <= -0.15) {
-      landMask = Math.min(-0.06, -Math.abs(maskEval.signedDistDeg) - 0.06);
+      landMask = Math.min(-0.06, -Math.abs(landMask) - 0.06);
     }
     provenance = 'narco-persistent-dem';
   } else {
-    // Offline fallback elevation synthesis
+    // Offline fallback elevation synthesis requires the real source mask.
+    if(!maskEval)throw Error('Missing fallback terrain mask');
     if (maskEval.isLand) {
       const inlandFactor = smoothstep(0.0, 2.2, landMask);
       const basePlain = 10.0 + inlandFactor * 240.0;
@@ -258,6 +283,10 @@ export function sampleTerrainCore(latDeg:number,lonDeg:number,_highDetail:boolea
   // Classify the completed bed against the same provisional stage used by
   // channel meshes and physical queries, including elevated inland rivers.
   const groundSupport=classifyLegacyTerrainSupport(elevationMeters,waterQuery,inBelizeCityBox);
+  // Both projections use identical bed/stage classification and validation.
+  // Do not expose presentation scratch fields on the physical-only path.
+  if(!presentation)return {elevationMeters,groundSupport};
+  if(!maskEval)throw Error('Missing presentation terrain mask');
   const insideWaterway=groundSupport.kind==='river_bed'||groundSupport.kind==='canal_bed';
   if(insideWaterway&&elevationMeters<0)landMask=Math.min(landMask,-.05);
 

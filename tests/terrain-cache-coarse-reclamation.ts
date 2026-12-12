@@ -9,6 +9,7 @@
  * Contract: six roots survive, inactive coarse tiles retire only after safe
  * replacement construction; active meshes own resident geometry. Failure throws.
  * R186 adds a throwing dispose listener and subsequent cache recovery control.
+ * R188 asserts callback reentry cannot mutate the live frontier; KB r188-terrain-lifecycle-audit.md.
  * KB r185-cache-admission-audit.md, r186-terrain-publication-audit.md;
  * CHANGELOG v0.1.143-alpha baseline. Candidate.
  */
@@ -53,7 +54,14 @@ try {
   if(injectFault){
     // A real BufferGeometry listener throws during the first old owner's retirement.
     const retirementError=Error('injected terrain disposal callback');
-    const onDispose=()=>{throw retirementError;};
+    const onDispose=()=>{
+      // The replacement has published; nested work must not detach its owner.
+      assert.throws(()=>tree.clearTileCache(),/streaming in progress/);
+      assert.throws(()=>tree.updateStreaming(ecef,camera,origin,0),/streaming in progress/);
+      assert.throws(()=>tree.setLodHeatMode(true),/streaming in progress/);
+      assert.throws(()=>tree.dispose(),/streaming in progress/);
+      throw retirementError;
+    };
     dormant[0].geometry.addEventListener('dispose',onDispose);
     try{
       assert.throws(()=>tree.updateStreaming(ecef,camera,origin,4),error=>error===retirementError);

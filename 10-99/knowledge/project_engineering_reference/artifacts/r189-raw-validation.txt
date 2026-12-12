@@ -1,0 +1,246 @@
+R189 scoped raw validation transcript — December 11, 2026 America/Belize
+Baseline published R187 commit 73ccf278b504e2e3075adfe7c3be9d6a633f3c38, tree c97aab3df3b23a7e7c43e767e972576c6ba5bb07.
+R188 sparse c6b0565a0ae8ae222795f74ba32e9e210377c515; R188 ZIP SHA256 066f8e67a6a98db011d4efc83bd02ccabf9978f8a1f6ac7cb87a4db82af4b000; unzip PASS; 11/11 included Git blob identities and local file bytes matched after restoring missing raw log. First local verify attempt stopped on missing raw log (not a source defect); restored exact ZIP bytes and repeated PASS.
+Exact affected base files independently verified: narcoRepoStorage 39c21c02aa4c5e115f6077c7cd183226494637e3; narcoWorldRepo 5b763b7d9956f93d4fa557ef913e43afa1451383; narcoIndexedDb 051cfde138a7edccba86735ca3888e7484d4d6c5; artifactIntegrity f02e638c41b4ed28bc3019c99ff17fd881aeed63; deferredChunkMirror 3e12e00a46e49151a207116067b2a369d95e4cb7; index c4e258b4698afad3fe69500bf1dd0dbbc7388990.
+Node v22.16.0, TypeScript 5.8.3 transpile-only loader; exact Three.js 0.186.1 tarball SHA512 6e515ea9be3dc110921941a3ee0b697e74861f2da5c0393de11854992d5cfe14dbcbbd24bc285b5a9909e0f9b5dfdd0bab3cef4e6ce05ca1cf11a7c9c026fc8c.
+Command for each actual TS test: node --no-warnings --experimental-loader /mnt/data/r187_work/ts-loader.mjs tests/<name>.ts.
+Baseline test ran final test/helper with exact old repoStorage and worldRepo modules; exit 1 expected. Candidate exit 0. Controlled storage/fetch/image-event adapters; actual archived bytes/crypto/DEM parsing, not browser storage, PNG decode or gameplay. FirstEventMs logs are different events, not comparable readiness durations.
+
+=== baseline.log ===
+World bootstrap mirror incomplete; previous offline manifest retained 1
+World bootstrap mirror incomplete; previous offline manifest retained 1
+World bootstrap mirror dispatch failed Error: injected dispatch failure
+    at BootstrapMirrorBatch.dispatch (file:///mnt/data/r187_work/vibecodetech-10-99-1e868a4/tests/bootstrap-mirror-readiness.ts:47:66)
+    at BootstrapMirrorBatch.schedule (file:///mnt/data/r187_work/vibecodetech-10-99-1e868a4/src/world/bootstrapMirrorBatch.ts:26:18)
+    at file:///mnt/data/r187_work/vibecodetech-10-99-1e868a4/tests/bootstrap-mirror-readiness.ts:49:16
+{"suite":"R189 bootstrap archived artifact control","first":"write","fetches":7,"bytesRead":5982446,"firstEventMs":262.14,"parallelManifestRead":false,"writes":7,"completed":7}
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: verified runtime readiness must precede optional browser writes
+    at check (file:///mnt/data/r187_work/vibecodetech-10-99-1e868a4/tests/bootstrap-mirror-readiness.ts:19:39)
+    at file:///mnt/data/r187_work/vibecodetech-10-99-1e868a4/tests/bootstrap-mirror-readiness.ts:120:9 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '=='
+}
+
+Node.js v22.16.0
+
+=== candidate.log ===
+World bootstrap mirror incomplete; previous offline manifest retained 1
+World bootstrap mirror incomplete; previous offline manifest retained 1
+World bootstrap mirror dispatch failed Error: injected dispatch failure
+    at BootstrapMirrorBatch.dispatch (file:///mnt/data/r187_work/vibecodetech-10-99-1e868a4/tests/bootstrap-mirror-readiness.ts:47:66)
+    at BootstrapMirrorBatch.schedule (file:///mnt/data/r187_work/vibecodetech-10-99-1e868a4/src/world/bootstrapMirrorBatch.ts:26:18)
+    at file:///mnt/data/r187_work/vibecodetech-10-99-1e868a4/tests/bootstrap-mirror-readiness.ts:49:16
+{"suite":"R189 bootstrap archived artifact control","first":"ready","fetches":7,"bytesRead":5982446,"firstEventMs":259.7,"parallelManifestRead":true,"writes":7,"completed":7}
+{"suite":"R189 bootstrap mirror readiness","checks":26,"status":"PASS"}
+
+=== regressions.log ===
+=== terrain-entry-warmup ===
+{"suite":"R188 terrain entry warmup","cases":8,"optionalEntryBuilds":0,"normalBuilds":192,"refinedCases":8,"relocations":8,"flushRecoveries":8,"status":"PASS"}
+=== terrain-cache-admission ===
+{"status":"PASS","frames":280,"locations":35,"peakResidentDuringBuild":760,"peakMetadataNodes":454,"evictions":6670,"routeAdmissionDenials":0,"rootOnlyAdmissionDenials":24,"coverageFailures":0,"flushRecovery":true}
+=== terrain-cache-coarse-reclamation ===
+{"suite":"R185 actual dormant coarse cache reclamation","reclaimed":4,"builds":4,"injectedRetirementFault":false,"coverageFailures":0,"status":"PASS"}
+{"suite":"R185 actual dormant coarse cache reclamation","reclaimed":4,"builds":3,"injectedRetirementFault":true,"coverageFailures":0,"status":"PASS"}
+=== terrain-cache-cleanup ===
+{"suite":"R187 terrain full cleanup","cases":2,"status":"PASS"}
+=== terrain-buffer-budget ===
+{"status":"PASS","actualTileBytes":43020,"scratchBytes":9600,"rootOnlyCapacityBytes":310740,"rootOnlyResidentBytes":258120,"rootOnlyDeferred":24,"stagePeakBytes":310740,"flushRecovery":true,"failureRollback":true}
+=== terrain-grid-topology-mesh ===
+{"suite":"R183 actual terrain grid topology","tiles":24,"centerQueries":24,"status":"PASS"}
+=== terrain-resident-victim ===
+{"suite":"R185 terrain residency policy","checks":779,"failures":0,"reclaimed":4,"status":"PASS"}
+=== terrain-tile-publication ===
+{"suite":"R186 terrain publication","checks":58,"failures":0,"status":"PASS"}
+=== scene-simulation-routing ===
+Scene simulation routing PASS: 11 owner/pause/map/XR cases, ECEF rebase, raw diagnostic time, two entry warmup sequences and real scene wiring
+=== scene-world-presentation ===
+Scene world presentation PASS: six frames, high-camera actor and inspection routes, shared local physical snapshot, title and actor focus, shared cutout/medium, pause and real scene wiring
+=== terrain-coverage ===
+PASS projection 480/30/250
+PASS projection 480/30/1000
+PASS projection 480/30/1362365
+PASS projection 480/60/250
+PASS projection 480/60/1000
+PASS projection 480/60/1362365
+PASS projection 480/90/250
+PASS projection 480/90/1000
+PASS projection 480/90/1362365
+PASS projection 960/30/250
+PASS projection 960/30/1000
+PASS projection 960/30/1362365
+PASS projection 960/60/250
+PASS projection 960/60/1000
+PASS projection 960/60/1362365
+PASS projection 960/90/250
+PASS projection 960/90/1000
+PASS projection 960/90/1362365
+PASS projection 1080/30/250
+PASS projection 1080/30/1000
+PASS projection 1080/30/1362365
+PASS projection 1080/60/250
+PASS projection 1080/60/1000
+PASS projection 1080/60/1362365
+PASS projection 1080/90/250
+PASS projection 1080/90/1000
+PASS projection 1080/90/1362365
+PASS projection 2160/30/250
+PASS projection 2160/30/1000
+PASS projection 2160/30/1362365
+PASS projection 2160/60/250
+PASS projection 2160/60/1000
+PASS projection 2160/60/1362365
+PASS projection 2160/90/250
+PASS projection 2160/90/1000
+PASS projection 2160/90/1362365
+PASS recorded 960px view requests detail earlier
+PASS resolution responds to real pixel count
+PASS narrow FOV refines earlier
+PASS hysteresis and merge
+PASS children halve projected pitch
+PASS zero distance refines
+PASS zero-height framebuffer preserves previous height
+PASS restored framebuffer adopts new height
+PASS invalid framebuffer height
+PASS invalid framebuffer height
+PASS invalid framebuffer height
+PASS invalid framebuffer height
+PASS invalid framebuffer height
+PASS invalid framebuffer height
+PASS bad projection
+PASS bad projection
+PASS bad projection
+PASS bad projection
+PASS bad pitch
+PASS bad pitch
+PASS bad pitch
+PASS bad pitch
+PASS bad pitch
+PASS uniform marine coral_reef
+PASS uniform marine continental_shelf
+PASS uniform marine abyssal_ocean
+PASS uniform marine ocean_trench
+PASS preserve dry
+PASS preserve mapped river
+PASS preserve elevated lake
+PASS preserve ice
+PASS invalid stage
+PASS invalid retained color
+{"suite":"R180 screen detail and marine palette","checks":69,"status":"PASS"}
+Terrain coverage: cold, partial, full, eviction, culling, hysteresis and budget verified
+=== artifact-integrity ===
+Artifact integrity positive and negative controls passed
+=== deferred-chunk-mirror ===
+{"status":"PASS","reads":64,"residentLimit":3,"mirrorLimit":3,"initialStarts":3,"initialDenials":61,"flushes":20,"flushDenials":20,"settlementRecovery":true,"staleDispatchChecks":2,"failureControls":4,"verifiedReadIndependence":true}
+=== spawn-preparation ===
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":2,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"load","reason":"superseded","generation":1,"chunkCount":1,"elapsedMs":7}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":2,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":2,"chunkCount":1,"elapsedMs":3}
+SPAWN_PREPARATION_PHASE {"event":"construct_end","phase":"construct","reason":"none","generation":2,"chunkCount":1,"elapsedMs":3}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":3,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"failure","phase":"load","reason":"chunk_unavailable","generation":3,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_FAILURE {"reason":"chunk_unavailable","failedId":"bad","pendingIds":["bad"],"timeoutMs":80}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":4,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"reserve","reason":"superseded","generation":4,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":6,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"failure","phase":"load","reason":"deadline","generation":6,"chunkCount":1,"elapsedMs":81}
+SPAWN_PREPARATION_FAILURE {"reason":"deadline","failedId":null,"pendingIds":["timeout"],"timeoutMs":80}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":2,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"failure","phase":"load","reason":"chunk_unavailable","generation":1,"chunkCount":2,"elapsedMs":1}
+SPAWN_PREPARATION_FAILURE {"reason":"chunk_unavailable","failedId":"failed","pendingIds":["failed","hung"],"timeoutMs":1000}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":7,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"reserve","reason":"superseded","generation":7,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":9,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":9,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":9,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"construct","reason":"superseded","generation":9,"chunkCount":1,"elapsedMs":2}
+Spawn reservation, cancellation, timeout and ready-only construction PASS
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":2,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":3,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"reserve","reason":"superseded","generation":2,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"reserve","reason":"superseded","generation":1,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":3,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":3,"chunkCount":1,"elapsedMs":3}
+SPAWN_PREPARATION_PHASE {"event":"construct_end","phase":"construct","reason":"none","generation":3,"chunkCount":1,"elapsedMs":3}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":1,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":1,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"construct","reason":"superseded","generation":1,"chunkCount":1,"elapsedMs":2}
+R103 reentrant release ownership PASS
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":1,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":3,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":3,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":3,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"construct_end","phase":"construct","reason":"none","generation":3,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":4,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":4,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":5,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":5,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":5,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"construct_end","phase":"construct","reason":"none","generation":5,"chunkCount":1,"elapsedMs":2}
+R103 actor authorization PASS: microtask retirement, one-use claim and generation replacement
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":1,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"load","reason":"superseded","generation":1,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":3,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":3,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":4,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":4,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":4,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"construct_end","phase":"construct","reason":"none","generation":4,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":5,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":5,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"load","reason":"superseded","generation":5,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":6,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":6,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":6,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"failure","phase":"construct","reason":"exception","generation":6,"chunkCount":1,"elapsedMs":2}
+Destination construction failed Error: fixture construction failed
+    at Object.construct (file:///mnt/data/r187_work/vibecodetech-10-99-1e868a4/tests/spawn-preparation.ts:157:89)
+    at Object.claim (file:///mnt/data/r187_work/vibecodetech-10-99-1e868a4/src/planet/spawnPreparation.ts:174:31)
+    at file:///mnt/data/r187_work/vibecodetech-10-99-1e868a4/tests/spawn-preparation.ts:159:26
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":7,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":7,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":7,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":1,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"failure","phase":"load","reason":"deadline","generation":1,"chunkCount":1,"elapsedMs":43}
+R104 destination publication boundary PASS: live lease, discard, replacement, vehicle exclusion, exception and expiry
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":1,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"failure","phase":"load","reason":"deadline","generation":1,"chunkCount":1,"elapsedMs":202}
+R105 monotonic permit expiry PASS under blocked timer delivery
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"failure","phase":"load","reason":"deadline","generation":1,"chunkCount":1,"elapsedMs":185}
+SPAWN_PREPARATION_FAILURE {"reason":"deadline","failedId":null,"pendingIds":[],"timeoutMs":100}
+R105 monotonic load deadline PASS under blocked timer delivery
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":1,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"load","reason":"superseded","generation":1,"chunkCount":1,"elapsedMs":3}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":3,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":3,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":3,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"construct_end","phase":"construct","reason":"none","generation":3,"chunkCount":1,"elapsedMs":3}
+R104 production ChunkRamCache integration PASS: actor demand, pinned unclaimed destination, discard eviction and claimed demand
+=== chunk-ram-cache ===
+R105 physical demand stage PASS: reservations, abandonment, competing publication, capacity and flush
+World IndexedDB upgrade blocked; using verified network artifacts
+Chunk RAM/sector cache race, demand, capacity, cooldown, hidden GPU queries and IndexedDB events PASS
+=== chunk-inspection-demand ===
+{"status":"PASS","archivedActorIds":8,"archivedRemoteMapIds":23,"actorActiveAfterPan":8,"firstOptionalReads":4,"warmMapRecords":4,"flushIsolation":true,"headroomReserved":3,"requiredAdmissionRecovery":true,"destinationPinsPreserved":true,"pressureRedraws":12,"pressureInitialReads":6,"requiredCanEvictMap":true,"panCanReplaceOptional":true}
+
+=== map.log ===
+Wrote 10-99/knowledge/project_engineering_reference/artifacts/generated-file-map.md for 967 authored files.
+
+Strict source tsc PASS (exit 0): tsc --noEmit --strict --target es2022 --module esnext --moduleResolution bundler --allowImportingTsExtensions --lib ES2022,DOM src/world/bootstrapMirrorBatch.ts src/world/narcoRepoStorage.ts src/world/narcoWorldRepo.ts
+Node runner syntax PASS; python compileall PASS. PYTHONPATH=tests/browser python -m unittest discover -s tests/browser -p test_game_ui_startup_timing.py: 4 tests PASS. Full pinned app typecheck/231-suite geometry/build/browser NOT RUN. Prior R188 browser blocked; exact R187 GitHub push/schedule/dispatch runs rechecked empty.

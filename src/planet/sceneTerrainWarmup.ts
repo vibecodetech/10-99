@@ -1,5 +1,5 @@
 /**
- * File: src/planet/sceneTerrainWarmup.ts — synchronous entry/teleport terrain preparation.
+ * File: src/planet/sceneTerrainWarmup.ts — entry/teleport ready-frontier preparation.
  * L3 orchestration only; terrain and local environment own resident resources, pipeline
  * owns terrain reference, caller owns focus/pose. No source acquisition or physics.
  * Depends on ./localEnvironment.ts, ./terrainQuadtree.ts, ./sceneFlightTelemetry.ts,
@@ -9,6 +9,9 @@
  * title prewarm does not construct local infrastructure. R95 shares the returned
  * snapshot and explicitly distinguishes physical actor from camera-only warmup. Errors propagate.
  * R96: forward the actual patch up vector during warmup.
+ * R188: physical local hydration remains synchronous; planetary optional detail
+ * is deferred to ordinary streaming frames. Tests terrain-entry-warmup.ts;
+ * KB r188-world-entry-audit.md.
  * Tests: tests/scene-simulation-routing.ts. Knowledge planetary-continuity.md,
  * CHANGELOG R94. Candidate, CPU boundary checks only.
  */
@@ -36,5 +39,6 @@ export function prewarmSceneTerrain(systems:WarmupSystems,camera:PerspectiveCame
  // Preserve title projection preparation; ordinary frame updates own gameplay near-plane changes.
  if(!includeLocal)syncCameraNear(camera,metrics.nearestSurfaceClearanceM);
  terrain.syncRenderState(sunDirection,elapsedSec,{absoluteAltitudeM:geo.altMeters,altitudeAglM:metrics.altitudeAglM},cutout.center,cutout.radius,false,cutout.up);
+ // Publish current ready coverage; optional terrain builds resume in frame updates.
  terrain.prewarmAround(ecef,camera,origin);
 }

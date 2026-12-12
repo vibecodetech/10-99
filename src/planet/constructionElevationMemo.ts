@@ -7,8 +7,10 @@
  * chunkResidencyPlan.ts and constructionElevationTrace.ts.
  * Public ElevationSampler, RevisionElevationMemo; WGS84 degrees, metres ASL.
  * Deterministic per source revision; no IO, quantization, interpolation or
- * mutation of permanent data. Exact coordinates only; bounded cache; overflow
- * bypasses caching, never sampling. Explicitly reject nonfinite data.
+ * mutation of permanent data. Exact coordinates only; bounded LRU residency;
+ * saturated caches retain recent construction locality instead of first samples.
+ * R190: tests/terrain-physical-projection.ts; KB r190-entry-performance-audit.md.
+ * Explicitly reject nonfinite data.
  * Tests tests/construction-elevation-dependencies.ts; CHANGELOG v0.1.33-alpha;
  * knowledge operations.md and unified-construction.md. CI/performance pending.
  */
@@ -34,11 +36,20 @@ export class RevisionElevationMemo implements ElevationSampler{
   if(!Number.isFinite(revision))throw Error('Invalid elevation revision');
   if(revision!==this.revision){this.values.clear();this.revision=revision;}
   const existing=this.values.get(key);
-  if(existing!==undefined)return existing;
+  if(existing!==undefined){
+   // Touch the entry: later building/road phases revisit nearby exact points.
+   this.values.delete(key);this.values.set(key,existing);return existing;
+  }
   const value=this.source.sampleElevation(lat,lon);
   if(!Number.isFinite(value))throw Error('Nonfinite construction elevation at '+key);
-  // Once full, continue exact sampling without allocating more entries.
-  if(this.values.size<this.capacity)this.values.set(key,value);
+  // Make room before publication. Eviction loses only derived sample reuse,
+  // never a physical source or a sealed elevation dependency trace.
+  if(this.values.size===this.capacity){
+   const oldest=this.values.keys().next();
+   if(oldest.done)throw Error('Construction sample cache ownership mismatch');
+   this.values.delete(oldest.value);
+  }
+  this.values.set(key,value);
   return value;
  }
 }

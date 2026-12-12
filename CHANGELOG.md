@@ -1,5 +1,16 @@
 # 10-99 game changelog
 
+## [0.1.145-alpha] — 2026-12-11
+
+- R188: enforce exclusive planetary terrain lifecycle ownership through streaming, cleanup and terminal disposal; retain complete ready coverage while deferring optional entry refinement.
+- R189: reconcile terrain scene membership around throwing attachment/removal callbacks, initialize transforms before notifications, and defer optional verified bootstrap mirrors until runtime readiness.
+- R190: use the shared corrected physical DEM projection without redundant global coastline-distance and presentation noise; keep exact construction samples in a bounded least-recently-used memo. Add exact parity regression and archived entry CPU benchmark.
+- Title and world entry have separate bottlenecks. The archived paired 600-building CPU workload fell from 13.43 s to 8.75 s with identical mesh/physical-record digest; source elevation calls fell from 640,882 to 317,122. No source records, terrain dimensions, colliders or L2 assets were removed.
+- Owner reports the live title loads fast but world entry takes 5–10 minutes. Full end-to-end speedup, GPU and player acceptance remain unverified; further staged/compiled physical construction work is required.
+- Exact R187 tree and Three.js 0.186.1 authenticated. Seven reconciled targeted suites and 2,062 exact terrain height/stage parity probes passed; retained physical terrain and construction checks passed. Local pinned full application/production build unavailable; hosted full validation remains a separate gate.
+- Strict precision, source authority, detailed civil reconstruction, full static semantic/runtime mapping and owner acceptance remain open. No dependency version or persistent world asset change.
+- [Release audit](10-99/knowledge/project_engineering_reference/artifacts/r190-entry-performance-audit.md).
+
 ## [0.1.144-alpha] — 2026-12-11
 
 - R185: retain the six root faces and frame-protected terrain while allowing dormant level 1–3 tiles to yield slots when no safe detail victim exists.

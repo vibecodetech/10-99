@@ -6,7 +6,9 @@
  * chunkResidencyPlan.ts, worldRegistryTypes.ts. Consumer scripts/validateGeometry.mjs.
  * Invariants: exact coordinate/revision caching, bounded overflow, no stale
  * off-centre dependencies, production building samples captured. No timing,
- * browser or real-world acceptance claim. CHANGELOG v0.1.33; CI pending.
+ * browser or real-world acceptance claim. R190 verifies bounded LRU eviction,
+ * repeated samples after saturation, and revision invalidation. KB r190-entry-performance-audit.md.
+ * CHANGELOG v0.1.33 / v0.1.145-alpha; CI pending.
  */
 import assert from 'node:assert/strict';
 import {RevisionElevationMemo} from '../src/planet/constructionElevationMemo.ts';
@@ -21,7 +23,13 @@ const source={getElevationRevision:()=>rev,sampleElevation:(lat:number,lon:numbe
 const memo=new RevisionElevationMemo(source,2);
 assert.equal(memo.sampleElevation(1,2),3);assert.equal(memo.sampleElevation(1,2),3);assert.equal(calls,1);
 memo.sampleElevation(1,2.00000001);assert.equal(calls,2);
-memo.sampleElevation(2,3);memo.sampleElevation(2,3);assert.equal(calls,4);assert.equal(memo.size,2);
+// Once saturated, evict only the least recently used exact derived sample.
+// Repeated new coordinates must now hit rather than permanently bypassing cache.
+memo.sampleElevation(2,3);memo.sampleElevation(2,3);assert.equal(calls,3);assert.equal(memo.size,2);
+memo.sampleElevation(1,2.00000001);assert.equal(calls,3);
+memo.sampleElevation(3,4);assert.equal(calls,4);assert.equal(memo.size,2);
+memo.sampleElevation(1,2.00000001);assert.equal(calls,4,'recent hit survives eviction');
+memo.sampleElevation(2,3);assert.equal(calls,5,'least recent key is resampled exactly');
 rev++;delta=.1;assert.equal(memo.sampleElevation(1,2),3.1);assert.equal(memo.size,1);
 memo.clear();assert.equal(memo.size,0);
 assert.throws(()=>memo.sampleElevation(NaN,2));

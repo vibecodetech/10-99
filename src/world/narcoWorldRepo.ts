@@ -1,4 +1,7 @@
 /**
+ * R189: bootstrapMirrorBatch.ts keeps verified artifact admission independent
+ * of optional browser mirror writes; accepted offline manifest follows all writes.
+ * Tests bootstrap-mirror-readiness.ts; KB r189-bootstrap-mirror-audit.md.
  * R99: deferredChunkMirror.ts separates verified RAM readiness from bounded optional L2 writes.
  * Tests deferred-chunk-mirror.ts; persistence.md. Browser acceptance pending.
  * File: src/world/narcoWorldRepo.ts — Layer 2 persistent repository & Layer 3 streamer
@@ -41,6 +44,7 @@
  *   - Regions outside Belize use NARCO's persistent global planetary baseline.
  */
 
+import {BootstrapMirrorBatch} from './bootstrapMirrorBatch.ts';
 import {DeferredChunkMirror} from './deferredChunkMirror.ts';
 import {
   narcoElevationGrid,
@@ -120,13 +124,15 @@ class NarcoWorldRepo {
   private async bootstrap(): Promise<void> {
     // Stage every required artifact before publishing a coherent world snapshot.
     let manifest: NarcoWorldManifest | null = null;
-    const previous = await this.idb.get<NarcoWorldManifest>('manifests', 'root_manifest');
+    // Read the offline fallback concurrently with the authoritative manifest.
+    const previousRead = this.idb.get<NarcoWorldManifest>('manifests', 'root_manifest');
     try {
       const res = await fetch('/narco-world/manifest.json', {cache: 'no-cache'});
       if (res.ok) manifest = await res.json() as NarcoWorldManifest;
     } catch {
       // The last accepted manifest remains available for offline startup.
     }
+    const previous=await previousRead;
     const candidates = [manifest, previous?.payload].filter((m): m is NarcoWorldManifest => Boolean(m && typeof m.buildId === 'string' && Array.isArray(m.regions)));
     const tried = new Set<string>();
     let failure: unknown = new Error('No world manifest available.');
@@ -139,14 +145,16 @@ class NarcoWorldRepo {
       const a = reg.artifacts;
       const version = candidate.buildId;
       const key = (name: string) => version + ':' + name;
+      // Only a fully verified and decoded candidate may dispatch its mirrors.
+      const mirrors=new BootstrapMirrorBatch(6);
       try {
         const [overview, search, national, city, albedo, relief] = await Promise.all([
-          loadCachedJson<NarcoOverviewData>(this.idb, 'manifests', key('belize_overview'), base + a.overviewVectors.file, version, a.overviewVectors.sha256),
-          loadCachedJson<NarcoSearchEntry[]>(this.idb, 'search_index', key('belize_search'), base + a.searchIndex.file, version, a.searchIndex.sha256),
-          loadCachedBinary(this.idb, key('belize_dem_national'), base + a.nationalElevation.file, version, a.nationalElevation.sha256),
-          loadCachedBinary(this.idb, key('belize_dem_city'), base + a.cityInsetElevation.file, version, a.cityInsetElevation.sha256),
-          loadCachedRaster(this.idb, key('belize_albedo'), base + a.bakedAlbedo.file, version, a.bakedAlbedo.sha256),
-          loadCachedRaster(this.idb, key('belize_relief'), base + a.bakedRelief.file, version, a.bakedRelief.sha256),
+          loadCachedJson<NarcoOverviewData>(this.idb, 'manifests', key('belize_overview'), base + a.overviewVectors.file, version, a.overviewVectors.sha256, mirrors.stage),
+          loadCachedJson<NarcoSearchEntry[]>(this.idb, 'search_index', key('belize_search'), base + a.searchIndex.file, version, a.searchIndex.sha256, mirrors.stage),
+          loadCachedBinary(this.idb, key('belize_dem_national'), base + a.nationalElevation.file, version, a.nationalElevation.sha256, mirrors.stage),
+          loadCachedBinary(this.idb, key('belize_dem_city'), base + a.cityInsetElevation.file, version, a.cityInsetElevation.sha256, mirrors.stage),
+          loadCachedRaster(this.idb, key('belize_albedo'), base + a.bakedAlbedo.file, version, a.bakedAlbedo.sha256, mirrors.stage),
+          loadCachedRaster(this.idb, key('belize_relief'), base + a.bakedRelief.file, version, a.bakedRelief.sha256, mirrors.stage),
         ]);
         const nationalGrid = national && parseNarcoElevationBinary('belize_national', national);
         const cityGrid = city && parseNarcoElevationBinary('belize_city', city);
@@ -160,8 +168,9 @@ class NarcoWorldRepo {
         this.reliefImage = relief;
         this.manifest = candidate;
         this.belizeRegion = reg;
-        // Only the fully loaded version becomes the last accepted manifest.
-        await this.idb.put('manifests', {key:'root_manifest', buildId:version, byteSize:JSON.stringify(candidate).length, storedAt:Date.now(), payload:candidate});
+        // Runtime readiness requires every verified artifact, not an optional
+        // mirror transaction. The durable fallback pointer still advances last.
+        mirrors.schedule(()=>this.idb.put('manifests', {key:'root_manifest', buildId:version, byteSize:JSON.stringify(candidate).length, storedAt:Date.now(), payload:candidate}));
         this.emit();
         return;
       } catch (err) {

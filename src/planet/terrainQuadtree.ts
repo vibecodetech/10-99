@@ -9,9 +9,12 @@
  * terrainResidentVictim.ts (detail-first eviction with dormant coarse fallback),
  * terrainTilePublication.ts (R186 publish before retirement callbacks),
  * terrainCacheCleanup.ts (R187 complete detached retirement and aggregate errors),
+ * ../world/streaming/terrainMutationGate.ts (R188 exclusive synchronous lifecycle),
+ * ../world/streaming/sceneMembershipPublication.ts (R189 scene/index ownership),
  * ../geodesy/wgs84.ts, ../geodesy/floatingOrigin.ts, ../geospatial/geospatialPipeline.ts,
  * ../geospatial/urbanTerrainPolicy.ts, ../constants.ts, ../types.ts, three.
- * Consumers: earthSceneScript.ts; tests/terrain-coverage.ts exercises selection helper.
+ * Consumers: earthSceneScript.ts, sceneDiagnostics.ts, sceneTerrainWarmup.ts,
+ * sceneWorldPresentation.ts; terrain-cache/entry/membership integration tests.
  * Public surface: TerrainQuadtree, updateStreaming, syncRenderState, getStats,
  * prewarmAround, clearTileCache, setWireframe, setLodHeatMode, setViewportHeightProvider, dispose.
  * Units: ECEF metres, geodetic altitude and camera bed clearance metres, milliseconds, tile levels.
@@ -31,6 +34,13 @@
  * Tests terrain-resident-victim.ts, terrain-cache-coarse-reclamation.ts; KB r185-cache-admission-audit.md.
  * R186: publish reachable ownership before disposal; retirement failures propagate.
  * Tests terrain-tile-publication.ts; KB r186-terrain-publication-audit.md.
+ * R188: entry warmup publishes ready coverage only; normal frames own optional
+ * refinement. Physical actor support remains a separate entry gate.
+ * Tests terrain-entry-warmup.ts; KB r188-world-entry-audit.md.
+ * R188 lifecycle: deny nested streaming/cleanup and terminal resurrection.
+ * R189: reconcile draw membership when scene notifications throw; diagnostics
+ * measure the current owned frontier. KB r189-continuity-reconciliation.md;
+ * tests terrain-mutation-gate.ts, terrain-scene-membership.ts. Integration pending.
  * R187: detach flush ownership before callbacks, retire all owners, reject flush
  * reentry and propagate errors; tests terrain-cache-cleanup.ts, KB r187-release-audit.md.
  * Lifecycle: bounded synchronous tile work; individual tile may exceed budget.
@@ -53,6 +63,8 @@ import {TerrainBufferStorage,terrainBufferCapacity} from './terrainBufferStorage
 import {selectTerrainResidentVictim} from './terrainResidentVictim.ts';
 import {publishTerrainReplacement} from './terrainTilePublication.ts';
 import {completeTerrainCleanup} from './terrainCacheCleanup.ts';
+import {TerrainMutationGate} from '../world/streaming/terrainMutationGate.ts';
+import {publishSceneMembership} from '../world/streaming/sceneMembershipPublication.ts';
 import {createTerrainMaterial,type TerrainShaderUniforms} from './terrainMaterial.ts';
 import {needsUrbanTileRefresh} from '../geospatial/urbanTerrainPolicy.ts';
 import {needsNationalTerrainRefresh} from '../geospatial/persistentTerrainRefresh.ts';
@@ -112,17 +124,14 @@ export class TerrainQuadtree extends THREE.Group {
   private readonly shaderUniforms: TerrainShaderUniforms;
 
   private readonly splitHistory=new Set<string>();
-  // Cleanup callbacks cannot start another flush or reconstruct the detached cache.
-  private clearingCache=false;
+  // Serialize the entire mutation, including synchronous renderer notifications.
+  private readonly lifecycle=new TerrainMutationGate();
   private frameCounter = 0;
   private lodHeatEnabled = false;
-  private lastActiveCount = 0;
   private lastBuildMs=0;
   private lastBuildCount=0;
   private lastAdmissionDenials=0;
   private lastCoverageFailures=0;
-  private lastMaxLod = 0;
-  private lastTriangles = 0;
 
   private readonly frustum = new THREE.Frustum();
   private readonly projScreenMatrix = new THREE.Matrix4();
@@ -193,20 +202,23 @@ export class TerrainQuadtree extends THREE.Group {
 
   /** Bind live framebuffer dimensions once the renderer owns the canvas. */
   setViewportHeightProvider(provider:()=>number):void {
+    this.lifecycle.assertIdle();
     this.viewportHeightProvider=provider;
   }
 
   setWireframe(enabled: boolean): void {
+    this.lifecycle.assertIdle();
     this.material.wireframe = enabled;
   }
 
   setLodHeatMode(enabled: boolean): void {
-    if(this.clearingCache)throw Error('Terrain cache cleanup in progress');
-    if (this.lodHeatEnabled === enabled) return;
-    this.lodHeatEnabled = enabled;
-    this.shaderUniforms.uLodHeat.value = enabled ? 1.0 : 0.0;
-    this.clearTileCache();
-    this.ensureRootCoverage();
+    this.lifecycle.run('cleanup',()=>{
+      if (this.lodHeatEnabled === enabled) return;
+      this.lodHeatEnabled = enabled;
+      this.shaderUniforms.uLodHeat.value = enabled ? 1.0 : 0.0;
+      this.clearTileCacheInternal();
+      this.ensureRootCoverage();
+    });
   }
 
   /**
@@ -223,6 +235,7 @@ export class TerrainQuadtree extends THREE.Group {
     urbanWaterHandoff=false,
     localCutoutUp?:THREE.Vector3,
   ): void {
+    this.lifecycle.assertIdle();
     // Validate the two height references before publishing any shader state.
     if(!Number.isFinite(viewHeight.absoluteAltitudeM)||!Number.isFinite(viewHeight.altitudeAglM)||viewHeight.altitudeAglM<0)throw new RangeError("Invalid terrain view height");
     // A visible patch needs its actual geodetic basis, not a tile radial
@@ -244,13 +257,16 @@ export class TerrainQuadtree extends THREE.Group {
   }
 
   clearTileCache(): void {
-    if(this.clearingCache)throw Error('Terrain cache cleanup in progress');
+    this.lifecycle.run('cleanup',()=>this.clearTileCacheInternal());
+  }
+
+  /** The caller already owns the exclusive lifecycle gate. */
+  private clearTileCacheInternal():void {
     // Detach every logical owner and reset diagnostics before callbacks. A failed
     // notification cannot make a later flush retry an already retired tile.
     const meshes=[...this.activeMeshes.values()];
     const tiles=[...this.tileCache.values()];
-    this.clearingCache=true;
-    try{
+    {
       this.activeMeshes.clear();
       this.tileCache.clear();
       this.buildQueue.length=0;
@@ -258,23 +274,22 @@ export class TerrainQuadtree extends THREE.Group {
       this.splitHistory.clear();
       // Discard only deterministic transient hierarchy metadata, not L2 assets.
       for(const root of this.roots)root.children=null;
-      this.lastActiveCount=0;this.lastTriangles=0;this.lastMaxLod=0;
       this.lastBuildCount=0;this.lastBuildMs=0;this.lastCoverageFailures=0;this.lastAdmissionDenials=0;
       // Retire all detached owners even if an individual Three.js callback throws.
       completeTerrainCleanup([...meshes.map(mesh=>()=>{this.remove(mesh);}),
         ...tiles.map(tile=>()=>this.buffers.retire(tile))]);
-    }finally{this.clearingCache=false;}
+    }
   }
 
-  /**
-   * Synchronously pre-warms root & target-area tiles (used on initial Belize spawn
-   * and developer teleportation so the world appears solid immediately).
+  /** Publish an already-ready coverage frontier during title, spawn or teleport.
+   * Mandatory root recovery remains synchronous if the cache was cleared.
+   * Optional LOD refinement uses ordinary frame budgets after entry returns.
    */
   prewarmAround(cameraEcef: EcefVec3, camera: THREE.Camera, origin: FloatingOrigin): void {
-    for (let pass = 0; pass < 10; pass++) {
-      this.updateStreaming(cameraEcef, camera, origin, 24);
-      if (this.buildQueue.length === 0) break;
-    }
+    this.lifecycle.assertIdle();
+    // Root/ancestor coverage is sufficient until a complete sibling set is ready.
+    // Do not multiply the frame build budget inside a single input callback.
+    this.updateStreaming(cameraEcef, camera, origin, 0);
   }
 
   updateStreaming(
@@ -283,7 +298,11 @@ export class TerrainQuadtree extends THREE.Group {
     origin: FloatingOrigin,
     maxBuildsThisFrame = this.defaultBuildsPerFrame,
   ): void {
-    if(this.clearingCache)throw Error('Terrain cache cleanup in progress');
+    // Hold ownership across selection, construction and scene publication.
+    this.lifecycle.run('streaming',()=>this.updateStreamingInternal(cameraEcef,camera,origin,maxBuildsThisFrame));
+  }
+
+  private updateStreamingInternal(cameraEcef:EcefVec3,camera:THREE.Camera,origin:FloatingOrigin,maxBuildsThisFrame:number):void {
     this.frameCounter += 1;
     this.ensureRootCoverage();
 
@@ -314,7 +333,6 @@ export class TerrainQuadtree extends THREE.Group {
     this.buildQueue.length = 0;
     this.queuedIds.clear();
 
-    let maxLod = 0;
     this.lastCoverageFailures=0;
 
     for (let i = 0; i < this.roots.length; i++) {
@@ -328,9 +346,6 @@ export class TerrainQuadtree extends THREE.Group {
         desiredIds,
         protectedIds,
         nextSplits,
-        (lvl) => {
-          if (lvl > maxLod) maxLod = lvl;
-        },
       );
     }
 
@@ -385,34 +400,28 @@ export class TerrainQuadtree extends THREE.Group {
     });
     this.lastBuildMs=performance.now()-buildStart;
 
+    // Keep the scene membership and index coherent even if a child listener throws.
     for (const [id, mesh] of this.activeMeshes.entries()) {
-      if (!desiredIds.has(id)) {
-        this.remove(mesh);
-        this.activeMeshes.delete(id);
-      }
+      if (!desiredIds.has(id)) publishSceneMembership(this.activeMeshes,id,this,mesh,false);
     }
 
-    let totalTriangles = 0;
     for (const id of desiredIds) {
       const tile = this.tileCache.get(id);
-      if (!tile) continue;
+      if (!tile) throw Error('Selected terrain tile has no resident owner');
       tile.lastUsedFrame = this.frameCounter;
-      let mesh = this.activeMeshes.get(id);
-      if (!mesh) {
-        mesh = new THREE.Mesh(tile.geometry, this.material);
+      const existing = this.activeMeshes.get(id);
+      if (existing) {
+        origin.ecefToLocal(tile.centerEcef, existing.position);
+      } else {
+        const mesh = new THREE.Mesh(tile.geometry, this.material);
         mesh.receiveShadow = true;
         mesh.castShadow = false;
         mesh.frustumCulled = false;
-        this.add(mesh);
-        this.activeMeshes.set(id, mesh);
+        // A notification observes both the correct membership and local transform.
+        origin.ecefToLocal(tile.centerEcef, mesh.position);
+        publishSceneMembership(this.activeMeshes,id,this,mesh,true);
       }
-      origin.ecefToLocal(tile.centerEcef, mesh.position);
-      totalTriangles += tile.triangleCount;
     }
-
-    this.lastActiveCount = this.activeMeshes.size;
-    this.lastMaxLod = maxLod;
-    this.lastTriangles = totalTriangles;
   }
 
   private traverseNode(
@@ -425,7 +434,6 @@ export class TerrainQuadtree extends THREE.Group {
     desiredIds: Set<string>,
     protectedIds:Set<string>,
     nextSplits:Set<string>,
-    onLod: (level: number) => void,
   ): void {
     // Select an atomic coverage frontier; never expose only cached siblings.
     // Culling applies to ready nodes only, not to the existence of the world.
@@ -459,8 +467,6 @@ export class TerrainQuadtree extends THREE.Group {
       return n.children;
     },n=>this.enqueueBuild(n.key,n.id),desiredIds);
     if(!covered)this.lastCoverageFailures++;
-    // Selected levels describe the actual rendered frontier, not requested work.
-    for(const id of desiredIds){const tile=this.tileCache.get(id);if(tile)onLod(tile.key.level);}
   }
 
   private enqueueBuild(key: TerrainTileKey, id: string): void {
@@ -493,12 +499,20 @@ export class TerrainQuadtree extends THREE.Group {
   } {
     // Read one immutable accounting snapshot for coherent diagnostics.
     const bufferStats=this.buffers.stats();
+    // Derive draw metrics from the current owned frontier, including a partial
+    // frame after a propagated notification failure. No completed-frame claim.
+    let maxLod=0,totalTriangles=0;
+    for(const [id,mesh] of this.activeMeshes){
+      const tile=this.tileCache.get(id);
+      if(!tile||tile.geometry!==mesh.geometry)throw Error('Terrain draw owner mismatch');
+      maxLod=Math.max(maxLod,tile.key.level);totalTriangles+=tile.triangleCount;
+    }
     return {
-      activeTiles: this.lastActiveCount,
+      activeTiles: this.activeMeshes.size,
       cachedTiles: this.tileCache.size,
       queuedBuilds: this.buildQueue.length,
-      maxLodLevel: this.lastMaxLod,
-      visibleTriangles: this.lastTriangles,
+      maxLodLevel: maxLod,
+      visibleTriangles: totalTriangles,
       terrainBuildMs:this.lastBuildMs,
       terrainBuildCount:this.lastBuildCount,
       terrainCoverageFailures:this.lastCoverageFailures,
@@ -511,8 +525,7 @@ export class TerrainQuadtree extends THREE.Group {
   }
 
   dispose(): void {
-    if(this.clearingCache)throw Error('Terrain cache cleanup in progress');
-    // Material retirement must still run if detached tile retirement reports a fault.
-    completeTerrainCleanup([()=>this.clearTileCache(),()=>this.material.dispose()]);
+    // Terminal ownership includes cache and material retirement notifications.
+    this.lifecycle.dispose(()=>completeTerrainCleanup([()=>this.clearTileCacheInternal(),()=>this.material.dispose()]));
   }
 }
