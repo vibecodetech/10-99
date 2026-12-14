@@ -6,7 +6,7 @@
  * ../geodesy/localWgs84Metric.ts, ../types.ts, ../world/worldRegistryTypes.ts,
  * ../world/civilSourceEvidence.ts, chunkBuildingBuilder.ts, chunkCorridorTopology.ts,
  * chunkRoadBuilder.ts, chunkUrbanPropsBuilder.ts, chunkLandmarkBuilder.ts,
- * chunkMilepostBuilder.ts, buildingNameSigns.ts, propBuildingClearance.ts,
+ * chunkMilepostBuilder.ts, buildingNameSigns.ts,
  * chunkGeodeticProjection.ts, nativeGroundClearance.ts, constructionElevationMemo.ts,
  * constructionElevationTrace.ts, buildingDoorRuntime.ts, chunkGpuResources.ts,
  * residentRoadBuildingContext.ts (road and architectural ready-neighborhood occupancy),
@@ -19,7 +19,10 @@
  * Failures release returned builder allocations; internals not yet returned remain
  * builder-owned. No GPU upload or scientific terrain-authority guarantee.
  * Knowledge unified-construction.md, geodesy-physics.md, R87 register, CHANGELOG.md.
- * Implemented locally; browser/owner acceptance pending.
+ * R197: retain the original building-only clearance closure from chunkUrbanPropsBuilder.ts;
+ * chunkPhysicalOccupancy.ts reads it in the same chunk frame, independently of native ground.
+ * Tests/urban-detail-repair.ts; knowledge r197-shared-prop-clearance-audit.md;
+ * changelog pending R199. Scoped replay passed; full integration/owner acceptance pending.
  */
 import * as THREE from 'three';
 import {WGS84_MEAN_RADIUS} from '../constants.ts';
@@ -47,7 +50,6 @@ import {
 import {buildChunkLandmarks} from './chunkLandmarkBuilder.ts';
 import {buildChunkMileposts} from './chunkMilepostBuilder.ts';
 import {buildBuildingSignBatches,type BuildingSignBatch} from './buildingNameSigns.ts';
-import {buildPropBuildingClearance} from './propBuildingClearance.ts';
 import {roadBuildingInput,type ResidentArchitectureContext} from './residentRoadBuildingContext.ts';
 import {buildChunkRoadsGeometry} from './chunkRoadBuilder.ts';
 // Exact render-frame conversion preserves the source coordinates used by collision.
@@ -60,6 +62,7 @@ import {RevisionElevationMemo} from './constructionElevationMemo.ts';
 import {createConstructionElevationTrace,type ElevationTrace} from './constructionElevationTrace.ts';
 import {
   buildChunkUrbanProps,
+  type ChunkUrbanPropsResult,
   type SharedUrbanFoliageGeos,
 } from './chunkUrbanPropsBuilder.ts';
 import {
@@ -93,7 +96,7 @@ export interface LoadedChunkGpu {
   debugOverlays: ChunkDebugOverlays | null;
   geometries: THREE.BufferGeometry[];
   signBatches:BuildingSignBatch[];
-  buildingClear:ReturnType<typeof buildPropBuildingClearance>;
+  buildingClear:ChunkUrbanPropsResult['buildingClear'];
 }
 
 export interface ChunkGpuBuildContext {
@@ -304,7 +307,8 @@ export function buildChunkGpuCandidate(this:ChunkGpuBuildContext,
       debugOverlays: null,
       geometries,
       signBatches,
-      buildingClear:buildPropBuildingClearance(roadBuildings,anchorLat,anchorLon,metersPerLat,metersPerLon),
+      // Retain the exact building-only index already used by this prop build.
+      buildingClear:props.buildingClear,
     };
     return entry;
     }catch(error){

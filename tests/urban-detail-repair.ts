@@ -14,7 +14,10 @@
  * browser rendering, complete cross-chunk clearance or owner acceptance.
  * Failure: any invalid width, unsafe prop, invented identity or missing sign fails CI.
  * Knowledge: recording-audit-register.md; CHANGELOG.md (0.1.11-alpha).
- * Status: implemented, CI pending.
+ * R197: check actual builder's transferred building-only query against an
+ * independent reference, separate reviewed-ground admission, and candidate wiring.
+ * Source guard reads src/planet/chunkGpuCandidate.ts; no new external dependencies.
+ * Knowledge r197-shared-prop-clearance-audit.md; changelog pending R199; integration pending.
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -108,9 +111,27 @@ assert.equal(clear(9,9,0),false);assert.equal(clear(13,0,5.4),false);assert.equa
 const corridor=resolveChunkCorridorTopology(chunk,lat,lon,my,mx,pipe);
 const props=buildChunkUrbanProps(chunk,[],lat,lon,my,mx,pipe,corridor);
 const actualClear=buildPropBuildingClearance(chunk.buildings,lat,lon,my,mx);
+// Runtime occupancy must use the building-only query from this exact prop build.
+for(const building of chunk.buildings.slice(0,200)){
+ const x=(building.center[1]-lon)*mx,z=-(building.center[0]-lat)*my;
+ for(const [dx,dz,radius] of [[0,0,0],[5,3,1.8],[12,-7,5.4],[25,25,2.5]])
+  assert.equal(props.buildingClear(x+dx,z+dz,radius),actualClear(x+dx,z+dz,radius));
+}
+// A native-ground rejection must not leak into the retained building-only query.
+const blockedGround=buildChunkUrbanProps({...fixture,roads:[]},[],0,0,100000,100000,pipe,
+ undefined,()=>true,undefined,()=>false,[b]);
+assert.equal(blockedGround.buildingClear(9,9,0),false);
+assert.equal(blockedGround.buildingClear(20,0,5.4),true);
+for(const g of Object.values(blockedGround))if(g instanceof T.BufferGeometry)g.dispose();
+// Complement the behavior fixture with an explicit source-ownership regression:
+// the GPU candidate must not independently allocate a duplicate building index.
+const candidateSource=fs.readFileSync(new URL('../src/planet/chunkGpuCandidate.ts',import.meta.url),'utf8');
+assert.match(candidateSource,/buildingClear:\s*props\.buildingClear\b/);
+assert.doesNotMatch(candidateSource,/\bbuildPropBuildingClearance\s*\(/);
 let trees=0;
 for(const m of [...props.palmMatrices,...props.treeMatrices]){
- const x=m.elements[12],z=m.elements[14];assert.ok(actualClear(x,z,5.4),'tree crown intersects mapped building');trees++;
+ const x=m.elements[12],z=m.elements[14];assert.ok(actualClear(x,z,5.4),'tree crown intersects mapped building');
+ assert.equal(props.buildingClear(x,z,5.4),actualClear(x,z,5.4));trees++;
 }
 assert.ok(trees>0,'no actual positive tree placements');
 for(const g of Object.values(props))if(g instanceof T.BufferGeometry)g.dispose();

@@ -28,7 +28,12 @@
  * R111: chunkGpuCandidate.ts supplies shared footprint clearance without
  * changing local prop emission or urban classification.
  * File: src/planet/chunkUrbanPropsBuilder.ts; L3 transient geometry/instance buffers.
- * Consumer: narcoChunk3dManager.ts. Public: buildChunkUrbanProps, createSharedUrbanFoliageGeos.
+ * Consumers: chunkGpuCandidate.ts, narcoChunk3dManager.ts; tests/urban-detail-repair.ts.
+ * Public: ChunkUrbanPropsResult, SharedUrbanFoliageGeos, buildChunkUrbanProps, createSharedUrbanFoliageGeos.
+ * R197: transfer the original building-only clearance closure to the candidate;
+ * runtime foliage occupancy and prop emission share one immutable local-frame index.
+ * Reviewed-ground clearance remains separate. No new source IO or physical collision.
+ * Knowledge r197-shared-prop-clearance-audit.md; changelog pending R199; integration pending.
  * Pending nativeGroundClearance.ts callback prevents procedural prop overlap
  * with reviewed native ground. Tests civil-native-occupancy.ts; source-authorized
  * furniture placement remains open. Units: local metres, ASL and WGS84 degrees.
@@ -68,6 +73,8 @@ import type {
 } from './worldCollisionSystem.ts';
 
 export interface ChunkUrbanPropsResult {
+  /** Original mapped-building index; native-ground clearance is deliberately excluded. */
+  buildingClear: ReturnType<typeof buildPropBuildingClearance>;
   waterSurface: THREE.BufferGeometry | null;
   embankmentConcrete: THREE.BufferGeometry | null;
   drainCovers: THREE.BufferGeometry | null;
@@ -398,6 +405,8 @@ export function buildChunkUrbanProps(
   }
 
   return {
+    // Transfer the already-built index; no second grid is needed by runtime occupancy.
+    buildingClear: buildingOnlyClear,
     waterSurface: toBufferGeometry(waterBuf),
     embankmentConcrete: toBufferGeometry(bankBuf),
     drainCovers: toBufferGeometry(coverBuf),

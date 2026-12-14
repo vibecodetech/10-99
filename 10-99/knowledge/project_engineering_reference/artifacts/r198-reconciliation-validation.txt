@@ -1,0 +1,6 @@
+R198 fresh scoped replay, 2026-12-14 America/Belize
+Node v22.16.0 --experimental-transform-types tests/chunk-construction-profile.ts: {"status":"PASS","phaseCount":12,"transitions":20000,"invalidClockControls":5,"partialFailure":true,"sealed":true}
+Python unittest discover -s tests/browser -p test_construction_diagnostics.py -v: Ran 3 tests; OK.
+tsc 5.8.3 --noEmit --strict --target ES2022 --module nodenext --moduleResolution nodenext src/planet/chunkConstructionProfile.ts: exit 0.
+Recovered browser profile replay PASS (exact JSON parsed to equal projected record).
+Eight listed archive SHA256 checks all OK. Original recovery ZIP CRC PASS. Four locally extracted source Git blob identities listed in reconciliation audit. R196 Cloudflare build 9c143dc8-3524-4323-941b-7163794b4c0b success, 239/239, release SHA and Worker identity match; exact-SHA GitHub push workflow list empty. Full merged archived geometry, typecheck, build, browser/GPU and owner NOT RUN. No claim of actual world-entry improvement.

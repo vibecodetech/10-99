@@ -16,8 +16,11 @@
  * Knowledge physical-world-roadmap.md, unified-construction.md, R110 register.
  * Status: R110 candidate.
  * R195: fixture signature map uses exact ResidentAssetSignature tuple; residentAssetSignature.ts.
+ * R197: actual manager CPU profiler counts cold and retained chunks without
+ * timing thresholds or removal of physical assertions; chunkConstructionProfile.ts.
  */
 import type {ResidentAssetSignature} from '../src/planet/residentAssetSignature.ts';
+import {ChunkConstructionProfile} from '../src/planet/chunkConstructionProfile.ts';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as T from 'three';
@@ -65,8 +68,14 @@ const reconcile=(chunks:readonly NarcoChunkData[])=>{
  // Only bypass repository I/O; the same production staging/publication and
  // owner-selection method performs topology, mesh and collision construction.
  Reflect.get(manager,'retirement').drain();
- Reflect.get(manager,'reconcileReadyChunks').call(manager,chunks,origin,false,()=>{});
- manager.updateMatrixWorld(true);
+ const profile=new ChunkConstructionProfile();
+ Reflect.get(manager,'reconcileReadyChunks').call(manager,chunks,origin,false,()=>{},profile);
+ const report=profile.finish('returned');
+ // Real CPU builder/index counts must describe the same published neighborhood.
+ assert.equal(report.timingValid,true);assert.equal(report.readyChunks,chunks.length);
+ assert.equal(report.builtChunks+report.retainedChunks,chunks.length);
+ assert.equal(report.indexedChunks,report.builtChunks);
+ manager.updateMatrixWorld(true);return report;
 };
 function measure(ownerId=owner.id){
  const entry=loaded.get(ownerId)!;
@@ -82,13 +91,15 @@ function measure(ownerId=owner.id){
 }
 try{
  // Positive control: without the neighbor, the owner has real road support.
- reconcile([owner]);const before=loaded.get(owner.id);const alone=measure();
+ assert.equal(reconcile([owner]).builtChunks,1);const before=loaded.get(owner.id);const alone=measure();
  assert.deepEqual(alone,{visible:true,support:true,buildings:0});
  // The archived building is now co-resident, but may never be emitted twice.
  reconcile([owner,neighbor]);const together=measure();console.log('West Canal source witness',JSON.stringify({alone,together,lat,lon,roadId:road.id,buildingId:building.id}));
  assert.deepEqual(together,{visible:false,support:false,buildings:1},'Neighbor-owned footprint must participate in road mesh and collider exclusion');
  assert.notEqual(loaded.get(owner.id),before,'Foreign occupancy must invalidate an unchanged road owner');
- const retained=loaded.get(owner.id);reconcile([neighbor,owner]);assert.equal(loaded.get(owner.id),retained,'Order-only change must retain existing assets');
+ const retained=loaded.get(owner.id);const warm=reconcile([neighbor,owner]);
+ assert.equal(warm.retainedChunks,2);assert.equal(warm.builtChunks,0);assert.equal(warm.indexedChunks,0);
+ assert.equal(loaded.get(owner.id),retained,'Order-only change must retain existing assets');
  // Remove and restore only the building source. No permanent geometry changes.
  reconcile([owner]);assert.deepEqual(measure(),alone);
  reconcile([owner,neighbor]);assert.deepEqual(measure(),together);

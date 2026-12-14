@@ -5,11 +5,13 @@ Layer: engineering tests; depends on spawn_diagnostics.py, unittest, json.
 Consumer scripts/ci/runBrowserSmoke.sh; no browser, network or world writes.
 Units: integer ms and counts; deterministic positive/negative fixtures.
 Failure: nonzero unittest exit; knowledge docs/browser-smoke.md.
+R197 imports ConstructionDiagnosticsTest so existing CI invocation covers both parsers.
 Status: candidate CI pending.
 """
 import json
 import unittest
 from spawn_diagnostics import PREFIX, parse_spawn_phase
+from test_construction_diagnostics import ConstructionDiagnosticsTest
 
 class SpawnDiagnosticsTest(unittest.TestCase):
     def setUp(self):

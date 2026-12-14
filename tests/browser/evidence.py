@@ -7,7 +7,9 @@ No source mutation or game injection; preserve incomplete evidence. Tests: test_
 Knowledge: docs/browser-smoke.md, engineering operations; status: validation pending.
 No production code injection, credentials, or external geographical acquisition.
 Depends also on spawn_diagnostics.py; emit at most 64 allowlisted phase records
-per run for startup triage. Raw console remains in existing private artifact.
+per run for startup triage. R197 construction_diagnostics.py adds a separate
+64-record allowlist for destination CPU phases, not actor acceptance. Raw console
+remains in existing private artifact; tests test_construction_diagnostics.py.
 """
 import json
 import os
@@ -15,6 +17,7 @@ import time
 from pathlib import Path
 from urllib.parse import urlsplit
 from spawn_diagnostics import parse_spawn_phase
+from construction_diagnostics import parse_construction_profile
 
 class NotVerified(Exception):
     """Required evidence or capability was unavailable."""
@@ -29,6 +32,7 @@ class Evidence:
                        "world_http_errors": [], "release": None}
         self.page = None
         self.spawn_phase_count = 0
+        self.construction_profile_count = 0
         self.started = time.monotonic()
         self.save()  # Preserve run identity even if browser startup is interrupted.
 
@@ -47,6 +51,12 @@ class Evidence:
                 if phase is not None:
                     self.spawn_phase_count += 1
                     print("SMOKE_SPAWN_PHASE " + json.dumps(phase), flush=True)
+            # CPU timing has its own bound and never changes case acceptance.
+            if self.construction_profile_count < 64:
+                profile = parse_construction_profile(msg.text)
+                if profile is not None:
+                    self.construction_profile_count += 1
+                    print("SMOKE_CHUNK_CONSTRUCTION_PROFILE " + json.dumps(profile), flush=True)
         page.on("console", console_message)
         def page_error(error):
             self.report["page_errors"].append(str(error)[:2000])

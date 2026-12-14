@@ -62,7 +62,9 @@
  * duplicating nested context strings per chunk. Tests resident-asset-signature.ts;
  * R196: shared signature assembly is owned by chunkResidencyPlan.ts.
  * KB r195-resident-signature-audit.md, r196-release-audit.md. No change to physical admission order.
- * Status: R195 staged; full pinned integration and owner acceptance pending.
+ * R197: optional destination-only CPU phase timing via chunkConstructionProfile.ts;
+ * no logging/callbacks inside physical publication. Tests chunk-construction-profile.ts.
+ * KB r197-entry-profile-audit.md; R196 hosted PASS, R197 staged/browser unverified.
  */
 
 import * as THREE from 'three';
@@ -93,6 +95,7 @@ import {ChunkGeodeticProjection} from './chunkGeodeticProjection.ts';
 import {probeChunkSurface} from './chunkSurfaceProbe.ts';
 import {assignWaterwayOwners, residentChunkAssetSignature} from './chunkResidencyPlan.ts';
 import {sameResidentAssetSignature,type ResidentAssetSignature} from './residentAssetSignature.ts';
+import type {ChunkConstructionProfile} from './chunkConstructionProfile.ts';
 import {mergeResidentCivilEvidence} from './residentCivilEvidence.ts';
 import {mergeResidentRoadBuildings,mergeResidentAccessRoads,residentAccessRoadsForChunk} from './residentRoadBuildingContext.ts';
 import type {CivilCrossingAudit} from './civilCrossingMesh.ts';
@@ -254,7 +257,8 @@ export class NarcoChunk3dManager extends THREE.Group {
     origin: FloatingOrigin,
     cameraClearanceM: number,
     requirePhysicalSupport: boolean,
-    canPublish:()=>boolean=()=>true
+    canPublish:()=>boolean=()=>true,
+    profile?:ChunkConstructionProfile
   ): void {
     if(!Number.isFinite(cameraClearanceM)||cameraClearanceM<0)throw new RangeError("Invalid chunk camera clearance");
     if(typeof requirePhysicalSupport!=='boolean')throw new TypeError("Explicit physical residency demand required");
@@ -266,14 +270,15 @@ export class NarcoChunk3dManager extends THREE.Group {
       this.retirement.drain();
       // Rebase old physical support before any fallible source/build step.
       for(const entry of this.loaded.values())origin.ecefToLocal(entry.anchorEcef,entry.group.position);
-      this.reconcileAround(latDeg,lonDeg,origin,cameraClearanceM,requirePhysicalSupport,canPublish);
+      this.reconcileAround(latDeg,lonDeg,origin,cameraClearanceM,requirePhysicalSupport,canPublish,profile);
     }catch(error){
       // A failed plan may have cached samples from a superseded revision.
+      profile?.enter('cleanup');
       this.constructionElevation.clear();this.corridorCache.clear();throw error;
     }finally{this.reconciling=false;}
   }
 
-  private reconcileAround(latDeg:number,lonDeg:number,origin:FloatingOrigin,cameraClearanceM:number,requirePhysicalSupport:boolean,canPublish:()=>boolean):void{
+  private reconcileAround(latDeg:number,lonDeg:number,origin:FloatingOrigin,cameraClearanceM:number,requirePhysicalSupport:boolean,canPublish:()=>boolean,profile?:ChunkConstructionProfile):void{
     // Physical actors retain the same bounded visible/physical neighborhood even
     // if their camera is high. Keep door, raycast and collision ownership paired.
     const show =
@@ -306,17 +311,18 @@ export class NarcoChunk3dManager extends THREE.Group {
         // Validate ownership while all new groups remain invisible and reversible.
         if(!canPublish())throw Error('Chunk publication superseded');
         demand.commit();
-      });
-    }finally{demand.release();}
+      },profile);
+    }finally{profile?.enter('cleanup');demand.release();}
   }
 
   /** Prepare render/physics registries against a pinned ready snapshot. RAM
    * demand is committed at the same publication boundary, before retirement. */
-  private reconcileReadyChunks(chunks:readonly NarcoChunkData[],origin:FloatingOrigin,visibilityChanged:boolean,commitDemand:()=>void):void{
+  private reconcileReadyChunks(chunks:readonly NarcoChunkData[],origin:FloatingOrigin,visibilityChanged:boolean,commitDemand:()=>void,profile?:ChunkConstructionProfile):void{
 
     // Reconcile only chunks already available in the RAM cache. Feature ownership
     // is deterministic within this active set and transfers synchronously when
     // chunks load or leave, so every visible road has one owner.
+    profile?.setReady(chunks.length);profile?.enter('context');
     const activeIds = new Set(chunks.map((c) => c.id));
     const elevationRevision=this.pipeline.getElevationRevision();
     const signature = [...activeIds].sort().join('|') + ':' + elevationRevision;
@@ -339,6 +345,7 @@ export class NarcoChunk3dManager extends THREE.Group {
       const ordered = [...chunks].sort((a, b) => a.id.localeCompare(b.id));
       // Source identity and actual sampled elevation dependencies, not
       // active-set changes alone, determine whether topology needs rebuilding.
+      profile?.enter('topology');
       this.corridorCache.retain(activeIds);
       for (const chunk of ordered) {
         const corridor=this.corridorCache.resolve(chunk,elevationRevision,this.constructionElevation,roadBuildings);
@@ -355,6 +362,7 @@ export class NarcoChunk3dManager extends THREE.Group {
       }
       // Retain unchanged mesh/collider bundles. Rebuild only owners or inputs that
       // actually change; all topology is resolved before touching active assets.
+      profile?.enter('signature');
       const waterOwners = assignWaterwayOwners(ordered, corridors);
       const next = new Map<string, ResidentAssetSignature>();
       for (const chunk of ordered) {
@@ -368,31 +376,39 @@ export class NarcoChunk3dManager extends THREE.Group {
           roadBuildingSignature,access===accessRoads?accessRoadSignature:JSON.stringify(access)));
       }
       // Build and index the entire next neighborhood before touching resident state.
+      profile?.enter('retention');
       const retained=new Map<string,LoadedChunkGpu>();
       for(const [id,entry] of this.loaded){
         if(sameResidentAssetSignature(next.get(id),this.assetSignatures.get(id))&&
            (entry.elevationRevision===elevationRevision||!elevationTraceChanged(entry.elevationTrace,this.constructionElevation)))retained.set(id,entry);
       }
+      profile?.setRetained(retained.size);
       const staged:LoadedChunkGpu[]=[];
       const prepared:IndexedChunk[]=[];
       try{
         for(const chunk of ordered){
           if(retained.has(chunk.id))continue;
+          profile?.enter('mesh');
           const entry=this.buildChunkGpu(chunk,corridors.get(chunk.id),
             id=>roadOwners.get(id)===chunk.id,key=>junctionOwners.get(key)===chunk.id,
             id=>waterOwners.get(id)===chunk.id,civilEvidence,roadBuildings,residentAccessRoadsForChunk(chunk,accessRoads));
-          staged.push(entry);
+          staged.push(entry);profile?.builtOne();profile?.enter('accounting');
           this.bufferLedger.set(entry,'staged',collectChunkBuffers(entry));
           this.applyDebugOverlaysToEntry(entry);
-          prepared.push(buildSpatialIndex(entry.collisionBundle));
+          profile?.enter('index');
+          prepared.push(buildSpatialIndex(entry.collisionBundle));profile?.indexedOne();
+          profile?.enter('accounting');
           origin.ecefToLocal(entry.anchorEcef,entry.group.position);
         }
         // New children remain invisible during attachment (Three.js emits events).
+        profile?.enter('attachment');
         for(const entry of staged)this.add(entry.group);
         if(this.pipeline.getElevationRevision()!==elevationRevision)throw Error('Elevation revision changed during chunk construction');
         // No fallible geometry work follows this admission before CPU publication.
+        profile?.enter('publication');
         commitDemand();
       }catch(error){
+        profile?.enter('cleanup');
         const failures:unknown[]=[error];
         for(const entry of staged)try{this.disposeEntry(entry);}catch(cleanup){failures.push(cleanup);}
         if(failures.length>1)throw new AggregateError(failures,'Chunk staging and cleanup failed');
@@ -418,6 +434,7 @@ export class NarcoChunk3dManager extends THREE.Group {
       this.retirement.enqueue(retired);
     }else{
       // Even unchanged ready geometry may have a changed missing-record demand.
+      profile?.setRetained(chunks.length);profile?.enter('publication');
       commitDemand();
       if(visibilityChanged)this.revision++;
     }

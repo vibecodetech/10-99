@@ -1,6 +1,23 @@
 {
   "releases": [
     {
+      "version": "0.1.148-alpha",
+      "date": "2026-12-14",
+      "backend": [
+        "R197: add bounded CPU construction phase profiling to destination preparation, with separate browser diagnostics and no change to physical publication or actor admission rules.",
+        "R197–R198: reuse the existing local-frame building-only prop clearance index for resident physical occupancy, preserve native ground as a separate predicate, and reconcile both exact unpublished source lineages without discarding their tests or evidence.",
+        "R199: reject incomplete returned chunk-count reports in the shared browser diagnostics parser; preserve valid partial failure reports, zero-ready and all-retained returns. Fresh four negative controls and 40,000 enumerated count states passed."
+      ],
+      "frontend": [
+        "Historical profile-lineage local Chromium reached the player at 190.818 seconds; 172.583 of 185.557 CPU seconds were complete chunk construction. Historical shared-clearance synthetic index construction averaged 389.569 to 117.658 ms. Neither is an end-to-end comparison of the combined release.",
+        "No new verified visual, physical, FPS or player-entry improvement; the owner-reported 5–10 minute loading delay remains open. R196 v0.1.147-alpha is the last verified deployed version."
+      ],
+      "limitations": [
+        "Fresh exact profiler 20,000 transitions and scoped strict TypeScript passed. Fresh Python diagnostics: six distinct test methods passed (ten discovery executions including duplicated imported methods); 40,000 count-state controls passed. Historical 240/240 geometry applies only to the profiling lineage; merged pinned application, geometry, production build and browser remain unverified.",
+        "Full local exact checkout and pinned dependencies remain inaccessible. Source release uses the unchanged hosted validation gate before deployment, not a waiver of that gate. Strict precision, geographical authority, complete dependency mapping and owner acceptance remain open. No permanent asset or dependency-version changes."
+      ]
+    },
+    {
       "version": "0.1.147-alpha",
       "date": "2026-12-12",
       "backend": [

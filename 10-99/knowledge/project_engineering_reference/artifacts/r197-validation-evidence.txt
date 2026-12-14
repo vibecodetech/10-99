@@ -1,0 +1,11 @@
+R197 fresh local scoped validation, Node v22.16.0, TypeScript strict scoped compiler.
+node --experimental-transform-types tests/chunk-construction-profile.ts exit 0:
+{"status":"PASS","phaseCount":12,"transitions":20000,"invalidClockControls":5,"partialFailure":true,"sealed":true}
+tsc --noEmit --strict --target ES2022 --module nodenext --moduleResolution nodenext --allowImportingTsExtensions src/planet/chunkConstructionProfile.ts exit 0.
+Intentional mutation replaces accumulated total with most recent delta; exit 1, actual elapsedMs 108 expected 150, accounting 3 expected 5. Restored exact candidate, fresh same PASS line.
+python tests/browser/test_construction_diagnostics.py: Ran 3 tests OK; 16 malformed field cases + 5 malformed messages, positive projection/failure/invalid-clock controls.
+python tests/browser/test_spawn_diagnostics.py: Ran 5 tests OK (original two and new three).
+Actual TS profiler output accepted by Python parser: CHUNK_CONSTRUCTION_PROFILE {"outcome":"returned","timingValid":true,"elapsedMs":21,"readyChunks":1,"retainedChunks":0,"builtChunks":1,"indexedChunks":1,"phaseMs":{"prefetch":2,"demand":0,"context":0,"topology":0,"signature":0,"retention":0,"mesh":15,"accounting":0,"index":3,"attachment":0,"publication":1,"cleanup":0}}.
+Exact local git hash-object: src/planet/chunkConstructionProfile.ts 3a0c214e1f2dffd7ff45f741a5cdba6aa02a31bd; tests/chunk-construction-profile.ts 12455b17f232a973e636622086a69692f8677ad2; parser 19fe0102953e2f3ff54ac92f782c219a3aaecd6a; parser test 52d4f7d22d21352b70f5ea5ed288dfcbe9e3856d; unchanged spawn parser 87cba8e21a2114dc75c9def8854d3fc3d0f8f16b; test entrypoint ee7afe8a9c8d88b18c4136b8c8e83b258ada23ef; runner 3c35a34989eccb8318ae31586c5942921e31eb1b (node --check PASS).
+Fresh R194 recovered exact source 4c5ad5dff60242346fb4b31e7d861e0077e240c4 and test 2098a9ce487d8c216296b5d13ab4ba737b5103db: 275000 operations PASS.
+Production manager, localEnvironment, browser Evidence and archived road-context fixture staged and read back, not locally executed. Full R197 pinned build/browser NOT RUN. Hosted R196 exact logs archived separately. No actual player entry measurement.

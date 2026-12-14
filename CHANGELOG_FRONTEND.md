@@ -2,6 +2,14 @@
 
 Companion to [overall release history](CHANGELOG.md) and [backend/engine changelog](CHANGELOG_BACKEND.md). Record only actual shipped or staged changes to playable world assets, rendering, controls, UI, character, vehicles, collision, streaming behavior or other observable mechanics. Each new entry must identify status (staged, deployed, runtime verified, owner accepted), actual affected locations/mechanics and reproducible smoke steps where applicable. Backend-only work must be explicitly labeled, never described as a new visual fix.
 
+## [0.1.148-alpha] — 2026-12-14 (R197–R199)
+
+- Historical profile-lineage local Chromium reached the player at 190.818 seconds; 172.583 of 185.557 CPU seconds were complete chunk construction. Historical shared-clearance synthetic index construction averaged 389.569 to 117.658 ms. Neither is an end-to-end comparison of the combined release.
+- No new verified visual, physical, FPS or player-entry improvement; the owner-reported 5–10 minute loading delay remains open. R196 v0.1.147-alpha is the last verified deployed version.
+- Fresh exact profiler 20,000 transitions and scoped strict TypeScript passed. Fresh Python diagnostics: six distinct test methods passed (ten discovery executions including duplicated imported methods); 40,000 count-state controls passed. Historical 240/240 geometry applies only to the profiling lineage; merged pinned application, geometry, production build and browser remain unverified.
+- Full local exact checkout and pinned dependencies remain inaccessible. Source release uses the unchanged hosted validation gate before deployment, not a waiver of that gate. Strict precision, geographical authority, complete dependency mapping and owner acceptance remain open. No permanent asset or dependency-version changes.
+- [Release audit](10-99/knowledge/project_engineering_reference/artifacts/r199-release-audit.md).
+
 ## [0.1.147-alpha] — 2026-12-12 (R194–R196)
 
 - Scoped synthetic recorder replay shows 55.0–75.2% lower recording time with identical snapshot digests. Six paired nine-chunk synthetic signature builds averaged 200.03 to 32.87 ms (83.6% lower), with exact reconstruction of every old signature. Distinct serialized content falls from 39,558,844 to 6,224,581 UTF-16 code units, not measured heap memory.

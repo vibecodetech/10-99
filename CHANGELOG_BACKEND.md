@@ -2,6 +2,15 @@
 
 Companion to [overall release history](CHANGELOG.md) and [player-visible changelog](CHANGELOG_FRONTEND.md). This ledger includes offline construction, native engine, simulation, persistence, networking and validation changes. Internal improvements do not establish visual or physical acceptance. Staged entries are not deployed.
 
+## [0.1.148-alpha] — 2026-12-14 (R197–R199)
+
+- R197: add bounded CPU construction phase profiling to destination preparation, with separate browser diagnostics and no change to physical publication or actor admission rules.
+- R197–R198: reuse the existing local-frame building-only prop clearance index for resident physical occupancy, preserve native ground as a separate predicate, and reconcile both exact unpublished source lineages without discarding their tests or evidence.
+- R199: reject incomplete returned chunk-count reports in the shared browser diagnostics parser; preserve valid partial failure reports, zero-ready and all-retained returns. Fresh four negative controls and 40,000 enumerated count states passed.
+- Fresh exact profiler 20,000 transitions and scoped strict TypeScript passed. Fresh Python diagnostics: six distinct test methods passed (ten discovery executions including duplicated imported methods); 40,000 count-state controls passed. Historical 240/240 geometry applies only to the profiling lineage; merged pinned application, geometry, production build and browser remain unverified.
+- Full local exact checkout and pinned dependencies remain inaccessible. Source release uses the unchanged hosted validation gate before deployment, not a waiver of that gate. Strict precision, geographical authority, complete dependency mapping and owner acceptance remain open. No permanent asset or dependency-version changes.
+- [Release audit](10-99/knowledge/project_engineering_reference/artifacts/r199-release-audit.md).
+
 ## [0.1.147-alpha] — 2026-12-12 (R194–R196)
 
 - R194: replace per-sample decimal-string dependency keys with exact adaptive numeric rows and ordered snapshots; retain original bounds, overflow, signed-zero, consistency and invalidation behavior.

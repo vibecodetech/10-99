@@ -58,7 +58,10 @@
  * localCanalMask.ts publishes detached raster with CPU mask. See tests/local-terrain-surface.ts.
  * R105 prepareSpawnInfrastructure forwards the destination publication guard
  * into NarcoChunk3dManager.syncAround before physical ownership can change.
- * Status: implementation changed; rendered canal alignment needs independent smoke.
+ * R197: destination CPU phase report via chunkConstructionProfile.ts; emitted
+ * after manager returns/fails, never inside physical commit. Tests chunk-construction-profile.ts,
+ * tests/browser/test_construction_diagnostics.py. KB r197-entry-profile-audit.md.
+ * Status: R197 staged, live timing and rendered canal alignment unverified.
  */
 
 import * as THREE from 'three';
@@ -87,6 +90,7 @@ import {
 import {BiomeFoliageLayer} from './biomeFoliageLayer.ts';
 import {createGroundDetailTexture} from './biomeGeometryFactory.ts';
 import {NarcoChunk3dManager} from './narcoChunk3dManager.ts';
+import {ChunkConstructionProfile} from './chunkConstructionProfile.ts';
 import {LocalCanalMask} from './localCanalMask.ts';
 import {LocalTerrainSurface} from './localTerrainSurface.ts';
 import {LocalTerrainFrame} from './localTerrainFrame.ts';
@@ -266,8 +270,17 @@ export class LocalEnvironment extends THREE.Group {
   /** Only build the collision/mesh neighborhood before choosing spawn support.
    * The ordinary post-spawn update builds micro-terrain once at the final focus. */
   prepareSpawnInfrastructure(lat:number,lon:number,origin:FloatingOrigin,canPublish:()=>boolean):void{
-    this.pipeline.prefetchElevation(lat,lon,true);
-    this.chunk3d.syncAround(lat,lon,origin,0,true,canPublish);
+    const profile=new ChunkConstructionProfile();
+    let outcome:'returned'|'failed'='failed';
+    try{
+      this.pipeline.prefetchElevation(lat,lon,true);
+      profile.enter('demand');
+      this.chunk3d.syncAround(lat,lon,origin,0,true,canPublish,profile);
+      outcome='returned';
+    }finally{
+      // Observe only completed CPU work; this is not player/GPU readiness.
+      console.info('CHUNK_CONSTRUCTION_PROFILE',JSON.stringify(profile.finish(outcome)));
+    }
   }
 
   getCollisionSystem() {

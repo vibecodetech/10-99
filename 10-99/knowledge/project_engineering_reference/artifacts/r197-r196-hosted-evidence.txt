@@ -1,0 +1,262 @@
+Selected exact Cloudflare log lines (not full log) R196 build 9c143dc8-3524-4323-941b-7163794b4c0b, commit a01934725e858ecdbcb9295fd424046bc2b0884f, active Worker 985311c0-6280-4725-a432-1a4d84b0133a 100%.
+{
+  "total": 1195,
+  "lines": [
+    [
+      1797079231571,
+      "> node scripts/validateKnowledgePaths.mjs && node scripts/validateReleaseVersion.mjs && npm run lint && npm run test:unit && npm run test:world && npm run test:geometry && npm run build"
+    ],
+    [
+      1797079231571,
+      ""
+    ],
+    [
+      1797079231711,
+      "Knowledge path PASS: 10-99/knowledge"
+    ],
+    [
+      1797079231763,
+      "Release version PASS: 0.1.147-alpha"
+    ],
+    [
+      1797079231897,
+      ""
+    ],
+    [
+      1797079231897,
+      "> 10-99@0.1.147-alpha lint"
+    ],
+    [
+      1797079231897,
+      "> tsc --noEmit"
+    ],
+    [
+      1797079231897,
+      ""
+    ],
+    [
+      1797079233444,
+      ""
+    ],
+    [
+      1797079233444,
+      "> 10-99@0.1.147-alpha test:unit"
+    ],
+    [
+      1797079233444,
+      "> node tests/knowledge-paths.mjs && node tests/release-notes.mjs && node tests/release-ledgers.mjs && node tests/release-heading-admission.mjs && node --import tsx tests/building-footprint-index.ts && node tests/release-identity.mjs && node --import tsx tests/fixed-step-clock.ts && node --import tsx tests/building-envelope.ts && node --import tsx tests/waterway-dimensions.ts && node tests/building-height.mjs && node --import tsx tests/artifact-integrity.ts && node --import tsx tests/surface-parity.ts && node --import tsx tests/chunk-ram-cache.ts && node --import tsx tests/spawn-preparation.ts && node --import tsx tests/deferred-chunk-mirror.ts && node tests/building-storey-plan.mjs"
+    ],
+    [
+      1797079233444,
+      ""
+    ],
+    [
+      1797079233493,
+      "Knowledge path PASS: 8 rejection controls, 3 positive controls"
+    ],
+    [
+      1797079233540,
+      "RELEASE NOTES PASS: 27 negative controls, 4 positive controls, actual baked version"
+    ],
+    [
+      1797079233583,
+      "Release ledger PASS: 15 rejection controls, 2 positive controls"
+    ],
+    [
+      1797079233628,
+      "R151 heading admission PASS: 34 rejection assertions, 4 positive assertions"
+    ],
+    [
+      1797079233941,
+      "Indexed building overlap predicate parity PASS"
+    ],
+    [
+      1797079241404,
+      "Verified packaged world: 6 artifact files, 5382 chunk records; failures=0"
+    ],
+    [
+      1797079241613,
+      ""
+    ],
+    [
+      1797079241614,
+      "> 10-99@0.1.147-alpha test:geometry"
+    ],
+    [
+      1797079241614,
+      "> node scripts/validateGeometry.mjs"
+    ],
+    [
+      1797079241614,
+      ""
+    ],
+    [
+      1797079444837,
+      "=== construction-elevation-trace ==="
+    ],
+    [
+      1797079445294,
+      "{\"status\":\"PASS\",\"referenceOperations\":275000,\"capacities\":5,\"orderedSnapshots\":5,\"exactInvalidation\":true,\"sealed\":true}"
+    ],
+    [
+      1797079445309,
+      "=== resident-asset-signature ==="
+    ],
+    [
+      1797079445585,
+      "{\"status\":\"PASS\",\"legacyComparisons\":117992,\"missingControls\":3,\"contextControls\":3}"
+    ],
+    [
+      1797079445593,
+      "{\"status\":\"PASS\",\"productionComparisons\":1024,\"samplerOrderControls\":32,\"localFieldControls\":32}"
+    ],
+    [
+      1797079445617,
+      "=== hydrology-metric-bounds ==="
+    ],
+    [
+      1797079446299,
+      "{\"status\":\"PASS\",\"checks\":618730,\"rejected\":118450,\"eligible\":323758,\"rankingControls\":2,\"invalidControls\":2}"
+    ],
+    [
+      1797079446310,
+      "=== world-metric-scale ==="
+    ],
+    [
+      1797079446537,
+      "WORLD_METRIC {\"lat\":0,\"metersPerLat\":110574.27582159435,\"metersPerLon\":111319.49079327357}"
+    ],
+    [
+      1797079462650,
+      "=== chunk-replacement-transaction ==="
+    ],
+    [
+      1797079463410,
+      "SPAWN_PREPARATION_PHASE {\"event\":\"begin\",\"phase\":\"reserve\",\"reason\":\"none\",\"generation\":1,\"chunkCount\":1,\"elapsedMs\":0}"
+    ],
+    [
+      1797079463414,
+      "SPAWN_PREPARATION_PHASE {\"event\":\"load_ready\",\"phase\":\"load\",\"reason\":\"none\",\"generation\":1,\"chunkCount\":1,\"elapsedMs\":4}"
+    ],
+    [
+      1797079463415,
+      "SPAWN_PREPARATION_PHASE {\"event\":\"construct_begin\",\"phase\":\"construct\",\"reason\":\"none\",\"generation\":1,\"chunkCount\":1,\"elapsedMs\":6}"
+    ],
+    [
+      1797079463420,
+      "R105 cancelled destination attachment preserves previous physical ownership PASS"
+    ],
+    [
+      1797079463832,
+      "=== resident-building-road-context ==="
+    ],
+    [
+      1797079464750,
+      "West Canal source witness {\"alone\":{\"visible\":true,\"support\":true,\"buildings\":0},\"together\":{\"visible\":false,\"support\":false,\"buildings\":1},\"lat\":17.4926695,\"lon\":-88.189178,\"roadId\":\"w_375433983\",\"buildingId\":\"b_375485568\"}"
+    ],
+    [
+      1797079464933,
+      "Cross-chunk road occupancy and source ownership PASS"
+    ],
+    [
+      1797079464969,
+      "=== resident-building-access-context ==="
+    ],
+    [
+      1797079465791,
+      "Foreign road entry witness {\"lat\":17.5,\"initial\":{\"levels\":2,\"steps\":4,\"height\":6.4,\"width\":9.000002413056418,\"depth\":11.999999934955346},\"blocked\":{\"levels\":0,\"steps\":0,\"height\":6.4,\"width\":9.000002413056418,\"depth\":11.999999934955346}}"
+    ],
+    [
+      1797079465824,
+      "Foreign footprint entry witness {\"lat\":17.5,\"overlap\":{\"levels\":0,\"steps\":0,\"height\":6.4,\"width\":9.000002413056418,\"depth\":11.999999934955346}}"
+    ],
+    [
+      1797079465879,
+      "Foreign park/roof occupancy witness {\"lat\":17.5,\"planted\":6,\"blocked\":0}"
+    ],
+    [
+      1797079465898,
+      "Foreign road entry witness {\"lat\":-33,\"initial\":{\"levels\":2,\"steps\":4,\"height\":6.4,\"width\":8.999994388683056,\"depth\":12.000000103348897},\"blocked\":{\"levels\":0,\"steps\":0,\"height\":6.4,\"width\":8.999994388683056,\"depth\":12.000000103348897}}"
+    ],
+    [
+      1797079672432,
+      "Geometry regressions: 239/239 passed"
+    ],
+    [
+      1797079672576,
+      ""
+    ],
+    [
+      1797079672576,
+      "> 10-99@0.1.147-alpha build"
+    ],
+    [
+      1797079672576,
+      "> vite build"
+    ],
+    [
+      1797079672576,
+      ""
+    ],
+    [
+      1797079672756,
+      "vite v8.4.0 building client environment for production..."
+    ],
+    [
+      1797079672772,
+      "transforming..."
+    ],
+    [
+      1797079673238,
+      "✓ 811 modules transformed."
+    ],
+    [
+      1797079673528,
+      "rendering chunks..."
+    ],
+    [
+      1797079673973,
+      "computing gzip size..."
+    ],
+    [
+      1797079674964,
+      "Pages release checks PASS: {\"name\":\"10-99\",\"version\":\"0.1.147-alpha\",\"commit\":\"a01934725e858ecdbcb9295fd424046bc2b0884f\",\"branch\":\"engineering/smoke-remediation\",\"worldFiles\":104,\"worldManifestSha256\":\"a1cf73202d364beb3e5824bafd7a06a698b34f42471ac67dc1dba0c5c39b4137\",\"productionFiles\":157,\"largestAssetBytes\":13221464}"
+    ],
+    [
+      1797079674998,
+      "Success: Build command completed"
+    ],
+    [
+      1797079675254,
+      "Executing user deploy command: npx wrangler deploy --assets ./dist --name 10-99"
+    ],
+    [
+      1797079676110,
+      "npm warn exec The following package was not found and will be installed: wrangler@4.173.1"
+    ],
+    [
+      1797079685132,
+      "npm warn deprecated node-domexception@1.0.0: Use your platform's native DOMException instead"
+    ],
+    [
+      1797079703685,
+      "Current Version ID: 985311c0-6280-4725-a432-1a4d84b0133a"
+    ],
+    [
+      1797079703688,
+      ""
+    ],
+    [
+      1797079703689,
+      "Cloudflare collects anonymous telemetry about your usage of Wrangler. Learn more at https://github.com/cloudflare/workers-sdk/tree/main/packages/wrangler/telemetry.md"
+    ],
+    [
+      1797079703766,
+      "Success: Deploy command completed"
+    ],
+    [
+      1797079703994,
+      "✨ Success! Build completed."
+    ]
+  ]
+}
