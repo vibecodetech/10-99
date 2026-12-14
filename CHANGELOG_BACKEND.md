@@ -2,6 +2,15 @@
 
 Companion to [overall release history](CHANGELOG.md) and [player-visible changelog](CHANGELOG_FRONTEND.md). This ledger includes offline construction, native engine, simulation, persistence, networking and validation changes. Internal improvements do not establish visual or physical acceptance. Staged entries are not deployed.
 
+## [0.1.150-alpha] — 2026-12-14 (R203–R205)
+
+- R203: reject contradictory spawn diagnostic event, phase and reason combinations; preserve the raw console artifacts and distinguish evidence from player admission.
+- R204: replace string spatial cell keys and per-query deduplication sets with numeric rows and exact canonical cell ownership in the shared building-clearance index.
+- R205: cap derived cell work per ring, per index and per query; oversized finite footprints and broad queries retain exact polygon scan fallback. Iterate vertex bounds without spread and reject invalid coordinates. No physical geometry is removed.
+- Recovered R204 17/17 and embedded R203 7/7 checksums; fresh 11 diagnostic tests, 90 transition controls, 50,646 synthetic clearance comparisons and 310 additional bounded-index controls passed. Scoped strict TypeScript passed with exact distance excerpt and structural type adapter. No full local pinned application, production build, or interactive browser/GPU validation.
+- 241 geometry/source suites registered; unchanged Cloudflare full predeployment gate mandatory. Exact archive query replay is not full scene or collision validation. No permanent asset or dependency version changes. Strict precision, geographical authority, full dependency mapping and owner acceptance remain open.
+- [Release audit](10-99/knowledge/project_engineering_reference/artifacts/r205-release-audit.md).
+
 ## [0.1.149-alpha] — 2026-12-14 (R200–R202)
 
 - R200: partition complete CPU chunk construction into 15 bounded subphases without changing physical construction order, aggregate timing or ordinary-frame profiler allocation.

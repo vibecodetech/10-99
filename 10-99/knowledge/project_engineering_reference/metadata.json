@@ -2,7 +2,7 @@
   "topic": "project_engineering_reference",
   "title": "10-99 permanent engineering reference",
   "version": "2.0",
-  "baseline": "887b0fa7924ab4d07b3bbbe0d33e313d601389b5",
+  "baseline": "9230ebeec92fd8f16535a24895a19c068e8c24d0",
   "status": "PARTIALLY_IMPLEMENTED",
   "artifacts": [
     "README.md",
@@ -393,7 +393,18 @@
     "artifacts/r202-archive-cpu-harness.txt",
     "artifacts/r202-transpile-loader.txt",
     "artifacts/r202-dependency-delta.md",
-    "artifacts/milestone-1-master-repair-register-r202.txt"
+    "artifacts/milestone-1-master-repair-register-r202.txt",
+    "artifacts/r203-spawn-evidence-audit.md",
+    "artifacts/r203-validation-evidence.txt",
+    "artifacts/milestone-1-master-repair-register-r203.txt",
+    "artifacts/r204-prop-clearance-audit.md",
+    "artifacts/r204-validation-evidence.txt",
+    "artifacts/r204-clearance-benchmark.txt",
+    "artifacts/r204-clearance-benchmark-harness.txt",
+    "artifacts/milestone-1-master-repair-register-r204.txt",
+    "artifacts/r205-release-audit.md",
+    "artifacts/r205-validation-evidence.txt",
+    "artifacts/milestone-1-master-repair-register-r205.txt"
   ],
   "scope": "unrestricted engineering constitution, detailed technical reference and full scoped source snapshot",
   "limitations": "Static AST/literal map; native symbols/link edges and semantic runtime mapping require manual verification; whole-engine precision compliance incomplete.",

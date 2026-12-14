@@ -1,0 +1,32 @@
+// R204 benchmark procedure; local fixture only, not shipped runtime code.
+// Recover exact R202 propBuildingClearance.ts as src/planet/propBuildingClearance.r202.ts,
+// overlay R204 exact helper; original chunkCorridorTypes pointToSegmentDist2D
+// function excerpt and structural NarcoBuilding type adapter permitted only for this scoped replay.
+// Run node --experimental-strip-types --disable-warning=ExperimentalWarning --expose-gc prop-bench.mjs
+import {buildPropBuildingClearance as old} from './src/planet/propBuildingClearance.r202.ts';
+import {buildPropBuildingClearance as candidate} from './src/planet/propBuildingClearance.ts';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+let seed=0xe2874fa3;
+const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+const buildings=[];
+for(let i=0;i<1718;i++){
+ const x=rand()*2000-1000,z=rand()*2000-1000,w=2+rand()*32,d=2+rand()*32;
+ const footprint=[[x,z],[x+w,z],[x+w,z+d],[x,z+d],[x,z]].map(([x,z])=>[-z/111132,x/106000]);
+ buildings.push({id:'b'+i,footprint});
+}
+const queries=[];
+for(let i=0;i<200000;i++){
+ const x=rand()*2300-1150,z=rand()*2300-1150,r=i%10===0?rand()*80:i%3===0?0:rand()*8;
+ queries.push([x,z,r,i%7===0?'b'+(i%1718):undefined]);
+}
+const a=old(buildings,0,0,111132,106000),b=candidate(buildings,0,0,111132,106000);
+function run(query){const result=new Uint8Array(queries.length);const start=performance.now();for(let i=0;i<queries.length;i++)result[i]=Number(query(...queries[i]));return {ms:performance.now()-start,result};}
+const aa=run(a),bb=run(b);assert.deepEqual(aa.result,bb.result);
+console.log('parity',JSON.stringify({queries:queries.length,open:aa.result.reduce((x,y)=>x+y,0),sha256:createHash('sha256').update(aa.result).digest('hex')}));
+for(let i=0;i<3;i++){run(a);run(b);}
+const times={old:[],candidate:[]};
+for(let i=0;i<8;i++)for(const name of (i%2===0?['old','candidate']:['candidate','old'])){
+ global.gc?.();const r=run(name==='old'?a:b);assert.deepEqual(r.result,aa.result);times[name].push(r.ms);console.log(name,r.ms);
+}
+console.log(JSON.stringify(times));

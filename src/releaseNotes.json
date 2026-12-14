@@ -1,6 +1,23 @@
 {
   "releases": [
     {
+      "version": "0.1.150-alpha",
+      "date": "2026-12-14",
+      "backend": [
+        "R203: reject contradictory spawn diagnostic event, phase and reason combinations; preserve the raw console artifacts and distinguish evidence from player admission.",
+        "R204: replace string spatial cell keys and per-query deduplication sets with numeric rows and exact canonical cell ownership in the shared building-clearance index.",
+        "R205: cap derived cell work per ring, per index and per query; oversized finite footprints and broad queries retain exact polygon scan fallback. Iterate vertex bounds without spread and reject invalid coordinates. No physical geometry is removed."
+      ],
+      "frontend": [
+        "Final R205 isolated 200,000-query benchmark (1,718 synthetic footprints, eight pairs) averaged 106.523 to 57.702 ms versus R202, 45.83% lower query time with identical result bytes. Actual archived Belize City 1,718-building replay: 120,616 queries and 120,616 reverse-order comparisons matched.",
+        "No verified new visual or live player-entry/FPS improvement; the owner-reported 5–10 minute entry remains open. R202 v0.1.149-alpha is the last verified deployed version at source publication."
+      ],
+      "limitations": [
+        "Recovered R204 17/17 and embedded R203 7/7 checksums; fresh 11 diagnostic tests, 90 transition controls, 50,646 synthetic clearance comparisons and 310 additional bounded-index controls passed. Scoped strict TypeScript passed with exact distance excerpt and structural type adapter. No full local pinned application, production build, or interactive browser/GPU validation.",
+        "241 geometry/source suites registered; unchanged Cloudflare full predeployment gate mandatory. Exact archive query replay is not full scene or collision validation. No permanent asset or dependency version changes. Strict precision, geographical authority, full dependency mapping and owner acceptance remain open."
+      ]
+    },
+    {
       "version": "0.1.149-alpha",
       "date": "2026-12-14",
       "backend": [

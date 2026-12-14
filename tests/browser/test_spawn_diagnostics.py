@@ -7,7 +7,9 @@ Units: integer ms and counts; deterministic positive/negative fixtures.
 Failure: nonzero unittest exit; knowledge docs/browser-smoke.md.
 R197 imports ConstructionDiagnosticsTest so existing CI invocation covers both parsers.
 R201 duplicate/escaped-key and invalid JSON constant controls;
-knowledge r201-diagnostic-admission-audit.md. Status: staged.
+knowledge r201-diagnostic-admission-audit.md.
+R203: exhaustive producer event/phase/reason admission matrix;
+knowledge r203-spawn-evidence-audit.md. Status: uncommitted.
 """
 import json
 import unittest
@@ -35,6 +37,24 @@ class SpawnDiagnosticsTest(unittest.TestCase):
                 self.assertNotEqual(bad, raw)
                 self.assertIsNone(parse_spawn_phase(PREFIX + bad))
         self.assertEqual(parse_spawn_phase(PREFIX + raw), self.record)
+
+    def test_producer_transition_contract(self):
+        # Independent enumeration of the current producer's report call sites.
+        allowed = {
+            ("begin", "reserve", "none"), ("load_ready", "load", "none"),
+            ("construct_begin", "construct", "none"), ("construct_end", "construct", "none"),
+            ("failure", "reserve", "exception"), ("failure", "load", "exception"),
+            ("failure", "load", "deadline"), ("failure", "load", "chunk_unavailable"),
+            ("failure", "construct", "exception"), ("cancelled", "reserve", "superseded"),
+            ("cancelled", "load", "superseded"), ("cancelled", "construct", "superseded"),
+        }
+        for event in ("begin", "load_ready", "construct_begin", "construct_end", "failure", "cancelled"):
+            for phase in ("reserve", "load", "construct"):
+                for reason in ("none", "deadline", "chunk_unavailable", "exception", "superseded"):
+                    with self.subTest(event=event, phase=phase, reason=reason):
+                        record = dict(self.record, event=event, phase=phase, reason=reason)
+                        expected = record if (event, phase, reason) in allowed else None
+                        self.assertEqual(parse_spawn_phase(PREFIX + json.dumps(record)), expected)
 
     def test_invalid(self):
         for message in ("unrelated", PREFIX+"{", PREFIX+"[]", PREFIX+"x"*2000,

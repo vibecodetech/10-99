@@ -2,6 +2,14 @@
 
 Companion to [overall release history](CHANGELOG.md) and [backend/engine changelog](CHANGELOG_BACKEND.md). Record only actual shipped or staged changes to playable world assets, rendering, controls, UI, character, vehicles, collision, streaming behavior or other observable mechanics. Each new entry must identify status (staged, deployed, runtime verified, owner accepted), actual affected locations/mechanics and reproducible smoke steps where applicable. Backend-only work must be explicitly labeled, never described as a new visual fix.
 
+## [0.1.150-alpha] — 2026-12-14 (R203–R205)
+
+- Final R205 isolated 200,000-query benchmark (1,718 synthetic footprints, eight pairs) averaged 106.523 to 57.702 ms versus R202, 45.83% lower query time with identical result bytes. Actual archived Belize City 1,718-building replay: 120,616 queries and 120,616 reverse-order comparisons matched.
+- No verified new visual or live player-entry/FPS improvement; the owner-reported 5–10 minute entry remains open. R202 v0.1.149-alpha is the last verified deployed version at source publication.
+- Recovered R204 17/17 and embedded R203 7/7 checksums; fresh 11 diagnostic tests, 90 transition controls, 50,646 synthetic clearance comparisons and 310 additional bounded-index controls passed. Scoped strict TypeScript passed with exact distance excerpt and structural type adapter. No full local pinned application, production build, or interactive browser/GPU validation.
+- 241 geometry/source suites registered; unchanged Cloudflare full predeployment gate mandatory. Exact archive query replay is not full scene or collision validation. No permanent asset or dependency version changes. Strict precision, geographical authority, full dependency mapping and owner acceptance remain open.
+- [Release audit](10-99/knowledge/project_engineering_reference/artifacts/r205-release-audit.md).
+
 ## [0.1.149-alpha] — 2026-12-14 (R200–R202)
 
 - Controlled local CPU construction of complete archived Belize City chunk bz_r89_c58 (1,718 buildings, 373 roads) averaged 10.824 to 9.711 seconds over two runs per variant (10.3% reduction); building construction averaged 7.086 to 5.989 seconds. All four physical-output digests matched across 6,094,140 owned vertices, collision/trace/inspection records and other measured data. Flat terrain and CPU material/canvas fixtures, not live gameplay.

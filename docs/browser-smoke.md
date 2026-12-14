@@ -1,3 +1,7 @@
+# R203 — spawn evidence record contract
+
+The shared spawn parser rejects event/phase/reason triples not emitted by spawnPreparation.ts. This is a per-record check, not player acceptance or complete trace sequencing. Existing CI test entry point enumerates all 90 combinations. [Audit](../10-99/knowledge/project_engineering_reference/artifacts/r203-spawn-evidence-audit.md).
+
 # R188 — World-entry latency investigation
 
 Exact R187 build v0.1.144-alpha hosted 229/229 geometry PASS; live browser smoke remains NOT VERIFIED. Chromium navigation was denied by the execution environment for both the Worker and local fixture; no R187 GitHub Actions runs were returned. Owner reported slow startup/world entry. The existing smoke harness now records navigation-to-DOM, navigation-to-title, pointer-action duration, input-to-verified-player and navigation-to-verified-player times separately. The last two include observation/automation overhead, not engine-internal benchmarks. A click timeout retains its original monotonic timestamp; no repeat click or relaxed gate. Missing anchors are null; actual player/target checks remain mandatory. The historical GitHub/GitLab runner definitions are not re-enabled by this change. [R188 audit](../10-99/knowledge/project_engineering_reference/artifacts/r188-world-entry-audit.md) · [Handoff](../10-99/knowledge/project_engineering_reference/artifacts/continuation-state.md).
