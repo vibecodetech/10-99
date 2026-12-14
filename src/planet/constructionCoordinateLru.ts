@@ -10,12 +10,15 @@
  * Each entry belongs to one row and one recency list; oldest evicted before
  * admission, empty rows removed, capacity counts entries not measured RAM.
  * Failure: invalid capacity, coordinate or value throws; no silent clipping.
- * KB r191-release-audit.md; CHANGELOG pending scheduled R193 publication.
- * Status: candidate; local CPU parity required, GPU/browser not established.
+ * R202: singleton latitude rows avoid inner Map allocations; promote on a second
+ * distinct longitude. Retain exact lookup, eviction and recency, including signed zero.
+ * KB r191-release-audit.md, r202-release-audit.md; CHANGELOG v0.1.149-alpha.
+ * Status: R202 scoped CPU validation; hosted and browser acceptance separate.
  */
 type Entry={lat:number;lon:number;value:number;older:Entry|null;newer:Entry|null};
+type Row=Entry|Map<number,Entry>;
 export class ConstructionCoordinateLru{
- private readonly rows=new Map<number,Map<number,Entry>>();
+ private readonly rows=new Map<number,Row>();
  private oldest:Entry|null=null;
  private newest:Entry|null=null;
  private count=0;
@@ -28,7 +31,7 @@ export class ConstructionCoordinateLru{
  /** Exact numeric pair lookup avoids decimal-string conversion on the hot path. */
  get(lat:number,lon:number):number|undefined{
   if(!Number.isFinite(lat)||!Number.isFinite(lon))throw Error('Nonfinite coordinate cache lookup');
-  const entry=this.rows.get(lat)?.get(lon);
+  const entry=this.find(lat,lon);
   if(!entry)return undefined;
   if(entry!==this.newest){this.unlink(entry);this.append(entry);}
   return entry.value;
@@ -36,21 +39,35 @@ export class ConstructionCoordinateLru{
  /** Admit a finite sample, replacing an existing pair without extra residency. */
  set(lat:number,lon:number,value:number):void{
   if(!Number.isFinite(lat)||!Number.isFinite(lon)||!Number.isFinite(value))throw Error('Nonfinite coordinate cache entry');
-  const existing=this.rows.get(lat)?.get(lon);
+  const existing=this.find(lat,lon);
   if(existing){existing.value=value;if(existing!==this.newest){this.unlink(existing);this.append(existing);}return;}
   if(this.count===this.capacity){
    const victim=this.oldest;
    if(!victim)throw Error('Construction coordinate cache missing oldest');
    const row=this.rows.get(victim.lat);
-   if(!row?.delete(victim.lon))throw Error('Construction coordinate cache missing owner');
-   // Empty latitude rows must not outlive the last owned entry.
-   if(row.size===0)this.rows.delete(victim.lat);
+   // Validate exact owner identity for both representations before unlinking.
+   if(row instanceof Map){
+    if(row.get(victim.lon)!==victim)throw Error('Construction coordinate cache missing owner');
+    row.delete(victim.lon);
+    if(row.size===0)this.rows.delete(victim.lat);
+   }else{
+    if(row!==victim)throw Error('Construction coordinate cache missing owner');
+    this.rows.delete(victim.lat);
+   }
    this.unlink(victim);this.count--;
   }
-  let row=this.rows.get(lat);
-  if(!row){row=new Map();this.rows.set(lat,row);}
+  // Re-read after eviction: the victim may have owned this latitude row.
+  const row=this.rows.get(lat);
   const entry:Entry={lat,lon,value,older:null,newer:null};
-  row.set(lon,entry);this.append(entry);this.count++;
+  if(row instanceof Map)row.set(lon,entry);
+  else if(row)this.rows.set(lat,new Map([[row.lon,row],[lon,entry]]));
+  else this.rows.set(lat,entry);
+  this.append(entry);this.count++;
+ }
+ /** Exact numeric lookup: finite signed zeros remain equivalent Map keys. */
+ private find(lat:number,lon:number):Entry|undefined{
+  const row=this.rows.get(lat);
+  return row instanceof Map?row.get(lon):row?.lon===lon?row:undefined;
  }
  /** Detach links without changing the lookup owner or entry count. */
  private unlink(entry:Entry):void{

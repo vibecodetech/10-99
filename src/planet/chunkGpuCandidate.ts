@@ -22,9 +22,12 @@
  * R197: retain the original building-only clearance closure from chunkUrbanPropsBuilder.ts;
  * chunkPhysicalOccupancy.ts reads it in the same chunk frame, independently of native ground.
  * Tests/urban-detail-repair.ts; knowledge r197-shared-prop-clearance-audit.md;
- * changelog pending R199. Scoped replay passed; full integration/owner acceptance pending.
+ * R199 hosted integration passed; owner acceptance pending. R200 optional CPU
+ * subphase observation via chunkConstructionProfile.ts; no geometry/ownership
+ * changes. Tests resident-building-road-context.ts; KB r200-construction-breakdown-audit.md; staged.
  */
 import * as THREE from 'three';
+import type {ChunkConstructionProfile} from './chunkConstructionProfile.ts';
 import {WGS84_MEAN_RADIUS} from '../constants.ts';
 
 import {geodeticToEcef} from '../geodesy/wgs84.ts';
@@ -117,6 +120,7 @@ export function buildChunkGpuCandidate(this:ChunkGpuBuildContext,
     civilEvidence: readonly CivilSourceEvidence[] = chunk.civilFeatures??[],
     roadBuildings:NarcoBuilding[]=chunk.buildings,
     accessRoads:ResidentArchitectureContext['roads']=chunk.roads,
+    profile?:ChunkConstructionProfile,
   ): LoadedChunkGpu {
     const anchorLat = (chunk.bounds.minLat + chunk.bounds.maxLat) * 0.5;
     const anchorLon = (chunk.bounds.minLon + chunk.bounds.maxLon) * 0.5;
@@ -184,15 +188,18 @@ export function buildChunkGpuCandidate(this:ChunkGpuBuildContext,
     }};
 
     // 2. Build synchronized road/sidewalk/median/culvert/bridge meshes & colliders
+    profile?.enterMesh('roads');
     const roads = buildChunkRoadsGeometry(
       roadInput, anchorLat, anchorLon, metersPerLat, metersPerLon, trace, tracedCorridor, ownsRoad, ownsJunction,civilEvidence
     );
     trackReturnedGeometries(roads,geometries);
     // Index the actual accepted ground triangles once per GPU residency,
     // not the obsolete mapped centerline or a separate speculative shape.
+    profile?.enterMesh('nativeGround');
     const nativeGroundClear=roads.civilGroundAudit.status==='replaced'?
       createNativeGroundClearance(roads.strips.flatMap(s=>s.triangles??[]),
         {lat:anchorLat,lon:anchorLon,my:metersPerLat,mx:metersPerLon,radiusM:WGS84_MEAN_RADIUS}):undefined;
+    profile?.enterMesh('roadProjection');
     addMesh(roads.asphalt, this.materials.asphaltMat, false, true, true);
     addMesh(roads.unpaved, this.materials.unpavedMat, false, true, true);
     addMesh(roads.concreteRoad,this.materials.concreteRoadMat,false,true,true);
@@ -215,11 +222,13 @@ export function buildChunkGpuCandidate(this:ChunkGpuBuildContext,
 
     // 3. Build 1:1 architectural buildings. Shared clearance is read-only;
     // only the source owner's records may emit architecture and urban props.
+    profile?.enterMesh('buildings');
     const architectureContext:ResidentArchitectureContext={roads:accessRoads,buildings:roadBuildings};
     const buildings = buildChunkBuildingsGeometry(
       chunk, anchorLat, anchorLon, metersPerLat, metersPerLon, trace,architectureContext
     );
     trackReturnedGeometries(buildings,geometries);
+    profile?.enterMesh('buildingProjection');
     addMesh(buildings.walls, this.materials.buildingWallMat, true, true);
     addMesh(buildings.roofs, this.materials.buildingRoofMat, true, true, true);
     addMesh(buildings.windows, this.materials.buildingWindowMat, false, false);
@@ -230,6 +239,7 @@ export function buildChunkGpuCandidate(this:ChunkGpuBuildContext,
     addMesh(buildings.interiorFloors,this.materials.concreteStructMat,false,true,true);
     addMesh(buildings.interiorGlass,this.materials.interiorGlassMat,false,true);
     // Batched physical wall signs use the same geodetic projection as walls.
+    profile?.enterMesh('signs');
     const mileposts=buildChunkMileposts(chunk,anchorLat,anchorLon,metersPerLat,metersPerLon,trace,tracedCorridor,architectureContext);
     trackReturnedGeometries(mileposts,geometries);
     addMesh(mileposts.geometry,this.materials.steelTrussMat,true,true);
@@ -239,10 +249,12 @@ export function buildChunkGpuCandidate(this:ChunkGpuBuildContext,
     for(const batch of signBatches)addMesh(batch.geometry,batch.material,false,false);
 
     // 4. Build coordinated canals, anchored railings (+ barriers), lamps & greenery
+    profile?.enterMesh('props');
     const props = buildChunkUrbanProps(
       chunk, roads.roundabouts, anchorLat, anchorLon, metersPerLat, metersPerLon, trace, {...tracedCorridor, roads: roads.civilGroundAudit.status==='replaced'?[]:corridor.roads.filter((road) => ownsRoad(road.road.id))}, ownsWaterway,tracedCorridor,nativeGroundClear,roadBuildings
     );
     trackReturnedGeometries(props,geometries);
+    profile?.enterMesh('propProjection');
     addMesh(props.waterSurface, this.materials.canalWaterMat, false, true);
     addMesh(props.embankmentConcrete, this.materials.concreteStructMat, false, true);
     addMesh(props.drainCovers, this.materials.concreteStructMat, false, true, true);
@@ -251,16 +263,19 @@ export function buildChunkGpuCandidate(this:ChunkGpuBuildContext,
     addMesh(props.lampHeadGeo, this.foliage.lampHeadMat, false, false);
 
     // 5. Build civic & coastal landmarks
+    profile?.enterMesh('landmarks');
     const landmarks = buildChunkLandmarks(
       chunk, anchorLat, anchorLon, metersPerLat, metersPerLon, trace
     );
     trackReturnedGeometries(landmarks,geometries);
+    profile?.enterMesh('landmarkProjection');
     addMesh(landmarks.painted, this.materials.accentPaintedMat, true, true);
     addMesh(landmarks.concrete, this.materials.concreteStructMat, true, true);
     addMesh(landmarks.steel, this.materials.steelTrussMat, true, true);
     addMesh(landmarks.glass, this.materials.buildingWindowMat, false, false);
     addMesh(landmarks.beacon, this.foliage.lampHeadMat, false, false);
 
+    profile?.enterMesh('instances');
     addInstanced(this.foliage.palmTrunk, this.foliage.palmTrunkMat, props.palmMatrices, true);
     addInstanced(this.foliage.palmCrown, this.foliage.palmCrownMat, props.palmMatrices, true);
     addInstanced(this.foliage.treeTrunk, this.foliage.treeTrunkMat, props.treeMatrices, true);
@@ -269,6 +284,7 @@ export function buildChunkGpuCandidate(this:ChunkGpuBuildContext,
 
     // 6. Register 1:1 synchronized physical collision bundle in WorldCollisionSystem
     // Register physical leaf poses alongside the static wall/window assembly.
+    profile?.enterMesh('support');
     const doorResident=this.doorRuntime.prepare(chunk.id,group,buildings.entryDoors,
       [...roads.barriers,...props.barriers,...buildings.interiorBarriers],projection,this.materials.doorTrimMat,geometries);
     const collisionBundle: ChunkCollisionBundle = {
@@ -284,6 +300,7 @@ export function buildChunkGpuCandidate(this:ChunkGpuBuildContext,
       culvertCount: corridor.culverts.length,
     };
 
+    profile?.enterMesh('finalize');
     const entry: LoadedChunkGpu = {
       id: chunk.id,
       data: chunk,
@@ -312,6 +329,7 @@ export function buildChunkGpuCandidate(this:ChunkGpuBuildContext,
     };
     return entry;
     }catch(error){
+      profile?.enterMesh('cleanup');
       // No candidate is visible or registered; release only its owned resources.
       try{releaseChunkResources(group,geometries,signBatches,null);}catch(cleanup){throw new AggregateError([error,cleanup],"Chunk construction and cleanup failed");}
       throw error;

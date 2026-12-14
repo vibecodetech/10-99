@@ -18,9 +18,11 @@
  * R195: fixture signature map uses exact ResidentAssetSignature tuple; residentAssetSignature.ts.
  * R197: actual manager CPU profiler counts cold and retained chunks without
  * timing thresholds or removal of physical assertions; chunkConstructionProfile.ts.
+ * R200: verify ordered subphase observations from the real candidate and no
+ * builder observations on retained bundles. KB r200-construction-breakdown-audit.md.
  */
 import type {ResidentAssetSignature} from '../src/planet/residentAssetSignature.ts';
-import {ChunkConstructionProfile} from '../src/planet/chunkConstructionProfile.ts';
+import {ChunkConstructionProfile,type ChunkMeshPhase} from '../src/planet/chunkConstructionProfile.ts';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as T from 'three';
@@ -64,17 +66,31 @@ const manager=Object.assign(Object.setPrototypeOf(new T.Group(),NarcoChunk3dMana
 Reflect.set(manager,'retirement',new ChunkRetirementQueue<LoadedChunkGpu>(entry=>Reflect.get(manager,'disposeEntry').call(manager,entry)));
 const loaded=Reflect.get(manager,'loaded') as Map<string,LoadedChunkGpu>;
 const origin=new FloatingOrigin();origin.setOrigin(geodeticToEcef(lat,lon,0));
+// Record the actual boundary calls without mocking any geometry or clock values.
+class BoundaryProfile extends ChunkConstructionProfile {
+ readonly boundaries:ChunkMeshPhase[]=[];
+ override enterMesh(phase:ChunkMeshPhase,now=performance.now()):void{
+  this.boundaries.push(phase);super.enterMesh(phase,now);
+ }
+}
 const reconcile=(chunks:readonly NarcoChunkData[])=>{
  // Only bypass repository I/O; the same production staging/publication and
  // owner-selection method performs topology, mesh and collision construction.
  Reflect.get(manager,'retirement').drain();
- const profile=new ChunkConstructionProfile();
+ const profile=new BoundaryProfile();
  Reflect.get(manager,'reconcileReadyChunks').call(manager,chunks,origin,false,()=>{},profile);
  const report=profile.finish('returned');
  // Real CPU builder/index counts must describe the same published neighborhood.
  assert.equal(report.timingValid,true);assert.equal(report.readyChunks,chunks.length);
  assert.equal(report.builtChunks+report.retainedChunks,chunks.length);
  assert.equal(report.indexedChunks,report.builtChunks);
+ // Independent ordered witness; missing, duplicated or reordered wiring fails.
+ const expected=['roads','nativeGround','roadProjection','buildings','buildingProjection',
+  'signs','props','propProjection','landmarks','landmarkProjection','instances','support','finalize'];
+ assert.deepEqual(profile.boundaries,Array.from({length:report.builtChunks},()=>expected).flat());
+ const meshSum=Object.values(report.meshPhaseMs).reduce((a,b)=>a+b,0);
+ assert.ok(Math.abs(meshSum-report.phaseMs.mesh)<=Math.max(1e-6,report.phaseMs.mesh*1e-9));
+ if(report.builtChunks===0)assert.equal(meshSum,0);
  manager.updateMatrixWorld(true);return report;
 };
 function measure(ownerId=owner.id){

@@ -1,0 +1,97 @@
+/**
+ * R202 local archived CPU measurement; real production builders and collision
+ * with pinned Three/BVH, existing test material substitution and flat 2 m terrain.
+ * No GPU, browser, player entry, or terrain-authority claim. Reproduce from root.
+ */
+import type {ResidentAssetSignature} from '../src/planet/residentAssetSignature.ts';
+import {ChunkConstructionProfile,type ChunkMeshPhase} from '../src/planet/chunkConstructionProfile.ts';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {createHash} from 'node:crypto';
+import * as T from 'three';
+import {NarcoChunk3dManager} from '../src/planet/narcoChunk3dManager.ts';
+import type {LoadedChunkGpu} from '../src/planet/chunkGpuCandidate.ts';
+import {WorldCollisionSystem} from '../src/planet/worldCollisionSystem.ts';
+import {BuildingDoorRuntime} from '../src/planet/buildingDoorRuntime.ts';
+import {RevisionElevationMemo} from '../src/planet/constructionElevationMemo.ts';
+import {ResidentCorridorCache} from '../src/planet/residentCorridorCache.ts';
+import {FloatingOrigin} from '../src/geodesy/floatingOrigin.ts';
+import {geodeticToEcef} from '../src/geodesy/wgs84.ts';
+import {deckTriangleElevation} from '../src/planet/pedestrianDeckSupport.ts';
+import {ChunkRetirementQueue} from '../src/planet/chunkRetirementQueue.ts';
+import {OwnedBufferLedger} from '../src/world/streaming/ownedBufferLedger.ts';
+import {createInfraDebugMaterials} from '../src/planet/chunkDebugOverlayBuilder.ts';
+import {assignRoadOwners} from '../src/planet/chunkRoadOwnership.ts';
+import type {NarcoChunkData} from '../src/world/worldRegistryTypes.ts';
+
+const pack=JSON.parse(fs.readFileSync('public/narco-world/regions/belize/chunk_packs/pack_r8_c5.json','utf8')) as Record<string,NarcoChunkData>;
+const chunk=pack.bz_r89_c58;const lat=(chunk.bounds.minLat+chunk.bounds.maxLat)/2,lon=(chunk.bounds.minLon+chunk.bounds.maxLon)/2;
+const pipeline={getElevationRevision:()=>1,sampleElevation:()=>2};
+const roadMat=new T.MeshBasicMaterial({side:T.DoubleSide}),otherMat=new T.MeshBasicMaterial({side:T.DoubleSide}),baseGeo=new T.BoxGeometry();
+// Use real production geometry/physics; only browser-specific materials and
+// texture generation are substituted, as in chunk-replacement-transaction.ts.
+const manager=Object.assign(Object.setPrototypeOf(new T.Group(),NarcoChunk3dManager.prototype),{
+ pipeline,isSoftwareGl:true,collision:new WorldCollisionSystem(),loaded:new Map<string,LoadedChunkGpu>(),doorRuntime:new BuildingDoorRuntime(),
+ tempQuat:new T.Quaternion(),materials:new Proxy({},{get:(_target,key)=>['asphaltMat','concreteRoadMat','unpavedMat'].includes(String(key))?roadMat:otherMat}),
+ foliage:new Proxy({},{get:(_target,key)=>String(key).endsWith('Mat')?otherMat:baseGeo}),
+ bufferLedger:new OwnedBufferLedger<LoadedChunkGpu>(),debugOptions:{},debugMats:createInfraDebugMaterials(),revision:0,ownershipSignature:'',assetSignatures:new Map<string,ResidentAssetSignature>(),sourceInputs:new Map<string,NarcoChunkData>(),
+ constructionElevation:new RevisionElevationMemo(pipeline),corridorCache:new ResidentCorridorCache(),reconciling:false,
+}) as NarcoChunk3dManager;
+Reflect.set(manager,'retirement',new ChunkRetirementQueue<LoadedChunkGpu>(entry=>Reflect.get(manager,'disposeEntry').call(manager,entry)));
+const loaded=Reflect.get(manager,'loaded') as Map<string,LoadedChunkGpu>;
+const origin=new FloatingOrigin();origin.setOrigin(geodeticToEcef(lat,lon,0));
+// Record the actual boundary calls without mocking any geometry or clock values.
+class BoundaryProfile extends ChunkConstructionProfile {
+ readonly boundaries:ChunkMeshPhase[]=[];
+ override enterMesh(phase:ChunkMeshPhase,now=performance.now()):void{
+  this.boundaries.push(phase);super.enterMesh(phase,now);
+ }
+}
+const reconcile=(chunks:readonly NarcoChunkData[])=>{
+ // Only bypass repository I/O; the same production staging/publication and
+ // owner-selection method performs topology, mesh and collision construction.
+ Reflect.get(manager,'retirement').drain();
+ const profile=new BoundaryProfile();
+ Reflect.get(manager,'reconcileReadyChunks').call(manager,chunks,origin,false,()=>{},profile);
+ const report=profile.finish('returned');
+ // Real CPU builder/index counts must describe the same published neighborhood.
+ assert.equal(report.timingValid,true);assert.equal(report.readyChunks,chunks.length);
+ assert.equal(report.builtChunks+report.retainedChunks,chunks.length);
+ assert.equal(report.indexedChunks,report.builtChunks);
+ // Independent ordered witness; missing, duplicated or reordered wiring fails.
+ const expected=['roads','nativeGround','roadProjection','buildings','buildingProjection',
+  'signs','props','propProjection','landmarks','landmarkProjection','instances','support','finalize'];
+ assert.deepEqual(profile.boundaries,Array.from({length:report.builtChunks},()=>expected).flat());
+ const meshSum=Object.values(report.meshPhaseMs).reduce((a,b)=>a+b,0);
+ assert.ok(Math.abs(meshSum-report.phaseMs.mesh)<=Math.max(1e-6,report.phaseMs.mesh*1e-9));
+ if(report.builtChunks===0)assert.equal(meshSum,0);
+ manager.updateMatrixWorld(true);return report;
+};
+
+// Provide actual CPU canvas rasterization instead of browser document.
+const {Canvas}=await import('/opt/nvm/versions/node/v22.16.0/lib/node_modules/skia-canvas/lib/index.js');
+Object.defineProperty(globalThis,'document',{configurable:true,value:{createElement:(tag:string)=>{assert.equal(tag,'canvas');return new Canvas(1,1);}}});
+const before=JSON.stringify([chunk]);
+try{
+ const cold=reconcile([chunk]);
+ // Digest actual owned geometry attributes, indices, instance matrices and physical records.
+ const entry=loaded.get(chunk.id)!;const digest=createHash('sha256');let vertices=0;
+ const add=(v:unknown)=>digest.update(JSON.stringify(v));
+ for(const g of entry.geometries){
+  for(const key of Object.keys(g.attributes).sort()){
+   const a=g.getAttribute(key);add([key,a.itemSize,a.count,a.normalized,a.array.constructor.name]);
+   digest.update(new Uint8Array(a.array.buffer,a.array.byteOffset,a.array.byteLength));
+   if(key==='position')vertices+=a.count;
+  }
+  if(g.index)digest.update(new Uint8Array(g.index.array.buffer,g.index.array.byteOffset,g.index.array.byteLength));
+  add([g.groups,g.boundingBox,g.boundingSphere]);
+ }
+ for(const node of entry.group.children)if(node instanceof T.InstancedMesh)digest.update(new Uint8Array(node.instanceMatrix.array.buffer,node.instanceMatrix.array.byteOffset,node.instanceMatrix.array.byteLength));
+ add(entry.collisionBundle);add(entry.elevationTrace);add(entry.buildingRecords);add(entry.walkableBridges);add(entry.civilCrossingAudit);add(entry.civilGroundAudit);
+ const physicalDigest=digest.digest('hex');
+ const warm=reconcile([chunk]);
+ assert.equal(cold.builtChunks,1);assert.equal(cold.indexedChunks,1);
+ assert.equal(warm.retainedChunks,1);assert.equal(warm.builtChunks,0);
+ assert.equal(JSON.stringify([chunk]),before);
+ console.log(JSON.stringify({chunk:chunk.id,roads:chunk.roads.length,buildings:chunk.buildings.length,waterways:chunk.waterways.length,pois:chunk.pois.length,naturalAreas:chunk.naturalAreas.length,vertices,physicalDigest,cold,warm}));
+}finally{manager.flushGpuCache();roadMat.dispose();otherMat.dispose();baseGeo.dispose();}

@@ -4,10 +4,11 @@
  * ../src/planet/chunkConstructionProfile.ts; runner scripts/validateGeometry.mjs.
  * Milliseconds and counts; verifies phase accumulation, failure, invalid clock,
  * bounded sealed state. No browser, geometry, world data or actor acceptance.
- * Knowledge r197-entry-profile-audit.md; CHANGELOG pending R199; staged.
+ * R200: deterministic mesh partition, repeated builders and failed cleanup.
+ * Knowledge r197-entry-profile-audit.md, r200-construction-breakdown-audit.md; staged.
  */
 import assert from 'node:assert/strict';
-import {CHUNK_CONSTRUCTION_PHASES,ChunkConstructionProfile} from '../src/planet/chunkConstructionProfile.ts';
+import {CHUNK_CONSTRUCTION_PHASES,CHUNK_MESH_PHASES,ChunkConstructionProfile} from '../src/planet/chunkConstructionProfile.ts';
 
 // Repeat mesh and indexing for two chunks; every interval belongs to one phase.
 const p=new ChunkConstructionProfile(100);
@@ -20,10 +21,11 @@ p.enter('publication',244);p.enter('cleanup',247);
 const r=p.finish('returned',250);
 assert.deepEqual(r,{outcome:'returned',timingValid:true,elapsedMs:150,readyChunks:3,
  retainedChunks:1,builtChunks:2,indexedChunks:2,phaseMs:{prefetch:2,demand:3,context:5,
- topology:20,signature:10,retention:2,mesh:70,accounting:5,index:25,attachment:2,publication:3,cleanup:3}});
+ topology:20,signature:10,retention:2,mesh:70,accounting:5,index:25,attachment:2,publication:3,cleanup:3},
+ meshPhaseMs:Object.fromEntries(CHUNK_MESH_PHASES.map(k=>[k,k==='setup'?70:0]))});
 // Sealed output cannot be mutated through retained profiler calls.
 p.enter('mesh',999);p.builtOne();p.setReady(999);assert.equal(p.finish('failed',1000),r);
-assert.ok(Object.isFrozen(r)&&Object.isFrozen(r.phaseMs));
+assert.ok(Object.isFrozen(r)&&Object.isFrozen(r.phaseMs)&&Object.isFrozen(r.meshPhaseMs));
 // Partial failed build still attributes work; it must never imply actor readiness.
 const failed=new ChunkConstructionProfile(0);failed.setReady(2);failed.enter('mesh',4);
 failed.builtOne();failed.enter('cleanup',24);const f=failed.finish('failed',29);
@@ -39,4 +41,28 @@ for(let i=0;i<10000;i++){many.enter('mesh',time++);many.enter('index',time++);}
 const b=many.finish('returned',time);assert.equal(b.elapsedMs,20000);
 assert.equal(b.phaseMs.mesh,10000);assert.equal(b.phaseMs.index,10000);
 assert.deepEqual(Object.keys(b.phaseMs),[...CHUNK_CONSTRUCTION_PHASES]);
-console.log(JSON.stringify({status:'PASS',phaseCount:CHUNK_CONSTRUCTION_PHASES.length,transitions:20000,invalidClockControls:5,partialFailure:true,sealed:true}));
+// Explicit synthetic clock: every builder resets to setup; outer work is excluded.
+const nested=new ChunkConstructionProfile(0);
+nested.enterMesh('props',1);nested.enter('mesh',2);nested.enterMesh('roads',5);
+nested.enterMesh('roadProjection',11);nested.enter('index',15);
+nested.enterMesh('cleanup',17);nested.enter('mesh',20);nested.enterMesh('buildings',22);
+nested.enterMesh('cleanup',30);const nr=nested.finish('failed',33);
+assert.equal(nr.phaseMs.mesh,26);assert.equal(nr.meshPhaseMs.setup,5);
+assert.equal(nr.meshPhaseMs.roads,6);assert.equal(nr.meshPhaseMs.roadProjection,4);
+assert.equal(nr.meshPhaseMs.buildings,8);assert.equal(nr.meshPhaseMs.cleanup,3);
+assert.equal(nr.phaseMs.index,5);assert.equal(nr.phaseMs.prefetch,2);
+assert.equal(Object.values(nr.meshPhaseMs).reduce((a,b)=>a+b,0),nr.phaseMs.mesh);
+nested.enterMesh('props',999);assert.equal(nested.finish('returned',1000),nr);
+// Every subphase is independently charged on a bounded 15,000-step replay.
+const partition=new ChunkConstructionProfile(0);partition.enter('mesh',0);
+for(let i=0;i<1000;i++)for(const [j,phase] of CHUNK_MESH_PHASES.entries())
+ partition.enterMesh(phase,i*CHUNK_MESH_PHASES.length+j);
+const pr=partition.finish('returned',15000);
+assert.deepEqual(Object.keys(pr.meshPhaseMs),[...CHUNK_MESH_PHASES]);
+assert.equal(pr.phaseMs.mesh,15000);
+for(const ms of Object.values(pr.meshPhaseMs))assert.equal(ms,1000);
+const invalidMesh=new ChunkConstructionProfile(0);invalidMesh.enter('mesh',1);
+invalidMesh.enterMesh('roads',2);invalidMesh.enterMesh('support',1);
+const im=invalidMesh.finish('failed',3);assert.equal(im.timingValid,false);
+assert.equal(im.meshPhaseMs.setup,1);assert.equal(im.phaseMs.mesh,1);
+console.log(JSON.stringify({meshPhases:CHUNK_MESH_PHASES.length,meshTransitions:15000,status:'PASS',phaseCount:CHUNK_CONSTRUCTION_PHASES.length,transitions:20000,invalidClockControls:5,partialFailure:true,sealed:true}));

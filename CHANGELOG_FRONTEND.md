@@ -2,6 +2,14 @@
 
 Companion to [overall release history](CHANGELOG.md) and [backend/engine changelog](CHANGELOG_BACKEND.md). Record only actual shipped or staged changes to playable world assets, rendering, controls, UI, character, vehicles, collision, streaming behavior or other observable mechanics. Each new entry must identify status (staged, deployed, runtime verified, owner accepted), actual affected locations/mechanics and reproducible smoke steps where applicable. Backend-only work must be explicitly labeled, never described as a new visual fix.
 
+## [0.1.149-alpha] — 2026-12-14 (R200–R202)
+
+- Controlled local CPU construction of complete archived Belize City chunk bz_r89_c58 (1,718 buildings, 373 roads) averaged 10.824 to 9.711 seconds over two runs per variant (10.3% reduction); building construction averaged 7.086 to 5.989 seconds. All four physical-output digests matched across 6,094,140 owned vertices, collision/trace/inspection records and other measured data. Flat terrain and CPU material/canvas fixtures, not live gameplay.
+- No verified new visual fix or live player-entry/FPS improvement. Owner-reported slow entry remains open. R199 v0.1.148-alpha passed all 240 hosted geometry suites and is the last verified active deployment at publication.
+- Authenticated exact R199 Git tree and pinned Three/BVH tarballs, reconstructed exact cumulative source. Ten targeted real CPU geometry/engine suites, 69,345 LRU oracle checks plus 10 adaptive controls, 275,000 trace operations, Python diagnostics and packaged-world 5,382 records passed; scoped strict TypeScript passed. Two complete timing pairs; an additional pair did not finish. No full local application typecheck, all-suite pinned run, production build or browser execution.
+- Local TypeScript 5.8.3 execution adapter replaces unavailable pinned tsx only for scoped validation; unchanged hosted validation chain required before deployment. Strict precision, geographical authority, full dependency mapping and owner acceptance remain open. No permanent world asset or dependency-version changes.
+- [Release audit](10-99/knowledge/project_engineering_reference/artifacts/r202-release-audit.md).
+
 ## [0.1.148-alpha] — 2026-12-14 (R197–R199)
 
 - Historical profile-lineage local Chromium reached the player at 190.818 seconds; 172.583 of 185.557 CPU seconds were complete chunk construction. Historical shared-clearance synthetic index construction averaged 389.569 to 117.658 ms. Neither is an end-to-end comparison of the combined release.

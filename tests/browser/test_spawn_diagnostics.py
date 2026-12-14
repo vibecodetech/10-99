@@ -6,7 +6,8 @@ Consumer scripts/ci/runBrowserSmoke.sh; no browser, network or world writes.
 Units: integer ms and counts; deterministic positive/negative fixtures.
 Failure: nonzero unittest exit; knowledge docs/browser-smoke.md.
 R197 imports ConstructionDiagnosticsTest so existing CI invocation covers both parsers.
-Status: candidate CI pending.
+R201 duplicate/escaped-key and invalid JSON constant controls;
+knowledge r201-diagnostic-admission-audit.md. Status: staged.
 """
 import json
 import unittest
@@ -22,6 +23,18 @@ class SpawnDiagnosticsTest(unittest.TestCase):
         # Extra fields may contain private data; never relay them.
         self.assertEqual(parse_spawn_phase(PREFIX + json.dumps(
             dict(self.record, secret="must not appear"))), self.record)
+
+    def test_ambiguous_json(self):
+        # Reject duplicate decoded fields anywhere in the bounded input object.
+        raw = json.dumps(self.record)
+        for bad in ('{"event":"failure",' + raw[1:],
+                    raw.replace('"generation": 1', '"generation": 2,"generati\\u006fn": 1'),
+                    raw[:-1] + ',"unused":{"x":0,"x":1}}',
+                    raw[:-1] + ',"unused":NaN}'):
+            with self.subTest(bad=bad):
+                self.assertNotEqual(bad, raw)
+                self.assertIsNone(parse_spawn_phase(PREFIX + bad))
+        self.assertEqual(parse_spawn_phase(PREFIX + raw), self.record)
 
     def test_invalid(self):
         for message in ("unrelated", PREFIX+"{", PREFIX+"[]", PREFIX+"x"*2000,

@@ -64,7 +64,9 @@
  * KB r195-resident-signature-audit.md, r196-release-audit.md. No change to physical admission order.
  * R197: optional destination-only CPU phase timing via chunkConstructionProfile.ts;
  * no logging/callbacks inside physical publication. Tests chunk-construction-profile.ts.
- * KB r197-entry-profile-audit.md; R196 hosted PASS, R197 staged/browser unverified.
+ * KB r197-entry-profile-audit.md; R199 hosted PASS, live timing unverified.
+ * R200 forwards optional profile to detached candidate builder; no normal-frame
+ * timing allocation or change to publication. KB r200-construction-breakdown-audit.md.
  */
 
 import * as THREE from 'three';
@@ -391,7 +393,7 @@ export class NarcoChunk3dManager extends THREE.Group {
           profile?.enter('mesh');
           const entry=this.buildChunkGpu(chunk,corridors.get(chunk.id),
             id=>roadOwners.get(id)===chunk.id,key=>junctionOwners.get(key)===chunk.id,
-            id=>waterOwners.get(id)===chunk.id,civilEvidence,roadBuildings,residentAccessRoadsForChunk(chunk,accessRoads));
+            id=>waterOwners.get(id)===chunk.id,civilEvidence,roadBuildings,residentAccessRoadsForChunk(chunk,accessRoads),profile);
           staged.push(entry);profile?.builtOne();profile?.enter('accounting');
           this.bufferLedger.set(entry,'staged',collectChunkBuffers(entry));
           this.applyDebugOverlaysToEntry(entry);

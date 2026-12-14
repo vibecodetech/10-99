@@ -4,13 +4,14 @@ Purpose: expose bounded structured timing from spawnPreparation.ts in CI logs.
 Responsibilities: parse exact marker, validate types/enums, project safe fields.
 Non-responsibilities: raw console forwarding, player control, failure decisions.
 Layer: engineering evidence; no persistent state, IO or network.
-Depends on json; consumer evidence.py; test_spawn_diagnostics.py.
+Depends on diagnostic_json.py; consumer evidence.py; test_spawn_diagnostics.py.
 Units: integer generation, chunk count, elapsed milliseconds.
 Contract: never return arbitrary strings, extra keys or invalid numerics.
 Failures: invalid record returns None; underlying raw artifact stays unchanged.
-Knowledge: docs/browser-smoke.md, continuous-repair-loop.md; candidate CI pending.
+Knowledge: docs/browser-smoke.md, continuous-repair-loop.md,
+r201-diagnostic-admission-audit.md. R201 shared strict JSON admission; staged.
 """
-import json
+from diagnostic_json import decode_diagnostic_object
 
 PREFIX = "SPAWN_PREPARATION_PHASE "
 EVENTS = {"begin", "load_ready", "construct_begin", "construct_end", "failure", "cancelled"}
@@ -19,13 +20,8 @@ REASONS = {"none", "deadline", "chunk_unavailable", "exception", "superseded"}
 
 def parse_spawn_phase(message):
     # Only exact structured records qualify; unrelated console text is never printed.
-    if not isinstance(message, str) or not message.startswith(PREFIX) or len(message) > 1024:
-        return None
-    try:
-        data = json.loads(message[len(PREFIX):])
-    except (ValueError, RecursionError):
-        return None
-    if not isinstance(data, dict):
+    data = decode_diagnostic_object(message, PREFIX, 1024)
+    if data is None:
         return None
     fields = {"event": EVENTS, "phase": PHASES, "reason": REASONS}
     result = {}

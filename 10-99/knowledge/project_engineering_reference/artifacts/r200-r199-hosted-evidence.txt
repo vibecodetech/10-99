@@ -1,0 +1,19 @@
+R199 exact Cloudflare build verification — observed 2026-12-14
+Build d1f69776-92df-49b1-bcf4-2a6367396f31; outcome success, status stopped, SHA 887b0fa7924ab4d07b3bbbe0d33e313d601389b5, stopped 2026-12-14T17:14:03.521Z.
+Deployment f9d5422a-b48c-4981-bda4-fb89dbd88e27; version 47d46b7d-c194-4375-926d-c4e91fdc63cd at 100%, created 2026-12-14T17:13:58.875704Z.
+Selected exact log lines (full API response truncated; no assertion of complete log):
+> npm ci --no-audit --no-fund && npm run validate && node scripts/preparePagesRelease.mjs
+> node scripts/validateKnowledgePaths.mjs && node scripts/validateReleaseVersion.mjs && npm run lint && npm run test:unit && npm run test:world && npm run test:geometry && npm run build
+Knowledge path PASS: 10-99/knowledge
+Release version PASS: 0.1.148-alpha
+> tsc --noEmit
+> 10-99@0.1.148-alpha test:unit
+Verified packaged world: 6 artifact files, 5382 chunk records; failures=0
+=== urban-detail-repair ===
+=== chunk-construction-profile ===
+=== resident-building-road-context ===
+Geometry regressions: 240/240 passed
+> vite build
+Pages release checks PASS: {"name":"10-99","version":"0.1.148-alpha","commit":"887b0fa7924ab4d07b3bbbe0d33e313d601389b5","branch":"engineering/smoke-remediation","worldFiles":104,"worldManifestSha256":"a1cf73202d364beb3e5824bafd7a06a698b34f42471ac67dc1dba0c5c39b4137","productionFiles":157,"largestAssetBytes":13225198}
+Deployed 10-99 triggers (1.52 sec)
+Current Version ID: 47d46b7d-c194-4375-926d-c4e91fdc63cd

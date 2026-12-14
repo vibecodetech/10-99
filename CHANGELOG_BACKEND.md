@@ -2,6 +2,15 @@
 
 Companion to [overall release history](CHANGELOG.md) and [player-visible changelog](CHANGELOG_FRONTEND.md). This ledger includes offline construction, native engine, simulation, persistence, networking and validation changes. Internal improvements do not establish visual or physical acceptance. Staged entries are not deployed.
 
+## [0.1.149-alpha] — 2026-12-14 (R200–R202)
+
+- R200: partition complete CPU chunk construction into 15 bounded subphases without changing physical construction order, aggregate timing or ordinary-frame profiler allocation.
+- R201: share strict JSON admission across both browser diagnostic streams; reject duplicate decoded keys, non-JSON constants, inconsistent partial timing and impossible successful zero-build reports.
+- R202: reduce exact elevation-cache allocation by storing singleton latitude rows directly and promoting only for distinct longitudes. Preserve the exact coordinate key, LRU order, capacity, invalidation and source-evaluation contracts.
+- Authenticated exact R199 Git tree and pinned Three/BVH tarballs, reconstructed exact cumulative source. Ten targeted real CPU geometry/engine suites, 69,345 LRU oracle checks plus 10 adaptive controls, 275,000 trace operations, Python diagnostics and packaged-world 5,382 records passed; scoped strict TypeScript passed. Two complete timing pairs; an additional pair did not finish. No full local application typecheck, all-suite pinned run, production build or browser execution.
+- Local TypeScript 5.8.3 execution adapter replaces unavailable pinned tsx only for scoped validation; unchanged hosted validation chain required before deployment. Strict precision, geographical authority, full dependency mapping and owner acceptance remain open. No permanent world asset or dependency-version changes.
+- [Release audit](10-99/knowledge/project_engineering_reference/artifacts/r202-release-audit.md).
+
 ## [0.1.148-alpha] — 2026-12-14 (R197–R199)
 
 - R197: add bounded CPU construction phase profiling to destination preparation, with separate browser diagnostics and no change to physical publication or actor admission rules.

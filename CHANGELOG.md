@@ -1,5 +1,16 @@
 # 10-99 game changelog
 
+## [0.1.149-alpha] — 2026-12-14
+
+- R200: partition complete CPU chunk construction into 15 bounded subphases without changing physical construction order, aggregate timing or ordinary-frame profiler allocation.
+- R201: share strict JSON admission across both browser diagnostic streams; reject duplicate decoded keys, non-JSON constants, inconsistent partial timing and impossible successful zero-build reports.
+- R202: reduce exact elevation-cache allocation by storing singleton latitude rows directly and promoting only for distinct longitudes. Preserve the exact coordinate key, LRU order, capacity, invalidation and source-evaluation contracts.
+- Controlled local CPU construction of complete archived Belize City chunk bz_r89_c58 (1,718 buildings, 373 roads) averaged 10.824 to 9.711 seconds over two runs per variant (10.3% reduction); building construction averaged 7.086 to 5.989 seconds. All four physical-output digests matched across 6,094,140 owned vertices, collision/trace/inspection records and other measured data. Flat terrain and CPU material/canvas fixtures, not live gameplay.
+- No verified new visual fix or live player-entry/FPS improvement. Owner-reported slow entry remains open. R199 v0.1.148-alpha passed all 240 hosted geometry suites and is the last verified active deployment at publication.
+- Authenticated exact R199 Git tree and pinned Three/BVH tarballs, reconstructed exact cumulative source. Ten targeted real CPU geometry/engine suites, 69,345 LRU oracle checks plus 10 adaptive controls, 275,000 trace operations, Python diagnostics and packaged-world 5,382 records passed; scoped strict TypeScript passed. Two complete timing pairs; an additional pair did not finish. No full local application typecheck, all-suite pinned run, production build or browser execution.
+- Local TypeScript 5.8.3 execution adapter replaces unavailable pinned tsx only for scoped validation; unchanged hosted validation chain required before deployment. Strict precision, geographical authority, full dependency mapping and owner acceptance remain open. No permanent world asset or dependency-version changes.
+- [Release audit](10-99/knowledge/project_engineering_reference/artifacts/r202-release-audit.md).
+
 ## [0.1.148-alpha] — 2026-12-14
 
 - R197: add bounded CPU construction phase profiling to destination preparation, with separate browser diagnostics and no change to physical publication or actor admission rules.

@@ -8,7 +8,9 @@
  * Invariants: retain exact key semantics, LRU order, count and row/link ownership;
  * invalid inputs fail explicitly. Reference tests include signed zero, extreme
  * finite values, adjacent doubles, replacement, clear, eviction and revision.
- * Knowledge r191-release-audit.md; CHANGELOG pending R193. Candidate CPU test.
+ * R202 verifies singleton/promoted rows and owner eviction without changing
+ * the independent string-key oracle. KB r191-release-audit.md, r202-release-audit.md.
+ * CHANGELOG v0.1.149-alpha; scoped CPU regression.
  */
 import assert from 'node:assert/strict';
 import {ConstructionCoordinateLru} from '../src/planet/constructionCoordinateLru.ts';
@@ -36,14 +38,25 @@ for(const capacity of [1,2,7,32,128]){
   // Independently inspect storage membership: every linked entry is also in
   // exactly one row, no empty rows or orphaned links survive eviction/clear.
   type Entry={lat:number;lon:number;value:number;older:Entry|null;newer:Entry|null};
-  const internals=cache as unknown as {rows:Map<number,Map<number,Entry>>;oldest:Entry|null;newest:Entry|null};
+  const internals=cache as unknown as {rows:Map<number,Entry|Map<number,Entry>>;oldest:Entry|null;newest:Entry|null};
   const order:string[]=[];let prior:Entry|null=null;
-  for(let e=internals.oldest;e;e=e.newer){assert.equal(e.older,prior);assert.equal(internals.rows.get(e.lat)?.get(e.lon),e);order.push(e.lat+':'+e.lon);assert.ok(order.length<=capacity);prior=e;}
+  for(let e=internals.oldest;e;e=e.newer){assert.equal(e.older,prior);const row=internals.rows.get(e.lat);assert.equal(row instanceof Map?row.get(e.lon):row,e);order.push(e.lat+':'+e.lon);assert.ok(order.length<=capacity);prior=e;}
   assert.equal(internals.newest,prior);assert.deepEqual(order,[...reference.keys()]);
   assert.equal(cache.size,reference.size);assert.ok(cache.size<=capacity);
-  assert.equal([...internals.rows.values()].reduce((n,row)=>{assert.ok(row.size>0);return n+row.size;},0),cache.size);checks++;
+  assert.equal([...internals.rows.values()].reduce((n,row)=>{if(row instanceof Map){assert.ok(row.size>0);return n+row.size;}return n+1;},0),cache.size);checks++;
  }
 }
+// Explicit representation and eviction witnesses complement the independent oracle.
+const adaptive=new ConstructionCoordinateLru(2);
+const rows=Reflect.get(adaptive,'rows') as Map<number,unknown>;
+adaptive.set(-0,1,11);assert.ok(!(rows.get(0) instanceof Map));
+adaptive.set(0,2,22);assert.ok(rows.get(0) instanceof Map);
+assert.equal(adaptive.get(0,1),11);adaptive.set(1,3,33);
+assert.equal(adaptive.get(0,2),undefined);assert.equal(adaptive.get(-0,1),11);
+adaptive.set(0,4,44);assert.equal(adaptive.get(1,3),undefined);assert.equal(adaptive.get(0,4),44);
+const single=new ConstructionCoordinateLru(1);single.set(2,1,1);single.set(2,2,2);
+assert.equal(single.get(2,1),undefined);assert.equal(single.get(2,2),2);
+assert.ok(!(Reflect.get(single,'rows').get(2) instanceof Map));
 // Invalid input and capacity controls must fail rather than silently drop data.
 for(const n of [0,-1,.5,Infinity,NaN,Number.MAX_SAFE_INTEGER+1])assert.throws(()=>new ConstructionCoordinateLru(n));
 const cache=new ConstructionCoordinateLru(1);assert.throws(()=>cache.get(NaN,0));assert.throws(()=>cache.set(0,Infinity,1));assert.throws(()=>cache.set(0,0,NaN));assert.equal(cache.size,0);
@@ -54,4 +67,4 @@ const memo=new RevisionElevationMemo({getElevationRevision:()=>revision,sampleEl
 assert.ok(Object.is(memo.sampleElevation(0,-0),-0));assert.ok(Object.is(memo.sampleElevation(-0,0),-0));assert.equal(calls,1);
 revision++;invalid=true;assert.throws(()=>memo.sampleElevation(0,0));assert.equal(memo.size,0);
 invalid=false;assert.equal(memo.sampleElevation(0,0),1);assert.equal(calls,3);assert.equal(memo.size,1);
-console.log(JSON.stringify({status:'PASS',operationControls:checks,capacities:5,invalidControls:9,revisionControls:7}));
+console.log(JSON.stringify({status:'PASS',operationControls:checks,capacities:5,adaptiveControls:10,invalidControls:9,revisionControls:7}));

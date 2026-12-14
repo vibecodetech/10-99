@@ -1,0 +1,28 @@
+R201 archived independent producer replay procedure (synthetic clock, no geometry).
+From exact recovered R200 profiler + R201 parsers, save as r201-producer-replay.mjs in repo root:
+import {ChunkConstructionProfile,CHUNK_MESH_PHASES} from './src/planet/chunkConstructionProfile.ts';
+for(let i=0;i<1500;i++){
+ const p=new ChunkConstructionProfile(0);let t=1;
+ const kind=i%3, invalid=i%2===0;
+ p.setReady(2);p.setRetained(kind===0?2:1);p.enter('retention',t++);
+ if(kind!==0){
+  p.enter('mesh',t++);
+  for(const phase of CHUNK_MESH_PHASES.slice(1,kind===1?-1:8))p.enterMesh(phase,t+=1+i%17);
+  if(kind===1){p.builtOne();p.enter('index',t++);p.indexedOne();}
+  else p.enterMesh('cleanup',t++);
+ }
+ p.enter('cleanup',t++);
+ if(invalid)p.enter('cleanup',t-2);
+ console.log(JSON.stringify(p.finish(kind===2?'failed':'returned',t+1)));
+}
+Run node --experimental-transform-types r201-producer-replay.mjs > producer.jsonl.
+PYTHONPATH=tests/browser python:
+import json
+from pathlib import Path
+from construction_diagnostics import PREFIX,parse_construction_profile
+for line in Path('producer.jsonl').read_text().splitlines():
+    record=json.loads(line)
+    assert parse_construction_profile(PREFIX+line)==record
+    assert parse_construction_profile(PREFIX+'{"outcome":"failed",'+line[1:]) is None
+    assert parse_construction_profile(PREFIX+json.dumps(dict(record,elapsedMs=record['elapsedMs']+1))) is None
+Historical R197 report separately checked unchanged. This is a synthetic producer/consumer integrity replay, not a real player or geometry test.
