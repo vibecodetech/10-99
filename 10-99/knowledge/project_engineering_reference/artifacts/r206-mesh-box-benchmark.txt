@@ -1,0 +1,14 @@
+R206 isolated box emitter replay; historical R202 pushColoredBox profile motivated the allocation-site change. Exact baseline source 6e85ec29cc10047ac70ed1cbeac3b49c87ca9a6f, candidate 3ad3c437ec08044da8c895a47743cf25cf8afca1, quad f27a6092a03e6dfcd32f26a2cf703a19bc769e84. Use connector V8 explicit type/import stripping, Date.now, no GPU. First exploratory 4099 fixed cases, 8 blocks/run, six pairs; old [361,328,350,330,338,372], candidate [293,288,291,292,310,304] ms. Initial 1352670 numeric comparisons all Object.is equal. Final repeat 6 blocks/run, 24594 boxes/run, six alternating pairs, warmup once each. old [251,251,252,245,256,252], candidate [210,202,202,198,210,214] ms. Mean 251.16666666666666 -> 206ms (17.982747179827474% lower). Compare every emitted buffer value to frozen baseline after each timed block, 113624280 comparisons including warmup. Coarse clock, uncontrolled GC; no whole-scene inference.
+
+Reproduction harness (JS, import original/candidate as distinct modules; connector replay strips types/imports and injects exact quad function):
+let seed=0xa2040b11;
+const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+let rows=[];
+for(let i=0;i<4096;i++){let angle=rand()*Math.PI*2;rows.push([rand()*3000-1500,rand()*60-10,rand()*3000-1500,Math.cos(angle),Math.sin(angle),.05+rand()*15,.05+rand()*20,.05+rand()*15,rand(),rand(),rand()]);}
+rows.push([0,-0,-0,1,-0,0,0,0,0,0,0],[-0,0,0,-0,1,2,3,4,.1,.2,.3],[1e12,1e12,-1e12,0,1,1e-6,1e-6,1e-6,1,1,1]);
+const emit=m=>{let out=m.createPosNormUvColBuf();for(let row of rows)m.pushColoredBox(out,...row);return out};
+let reference=emit(a);let checks=0;
+const compare=out=>{for(let k of Object.keys(reference)){if(out[k].length!==reference[k].length)throw Error("length");for(let i=0;i<out[k].length;i++){if(!Object.is(out[k][i],reference[k][i]))throw Error("value mismatch");checks++;}}};
+function run(m){let elapsed=0;for(let i=0;i<6;i++){let start=Date.now();let out=emit(m);elapsed+=Date.now()-start;compare(out);}return elapsed}
+run(a);run(b);let times={old:[],candidate:[]};for(let i=0;i<6;i++)for(let name of (i%2?["candidate","old"]:["old","candidate"]))times[name].push(run(name==="old"?a:b));
+console.log({times,checks});

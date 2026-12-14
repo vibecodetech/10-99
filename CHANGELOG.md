@@ -1,5 +1,13 @@
 # 10-99 game changelog
 
+## [0.1.151-alpha] — 2026-12-14
+
+- R206 removes temporary corner arrays and a closure from oriented box construction while retaining five exposed faces.
+- R207 derives sloped disk normals from the emitted fan triangles. R208 computes a separate normal per quad triangle and isolates collapsed faces.
+- Sloped disks and bent panels now use their actual face directions for lighting. The same rule covers curb, road, building and tapered landmark meshes using the shared builders.
+- Triangle positions, UVs, asset versions and collision rules are unchanged. Player-visible quality, loading time and frame rate still require independent smoke testing.
+- [Release audit](10-99/knowledge/project_engineering_reference/artifacts/r208-release-audit.md).
+
 ## [0.1.150-alpha] — 2026-12-14
 
 - R203: reject contradictory spawn diagnostic event, phase and reason combinations; preserve the raw console artifacts and distinguish evidence from player admission.

@@ -11,14 +11,20 @@
  * createPosNormUvColBuf, pushQuadUV, pushColoredQuadUV, pushDisk, pushRingBand,
  * pushCylinderPillar, pushTaperedCylinder, pushColoredTaperedCylinder, pushBox,
  * pushColoredBox. Local metres; unit vectors and dimensionless UV/RGB.
- * Invariants: exact former chunkGeometryUtils numeric implementation retained;
+ * Invariants: legacy positions, UVs and winding retained; sloped fan normals
+ * follow their actual triangle planes (R207);
  * CCW outward normals; deterministic append only; no source/scene state.
  * Invalid dimensions remain the responsibility of validated callers; degenerate
- * faces retain the prior zero-normal behavior, not silent physical admission.
+ * quad triangles use zero normals and degenerate fans retain +Y. See r208-map.md.
  * Tests: tests/building-entry-vertical-access.ts, building-entry-contact-coverage.ts,
  * building-entry-plan-contract.ts, building-entry-side-contact.ts, building-foundation-skirt.ts.
  * Knowledge: 10-99/knowledge/project_engineering_reference/artifacts/consolidated-repair-working.md;
- * CHANGELOG.md. R40 candidate, numeric extraction; full GPU validation pending.
+ * R206: scalar oriented-box corners preserve the legacy five open-bottom faces,
+ * exact operation order and append contract; no closure or corner arrays.
+ * Tests: tests/mesh-box-buffer-parity.ts; KB r206-mesh-box-audit.md.
+ * R207: correct sloped disk face normals without altering geometry positions.
+ * Tests: tests/mesh-disk-normal-parity.ts; KB r207-disk-normal-audit.md.
+ * CHANGELOG.md. Integrated R208; full hosted geometry and GPU validation pending.
  */
 import {pushQuadUV,type PosNormUvBuf} from './meshQuadBuffer.ts';
 export {pushQuadUV,type PosNormUvBuf} from './meshQuadBuffer.ts';
@@ -53,7 +59,8 @@ export function pushColoredQuadUV(
 
 /**
  * Emits a horizontal circular fan disk centered at `(cx, y, cz)` with radius `r`,
- * optionally domed by `domeRise` at the center. Strictly `+Y` CCW from above.
+ * optionally domed by `domeRise` at the center. CCW from above; flat disks
+ * retain +Y normals, sloped triangles use their actual outward unit normals.
  */
 export function pushDisk(
   buf: PosNormUvBuf,
@@ -74,9 +81,24 @@ export function pushDisk(
     const x1 = cx + Math.cos(a1) * radius;
     const z1 = cz + Math.sin(a1) * radius;
 
-    // Counter-clockwise from above (+Y normal)
+    // Counter-clockwise from above. Use the actual emitted coordinates, not
+    // an idealized cone, so rounding and the finite chord are represented.
     buf.pos.push(cx, cy, cz, x1, y, z1, x0, y, z0);
-    buf.norm.push(0, 1, 0, 0, 1, 0, 0, 1, 0);
+    let nx = 0, ny = 1, nz = 0;
+    if (cy !== y) {
+      const ux = x1 - cx, uy = y - cy, uz = z1 - cz;
+      const vx = x0 - cx, vz = z0 - cz;
+      const tx = uy * vz - uz * uy;
+      const ty = uz * vx - ux * vz;
+      const tz = ux * uy - uy * vx;
+      const len = Math.hypot(tx, ty, tz);
+      // Preserve the historical upward normal for degenerate fans; callers
+      // remain responsible for valid finite source dimensions.
+      if (len > 0 && Number.isFinite(len)) {
+        nx = tx / len; ny = ty / len; nz = tz / len;
+      }
+    }
+    buf.norm.push(nx, ny, nz, nx, ny, nz, nx, ny, nz);
     buf.uv.push(
       0.5, 0.5,
       0.5 + Math.cos(a1) * radius * uvScale, 0.5 + Math.sin(a1) * radius * uvScale,
@@ -202,7 +224,8 @@ export function pushColoredTaperedCylinder(
 }
 
 /**
- * Emits an oriented 3D rectangular prism centered at `(cx, cy, cz)` aligned
+ * Emits the five exposed faces (no bottom) of an oriented rectangular prism
+ * centered at `(cx, cy, cz)` aligned
  * with forward unit vector `(dx, dz)`.
  */
 export function pushBox(
@@ -222,34 +245,34 @@ export function pushBox(
   const hh = height * 0.5;
   const hl = length * 0.5;
 
-  const p = (sw: number, sh: number, sl: number): [number, number, number] => [
-    cx + nx * hw * sw + dx * hl * sl,
-    cy + hh * sh,
-    cz + nz * hw * sw + dz * hl * sl,
-  ];
-  const fbl = p(-1, -1, -1);
-  const fbr = p(1, -1, -1);
-  const ftl = p(-1, 1, -1);
-  const ftr = p(1, 1, -1);
-  const bbl = p(-1, -1, 1);
-  const bbr = p(1, -1, 1);
-  const btl = p(-1, 1, 1);
-  const btr = p(1, 1, 1);
+  // Opposite-height vertices share the same horizontal coordinates. Keep
+  // the original arithmetic order (including signed zero) without eight
+  // temporary corner arrays or a per-box closure.
+  const flx = cx + nx * hw * -1 + dx * hl * -1;
+  const flz = cz + nz * hw * -1 + dz * hl * -1;
+  const frx = cx + nx * hw * 1 + dx * hl * -1;
+  const frz = cz + nz * hw * 1 + dz * hl * -1;
+  const blx = cx + nx * hw * -1 + dx * hl * 1;
+  const blz = cz + nz * hw * -1 + dz * hl * 1;
+  const brx = cx + nx * hw * 1 + dx * hl * 1;
+  const brz = cz + nz * hw * 1 + dz * hl * 1;
+  const bottom = cy + hh * -1;
+  const top = cy + hh * 1;
 
   const uvL = Math.max(0.2, length * 0.25);
   const uvH = Math.max(0.2, height * 0.25);
   const uvW = Math.max(0.2, width * 0.25);
 
   // Top (+Y)
-  pushQuadUV(buf, ftl[0], ftl[1], ftl[2], ftr[0], ftr[1], ftr[2], btr[0], btr[1], btr[2], btl[0], btl[1], btl[2], 0, 0, uvW, uvL);
+  pushQuadUV(buf, flx, top, flz, frx, top, frz, brx, top, brz, blx, top, blz, 0, 0, uvW, uvL);
   // Left (-n)
-  pushQuadUV(buf, fbl[0], fbl[1], fbl[2], ftl[0], ftl[1], ftl[2], btl[0], btl[1], btl[2], bbl[0], bbl[1], bbl[2], 0, 0, uvH, uvL);
+  pushQuadUV(buf, flx, bottom, flz, flx, top, flz, blx, top, blz, blx, bottom, blz, 0, 0, uvH, uvL);
   // Right (+n)
-  pushQuadUV(buf, bbr[0], bbr[1], bbr[2], btr[0], btr[1], btr[2], ftr[0], ftr[1], ftr[2], fbr[0], fbr[1], fbr[2], 0, 0, uvH, uvL);
+  pushQuadUV(buf, brx, bottom, brz, brx, top, brz, frx, top, frz, frx, bottom, frz, 0, 0, uvH, uvL);
   // Front (-d)
-  pushQuadUV(buf, fbr[0], fbr[1], fbr[2], ftr[0], ftr[1], ftr[2], ftl[0], ftl[1], ftl[2], fbl[0], fbl[1], fbl[2], 0, 0, uvH, uvW);
+  pushQuadUV(buf, frx, bottom, frz, frx, top, frz, flx, top, flz, flx, bottom, flz, 0, 0, uvH, uvW);
   // Back (+d)
-  pushQuadUV(buf, bbl[0], bbl[1], bbl[2], btl[0], btl[1], btl[2], btr[0], btr[1], btr[2], bbr[0], bbr[1], bbr[2], 0, 0, uvH, uvW);
+  pushQuadUV(buf, blx, bottom, blz, blx, top, blz, brx, top, brz, brx, bottom, brz, 0, 0, uvH, uvW);
 }
 
 /**

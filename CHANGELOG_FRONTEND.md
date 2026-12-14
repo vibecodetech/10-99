@@ -2,6 +2,12 @@
 
 Companion to [overall release history](CHANGELOG.md) and [backend/engine changelog](CHANGELOG_BACKEND.md). Record only actual shipped or staged changes to playable world assets, rendering, controls, UI, character, vehicles, collision, streaming behavior or other observable mechanics. Each new entry must identify status (staged, deployed, runtime verified, owner accepted), actual affected locations/mechanics and reproducible smoke steps where applicable. Backend-only work must be explicitly labeled, never described as a new visual fix.
 
+## [0.1.151-alpha] — 2026-12-14 (R206–R208)
+
+- Sloped disks and bent panels now use their actual face directions for lighting. The same rule covers curb, road, building and tapered landmark meshes using the shared builders.
+- Triangle positions, UVs, asset versions and collision rules are unchanged. Player-visible quality, loading time and frame rate still require independent smoke testing.
+- [Release audit](10-99/knowledge/project_engineering_reference/artifacts/r208-release-audit.md).
+
 ## [0.1.150-alpha] — 2026-12-14 (R203–R205)
 
 - Final R205 isolated 200,000-query benchmark (1,718 synthetic footprints, eight pairs) averaged 106.523 to 57.702 ms versus R202, 45.83% lower query time with identical result bytes. Actual archived Belize City 1,718-building replay: 120,616 queries and 120,616 reverse-order comparisons matched.

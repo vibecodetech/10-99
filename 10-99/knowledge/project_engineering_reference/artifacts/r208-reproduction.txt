@@ -1,0 +1,134 @@
+
+=== rec/RECOVERY.txt ===
+10-99 R207 scoped native geometry recovery
+Published R205 SHA 009fff95ce06684e1a64f69c9d3dfc1f46857e6e
+R206 staging tree 68dea2ad5bd423beeed346e8e45acc733a6dfd93
+R207 cumulative staging tree e4882a9e3ae76b7c54c76f8dc0ea79c096db8125
+R207 final primitive 4620a323614e0b5d4f36bc004048735f1eb61c5f
+R207 disk regression f9791f1ee5b998df9e7515d9aad5428e4fd6d5ff
+R206 box regression e8a03a788a94f0cd9bffb4e61ea7b017be5f41d8
+R207 runner (GitHub tree only) 4fff3b1fe85c9cb0c0c142c111684324a4c04b5b
+Not a full checkout. Native Node 22.16.0 and tsc 5.8.3 scoped source checks only. All 243 suites/full archive scene/browser NOT RUN.
+Run node --experimental-strip-types --disable-warning=ExperimentalWarning tests/mesh-box-buffer-parity.ts and tests/mesh-disk-normal-parity.ts separately. Benchmark: node --experimental-strip-types --disable-warning=ExperimentalWarning --expose-gc box-bench.mjs.
+
+
+=== rec/SHA256SUMS.txt ===
+3443e01ddf1467dc5772470d2ab2fc5e4084daf708acac13a761178fd5aa5c87  RECOVERY.txt
+7876df87956019f214a548d5648a10a70247b9ed2d9921a908e3fba5c2c4cecf  src/planet/meshPrimitiveBuffers.ts
+32dfe174b69db6a08a1cdf25450dfe479d51db4f7304c8a35347ffb82252345e  src/planet/meshPrimitiveBuffers.r205.ts
+0ad307e18d794862d7eabca1a0d8043ee6ed07562098f5a9ec84e606b3cac135  src/planet/meshPrimitiveBuffers.r206.ts
+9b5b3d05ea69245db93bb2ba8d269573a3bc75a29dc588b6b2c917e26f8a192e  src/planet/meshQuadBuffer.ts
+10b03ff895bde8ad5e0a0790323fffee3861421be9bc723d7bbec6a6770d8103  tests/mesh-box-buffer-parity.ts
+e1315cf9c4084d6632f67dfea36cb8272c8e46d0194767a93eaa615aa0f2a4d3  tests/mesh-disk-normal-parity.ts
+e2357bb032f9558d7875013d6d319aba48246d1ebc0c380d17ee6202b5a40fae  box-bench.mjs
+f9bd0879f51ba59b9c4ca9fe4fcc4cb80198516971c0f5ef2f045d49b13347e1  box-bench.txt
+ccc80d6667a06267a73a732e0f691b1c2b35a4c9105130f4be7d2a327585b828  baseline-disk.txt
+00d359084a549585b32e7ac20953908245e9c790fe108ac2d47b4d659fdf712b  final-validation.txt
+
+
+=== adapter.mjs ===
+// Local Node 24 validation adapter, no project writes. Only erase imports from type-only modules.
+import { registerHooks,stripTypeScriptTypes } from 'node:module';
+import {readFileSync} from 'node:fs';
+registerHooks({load(url,ctx,next){
+ if(!url.endsWith('.ts')||!url.startsWith('file:'))return next(url,ctx);
+ const src=readFileSync(new URL(url),'utf8').replace(/import\s*\{[^}]+\}\s*from\s*['"]([^'"]*\/types\.ts)['"];?/g,(all,path)=>{
+ const target=readFileSync(new URL(path,url),'utf8');
+ if(/^export (?!type |interface )/m.test(target))return all;
+ return '';
+ });
+ return {shortCircuit:true,format:'module',source:stripTypeScriptTypes(src,{mode:'transform'})};
+}});
+
+
+=== adapter3.mjs ===
+// Local Node 24 validation adapter, no project writes. Only erase imports from type-only modules.
+import { registerHooks,stripTypeScriptTypes } from 'node:module';
+import {readFileSync} from 'node:fs';
+registerHooks({load(url,ctx,next){
+ if(!url.endsWith('.ts')||!url.startsWith('file:'))return next(url,ctx);
+ const src=readFileSync(new URL(url),'utf8')
+ .replace(/import\s*\{[^}]+\}\s*from\s*['"]\.\/(terrainTile|signageFactory)\.ts['"]/g,s=>s.replace(/\b(BuiltTerrainTile|TerrainTileKey|SignageResourceBag)\b/g,'type $1').replaceAll('type type ','type ')).replace(/import\s*\{[^}]+\}\s*from\s*['"]([^'"]*\/types\.ts)['"];?/g,(all,path)=>{
+ const target=readFileSync(new URL(path,url),'utf8');
+ if(/^export (?!type |interface )/m.test(target))return all;
+ return '';
+ });
+ return {shortCircuit:true,format:'module',source:stripTypeScriptTypes(src,{mode:'transform'})};
+}});
+
+
+=== rec/newbench.mjs ===
+/** R207 engineering benchmark, exact R205 and R207 primitive modules; no scene or asset writes. */
+import * as a from './src/planet/meshPrimitiveBuffers.r205.ts';
+import * as b from '../vibecodetech-10-99-887b0fa/src/planet/meshPrimitiveBuffers.ts';
+import assert from 'node:assert/strict';
+let seed=0xa2040b11;
+const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+let rows=[];
+for(let i=0;i<4096;i++){let angle=rand()*Math.PI*2;rows.push([rand()*3000-1500,rand()*60-10,rand()*3000-1500,Math.cos(angle),Math.sin(angle),.05+rand()*15,.05+rand()*20,.05+rand()*15,rand(),rand(),rand()]);}
+rows.push([0,-0,-0,1,-0,0,0,0,0,0,0],[-0,0,0,-0,1,2,3,4,.1,.2,.3],[1e12,1e12,-1e12,0,1,1e-6,1e-6,1e-6,1,1,1]);
+const emit=m=>{let out=m.createPosNormUvColBuf();for(let row of rows)m.pushColoredBox(out,...row);return out};
+let reference=emit(a);let checks=0;
+const compare=out=>{for(let k of Object.keys(reference)){assert.equal(out[k].length,reference[k].length);for(let i=0;i<out[k].length;i++){if(k==='norm'?!(Math.abs(out[k][i]-reference[k][i])<1e-9):!Object.is(out[k][i],reference[k][i]))throw Error('value mismatch');checks++;}}};
+function run(m){let elapsed=0;for(let i=0;i<6;i++){global.gc();let start=performance.now();let out=emit(m);elapsed+=performance.now()-start;compare(out);}return elapsed}
+run(a);run(b);let times={old:[],candidate:[]};for(let i=0;i<6;i++)for(let name of (i%2?['candidate','old']:['old','candidate']))times[name].push(run(name==='old'?a:b));
+let mean=Object.fromEntries(Object.entries(times).map(([k,v])=>[k,v.reduce((a,b)=>a+b)/v.length]));
+console.log(JSON.stringify({times,mean,percent:100*(1-mean.candidate/mean.old),checks,boxesPerRun:rows.length*6}));
+
+
+=== egl.py ===
+# R208 offscreen normal readback. Run from repository root on Linux with Mesa and Node 24.
+import os,json,subprocess,ctypes as c
+os.environ['EGL_PLATFORM']='surfaceless'
+os.environ['LIBGL_ALWAYS_SOFTWARE']='1'
+e=c.CDLL('libEGL.so.1')
+g=c.CDLL('libGLESv2.so.2')
+ptr=c.c_void_p
+def handle(fn,*args):
+ fn.restype=ptr
+ p=fn(*args)
+ assert p,fn
+ return ptr(p)
+def ints(*args):return (c.c_int*len(args))(*args)
+# Request a 64px square RGBA8 pbuffer.
+d=handle(e.eglGetDisplay,None)
+assert e.eglInitialize(d,None,None)
+config=ptr()
+count=c.c_int()
+assert e.eglChooseConfig(d,ints(0x3033,1,0x3040,4,0x3024,8,0x3023,8,0x3022,8,0x3021,8,0x3038),c.byref(config),1,c.byref(count)) and count.value
+s=handle(e.eglCreatePbufferSurface,d,config,ints(0x3057,64,0x3056,64,0x3038))
+ctx=handle(e.eglCreateContext,d,config,None,ints(0x3098,2,0x3038))
+assert e.eglMakeCurrent(d,s,s,ctx)
+g.glGetString.restype=c.c_char_p
+print(g.glGetString(0x1F01))
+# Project XZ onto the surface. Encode signed normal components to RGB.
+program=g.glCreateProgram()
+for kind,src in [(0x8B31,b'attribute vec3 pos,norm; varying vec3 n; void main(){n=norm;gl_Position=vec4(pos.xz-1.,0.,1.);}'),(0x8B30,b'precision highp float; varying vec3 n;void main(){gl_FragColor=vec4(n*.5+.5,1.);}')]:
+ sh=g.glCreateShader(kind)
+ g.glShaderSource(sh,1,c.byref(c.c_char_p(src)),None)
+ g.glCompileShader(sh)
+ ok=c.c_int()
+ g.glGetShaderiv(sh,0x8B81,c.byref(ok))
+ assert ok.value
+ g.glAttachShader(program,sh)
+g.glLinkProgram(program)
+g.glUseProgram(program)
+# Consume actual engine output with no replacement normal calculation.
+js="""import {pushQuadUV,createPosNormUvBuf} from './src/planet/meshPrimitiveBuffers.ts';
+const b=createPosNormUvBuf();pushQuadUV(b,0,0,0,0,0,2,2,1,2,2,0,0);console.log(JSON.stringify(b));"""
+buf=json.loads(subprocess.check_output(['node','--input-type=module','-e',js]))
+arrays=[]
+for name in ['pos','norm']:
+ a=g.glGetAttribLocation(program,name.encode())
+ assert a>=0
+ arrays.append((c.c_float*18)(*buf[name]))
+ g.glVertexAttribPointer(a,3,0x1406,0,0,arrays[-1])
+ g.glEnableVertexAttribArray(a)
+g.glDrawArrays(4,0,6)
+# Two interior probes distinguish a shared upward normal from the two correct slopes.
+for x,y,want in [(16,48,[70,242,128,255]),(48,16,[128,242,70,255])]:
+ p=(c.c_ubyte*4)()
+ g.glReadPixels(x,y,1,1,0x1908,0x1401,p)
+ print(x,y,list(p))
+ assert g.glGetError()==0 and all(abs(a-b)<=1 for a,b in zip(p,want))
+e.eglTerminate(d)

@@ -1,6 +1,20 @@
 {
   "releases": [
     {
+      "version": "0.1.151-alpha",
+      "date": "2026-12-14",
+      "backend": [
+        "R206 removes temporary corner arrays and a closure from oriented box construction while retaining five exposed faces.",
+        "R207 derives sloped disk normals from the emitted fan triangles. R208 computes a separate normal per quad triangle and isolates collapsed faces."
+      ],
+      "frontend": [
+        "Sloped disks and bent panels now use their actual face directions for lighting. The same rule covers curb, road, building and tapered landmark meshes using the shared builders."
+      ],
+      "limitations": [
+        "Triangle positions, UVs, asset versions and collision rules are unchanged. Player-visible quality, loading time and frame rate still require independent smoke testing."
+      ]
+    },
+    {
       "version": "0.1.150-alpha",
       "date": "2026-12-14",
       "backend": [

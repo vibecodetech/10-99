@@ -1,3 +1,11 @@
+## R208 · 0.1.151-alpha · 14 December 2026
+
+R206 box construction, R207 sloped disks and R208 shared quad normals are integrated. Local geometry and source suites passed 244/244 across runs. Confirm hosted validation, deployed identity, entry timings and player-visible lighting before closing the corresponding gates. Prior checkpoints below are historical.
+
+[Release audit and next checks](r208-release-audit.md) · [R206](r206-mesh-box-audit.md) · [R207](r207-disk-normal-audit.md) · [Evidence](r208-validation-evidence.txt) · [Map](r208-map.md) · [Full register](milestone-1-master-repair-register-r208.txt)
+
+---
+
 ## R191 checkpoint — bounded shared construction cache (uncommitted 1/2)
 
 Global exact numeric-coordinate LRU retains 32768-entry limit and revision invalidation; actual paired archived building geometry remains identical. Mean construction time 8.163→5.780 s on four CPU trials; peak process RSS +2.36%. No persistent asset or runtime acquisition changes. Hosted R190 failed two lifecycle fixtures; repaired locally with actual constructor, final scoped 15/15 PASS. R187 remains deployed. Full entry handoff and browser/GPU acceptance outstanding. Investigate deterministic construction-time packets keyed by immutable source/context/algorithm/DEM/hydrology identities, with validated mesh/collision/inspection metadata, bounded admission and no skipped actor support. Native authoritative binary64 geometry must not be inferred from float32 render data. Packet architecture is planned, not implemented. [Audit](r191-release-audit.md) · [Dependency delta](r191-dependency-delta.md) · [Handoff](continuation-state.md).
