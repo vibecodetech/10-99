@@ -1,4 +1,7 @@
 /**
+ * R231 canalFootbridgeGrade.ts receives resolved approach evidence via
+ * chunkRoadBuilder.ts and chunkBridgeBuilder.ts for chunkPedestrianBridge.ts.
+ * Provisional L3 grade only. tests/canal-footbridge.ts, r231-audit.md, CHANGELOG.md.
  * File src/planet/chunkRoadBuilder.ts. R230 roadProvisionalWidthEvidence.ts protects
  * separated paths. roadSurfaceAppearance.ts routes actual deck finish.
  * R230 deckGradeClip.ts supplies same-grade bridge blockers to civilPavementClip.ts
@@ -318,6 +321,7 @@ export function buildChunkRoadsGeometry(
       bridgeAbutments: corridor.bridgeAbutments,
       // Pass actual surface crossing evidence, not a water-height heuristic.
       waterwaySegments: corridor.waterwaySegments,
+      approaches: corridor.roads,
       landingSections,
       toLocal: corridor.toLocalRaw,
     });

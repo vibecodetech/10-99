@@ -1,4 +1,7 @@
 /**
+ * R231 canalFootbridgeGrade.ts receives resolved approach evidence via
+ * chunkRoadBuilder.ts and chunkBridgeBuilder.ts for chunkPedestrianBridge.ts.
+ * Provisional L3 grade only. tests/canal-footbridge.ts, r231-audit.md, CHANGELOG.md.
  * File src/planet/chunkBridgeBuilder.ts. R230 chunkRoadBuilder.ts selects deck
  * material. roadMarkingPolicy.ts and roadSurfaceAppearance.ts guard center paint.
  * Tests tests/deck-grade-clip.ts. See r230-audit.md and CHANGELOG.md.
@@ -57,7 +60,7 @@ import {shouldDrawOpposingCenterline} from './roadMarkingPolicy.ts';
 import {isExplicitUnpavedRoad} from './roadSurfaceAppearance.ts';
 import {buildPedestrianOverpass} from './chunkPedestrianBridge.ts';
 import {findElevatedRiverCrossing,applyRiverBridgeGrade,RIVER_BRIDGE_GRADE_SPAN_M} from './riverBridgeGrade.ts';
-import type {ResolvedWaterwaySegment} from './chunkCorridorTypes.ts';
+import type {ResolvedRoadCorridor,ResolvedWaterwaySegment} from './chunkCorridorTypes.ts';
 import {planShortBridgeSupports} from './shortBridgeSupportPlan.ts';
 import {emitSwingBridgeSides} from './swingBridgeSideStructure.ts';
 import {emitSlopedBeam} from './chunkSlopedBeam.ts';
@@ -98,6 +101,8 @@ export interface BridgeBuildContext {
   bridgeAbutments?: Map<string, number>;
   /** Actual resolved surface waterway topology, independent of render height. */
   waterwaySegments?:readonly ResolvedWaterwaySegment[];
+  /** Ground corridors for exact pedestrian landings and underpass checks. */
+  approaches?:readonly ResolvedRoadCorridor[];
   landingSections?:LandingSections;
   toLocal: (lat: number, lon: number) => {
     east: number;

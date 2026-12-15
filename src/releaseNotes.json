@@ -1,6 +1,19 @@
 {
   "releases": [
     {
+      "version": "0.1.159-alpha",
+      "date": "2026-12-15",
+      "backend": [
+        "R231 derives canal footbridge grades from connected pedestrian paths and preserves separate highway and river profiles. Compatible open channel bends share water and bed endpoints."
+      ],
+      "frontend": [
+        "Check both approaches to the North Front and Eve Street footbridges on foot. The short canal decks now meet the paths without highway-height ramps or guessed support columns."
+      ],
+      "limitations": [
+        "Engineering candidate. Player traversal, bank walls, canal ends, parcel alignment and overseas terrain remain open."
+      ]
+    },
+    {
       "version": "0.1.158-alpha",
       "date": "2026-12-15",
       "backend": [

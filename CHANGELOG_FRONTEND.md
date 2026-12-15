@@ -2,6 +2,13 @@
 
 Companion to [overall release history](CHANGELOG.md) and [backend/engine changelog](CHANGELOG_BACKEND.md). Record only actual shipped or staged changes to playable world assets, rendering, controls, UI, character, vehicles, collision, streaming behavior or other observable mechanics. Each new entry must identify status (staged, deployed, runtime verified, owner accepted), actual affected locations/mechanics and reproducible smoke steps where applicable. Backend-only work must be explicitly labeled, never described as a new visual fix.
 
+## [0.1.159-alpha] — 2026-12-15 (R231)
+
+- Check both approaches to the North Front and Eve Street footbridges on foot. The short canal decks now meet the paths without highway-height ramps or guessed support columns.
+- Engineering candidate. Player traversal, bank walls, canal ends, parcel alignment and overseas terrain remain open.
+
+[Release audit](10-99/knowledge/project_engineering_reference/artifacts/r231-audit.md)
+
 ## [0.1.158-alpha] — 2026-12-15 (R228–R230)
 
 - Vehicle bridges follow mapped finishes. Narrow decks no longer receive automatic center stripes. Check Barrack Road, Eve Street, New Road and North Front Street from road level and above.

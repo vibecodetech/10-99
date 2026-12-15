@@ -1,3 +1,9 @@
+## R231 · 0.1.159-alpha · 15 December 2026 · Belize
+
+Explicit Repair & Commit request supersedes staging. Connected canal footbridges now follow both approach heights. Open water and bed ribbons share compatible bend sections. The three recorded spans passed 774 two-way CPU support queries. Player, bank and parcel acceptance remains open. R232 and R233 are the next staged rounds before R234 unless explicitly superseded.
+
+[Audit](r231-audit.md) · [Evidence](r231-validation-evidence.txt) · [Full register](milestone-1-master-repair-register-r231.txt) · [Code map](generated-file-map.md)
+
 ## R230 · 0.1.158-alpha · 15 December 2026 · Belize
 
 Cumulative commit round after R228 and R229. Implemented deck ownership, finish and marking corrections plus ground path building exclusions. In 27 archived cells, 1,468 sampled vehicle deck interiors had 351 ordinary road/culvert and 710 junction duplicate hits before repair. Both counts now zero. All 92 source bridge ends share a node. Of five ways outside the main component, two have external neighbours. Three service ways require source review. Keep 69 minimum-width conflicts, 116 road centre and 137 canal footprint pairs under review. No survey or parcel edits. R228 and R229 CPU regressions pass, including both prior terrain timeouts. Application types, units, build, packaged integrity and 246 individual geometry entries passed after recovery and retests. Interactive travel blocked by WebGL 2. Hosted release, performance and owner acceptance remain separate. R231 starts staged round 1/2, R232 round 2/2, R233 next scheduled commit unless superseded.

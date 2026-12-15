@@ -1,4 +1,7 @@
 /**
+ * R231 canalFootbridgeGrade.ts receives resolved approach evidence via
+ * chunkRoadBuilder.ts and chunkBridgeBuilder.ts for chunkPedestrianBridge.ts.
+ * Provisional L3 grade only. tests/canal-footbridge.ts, r231-audit.md, CHANGELOG.md.
  * Purpose: pedestrian overpass deck, sloped rails and physical support.
  * Responsibility: pedestrian bridges only; vehicular bridge generation is separate.
  * Dependencies: bridge profile, geometry primitives and reconstruction evidence.
@@ -15,6 +18,7 @@
  * v0.1.32 uses roadDimensionPolicy.ts, with the Pallotti variable-width
  * profile retained. Tests road-dimension-policy.ts. Status: provisional.
  */
+import {prepareCanalFootbridge} from './canalFootbridgeGrade.ts';
 import {getEffectiveRoadWidth} from './roadDimensionPolicy.ts';
 import type {NarcoRoad} from '../world/worldRegistryTypes.ts';
 import type {BridgeBuildContext} from './chunkBridgeBuilder.ts';
@@ -44,7 +48,9 @@ export function buildPedestrianOverpass(
   // A mapped elevated river walkway uses its prepared bridge grade, not an
   // invented 5.35 m highway clearance. Pedestrian-only support kind is retained.
   const isPallotti=!riverGradePrepared&&road.id==='w_295708238';
-  if(!riverGradePrepared)for (const p of pts) {
+  // Preserve dedicated river and highway profiles before deriving a canal chord.
+  const canal=!riverGradePrepared&&!isPallotti&&prepareCanalFootbridge(pts,ctx);
+  if(!riverGradePrepared&&!canal)for (const p of pts) {
     const distFromEnd = Math.min(p.arcM, totalLen - p.arcM);
     const t = rampLen > 0.5 ? smoothstep01(distFromEnd / rampLen) : 1.0;
     const baseGroundAsl = Math.max(1.38, p.rawGroundAsl) + 0.16;
@@ -56,7 +62,7 @@ export function buildPedestrianOverpass(
   const railBuf=isPallotti?(ctx.pedestrianRail??ctx.steel):ctx.steel;
   let nextPostArc = 0;
   const {leftEdge, rightEdge} = computeBridgeEdges(pts,halfW,widths);
-  const name = road.name || (riverGradePrepared?'Pedestrian River Bridge':'Pedestrian Overpass');
+  const name = road.name || (canal?'Canal Footbridge':riverGradePrepared?'Pedestrian River Bridge':'Pedestrian Overpass');
   // Use the same inset at each shared miter vertex; segment-specific normals
   // previously produced disconnected rail ends on tight switchbacks.
   const railPoint=(i:number,side:number)=>{
@@ -156,6 +162,8 @@ export function buildPedestrianOverpass(
     }
   }
 
+  // Do not insert guessed highway columns through a low canal deck.
+  if(canal)return;
   // No unregistered raised landing pad. Piers remain decorative supports.
   for (const frac of totalLen > 45 ? [0.22, 0.78] : [0.25, 0.75]) {
     const p = sampleSpanPoint(pts, totalLen * frac);

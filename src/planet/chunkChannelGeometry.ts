@@ -1,4 +1,7 @@
 /**
+ * R231 channelRibbonJoins.ts shares finite bend sections for water and bed.
+ * Deterministic L3 appends to caller buffers. No wall plan changes. Invalid
+ * section fails construction. tests/channel-ribbon-joins.ts, r231-audit.md, CHANGELOG.md.
  * Purpose: emit open water, bank geometry, covered drains and evidence-backed rails.
  * Responsibilities: separate walkable tops from bank walls; honor crossing breaks.
  * Non-responsibilities: terrain sampling, acquisition and road ownership.
@@ -26,6 +29,7 @@
  * and coping follow the same endpoint profile. Source bank stages provisional.
  * Wall collision, plan joins and native integration remain unverified.
  */
+import {planChannelRibbonJoins} from './channelRibbonJoins.ts';
 import {emitObservedCanalTerminal} from './canalTerminalGeometry.ts';
 import {railForSegment} from '../world/waterwayRailPolicy.ts';
 import {emitPhysicalMetalRailing} from './physicalMetalRailing.ts';
@@ -50,6 +54,7 @@ interface Context {
 // Shared interval union retains short physical coping and rail spans.
 export function emitChannelGeometry(waterSegs:readonly ResolvedWaterwaySegment[],ctx:Context):void {
  const {waterBuf,bankBuf,coverBuf,railBuf,promenadeStrips,barriers,metersPerLat,metersPerLon,ownsWaterway}=ctx;
+  const joins=planChannelRibbonJoins(waterSegs);
   const coverJoins=planDrainCoverJoins(waterSegs);
   let arc = 0;
   for (const seg of waterSegs) {
@@ -68,13 +73,18 @@ export function emitChannelGeometry(waterSegs:readonly ResolvedWaterwaySegment[]
     arc += seg.len;
 
     // Elevated river ribbons share source endpoint heights rather than sea level.
-    const startY=seg.inlandRiver?.startWaterY??seg.waterY,endY=seg.inlandRiver?.endWaterY??seg.waterY;
+    const join=joins.get(seg);
+    const startY=join?.start?.y??seg.inlandRiver?.startWaterY??seg.waterY;
+    const endY=join?.end?.y??seg.inlandRiver?.endWaterY??seg.waterY;
+    // Use the same signed section for the floor and its water surface.
+    const ax=join?.start?.x??seg.nx*seg.halfW,az=join?.start?.z??seg.nz*seg.halfW;
+    const bx=join?.end?.x??seg.nx*seg.halfW,bz=join?.end?.z??seg.nz*seg.halfW;
     pushQuadUV(
       waterBuf,
-      seg.a.e - seg.nx * seg.halfW, startY, seg.a.s - seg.nz * seg.halfW,
-      seg.a.e + seg.nx * seg.halfW, startY, seg.a.s + seg.nz * seg.halfW,
-      seg.b.e + seg.nx * seg.halfW, endY, seg.b.s + seg.nz * seg.halfW,
-      seg.b.e - seg.nx * seg.halfW, endY, seg.b.s - seg.nz * seg.halfW,
+      seg.a.e - ax, startY, seg.a.s - az,
+      seg.a.e + ax, startY, seg.a.s + az,
+      seg.b.e + bx, endY, seg.b.s + bz,
+      seg.b.e - bx, endY, seg.b.s - bz,
       0, v0, 1, v1
     );
 
@@ -82,17 +92,17 @@ export function emitChannelGeometry(waterSegs:readonly ResolvedWaterwaySegment[]
     // retain their existing structure at the local channel datum.
     if(seg.inlandRiver&&seg.kind==='river')continue;
     const bedOffset=channelBedAsl(seg.kind)-channelWaterAsl(seg.kind);
-    const bedStartY=seg.inlandRiver?startY+bedOffset:channelBedAsl(seg.kind)-seg.curveDrop;
-    const bedEndY=seg.inlandRiver?endY+bedOffset:bedStartY;
+    const bedStartY=seg.inlandRiver||join?.start?startY+bedOffset:channelBedAsl(seg.kind)-seg.curveDrop;
+    const bedEndY=seg.inlandRiver||join?.end?endY+bedOffset:channelBedAsl(seg.kind)-seg.curveDrop;
     // Concrete U-channel floor slab beneath shallow urban canals/drains
     if (isCanalOrDrain) {
       // Shared bed ASL, rather than a second shallower decorative channel floor.
       pushQuadUV(
         bankBuf,
-        seg.a.e - seg.nx * seg.halfW, bedStartY, seg.a.s - seg.nz * seg.halfW,
-        seg.a.e + seg.nx * seg.halfW, bedStartY, seg.a.s + seg.nz * seg.halfW,
-        seg.b.e + seg.nx * seg.halfW, bedEndY, seg.b.s + seg.nz * seg.halfW,
-        seg.b.e - seg.nx * seg.halfW, bedEndY, seg.b.s - seg.nz * seg.halfW,
+        seg.a.e - ax, bedStartY, seg.a.s - az,
+        seg.a.e + ax, bedStartY, seg.a.s + az,
+        seg.b.e + bx, bedEndY, seg.b.s + bz,
+        seg.b.e - bx, bedEndY, seg.b.s - bz,
         0, v0, 1, v1
       );
     }

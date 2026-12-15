@@ -1,5 +1,13 @@
 # 10-99 game changelog
 
+## [0.1.159-alpha] — 2026-12-15
+
+- R231 derives canal footbridge grades from connected pedestrian paths and preserves separate highway and river profiles. Compatible open channel bends share water and bed endpoints.
+- Check both approaches to the North Front and Eve Street footbridges on foot. The short canal decks now meet the paths without highway-height ramps or guessed support columns.
+- Engineering candidate. Player traversal, bank walls, canal ends, parcel alignment and overseas terrain remain open.
+
+[Release audit](10-99/knowledge/project_engineering_reference/artifacts/r231-audit.md)
+
 ## [0.1.158-alpha] — 2026-12-15
 
 - R228 and R229 validate the current mapped water footprint before publishing terrain cutouts during warmup and active rendering.
