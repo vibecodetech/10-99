@@ -32,6 +32,9 @@
  * R190: physical projections share corrected height/stage without unnecessary
  * global presentation sampling on persisted DEM hits. tests/terrain-physical-projection.ts;
  * KB r190-entry-performance-audit.md.
+ * R234: optional local mesh mask flag is forwarded only by LocalEnvironment;
+ * no change to physical sampling or distant terrain. See r234-audit.md and
+ * tests/terrain-physical-projection.ts.
  * Tests: tests/inland-terrain-continuity.ts, tests/terrain-atlas-query-parity.ts.
  * Invariants:
  *   - Strictly synchronous, deterministic, and 100% free of external HTTP calls.
@@ -83,9 +86,9 @@ export class GeospatialPipeline {
    * Samples authoritative elevation, landmask, biome, and PBR color at any
    * WGS84 coordinate on Planet Earth.
    */
-  sampleTerrain(latDeg: number, lonDeg: number, highDetail = true): TerrainSample {
+  sampleTerrain(latDeg: number, lonDeg: number, highDetail = true, maskedConstructedCanal = false): TerrainSample {
     const {nx,ny,nz,elevationMeters,landMask,detailNoise,isUrbanBelize,isInlandWaterway,groundSupport,provenance}=
-      sampleTerrainCore(latDeg,lonDeg,highDetail);
+      sampleTerrainCore(latDeg,lonDeg,highDetail,maskedConstructedCanal);
     // 4. Biome & Surface PBR Albedo Classification
     const climateNoise = fbm3D(nx * 7.5 + 3.1, ny * 7.5 - 1.7, nz * 7.5 + 2.3, 2);
     const biomeResult = classifyBiome(

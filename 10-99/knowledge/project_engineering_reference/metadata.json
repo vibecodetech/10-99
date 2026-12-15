@@ -522,7 +522,10 @@
     "artifacts/milestone-1-master-repair-register-r232.txt",
     "artifacts/r233-audit.md",
     "artifacts/r233-validation-evidence.txt",
-    "artifacts/milestone-1-master-repair-register-r233.txt"
+    "artifacts/milestone-1-master-repair-register-r233.txt",
+    "artifacts/r234-audit.md",
+    "artifacts/r234-validation-evidence.txt",
+    "artifacts/milestone-1-master-repair-register-r234.txt"
   ],
   "scope": "unrestricted engineering constitution, detailed technical reference and full scoped source snapshot",
   "limitations": "Static AST/literal map; native symbols/link edges and semantic runtime mapping require manual verification; whole-engine precision compliance incomplete.",

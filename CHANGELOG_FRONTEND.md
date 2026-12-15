@@ -2,6 +2,13 @@
 
 Companion to [overall release history](CHANGELOG.md) and [backend/engine changelog](CHANGELOG_BACKEND.md). Record only actual shipped or staged changes to playable world assets, rendering, controls, UI, character, vehicles, collision, streaming behavior or other observable mechanics. Each new entry must identify status (staged, deployed, runtime verified, owner accepted), actual affected locations/mechanics and reproducible smoke steps where applicable. Backend-only work must be explicitly labeled, never described as a new visual fix.
 
+## [0.1.162-alpha] — 2026-12-15 (R234)
+
+- Candidate correction for repeating green triangles beside constructed canals. Inspect both banks, bridge approaches and water-level views after deployment.
+- Scoped numeric fixture passed. Full integration, browser/GPU, collision acceptance, terrain deformation, road gaps, parcel geometry and performance remain open.
+
+[Release audit](10-99/knowledge/project_engineering_reference/artifacts/r234-audit.md)
+
 ## [0.1.161-alpha] — 2026-12-15 (R233)
 
 - Check green terrain slivers along concrete canals and inspect wall joins on both sides of bends.

@@ -19,6 +19,9 @@
  * zero. Explicit stage must agree with bed and land classification. Untagged
  * negative wet samples retain the legacy zero-stage compatibility path;
  * positive wet samples without stage reject; no datum promotion.
+ * R234: forward immutable chart coordinates to both base and refinement probes
+ * for exact local canal mask admission; ordinary two-argument samplers remain valid.
+ * Tests micro-terrain-seating.ts; r234-audit.md, CHANGELOG.md.
  * Determinism: fixed grid and callbacks yield same positions/colors.
  * R86: stage every sampled position/color, normal and bound before publication.
  * Failure: malformed grid, callback failure or nonfinite vertex leaves resident mesh unchanged.
@@ -35,10 +38,11 @@ export type TerrainVertex={lat:number;lon:number;elev:number;r:number;g:number;b
 /** Shared source and seating policy for original and boundary probes. The
  * label distinguishes wet beds, natural land and lowered infrastructure. */
 export function terrainVertex(frame:LocalTerrainFrame,x:number,z:number,
- sampleTerrain:(lat:number,lon:number)=>TerrainSample,
+ sampleTerrain:(lat:number,lon:number,x:number,z:number)=>TerrainSample,
  supportElevation?: (lat:number,lon:number)=>number|null):TerrainVertex{
  const {latDeg:lat,lonDeg:lon}=frame.coordinate(x,z);
- const sample=sampleTerrain(lat,lon);
+ // Use the same immutable chart as the fragment mask, not a second projection.
+ const sample=sampleTerrain(lat,lon,x,z);
  const wet=terrainWaterStage(sample)!==null;
  let elev=sample.elevationMeters;
  // Wet beds remain unmodified. Apply the established 8 cm seating offset
@@ -55,7 +59,7 @@ export function terrainVertex(frame:LocalTerrainFrame,x:number,z:number,
 }
 
 export function rebuildMicroTerrainGeometry(geometry:BufferGeometry,frame:LocalTerrainFrame,
- sampleTerrain:(lat:number,lon:number)=>TerrainSample,
+ sampleTerrain:(lat:number,lon:number,x:number,z:number)=>TerrainSample,
  supportElevation?:(lat:number,lon:number)=>number|null,labels?:Uint8Array):Uint8Array{
  // This detached classification is returned only after mesh publication succeeds.
  let dry=new Uint8Array(0);

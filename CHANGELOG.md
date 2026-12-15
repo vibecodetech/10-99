@@ -1,5 +1,13 @@
 # 10-99 game changelog
 
+## [0.1.162-alpha] — 2026-12-15
+
+- R234 separates local masked canal terrain vertices from the source excavation; ordinary elevation and physical water/bed queries are unchanged. Base and refinement probes use the same immutable chart.
+- Candidate correction for repeating green triangles beside constructed canals. Inspect both banks, bridge approaches and water-level views after deployment.
+- Scoped numeric fixture passed. Full integration, browser/GPU, collision acceptance, terrain deformation, road gaps, parcel geometry and performance remain open.
+
+[Release audit](10-99/knowledge/project_engineering_reference/artifacts/r234-audit.md)
+
 ## [0.1.161-alpha] — 2026-12-15
 
 - R233 shares bounded bend sections across canal walls, coping, rails and terrain cutouts. Ground-level canals use vertex bank grades.

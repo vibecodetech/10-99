@@ -4,7 +4,7 @@
  * Depends on none; consumers src/ui/hudController.ts, src/planet/chunkResidencyPlan.ts,
  * scripts/validateReleaseVersion.mjs. Exact equality with package/lock and
  * latest changelog. No network or mutation. Preflight rejects mismatches.
- * Tests tests/release-notes.mjs and tests/browser/run_smoke.py. See r233-audit.md and CHANGELOG.md.
- * Status: v0.1.161-alpha engineering release candidate; hosted validation separate.
+ * Tests tests/release-notes.mjs and tests/browser/run_smoke.py. See r234-audit.md and CHANGELOG.md.
+ * Status: v0.1.162-alpha engineering release candidate; hosted validation separate.
  */
-export const GAME_VERSION = '0.1.161-alpha';
+export const GAME_VERSION = '0.1.162-alpha';

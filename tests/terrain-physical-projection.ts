@@ -11,6 +11,8 @@
  * dry, coast, inland and polar/seam queries; invalid coordinates fail explicitly.
  * Tests actual persisted grids and detailed waterway records, not approximations.
  * KB r190-entry-performance-audit.md; CHANGELOG v0.1.145-alpha; CPU validated separately.
+ * R234 adds masked canal presentation controls, with unchanged physical/ordinary projections.
+ * See r234-audit.md and tests/canal-terrain-cutout.ts.
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -55,6 +57,23 @@ for(let i=0;i<=24;i++)for(let j=0;j<=12;j++)probe(15.75+i*.115,-89.4+j*.13);
 for(const [lat,lon] of [[NaN,0],[91,0],[0,181],[0,Infinity]]){
  assert.throws(()=>sampleTerrainCore(lat,lon,true),RangeError);
  assert.throws(()=>sampleTerrainPhysicalCore(lat,lon),RangeError);
+}
+// Isolated synthetic inland source: physical projection retains its excavation.
+for(const [kind,lat] of [['canal',40],['river',41],['drain',42]] as const){
+ const lon=-100;
+ const before=sampleTerrainCore(lat,lon,true);
+ assert.equal(before.groundSupport.kind,'terrain');
+ narcoHydrology.ingestChunk({waterways:[{id:'r234-fixture-'+kind,name:'R234 '+kind,kind,width:8,
+  widthEvidence:{source:'osm_width',value:'8'},coords:[[lat,lon-.001],[lat,lon+.001]]}]});
+ const ordinary=sampleTerrainCore(lat,lon,true),physical=sampleTerrainPhysicalCore(lat,lon);
+ assert.equal(narcoHydrology.querySurfaceWaterway(lat,lon)?.kind,kind);
+ assert.ok(ordinary.elevationMeters<before.elevationMeters);
+ assert.equal(physical.elevationMeters,ordinary.elevationMeters);
+ assert.deepEqual(physical.groundSupport,ordinary.groundSupport);
+ const masked=sampleTerrainCore(lat,lon,true,true);
+ assert.deepEqual(masked,kind==='canal'?before:ordinary);
+ assert.equal(pipe.sampleTerrain(lat,lon,true,true).elevationMeters,masked.elevationMeters);
+ assert.equal(pipe.sampleElevation(lat,lon),ordinary.elevationMeters);
 }
 assert.ok(wet>0&&dry>0&&dem>0&&fallback>0);
 console.log(JSON.stringify({suite:'R190 exact physical terrain projection',count,wet,dry,dem,fallback,status:'PASS'}));

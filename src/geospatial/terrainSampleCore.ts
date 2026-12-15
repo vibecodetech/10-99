@@ -25,6 +25,9 @@
  * existing provisional urban/coastal and mapped water corrections still apply.
  * R178: archived source polygons replace hand-drawn coastline and coast noise;
  * fallback elevation remains provisional. Tests global-land-mask.ts; KB r178-orbit-audit.md.
+ * R234: optional local constructed-canal mask admission suppresses excavation only
+ * at discarded mesh vertices; physical and ordinary samples remain unchanged.
+ * See tests/terrain-physical-projection.ts, tests/canal-terrain-cutout.ts and r234-audit.md.
  * Status: candidate, runtime/owner acceptance unverified.
   * Surface carving uses narcoHydrology.querySurfaceWaterway; buried culverts are not exposed water.
  */
@@ -32,7 +35,7 @@ import {applyObservedDryGround} from './observedDryTerrain.ts';
 import {DEFAULT_SPAWN_BELIZE} from '../constants.ts';
 import type {DataProvenance} from '../types.ts';
 import {narcoElevationGrid} from '../world/narcoElevationGrid.ts';
-import {carveChannelTerrain,usesRetainedChannelBanks} from '../world/channelTerrainProfile.ts';
+import {carveChannelTerrain,usesRetainedChannelBanks,channelForTerrainPatch} from '../world/channelTerrainProfile.ts';
 import {classifyLegacyTerrainSupport,type LegacyTerrainSupport} from '../world/legacyTerrainSupport.ts';
 import {inBelizeCityTerrainRegion} from './urbanTerrainPolicy.ts';
 import {narcoHydrology} from '../world/narcoHydrology.ts';
@@ -52,8 +55,8 @@ export interface TerrainSampleCore {
 type PhysicalTerrainCore=Pick<TerrainSampleCore,'elevationMeters'|'groundSupport'>;
 
 /** Full presentation retains the exact archived coastline classification. */
-export function sampleTerrainCore(latDeg:number,lonDeg:number,_highDetail:boolean):TerrainSampleCore {
-  return sampleCore(latDeg,lonDeg,true);
+export function sampleTerrainCore(latDeg:number,lonDeg:number,_highDetail:boolean,maskedConstructedCanal=false):TerrainSampleCore {
+  return sampleCore(latDeg,lonDeg,true,maskedConstructedCanal);
 }
 
 /** Construction, collision and clearance need height/stage, not a visual mask.
@@ -62,10 +65,10 @@ export function sampleTerrainPhysicalCore(latDeg:number,lonDeg:number):PhysicalT
   return sampleCore(latDeg,lonDeg,false);
 }
 
-function sampleCore(latDeg:number,lonDeg:number,presentation:true):TerrainSampleCore;
+function sampleCore(latDeg:number,lonDeg:number,presentation:true,maskedConstructedCanal?:boolean):TerrainSampleCore;
 function sampleCore(latDeg:number,lonDeg:number,presentation:false):PhysicalTerrainCore;
 /** One physical algorithm; only presentation-only work can be omitted. */
-function sampleCore(latDeg:number,lonDeg:number,presentation:boolean):TerrainSampleCore|PhysicalTerrainCore {
+function sampleCore(latDeg:number,lonDeg:number,presentation:boolean,maskedConstructedCanal=false):TerrainSampleCore|PhysicalTerrainCore {
   // Validate the shared geographic domain even if the global mask is skipped.
   if(!Number.isFinite(latDeg)||Math.abs(latDeg)>90||!Number.isFinite(lonDeg)||Math.abs(lonDeg)>180)
     throw new RangeError('Invalid terrain geographic coordinate');
@@ -196,7 +199,9 @@ function sampleCore(latDeg:number,lonDeg:number,presentation:boolean):TerrainSam
 
   // The spatial source index, not render LOD, decides mapped water availability.
   const coastQuery = narcoHydrology.queryCoastline(latDeg, lonDeg);
-  const waterQuery = narcoHydrology.querySurfaceWaterway(latDeg, lonDeg);
+  // Resident canal meshes already own their excavated bed. Hidden local terrain
+  // vertices must not drag adjacent visible ground down into that bed.
+  const waterQuery = channelForTerrainPatch(narcoHydrology.querySurfaceWaterway(latDeg, lonDeg),maskedConstructedCanal);
 
   if (coastQuery && coastQuery.absDistM < 620) {
     if (coastQuery.signedLandDistM < 0) {

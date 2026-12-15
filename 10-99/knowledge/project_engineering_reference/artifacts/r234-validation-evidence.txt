@@ -1,0 +1,14 @@
+R234 — 2026-12-15 America/Belize
+Baseline 4ce9e9df812ea109549afbf7c5c30bde192c7bcb
+Recording: Screen Recording 2026-12-15 171640.mp4
+SHA256: 8a5ec77bd18be96f2f0ddef93f4e42fa21e14f27a77ff797f1737526ccdcb4eb
+Bytes: 250354336
+Duration: 254.933313 s; 1918x952; 30 fps
+32 sampled frames at approximately eight-second intervals reviewed.
+Observed ranges: 00:00–00:32 approaches; 00:40–01:12 disconnected ground; 01:12–01:36 canal intrusion; 01:36–02:00 crossings; 02:08–02:40 shorelines; 02:40–03:12 repeated gaps; 03:12–03:44 streets; 03:44–04:15 jagged terrain viewed from water.
+Local isolated test: node --experimental-strip-types tests/canal-terrain-cutout.ts — PASS, 75 assertions, 24 synthetic cross-sections. Worst prior interpolated edge drop in synthetic fixture: 9.380645161290323 m; NOT a measured Belize elevation.
+Standalone helper: tsc --noEmit --strict --target es2022 --module nodenext --moduleResolution nodenext --allowImportingTsExtensions src/world/channelTerrainProfile.ts — PASS.
+Local tested helper Git blob 2358b6c57107d2354a6d08b5ea8c0dadb0223da0; test 4222a3c76036bbb2a2d70515b4b74275ed27e29a.
+Full application build/typecheck, expanded integration tests, GPU render, grounded player and runtime performance — NOT RUN locally (complete pinned repository unavailable; DNS failure).
+CI/deployment/owner acceptance — NOT VERIFIED at candidate assembly.
+No raw recording archived remotely; evidence summary and digest only.

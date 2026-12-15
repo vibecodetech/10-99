@@ -1,6 +1,19 @@
 {
   "releases": [
     {
+      "version": "0.1.162-alpha",
+      "date": "2026-12-15",
+      "backend": [
+        "R234 separates local masked canal terrain vertices from the source excavation; ordinary elevation and physical water/bed queries are unchanged. Base and refinement probes use the same immutable chart."
+      ],
+      "frontend": [
+        "Candidate correction for repeating green triangles beside constructed canals. Inspect both banks, bridge approaches and water-level views after deployment."
+      ],
+      "limitations": [
+        "Scoped numeric fixture passed. Full integration, browser/GPU, collision acceptance, terrain deformation, road gaps, parcel geometry and performance remain open."
+      ]
+    },
+    {
       "version": "0.1.161-alpha",
       "date": "2026-12-15",
       "backend": [

@@ -12,9 +12,16 @@
  * Contract: retained banks reach original terrain elevation at mapped channel edge;
  * natural rivers retain their wider transition; never artificially raise raw land.
  * Failure/limits: provisional depth; cannot fix erroneous source DEM or surveyed banks.
- * Knowledge: recording-audit-register.md, CHANGELOG.md. Status: CI pending.
+ * R234: channelForTerrainPatch admits already-masked canal vertices only.
+ * Consumer terrainSampleCore.ts; tests/canal-terrain-cutout.ts. Physical queries unchanged.
+ * Knowledge: r234-audit.md, recording-audit-register.md, CHANGELOG.md. Scoped CPU pass; hosted pending.
  */
 export type ChannelKind='river'|'canal'|'drain';
+/** Only the local mesh's already-discarded canal samples may bypass the raw
+ * excavation. This does not change physical hydrology or unmasked ground. */
+export function channelForTerrainPatch<T extends {kind:ChannelKind}>(channel:T|null,maskedConstructedCanal:boolean):T|null{
+  return maskedConstructedCanal&&channel?.kind==='canal'?null:channel;
+}
 export function channelBedAsl(kind:ChannelKind):number{
   return kind==='river'?-3.4:kind==='canal'?-2:-.75;
 }

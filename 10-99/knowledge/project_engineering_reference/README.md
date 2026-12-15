@@ -1,3 +1,9 @@
+## R234 · 0.1.162-alpha · 15 December 2026 · Belize
+
+Explicit commit request supersedes staging. Remove duplicate excavation at masked local canal vertices while preserving physical source beds, source dimensions and ordinary terrain sampling. Scoped numeric fixture 75 assertions PASS; full integration, deployed visual/physical and deformable terrain acceptance remain open. Next staged rounds R235 and R236, then R237 commit unless explicitly superseded. No milestone closure.
+
+[Audit](artifacts/r234-audit.md) · [Evidence](artifacts/r234-validation-evidence.txt) · [Complete register](artifacts/milestone-1-master-repair-register-r234.txt) · [Code map](artifacts/generated-file-map.md)
+
 ## R233 · 0.1.161-alpha · 15 December 2026 · Belize
 
 Explicit Repair & Commit overrides staging. Shared canal bank corners and grades, solid wall mask coverage, physical coping support and skew-aware provisional canal bridge seats. New Road measured 7.10 m between submerged abutments along the span. Visual confirmation, wall sides and approach ownership remain open. Next staged rounds R234 and R235, then R236 commit unless explicitly superseded.

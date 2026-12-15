@@ -64,6 +64,10 @@
  * local-terrain-surface.ts. See artifacts/r222-terrain-audit.md and CHANGELOG.md.
  * R96: localTerrainSurface.ts supplies revision-current dry triangle fallback to collision;
  * localCanalMask.ts publishes detached raster with CPU mask. See tests/local-terrain-surface.ts.
+ * R234: local terrain samples inside that published canal mask omit the second
+ * excavation, preventing masked vertices from lowering adjacent visible land.
+ * Physical wet-bed queries and infrastructure collision retain existing ownership.
+ * See r234-audit.md, tests/canal-terrain-cutout.ts and tests/terrain-physical-projection.ts.
  * R105 prepareSpawnInfrastructure forwards the destination publication guard
  * into NarcoChunk3dManager.syncAround before physical ownership can change.
  * R197: destination CPU phase report via chunkConstructionProfile.ts; emitted
@@ -496,7 +500,10 @@ export class LocalEnvironment extends THREE.Group {
     this.canalMask.rebuild(this.chunk3d.getVisibleCanalSegments(),frame,PATCH_HALF_SIZE_M);
     // Sample the stable chart once. Supplemental probes follow identical
     // terrain and infrastructure rules, including explicit water stages.
-    const sample=(lat:number,lon:number)=>this.pipeline.sampleTerrain(lat,lon,true);
+    // The shader will discard these exact chart locations. Keep a continuous
+    // underlying land sheet instead of letting hidden carved vertices deform
+    // the visible bank. Refinement probes use this same sampling callback.
+    const sample=(lat:number,lon:number,x:number,z:number)=>this.pipeline.sampleTerrain(lat,lon,true,this.canalMask.isMasked(x,z));
     const support=hasInfra?(lat:number,lon:number)=>this.chunk3d.collision.queryInfrastructureSupportElev(lat,lon):undefined;
     const labels=new Uint8Array(this.microTerrainGeo.getAttribute('aMicroXZ').count);
     const dryVertices=rebuildMicroTerrainGeometry(this.microTerrainGeo,frame,sample,support,labels);

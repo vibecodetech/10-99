@@ -7,7 +7,8 @@
  * LocalTerrainFrame, microTerrainGeometry/Grid, WorldCollisionSystem, localWgs84Metric.
  * Consumer: scripts/validateGeometry.mjs. WGS84 degrees, provisional legacy metres.
  * Fixed fixtures, temporary meshes; assertion failures propagate; no permanent writes.
- * Knowledge: unified-construction.md, geodesy-physics.md, R89 register. Candidate.
+ * R234 verifies every immutable chart coordinate reaches the sampling callback.
+ * Knowledge: unified-construction.md, geodesy-physics.md, R89 register, r234-audit.md. Candidate.
  */
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
@@ -83,4 +84,12 @@ for(const s of [{...strip,kind:'bridge' as const},{...strip,kind:'overpass' as c
 // Inconsistent explicit stage must reject without publishing a partial mesh.
 const before=g.getAttribute('position').array.slice();
 for(const s of [sample(1,true,2),sample(1,false,1),sample(1,false,0),sample(1,false,NaN),sample(1,false,Infinity)]){assert.throws(()=>result(s,()=>0));assert.deepEqual(g.getAttribute('position').array,before);negatives++;}
+// Check the actual mesh writer forwards the exact grid chart at centre and edges.
+let chartCalls=0;
+const immutableChart=g.getAttribute('aMicroXZ');
+rebuildMicroTerrainGeometry(g,frame,(_la,_lo,x,z)=>{
+ assert.equal(x,immutableChart.getX(chartCalls));assert.equal(z,immutableChart.getY(chartCalls));
+ chartCalls++;return sample(1,true);
+});
+assert.equal(chartCalls,immutableChart.count);
 g.dispose();console.log(JSON.stringify({status:'PASS',positiveControls:positives,rejectionControls:negatives,actualMacalBed:bed,actualMacalStage:stage,wetMesh,dryMesh}));
