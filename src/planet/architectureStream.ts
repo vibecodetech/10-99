@@ -8,12 +8,14 @@
  * Public ArchitectureStream, ArchitecturePlan. WGS84 degrees; milliseconds.
  * Stage by exact source identity and revision. A stale response never publishes.
  * Worker failure or unavailable APIs use the same synchronous detail policy.
- * Implemented R211. tests/architecture-stream.ts, r211-release-audit.md, CHANGELOG.md.
+ * Implemented R211; R212 candidate fixes periodic longitude overlap.
+ * tests/architecture-stream.ts, r211-release-audit.md,
+ * r212-architecture-seam-audit.md, CHANGELOG.md (next release pending).
  */
 import {narcoElevationGrid} from '../world/narcoElevationGrid.ts';
 import {narcoHydrology} from '../world/narcoHydrology.ts';
 import type {NarcoChunkData} from '../world/worldRegistryTypes.ts';
-import {demandCell,detailMask,type DetailCell} from './architectureDemand.ts';
+import {demandCell,detailMask,architectureLongitudeOffset,type DetailCell} from './architectureDemand.ts';
 import type {ArchitecturePacket} from './architectureAsset.ts';
 import type {ArchitectureJob,ArchitectureResult} from './architectureBake.ts';
 
@@ -99,8 +101,10 @@ export class ArchitectureStream{
    });
   }
   // If movement outpaces the worker, use the requested selection immediately
-  // before exhausting the overlap. Never delay detail indefinitely on fast travel.
-  if(Math.abs(this.active.cell.lat-lat)>.0024||Math.abs(this.active.cell.lon-lon)>.0024){
+  // before exhausting the overlap. Wrap longitude at the antimeridian so a
+  // nearby cell across the seam does not cancel valid background construction.
+  // Never delay detail indefinitely on fast travel.
+  if(Math.abs(this.active.cell.lat-lat)>.0024||Math.abs(architectureLongitudeOffset(lon,this.active.cell.lon))>.0024){
    this.moving?.cancel();this.moving=undefined;
    this.active=select(chunks,revision,cell);
   }

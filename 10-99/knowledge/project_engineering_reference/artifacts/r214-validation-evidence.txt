@@ -1,0 +1,6 @@
+R214 | 2026-12-14 America/Belize
+Baseline c45c6584a7f565648b29e0976864335e972b6bd9 verified via GitHub head and Cloudflare deployment build dd02fbab-cedd-43f3-9db8-d84afa7f5118. R213 overlay recursive tree 26 entries recovered. git ls-remote https://github.com/vibecodetech/10-99.git HEAD: Could not resolve host: github.com.
+Local Node v22.16.0; global tsc 5.8.3 not the pinned compiler.
+node tests/architecture-archive-disk.mjs => ARCHITECTURE_ARCHIVE_DISK_PASS 14 assertions
+Exact Git blobs: helper 1e63fc2ba90d803a4f109d30683c19bce72a84a2; test ca85273acbbfa6dbf3452a5abf014f1776860a02. Controls: correct decode, exact catalogue, immutable repeat, truncated/oversized decoded output, missing/bad path, excessive size, corrupt bytes, refusal to overwrite, symlink, noncanonical/framing rejection.
+Prior R212/R213 evidence preserved with original adapters and limitations. New actual v2 bake, complete app TS, geometry, unit, Python, world integrity, static production build, full map, browser, owner acceptance NOT RUN locally. Candidate 0.1.153-alpha not deployed. No fixed spawn or original data change. No formal acceptance credit.

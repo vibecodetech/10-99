@@ -10,7 +10,8 @@
  * or source identity is a regression; remaining terrain/part conflicts reported
  * separately, not treated as completed reconstruction.
  * Owner issue #1 MS1128-01/05/06; knowledge world-reconstruction.md; CHANGELOG.md.
- * Status CI pending; source comparisons are not independent survey.
+ * R213 candidate verifies every new cold reference and its overview provenance.
+ * r213-coast-audit.md. Status CI pending; not an independent survey.
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -29,11 +30,30 @@ const source=pack.bz_r90_c58,hotel=source.buildings.find(b=>b.id==='b_295732805'
 const coast=source.waterways.find(w=>w.id==='c_1114744560');
 assert.ok(hotel&&coast);
 assert.deepEqual(COLD_DETAIL_COASTS[0].coords,coast.coords,'cold source snapshot drift');
+// Every cold reference must be the exact archived detailed feature. Verify the
+// matching overview is a strict ordered subsequence, not an unrelated coastline.
+const allCoasts=Object.values(pack).flatMap(c=>c.waterways.filter(w=>w.kind==='coastline'));
+for(const ref of COLD_DETAIL_COASTS){
+ const archived=allCoasts.find(w=>w.id===ref.sourceId);
+ assert.ok(archived,ref.sourceId);
+ assert.deepEqual(ref.coords,archived.coords,ref.sourceId+' cold snapshot drift');
+}
 const overview=JSON.parse(fs.readFileSync(base+'overview_vectors.json','utf8')) as NarcoOverviewData;
 const covered=overview.coastlines.find(w=>resolveCoastOwnership('ov_c_fixture',w)?.key===coast.id);
 assert.ok(covered,'matching overview coverage changed');
+for(const ref of COLD_DETAIL_COASTS){
+ const matches=overview.coastlines.filter(w=>resolveCoastOwnership('ov_c_fixture',w)?.key===ref.sourceId);
+ assert.equal(matches.length,1,ref.sourceId+' overview identity');
+ let j=0;
+ for(const coord of ref.coords){
+  if(j<matches[0].length&&coord[0]===matches[0][j][0]&&coord[1]===matches[0][j][1])j++;
+ }
+ assert.equal(j,matches[0].length,ref.sourceId+' ordered source coverage');
+}
 assert.equal(resolveCoastOwnership('unrelated',coast.coords),undefined);
 assert.equal(resolveCoastOwnership(coast.id,[...coast.coords].reverse()),undefined);
+// A different path sharing both endpoints is not proven coverage.
+assert.equal(resolveCoastOwnership('ov_c_conflict',[coast.coords[0],[0,0],coast.coords.at(-1)!]),undefined);
 // Independent old-chord negative control: correct signed line distance in local
 // east/north coordinates; all hotel vertices are west of the detailed line.
 const legacy=[[17.50422,-88.18788],[17.50820,-88.18845],[17.51297,-88.18930]];
@@ -54,6 +74,11 @@ const index=new NarcoHydrologyIndex();
 function verify(label:string){
  const signed=vertices.map(([a,b])=>index.queryCoastline(a,b)?.signedLandDistM);
  assert.ok(signed.every(d=>typeof d==='number'&&d>0),label+' hotel coast '+JSON.stringify(signed));
+ // R213 archived source probes: a legacy approximation previously classified
+ // these inland points as sea even after full detailed hydration.
+ for(const [lat,lon] of [[17.496,-88.18134],[17.496,-88.181305],[17.496035,-88.181375]]){
+  assert.ok((index.queryCoastline(lat,lon)?.signedLandDistM??0)>0,label+' Marine Parade dry-source control');
+ }
  assert.ok((index.queryCoastline(17.5052,-88.1873)?.signedLandDistM??0)<0,label+' real seaward negative control');
  console.log('COAST_BUILDING',JSON.stringify({label,vertices:signed.length,minLandM:Math.min(...signed as number[])}));
 }

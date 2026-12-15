@@ -1,0 +1,10 @@
+R213 recovered round 2/2 | baseline c45c6584a7f565648b29e0976864335e972b6bd9
+Git checkout DNS blocked. Previous recording/final R213 candidate unavailable. Source blobs pack dc05aef4fd097f9b568785d7488a57383639216a, overview 29b2cbd72e622a838f721753fc799ee35397f476.
+Detailed ID / overview index / vertices: c_947451690 / 1033 / 31; c_1267738331 / 2165 / 2; c_1267719106 / 2164 / 13; c_1157344981 / 1919 / 39. Exact directed ordered subsequences; no split gap. Existing c_1114744560 retained. 5/5 coverage and unrelated same-endpoint controls pass.
+Two-source local tangent comparison 13,660 unambiguous probes within 300m, 1,768 false sea, 35 false land where stale chord wins. Not physical terrain height.
+Extracted actual coast-only production methods, real WGS84 metric/grid/window bodies with explicit TypeScript syntax removal and water excluded: 2202 overview and 150 detailed records. Cold/overview/detail same values:
+17.496 -88.18134 | -2.5103274949 → +13.5642108583 m
+17.496 -88.181305 | -5.9357031490 → +9.8531802253 m
+17.496035 -88.181375 | -0.5891252943 → +17.0546715134 m
+17.5052 -88.1873 | -50.0997320716 → -50.0997320716 m
+22 hotel vertices positive, min 7.7893940812 m signed shoreline distance NOT elevation. Hydrology fixture 1600 candidate-window checks, 85372 candidates removed, 1617 total assertions with directed corner tests. Report model 23 checks, mock DOM 11 checks. Explicit TS syntax removal/adapters. No real browser, full app compile, v2 bake, full geometry/DEM, Python or deployment validation. New 247-suite registry anticipated, not executed. Version/changelog deferred to R214.

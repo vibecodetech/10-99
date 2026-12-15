@@ -10,7 +10,8 @@
  * Layer/state: derived L2 sampling math; immutable endpoints, query-local basis.
  * Depends on: src/geodesy/wgs84.ts, src/types.ts.
  * Consumer: src/world/narcoHydrology.ts; tests/hydrology-metric-scale.ts.
- * Public: hydrologyMetricEndpoints, HydrologyMetricQuery.distance.
+ * Public: hydrologyMetricEndpoints, HydrologyMetricQuery.distance/vertexSide.
+ * R213 candidate: exact vertex side for coastlineVertexIndex.ts; water unchanged.
  * Units: geodetic degrees, reference ellipsoid ECEF/ENU metres, squared metres.
  * Contract: local finite source chord, no artificial longitudinal clamp,
  * sub-0.1 m degenerate projected segments ignored (existing policy).
@@ -48,6 +49,26 @@ export class HydrologyMetricQuery{
   if((ax>limit&&bx>limit)||(ax< -limit&&bx< -limit))return false;
   const ay=x*north.x+y*north.y+z*north.z,by=u*north.x+v*north.y+w*north.z;
   return !((ay>limit&&by>limit)||(ay< -limit&&by< -limit));
+ }
+ /** Signed side of a unique directed vertex, using the sum of unit left
+  * normals. Length normalization prevents a long incident edge dominating
+  * a short one. Exact endpoint incidence is the caller's responsibility. */
+ vertexSide(incoming:HydrologyMetricEndpoints,outgoing:HydrologyMetricEndpoints):number|undefined{
+  const {east,north}=this.basis,o=this.anchor;
+  const vx=incoming.b.x-o.x,vy=incoming.b.y-o.y,vz=incoming.b.z-o.z;
+  const x=vx*east.x+vy*east.y+vz*east.z,y=vx*north.x+vy*north.y+vz*north.z;
+  const dir=(edge:HydrologyMetricEndpoints)=>{
+   const a=edge.b.x-edge.a.x,b=edge.b.y-edge.a.y,c=edge.b.z-edge.a.z;
+   const dx=a*east.x+b*east.y+c*east.z,dy=a*north.x+b*north.y+c*north.z;
+   const len=Math.hypot(dx,dy);
+   return len<.1?undefined:{x:dx/len,y:dy/len};
+  };
+  const a=dir(incoming),b=dir(outgoing);
+  if(!a||!b)return undefined;
+  const sx=a.x+b.x,sy=a.y+b.y;
+  // A reversal/cusp has no unique side. Keep the caller's fallback.
+  if(Math.hypot(sx,sy)<1e-8)return undefined;
+  return sy*x-sx*y>=0?1:-1;
  }
  /** Optional radius in metres: reject only chords provably outside it.
   * This is not an exact radius filter; callers retain their original acceptance

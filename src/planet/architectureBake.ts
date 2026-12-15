@@ -6,11 +6,16 @@
  * chunkBuildingBuilder.ts, residentRoadBuildingContext.ts, constructionElevationMemo.ts,
  * ../geodesy/localWgs84Metric.ts, ../geospatial/terrainSampleCore.ts and
  * ../world/{narcoHydrology,narcoElevationGrid,worldRegistryTypes}.ts.
- * Public ArchitectureJob, ArchitectureResult, bakeArchitecture. Consumers
+ * Public ArchitectureJob, ArchitectureResult, bakeArchitecture,
+ * architectureContextKey and architecturePacketKey. Offline consumer scripts/bakeArchitecture.ts.
+ * Consumers
  * architecture.worker.ts, architectureStream.ts, tests/architecture-stream.ts.
  * WGS84 degrees, ASL and local metres. Fresh worker required for source replay.
  * Cache faults warn and recompute. Source/geometry faults reject the batch.
- * Implemented R210. See r211-release-audit.md and CHANGELOG.md.
+ * Implemented R210. R213 candidate changes the terrain authority; v2 prevents
+ * stale geometry/collision packets from v1. Re-bake static catalog before release.
+ * R214 shares exact identity with offline archive admission; r214-release-audit.md.
+ * See r211-release-audit.md, r213-coast-audit.md and CHANGELOG.md.
  */
 import {sha256HexBrowser} from '../world/narcoIndexedDb.ts';
 import {narcoElevationGrid} from '../world/narcoElevationGrid.ts';
@@ -35,14 +40,19 @@ export type ArchitectureResult={packets:Map<string,ArchitecturePacket>;hits:numb
 
 // Include all terrain inputs and all shared road/building sources. A revision
 // counter alone can collide across sessions. Bump the schema for builder changes.
-async function contextKey(job:ArchitectureJob){
+export async function architectureContextKey(job:ArchitectureJob){
  const grids=await Promise.all([job.grids.national,job.grids.city].map(async grid=>{
   if(!grid)return null;
   const {samples,...header}=grid;
   const bytes=new Uint8Array(samples.buffer,samples.byteOffset,samples.byteLength);
   return [header,samples.constructor.name,await sha256HexBrowser(bytes.slice().buffer)];
  }));
- return digest(['architecture-v1',job.chunks,job.water,grids]);
+ return digest(['architecture-v2',job.chunks,job.water,grids]);
+}
+
+// Use exactly the same packet identity in offline archive admission and runtime.
+export function architecturePacketKey(sourceKey:string,chunkId:string,mask:string):Promise<string>{
+ return digest([sourceKey,chunkId,mask]);
 }
 
 // Each task has its own terrain singletons. Reject accidental worker reuse.
@@ -64,7 +74,7 @@ export async function bakeArchitecture(job:ArchitectureJob,open=openArchitecture
  try{
   // Offline/private-mode storage may be unavailable. The same builder remains
   // authoritative and the caller still receives complete physical geometry.
-  const sourceKey=await contextKey(job);
+  const sourceKey=await architectureContextKey(job);
   try{store=await open();}catch(error){console.warn('Architecture persistence unavailable',error);}
   // A single shared budget covers every static request in this job.
   // The optional archive reader only fetches keys listed by the engine.
@@ -72,7 +82,7 @@ export async function bakeArchitecture(job:ArchitectureJob,open=openArchitecture
   for(const chunk of job.chunks){
    const mask=job.masks.get(chunk.id);
    if(mask===undefined||!chunk.buildings.length)continue;
-   const key=await digest([sourceKey,chunk.id,mask]);
+   const key=await architecturePacketKey(sourceKey,chunk.id,mask);
    try{
     const saved=await store?.read(key);
     if(saved){

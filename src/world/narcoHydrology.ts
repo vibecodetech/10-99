@@ -1,6 +1,9 @@
 /**
  * src/world/narcoHydrology.ts — Owns water inputs for architectureStream.ts replay and hydrologyCandidateWindow.ts reuse.
- * Implemented R211. See tests/hydrology-candidate-window.ts, r211-map.md, r211-release-audit.md and CHANGELOG.md.
+ * Implemented R211; R213 candidate retires a proven conflicting fallback
+ * and uses coastlineVertexIndex.ts for unambiguous directed vertices.
+ * See tests/coastal-building-ground.ts, tests/hydrology-candidate-window.ts,
+ * r213-coast-audit.md and CHANGELOG.md (next release pending).
  * NARCO System B — Data-Driven Hydrology & Authoritative Coastline Index
  *
  * Purpose:
@@ -57,6 +60,7 @@ import {inlandRiverOffset} from './inlandRiverDatum.ts';
 import {namedWaterwayIdentity} from './waterwayIdentity.ts';
 import {HydrologySegmentGrid} from './hydrologySegmentGrid.ts';
 import {HydrologyCandidateWindow} from './hydrologyCandidateWindow.ts';
+import {CoastlineVertexIndex} from './coastlineVertexIndex.ts';
 import {hydrologyMetricEndpoints,HydrologyMetricQuery,type HydrologyMetricEndpoints} from './hydrologySegmentMetric.ts';
 import type {NarcoChunkData, NarcoOverviewData, NarcoWaterway} from './worldRegistryTypes.ts';
 
@@ -155,16 +159,10 @@ const COLD_BELIZE_COASTS: ReadonlyArray<ReadonlyArray<readonly [number, number]>
     [17.49415, -88.18105],
     [17.49560, -88.18119],
   ],
-  // Marine Parade -> Princess Margaret Drive waterfront heading NW
-  [
-    [17.49560, -88.18119],
-    [17.49790, -88.18220],
-    [17.50084, -88.18328],
-    [17.50148, -88.18576],
-    [17.50197, -88.18650],
-    // Exact detailed source begins here; do not bridge the actual marina with a chord.
-    [17.504222, -88.187877],
-  ],
+  // Marine Parade through the marina uses the four exact archived source
+  // sections in COLD_DETAIL_COASTS. Keep the retired slot empty so unrelated
+  // seed identities do not shift. Never reinsert the conflicting legacy chord.
+  [],
   [
     // Continue the unrelated legacy seed beyond the exact detailed source endpoint.
     [17.512972, -88.189304],
@@ -180,6 +178,7 @@ export class NarcoHydrologyIndex {
   private readonly journal:Array<Pick<NarcoOverviewData,'coastlines'|'waterways'>|{waterways:NarcoWaterway[]}>=[];
   constructionInputs(){return this.journal.slice();}
   private readonly coastGrid = new HydrologySegmentGrid<CoastSegment>();
+  private readonly coastVertices=new CoastlineVertexIndex<CoastSegment>();
   private readonly coastAuthority=new Map<string,number>();
   private readonly waterGrid = new HydrologySegmentGrid<WaterwaySegment>();
   private maxWaterHalfWidthM=0;
@@ -263,6 +262,7 @@ export class NarcoHydrologyIndex {
       const seg: CoastSegment = {lat1, lon1, lat2, lon2,ownership,
         ...hydrologyMetricEndpoints(lat1,lon1,lat2,lon2)};
       this.coastGrid.insert(lat1,lon1,lat2,lon2,seg);
+      this.coastVertices.add(seg);
     }
     return true;
   }
@@ -295,17 +295,22 @@ export class NarcoHydrologyIndex {
     const candidates=this.coastGrid.nearby(latDeg,lonDeg,maxSearchM);
     if(!candidates.length)return null;
     const frame=new HydrologyMetricQuery(latDeg,lonDeg),scratch={distSq:0,sign:0,t:0};
-    let bestDistSq=maxSearchM*maxSearchM,bestSign=0,found=false;
+    let bestDistSq=maxSearchM*maxSearchM,bestSign=0,bestT=0;
+    let selected:CoastSegment|undefined;
     for(const s of this.coastWindow.select(candidates,latDeg,lonDeg,maxSearchM,frame)){
       // Only the same proven feature interval can supersede an older source.
       if(s.ownership&&s.ownership.priority<(this.coastAuthority.get(s.ownership.key)??0))continue;
       // Conservative broad rejection; keep the exact strict nearest-coast rule.
       const hit=frame.distance(s,scratch,maxSearchM);
       if(hit&&hit.distSq<bestDistSq){
-        bestDistSq=hit.distSq;bestSign=hit.sign;found=true;
+        bestDistSq=hit.distSq;bestSign=hit.sign;bestT=hit.t;selected=s;
       }
     }
-    if(!found)return null;
+    if(!selected)return null;
+    // At a proven shared endpoint, use both incident directed edges. Retired
+    // approximations cannot vote on the active coastline's physical side.
+    if(bestT===0||bestT===1)bestSign=this.coastVertices.signAt(selected,bestT,frame,s=>
+      !s.ownership||s.ownership.priority>=(this.coastAuthority.get(s.ownership.key)??0))??bestSign;
     const absDistM=Math.sqrt(bestDistSq);
     return {signedLandDistM:bestSign*absDistM,absDistM};
   }

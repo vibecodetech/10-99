@@ -3,10 +3,12 @@
  * Owns immutable selection strings only. No spawn choice, physics or IO.
  * Depends on ../world/worldRegistryTypes.ts, ../geodesy/localWgs84Metric.ts.
  * Consumers architectureStream.ts, scripts/bakeArchitecture.ts.
- * Public demandCell, detailMask, DetailCell. WGS84 degrees and metres.
+ * Public demandCell, detailMask, architectureLongitudeOffset, DetailCell. WGS84 degrees and metres.
  * Pure, deterministic, no coordinate changes. Invalid focus throws.
  * Conservative footprint boxes overselect near the seam and poles.
- * Tests tests/architecture-stream.ts. Implemented R210, r211-release-audit.md, CHANGELOG.md.
+ * Tests tests/architecture-stream.ts. Implemented R210; R212 candidate shares
+ * wrapped longitude with movement admission. r211-release-audit.md,
+ * r212-architecture-seam-audit.md, CHANGELOG.md (next release pending).
  */
 import type {NarcoChunkData} from '../world/worldRegistryTypes.ts';
 import {localWgs84Metric} from '../geodesy/localWgs84Metric.ts';
@@ -21,6 +23,13 @@ export function demandCell(lat:number,lon:number):DetailCell{
  return {lat:Math.round(lat*500)/500,lon:Math.round(lon*500)/500};
 }
 
+// Signed shortest longitude offset in degrees for valid WGS84 endpoints.
+// The same seam convention governs footprint selection and movement overlap.
+export function architectureLongitudeOffset(lon:number,reference:number):number{
+ const delta=lon-reference;
+ return delta>180?delta-360:delta< -180?delta+360:delta;
+}
+
 // Include large structures by bounds, not centroid. Keep at least ~180 m
 // of lead distance at cell edges. A seam-spanning footprint may overselect.
 export function detailMask(chunk:NarcoChunkData,cell:DetailCell):string{
@@ -31,8 +40,7 @@ export function detailMask(chunk:NarcoChunkData,cell:DetailCell):string{
  for(const building of chunk.buildings){
   let north=-Infinity,south=Infinity,west=Infinity,east=-Infinity;
   for(const [lat,lon] of building.footprint){
-   const delta=lon-cell.lon;
-   const offset=delta>180?delta-360:delta< -180?delta+360:delta;
+   const offset=architectureLongitudeOffset(lon,cell.lon);
    north=Math.max(north,lat);south=Math.min(south,lat);
    west=Math.min(west,offset);east=Math.max(east,offset);
   }

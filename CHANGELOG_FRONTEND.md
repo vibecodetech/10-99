@@ -2,6 +2,13 @@
 
 Companion to [overall release history](CHANGELOG.md) and [backend/engine changelog](CHANGELOG_BACKEND.md). Record only actual shipped or staged changes to playable world assets, rendering, controls, UI, character, vehicles, collision, streaming behavior or other observable mechanics. Each new entry must identify status (staged, deployed, runtime verified, owner accepted), actual affected locations/mechanics and reproducible smoke steps where applicable. Backend-only work must be explicitly labeled, never described as a new visual fix.
 
+## [0.1.153-alpha] — 2026-12-14 (R212–R214)
+
+- F2 Diagnostics includes a terrain defect report with captured coordinates, elevation and optional proposed raise/lower values. Reporting does not modify terrain.
+- Corrected coastline classification and retained background streaming are staged for physical and browser validation.
+- Validation candidate only. Architecture-v2 archive generation, full hosted checks and live under-60-second loading remain pending. No authenticated editing or survey acceptance.
+- [Release audit](10-99/knowledge/project_engineering_reference/artifacts/r214-release-audit.md).
+
 ## [0.1.152-alpha] — 2026-12-14 (R209–R211)
 
 - Keep any player-selected destination. Stream detailed interiors and exterior features on approach while retaining distant building shells and physical support.
