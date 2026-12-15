@@ -1,0 +1,459 @@
+R211 local CPU evidence. See r211-release-audit.md for scope.
+Release identity, knowledge root, world integrity (6 artifacts, 5382 records), 16 unit checks and 34 Python tests passed.
+
+--- workerlog ---
+bz_r88_c57 2 13
+bz_r89_c57 6254 644
+bz_r89_c58 1718 373
+bz_r90_c57 4129 634
+bz_r90_c58 583 91
+bz_r90_c59 0 0
+Architecture persistence unavailable ReferenceError: indexedDB is not defined
+    at db (file://[checkout]/src/planet/architectureStore.ts:28:25)
+    at new Promise (<anonymous>)
+    at openArchitectureStore (file://[checkout]/src/planet/architectureStore.ts:27:22)
+    at bakeArchitecture (file://[checkout]/src/planet/architectureBake.ts:57:27)
+    at async port.onmessage (file://[checkout]/src/planet/architecture.worker.ts:6:24)
+ARCHITECTURE_READY {"ms":9541.558869999999,"chunks":5,"hits":0,"writes":0}
+{"worker":9564.922879,"reconcile":14388.2964,"total":23953.219278999997,"rss":1638236160,"built":{"outcome":"returned","timingValid":true,"elapsedMs":14386.241841000001,"readyChunks":6,"retainedChunks":0,"builtChunks":6,"indexedChunks":6,"phaseMs":{"prefetch":0.4320309999984602,"demand":0,"context":34.78357800000049,"topology":3864.9000479999995,"signature":402.71817700000065,"retention":0.10660900000038964,"mesh":8588.536769,"accounting":1.4506399999991118,"index":1492.754033000001,"attachment":0.028582999999343883,"publication":0.5313730000016221,"cleanup":0},"meshPhaseMs":{"setup":1.765266000000338,"roads":6145.915760999991,"nativeGround":0.07198400000379479,"roadProjection":125.7583390000018,"buildings":823.4086729999999,"buildingProjection":211.02472400000443,"signs":5.793200999998589,"props":1147.5738520000032,"propProjection":45.503211999994164,"landmarks":16.979890000000523,"landmarkProjection":0.3387219999985973,"instances":2.9480340000027354,"support":61.0723919999964,"finalize":0.3827190000047267,"cleanup":0}}}
+warm 6
+inspect [
+  [ 'bz_r88_c57', 2, 2, 2 ],
+  [ 'bz_r89_c57', 6242, 6242, 6242 ],
+  [ 'bz_r89_c58', 1698, 1698, 1087 ],
+  [ 'bz_r90_c57', 4114, 4119, 4114 ],
+  [ 'bz_r90_c58', 563, 563, 561 ],
+  [ 'bz_r90_c59', 0, 0, 0 ]
+]
+
+--- finalworker ---
+bz_r88_c57 2 13
+bz_r89_c57 6254 644
+bz_r89_c58 1718 373
+bz_r90_c57 4129 634
+bz_r90_c58 583 91
+bz_r90_c59 0 0
+Architecture persistence unavailable ReferenceError: indexedDB is not defined
+    at db (file://[checkout]/src/planet/architectureStore.ts:28:25)
+    at new Promise (<anonymous>)
+    at openArchitectureStore (file://[checkout]/src/planet/architectureStore.ts:27:22)
+    at bakeArchitecture (file://[checkout]/src/planet/architectureBake.ts:58:27)
+    at async port.onmessage (file://[checkout]/src/planet/architecture.worker.ts:7:24)
+ARCHITECTURE_READY {"ms":4745.416319,"chunks":5,"hits":0,"archives":5,"writes":0}
+{"worker":4765.1247,"reconcile":15213.759334999999,"total":19978.884035,"rss":1779814400,"built":{"outcome":"returned","timingValid":true,"elapsedMs":15211.032655,"readyChunks":6,"retainedChunks":0,"builtChunks":6,"indexedChunks":6,"phaseMs":{"prefetch":0.3886480000001029,"demand":0,"context":33.976918000000296,"topology":4489.436005,"signature":576.3238529999999,"retention":0.18506800000068324,"mesh":8586.594828,"accounting":2.197756000001391,"index":1521.1037369999976,"attachment":0.03323900000032154,"publication":0.7926030000016908,"cleanup":0},"meshPhaseMs":{"setup":1.9988290000019333,"roads":6133.091125999999,"nativeGround":0.0705710000002,"roadProjection":136.75978699999723,"buildings":775.3567520000033,"buildingProjection":214.7142129999993,"signs":3.9140819999993255,"props":1255.8102220000019,"propProjection":25.639455999997153,"landmarks":2.6517710000007355,"landmarkProjection":0.4079910000018572,"instances":2.256216999998287,"support":33.56724100000247,"finalize":0.3565699999962817,"cleanup":0}}}
+warm 6
+inspect [
+  [ 'bz_r88_c57', 2, 2, 2 ],
+  [ 'bz_r89_c57', 6242, 6242, 6242 ],
+  [ 'bz_r89_c58', 1698, 1698, 1087 ],
+  [ 'bz_r90_c57', 4114, 4119, 4114 ],
+  [ 'bz_r90_c58', 563, 563, 561 ],
+  [ 'bz_r90_c59', 0, 0, 0 ]
+]
+
+--- bake ---
+6cce1b70f72fe6d7ba9cc629728d64f161b4eb50d7c9733455cf6a6e84d8f414 10337 2201
+308419cbd96026e8491432c2745106aa631f73d61cd46e503db187589c02c837 33257798 4868118
+1a052dfe8db410faee786733980c25cc98761c895a742ffefc7b97bde21df2ff 112792141 8891293
+8153e952e90e8bc2d4814b6c99ae0f2e7af61ea53b2db8a490197b440203ca7a 24269461 3352769
+d064bb5d4503cf71f69b8a6c7831545c10cdfa09b6cf7b09c8cd535cdf0acb23 3401242 485101
+
+--- archlog ---
+ARCHITECTURE_READY {"ms":0.11852999999996428,"chunks":0,"hits":0,"writes":0}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":1,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"load","reason":"superseded","generation":1,"chunkCount":1,"elapsedMs":2}
+ARCHITECTURE_STREAM_PASS three charts, seam, paired packet integrity, revision, movement and cancellation
+ARCHITECTURE_ARCHIVE_PASS round trips, wrong keys and truncated frames
+
+--- g211/hydrology-candidate-window.ts ---
+HYDROLOGY_WINDOW_PASS {"checks":1600,"removed":85372}
+
+--- rc211 ---
+0 hydrology-candidate-window.ts
+0 mesh-quad-normal-parity.ts
+0 chunk-traversal.ts
+0 architecture-stream.ts
+0 road-ownership.ts
+0 search-dedup.ts
+0 corridor-reconstruction.ts
+0 physical-corridor-surfaces.ts
+0 geodetic-bridge-traversal.ts
+0 terrain-coverage.ts
+0 provisional-climate.ts
+0 terrain-grid-topology.ts
+0 terrain-grid-topology-mesh.ts
+0 north-front-traversal.ts
+0 terrain-resident-victim.ts
+0 terrain-tile-publication.ts
+0 terrain-cache-coarse-reclamation.ts
+0 terrain-cache-cleanup.ts
+0 terrain-mutation-gate.ts
+0 scene-membership-publication.ts
+0 terrain-cache-admission.ts
+0 terrain-scene-membership.ts
+0 terrain-entry-warmup.ts
+0 bootstrap-mirror-readiness.ts
+0 terrain-physical-projection.ts
+0 camera-clearance.ts
+0 terrain-buffer-budget.ts
+0 dump-truck.ts
+0 north-front-truck.ts
+0 road-surface-parity.ts
+0 swing-bridge-assembly.ts
+0 waterway-precedence.ts
+0 channel-road-continuity.ts
+0 north-front-landing.ts
+0 median-drain-parity.ts
+0 urban-engine-continuity.ts
+0 downtown-scale.ts
+0 albert-street-evidence.ts
+0 road-geometry-ownership.ts
+0 albert-frontage-repair.ts
+0 prop-building-clearance-index.ts
+0 urban-detail-repair.ts
+0 mesh-box-buffer-parity.ts
+0 mesh-disk-normal-parity.ts
+0 reality-first.ts
+0 hotel-crossings.ts
+0 building-openings.ts
+0 building-roof-parity.ts
+0 horizontal-contact-evidence.ts
+0 coastal-building-ground.ts
+0 layered-surface-support.ts
+0 collision-query-admission.ts
+0 building-two-storeys.ts
+0 direct-physical-query-admission.ts
+0 analytic-surface-admission.ts
+0 collision-index-budget.ts
+0 collision-index-admission.ts
+0 prepared-collision-ownership.ts
+0 building-entry-vertical-access.ts
+0 building-entry-contact-coverage.ts
+0 building-envelope-source-contract.ts
+0 building-entry-side-contact.ts
+0 building-entry-admission.ts
+0 building-entry-plan-contract.ts
+0 building-facade-directional-clearance.ts
+0 building-access-resolution.ts
+0 building-entry-admission-native.ts
+0 north-front-real-crossing.ts
+0 building-foundation-skirt.ts
+0 building-foundation-continuity.ts
+0 finite-short-barrier-contact.ts
+0 finite-barrier-sweep.ts
+0 compound-building-massing.ts
+0 graded-barrier-sweep.ts
+0 finite-barrier-radius-coverage.ts
+0 ordered-barrier-entry.ts
+0 building-footprint-index.ts
+0 building-ridge-roofs.ts
+0 building-concave-stairs.ts
+0 building-room-partitions.ts
+0 waterway-rail-policy.ts
+0 building-multi-storeys.ts
+0 building-construction-policy.ts
+0 road-dimension-policy.ts
+0 construction-elevation-dependencies.ts
+0 construction-coordinate-lru.ts
+0 chunk-construction-profile.ts
+0 resident-asset-signature.ts
+0 construction-elevation-trace.ts
+0 world-metric-scale.ts
+0 atlas-national-scale.ts
+0 hydrology-metric-bounds.ts
+0 planet-mesh-scale.ts
+0 channel-bank-grade.ts
+0 local-physical-offsets.ts
+0 local-terrain-scale.ts
+0 micro-terrain-transaction.ts
+0 local-canal-mask-transaction.ts
+0 micro-terrain-seating.ts
+0 terrain-stage-eligibility.ts
+0 local-terrain-surface.ts
+0 archived-local-terrain-surface.ts
+0 foliage-stage-transaction.ts
+0 character-view-input.ts
+0 scene-input-routing.ts
+0 free-flight-stage.ts
+0 scene-world-presentation.ts
+0 scene-hud-presentation.ts
+0 scene-simulation-routing.ts
+0 location-preset-initialization.ts
+0 atlas-travel-gate.ts
+0 xr-entry-request.ts
+0 ground-relative-detail.ts
+0 scene-flight-return.ts
+0 title-destination-catalogue.ts
+0 local-frame-terrain.ts
+0 parked-vehicle-residency.ts
+0 owned-buffer-ledger.ts
+0 chunk-replacement-transaction.ts
+0 local-patch-publication.ts
+0 hydrology-metric-scale.ts
+0 settlement-ground-scale.ts
+0 resident-building-road-context.ts
+0 resident-building-access-context.ts
+0 terrain-water-support.ts
+0 bridge-profile-range.ts
+0 inland-terrain-continuity.ts
+0 elevation-binary-contract.ts
+0 regional-heightfield.ts
+0 regional-heightfield-mosaic.ts
+0 masked-regional-heightfield.ts
+0 masked-terrain-query-batch.ts
+0 masked-regional-heightfield-mosaic.ts
+0 inland-bridge-grade.ts
+0 geoid-vertical-datum.ts
+0 authenticated-terrain-range.ts
+0 async-geoid-normalization.ts
+0 http-terrain-range.ts
+0 http-terrain-chunks.ts
+0 world-streaming-leases.ts
+0 sector-pack-invalidation.ts
+0 terrain-streaming-budget.ts
+0 chunk-inspection-demand.ts
+0 terrain-mixed-resolution.ts
+0 terrain-antimeridian-mosaic.ts
+0 terrain-periodic-seam.ts
+0 terrain-polar-ownership.ts
+0 async-masked-terrain-mosaic.ts
+0 async-terrain-chunk-frontier.ts
+0 terrain-asset-catalogue.ts
+0 physical-vertical-reference.ts
+0 cube-sphere-geodetic-contract.ts
+0 player-terrain-patch-review.ts
+0 terrain-polar-bulk.ts
+0 road-surface-appearance.ts
+0 terrain-atlas-query-parity.ts
+0 dimensional-inspection.ts
+0 road-paint-junction-parity.ts
+0 road-grade-continuity.ts
+0 building-ground-access.ts
+0 storey-mask-repair.ts
+0 street-frontage-median.ts
+0 library-concrete-frontage.ts
+0 building-compound-grade.ts
+0 princess-margaret-terminal.ts
+0 character-flight.ts
+0 player-flight-altitude.ts
+0 flight-camera-near.ts
+0 global-land-mask.ts
+0 roundabout-curves.ts
+0 path-curve-continuity.ts
+0 road-width-defaults.ts
+0 median-boundary-continuity.ts
+0 ribbon-boundary-join.ts
+0 adaptive-median-caps.ts
+0 median-station-continuity.ts
+0 sidewalk-continuation.ts
+0 drain-cover-continuity.ts
+0 curved-road-continuation.ts
+0 junction-gap-surfaces.ts
+0 short-median-continuity.ts
+0 narrow-median-taper.ts
+0 sidewalk-corner-returns.ts
+0 junction-corner-apron.ts
+0 measured-princess-margaret.ts
+0 median-road-footprints.ts
+0 roundabout-approach-sidewalks.ts
+0 civil-ownership-repair.ts
+0 bridge-parity.ts
+0 roundabout-approach-widths.ts
+0 widening-dividers.ts
+0 paired-median-edge-fit.ts
+0 inferred-sidewalk-fragments.ts
+0 median-way-continuation.ts
+0 ordinary-divider-polygons.ts
+0 complex-divider-polygons.ts
+0 curb-finish-policy.ts
+0 median-owner-continuation.ts
+0 compact-roundabout-ownership.ts
+0 split-roundabout-ownership.ts
+0 median-turf-seams.ts
+0 median-continuity-bounds.ts
+0 median-footprint-index.ts
+0 paired-carriageway-paint.ts
+0 median-station-partition.ts
+0 civil-bounded-index.ts
+0 civil-finish-paint.ts
+0 building-corridor-clearance.ts
+0 recorded-dry-ground.ts
+0 finite-channel-ownership.ts
+0 civil-physical-footprints.ts
+0 civil-area-partition.ts
+0 resident-civil-crossings.ts
+0 civil-physical-surfaces.ts
+0 civil-roundabout-holes.ts
+0 civil-ground-replacement.ts
+0 civil-native-occupancy.ts
+0 divider-area-reconstruction.ts
+0 civil-relation-planning.ts
+0 civil-ground-grid-partition.ts
+0 recorded-dry-ground-policy.ts
+0 building-native-entry.ts
+0 building-native-entry-mesh.ts
+0 native-crossing-ladder.ts
+0 civil-reviewed-ground.ts
+0 covered-culvert-surface.ts
+0 native-crossing-passage.ts
+0 native-civil-evidence.ts
+0 civil-corridor-integration.ts
+0 finite-sidewalk-polygon-mesh.ts
+0 divider-road-edge-reconstruction.ts
+0 road-semantics.mjs
+0 archived-subsurface-migration.ts
+0 civil-source-evidence.mjs
+0 source-archive-admission.mjs
+0 terrain-source-detail.mjs
+0 asset-batch-publication.mjs
+0 civil-relations.mjs
+0 site-source-evidence.mjs
+0 osm-pbf-extraction.mjs
+0 catalogue-json.mjs
+0 covered-waterway-overview.mjs
+0 finite-sidewalk-vehicle-cuts.ts
+0 elevation-baker-staging.mjs
+0 global-land-mask-source.mjs
+0 native-divider-sidewalk-ownership.ts
+
+--- py211 ---
+..................................
+----------------------------------------------------------------------
+Ran 34 tests in 0.013s
+
+OK
+
+--- unit211.log ---
++ node tests/knowledge-paths.mjs
+Knowledge path PASS: 8 rejection controls, 3 positive controls
++ node tests/release-notes.mjs
+RELEASE NOTES PASS: 27 negative controls, 4 positive controls, actual baked version
++ node tests/release-ledgers.mjs
+Release ledger PASS: 15 rejection controls, 2 positive controls
++ node tests/release-heading-admission.mjs
+R151 heading admission PASS: 34 rejection assertions, 4 positive assertions
++ node --disable-warning=ExperimentalWarning --import ../adapter3.mjs tests/building-footprint-index.ts
+Indexed building overlap predicate parity PASS
++ node tests/release-identity.mjs
+Release identity regression PASS
++ node --disable-warning=ExperimentalWarning --import ../adapter3.mjs tests/fixed-step-clock.ts
+Fixed-step scheduling regression passed
++ node --disable-warning=ExperimentalWarning --import ../adapter3.mjs tests/building-envelope.ts
+Building envelope tests passed
+LEVEL_ENVELOPE {"levels":1,"nominal":3.15,"beforeWallPerStorey":2.65,"afterWallPerStorey":3.15,"afterTotal":6.05}
+LEVEL_ENVELOPE {"levels":2,"nominal":3.15,"beforeWallPerStorey":2.65,"afterWallPerStorey":3.15,"afterTotal":9.2}
+LEVEL_ENVELOPE {"levels":6,"nominal":3.55,"beforeWallPerStorey":3.2433333333333336,"afterWallPerStorey":3.5499999999999994,"afterTotal":22.239999999999995}
+LEVEL_ENVELOPE {"levels":12,"nominal":3.55,"beforeWallPerStorey":3.3216666666666668,"afterWallPerStorey":3.5499999999999994,"afterTotal":43.53999999999999}
+R31 inferred integer-storey height and measured envelope controls PASS
+BUILDING_HEIGHT_EVIDENCE_PASS {"consistent":600,"ambiguousCount":2100,"retained":600,"legacyFailureControls":3,"measuredControls":3}
++ node --disable-warning=ExperimentalWarning --import ../adapter3.mjs tests/waterway-dimensions.ts
+Waterway dimensions verified
++ node tests/building-height.mjs
+Building height provenance, units and independent storeys verified
++ node --disable-warning=ExperimentalWarning --import ../adapter3.mjs tests/artifact-integrity.ts
+Artifact integrity positive and negative controls passed
++ node --disable-warning=ExperimentalWarning --import ../adapter3.mjs tests/surface-parity.ts
+Surface parity positive and negative controls passed
++ node --disable-warning=ExperimentalWarning --import ../adapter3.mjs tests/chunk-ram-cache.ts
+R105 physical demand stage PASS: reservations, abandonment, competing publication, capacity and flush
+World IndexedDB upgrade blocked; using verified network artifacts
+Chunk RAM/sector cache race, demand, capacity, cooldown, hidden GPU queries and IndexedDB events PASS
++ node --disable-warning=ExperimentalWarning --import ../adapter3.mjs tests/spawn-preparation.ts
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":2,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"load","reason":"superseded","generation":1,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":2,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":2,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"construct_end","phase":"construct","reason":"none","generation":2,"chunkCount":1,"elapsedMs":3}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":3,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"failure","phase":"load","reason":"chunk_unavailable","generation":3,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_FAILURE {"reason":"chunk_unavailable","failedId":"bad","pendingIds":["bad"],"timeoutMs":80}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":4,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"reserve","reason":"superseded","generation":4,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":6,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"failure","phase":"load","reason":"deadline","generation":6,"chunkCount":1,"elapsedMs":81}
+SPAWN_PREPARATION_FAILURE {"reason":"deadline","failedId":null,"pendingIds":["timeout"],"timeoutMs":80}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":2,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"failure","phase":"load","reason":"chunk_unavailable","generation":1,"chunkCount":2,"elapsedMs":1}
+SPAWN_PREPARATION_FAILURE {"reason":"chunk_unavailable","failedId":"failed","pendingIds":["failed","hung"],"timeoutMs":1000}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":7,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"reserve","reason":"superseded","generation":7,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":9,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":9,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":9,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"construct","reason":"superseded","generation":9,"chunkCount":1,"elapsedMs":2}
+Spawn reservation, cancellation, timeout and ready-only construction PASS
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":2,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":3,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"reserve","reason":"superseded","generation":2,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"reserve","reason":"superseded","generation":1,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":3,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":3,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"construct_end","phase":"construct","reason":"none","generation":3,"chunkCount":1,"elapsedMs":3}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":1,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":1,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"construct","reason":"superseded","generation":1,"chunkCount":1,"elapsedMs":2}
+R103 reentrant release ownership PASS
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":1,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":3,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":3,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":3,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"construct_end","phase":"construct","reason":"none","generation":3,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":4,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":4,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":5,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":5,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":5,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"construct_end","phase":"construct","reason":"none","generation":5,"chunkCount":1,"elapsedMs":2}
+R103 actor authorization PASS: microtask retirement, one-use claim and generation replacement
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":1,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"load","reason":"superseded","generation":1,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":3,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":3,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":4,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":4,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":4,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"construct_end","phase":"construct","reason":"none","generation":4,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":5,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":5,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"load","reason":"superseded","generation":5,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":6,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":6,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":6,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"failure","phase":"construct","reason":"exception","generation":6,"chunkCount":1,"elapsedMs":2}
+Destination construction failed Error: fixture construction failed
+    at Object.construct (file://[checkout]/tests/spawn-preparation.ts:214:15)
+    at Object.claim (file://[checkout]/src/planet/spawnPreparation.ts:173:31)
+    at file://[checkout]/tests/spawn-preparation.ts:218:26
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":7,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":7,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":7,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":1,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"failure","phase":"load","reason":"deadline","generation":1,"chunkCount":1,"elapsedMs":43}
+R104 destination publication boundary PASS: live lease, discard, replacement, vehicle exclusion, exception and expiry
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":1,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"failure","phase":"load","reason":"deadline","generation":1,"chunkCount":1,"elapsedMs":203}
+R105 monotonic permit expiry PASS under blocked timer delivery
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"failure","phase":"load","reason":"deadline","generation":1,"chunkCount":1,"elapsedMs":181}
+SPAWN_PREPARATION_FAILURE {"reason":"deadline","failedId":null,"pendingIds":[],"timeoutMs":100}
+R105 monotonic load deadline PASS under blocked timer delivery
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":1,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"load","reason":"superseded","generation":1,"chunkCount":1,"elapsedMs":3}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":3,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":3,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":3,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"construct_end","phase":"construct","reason":"none","generation":3,"chunkCount":1,"elapsedMs":3}
+R104 production ChunkRamCache integration PASS: actor demand, pinned unclaimed destination, discard eviction and claimed demand
++ node --disable-warning=ExperimentalWarning --import ../adapter3.mjs tests/deferred-chunk-mirror.ts
+{"status":"PASS","reads":64,"residentLimit":3,"mirrorLimit":3,"initialStarts":3,"initialDenials":61,"flushes":20,"flushDenials":20,"settlementRecovery":true,"staleDispatchChecks":2,"failureControls":4,"verifiedReadIndependence":true}
++ node tests/building-storey-plan.mjs
+Building storey plan regression PASS

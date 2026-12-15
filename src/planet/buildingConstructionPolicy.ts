@@ -1,4 +1,6 @@
 /**
+ * src/planet/buildingConstructionPolicy.ts — Provides chunkBuildingBuilder.ts with explicit deferred detail status.
+ * Implemented R211. See tests/architecture-stream.ts, r211-map.md, r211-release-audit.md and CHANGELOG.md.
  * File: src/planet/buildingConstructionPolicy.ts — shared occupied-building plan.
  * L3 architecture policy; owns immutable storey and room decisions, not mesh,
  * terrain, persistent records, or gameplay. Consumers chunkBuildingBuilder.ts,
@@ -22,7 +24,7 @@ import type {SemanticBuildingClass} from './chunkBuildingDetails.ts';
 
 export type ConstructionOutcome={
  status:'unresolved'|'partial'|'levels-constructed';
- reason:'entry-unresolved'|'compound-unresolved'|'grade-unresolved'|'level-evidence-conflict'|'footprint-conflict'|'stairs-unresolved'|'levels-constructed';
+ reason:'detail-deferred'|'entry-unresolved'|'compound-unresolved'|'grade-unresolved'|'level-evidence-conflict'|'footprint-conflict'|'stairs-unresolved'|'levels-constructed';
  representedLevels:number;constructedLevels:number;partitionedLevels:number;
 };
 type Input={id:string;ring:readonly InteriorPoint[];candidate:InteriorShell|null;wallTopY:number;

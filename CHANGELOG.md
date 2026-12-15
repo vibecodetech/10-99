@@ -1,5 +1,12 @@
 # 10-99 game changelog
 
+## [0.1.152-alpha] — 2026-12-14
+
+- R209–R211 move building construction to a worker and reuse verified geometry and collision records from project archives or IndexedDB. Nearby terrain samples reuse conservative water and coastline candidate lists.
+- Keep any player-selected destination. Stream detailed interiors and exterior features on approach while retaining distant building shells and physical support.
+- Initial static packets cover one measured Belize City context. Other selections can build on demand. Projection, roads and collision indexing still cost main-thread time. Live entry under 60 seconds remains unverified.
+- [Release audit](10-99/knowledge/project_engineering_reference/artifacts/r211-release-audit.md).
+
 ## [0.1.151-alpha] — 2026-12-14
 
 - R206 removes temporary corner arrays and a closure from oriented box construction while retaining five exposed faces.

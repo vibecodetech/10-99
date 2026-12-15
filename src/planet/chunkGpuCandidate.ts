@@ -1,4 +1,6 @@
 /**
+ * src/planet/chunkGpuCandidate.ts — Consumes architectureAsset.ts or chunkBuildingBuilder.ts fallback for narcoChunk3dManager.ts.
+ * Implemented R211. See tests/architecture-stream.ts, r211-map.md, r211-release-audit.md and CHANGELOG.md.
  * File: src/planet/chunkGpuCandidate.ts — detached L3 physical chunk construction.
  * Owns candidate mesh groups, exact builder traces, door poses and owned allocations;
  * no registry mutation, active visibility, source admission, L2 writes or network.
@@ -33,6 +35,7 @@ import {WGS84_MEAN_RADIUS} from '../constants.ts';
 import {geodeticToEcef} from '../geodesy/wgs84.ts';
 // Renderer ENU orientation uses geodesy/enuQuaternion.ts; numerical WGS84 math stays in wgs84.ts.
 import {setEnuQuaternion} from '../geodesy/enuQuaternion.ts';
+import {unpack,type ArchitecturePacket} from './architectureAsset.ts';
 import {localWgs84Metric} from '../geodesy/localWgs84Metric.ts';
 import type {
   EcefVec3,
@@ -121,6 +124,7 @@ export function buildChunkGpuCandidate(this:ChunkGpuBuildContext,
     roadBuildings:NarcoBuilding[]=chunk.buildings,
     accessRoads:ResidentArchitectureContext['roads']=chunk.roads,
     profile?:ChunkConstructionProfile,
+    architecture?:{mask:string;packet?:ArchitecturePacket},
   ): LoadedChunkGpu {
     const anchorLat = (chunk.bounds.minLat + chunk.bounds.maxLat) * 0.5;
     const anchorLon = (chunk.bounds.minLon + chunk.bounds.maxLon) * 0.5;
@@ -224,8 +228,10 @@ export function buildChunkGpuCandidate(this:ChunkGpuBuildContext,
     // only the source owner's records may emit architecture and urban props.
     profile?.enterMesh('buildings');
     const architectureContext:ResidentArchitectureContext={roads:accessRoads,buildings:roadBuildings};
-    const buildings = buildChunkBuildingsGeometry(
-      chunk, anchorLat, anchorLon, metersPerLat, metersPerLon, trace,architectureContext
+    // An asset pairs local geometry with static collision and door definitions.
+    // Pose ownership and projection remain on the resident scene thread.
+    const buildings = architecture?.packet?unpack(architecture.packet):buildChunkBuildingsGeometry(
+      chunk, anchorLat, anchorLon, metersPerLat, metersPerLon, trace,architectureContext,architecture?.mask
     );
     trackReturnedGeometries(buildings,geometries);
     profile?.enterMesh('buildingProjection');
@@ -304,7 +310,9 @@ export function buildChunkGpuCandidate(this:ChunkGpuBuildContext,
     const entry: LoadedChunkGpu = {
       id: chunk.id,
       data: chunk,
-      elevationTrace:trace.finish(),
+      // A decoded packet bypasses the local sampler. Invalidate conservatively
+      // on every elevation revision rather than trusting a partial trace.
+      elevationTrace:architecture?.packet?{...trace.finish(),overflow:true}:trace.finish(),
       elevationRevision:this.pipeline.getElevationRevision(),
       doorResident,
       group,

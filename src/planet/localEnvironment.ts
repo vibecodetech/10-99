@@ -1,4 +1,6 @@
 /**
+ * src/planet/localEnvironment.ts — Local scene residency. Routes WGS84 requests to narcoChunk3dManager.ts for earthSceneScript.ts.
+ * Implemented R211. See tests/architecture-stream.ts, r211-map.md, r211-release-audit.md and CHANGELOG.md.
  * NARCO System B — Local High-Detail Environment Streamer
  *
  * Purpose:
@@ -266,6 +268,14 @@ export class LocalEnvironment extends THREE.Group {
 
   /** Route ordinary player door input to the resident physical geometry owner. */
   interactDoor(player:GeodeticCoord):string{return this.chunk3d.interactDoor(player);}
+
+  /** Stage geometry without changing the active actor or releasing its coverage. */
+  async prepareArchitecture(lat:number,lon:number):Promise<void>{
+    if(!narcoWorldRepo.isInsideBelize(lat,lon))return;
+    const demand=narcoWorldRepo.stageActiveChunksAround(lat,lon,1);
+    try{await this.chunk3d.prepareArchitecture(demand.chunks,lat,lon);}
+    finally{demand.release();}
+  }
 
   /** Only build the collision/mesh neighborhood before choosing spawn support.
    * The ordinary post-spawn update builds micro-terrain once at the final focus. */

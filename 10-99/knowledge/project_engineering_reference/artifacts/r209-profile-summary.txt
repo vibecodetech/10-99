@@ -1,0 +1,18 @@
+import glob,json,collections,sys
+p=json.load(open(glob.glob(sys.argv[1]+'/*.cpuprofile')[0]))
+nodes={n['id']:n for n in p['nodes']}
+parent={i:n['id'] for n in p['nodes'] for i in n.get('children',[])}
+def name(i):
+ f=nodes[i]['callFrame']
+ return (f['url'].split('/')[-1],f['functionName'] or '@'+str(f['lineNumber']+1))
+direct=collections.Counter()
+inclusive=collections.Counter()
+for i,t in zip(p['samples'],p['timeDeltas']):
+ direct[name(i)]+=t/1e6
+ st=set()
+ while i:
+  st.add(name(i));i=parent.get(i)
+ for s in st:inclusive[s]+=t/1e6
+print(sum(direct.values()))
+for table in [direct,inclusive]:
+ for k,v in table.most_common(32):print(round(v,2),*k)

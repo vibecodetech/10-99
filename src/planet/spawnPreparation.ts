@@ -1,4 +1,6 @@
 /**
+ * src/planet/spawnPreparation.ts — Awaits optional prepareAssets before claim in earthSceneScript.ts. Rechecks generation on resolution.
+ * Implemented R211. See tests/architecture-stream.ts, r211-map.md, r211-release-audit.md and CHANGELOG.md.
  * File: src/planet/spawnPreparation.ts — generation-safe destination preparation.
  * Layer L3 scene coordination; owns one pending request and RAM lease, not
  * player coordinates, renderer, UI, world data or geometry.
@@ -20,7 +22,7 @@
  * R103: claim generation before retiring callbacks, and recheck after successful
  * lease release. Latest synchronous reentrant request wins. Success returns a
  * generation-bound one-use authorization, checked at the actual handoff after await.
- * R104: preparation loads and pins only; claim synchronously constructs, runs
+ * R104: preparation loads, pins and stages detached assets; claim synchronously assembles, runs
  * optional post-construction work and retires the lease before actor publication.
  * Unclaimed permits expire, or can be discarded without retiring a newer owner.
  * R105: monotonic absolute deadlines also reject late readiness/claims when
@@ -36,6 +38,8 @@ type Request={
  ids:readonly string[];
  reserve:(ids:readonly string[])=>()=>void;
  load:(id:string)=>Promise<boolean>;
+ /** Warm detached assets under the same lease. This cannot publish player state. */
+ prepareAssets?:()=>Promise<void>;
  /** Construction must recheck this predicate before irreversible publication. */
  construct:(canPublish:()=>boolean)=>void;
  /** Recheck exclusive physical ownership at the actual construction boundary. */
@@ -141,6 +145,13 @@ export class SpawnPreparation{
     return null;
    }
    report('load_ready');
+   // The load deadline governs repository reads only. Asset preparation owns
+   // its bounded worker deadline and cancellation still releases the RAM lease.
+   if(timer!==undefined)clearTimeout(timer);
+   if(input.prepareAssets){
+    await Promise.race([input.prepareAssets(),cancelled]);
+    if(!current()){report('cancelled','superseded');return null;}
+   }
    // Let the original input event and loading feedback settle before CPU-heavy
    // construction. The lease protects data across the yield.
    await yieldTask();

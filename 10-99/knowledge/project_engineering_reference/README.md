@@ -1,6 +1,12 @@
+## R211 · 0.1.152-alpha · 14 December 2026
+
+R208 hosted checks passed. R209 measured synchronous building cost. R210–R211 preserve player-selected coordinates, defer detailed architecture, reuse water candidates and stream paired geometry and collision. Static coverage is partial. Local CPU replay reached six ready chunks in 19.979 s with archived packets. Live control under 60 s remains open. Earlier checkpoints below are historical.
+
+[Audit, decision and next smoke](artifacts/r211-release-audit.md) · [Source and tests](artifacts/r211-map.md) · [Evidence](artifacts/r211-validation-evidence.txt) · [Full register](artifacts/milestone-1-master-repair-register-r211.txt)
+
 ## R208 · 0.1.151-alpha · 14 December 2026
 
-R206 box construction, R207 sloped disks and R208 shared quad normals are integrated. Local geometry and source suites passed 244/244 across runs. Confirm hosted validation, deployed identity, entry timings and player-visible lighting before closing the corresponding gates. Prior checkpoints below are historical.
+R206 box construction, R207 sloped disks and R208 shared quad normals are integrated. Local geometry and source suites passed 244/244 across runs. [Cloudflare passed 244/244 and the live manifest matched 8462b96](artifacts/r208-deployment.md). WebGL 2 unavailable in cloud browser. Player entry and lighting acceptance remain open. Prior checkpoints below are historical.
 
 [Release audit and next checks](artifacts/r208-release-audit.md) · [R206](artifacts/r206-mesh-box-audit.md) · [R207](artifacts/r207-disk-normal-audit.md) · [Evidence](artifacts/r208-validation-evidence.txt) · [Map](artifacts/r208-map.md) · [Full register](artifacts/milestone-1-master-repair-register-r208.txt)
 

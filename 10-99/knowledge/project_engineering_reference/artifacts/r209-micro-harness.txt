@@ -1,0 +1,58 @@
+/** 
+ * File: tests/r209-micro.ts (temporary R209 measurement transcript). Run from project root with Node 24.24.0 and r209-loader.txt saved as adapter.mjs.
+ * node --max-old-space-size=7400 --cpu-prof --cpu-prof-interval=3000 --disable-warning=ExperimentalWarning --import ./adapter.mjs tests/r209-micro.ts
+ * Read-only CPU diagnostic. Packaged DEM and hydrology. Local WGS84 degrees, ASL metres and milliseconds.
+ * No network, gameplay or GPU acceptance. Shared imports from R202 archive harness. Canvas calls use no-op texture fixture where applicable.
+ * Runtime-only Node transform with private member inspection. No application build inclusion. See r209-entry-diagnosis.md.
+ */
+import type {ResidentAssetSignature} from '../src/planet/residentAssetSignature.ts';
+import {ChunkConstructionProfile,type ChunkMeshPhase} from '../src/planet/chunkConstructionProfile.ts';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {createHash} from 'node:crypto';
+import * as T from 'three';
+import {NarcoChunk3dManager} from '../src/planet/narcoChunk3dManager.ts';
+import type {LoadedChunkGpu} from '../src/planet/chunkGpuCandidate.ts';
+import {WorldCollisionSystem} from '../src/planet/worldCollisionSystem.ts';
+import {BuildingDoorRuntime} from '../src/planet/buildingDoorRuntime.ts';
+import {RevisionElevationMemo} from '../src/planet/constructionElevationMemo.ts';
+import {ResidentCorridorCache} from '../src/planet/residentCorridorCache.ts';
+import {FloatingOrigin} from '../src/geodesy/floatingOrigin.ts';
+import {geodeticToEcef} from '../src/geodesy/wgs84.ts';
+import {deckTriangleElevation} from '../src/planet/pedestrianDeckSupport.ts';
+import {ChunkRetirementQueue} from '../src/planet/chunkRetirementQueue.ts';
+import {OwnedBufferLedger} from '../src/world/streaming/ownedBufferLedger.ts';
+import {createInfraDebugMaterials} from '../src/planet/chunkDebugOverlayBuilder.ts';
+import {assignRoadOwners} from '../src/planet/chunkRoadOwnership.ts';
+import type {NarcoChunkData} from '../src/world/worldRegistryTypes.ts';
+
+const pack=JSON.parse(fs.readFileSync('public/narco-world/regions/belize/chunk_packs/pack_r8_c5.json','utf8')) as Record<string,NarcoChunkData>;
+const chunk=pack.bz_r89_c58;const lat=(chunk.bounds.minLat+chunk.bounds.maxLat)/2,lon=(chunk.bounds.minLon+chunk.bounds.maxLon)/2;
+import {GeospatialPipeline} from '../src/geospatial/geospatialPipeline.ts';
+import {narcoElevationGrid,parseNarcoElevationBinary} from '../src/world/narcoElevationGrid.ts';
+import {narcoHydrology} from '../src/world/narcoHydrology.ts';
+const root='public/narco-world/regions/belize/';
+for(const id of ['belize','belize_city'] as const){const bytes=fs.readFileSync(root+'elevation_'+id+'.bin');const grid=parseNarcoElevationBinary(id,bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength));assert.ok(grid);if(id==='belize')narcoElevationGrid.setNationalGrid(grid);else narcoElevationGrid.setCityInsetGrid(grid);}
+narcoHydrology.ingestOverview(JSON.parse(fs.readFileSync(root+'overview_vectors.json','utf8')));
+const pipeline=new GeospatialPipeline();
+let samples=0;
+const sample=pipeline.sampleElevation.bind(pipeline);
+pipeline.sampleElevation=(lat,lon)=>{samples++;return sample(lat,lon)};
+
+Object.assign(pack, JSON.parse(fs.readFileSync('public/narco-world/regions/belize/chunk_packs/pack_r9_c5.json','utf8')));
+const all=[];
+for(let i=88;i<=90;i++)for(let j=57;j<=59;j++){const item=pack['bz_r'+i+'_c'+j];if(item){all.push(item);console.log(item.id,item.buildings.length,item.roads.length)}}
+for(const c of all)narcoHydrology.ingestChunk(c);
+
+const positions=[];
+for(const c of all)for(const b of c.buildings)positions.push(b.footprint[0]);
+console.log(positions.length);
+for(const which of ['coastGrid','waterGrid']){
+ const grid=narcoHydrology[which],radius=which==='coastGrid'?550:Math.max(narcoHydrology.maxWaterHalfWidthM,55);
+ const counts=positions.map(p=>grid.nearby(...p,radius).length).sort((a,b)=>a-b);
+ console.log(which,radius,counts.reduce((a,b)=>a+b,0)/counts.length,counts[Math.floor(.95*counts.length)],counts.at(-1));
+}
+for(let n=0;n<3;n++)for(const [obj,method] of [[narcoHydrology,'queryCoastline'],[narcoHydrology,'querySurfaceWaterway'],[narcoElevationGrid,'sampleElevation'],[pipeline,'sampleElevation']]){
+ let count=0,t=performance.now();for(const p of positions)if(obj[method](...p)!=null)count++;
+ console.log(method,count,performance.now()-t);
+}

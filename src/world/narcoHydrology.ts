@@ -1,4 +1,6 @@
 /**
+ * src/world/narcoHydrology.ts — Owns water inputs for architectureStream.ts replay and hydrologyCandidateWindow.ts reuse.
+ * Implemented R211. See tests/hydrology-candidate-window.ts, r211-map.md, r211-release-audit.md and CHANGELOG.md.
  * NARCO System B — Data-Driven Hydrology & Authoritative Coastline Index
  *
  * Purpose:
@@ -54,6 +56,7 @@ import {channelBedAsl,channelWaterAsl} from './channelTerrainProfile.ts';
 import {inlandRiverOffset} from './inlandRiverDatum.ts';
 import {namedWaterwayIdentity} from './waterwayIdentity.ts';
 import {HydrologySegmentGrid} from './hydrologySegmentGrid.ts';
+import {HydrologyCandidateWindow} from './hydrologyCandidateWindow.ts';
 import {hydrologyMetricEndpoints,HydrologyMetricQuery,type HydrologyMetricEndpoints} from './hydrologySegmentMetric.ts';
 import type {NarcoChunkData, NarcoOverviewData, NarcoWaterway} from './worldRegistryTypes.ts';
 
@@ -170,6 +173,12 @@ const COLD_BELIZE_COASTS: ReadonlyArray<ReadonlyArray<readonly [number, number]>
 ];
 
 export class NarcoHydrologyIndex {
+  private readonly coastWindow=new HydrologyCandidateWindow<CoastSegment>();
+  private readonly waterWindow=new HydrologyCandidateWindow<WaterwaySegment>();
+  // The worker replays only admitted source changes in their original order.
+  // Keep water records only, never entire source chunks or mutable cache rows.
+  private readonly journal:Array<Pick<NarcoOverviewData,'coastlines'|'waterways'>|{waterways:NarcoWaterway[]}>=[];
+  constructionInputs(){return this.journal.slice();}
   private readonly coastGrid = new HydrologySegmentGrid<CoastSegment>();
   private readonly coastAuthority=new Map<string,number>();
   private readonly waterGrid = new HydrologySegmentGrid<WaterwaySegment>();
@@ -195,7 +204,7 @@ export class NarcoHydrologyIndex {
     this.addWaterwayPolyline('seed_haulover', SURVEYED_HAULOVER_CREEK, 21.0, -3.4, 'river');
   }
 
-  ingestOverview(overview: NarcoOverviewData): void {
+  ingestOverview(overview: Pick<NarcoOverviewData,'coastlines'|'waterways'>): void {
     let added = 0;
     for (let i = 0; i < overview.coastlines.length; i++) {
       if (this.addCoastPolyline(`ov_c_${i}`, overview.coastlines[i])) added++;
@@ -211,10 +220,13 @@ export class NarcoHydrologyIndex {
       if(key&&this.detailedKeys.has(key))continue;
       if (this.addWaterwayPolyline(ww.id, ww.coords, halfW, depth, kind,key)) added++;
     }
-    if (added > 0) this.revision++;
+    if (added > 0) {
+      this.journal.push({coastlines:overview.coastlines,waterways:overview.waterways});
+      this.revision++;
+    }
   }
 
-  ingestChunk(chunk: NarcoChunkData): void {
+  ingestChunk<C extends Pick<NarcoChunkData,'waterways'>>(chunk: C): void {
     let added = 0;
     for (const source of chunk.waterways) {
       const ww = reconstructWaterway(source);
@@ -233,7 +245,10 @@ export class NarcoHydrologyIndex {
         }
       }
     }
-    if (added > 0) this.revision++;
+    if (added > 0) {
+      this.journal.push({waterways:chunk.waterways});
+      this.revision++;
+    }
   }
 
   private addCoastPolyline(id: string, coords: ReadonlyArray<readonly [number, number]>): boolean {
@@ -281,7 +296,7 @@ export class NarcoHydrologyIndex {
     if(!candidates.length)return null;
     const frame=new HydrologyMetricQuery(latDeg,lonDeg),scratch={distSq:0,sign:0,t:0};
     let bestDistSq=maxSearchM*maxSearchM,bestSign=0,found=false;
-    for(const s of candidates){
+    for(const s of this.coastWindow.select(candidates,latDeg,lonDeg,maxSearchM,frame)){
       // Only the same proven feature interval can supersede an older source.
       if(s.ownership&&s.ownership.priority<(this.coastAuthority.get(s.ownership.key)??0))continue;
       // Conservative broad rejection; keep the exact strict nearest-coast rule.
@@ -315,7 +330,7 @@ export class NarcoHydrologyIndex {
     const scratch={distSq:0,sign:0,t:0};
     let bestScore=Infinity,best:WaterwayQuery|null=null;
     let selected:WaterwaySegment|null=null,selectedT=0;
-    for(const s of candidates){
+    for(const s of this.waterWindow.select(candidates,latDeg,lonDeg,Math.max(maxSearchM,this.maxWaterHalfWidthM),frame)){
       // Filter before ranking so a nearby exposed channel remains discoverable.
       if(surfaceOnly&&s.subsurface)continue;
       if(s.overviewKey&&this.detailedKeys.has(s.overviewKey))continue;

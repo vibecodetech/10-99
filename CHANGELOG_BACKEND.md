@@ -2,6 +2,12 @@
 
 Companion to [overall release history](CHANGELOG.md) and [player-visible changelog](CHANGELOG_FRONTEND.md). This ledger includes offline construction, native engine, simulation, persistence, networking and validation changes. Internal improvements do not establish visual or physical acceptance. Staged entries are not deployed.
 
+## [0.1.152-alpha] — 2026-12-14 (R209–R211)
+
+- R209–R211 move building construction to a worker and reuse verified geometry and collision records from project archives or IndexedDB. Nearby terrain samples reuse conservative water and coastline candidate lists.
+- Initial static packets cover one measured Belize City context. Other selections can build on demand. Projection, roads and collision indexing still cost main-thread time. Live entry under 60 seconds remains unverified.
+- [Release audit](10-99/knowledge/project_engineering_reference/artifacts/r211-release-audit.md).
+
 ## [0.1.151-alpha] — 2026-12-14 (R206–R208)
 
 - R206 removes temporary corner arrays and a closure from oriented box construction while retaining five exposed faces.

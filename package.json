@@ -1,9 +1,10 @@
 {
   "name": "10-99",
   "private": true,
-  "version": "0.1.151-alpha",
+  "version": "0.1.152-alpha",
   "type": "module",
   "scripts": {
+    "bake:architecture": "node --import tsx scripts/bakeArchitecture.ts",
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",
     "preview": "vite preview",

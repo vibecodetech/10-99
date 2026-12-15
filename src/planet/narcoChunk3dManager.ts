@@ -1,4 +1,6 @@
 /**
+ * src/planet/narcoChunk3dManager.ts — Owns architectureStream.ts lifecycle and paired chunkGpuCandidate.ts publication for localEnvironment.ts.
+ * Implemented R211. See tests/architecture-stream.ts, r211-map.md, r211-release-audit.md and CHANGELOG.md.
  * File: src/planet/narcoChunk3dManager.ts — L3 detailed physical residency controller.
  * Purpose: reconcile the ready 3x3 regional neighborhood and retain synchronized
  * rendered chunk groups, indexed colliders, doors, debug overlays and revision state.
@@ -69,6 +71,7 @@
  * timing allocation or change to publication. KB r200-construction-breakdown-audit.md.
  */
 
+import {ArchitectureStream,type ArchitecturePlan} from './architectureStream.ts';
 import * as THREE from 'three';
 
 import {FloatingOrigin} from '../geodesy/floatingOrigin.ts';
@@ -145,6 +148,8 @@ export class NarcoChunk3dManager extends THREE.Group {
   private readonly assetSignatures = new Map<string, ResidentAssetSignature>();
   private sourceInputs=new Map<string,NarcoChunkData>();
   private readonly constructionElevation:RevisionElevationMemo;
+  private readonly architecture=new ArchitectureStream();
+  private readonly publishedMasks=new Map<string,string>();
   private readonly corridorCache=new ResidentCorridorCache();
 
   constructor(
@@ -253,6 +258,11 @@ export class NarcoChunk3dManager extends THREE.Group {
     return this.revision;
   }
 
+  /** Preparation runs outside synchronous registry mutation. */
+  prepareArchitecture(chunks:readonly NarcoChunkData[],lat:number,lon:number):Promise<void>{
+    return this.architecture.prepare(chunks,this.pipeline.getElevationRevision(),lat,lon);
+  }
+
   syncAround(
     latDeg: number,
     lonDeg: number,
@@ -308,18 +318,20 @@ export class NarcoChunk3dManager extends THREE.Group {
     // Software mode reduces optional decoration and shadows, not collision coverage.
     const demand=narcoWorldRepo.stageActiveChunksAround(latDeg,lonDeg,radiusCells);
     try{
+      const architecture=this.architecture?.resolve(demand.chunks,this.pipeline.getElevationRevision(),
+        latDeg,lonDeg,profile!==undefined);
       this.reconcileReadyChunks(demand.chunks,origin,visibilityChanged,()=>{
         // Three.js attachment listeners can retire the destination synchronously.
         // Validate ownership while all new groups remain invisible and reversible.
         if(!canPublish())throw Error('Chunk publication superseded');
         demand.commit();
-      },profile);
+      },profile,architecture);
     }finally{profile?.enter('cleanup');demand.release();}
   }
 
   /** Prepare render/physics registries against a pinned ready snapshot. RAM
    * demand is committed at the same publication boundary, before retirement. */
-  private reconcileReadyChunks(chunks:readonly NarcoChunkData[],origin:FloatingOrigin,visibilityChanged:boolean,commitDemand:()=>void,profile?:ChunkConstructionProfile):void{
+  private reconcileReadyChunks(chunks:readonly NarcoChunkData[],origin:FloatingOrigin,visibilityChanged:boolean,commitDemand:()=>void,profile?:ChunkConstructionProfile,architecture?:ArchitecturePlan):void{
 
     // Reconcile only chunks already available in the RAM cache. Feature ownership
     // is deterministic within this active set and transfers synchronously when
@@ -330,7 +342,9 @@ export class NarcoChunk3dManager extends THREE.Group {
     const signature = [...activeIds].sort().join('|') + ':' + elevationRevision;
     // Verified source records are immutable; replacement identity must trigger
     // reconciliation even if IDs and elevation revision do not change.
-    if (signature !== this.ownershipSignature||chunks.some(c=>this.sourceInputs.get(c.id)!==c)) {
+    // Track actual building membership rather than rebuilding on a camera cell alone.
+    const changed=(id:string)=>architecture!==undefined&&architecture.masks.get(id)!==this.publishedMasks.get(id);
+    if (chunks.some(c=>changed(c.id))||signature !== this.ownershipSignature||chunks.some(c=>this.sourceInputs.get(c.id)!==c)) {
       const corridors = new Map<string, ResolvedChunkCorridor>();
       const roadOwners = assignRoadOwners(chunks);
       // Evidence follows the active road owner even if the tagged crossing
@@ -381,7 +395,7 @@ export class NarcoChunk3dManager extends THREE.Group {
       profile?.enter('retention');
       const retained=new Map<string,LoadedChunkGpu>();
       for(const [id,entry] of this.loaded){
-        if(sameResidentAssetSignature(next.get(id),this.assetSignatures.get(id))&&
+        if(!changed(id)&&sameResidentAssetSignature(next.get(id),this.assetSignatures.get(id))&&
            (entry.elevationRevision===elevationRevision||!elevationTraceChanged(entry.elevationTrace,this.constructionElevation)))retained.set(id,entry);
       }
       profile?.setRetained(retained.size);
@@ -393,7 +407,8 @@ export class NarcoChunk3dManager extends THREE.Group {
           profile?.enter('mesh');
           const entry=this.buildChunkGpu(chunk,corridors.get(chunk.id),
             id=>roadOwners.get(id)===chunk.id,key=>junctionOwners.get(key)===chunk.id,
-            id=>waterOwners.get(id)===chunk.id,civilEvidence,roadBuildings,residentAccessRoadsForChunk(chunk,accessRoads),profile);
+            id=>waterOwners.get(id)===chunk.id,civilEvidence,roadBuildings,residentAccessRoadsForChunk(chunk,accessRoads),profile,
+            architecture?{mask:architecture.masks.get(chunk.id)!,packet:architecture.packets.get(chunk.id)}:undefined);
           staged.push(entry);profile?.builtOne();profile?.enter('accounting');
           this.bufferLedger.set(entry,'staged',collectChunkBuffers(entry));
           this.applyDebugOverlaysToEntry(entry);
@@ -427,6 +442,9 @@ export class NarcoChunk3dManager extends THREE.Group {
       for(const entry of this.loaded.values())entry.elevationRevision=elevationRevision;
       this.assetSignatures.clear();for(const [id,value] of next)this.assetSignatures.set(id,value);
       this.sourceInputs=new Map(chunks.map(c=>[c.id,c]));
+      // Only publish detail identity after geometry, doors and collision commit.
+      this.publishedMasks?.clear();
+      if(architecture)for(const [id,mask] of architecture.masks)this.publishedMasks.set(id,mask);
       this.ownershipSignature=signature;
       this.revision++;
       this.visible=true;
@@ -541,6 +559,7 @@ export class NarcoChunk3dManager extends THREE.Group {
     const retired=[...this.loaded.values()];
     for(const entry of retired){this.bufferLedger.transition(entry,'retired');entry.group.visible=false;this.doorRuntime.unregister(entry.id);}
     this.loaded.clear();
+    this.architecture?.clear();this.publishedMasks?.clear();
     this.ownershipSignature = '';
     this.assetSignatures.clear();
     this.sourceInputs.clear();

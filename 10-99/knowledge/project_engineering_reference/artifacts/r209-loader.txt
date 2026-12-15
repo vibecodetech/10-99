@@ -1,0 +1,13 @@
+// Local Node 24 validation adapter, no project writes. Only erase imports from type-only modules.
+import { registerHooks,stripTypeScriptTypes } from 'node:module';
+import {readFileSync} from 'node:fs';
+registerHooks({load(url,ctx,next){
+ if(!url.endsWith('.ts')||!url.startsWith('file:'))return next(url,ctx);
+ const src=readFileSync(new URL(url),'utf8')
+ .replace(/import\s*\{[^}]+\}\s*from\s*['"]\.\/(terrainTile|signageFactory)\.ts['"]/g,s=>s.replace(/\b(BuiltTerrainTile|TerrainTileKey|SignageResourceBag)\b/g,'type $1').replaceAll('type type ','type ')).replace(/import\s*\{[^}]+\}\s*from\s*['"]([^'"]*\/types\.ts)['"];?/g,(all,path)=>{
+ const target=readFileSync(new URL(path,url),'utf8');
+ if(/^export (?!type |interface )/m.test(target))return all;
+ return '';
+ });
+ return {shortCircuit:true,format:'module',source:stripTypeScriptTypes(src,{mode:'transform'})};
+}});

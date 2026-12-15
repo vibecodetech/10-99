@@ -1,6 +1,19 @@
 {
   "releases": [
     {
+      "version": "0.1.152-alpha",
+      "date": "2026-12-14",
+      "backend": [
+        "R209–R211 move building construction to a worker and reuse verified geometry and collision records from project archives or IndexedDB. Nearby terrain samples reuse conservative water and coastline candidate lists."
+      ],
+      "frontend": [
+        "Keep any player-selected destination. Stream detailed interiors and exterior features on approach while retaining distant building shells and physical support."
+      ],
+      "limitations": [
+        "Initial static packets cover one measured Belize City context. Other selections can build on demand. Projection, roads and collision indexing still cost main-thread time. Live entry under 60 seconds remains unverified."
+      ]
+    },
+    {
       "version": "0.1.151-alpha",
       "date": "2026-12-14",
       "backend": [

@@ -1,4 +1,6 @@
 /**
+ * src/world/narcoElevationGrid.ts — Exposes immutable grid inputs to ../planet/architectureStream.ts for worker cloning.
+ * Implemented R211. See tests/architecture-stream.ts, r211-map.md, r211-release-audit.md and CHANGELOG.md.
  * File: src/world/narcoElevationGrid.ts — persistent binary elevation grid sampler
  * Layer: L2 read-only sampled terrain; owns loaded grid references/revision.
  * Consumers: narcoWorldRepo.ts, geospatial/terrainSampleCore.ts, inlandRiverDatum.ts,
@@ -153,6 +155,9 @@ export class NarcoElevationGrid {
   setCityInsetGrid(grid: ParsedElevationGrid): void {
     if(this.cityInsetGrid!==grid){this.cityInsetGrid=grid;this.revision++;}
   }
+
+  /** Structured-clone inputs for construction. Never transfer the live buffers. */
+  constructionInputs(){return {national:this.nationalGrid,city:this.cityInsetGrid};}
 
   isLoaded(): boolean {
     return this.nationalGrid !== null || this.cityInsetGrid !== null;

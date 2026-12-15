@@ -1,0 +1,188 @@
+=== real/log ===
+bz_r88_c57 2 13
+bz_r89_c57 6254 644
+bz_r89_c58 1718 373
+bz_r90_c57 4129 634
+bz_r90_c58 583 91
+bz_r90_c59 0 0
+built bz_r88_c57 317.22469100000035 885.06368 50629
+built bz_r89_c57 55469.584279999995 1852.329984 3212017
+built bz_r89_c58 26947.454986999997 2468.425728 4140767
+built bz_r90_c57 39437.457584 3497.852928 6350067
+built bz_r90_c58 7685.932073000004 3603.984384 6658090
+built bz_r90_c59 167.79853800000274 3597.041664 6658090
+{"outcome":"returned","timingValid":true,"elapsedMs":138687.270814,"readyChunks":6,"retainedChunks":0,"builtChunks":6,"indexedChunks":6,"phaseMs":{"prefetch":0.554841000000124,"demand":0,"context":38.404763,"topology":4184.000779,"signature":404.1742010000007,"retention":0.07413899999937712,"mesh":130030.49365799998,"accounting":2.17340299999978,"index":4026.4848440000223,"attachment":0.02725400001509115,"publication":0.8829319999786094,"cleanup":0},"meshPhaseMs":{"setup":2.4626359999656415,"roads":5992.838980000027,"nativeGround":0.07382200001302408,"roadProjection":121.80975199997283,"buildings":119119.367187,"buildingProjection":1979.5923850000163,"signs":280.6983039999941,"props":1473.609349000003,"propProjection":23.5784869999934,"landmarks":6.528523999996651,"landmarkProjection":0.6443290000333945,"instances":2.829410999981519,"support":1020.9175049999867,"finalize":5.542986999997083,"cleanup":0}}
+{"outcome":"returned","timingValid":true,"elapsedMs":0.07481799999368377,"readyChunks":6,"retainedChunks":6,"builtChunks":0,"indexedChunks":0,"phaseMs":{"prefetch":0.020361000002594665,"demand":0,"context":0.044292000005953014,"topology":0,"signature":0,"retention":0,"mesh":0,"accounting":0,"index":0,"attachment":0,"publication":0.010164999985136092,"cleanup":0},"meshPhaseMs":{"setup":0,"roads":0,"nativeGround":0,"roadProjection":0,"buildings":0,"buildingProjection":0,"signs":0,"props":0,"propProjection":0,"landmarks":0,"landmarkProjection":0,"instances":0,"support":0,"finalize":0,"cleanup":0}}
+
+=== profile ===
+139.802521
+20.92 hydrologySegmentMetric.ts distance
+19.03 narcoHydrology.ts queryWaterwayMode
+14.18 narcoHydrology.ts queryCoastline
+13.12 meshQuadBuffer.ts pushQuadUV
+9.46  (garbage collector)
+5.27 constructionCoordinateLru.ts set
+4.94 meshPrimitiveBuffers.ts pushColoredBox
+4.74 three.core.js Float32BufferAttribute
+4.18 hydrologySegmentGrid.ts nearby
+4.08 constructionElevationTrace.ts record
+3.19 constructionCoordinateLru.ts find
+2.99 buildingTriangleBuffer.ts pushColoredTri
+2.3 js_transferable structuredClone
+1.81 propBuildingClearance.ts @88
+1.23 wgs84.ts geodeticToEcef
+1.12 terrainSampleCore.ts sampleCore
+0.81  (program)
+0.8 chunkGeodeticProjection.ts geometry
+0.8 buildingEntryApproachPlan.ts planEntryApproach
+0.79 three.core.js setFromBufferAttribute
+0.72 narcoElevationGrid.ts sampleSingleGrid
+0.72 collisionIndexSnapshot.ts freezeGraph
+0.69 buildingEntryClearance.ts checkedBuildingEntryClearance
+0.65 buildingEntryContact.ts entryStations
+0.59 constructionElevationMemo.ts sampleElevation
+0.58 chunkBuildingBuilder.ts buildChunkBuildingsGeometry
+0.56 buildingStreetFrontage.ts @31
+0.54 corridorPropClearance.ts corridorPropClear
+0.52 chunkBuildingBuilder.ts clear
+0.51 finiteBoundsIndex.ts query
+0.5 buildingGradeSampling.ts sampleBuildingGrade
+0.47 chunkCorridorTypes.ts pointToSegmentDist2D
+139.8  (root)
+128.7  evaluate
+128.69 module_job run
+128.59 r209-terrain.ts @1
+128.45 r209-terrain.ts reconcile
+128.44 narcoChunk3dManager.ts reconcileReadyChunks
+120.64 r209-terrain.ts manager.buildChunkGpu
+120.64 narcoChunk3dManager.ts buildChunkGpu
+120.62 chunkGpuCandidate.ts buildChunkGpuCandidate
+110.84 chunkBuildingBuilder.ts buildChunkBuildingsGeometry
+74.16 constructionElevationTrace.ts sampleElevation
+73.27 chunkBuildingBuilder.ts sampleElevation
+70.2 constructionElevationMemo.ts sampleElevation
+67.01 buildingAccessResolution.ts resolveBuildingAccess
+61.57 buildingEntryAdmission.ts resolvePhysicalBuildingEntry
+61.03 r209-terrain.ts pipeline.sampleElevation
+61.02 geospatialPipeline.ts sampleElevation
+61.02 terrainSampleCore.ts sampleTerrainPhysicalCore
+61.01 terrainSampleCore.ts sampleCore
+55.2 buildingEntryContact.ts sampleDryEntryTerrain
+47.29 buildingAccessResolution.ts accessFor
+35.17 buildingAccessResolution.ts approachFor
+34.8 buildingEntryApproachPlan.ts planEntryApproach
+34.52 narcoHydrology.ts queryCoastline
+25.39 buildingEntryClearance.ts checkedBuildingEntryClearance
+24.1 narcoHydrology.ts querySurfaceWaterway
+23.97 narcoHydrology.ts queryWaterwayMode
+20.92 hydrologySegmentMetric.ts distance
+19.74 buildingAccessResolution.ts doorClear
+17.99 meshPrimitiveBuffers.ts pushColoredBox
+15.26 buildingFoundationSkirt.ts emitDryFoundationSkirt
+14.48 buildingFoundationPlan.ts planDryFoundation
+
+=== timing ===
+bz_r88_c57 2 13
+bz_r89_c57 6254 644
+bz_r89_c58 1718 373
+bz_r90_c57 4129 634
+bz_r90_c58 583 91
+bz_r90_c59 0 0
+built bz_r88_c57 331.6818549999998 836.943872
+built bz_r89_c57 19784.489894 1718.632448
+built bz_r89_c58 8390.384917999996 2268.91776
+built bz_r90_c57 17289.342473999997 3217.907712
+built bz_r90_c58 2688.0688939999964 3537.6128
+built bz_r90_c59 170.04492899999605 3518.717952
+{"outcome":"returned","timingValid":true,"elapsedMs":59525.836340999995,"readyChunks":6,"retainedChunks":0,"builtChunks":6,"indexedChunks":6,"phaseMs":{"prefetch":0.524319000000105,"demand":0,"context":63.75694099999987,"topology":4715.222611,"signature":409.3233190000001,"retention":0.11652299999968818,"mesh":48660.270095,"accounting":4.5977239999947415,"index":5670.683282999999,"attachment":0.031287000005249865,"publication":1.3102389999985462,"cleanup":0},"meshPhaseMs":{"setup":3.750251000003118,"roads":6861.136174999993,"nativeGround":0.21505600001273706,"roadProjection":115.91456699999162,"buildings":36824.871879,"buildingProjection":2258.2351060000055,"signs":164.5503499999977,"props":1328.1020679999992,"propProjection":21.80638099999851,"landmarks":3.162495999994462,"landmarkProjection":0.300667000006797,"instances":2.408392000001186,"support":1069.0464990000055,"finalize":6.770207999991726,"cleanup":0}}
+{"outcome":"returned","timingValid":true,"elapsedMs":0.1200989999997546,"readyChunks":6,"retainedChunks":6,"builtChunks":0,"indexedChunks":0,"phaseMs":{"prefetch":0.03239000000030501,"demand":0,"context":0.07515799999964656,"topology":0,"signature":0,"retention":0,"mesh":0,"accounting":0,"index":0,"attachment":0,"publication":0.012550999999803025,"cleanup":0},"meshPhaseMs":{"setup":0,"roads":0,"nativeGround":0,"roadProjection":0,"buildings":0,"buildingProjection":0,"signs":0,"props":0,"propProjection":0,"landmarks":0,"landmarkProjection":0,"instances":0,"support":0,"finalize":0,"cleanup":0}}
+
+=== control ===
+60.863644999999984
+8.61 meshQuadBuffer.ts pushQuadUV
+6.41  (garbage collector)
+4.33 three.core.js Float32BufferAttribute
+3.47 constructionCoordinateLru.ts set
+3.12 meshPrimitiveBuffers.ts pushColoredBox
+3.0 js_transferable structuredClone
+1.97 constructionElevationTrace.ts record
+1.88 constructionCoordinateLru.ts find
+1.69 propBuildingClearance.ts @88
+0.98 collisionIndexSnapshot.ts freezeGraph
+0.94 chunkGeodeticProjection.ts geometry
+0.84 three.core.js setFromBufferAttribute
+0.8 wgs84.ts geodeticToEcef
+0.78 buildingTriangleBuffer.ts pushColoredTri
+0.58 buildingEntryApproachPlan.ts planEntryApproach
+0.53 buildingEntryClearance.ts checkedBuildingEntryClearance
+0.52 finiteBoundsIndex.ts query
+0.52 buildingGradeSampling.ts sampleBuildingGrade
+0.5 buildingEntryContact.ts sampleDryEntryTerrain
+0.5 chunkCorridorTypes.ts pointToSegmentDist2D
+0.49 buildingStreetFrontage.ts @31
+0.49 finitePolygonDifference.ts subtractConvexPolygon
+0.48 chunkBuildingBuilder.ts buildChunkBuildingsGeometry
+0.47 chunkBuildingBuilder.ts clear
+0.46 buildingEntryContact.ts entryStations
+0.45 corridorPropClearance.ts corridorPropClear
+0.41 worldCollisionIndex.ts buildSpatialIndex
+0.38 chunkResidencyPlan.ts chunkAssetSignature
+0.37 three.core.js computeBoundingSphere
+0.36 finitePolygonDifference.ts halfPlane
+0.33 finiteBoundsIndex.ts @34
+0.3 buildingFoundationPlan.ts at
+60.86  (root)
+53.4  evaluate
+53.4 module_job run
+53.23 r209-replay.ts @1
+53.12 r209-replay.ts reconcile
+53.11 narcoChunk3dManager.ts reconcileReadyChunks
+43.72 r209-replay.ts manager.buildChunkGpu
+43.71 narcoChunk3dManager.ts buildChunkGpu
+43.71 chunkGpuCandidate.ts buildChunkGpuCandidate
+32.93 chunkBuildingBuilder.ts buildChunkBuildingsGeometry
+12.39 buildingAccessResolution.ts resolveBuildingAccess
+11.19 meshPrimitiveBuffers.ts pushColoredBox
+10.96 buildingEntryAdmission.ts resolvePhysicalBuildingEntry
+9.15 buildingAccessResolution.ts accessFor
+8.61 meshQuadBuffer.ts pushQuadUV
+8.14 meshPrimitiveBuffers.ts pushBox
+7.39 constructionElevationTrace.ts sampleElevation
+7.28 chunkBuildingBuilder.ts sampleElevation
+6.41  (garbage collector)
+6.11 chunkRoadBuilder.ts buildChunkRoadsGeometry
+6.07 buildingEntryContact.ts sampleDryEntryTerrain
+5.87 buildingAccessResolution.ts approachFor
+5.7 buildingEntryApproachPlan.ts planEntryApproach
+5.52 buildingGroundWindows.ts emitWindowAssembly
+5.41 constructionElevationMemo.ts sampleElevation
+5.28 buildingGroundWindows.ts frame
+4.83 worldCollisionIndex.ts buildSpatialIndex
+4.69 buildingInteriorShell.ts emit
+4.61 buildingEntryClearance.ts checkedBuildingEntryClearance
+4.61 buildingInteriorShell.ts emitInteriorWallEdge
+4.34 chunkGeometryUtils.ts toColoredBufferGeometry
+4.33 three.core.js Float32BufferAttribute
+
+=== micro ===
+bz_r88_c57 2 13
+bz_r89_c57 6254 644
+bz_r89_c58 1718 373
+bz_r90_c57 4129 634
+bz_r90_c58 583 91
+bz_r90_c59 0 0
+12686
+coastGrid 550 198.46744442692733 425 599
+waterGrid 55 222.11075201008987 519 991
+queryCoastline 5593 337.17075699999987
+querySurfaceWaterway 1569 63.501981000000114
+sampleElevation 12686 5.706500999999889
+sampleElevation 12686 126.23633500000005
+queryCoastline 5593 65.65096799999992
+querySurfaceWaterway 1569 47.187840999999935
+sampleElevation 12686 2.0266790000000583
+sampleElevation 12686 134.21124499999996
+queryCoastline 5593 68.80257000000029
+querySurfaceWaterway 1569 57.61433500000021
+sampleElevation 12686 12.583173999999872
+sampleElevation 12686 141.8947119999998

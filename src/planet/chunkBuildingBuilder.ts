@@ -1,4 +1,6 @@
 /**
+ * src/planet/chunkBuildingBuilder.ts — Consumes buildingConstructionPolicy.ts for architectureBake.ts and chunkGpuCandidate.ts. Deferred shells preserve physical support.
+ * Implemented R211. See tests/architecture-stream.ts, r211-map.md, r211-release-audit.md and CHANGELOG.md.
  * 10-99 — Architectural 3D Building Mesh Builder (1:1 Semantic PBR)
  *
  * Purpose:
@@ -194,7 +196,11 @@ export function buildChunkBuildingsGeometry(
   metersPerLon: number,
   pipeline: ElevationSampler,
   clearance:ResidentArchitectureContext=chunk,
+  detail?:string,
 ): ChunkBuildingGeometries {
+  // Never accept a truncated mask or shift source ordinals across LODs.
+  if(detail!==undefined&&(detail.length!==chunk.buildings.length||/[^01]/.test(detail)))
+    throw Error('Invalid building detail mask: '+chunk.id);
   const walls = createPosNormUvColBuf();
   const roofs = createPosNormUvColBuf();
   const windows = createPosNormUvBuf();
@@ -411,14 +417,19 @@ export function buildChunkBuildingsGeometry(
     const sampleElevation=(la:number,lo:number)=>pipeline.sampleElevation(la,lo);
     // The access resolver owns final admission and grade reconciliation; the
     // mesh builder supplies only source-reviewed constraints and physical queries.
-    const access=resolveBuildingAccess({id:b.id,name:b.name,ring,preferredEdge:primaryEdgeIdx,mapped,
+    // Far structures keep the same measured walls, roof triangles and solid
+    // footprint. Publish doors, openings and interior collision only as a unit.
+    const detailed=detail===undefined||detail[bIdx]==='1';
+    const access=detailed?resolveBuildingAccess({id:b.id,name:b.name,ring,preferredEdge:primaryEdgeIdx,mapped,
       floorY:plinthTopY,ceilingY:plinthTopY+spec.floorHeightM,lat:anchorLat,lon:anchorLon,my:metersPerLat,mx:metersPerLon,
       doorWidth:hotel?2:spec.doorWidthM,doorHeight:hotel?2.35:spec.doorHeightM,
       compoundGradeSeed:Boolean(hotel),compoundCeilingLimitY:hotel&&!corrected?wallTopY-.15:undefined,
       allowAlternate:!corrected&&libraryEdge===null,rankedEdges,
       rankCompoundEdges:()=>rankStreetFrontage(ring,Math.max(2.6,(hotel?2:spec.doorWidthM)+1.2)),sampleElevation,
       clear:(e,z)=>buildingClearance(e,z,.025,b.id),
-      externalClearance:d=>entryClearance(d.hinge.e+d.ux*d.width/2,d.hinge.s+d.uz*d.width/2,d.ux,d.uz,d.width/2)});
+      externalClearance:d=>entryClearance(d.hinge.e+d.ux*d.width/2,d.hinge.s+d.uz*d.width/2,d.ux,d.uz,d.width/2)}):
+      {primaryEdge:primaryEdgeIdx,candidate:null,gradeApproved:false,approach:null,
+       entryNote:'distance detail deferred',gradeNote:''};
     primaryEdgeIdx=access.primaryEdge;
     const {candidate,gradeApproved}=access;
     const reportedLevels=reportedBuildingLevels(source);
@@ -426,6 +437,7 @@ export function buildChunkBuildingsGeometry(
       semantic:spec.semantic,gradeClear:gradeApproved,
       compoundUnresolved:Boolean(hotel),footprintConflict:()=>footprintConflict(ring,b.id),clear:p=>buildingClearance(p.e,p.s,.10,b.id)});
     const {interior,stack:storeyStack,outcome}=plan;
+    if(!detailed)outcome.reason='detail-deferred';
     let approachNote='',foundationNote='';
     const partitionedLevels=outcome.partitionedLevels;
     if(interior){
@@ -504,7 +516,7 @@ export function buildChunkBuildingsGeometry(
       const isPrimaryEdge = i === primaryEdgeIdx && edgeLen >= 2.6;
       // One readable, source-backed wall nameplate per named building. Keep
       // unknown occupants unnamed; never draw the inspector's generic fallback.
-      if(isPrimaryEdge&&identity){
+      if(detailed&&isPrimaryEdge&&identity){
         const sign=createBuildingNameSign(b.id,identity.name,(a.e+bPt.e)/2,(a.s+bPt.s)/2,dx/edgeLen,dz/edgeLen,edgeLen,plinthTopY,spec.heightM,spec.doorHeightM);
         if(sign){nameSigns.push(sign);spec.hasSignboard=false;}
       }
@@ -515,7 +527,7 @@ export function buildChunkBuildingsGeometry(
       }
 
       // Corner / facade pilasters on banks, civic halls, and cathedrals
-      if (!corrected && spec.hasPilasters && edgeLen >= 4.0) {
+      if (detailed && !corrected && spec.hasPilasters && edgeLen >= 4.0) {
         pushColoredBox(
           doorsTrim,
           a.e + outX * 0.08,

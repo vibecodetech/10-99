@@ -1,0 +1,142 @@
+
+--- ../adapter3.mjs ---
+// Local Node 24 validation adapter, no project writes. Only erase imports from type-only modules.
+import { registerHooks,stripTypeScriptTypes } from 'node:module';
+import {readFileSync} from 'node:fs';
+registerHooks({load(url,ctx,next){
+ if(!url.endsWith('.ts')||!url.startsWith('file:'))return next(url,ctx);
+ const src=readFileSync(new URL(url),'utf8')
+ .replace(/import\s*\{[^}]+\}\s*from\s*['"]\.\/(terrainTile|signageFactory)\.ts['"]/g,s=>s.replace(/\b(BuiltTerrainTile|TerrainTileKey|SignageResourceBag)\b/g,'type $1').replaceAll('type type ','type ')).replace(/import\s*\{[^}]+\}\s*from\s*['"]([^'"]*\/types\.ts)['"];?/g,(all,path)=>{
+ const target=readFileSync(new URL(path,url),'utf8');
+ if(/^export (?!type |interface )/m.test(target))return all;
+ return '';
+ });
+ return {shortCircuit:true,format:'module',source:stripTypeScriptTypes(src,{mode:'transform'})};
+}});
+
+--- ../thread.mjs ---
+import {Worker} from 'node:worker_threads';
+globalThis.Worker=class{
+ constructor(url){
+  this.w=new Worker(new URL('./node-worker.mjs',import.meta.url),{workerData:url.href});
+  this.w.on('message',data=>this.onmessage({data}));
+  this.w.on('error',e=>{console.error(e);this.onerror(e)});
+ }
+ postMessage(data){this.w.postMessage(data)}
+ terminate(){this.w.terminate()}
+};
+
+--- ../node-worker.mjs ---
+// Execute the actual worker entry under Node worker_threads with a DOM port adapter.
+import {parentPort,workerData} from 'node:worker_threads';
+globalThis.self={postMessage:(message,buffers)=>parentPort.postMessage(message,buffers)};
+await import(workerData);
+parentPort.on('message',data=>self.onmessage({data}));
+
+--- ../static-worker.mjs ---
+// Feed the exact packaged bytes to the standard browser archive reader.
+import fs from 'node:fs/promises';
+globalThis.fetch=async url=>{if(!url.startsWith('/architecture/'))throw Error(url);return new Response(await fs.readFile('public'+url))};
+
+--- tests/r211-static.ts ---
+/**
+ * R211 local archived CPU measurement; real production builders and collision
+ * with pinned Three/BVH, existing test material substitution and archived grids and hydrology.
+ * No GPU, browser, player entry, or terrain-authority claim. Reproduce from root.
+ */
+import type {ResidentAssetSignature} from '../src/planet/residentAssetSignature.ts';
+import {ChunkConstructionProfile,type ChunkMeshPhase} from '../src/planet/chunkConstructionProfile.ts';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {createHash} from 'node:crypto';
+import * as T from 'three';
+import {NarcoChunk3dManager} from '../src/planet/narcoChunk3dManager.ts';
+import type {LoadedChunkGpu} from '../src/planet/chunkGpuCandidate.ts';
+import {WorldCollisionSystem} from '../src/planet/worldCollisionSystem.ts';
+import {BuildingDoorRuntime} from '../src/planet/buildingDoorRuntime.ts';
+import {RevisionElevationMemo} from '../src/planet/constructionElevationMemo.ts';
+import {ResidentCorridorCache} from '../src/planet/residentCorridorCache.ts';
+import {FloatingOrigin} from '../src/geodesy/floatingOrigin.ts';
+import {geodeticToEcef} from '../src/geodesy/wgs84.ts';
+import {deckTriangleElevation} from '../src/planet/pedestrianDeckSupport.ts';
+import {ChunkRetirementQueue} from '../src/planet/chunkRetirementQueue.ts';
+import {OwnedBufferLedger} from '../src/world/streaming/ownedBufferLedger.ts';
+import {createInfraDebugMaterials} from '../src/planet/chunkDebugOverlayBuilder.ts';
+import {assignRoadOwners} from '../src/planet/chunkRoadOwnership.ts';
+import type {NarcoChunkData} from '../src/world/worldRegistryTypes.ts';
+
+const pack=JSON.parse(fs.readFileSync('public/narco-world/regions/belize/chunk_packs/pack_r8_c5.json','utf8')) as Record<string,NarcoChunkData>;
+const chunk=pack.bz_r89_c58;const lat=(chunk.bounds.minLat+chunk.bounds.maxLat)/2,lon=(chunk.bounds.minLon+chunk.bounds.maxLon)/2;
+import {GeospatialPipeline} from '../src/geospatial/geospatialPipeline.ts';
+import {narcoElevationGrid,parseNarcoElevationBinary} from '../src/world/narcoElevationGrid.ts';
+import {narcoHydrology} from '../src/world/narcoHydrology.ts';
+const root='public/narco-world/regions/belize/';
+for(const id of ['belize','belize_city'] as const){const bytes=fs.readFileSync(root+'elevation_'+id+'.bin');const grid=parseNarcoElevationBinary(id==='belize'?'belize_national':id,bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength));assert.ok(grid);if(id==='belize')narcoElevationGrid.setNationalGrid(grid);else narcoElevationGrid.setCityInsetGrid(grid);}
+narcoHydrology.ingestOverview(JSON.parse(fs.readFileSync(root+'overview_vectors.json','utf8')));
+const pipeline=new GeospatialPipeline();
+let samples=0;
+const sample=pipeline.sampleElevation.bind(pipeline);
+pipeline.sampleElevation=(lat,lon)=>{samples++;return sample(lat,lon)};
+
+const roadMat=new T.MeshBasicMaterial({side:T.DoubleSide}),otherMat=new T.MeshBasicMaterial({side:T.DoubleSide}),baseGeo=new T.BoxGeometry();
+// Use real production geometry/physics; only browser-specific materials and
+// texture generation are substituted, as in chunk-replacement-transaction.ts.
+const manager=Object.assign(Object.setPrototypeOf(new T.Group(),NarcoChunk3dManager.prototype),{
+ pipeline,isSoftwareGl:true,collision:new WorldCollisionSystem(),loaded:new Map<string,LoadedChunkGpu>(),doorRuntime:new BuildingDoorRuntime(),
+ tempQuat:new T.Quaternion(),materials:new Proxy({},{get:(_target,key)=>['asphaltMat','concreteRoadMat','unpavedMat'].includes(String(key))?roadMat:otherMat}),
+ foliage:new Proxy({},{get:(_target,key)=>String(key).endsWith('Mat')?otherMat:baseGeo}),
+ bufferLedger:new OwnedBufferLedger<LoadedChunkGpu>(),debugOptions:{},debugMats:createInfraDebugMaterials(),revision:0,ownershipSignature:'',assetSignatures:new Map<string,ResidentAssetSignature>(),sourceInputs:new Map<string,NarcoChunkData>(),
+ constructionElevation:new RevisionElevationMemo(pipeline),corridorCache:new ResidentCorridorCache(),reconciling:false,
+}) as NarcoChunk3dManager;
+Reflect.set(manager,'retirement',new ChunkRetirementQueue<LoadedChunkGpu>(entry=>Reflect.get(manager,'disposeEntry').call(manager,entry)));
+const loaded=Reflect.get(manager,'loaded') as Map<string,LoadedChunkGpu>;
+const origin=new FloatingOrigin();origin.setOrigin(geodeticToEcef(17.4956,-88.1864,2));
+// Record the actual boundary calls without mocking any geometry or clock values.
+class BoundaryProfile extends ChunkConstructionProfile {
+ readonly boundaries:ChunkMeshPhase[]=[];
+ override enterMesh(phase:ChunkMeshPhase,now=performance.now()):void{
+  this.boundaries.push(phase);super.enterMesh(phase,now);
+ }
+}
+import {ArchitectureStream} from '../src/planet/architectureStream.ts';
+const streaming=new ArchitectureStream();
+Reflect.set(manager,'publishedMasks',new Map());
+const reconcile=(chunks:readonly NarcoChunkData[])=>{
+ // Only bypass repository I/O; the same production staging/publication and
+ // owner-selection method performs topology, mesh and collision construction.
+ Reflect.get(manager,'retirement').drain();
+ const profile=new BoundaryProfile();
+ Reflect.get(manager,'reconcileReadyChunks').call(manager,chunks,origin,false,()=>{},profile,activePlan);
+ const report=profile.finish('returned');
+ // Real CPU builder/index counts must describe the same published neighborhood.
+ assert.equal(report.timingValid,true);assert.equal(report.readyChunks,chunks.length);
+ assert.equal(report.builtChunks+report.retainedChunks,chunks.length);
+ assert.equal(report.indexedChunks,report.builtChunks);
+ // Independent ordered witness; missing, duplicated or reordered wiring fails.
+ const expected=['roads','nativeGround','roadProjection','buildings','buildingProjection',
+  'signs','props','propProjection','landmarks','landmarkProjection','instances','support','finalize'];
+ assert.deepEqual(profile.boundaries,Array.from({length:report.builtChunks},()=>expected).flat());
+ const meshSum=Object.values(report.meshPhaseMs).reduce((a,b)=>a+b,0);
+ assert.ok(Math.abs(meshSum-report.phaseMs.mesh)<=Math.max(1e-6,report.phaseMs.mesh*1e-9));
+ if(report.builtChunks===0)assert.equal(meshSum,0);
+ manager.updateMatrixWorld(true);return report;
+};
+
+
+globalThis.document={createElement:()=>({getContext:()=>new Proxy({measureText:(s)=>({width:s.length*15})},{get:(t,k)=>t[k]??(()=>{})})})};
+Object.assign(pack, JSON.parse(fs.readFileSync('public/narco-world/regions/belize/chunk_packs/pack_r9_c5.json','utf8')));
+const all=[];
+for(let i=88;i<=90;i++)for(let j=57;j<=59;j++){const item=pack['bz_r'+i+'_c'+j];if(item){all.push(item);console.log(item.id,item.buildings.length,item.roads.length)}}
+for(const c of all)narcoHydrology.ingestChunk(c);
+
+const begin=performance.now();
+await streaming.prepare(all,pipeline.getElevationRevision(),17.4956,-88.1864);
+const activePlan=streaming.resolve(all,pipeline.getElevationRevision(),17.4956,-88.1864,true);
+const prepared=performance.now();
+assert.equal(activePlan.packets.size,5);
+const built=reconcile(all);
+const end=performance.now();
+console.log(JSON.stringify({worker:prepared-begin,reconcile:end-prepared,total:end-begin,rss:process.memoryUsage().rss,built}));
+console.log('warm',reconcile(all).retainedChunks);
+console.log('inspect',Array.from(loaded.values(),e=>[e.id,e.buildingRecords.length,e.collisionBundle.buildings.length,e.buildingRecords.filter(r=>r.construction?.reason==='detail-deferred').length]));
+streaming.clear();

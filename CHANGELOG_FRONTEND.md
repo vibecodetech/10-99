@@ -2,6 +2,12 @@
 
 Companion to [overall release history](CHANGELOG.md) and [backend/engine changelog](CHANGELOG_BACKEND.md). Record only actual shipped or staged changes to playable world assets, rendering, controls, UI, character, vehicles, collision, streaming behavior or other observable mechanics. Each new entry must identify status (staged, deployed, runtime verified, owner accepted), actual affected locations/mechanics and reproducible smoke steps where applicable. Backend-only work must be explicitly labeled, never described as a new visual fix.
 
+## [0.1.152-alpha] — 2026-12-14 (R209–R211)
+
+- Keep any player-selected destination. Stream detailed interiors and exterior features on approach while retaining distant building shells and physical support.
+- Initial static packets cover one measured Belize City context. Other selections can build on demand. Projection, roads and collision indexing still cost main-thread time. Live entry under 60 seconds remains unverified.
+- [Release audit](10-99/knowledge/project_engineering_reference/artifacts/r211-release-audit.md).
+
 ## [0.1.151-alpha] — 2026-12-14 (R206–R208)
 
 - Sloped disks and bent panels now use their actual face directions for lighting. The same rule covers curb, road, building and tapered landmark meshes using the shared builders.

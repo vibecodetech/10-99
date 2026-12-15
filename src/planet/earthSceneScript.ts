@@ -1,3 +1,10 @@
+/**
+ * src/planet/earthSceneScript.ts — Scene lifecycle and player destinations. Owns live simulation state.
+ * Exports EarthSceneScript. Depends on localEnvironment.ts and spawnPreparation.ts.
+ * Delegates WGS84 asset staging before ownership transfer. Failed loads retain prior world.
+ * XR frame effects are time-dependent. See tests/scene-flight-return.ts.
+ * Implemented R211. See tests/architecture-stream.ts, r211-map.md, r211-release-audit.md and CHANGELOG.md.
+ */
 import * as THREE from 'three';
 import * as xb from 'xrblocks';
 
@@ -302,6 +309,8 @@ export class EarthSceneScript extends xb.Script {
       ids:narcoWorldRepo.getNeighborhoodChunkIds(lat,lon,1),
       reserve:ids=>narcoWorldRepo.reserveSpawnChunks(ids),
       load:async id=>Boolean(await narcoWorldRepo.ensureChunkLoaded(id)),
+      // Prebuild only after verified source hydration at the selected coordinates.
+      prepareAssets:()=>this.localEnv.prepareArchitecture(lat,lon),
       construct:canPublish=>this.localEnv.prepareSpawnInfrastructure(lat,lon,this.origin,canPublish),
       canConstruct:()=>!this.truck.isDriving(),
       notify:(message,duration)=>this.hud?.showToast(message,duration),

@@ -1,4 +1,6 @@
 /**
+ * src/world/hydrologySegmentMetric.ts — Conservative metric helper for hydrologyCandidateWindow.ts and narcoHydrology.ts.
+ * Implemented R211. See tests/hydrology-candidate-window.ts, r211-map.md, r211-release-audit.md and CHANGELOG.md.
  * File: src/world/hydrologySegmentMetric.ts — physical finite-segment query.
  * Purpose: evaluate source shoreline/channel chords in a WGS84 local frame.
  * Responsibilities: cache source ECEF endpoints; local east/north projection,
@@ -36,6 +38,16 @@ export class HydrologyMetricQuery{
  constructor(lat:number,lon:number){
   // Exact-pole longitude selects a local frame; no division by cos(latitude).
   this.anchor=geodeticToEcef(lat,lon,0);this.basis=getEnuBasis(lat,lon);
+ }
+ /** Only reject separated projected endpoint intervals. A nearest-point
+  * result could discard a chord whose apparent length changes with basis. */
+ mayReach({a,b}:HydrologyMetricEndpoints,limit:number):boolean{
+  const {east,north}=this.basis,o=this.anchor;
+  const x=a.x-o.x,y=a.y-o.y,z=a.z-o.z,u=b.x-o.x,v=b.y-o.y,w=b.z-o.z;
+  const ax=x*east.x+y*east.y+z*east.z,bx=u*east.x+v*east.y+w*east.z;
+  if((ax>limit&&bx>limit)||(ax< -limit&&bx< -limit))return false;
+  const ay=x*north.x+y*north.y+z*north.z,by=u*north.x+v*north.y+w*north.z;
+  return !((ay>limit&&by>limit)||(ay< -limit&&by< -limit));
  }
  /** Optional radius in metres: reject only chords provably outside it.
   * This is not an exact radius filter; callers retain their original acceptance
