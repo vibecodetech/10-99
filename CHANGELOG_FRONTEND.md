@@ -2,6 +2,13 @@
 
 Companion to [overall release history](CHANGELOG.md) and [backend/engine changelog](CHANGELOG_BACKEND.md). Record only actual shipped or staged changes to playable world assets, rendering, controls, UI, character, vehicles, collision, streaming behavior or other observable mechanics. Each new entry must identify status (staged, deployed, runtime verified, owner accepted), actual affected locations/mechanics and reproducible smoke steps where applicable. Backend-only work must be explicitly labeled, never described as a new visual fix.
 
+## [0.1.153-alpha] — 2026-12-14 (R212–R214)
+
+- The streaming policy preserves existing detail during within-overlap seam crossings and rejects expired or misrouted worker results. Player coordinates, geometry, collision assets and controls are unchanged.
+- Scoped replay passed 200,000 angular comparisons, 10 boundary controls, 26 seam and 40 deadline/lifecycle assertions, 65 owner-admission assertions, and strict TypeScript with test adapters. Full pinned local validation and actual worker/mesh/GPU gameplay were not run; the unchanged hosted build gate remains mandatory.
+- No verified loading-time, FPS or visual improvement. Live entry under 60 seconds, geographical authority, strict numerical precision and owner acceptance remain open. R211 is the last independently confirmed hosted release at preparation.
+- [Release audit](10-99/knowledge/project_engineering_reference/artifacts/r214-release-audit.md).
+
 ## [0.1.152-alpha] — 2026-12-14 (R209–R211)
 
 - Keep any player-selected destination. Stream detailed interiors and exterior features on approach while retaining distant building shells and physical support.

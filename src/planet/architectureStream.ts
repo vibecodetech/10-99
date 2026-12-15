@@ -2,18 +2,26 @@
  * File: src/planet/architectureStream.ts — L3 asynchronous detail handoff.
  * Owns prepared packets and cancellable single-use workers. No scene mutation,
  * spawn selection, door pose ownership, collision publication or permanent deletion.
- * Depends on architectureDemand.ts, architectureAsset.ts, architecture.worker.ts,
+ * Depends on architectureDemand.ts, architectureDemandOverlap.ts, architectureAsset.ts,
+ * architecture.worker.ts, architectureResultOwners.ts,
  * architectureBake.ts, ../world/narcoElevationGrid.ts, ../world/narcoHydrology.ts,
  * ../world/worldRegistryTypes.ts. Consumer narcoChunk3dManager.ts.
  * Public ArchitectureStream, ArchitecturePlan. WGS84 degrees; milliseconds.
  * Stage by exact source identity and revision. A stale response never publishes.
  * Worker failure or unavailable APIs use the same synchronous detail policy.
- * Implemented R211. tests/architecture-stream.ts, r211-release-audit.md, CHANGELOG.md.
+ * Implemented R211; R212 overlap and R213 worker admission candidates.
+ * Monotonic absolute worker deadline; cancelled destination tickets detach first.
+ * Tests: tests/architecture-stream.ts and architecture-worker-lifecycle.ts.
+ * Knowledge r211-release-audit.md, r212-stream-overlap-audit.md,
+ * r213-worker-lifecycle-audit.md, r214-release-audit.md, CHANGELOG.md.
+ * R214 validates complete worker owner coverage before modifying a plan.
  */
 import {narcoElevationGrid} from '../world/narcoElevationGrid.ts';
 import {narcoHydrology} from '../world/narcoHydrology.ts';
 import type {NarcoChunkData} from '../world/worldRegistryTypes.ts';
 import {demandCell,detailMask,type DetailCell} from './architectureDemand.ts';
+import {exceedsArchitectureOverlap} from './architectureDemandOverlap.ts';
+import {matchesArchitectureOwners} from './architectureResultOwners.ts';
 import type {ArchitecturePacket} from './architectureAsset.ts';
 import type {ArchitectureJob,ArchitectureResult} from './architectureBake.ts';
 
@@ -22,6 +30,7 @@ export interface ArchitecturePlan{
  masks:Map<string,string>;packets:Map<string,ArchitecturePacket>;
 }
 type Ticket={plan:ArchitecturePlan;cancel:()=>void;done:Promise<void>};
+const WORKER_BUDGET_MS=35000;
 
 // The source reader guarantees immutable records. A different object with the
 // same ID can carry changed content and therefore must not consume old packets.
@@ -48,8 +57,10 @@ export class ArchitectureStream{
  // Keep destination staging separate from the prior world's live movement.
  // A request may supersede the prior destination at any worker boundary.
  async prepare(chunks:readonly NarcoChunkData[],revision:number,lat:number,lon:number):Promise<void>{
-  this.destination?.cancel();
-  this.ready=undefined;
+  // Detach before resolving cancellation: even an active-plan fast path
+  // must invalidate the old await continuation and release its source references.
+  const previous=this.destination;this.destination=undefined;
+  this.ready=undefined;previous?.cancel();
   const cell=demandCell(lat,lon);
   if(matches(this.active,chunks,revision,cell))return;
   const ticket=this.start(select(chunks,revision,cell));
@@ -66,6 +77,9 @@ export class ArchitectureStream{
  resolve(chunks:readonly NarcoChunkData[],revision:number,lat:number,lon:number,claim:boolean):ArchitecturePlan{
   const cell=demandCell(lat,lon);
   if(claim){
+   // A direct claim supersedes any still-pending destination warmup. Its
+   // completion may not repopulate ready after this admission boundary.
+   const pending=this.destination;this.destination=undefined;pending?.cancel();
    this.moving?.cancel();this.moving=undefined;
    if(matches(this.ready,chunks,revision,cell))this.active=this.ready;
    this.ready=undefined;
@@ -100,7 +114,7 @@ export class ArchitectureStream{
   }
   // If movement outpaces the worker, use the requested selection immediately
   // before exhausting the overlap. Never delay detail indefinitely on fast travel.
-  if(Math.abs(this.active.cell.lat-lat)>.0024||Math.abs(this.active.cell.lon-lon)>.0024){
+  if(exceedsArchitectureOverlap(this.active.cell,lat,lon)){
    this.moving?.cancel();this.moving=undefined;
    this.active=select(chunks,revision,cell);
   }
@@ -117,28 +131,41 @@ export class ArchitectureStream{
    closed=true;clearTimeout(timer);worker?.terminate();finish();
   };
   const ticket={plan,cancel,done};
-  if(!plan.chunks.some(chunk=>chunk.buildings.length&&masks.has(chunk.id))){cancel();return ticket;}
+  // The worker emits one packet per requested occupied owner, never for an
+  // empty chunk or an unchanged owner whose previous packet is retained.
+  const expected=new Set(plan.chunks.filter(chunk=>chunk.buildings.length&&masks.has(chunk.id)).map(chunk=>chunk.id));
+  if(!expected.size){cancel();return ticket;}
   const failed=(error:unknown)=>{
    if(!closed)console.warn('Architecture worker unavailable, using local builder',error);
    cancel();
   };
   try{
-   const start=performance.now();
+   const start=performance.now(),deadline=start+WORKER_BUDGET_MS;
    worker=new Worker(new URL('./architecture.worker.ts',import.meta.url),{type:'module'});
    worker.onerror=e=>failed(e.message);
    worker.onmessageerror=()=>failed('Invalid architecture transfer');
    worker.onmessage=(e:MessageEvent<{error?:string;result?:ArchitectureResult}>)=>{
     if(closed)return;
+    // A queued reply can run before an overdue timer after main-thread stalls.
+    // Use the monotonic deadline, not timer dispatch order, for packet admission.
+    if(performance.now()>=deadline){failed('Architecture worker deadline');return;}
     const result=e.data?.result;
-    if(!result||!(result.packets instanceof Map)){failed(e.data?.error??'Invalid architecture result');return;}
+    if(!result||!matchesArchitectureOwners(expected,result.packets)){failed(e.data?.error??'Invalid architecture result owners');return;}
+    // Admit the complete batch atomically; invalid batches leave retained
+    // packets untouched and missing detail uses the existing local builder.
     for(const [id,packet] of result.packets)plan.packets.set(id,packet);
     console.info('ARCHITECTURE_READY',JSON.stringify({ms:performance.now()-start,
      chunks:result.packets.size,hits:result.hits,archives:result.archives,writes:result.writes}));
     cancel();
    };
-   timer=setTimeout(()=>failed('Architecture worker deadline'),35000);
    const job:ArchitectureJob={chunks:plan.chunks,masks,grids:narcoElevationGrid.constructionInputs(),
     water:narcoHydrology.constructionInputs()};
+   // Worker initialization and source snapshot preparation share the budget.
+   // Posting may synchronously clone large inputs; reply admission still checks
+   // the same deadline if the clone blocks timer dispatch.
+   const remaining=deadline-performance.now();
+   if(remaining<=0){failed('Architecture worker deadline');return ticket;}
+   timer=setTimeout(()=>failed('Architecture worker deadline'),Math.ceil(remaining));
    worker.postMessage(job);
   }catch(error){failed(error);}
   return ticket;

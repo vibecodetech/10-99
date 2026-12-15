@@ -2,6 +2,14 @@
 
 Companion to [overall release history](CHANGELOG.md) and [player-visible changelog](CHANGELOG_FRONTEND.md). This ledger includes offline construction, native engine, simulation, persistence, networking and validation changes. Internal improvements do not establish visual or physical acceptance. Staged entries are not deployed.
 
+## [0.1.153-alpha] — 2026-12-14 (R212–R214)
+
+- R212 uses periodic longitude separation for the shared architecture overlap guard. R213 enforces the existing absolute monotonic worker deadline and retires superseded destination tickets before cancellation or claim.
+- R214 admits only complete requested occupied-owner batches before changing the architecture plan; incomplete or misrouted responses fall back without overwriting retained packets.
+- Scoped replay passed 200,000 angular comparisons, 10 boundary controls, 26 seam and 40 deadline/lifecycle assertions, 65 owner-admission assertions, and strict TypeScript with test adapters. Full pinned local validation and actual worker/mesh/GPU gameplay were not run; the unchanged hosted build gate remains mandatory.
+- No verified loading-time, FPS or visual improvement. Live entry under 60 seconds, geographical authority, strict numerical precision and owner acceptance remain open. R211 is the last independently confirmed hosted release at preparation.
+- [Release audit](10-99/knowledge/project_engineering_reference/artifacts/r214-release-audit.md).
+
 ## [0.1.152-alpha] — 2026-12-14 (R209–R211)
 
 - R209–R211 move building construction to a worker and reuse verified geometry and collision records from project archives or IndexedDB. Nearby terrain samples reuse conservative water and coastline candidate lists.

@@ -1,0 +1,21 @@
+R214 scoped validation — 14 December 2026 America/Belize
+R213 archive SHA256SUMS 21/21 OK; tested exact four source Git identities.
+Fresh baseline R212 ARCHITECTURE_OVERLAP_PASS {"explicit":10,"legacyMismatches":4,"seam":100000,"ordinary":100000,"lifecycle":26}
+Fresh baseline R213 ARCHITECTURE_WORKER_LIFECYCLE_PASS {"checks":40}
+R213 baseline new full owner test exit 1: partial Map admitted (actual size 1, expected 0).
+R213 baseline isolated incremental case exit 1: retained packet reference overwritten by incorrect object.
+Final R214 ARCHITECTURE_OVERLAP_PASS {"explicit":10,"legacyMismatches":4,"seam":100000,"ordinary":100000,"lifecycle":26}
+Final R214 ARCHITECTURE_WORKER_LIFECYCLE_PASS {"checks":40}
+Final R214 ARCHITECTURE_RESULT_OWNERS_PASS {"checks":65}
+Strict scoped tsc 5.8.3 exit 0 with structural registry/packet/job types; first type check failed due unavailable typeRoots then negative Map fixture inferred mixed type; corrected explicit Map<string,unknown>, used installed ts-node @types/node. All final tests rerun.
+Node 22.16.0 --experimental-strip-types; exact runtime modules, mocked Worker and monotonic clock, source snapshot adapters, opaque packet markers; not actual mesh/physics validation.
+Exact local Git blobs:
+src/planet/architectureStream.ts ff3bc926f6ead049095f23949059cd9fdaaa9005
+src/planet/architectureResultOwners.ts 5ec8d33d87c430ddcf665f174bcc06b768a2df2e
+tests/architecture-result-owners.ts 79e1140d93da6406f4a09ac064076f257db37ad0
+tests/architecture-stream-overlap.ts 777924e3d47e61aa05fd4c7c2b7a8a652acb9cf1
+tests/architecture-worker-lifecycle.ts b7dd1cef8fed17f409b95811c2db68d83322a3a3
+Registered parent tests/architecture-stream.ts 5ccb7262028ecf1f6b1d90bbe34ae084eb1d126f (parent full geometry suite NOT RUN locally).
+Actual release validator function bodies executed on exact staged text, import/CLI wrapper removed and in-memory fs/TextDecoder adapter. 0.1.153-alpha PASS, seven mutated release surfaces rejected, final restored PASS; 23 release notes. Raw byte UTF-8 gate not exercised; hosted unchanged.
+Exact prior deployment reconfirmed: build dd02fbab-cedd-43f3-9db8-d84afa7f5118 success; Worker 05e1d63d-3b0d-4c9b-873a-0b442985190d 100%. Cloudflare trigger branch engineering/smoke-remediation, build npm run build:pages, deploy npx wrangler deploy --assets ./dist --name 10-99. No change to commands.
+git ls-remote failed DNS. Full pinned typecheck, full geometry/unit/world/Vite locally, browser, real mesh and GPU, under-60s control and owner acceptance NOT RUN for R214. Hosted verification separate.

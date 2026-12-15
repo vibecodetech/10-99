@@ -4,9 +4,12 @@
  * Imports node:assert/strict, src/planet/{architectureDemand,architectureAsset,
  * architectureBake,architectureStore,architectureStream,chunkBuildingBuilder,
  * spawnPreparation}.ts, src/world/worldRegistryTypes.ts and structuredClone.
- * Called by scripts/validateGeometry.mjs. WGS84 degrees, ASL/local metres.
+ * Called by scripts/validateGeometry.mjs; calls architecture-stream-overlap.ts
+ * architecture-worker-lifecycle.ts and architecture-result-owners.ts.
+ * WGS84 degrees, ASL/local metres.
  * Seeded input, checksum and publication assertions throw on regressions.
- * CPU validation only. See r211-release-audit.md and CHANGELOG.md.
+ * CPU validation only. See r211-release-audit.md, r212-stream-overlap-audit.md,
+ * r213-worker-lifecycle-audit.md, r214-release-audit.md and CHANGELOG.md.
  */
 import assert from 'node:assert/strict';
 import {demandCell,detailMask} from '../src/planet/architectureDemand.ts';
@@ -137,3 +140,12 @@ for(const entry of store.values()){
  await assert.rejects(decodeArchive('stale',entry.checksum,encoded));
 }
 console.log('ARCHITECTURE_ARCHIVE_PASS round trips, wrong keys and truncated frames');
+
+// Run independent angular admission and worker lifecycle regressions.
+await import('./architecture-stream-overlap.ts');
+
+// Check worker deadline admission and destination-ticket ownership.
+await import('./architecture-worker-lifecycle.ts');
+
+// Verify complete requested-owner admission before changing a packet plan.
+await import('./architecture-result-owners.ts');

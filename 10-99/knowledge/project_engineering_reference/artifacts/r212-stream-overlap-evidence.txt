@@ -1,0 +1,14 @@
+R212 scoped validation, 14 December 2026 America/Belize
+Baseline stream 8b65e6b2f14eb278f321e873b5e125c7f0a4cd39 (git hash-object verified).
+Demand 23dc74ca658619b576a3e23bed9e9522385cdacb; metric 7fc5ee5d7171865e390b41d81673620bc40d0e43 (both verified).
+Node 22.16.0 --experimental-strip-types. WGS84_A=6378137; WGS84_E2=0.0066943799901413165 (matches 2f-f², f=1/298.257223563). Elevation and water constructionInputs adapters return empty snapshots. Mock Worker does not construct geometry. No source transformation.
+Baseline mock replay exit 1: AssertionError [ERR_ASSERTION]: within physical angular overlap retain existing plan. Actual cell lon -180; expected 179.998.
+Candidate mock replay exit 0: SEAM_STREAM_PASS 26 assertions.
+Exact new test exit 0: ARCHITECTURE_OVERLAP_PASS {"explicit":10,"legacyMismatches":4,"seam":100000,"ordinary":100000,"lifecycle":26}
+Candidate stream 099389b0a81cde49c834e586d601665594eb8dfc
+Helper b0069a8bdd3263220c7b9771ccd535db9d048365
+Exact test ca794b1905c15fb4a4960776b907db679681ce02
+Parent test runner 920787a6cfd3ac0f8b1427dfda359f6839f784ba (wired via awaited import; original full suite not executed locally).
+Full checkout git ls-remote failed: Could not resolve host: github.com.
+Full typecheck, full geometry suite, production build, browser, real worker/collision/GPU and owner acceptance NOT RUN for R212.
+R211 hosted evidence is independent and does not validate R212.

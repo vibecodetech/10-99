@@ -1,0 +1,12 @@
+R213 scoped evidence — 14 December 2026 America/Belize
+R212 ZIP SHA256SUMS: 13/13 OK. Exact local Git blobs b0069a8bdd3263220c7b9771ccd535db9d048365, 099389b0a81cde49c834e586d601665594eb8dfc, ca794b1905c15fb4a4960776b907db679681ce02.
+Fresh R212: ARCHITECTURE_OVERLAP_PASS {"explicit":10,"legacyMismatches":4,"seam":100000,"ordinary":100000,"lifecycle":26}.
+R212 baseline with new test: exit 1; at elapsed 35000, actual packet marker {}, expected undefined.
+Separate baseline ownership replay (skipped deadline cases): exit 1; abandoned ready plan retained after active fast-path supersession.
+Separate baseline claim replay (isolated claim path): exit 1; pendingWorker.terminated false, expected true.
+Final R213 exact test exit 0: ARCHITECTURE_WORKER_LIFECYCLE_PASS {"checks":40}. Before-deadline replies accepted; exact/late deadline rejected; constructor and posting costs count; duplicate late delivery ignored; abandoned ready plan absent; pending direct-claim worker terminated; worker failure and disposal fallbacks pass.
+Final R212 unchanged overlap suite exit 0: ARCHITECTURE_OVERLAP_PASS {"explicit":10,"legacyMismatches":4,"seam":100000,"ordinary":100000,"lifecycle":26}.
+Scoped strict tsc 5.8.3 --noEmit --strict --target es2022 --module esnext --moduleResolution bundler --allowImportingTsExtensions --lib es2022,dom --types node --skipLibCheck: exit 0. Actual source with minimal structural types for registry and packet/job boundaries, no geometry dependencies. Node 22.16.0 native type stripping; fake monotonic clock, mock worker, source snapshot adapters. Not full application typecheck or real worker mesh/collision validation.
+Tested Git blobs stream cc86e935b04b7d19ab16678d41b55e15569ed48a, test b7dd1cef8fed17f409b95811c2db68d83322a3a3. Runner b51642435f07c14ed7baafe11226b20b9a080ab8 wired by awaited import; full parent suite NOT RUN.
+git ls-remote failed DNS. GitHub connector accessible. Cloudflare exact prior deployment reconfirmed; GitHub push workflow query [].
+Full build/browser/player and real GPU NOT RUN; under-60-second entry unverified. No additional deployment.
