@@ -16,6 +16,11 @@
  * eviction within the same session, not app restart. No claim of surveyed style.
  * Batched rendering keeps one geometry per nonempty resident chunk; physical state unchanged.
  * Knowledge gameplay.md, world-reconstruction.md; CHANGELOG.md v0.1.18-alpha.
+ * R221 public assertUniqueOwners validates the proposed neighborhood before
+ * attachment. Throws for empty or repeated IDs. installPrepared is commit-only.
+ * Depends also on ./worldCollisionSystem.ts (type). Consumer ./chunkGpuCandidate.ts.
+ * Tests tests/chunk-replacement-transaction.ts and tests/building-openings.ts.
+ * Decision and pending changelog in artifacts/r221-door-audit.md. Implemented locally.
  * Status experimental; CI/browser and owner acceptance pending.
  */
 import * as THREE from 'three';
@@ -31,18 +36,39 @@ export type PreparedDoorChunk={group:THREE.Group;doors:Instance[];base:readonly 
 
 export class BuildingDoorRuntime{
  private readonly resident=new Map<string,PreparedDoorChunk>();
- private readonly changed=new Map<string,boolean>();
+ // Store only closed leaves, partitioned by owning chunk so an evicted key
+ // cannot transfer a pose to another owner. Rebuilding the same owner restores it.
+ private readonly closedByChunk=new Map<string,Set<string>>();
+
+ /** Validate detached and retained leaves together. Retiring chunks must be
+  * excluded so a normal replacement may reuse its predecessor's definition. */
+ assertUniqueOwners(chunks:Iterable<PreparedDoorChunk>,additional:readonly DoorDefinition[]=[]):void{
+  const seen=new Set<string>();
+  // Preserve exact keys used by the producer. Whitespace alone has no identity.
+  const claim=(key:string)=>{
+   if(typeof key!=='string'||!key.trim())throw Error('Invalid door pose owner');
+   if(seen.has(key))throw Error('Duplicate door pose owner '+key);
+   seen.add(key);
+  };
+  // Include every pose regardless of visibility or packet provenance.
+  for(const chunk of chunks)for(const door of chunk.doors)claim(door.definition.id);
+  // Direct registration checks raw definitions before allocating a mesh.
+  for(const definition of additional)claim(definition.id);
+ }
 
  /** One current-pose batch is projected and disposed by the chunk owner. */
  register(id:string,group:THREE.Group,definitions:readonly DoorDefinition[],
   base:readonly BarrierSegmentCollider[],projection:ChunkGeodeticProjection,
   material:THREE.Material,geometries:THREE.BufferGeometry[]):void{
   if(this.resident.has(id))throw Error('Duplicate door chunk '+id);
+  this.assertUniqueOwners(this.resident.values(),definitions);
   this.installPrepared(id,this.prepare(id,group,definitions,base,projection,material,geometries));
  }
  /** Build detached poses without modifying the current resident map. */
  prepare(id:string,group:THREE.Group,definitions:readonly DoorDefinition[],base:readonly BarrierSegmentCollider[],projection:ChunkGeodeticProjection,material:THREE.Material,geometries:THREE.BufferGeometry[]):PreparedDoorChunk{
-  const doors=definitions.map((definition,index)=>({definition,index,open:this.changed.get(definition.id)??true}));
+  // Detached preparation must read session state without consuming it on rollback.
+  const closed=this.closedByChunk.get(id);
+  const doors=definitions.map((definition,index)=>({definition,index,open:!closed?.has(definition.id)}));
   const batch=new BuildingDoorBatch(doors,projection);
   if(batch.geometry){
    geometries.push(batch.geometry);
@@ -63,7 +89,7 @@ export class BuildingDoorRuntime{
   return this.preparedBarriers(chunk);
  }
  unregister(id:string):void{this.resident.delete(id);}
- clear():void{this.resident.clear();this.changed.clear();}
+ clear():void{this.resident.clear();this.closedByChunk.clear();}
 
  /** Replace physical registry before switching the visible pose, on the same
   * synchronous input event. No direct player teleport or state injection. */
@@ -86,7 +112,17 @@ export class BuildingDoorRuntime{
   const applyPose=chunk.batch.stage(door.index,door.definition,next);
   replace(id,barriers);
   applyPose();door.open=next;
-  if(next)this.changed.delete(door.definition.id);else this.changed.set(door.definition.id,false);
+  // Persist only after both replacements succeed. Reopening the last closed
+  // leaf releases its owner bucket, while ordinary eviction keeps closed poses.
+  const closed=this.closedByChunk.get(id);
+  if(next){
+   closed?.delete(door.definition.id);
+   if(!closed?.size)this.closedByChunk.delete(id);
+  }else if(closed){
+   closed.add(door.definition.id);
+  }else{
+   this.closedByChunk.set(id,new Set([door.definition.id]));
+  }
   return next?'Door opened.':'Door closed.';
  }
 }

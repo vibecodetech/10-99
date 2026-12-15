@@ -1,0 +1,855 @@
+10-99 R222 local CPU evidence • 15 December 2026 America/Belize
+See r222-terrain-audit.md, r222-map.md and r222-transects.json.
+R220 7ed38b8341b5d991730eb37937e0c6724b36c51e. R221 tree f6685dba8ff2c7a846a6f3ec22908eb07555b499. R221 recovery SHA256 23/23, rerun 17/17 and v1 archive replay PASS.
+R222 Node 24.24.0 --experimental-transform-types, local type-only import adapter. Three 0.186.1 and three-mesh-bvh 0.9.18 package integrity matched lock. The old source ZIP supplied remaining packaged world bytes, checked against the current manifest. No geographic source substitution in validation. Initial missing fixture and type-only import failures were resolved via pinned GitHub reads and the loader. Tests run independently. 81 targeted entry points exited 0. No full tsx or production bundle run.
+Reproduction: node --experimental-transform-types --import ../loader.mjs tests/NAME.ts
+World: node scripts/validateWorldArtifacts.mjs
+Bake: node --experimental-transform-types --import ../loader.mjs scripts/bakeArchitecture.ts 17.4956 -88.1864
+First test iteration rejected a degenerate chart triangle at east -38.75 m. Changed diagonal for collapsed apex. No original assertions removed. CPU timing varies under load.
+
+=== rechecks.txt ===
+building-openings 0
+chunk-replacement-transaction 0
+architecture-stream 0
+resident-building-access-context 0
+resident-building-road-context 0
+building-room-partitions 0
+building-multi-storeys 0
+building-native-entry 0
+building-native-entry-mesh 0
+building-two-storeys 0
+prepared-collision-ownership 0
+building-ground-access 0
+owned-buffer-ledger 0
+building-entry-admission 0
+building-access-resolution 0
+building-envelope 0
+building-footprint-index 0
+
+=== archive222.log ===
+(node:145) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+6cce1b70f72fe6d7ba9cc629728d64f161b4eb50d7c9733455cf6a6e84d8f414 10337 0
+308419cbd96026e8491432c2745106aa631f73d61cd46e503db187589c02c837 33257798 0
+1a052dfe8db410faee786733980c25cc98761c895a742ffefc7b97bde21df2ff 112792141 840
+8153e952e90e8bc2d4814b6c99ae0f2e7af61ea53b2db8a490197b440203ca7a 24269461 0
+d064bb5d4503cf71f69b8a6c7831545c10cdfa09b6cf7b09c8cd535cdf0acb23 3401242 0
+{ slots: 5, bytes: 173730979, parts: 18, doors: 840 }
+PASS full archived door batch, position components 226800 changed 258
+
+=== oldcoast.log ===
+[
+  -2.5103274948649714,
+  -5.935703149023485,
+  0.9150478928910951,
+  -4.014500026341853,
+  -7.4398750248316885,
+  -0.5891252942536879
+]
+[
+  -2.5103274948649714,
+  -5.935703149023485,
+  0.9150478928910951,
+  -4.014500026341853,
+  -7.4398750248316885,
+  -0.5891252942536879
+]
+[
+  -2.5103274948649714,
+  -5.935703149023485,
+  0.9150478928910951,
+  -4.014500026341853,
+  -7.4398750248316885,
+  -0.5891252942536879
+]
+
+=== bake222.log ===
+(node:7) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+35d844d1a3471bf6b5da182a3e74d0e84595aeadc8ec368c281015e813d9114a 10340 2203
+7a8d01e8bcde549c02f5d4edb682ea4277af11ea362a3d1938cd6bdc94822b56 33271569 4870573
+5e6e253a4a2429245f287c3f66f9118f668c28c4656d2efbdf13c47f2f899e2e 118290331 9280373
+0223b80bf62ddf762754588e0be893cbdff8cccc7a6d6db46f5a9f695e8badc7 24274846 3354284
+93a43ed602d0c89fba58d6962bd073a5b8c864e05cee1758f4bc8c1192c80a27 3498821 500246
+
+=== v2.log ===
+(node:17) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+35d844d1a3471bf6b5da182a3e74d0e84595aeadc8ec368c281015e813d9114a 10340 0
+7a8d01e8bcde549c02f5d4edb682ea4277af11ea362a3d1938cd6bdc94822b56 33271569 0
+5e6e253a4a2429245f287c3f66f9118f668c28c4656d2efbdf13c47f2f899e2e 118290331 862
+0223b80bf62ddf762754588e0be893cbdff8cccc7a6d6db46f5a9f695e8badc7 24274846 0
+93a43ed602d0c89fba58d6962bd073a5b8c864e05cee1758f4bc8c1192c80a27 3498821 0
+{ slots: 5, bytes: 179345907, parts: 18, doors: 862 }
+PASS full archived door batch, position components 232740 changed 258
+
+=== world.log ===
+Verified packaged world: 6 artifact files, 5382 chunk records; failures=0
+
+=== opt.log ===
+COAST_BUILDING {"label":"cold","vertices":22,"minLandM":7.789394081224501}
+COAST_BUILDING {"label":"overview","vertices":22,"minLandM":7.789394081224501}
+COAST_BUILDING {"label":"detailed","vertices":22,"minLandM":7.789394081224501}
+COAST_BUILDING_DEM {"vertexMinM":1.4,"vertexMaxM":2.54,"wetVertexCount":0,"probes":1350,"wetFloorProbes":0,"maxTerrainAboveFloorM":0,"provenance":"OSM source footprint · height provenance unavailable · WGS84 source-derived extents (not surveyed) · provisional footprint-constrained flat roof · procedural facade · name from building-name b_295732805 · six reported hotel floors; 20.2 m provisional massing, annex heights unverified; ground-floor shell provisional, no verified room layout or elevator · provisional compound grade seed; access not yet checked · final provisional physical threshold steps; surveyed access/layout unresolved · physical provisional entry steps 5 · dry foundation faces 145; grounded 147; unresolved 0 · 0 levels with provisional physical room divider; detailed layout unverified · physical ground entry/door and fixed glazing; unconstructed upper volumes have no simulated openings · provisional unbuilt hall raised 0.768 m; bounded ceiling and checked inferred access (2148 samples, 0 wet; upper mass/layout unresolved) · construction outcome: compound-unresolved","overlappingSourceRecords":[{"id":"b_553113444","heightM":20.4,"kind":"yes"},{"id":"b_553113445","heightM":23.8,"kind":"yes"}],"remainingAcceptance":"OPEN"}
+R222 COAST PASS 12 snapshots, cold/overview/detail, both arrival orders and turns
+R222 CPU {"lat":17.502,"software":true,"supplemental":5792,"ms":118.89233100000001}
+R222 TRANSECTS {"lat":17.502,"software":true,"count":139,"skipped":62,"missing":0,"base":[4.758741917845967,13.781271631800792,33.868327859142966],"candidate":[0.018613448236758146,0.2602553967125303,1.0677054389467315]}
+R222 CPU {"lat":17.502,"software":false,"supplemental":5406,"ms":111.46361499999966}
+R222 TRANSECTS {"lat":17.502,"software":false,"count":139,"skipped":62,"missing":0,"base":[2.050821651113104,6.491738585806928,22.895391576885828],"candidate":[0.018613448236758146,0.14992289188971597,1.0167324345924555]}
+R222 CPU {"lat":17.496,"software":true,"supplemental":5274,"ms":113.21311300000025}
+R222 TRANSECTS {"lat":17.496,"software":true,"count":201,"skipped":0,"missing":0,"base":[0.8284829421527506,4.443615683440579,8.130674716834228],"candidate":[0.012403730841482385,0.0324551423218038,0.17789551471456377]}
+R222 CPU {"lat":17.496,"software":false,"supplemental":4917,"ms":99.97607299999981}
+R222 TRANSECTS {"lat":17.496,"software":false,"count":201,"skipped":0,"missing":0,"base":[1.070154769200395,2.3458094216992236,3.2801776719232727],"candidate":[0.012403730841482385,0.0324551423218038,0.17789551471456377]}
+(node:7) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== verified222/status ===
+hydrology-candidate-window 0
+hydrology-metric-scale 0
+hydrology-metric-bounds 0
+waterway-precedence 0
+local-patch-publication 0
+local-terrain-scale 0
+local-frame-terrain 0
+terrain-buffer-budget 0
+terrain-coverage 0
+terrain-physical-projection 0
+terrain-stage-eligibility 0
+terrain-screen-detail 0
+local-canal-mask-transaction 0
+local-terrain-surface 0
+micro-terrain-transaction 0
+terrain-grid-topology-mesh 0
+terrain-grid-topology 0
+channel-road-continuity 0
+coastal-building-ground 0
+micro-terrain-seating 0
+archived-local-terrain-surface 0
+resident-building-access-context 0
+resident-building-road-context 0
+building-room-partitions 0
+building-multi-storeys 0
+building-native-entry 0
+building-native-entry-mesh 0
+building-two-storeys 0
+prepared-collision-ownership 0
+building-ground-access 0
+owned-buffer-ledger 0
+building-entry-admission 0
+building-access-resolution 0
+building-envelope 0
+building-footprint-index 0
+architecture-stream 0
+building-openings 0
+chunk-replacement-transaction 0
+
+=== extra222/status ===
+swing-bridge-assembly 0
+median-drain-parity 0
+north-front-real-crossing 0
+north-front-landing 0
+urban-engine-continuity 0
+storey-mask-repair 0
+channel-bank-grade 0
+waterway-rail-policy 0
+waterway-dimensions 0
+ribbon-boundary-join 0
+roundabout-curves 0
+roundabout-approach-widths 0
+sidewalk-continuation 0
+terrain-cache-admission 0
+terrain-tile-publication 0
+player-terrain-patch-review 0
+physical-vertical-reference 0
+terrain-mutation-gate 0
+inland-terrain-continuity 0
+inland-bridge-grade 0
+bridge-profile-range 0
+terrain-streaming-budget 0
+terrain-cache-cleanup 0
+terrain-resident-victim 0
+terrain-cache-coarse-reclamation 0
+elevation-binary-contract 0
+terrain-antimeridian-mosaic 0
+terrain-periodic-seam 0
+terrain-polar-ownership 0
+terrain-polar-bulk 0
+terrain-atlas-query-parity 0
+road-surface-parity 0
+road-surface-appearance 0
+sidewalk-corner-returns 0
+terrain-entry-warmup 0
+terrain-scene-membership 0
+ground-relative-detail 0
+bridge-parity 0
+covered-culvert-surface 0
+urban-detail-repair 0
+terrain-asset-catalogue 0
+native-civil-evidence 0
+finite-sidewalk-polygon-mesh 0
+
+=== architecture-stream.log ===
+(node:286) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ARCHITECTURE_READY {"ms":0.3100729999999885,"chunks":1,"hits":0,"archives":0,"writes":0}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":1,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"load","reason":"superseded","generation":1,"chunkCount":1,"elapsedMs":2}
+ARCHITECTURE_STREAM_PASS three charts, seam, paired packet integrity, revision, movement and cancellation
+ARCHITECTURE_ARCHIVE_PASS round trips, wrong keys and truncated frames
+ARCHITECTURE_READY {"ms":0.09361300000000483,"chunks":1,"hits":0,"archives":0,"writes":0}
+ARCHITECTURE_READY {"ms":0.08443400000010115,"chunks":1,"hits":0,"archives":0,"writes":0}
+ARCHITECTURE_OVERLAP_PASS {"explicit":10,"legacyMismatches":4,"seam":100000,"ordinary":100000,"lifecycle":28}
+ARCHITECTURE_READY {"ms":0,"chunks":1,"hits":1,"archives":0,"writes":0}
+ARCHITECTURE_READY {"ms":34999,"chunks":1,"hits":1,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Architecture worker deadline
+Architecture worker unavailable, using local builder Architecture worker deadline
+Architecture worker unavailable, using local builder Architecture worker deadline
+Architecture worker unavailable, using local builder Architecture worker deadline
+Architecture worker unavailable, using local builder Architecture worker deadline
+ARCHITECTURE_READY {"ms":34999,"chunks":1,"hits":1,"archives":0,"writes":0}
+ARCHITECTURE_READY {"ms":35000,"chunks":1,"hits":1,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Architecture worker deadline
+ARCHITECTURE_READY {"ms":34999,"chunks":1,"hits":1,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder fixture failure
+ARCHITECTURE_WORKER_LIFECYCLE_PASS {"checks":46}
+ARCHITECTURE_READY {"ms":0.21782599999994545,"chunks":2,"hits":0,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+ARCHITECTURE_READY {"ms":0.017780000000016116,"chunks":2,"hits":0,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+ARCHITECTURE_READY {"ms":0.01673700000003464,"chunks":2,"hits":0,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+ARCHITECTURE_READY {"ms":0.12070399999993242,"chunks":2,"hits":0,"archives":0,"writes":0}
+ARCHITECTURE_READY {"ms":0.02425900000002912,"chunks":1,"hits":0,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Duplicate architecture door pose owner
+ARCHITECTURE_READY {"ms":0.013926999999966938,"chunks":2,"hits":0,"archives":0,"writes":0}
+ARCHITECTURE_READY {"ms":0.012100000000032196,"chunks":2,"hits":0,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Duplicate architecture door pose owner
+ARCHITECTURE_READY {"ms":0.012899000000061278,"chunks":2,"hits":0,"archives":0,"writes":0}
+ARCHITECTURE_READY {"ms":0.015591000000085842,"chunks":1,"hits":0,"archives":0,"writes":0}
+ARCHITECTURE_RESULT_OWNERS_PASS {"checks":100}
+ARCHITECTURE_PACKET_SHAPE_PASS {"checks":61}
+ARCHITECTURE_CACHE_ADMISSION_PASS {"checks":69,"malformed":26}
+ARCHITECTURE_FINITE_ADMISSION_PASS {"checks":27}
+ARCHITECTURE_COLLISION_ADMISSION_PASS {"checks":77,"invalid":18}
+ARCHITECTURE_METADATA_ADMISSION_PASS {"checks":131,"invalid":40}
+
+=== archived-local-terrain-surface.log ===
+{"status":"PASS","reports":[{"name":"Belize City","dry":70,"wet":23,"mixed":7,"maxRawDeltaM":0.0030577573392278623,"maxRepairedDeltaM":1.2780279057267308e-9,"maxMixedDeltaM":3.0584492835030157},{"name":"Macal River","dry":87,"wet":9,"mixed":4,"maxRawDeltaM":1.9208465563199866,"maxRepairedDeltaM":1.2340990451775724e-9,"maxMixedDeltaM":1.946690916949649},{"name":"Maya Mountains","dry":100,"wet":0,"mixed":0,"maxRawDeltaM":0.029926423336888774,"maxRepairedDeltaM":1.4320562513603363e-9,"maxMixedDeltaM":0}]}
+(node:166) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== building-access-resolution.log ===
+FINAL_BUILDING_ACCESS_PASS {"direct":12,"flight":12,"alternates":12,"fixed":12,"wet":12,"compound":12}
+FIXED_COMPOUND_ACCESS_PASS {"fixedCompound":12,"eligibleCompound":12}
+(node:262) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== building-entry-admission.log ===
+ENTRY_ADMISSION_PASS {"dry":12,"gradeRejects":48,"clearanceRejects":36,"admissions":12,"blockedAdmissions":12,"flights":12,"alternates":12}
+(node:254) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== building-envelope.log ===
+Building envelope tests passed
+LEVEL_ENVELOPE {"levels":1,"nominal":3.15,"beforeWallPerStorey":2.65,"afterWallPerStorey":3.15,"afterTotal":6.05}
+LEVEL_ENVELOPE {"levels":2,"nominal":3.15,"beforeWallPerStorey":2.65,"afterWallPerStorey":3.15,"afterTotal":9.2}
+LEVEL_ENVELOPE {"levels":6,"nominal":3.55,"beforeWallPerStorey":3.2433333333333336,"afterWallPerStorey":3.5499999999999994,"afterTotal":22.239999999999995}
+LEVEL_ENVELOPE {"levels":12,"nominal":3.55,"beforeWallPerStorey":3.3216666666666668,"afterWallPerStorey":3.5499999999999994,"afterTotal":43.53999999999999}
+R31 inferred integer-storey height and measured envelope controls PASS
+BUILDING_HEIGHT_EVIDENCE_PASS {"consistent":600,"ambiguousCount":2100,"retained":600,"legacyFailureControls":3,"measuredControls":3}
+(node:270) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== building-footprint-index.log ===
+Indexed building overlap predicate parity PASS
+(node:278) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== building-ground-access.log ===
+Shared building datum, bounded dense grade probes, alternate dry access and envelope dimensions PASS
+(node:238) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== building-multi-storeys.log ===
+Connected multi-storey stack and inferred legacy count regression PASS
+(node:198) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== building-native-entry-mesh.log ===
+Actual off-center wall/door/window/foundation geometry and grade gate PASS
+(node:214) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== building-native-entry.log ===
+Mapped entry source offset, native wall normalization, dimension/restriction controls and exact dry threshold samples PASS
+(node:206) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== building-openings.log ===
+Physical door, glass, wall and session-state regressions PASS
+(node:298) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== building-room-partitions.log ===
+Real room partition, hinged door, foundation slab and unresolved-envelope regression PASS
+(node:190) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== building-two-storeys.log ===
+Evidence-gated two-storey physical slab, stair, spawn and overhead regressions PASS
+(node:222) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== channel-road-continuity.log ===
+North Front actual mapped bank clearance: 6 independent mesh probes; retained-bank terrain boundary and natural river negative control
+(node:142) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== chunk-replacement-transaction.log ===
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+(node:306) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":1,"chunkCount":1,"elapsedMs":8}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":1,"chunkCount":1,"elapsedMs":9}
+R105 cancelled destination attachment preserves previous physical ownership PASS
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":3,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":3,"chunkCount":1,"elapsedMs":5}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":3,"chunkCount":1,"elapsedMs":5}
+SPAWN_PREPARATION_PHASE {"event":"construct_end","phase":"construct","reason":"none","generation":3,"chunkCount":1,"elapsedMs":22}
+R106 postcommit retirement callback runs after actor admission PASS
+R105 real repository + physical neighborhood demand transaction PASS
+Actor-owned residency PASS: four high-camera clearances retain actual road mesh and support 9.14000049050317
+R107 immutable retirement ownership PASS
+{"status":"PASS","failedNeighborhoods":9,"retries":9,"retainedSupport":true,"resourceRetirement":true,"cleanupAfterCommit":true,"doorPoseRetention":true,"doorDiagnosticControls":1,"projectionCleanupControls":1,"instanceCleanupControls":1,"signPageCleanupControls":1}
+
+=== coastal-building-ground.log ===
+COAST_BUILDING {"label":"cold","vertices":22,"minLandM":7.789394081224501}
+COAST_BUILDING {"label":"overview","vertices":22,"minLandM":7.789394081224501}
+COAST_BUILDING {"label":"detailed","vertices":22,"minLandM":7.789394081224501}
+COAST_BUILDING_DEM {"vertexMinM":1.4,"vertexMaxM":2.54,"wetVertexCount":0,"probes":1350,"wetFloorProbes":0,"maxTerrainAboveFloorM":0,"provenance":"OSM source footprint · height provenance unavailable · WGS84 source-derived extents (not surveyed) · provisional footprint-constrained flat roof · procedural facade · name from building-name b_295732805 · six reported hotel floors; 20.2 m provisional massing, annex heights unverified; ground-floor shell provisional, no verified room layout or elevator · provisional compound grade seed; access not yet checked · final provisional physical threshold steps; surveyed access/layout unresolved · physical provisional entry steps 5 · dry foundation faces 145; grounded 147; unresolved 0 · 0 levels with provisional physical room divider; detailed layout unverified · physical ground entry/door and fixed glazing; unconstructed upper volumes have no simulated openings · provisional unbuilt hall raised 0.768 m; bounded ceiling and checked inferred access (2148 samples, 0 wet; upper mass/layout unresolved) · construction outcome: compound-unresolved","overlappingSourceRecords":[{"id":"b_553113444","heightM":20.4,"kind":"yes"},{"id":"b_553113445","heightM":23.8,"kind":"yes"}],"remainingAcceptance":"OPEN"}
+R222 COAST PASS 12 snapshots, cold/overview/detail, both arrival orders and turns
+R222 CPU {"lat":17.502,"software":true,"supplemental":5792,"ms":152.4116620000002}
+R222 TRANSECTS {"lat":17.502,"software":true,"count":139,"skipped":62,"missing":0,"base":[4.758741917845967,13.781271631800792,33.868327859142966],"candidate":[0.018613448236758146,0.2602553967125303,1.0677054389467315]}
+R222 CPU {"lat":17.502,"software":false,"supplemental":5406,"ms":112.14678700000013}
+R222 TRANSECTS {"lat":17.502,"software":false,"count":139,"skipped":62,"missing":0,"base":[2.050821651113104,6.491738585806928,22.895391576885828],"candidate":[0.018613448236758146,0.14992289188971597,1.0167324345924555]}
+R222 CPU {"lat":17.496,"software":true,"supplemental":5274,"ms":119.13758499999994}
+R222 TRANSECTS {"lat":17.496,"software":true,"count":201,"skipped":0,"missing":0,"base":[0.8284829421527506,4.443615683440579,8.130674716834228],"candidate":[0.012403730841482385,0.0324551423218038,0.17789551471456377]}
+R222 CPU {"lat":17.496,"software":false,"supplemental":4917,"ms":100.80399299999954}
+R222 TRANSECTS {"lat":17.496,"software":false,"count":201,"skipped":0,"missing":0,"base":[1.070154769200395,2.3458094216992236,3.2801776719232727],"candidate":[0.012403730841482385,0.0324551423218038,0.17789551471456377]}
+(node:150) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== hydrology-candidate-window.log ===
+HYDROLOGY_WINDOW_PASS {"checks":1600,"removed":85372}
+(node:6) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== hydrology-metric-bounds.log ===
+{"status":"PASS","checks":618730,"rejected":118450,"eligible":323758,"rankingControls":2,"invalidControls":2}
+(node:22) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== hydrology-metric-scale.log ===
+Hydrology physical finite chords, directed coast, high-latitude radius, seam and wide channel PASS; real survey and global topology remain open.
+Hydrology candidate reuse, hydration invalidation and oversized envelope coverage PASS
+(node:14) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== local-canal-mask-transaction.log ===
+{"status":"PASS","pixelChecks":19,"transactionFailureControls":4,"successfulReplacementControls":3,"readbacks":3}
+(node:102) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== local-frame-terrain.log ===
+{"status":"PASS","hydrationControls":2,"stableSample":1,"actorPrefetchControls":2,"boundedChurnAttempts":3,"lateRevisionRollback":1,"successfulRetry":1,"samples":12,"prefetches":12,"syncs":8,"builds":4}
+(node:54) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== local-patch-publication.log ===
+{"status":"PASS","failedStageControls":4,"successfulRetries":4,"cutoutWithdrawn":true,"revisionPreserved":true,"physicalFallbackWithdrawn":true,"chunkRevisionControl":1}
+(node:38) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== local-terrain-scale.log ===
+Local terrain physical chart PASS: actual 620 m mesh, poles/seam, repeatability and support seating; DEM datum and visual handover remain open.
+(node:46) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== local-terrain-surface.log ===
+{"status":"PASS","probes":84,"maxErrorM":8.502945014754459e-10,"negativeControls":70,"cutoutChecks":90,"rawSupportM":10,"visibleM":8.456772637334169,"repairedSupportM":8.456772637334169,"baselineDeltaM":1.5432273626658315}
+R222 BOUNDARY PASS {"software":true,"seat":false,"raw":5.90789794921875,"refined":0.02471923828125,"vertices":6743,"area":384400}
+R222 BOUNDARY PASS {"software":true,"seat":true,"raw":5.90606689453125,"refined":0.02471923828125,"vertices":6743,"area":384400}
+R222 BOUNDARY PASS {"software":false,"seat":false,"raw":2.80975341796875,"refined":0.02471923828125,"vertices":18794,"area":384400}
+R222 BOUNDARY PASS {"software":false,"seat":true,"raw":2.81158447265625,"refined":0.02471923828125,"vertices":18794,"area":384400}
+R222 THREE-WAY PASS 4 offsets
+(node:110) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== micro-terrain-seating.log ===
+{"bed":109.23738796890493,"stage":112.67738796890494,"wetMesh":109.23738861083984,"dryMesh":-1.0800000429153442,"stripOutside":null,"stripBeyond":null,"diskOutside":null,"stripPhysical":false,"diskPhysical":false}
+{"status":"PASS","positiveControls":40,"rejectionControls":5,"actualMacalBed":109.23738796890493,"actualMacalStage":112.67738796890494,"wetMesh":109.23738861083984,"dryMesh":-1.0800000429153442}
+(node:158) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== micro-terrain-transaction.log ===
+{"status":"PASS","failureControls":21,"successfulVertices":20866,"gridSizes":[4225,16641],"residentAttributesPreserved":true,"independentDirectWriterParity":true}
+(node:118) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== owned-buffer-ledger.log ===
+Owned backing-store ledger and production collector PASS: 236 unique bytes, shared phase ownership, 252-byte observed peak
+(node:246) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== prepared-collision-ownership.log ===
+PREPARED_COLLISION_OWNERSHIP {"checks":51,"failures":0,"examples":[]}
+(node:230) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== resident-building-access-context.log ===
+Foreign road entry witness {"lat":17.5,"initial":{"levels":2,"steps":4,"height":6.4,"width":9.000002413056418,"depth":11.999999934955346},"blocked":{"levels":0,"steps":0,"height":6.4,"width":9.000002413056418,"depth":11.999999934955346}}
+Foreign footprint entry witness {"lat":17.5,"overlap":{"levels":0,"steps":0,"height":6.4,"width":9.000002413056418,"depth":11.999999934955346}}
+Foreign park/roof occupancy witness {"lat":17.5,"planted":6,"blocked":0}
+Foreign road entry witness {"lat":-33,"initial":{"levels":2,"steps":4,"height":6.4,"width":8.999994388683056,"depth":12.000000103348897},"blocked":{"levels":0,"steps":0,"height":6.4,"width":8.999994388683056,"depth":12.000000103348897}}
+Foreign footprint entry witness {"lat":-33,"overlap":{"levels":0,"steps":0,"height":6.4,"width":8.999994388683056,"depth":12.000000103348897}}
+Foreign park/roof occupancy witness {"lat":-33,"planted":6,"blocked":0}
+Foreign road entry witness {"lat":70,"initial":{"levels":2,"steps":4,"height":6.4,"width":9.000021795615083,"depth":11.999999927356878},"blocked":{"levels":0,"steps":0,"height":6.4,"width":9.000021795615083,"depth":11.999999927356878}}
+Foreign footprint entry witness {"lat":70,"overlap":{"levels":0,"steps":0,"height":6.4,"width":9.000021795615083,"depth":11.999999927356878}}
+Foreign park/roof occupancy witness {"lat":70,"planted":6,"blocked":0}
+Symmetric co-resident building access and immutable ownership PASS
+(node:174) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== resident-building-road-context.log ===
+West Canal source witness {"alone":{"visible":true,"support":true,"buildings":0},"together":{"visible":false,"support":false,"buildings":1},"lat":17.4926695,"lon":-88.189178,"roadId":"w_375433983","buildingId":"b_375485568"}
+Cross-chunk road occupancy and source ownership PASS
+(node:182) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== terrain-buffer-budget.log ===
+{"status":"PASS","actualTileBytes":43020,"scratchBytes":9600,"rootOnlyCapacityBytes":310740,"rootOnlyResidentBytes":258120,"rootOnlyDeferred":24,"stagePeakBytes":310740,"flushRecovery":true,"failureRollback":true}
+(node:62) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== terrain-coverage.log ===
+PASS projection 480/30/250
+PASS projection 480/30/1000
+PASS projection 480/30/1362365
+PASS projection 480/60/250
+PASS projection 480/60/1000
+PASS projection 480/60/1362365
+PASS projection 480/90/250
+PASS projection 480/90/1000
+PASS projection 480/90/1362365
+PASS projection 960/30/250
+PASS projection 960/30/1000
+PASS projection 960/30/1362365
+PASS projection 960/60/250
+PASS projection 960/60/1000
+PASS projection 960/60/1362365
+PASS projection 960/90/250
+PASS projection 960/90/1000
+PASS projection 960/90/1362365
+PASS projection 1080/30/250
+PASS projection 1080/30/1000
+PASS projection 1080/30/1362365
+PASS projection 1080/60/250
+PASS projection 1080/60/1000
+PASS projection 1080/60/1362365
+PASS projection 1080/90/250
+PASS projection 1080/90/1000
+PASS projection 1080/90/1362365
+PASS projection 2160/30/250
+PASS projection 2160/30/1000
+PASS projection 2160/30/1362365
+PASS projection 2160/60/250
+PASS projection 2160/60/1000
+PASS projection 2160/60/1362365
+PASS projection 2160/90/250
+PASS projection 2160/90/1000
+PASS projection 2160/90/1362365
+PASS recorded 960px view requests detail earlier
+PASS resolution responds to real pixel count
+PASS narrow FOV refines earlier
+PASS hysteresis and merge
+PASS children halve projected pitch
+PASS zero distance refines
+PASS zero-height framebuffer preserves previous height
+PASS restored framebuffer adopts new height
+PASS invalid framebuffer height
+PASS invalid framebuffer height
+PASS invalid framebuffer height
+PASS invalid framebuffer height
+PASS invalid framebuffer height
+PASS invalid framebuffer height
+PASS bad projection
+PASS bad projection
+PASS bad projection
+PASS bad projection
+PASS bad pitch
+PASS bad pitch
+PASS bad pitch
+PASS bad pitch
+PASS bad pitch
+PASS uniform marine coral_reef
+PASS uniform marine continental_shelf
+PASS uniform marine abyssal_ocean
+PASS uniform marine ocean_trench
+PASS preserve dry
+PASS preserve mapped river
+PASS preserve elevated lake
+PASS preserve ice
+PASS invalid stage
+PASS invalid retained color
+{"suite":"R180 screen detail and marine palette","checks":69,"status":"PASS"}
+Terrain coverage: cold, partial, full, eviction, culling, hysteresis and budget verified
+(node:70) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== terrain-grid-topology-mesh.log ===
+{"suite":"R183 actual terrain grid topology","tiles":24,"centerQueries":24,"status":"PASS"}
+(node:126) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== terrain-grid-topology.log ===
+{"suite":"R183 terrain grid topology","checks":607,"legacyWrong":2,"alternateCount":2,"fullGridWorstCaseQueries":400,"status":"PASS"}
+(node:134) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== terrain-physical-projection.log ===
+{"suite":"R190 exact physical terrain projection","count":2062,"wet":1047,"dry":1015,"dem":1981,"fallback":81,"status":"PASS"}
+(node:78) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== terrain-screen-detail.log ===
+PASS projection 480/30/250
+PASS projection 480/30/1000
+PASS projection 480/30/1362365
+PASS projection 480/60/250
+PASS projection 480/60/1000
+PASS projection 480/60/1362365
+PASS projection 480/90/250
+PASS projection 480/90/1000
+PASS projection 480/90/1362365
+PASS projection 960/30/250
+PASS projection 960/30/1000
+PASS projection 960/30/1362365
+PASS projection 960/60/250
+PASS projection 960/60/1000
+PASS projection 960/60/1362365
+PASS projection 960/90/250
+PASS projection 960/90/1000
+PASS projection 960/90/1362365
+PASS projection 1080/30/250
+PASS projection 1080/30/1000
+PASS projection 1080/30/1362365
+PASS projection 1080/60/250
+PASS projection 1080/60/1000
+PASS projection 1080/60/1362365
+PASS projection 1080/90/250
+PASS projection 1080/90/1000
+PASS projection 1080/90/1362365
+PASS projection 2160/30/250
+PASS projection 2160/30/1000
+PASS projection 2160/30/1362365
+PASS projection 2160/60/250
+PASS projection 2160/60/1000
+PASS projection 2160/60/1362365
+PASS projection 2160/90/250
+PASS projection 2160/90/1000
+PASS projection 2160/90/1362365
+PASS recorded 960px view requests detail earlier
+PASS resolution responds to real pixel count
+PASS narrow FOV refines earlier
+PASS hysteresis and merge
+PASS children halve projected pitch
+PASS zero distance refines
+PASS zero-height framebuffer preserves previous height
+PASS restored framebuffer adopts new height
+PASS invalid framebuffer height
+PASS invalid framebuffer height
+PASS invalid framebuffer height
+PASS invalid framebuffer height
+PASS invalid framebuffer height
+PASS invalid framebuffer height
+PASS bad projection
+PASS bad projection
+PASS bad projection
+PASS bad projection
+PASS bad pitch
+PASS bad pitch
+PASS bad pitch
+PASS bad pitch
+PASS bad pitch
+PASS uniform marine coral_reef
+PASS uniform marine continental_shelf
+PASS uniform marine abyssal_ocean
+PASS uniform marine ocean_trench
+PASS preserve dry
+PASS preserve mapped river
+PASS preserve elevated lake
+PASS preserve ice
+PASS invalid stage
+PASS invalid retained color
+{"suite":"R180 screen detail and marine palette","checks":69,"status":"PASS"}
+(node:94) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== terrain-stage-eligibility.log ===
+{"dryCoarse":{"h":-3,"lift":0,"bound":5879872.727367659,"maxDistance":5864804.136730671},"dryDetail":{"h":-2.9999999990343262,"lift":0,"bound":7481.104702631217,"maxDistance":6920.335009141053},"wetCoarse":{"h":112.44000000040978,"lift":0,"bound":5879978.862622031,"maxDistance":5864910.378191682},"wetDetail":{"h":109.00000000030413,"lift":3.4399999351157833,"bound":7481.228910742061,"maxDistance":6920.455760501316},"spawnDistance":0,"spawnAlt":-3,"truckFit":true,"truckExit":true}
+{"height":-0.3,"drain":{"distM":2.8592128667260156e-10,"halfWidthM":10,"bedElevM":-0.75,"kind":"drain"},"h":{"elevM":-0.3,"surfaceKind":"road","waterSurfaceElevM":-0.18,"visibleElevM":null,"colliderElevM":-0.3,"deltaM":null,"roadName":"controlled low road","roadWidthM":10,"hasCollider":true},"fit":false,"exit":false,"reason":"Submerged wheel support at axle -2.80 m"}
+{"height":-0.1,"drain":{"distM":2.8592128667260156e-10,"halfWidthM":10,"bedElevM":-0.75,"kind":"drain"},"h":{"elevM":-0.1,"surfaceKind":"road","waterSurfaceElevM":-0.18,"visibleElevM":null,"colliderElevM":-0.1,"deltaM":null,"roadName":"controlled low road","roadWidthM":10,"hasCollider":true},"fit":true,"exit":true,"reason":""}
+{"status":"PASS","positiveControls":83,"rejectionControls":17,"actualVertices":1764,"actualWet":8,"actualPositiveWet":8,"maxBedError":0.004490541365126936,"maxStageError":0.004490541365126936,"archivedCenterBed":109.23738796890493,"archivedCenterStage":112.67738796890494}
+(node:86) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== waterway-precedence.log ===
+Northside Canal exact overview/detail match; detailed precedence in both hydration orders
+(node:30) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== bridge-parity.log ===
+w_279042011 Orange Street: L=4.090m legacy interval overlap=0.150m new clear opening=2.454m
+w_279041855 Church Street: L=4.588m legacy interval overlap=0.000m new clear opening=2.753m
+w_279042066 Water Lane: L=2.298m legacy interval overlap=2.844m new clear opening=1.379m
+w_947458863 Water Lane: L=1.214m legacy interval overlap=4.066m new clear opening=0.729m
+PASS: 4 archived spans, 456 geometry cases, 9 bypass cases, 8 invalid-input cases
+Swing Bridge 0 mesh delta (m) 0.00019034970033970922
+Swing Bridge 4.15 mesh delta (m) 0.00019034970018960706
+BelCan Bridge 0 mesh delta (m) 0.0000016457327700614144
+BelCan Bridge 4.15 mesh delta (m) 0
+(node:6) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== bridge-profile-range.log ===
+BRIDGE_PROFILE_RANGE_PASS {"extrema":24,"terminal":48,"finite":60,"invalid":60,"stationControls":96,"stationNegatives":192}
+(node:182) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== channel-bank-grade.log ===
+CHANNEL_BANK_GRADE_PASS {"meshAndSubmergenceProbes":472,"legacyFlatFoundationViolations":18,"interfaceControls":5,"invalidControls":3}
+(node:62) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== covered-culvert-surface.log ===
+Covered culvert exact source restoration, explicit-evidence precedence and competing exposed-channel ranking PASS
+(node:14) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== elevation-binary-contract.log ===
+ELEVATION_BINARY_CONTRACT_PASS {"valid":2,"invalid":30,"invalidQueries":8}
+FULL_RANGE_ELEVATION_V3_PASS {"samples":[-10984.125000000007,8848.860000000002,3276.900000000005,-3791.989746123456],"bounds":{"minLat":17.123456789,"maxLat":17.223456789,"minLon":-89.123456789,"maxLon":-89.023456789},"cornerChecks":4,"bilinear":1,"negativeControls":12,"bytes":104}
+(node:226) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== finite-sidewalk-polygon-mesh.log ===
+Ordinary sidewalk ground clearance: 8 -> 6 m², zero positive-area blocker overlap; hard cuts, full exclusion, disjoint/touching, stale chart, grade and folded-chart controls PASS
+Finite sidewalk polygon: 6.500m² retained (2.5m² more than station cut), 16 wall triangles, 0.353m² clipped paint; grade, support, hard-cut and stale-chart controls PASS
+(node:58) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== ground-relative-detail.log ===
+{"status":"PASS","detailControls":55,"samples":56,"records":[{"bed":-100,"clearance":2,"patchClipM":290,"foliage":true,"shadow":true},{"bed":-100,"clearance":1800,"patchClipM":145,"foliage":false,"shadow":false},{"bed":-100,"clearance":2400,"patchClipM":0,"foliage":false,"shadow":false},{"bed":0,"clearance":2,"patchClipM":290,"foliage":true,"shadow":true},{"bed":0,"clearance":1800,"patchClipM":145,"foliage":false,"shadow":false},{"bed":0,"clearance":2400,"patchClipM":0,"foliage":false,"shadow":false},{"bed":1500,"clearance":2,"patchClipM":290,"foliage":true,"shadow":true},{"bed":1500,"clearance":1800,"patchClipM":145,"foliage":false,"shadow":false},{"bed":1500,"clearance":2400,"patchClipM":0,"foliage":false,"shadow":false},{"bed":5000,"clearance":2,"patchClipM":290,"foliage":true,"shadow":true},{"bed":5000,"clearance":1800,"patchClipM":145,"foliage":false,"shadow":false},{"bed":5000,"clearance":2400,"patchClipM":0,"foliage":false,"shadow":false},{"bed":9000,"clearance":2,"patchClipM":290,"foliage":true,"shadow":true},{"bed":9000,"clearance":1800,"patchClipM":145,"foliage":false,"shadow":false},{"bed":9000,"clearance":2400,"patchClipM":0,"foliage":false,"shadow":false}],"autoFlightSpeedsMps":[7.999999999019595,7.999999999019595,7.999999999019595,7.999999999019595,7.999999999019595],"deepWaterControls":4,"idleAltitudeM":12.2}
+(node:374) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== inland-bridge-grade.log ===
+INLAND_BRIDGE_GRADE_PASS {"meshChecks":117,"registryChecks":117,"chartChecks":12,"peaks":[98.97838773775557,98.97857615059309]}
+(node:174) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== inland-terrain-continuity.log ===
+INLAND_TERRAIN {"mountain":545.2678152536969,"key":{"face":3,"level":9,"x":261,"y":352}}
+National DEM refresh and real archived relief PASS; high-resolution terrain and gameplay remain OPEN.
+MACAL_STAGE {"raw":113.67666943238346,"bed":109.23738796890493,"water":112.67738796890494,"source":"rw_206851171"}
+Macal source terrain/stage continuity PASS; survey and traversal remain OPEN.
+R32 global source-vertex datum bound PASS; tidal/mesh/collision remain OPEN.
+(node:166) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== median-drain-parity.log ===
+Median/covered drain exact top and exterior support: 20 positive, 6 negative; recorded source IDs present (not route acceptance)
+(node:22) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== native-civil-evidence.log ===
+w_25976873: prior 50.19m diameter and 9.74m band, 84 native core sectors
+w_376125508: prior 16.72m diameter and 6.23m band, 56 native core sectors
+Native civil source migration PASS: 12 exact ways; 280 mesh/support probes; 34 measured patches; irregular island rejected
+(node:50) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== north-front-landing.log ===
+North Front shared miters and full lowered apron span coverage verified
+(node:38) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== north-front-real-crossing.log ===
+North Front real DEM crossing {"probes":750,"truckSteps":150,"failures":0,"failureGroups":{},"firstFailures":[]}
+(node:30) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== physical-vertical-reference.log ===
+(node:150) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PHYSICAL_VERTICAL_REFERENCE_PASS {"controls":60,"negatives":12,"completeReferenceVertices":4,"referenceCopyIsolation":true,"detailedCalls":1,"numericCalls":0}
+
+=== player-terrain-patch-review.log ===
+(node:142) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PLAYER_TERRAIN_PATCH_REVIEW_PASS {"vertices":29316,"maxError":1.0393819138698746e-9,"negatives":20,"reentryControls":8,"superseded":2,"opens":1,"closes":1,"lateClosed":1,"completeOnly":true}
+
+=== ribbon-boundary-join.log ===
+Shared finite curved ribbon seam, actual curb/turf vertices, 25 mesh support probes and negative join controls PASS
+(node:86) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== road-surface-appearance.log ===
+Unpaved roads, source sidewalks, junction finish and support parity PASS
+(node:326) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== road-surface-parity.log ===
+Road miter and both sidewalk top quads: ray/registry/drape parity and negative exterior support
+(node:318) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== roundabout-approach-widths.log ===
+MS212549 exact northern approach widths: four source ways, 9 actual old/new road mesh/support probes, 3 reclaimed exterior stations
+(node:102) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== roundabout-curves.log ===
+Measured roundabout radii, adaptive mesh, actual support and generic/irregular guards PASS
+(node:94) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== sidewalk-continuation.log ===
+Straight named way split and pedestrian attachment sidewalk mesh/support; actual junction negative controls PASS
+(node:118) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== sidewalk-corner-returns.log ===
+Two finite tangent sidewalk returns, 18 mesh/support probes, branch opening and obstacle/ownership controls PASS
+(node:350) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== storey-mask-repair.log ===
+Narrow connected physical storeys and finite nonexpanded canal mask PASS; actual location smoke OPEN
+(node:54) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== swing-bridge-assembly.log ===
+Actual Swing Bridge three-way assembly: integrated deck and sidewalk support verified in controlled fixture
+(node:14) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== terrain-antimeridian-mosaic.log ===
+(node:234) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+TERRAIN_ANTIMERIDIAN_MOSAIC_PASS {"controls":8603,"negatives":9,"layouts":4}
+
+=== terrain-asset-catalogue.log ===
+(node:38) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+TERRAIN_ASSET_CATALOGUE_PASS {"packs":4,"objects":4,"negative":44,"requests":41,"rangeHeaders":0,"compressedDescriptors":21,"normalizedSeam":111.5,"mixedResolutionSession":true,"resourceDrain":true}
+
+=== terrain-atlas-query-parity.log ===
+Terrain height parity (cold/hydrated incl. actual Macal), exact viewport projection, stationary-marker invalidation PASS; browser timing OPEN.
+(node:310) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== terrain-cache-admission.log ===
+{"status":"PASS","frames":280,"locations":35,"peakResidentDuringBuild":760,"peakMetadataNodes":454,"evictions":6670,"routeAdmissionDenials":0,"rootOnlyAdmissionDenials":24,"coverageFailures":0,"flushRecovery":true}
+(node:126) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== terrain-cache-cleanup.log ===
+{"suite":"R187 terrain full cleanup","cases":2,"status":"PASS"}
+(node:202) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== terrain-cache-coarse-reclamation.log ===
+{"suite":"R185 actual dormant coarse cache reclamation","reclaimed":4,"builds":4,"injectedRetirementFault":false,"coverageFailures":0,"status":"PASS"}
+{"suite":"R185 actual dormant coarse cache reclamation","reclaimed":4,"builds":3,"injectedRetirementFault":true,"coverageFailures":0,"status":"PASS"}
+(node:218) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== terrain-entry-warmup.log ===
+{"suite":"R188 terrain entry warmup","cases":8,"optionalEntryBuilds":0,"normalBuilds":192,"refinedCases":8,"relocations":8,"flushRecoveries":8,"status":"PASS"}
+(node:358) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== terrain-mutation-gate.log ===
+R188 terrain mutation gate: 46/46 PASS
+(node:158) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== terrain-periodic-seam.log ===
+(node:246) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+TERRAIN_PERIODIC_SEAM_PASS {"positive":5263,"negative":30,"fullSpan":true,"partialLatitude":true}
+TERRAIN_TRIMMED_PERIODIC_PASS {"trimmedControls":1563}
+TERRAIN_STANDALONE_TRIMMED_PASS {"standaloneControls":436}
+
+=== terrain-polar-bulk.log ===
+(node:286) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+TERRAIN_POLAR_BULK_PASS {"controls":9187,"negatives":10,"wideNodes":65542,"oneArcsecondNodes":2592002,"wideSpans":514,"globalSpans":2532}
+
+=== terrain-polar-ownership.log ===
+(node:258) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+TERRAIN_POLAR_OWNERSHIP_PASS {"controls":926,"negatives":26}
+
+=== terrain-resident-victim.log ===
+{"suite":"R185 terrain residency policy","checks":779,"failures":0,"reclaimed":4,"status":"PASS"}
+(node:210) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== terrain-scene-membership.log ===
+{"suite":"R189 actual terrain scene membership","faults":2,"status":"PASS"}
+(node:366) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== terrain-streaming-budget.log ===
+(node:190) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+TERRAIN_STREAMING_BUDGET_PASS {"negative":23,"syntheticPacks":3,"peakConcurrentTransport":1,"httpRequests":6,"httpPeak":1,"rangeHeaders":3,"final":{"readers":0,"reservedCacheBytes":0,"activeReads":0,"reservedReadBytes":0,"activeChunks":0,"queuedChunks":0,"reservedInFlightBytes":0}}
+
+=== terrain-tile-publication.log ===
+{"suite":"R186 terrain publication","checks":58,"failures":0,"status":"PASS"}
+(node:134) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== urban-detail-repair.log ===
+Urban detail repair {"paintArea":105.28102761378977,"concreteArea":2431.1185544926084,"paintRatio":0.04330559174880004,"sourceNamed":208,"actualIdentities":208,"fixtureSigns":5,"trees":177}
+(node:22) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== urban-engine-continuity.log ===
+Urban refresh fixture { face: 3, level: 6, x: 33, y: 44 } urban grid vertices 2 eligible true
+Urban refresh fixture { face: 3, level: 9, x: 266, y: 355 } urban grid vertices 72 eligible true
+Urban refresh fixture { face: 3, level: 6, x: 0, y: 0 } urban grid vertices 0 eligible false
+Urban LOD sampling 625 probes; land=543 water=82; facade clearance and marking controls PASS
+(node:46) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== waterway-dimensions.log ===
+Waterway dimensions verified
+(node:78) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== waterway-rail-policy.log ===
+ID-independent waterway rail evidence, material, sides, physical height and crossing clearance PASS
+(node:70) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

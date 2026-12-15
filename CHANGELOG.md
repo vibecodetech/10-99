@@ -1,5 +1,14 @@
 # 10-99 game changelog
 
+## [0.1.156-alpha] — 2026-12-15
+
+- R221 scopes saved door poses to their owning chunk and checks duplicate leaf identities before attaching reconstructed architecture.
+- R222 resolves competing coastline sources, refines mixed terrain triangles for both rendering and collision, and rebuilds five architecture packets with v2 cache keys.
+- Local terrain follows sampled shorelines and ground-level infrastructure more closely. A streamed door no longer inherits another chunk’s saved pose.
+- CPU checks matched 680 shoreline observations at two resolutions. The largest remaining measured offset was 1.068 m. Narrow channels, distant transitions, frame time and visual acceptance remain open.
+
+[Release audit](10-99/knowledge/project_engineering_reference/artifacts/r223-release-audit.md)
+
 ## [0.1.155-alpha] — 2026-12-14
 
 - R218 shares the physical collision record contract across architecture worker admission, cache checksum generation and persistent reads; R219 rejects invalid door, sign and inspection metadata using one shared validator.

@@ -10,6 +10,9 @@
  * Consumers: localEnvironment.ts; tests/local-terrain-scale.ts, tests/micro-terrain-transaction.ts.
  * R96: return the completed per-vertex dry classification for resident physical
  * triangle admission; no partial classification escapes a failed mesh transaction.
+ * R222 exports terrainVertex and TerrainVertex to localEnvironment.ts and
+ * terrainBoundaryMesh.ts. Optional labels are private staging scratch only.
+ * See tests/local-terrain-surface.ts, artifacts/r222-terrain-audit.md.
  * Public: rebuildMicroTerrainGeometry. Units: metres, degrees, RGB.
  * Contract: aMicroXZ remains immutable; no cumulative projection; raw
  * wet beds retained regardless of height sign; dry terrain can be seated below
@@ -28,34 +31,47 @@ import {terrainWaterStage} from '../world/legacyTerrainSupport.ts';
 import {LocalTerrainFrame} from './localTerrainFrame.ts';
 import {writeMicroTerrainTransaction} from './microTerrainMeshTransaction.ts';
 
+export type TerrainVertex={lat:number;lon:number;elev:number;r:number;g:number;b:number;label:0|1|2};
+/** Shared source and seating policy for original and boundary probes. The
+ * label distinguishes wet beds, natural land and lowered infrastructure. */
+export function terrainVertex(frame:LocalTerrainFrame,x:number,z:number,
+ sampleTerrain:(lat:number,lon:number)=>TerrainSample,
+ supportElevation?: (lat:number,lon:number)=>number|null):TerrainVertex{
+ const {latDeg:lat,lonDeg:lon}=frame.coordinate(x,z);
+ const sample=sampleTerrain(lat,lon);
+ const wet=terrainWaterStage(sample)!==null;
+ let elev=sample.elevationMeters;
+ // Wet beds remain unmodified. Apply the established 8 cm seating offset
+ // only when an actual support surface would otherwise intersect dry ground.
+ if(!wet&&supportElevation){
+  const support=supportElevation(lat,lon);
+  if(support!==null){
+   if(!Number.isFinite(support))throw Error('Nonfinite infrastructure support');
+   elev=Math.min(elev,support-.08);
+  }
+ }
+ return {lat,lon,elev,r:sample.colorR,g:sample.colorG,b:sample.colorB,
+  label:wet?0:elev<sample.elevationMeters?2:1};
+}
+
 export function rebuildMicroTerrainGeometry(geometry:BufferGeometry,frame:LocalTerrainFrame,
  sampleTerrain:(lat:number,lon:number)=>TerrainSample,
- supportElevation?:(lat:number,lon:number)=>number|null):Uint8Array{
+ supportElevation?:(lat:number,lon:number)=>number|null,labels?:Uint8Array):Uint8Array{
  // This detached classification is returned only after mesh publication succeeds.
  let dry=new Uint8Array(0);
  writeMicroTerrainTransaction(geometry,(grid,pos,col)=>{
   // The transaction has already enforced the immutable grid's vertex budget.
   dry=new Uint8Array(grid.length/2);
+  if(labels&&labels.length!==dry.length)throw Error('Terrain label size mismatch');
   const projected={x:0,y:0,z:0};
   for(let i=0;i<grid.length/2;i++){
    // Both terrain sampling and visible output use the same physical chart.
-   const coord=frame.coordinate(grid[i*2],grid[i*2+1]);
-   const sample=sampleTerrain(coord.latDeg,coord.lonDeg);
-   let elev=sample.elevationMeters;
-   // Validate the same bed/stage contract used by coarse terrain and players.
-   const stage=terrainWaterStage(sample);
-   dry[i]=stage===null?1:0;
-   if(supportElevation&&stage===null){
-    const support=supportElevation(coord.latDeg,coord.lonDeg);
-    if(support!==null){
-     if(!Number.isFinite(support))throw new Error('Nonfinite infrastructure support');
-     // Preserve the existing 8 cm visual seating policy, not a terrain datum change.
-     elev=Math.min(elev,support-.08);
-    }
-   }
-   frame.point(coord.latDeg,coord.lonDeg,elev,projected);
+   const v=terrainVertex(frame,grid[i*2],grid[i*2+1],sampleTerrain,supportElevation);
+   dry[i]=v.label===0?0:1;
+   if(labels)labels[i]=v.label;
+   frame.point(v.lat,v.lon,v.elev,projected);
    pos[i*3]=projected.x;pos[i*3+1]=projected.y;pos[i*3+2]=projected.z;
-   col[i*3]=sample.colorR;col[i*3+1]=sample.colorG;col[i*3+2]=sample.colorB;
+   col[i*3]=v.r;col[i*3+1]=v.g;col[i*3+2]=v.b;
   }
  });
  return dry;

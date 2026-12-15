@@ -11,7 +11,10 @@
  * Batch regression: one mesh/geometry for multiple doors, fixed vertex ranges,
  * untouched neighboring vertices and identical restored pose. buildingDoorBatch.ts.
  * Knowledge gameplay.md/world-reconstruction.md, CHANGELOG.md v0.1.18-alpha.
- * Status: new tests, execution pending.
+ * R221 tests direct registration and eviction isolation via BuildingDoorRuntime.
+ * Depends also on ../src/planet/buildingEntryApproach.ts and ../src/constants.ts.
+ * Implemented CPU regression, no exports. See artifacts/r221-door-audit.md
+ * (ownership decision and pending changelog), under 10-99/knowledge/project_engineering_reference.
  */
 import assert from 'node:assert/strict';
 import * as T from 'three';
@@ -86,6 +89,14 @@ for(const [lat,lon] of [[17.5,-88.2],[-33,151]]){
  const leaf=group.children[0] as T.Mesh;leaf.updateMatrixWorld(true);
  assert.ok(ray(2.5,7).intersectObject(leaf).length>0,'closed leaf visually blocks ray');
  runtime.unregister('fixture');group.clear();
+ // A different owner reusing a retired key must start open. Its own toggle
+ // cycle must leave the original owner's closed session pose intact.
+ const other=new T.Group();
+ runtime.register('other',other,[d],staticBarriers,projection,material,owned);
+ assert.deepEqual(runtime.barriers('other').at(-1),doorBarrier(d,true),'foreign pose after eviction');
+ assert.equal(runtime.interact(outside,replace),'Door closed.');
+ assert.equal(runtime.interact(outside,replace),'Door opened.');
+ runtime.unregister('other');other.clear();
  runtime.register('fixture',group,[d],staticBarriers,projection,material,owned);set(runtime.barriers('fixture'));
  assert.equal(cross().blocked,true,'session state lost during eviction');
  assert.equal(runtime.interact(outside,replace),'Door opened.');assert.equal(cross().blocked,false);
@@ -108,8 +119,23 @@ for(const [lat,lon] of [[17.5,-88.2],[-33,151]]){
  multi.register('multi',multiGroup,[d,second],staticBarriers,projection,material,multiOwned);
  assert.equal(multiGroup.children.length,1);assert.equal(multiOwned.length,1);
  assert.equal(multi.barriers('multi').length,staticBarriers.length+2);
+ // Reject duplicate local keys before allocating geometry or attaching meshes.
+ const rejected=new T.Group(),prior=multiOwned.length;
+ for(const invalid of [[d],[{...d,id:'new'},{...d,id:'new'}],[{...d,id:' '}]]) {
+  assert.throws(()=>multi.register('invalid',rejected,invalid,[],projection,material,multiOwned),/door pose owner/);
+  assert.equal(rejected.children.length,0);
+  assert.equal(multiOwned.length,prior);
+  assert.throws(()=>multi.barriers('invalid'),/Unregistered/);
+ }
+ // A detached replacement may reuse the retiring key. With its predecessor
+ // retained, that same key must fail before the manager attaches either group.
+ const retained=multi.prepare("old",new T.Group(),[d],[],projection,material,multiOwned);
+ const replacement=multi.prepare("new",new T.Group(),[d],[],projection,material,multiOwned);
+ assert.doesNotThrow(()=>multi.assertUniqueOwners([replacement]));
+ assert.throws(()=>multi.assertUniqueOwners([retained,replacement]),/Duplicate door pose owner/);
+ const beforeEmpty=multiOwned.length;assert.equal(beforeEmpty,prior+2);
  const noDoors=new T.Group();multi.register('empty',noDoors,[],[],projection,material,multiOwned);
- assert.equal(noDoors.children.length,0);assert.equal(multiOwned.length,1);
+ assert.equal(noDoors.children.length,0);assert.equal(multiOwned.length,beforeEmpty);
  multi.clear();for(const g of multiOwned)g.dispose();
  runtime.clear();for(const g of [...owned,wallGeo,paneGeo,frameGeo])g.dispose();material.dispose();
 }

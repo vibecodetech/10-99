@@ -1,3 +1,21 @@
+## R223 · 0.1.156-alpha · 15 December 2026 America/Belize
+
+Cumulative release round 3/3 supersedes the R221 and R222 staging notices. Door ownership and terrain joins passed targeted CPU validation. Verify hosted results against the release commit before treating it as deployed. The next cycle begins at 1/2. Keep R222-P1 and R222-V1 open for performance and visual checks.
+
+[Release audit](artifacts/r223-release-audit.md) · [Preflight](artifacts/r223-validation-evidence.txt) · [Complete register](artifacts/milestone-1-master-repair-register-r223.txt)
+
+## R222 · Terrain joins · 15 December 2026 America/Belize · uncommitted 2/2
+
+R220 remains live at 7ed38b8341b5d991730eb37937e0c6724b36c51e. R221 door ownership and R222 terrain changes are cumulative. R222 resolves competing coastline sources, rebuilds five architecture packets under v2 and refines mixed edges on the shared local render and support mesh. CPU validation includes 680 matched waterfront observations and 5,382 world records. Maximum measured shoreline offset 1.068 m. Browser, GPU, narrow unresolved features, distant LOD and performance remain open. R223 is the cumulative commit round. Recheck branch, validate, update release identity and all three changelogs, then verify CI and deployment.
+
+[Audit](artifacts/r222-terrain-audit.md) · [Evidence](artifacts/r222-validation-evidence.txt) · [Comparison](artifacts/r222-shoreline.png) · [Map](artifacts/r222-map.md) · [Full register](artifacts/milestone-1-master-repair-register-r222.txt)
+
+## R221 · 15 December 2026 America/Belize · uncommitted 1/2
+
+R220 v0.1.155-alpha at 7ed38b8341b5d991730eb37937e0c6724b36c51e passed hosted geometry 246/246 and serves all Worker traffic. R221 isolates closed door state by chunk and checks the full proposed neighborhood before attachment. Two R220 reproductions now pass. All five archive slots decoded and the occupied 840-door batch passed CPU pose restoration. 17 targeted entry points passed locally. WebGL 2 unavailable in the test browser. No R221 deployment, player acceptance, performance claim or milestone closure. R222 remains uncommitted, R223 is the cumulative commit and release ledger round after validation.
+
+[Audit and decision](artifacts/r221-door-audit.md) · [Evidence](artifacts/r221-validation-evidence.txt) · [Map](artifacts/r221-map.md) · [Full register](artifacts/milestone-1-master-repair-register-r221.txt)
+
 ## R220 — cumulative engineering release v0.1.155-alpha · 14 December 2026 America/Belize
 
 R219 archive 75/75 SHA256, eight candidate and four original source IDs, exact collision query helper, and fresh 529 scoped checks PASS. R217 d286ab1b723fea80353295fbca6b28d0a83db868 remains deployed at preparation: Cloudflare b6cabacd-2ca7-414c-b060-fd2d32aca5d5 SUCCESS, 246/246 hosted geometry, active Worker 592e4db7-f7fc-471e-ad98-546fa7b0387c 100%. R218 shares physical collision record admission, R219 shares door/sign/inspection admission, R220 rejects duplicate door pose IDs across incoming and retained owners before atomic worker publication. Two independent baseline failures, 20 added owner assertions, final 549 scoped assertions and 200000 angular comparisons; strict scoped tsc PASS with adapters. Exact release preflight bodies PASS with text adapters, seven independent rejected mutations and 25 retained bundled notes. Three changelogs and release declarations synchronized. Incremental map 1016 records, four changed rows; no new import edges. No geographical assets or dependency versions changed. Full pinned R220 app/geometry/build, real historical archive compatibility, browser/worker/IndexedDB/GPU/player and performance NOT RUN locally, Git DNS unavailable; mandatory hosted validation unchanged. No verified loading/FPS/visual gain. Synchronous fallback identity and complete source uniqueness remain open. Historical 8/139 partial, 0/139 formal, 118 aliases retained. R221 next uncommitted 1/2 after verifying exact hosted terminal result; no separate production promotion.

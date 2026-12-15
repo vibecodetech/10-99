@@ -1,3 +1,15 @@
+## R223 · 0.1.156-alpha · 15 December 2026 America/Belize
+
+Cumulative release round 3/3 supersedes the R221 and R222 staging notices. Door ownership and terrain joins passed targeted CPU validation. Verify hosted results against the release commit before treating it as deployed. The next cycle begins at 1/2. Keep R222-P1 and R222-V1 open for performance and visual checks.
+
+[Release audit](r223-release-audit.md) · [Preflight](r223-validation-evidence.txt) · [Complete register](milestone-1-master-repair-register-r223.txt)
+
+## R222 · Terrain joins · 15 December 2026 America/Belize · uncommitted 2/2
+
+R220 remains live at 7ed38b8341b5d991730eb37937e0c6724b36c51e. R221 door ownership and R222 terrain changes are cumulative. R222 resolves competing coastline sources, rebuilds five architecture packets under v2 and refines mixed edges on the shared local render and support mesh. CPU validation includes 680 matched waterfront observations and 5,382 world records. Maximum measured shoreline offset 1.068 m. Browser, GPU, narrow unresolved features, distant LOD and performance remain open. R223 is the cumulative commit round. Recheck branch, validate, update release identity and all three changelogs, then verify CI and deployment.
+
+[Audit](r222-terrain-audit.md) · [Evidence](r222-validation-evidence.txt) · [Comparison](r222-shoreline.png) · [Map](r222-map.md) · [Full register](milestone-1-master-repair-register-r222.txt)
+
 # World geography, data provenance and reconstruction specification
 
 ## R149 — staged update

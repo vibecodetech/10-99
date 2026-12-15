@@ -2,7 +2,7 @@
  * File: src/planet/localTerrainSurface.ts — resident dry terrain triangle query.
  * L3 physical presentation adapter; owns a bounded indirect BVH and scratch ray,
  * not source elevations, water classification, infrastructure collision or GPU state.
- * Depends on three, three-mesh-bvh, localTerrainFrame.ts, microTerrainGrid.ts.
+ * Depends on three, three-mesh-bvh, localTerrainFrame.ts, terrainBoundaryMesh.ts.
  * Consumer: localEnvironment.ts; WorldCollisionSystem receives its nullable query.
  * Public LocalTerrainSurface; WGS84 degrees, legacy positive-up metres, ENU chart.
  * Exact resident Float32 triangles, all-dry vertex admission, front-side hits and barycentric shader grid
@@ -12,12 +12,13 @@
  * CPU parity only; mixed wet/dry triangles, wet beds, coarse overlap, LOD seams
  * and GPU precision remain open. Never turn wet interpolation into dry-ground authority.
  * Tests local-terrain-surface.ts; unified-construction.md, geodesy-physics.md,
- * CHANGELOG R96; candidate implementation.
+ * R222 accepts bounded conforming vertices from terrainBoundaryMesh.ts.
+ * See artifacts/r222-terrain-audit.md. CHANGELOG R96; candidate implementation.
  */
 import {BufferAttribute,BufferGeometry,FrontSide,Ray,Vector3} from 'three';
 import {MeshBVH} from 'three-mesh-bvh';
 import type {LocalTerrainFrame} from './localTerrainFrame.ts';
-import {MAX_MICRO_TERRAIN_VERTICES} from './microTerrainGrid.ts';
+import {MAX_BOUNDARY_VERTICES} from './terrainBoundaryMesh.ts';
 
 export class LocalTerrainSurface {
   private readonly position:BufferAttribute;
@@ -35,7 +36,7 @@ export class LocalTerrainSurface {
     const bounds=geometry.boundingBox;
     // Only the already validated bounded micro-terrain mesh can own this query.
     if(!(position instanceof BufferAttribute)||!(grid instanceof BufferAttribute)||
-       position.count!==grid.count||position.count>MAX_MICRO_TERRAIN_VERTICES||
+       position.count!==grid.count||position.count>MAX_BOUNDARY_VERTICES||
        position.itemSize!==3||grid.itemSize!==2||!geometry.index||!bounds||!Number.isFinite(bounds.max.y))
       throw new Error('Invalid resident local terrain geometry');
     if(dryVertices.length!==position.count||dryVertices.some(v=>v!==0&&v!==1))throw new RangeError('Invalid resident terrain classification');

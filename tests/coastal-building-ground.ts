@@ -1,5 +1,9 @@
 /**
  * File: tests/coastal-building-ground.ts — production source shoreline/floor audit.
+ * R222 also depends on src/planet/{localTerrainFrame,microTerrainGrid,
+ * microTerrainGeometry,terrainBoundaryMesh}.ts and both r8_c5 and r9_c5 source packs.
+ * R222 verifies startup snapshots, ordered simplifications, corner ties and hydration.
+ * See artifacts/r222-terrain-audit.md. CPU candidate. Depends also on src/constants.ts.
  * Purpose: prevent the old coastal chord from reappearing across hotel footprint;
  * exercise actual source data, real DEM and grade/overlap diagnostics.
  * Engineering regression, owns only transient geometry and logs.
@@ -12,6 +16,10 @@
  * Owner issue #1 MS1128-01/05/06; knowledge world-reconstruction.md; CHANGELOG.md.
  * Status CI pending; source comparisons are not independent survey.
  */
+import {LocalTerrainFrame} from "../src/planet/localTerrainFrame.ts";
+import {createMicroTerrainGrid} from "../src/planet/microTerrainGrid.ts";
+import {terrainVertex,rebuildMicroTerrainGeometry} from "../src/planet/microTerrainGeometry.ts";
+import {refineTerrainBoundaries} from "../src/planet/terrainBoundaryMesh.ts";
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as T from 'three';
@@ -95,3 +103,110 @@ const overlapping=source.buildings.filter(b=>['b_553113444','b_553113445'].inclu
 assert.equal(overlapping.length,2);
 console.log('COAST_BUILDING_DEM',JSON.stringify({vertexMinM:Math.min(...terrain),vertexMaxM:Math.max(...terrain),wetVertexCount:terrain.filter(x=>x<0).length,probes,wetFloorProbes:wet,maxTerrainAboveFloorM:maxPenetration,provenance:rec.provenance,overlappingSourceRecords:overlapping,remainingAcceptance:'OPEN'}));
 for(const g of Object.values(geometry))if(g instanceof T.BufferGeometry)g.dispose();
+
+// Confirm the entire cold-start chain against both original immutable packs.
+// The older rounded fallback previously won even after detailed ingestion.
+const south=JSON.parse(fs.readFileSync(base+'chunk_packs/pack_r8_c5.json','utf8')) as Record<string,NarcoChunkData>;
+const records=[...Object.values(pack),...Object.values(south)].flatMap(c=>c.waterways);
+for(const snapshot of COLD_DETAIL_COASTS){
+ const original=records.find(w=>w.id===snapshot.sourceId);
+ assert.ok(original);assert.deepEqual(snapshot.coords,original.coords);
+}
+const city=new NarcoHydrologyIndex();
+const checkpoints=[[17.496,-88.181340,13.564],[17.496,-88.181305,9.853],[17.496035,-88.181375,17.055]];
+// All three source states must agree to millimetre rounding at these reference
+// points. This tests repeatability against archived geometry, not survey error.
+for(const state of ['cold','overview','detail']){
+ if(state==='overview')city.ingestOverview(overview);
+ if(state==='detail')city.ingestChunk({waterways:records});
+ for(const [la,lo,expected] of checkpoints){
+  const distance=city.queryCoastline(la,lo)?.signedLandDistM;
+  assert.ok(distance!==undefined&&Math.abs(distance-expected)<.001,state+' '+distance);
+ }
+ assert.ok(city.queryCoastline(17.496,-88.1805)!.signedLandDistM<0);
+}
+
+// A synthetic coast away from all startup references. Simplification must
+// yield in both arrival orders. An independent branch remains discoverable.
+const way=(id:string,coords:[number,number][])=>({id,name:'',coords,width:0,kind:'coastline'});
+for(const reversed of [false,true]){
+ const custom=new NarcoHydrologyIndex();
+ const line=way('detail',[[0,0],[.001,.001],[.002,0]]);
+ const loadOverview=()=>custom.ingestOverview({coastlines:[[[0,0],[.002,0]]],waterways:[]});
+ if(!reversed)loadOverview();
+ custom.ingestChunk({waterways:[line]});
+ if(reversed)loadOverview();
+ assert.ok(custom.queryCoastline(.001,.0001)!.signedLandDistM>65);
+ // An acute left turn has sea outside the apex even where the extensions
+ // disagree on side. Reversing the entire polyline reverses the classification.
+ const bent=way('bend',[[1,.999],[1,1],[1.0001,.999]]);
+ if(reversed)bent.coords.reverse();
+ custom.ingestChunk({waterways:[bent]});
+ assert.equal(Math.sign(custom.queryCoastline(1.00005,1.0002)!.signedLandDistM),reversed?1:-1);
+}
+console.log('R222 COAST PASS',COLD_DETAIL_COASTS.length,'snapshots, cold/overview/detail, both arrival orders and turns');
+
+// Compare actual zero-height mesh crossings with the current mapped coast.
+// Sample only unambiguous land/sea transects and count every excluded line.
+// An independently surveyed wall and a GPU view remain separate acceptance.
+for(const chunk of Object.values(south))narcoHydrology.ingestChunk(chunk);
+for(const [lat,lon] of [[17.502,-88.1865],[17.496,-88.18125]])for(const software of [true,false]){
+ const chart=new LocalTerrainFrame(lat,lon),grid=createMicroTerrainGrid(software);
+ const labels=new Uint8Array(grid.getAttribute('position').count);
+ const sample=(y:number,x:number)=>pipe.sampleTerrain(y,x,true);
+ const dry=rebuildMicroTerrainGeometry(grid,chart,sample,undefined,labels);
+ const start=performance.now();let supplemental=0;
+ const next=refineTerrainBoundaries(grid,chart,labels,dry,(x,z)=>{supplemental++;return terrainVertex(chart,x,z,sample);});
+ console.log('R222 CPU',JSON.stringify({lat,software,supplemental,ms:performance.now()-start}));
+ // Intersect the visible triangles with the local tangent plane at zero.
+ // The patch curvature term is under 7 mm over this test region.
+ function contour(g:T.BufferGeometry){
+  const p=g.getAttribute('position'),ix=g.index!.array,lines:number[][]=[];
+  for(let k=0;k<ix.length;k+=3){
+   const line:number[]=[];
+   for(let n=0;n<3;n++){
+    const i=ix[k+n],j=ix[k+(n+1)%3],a=p.getY(i),b=p.getY(j);
+    if((a<0)===(b<0))continue;
+    const t=a/(a-b);
+    line.push(p.getX(i)+(p.getX(j)-p.getX(i))*t,p.getZ(i)+(p.getZ(j)-p.getZ(i))*t);
+   }
+   if(line.length===4)lines.push(line);
+  }
+  return (z:number)=>lines.filter(([,a,,b])=>(a<z)!==(b<z)).map(([x,a,u,b])=>x+(z-a)*(u-x)/(b-a));
+ }
+ const old=contour(grid),current=contour(next.geometry);
+ const raw:number[]=[],after:number[]=[];
+ let skipped=0,missing=0;
+ for(let i=-100;i<=100;i++){
+  const z=i*2+.137;
+  const shore=(x:number)=>{
+   const q=chart.coordinate(x,z);
+   return narcoHydrology.queryCoastline(q.latDeg,q.lonDeg)?.signedLandDistM;
+  };
+  // Multiple bays or a line entirely on one side are outside this comparison.
+  let changes=0,lo=-180,hi=180;
+  for(let x=-180;x<180;x+=3){
+   if((shore(x)!<0)!==(shore(x+3)!<0)){lo=x;hi=x+3;changes++;}
+  }
+  if(changes!==1||shore(lo)!<0){skipped++;continue;}
+  for(let step=0;step<15;step++){
+   const mid=(lo+hi)/2;
+   if(shore(mid)!<0)hi=mid;else lo=mid;
+  }
+  const q=chart.coordinate(lo-.1,z),s=chart.coordinate(hi+.1,z);
+  if(!sample(q.latDeg,q.lonDeg).isLand||sample(s.latDeg,s.lonDeg).isLand){skipped++;continue;}
+  const distance=(xs:number[])=>Math.min(...xs.map(x=>Math.abs(x-lo)));
+  const a=distance(old(z)),b=distance(current(z));
+  if(!Number.isFinite(b)){missing++;continue;}
+  raw.push(a);after.push(b);
+ }
+ const stats=(xs:number[])=>{xs.sort((a,b)=>a-b);return [xs[Math.floor(xs.length*.5)],xs[Math.floor(xs.length*.95)],xs.at(-1)];};
+ console.log('R222 TRANSECTS',JSON.stringify({lat,software,count:after.length,skipped,missing,base:stats(raw),candidate:stats(after)}));
+ // Keep coverage fixed so a change cannot improve statistics by dropping
+ // difficult lines. These are CPU regression limits, not survey tolerances.
+ assert.equal(after.length,lat===17.502?139:201);
+ assert.equal(missing,0);
+ assert.ok(stats(after)[1]!<.30&&stats(after)[2]!<1.2);
+ assert.ok(stats(after)[1]!<stats(raw)[1]!);
+ next.geometry.dispose();grid.dispose();
+}

@@ -1,6 +1,20 @@
 {
   "releases": [
     {
+      "version": "0.1.156-alpha",
+      "date": "2026-12-15",
+      "backend": [
+        "R221 scopes saved door poses to their owning chunk and checks duplicate leaf identities before attaching reconstructed architecture.",
+        "R222 resolves competing coastline sources, refines mixed terrain triangles for both rendering and collision, and rebuilds five architecture packets with v2 cache keys."
+      ],
+      "frontend": [
+        "Local terrain follows sampled shorelines and ground-level infrastructure more closely. A streamed door no longer inherits another chunk’s saved pose."
+      ],
+      "limitations": [
+        "CPU checks matched 680 shoreline observations at two resolutions. The largest remaining measured offset was 1.068 m. Narrow channels, distant transitions, frame time and visual acceptance remain open."
+      ]
+    },
+    {
       "version": "0.1.155-alpha",
       "date": "2026-12-14",
       "backend": [

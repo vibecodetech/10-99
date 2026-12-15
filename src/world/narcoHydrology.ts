@@ -1,19 +1,19 @@
 /**
  * src/world/narcoHydrology.ts — Owns water inputs for architectureStream.ts replay and hydrologyCandidateWindow.ts reuse.
  * Implemented R211. See tests/hydrology-candidate-window.ts, r211-map.md, r211-release-audit.md and CHANGELOG.md.
- * NARCO System B — Data-Driven Hydrology & Authoritative Coastline Index
+ * 10-99 — Data-Driven Hydrology & Authoritative Coastline Index
  *
  * Purpose:
  *   Provides fast synchronous spatial queries for real-world coastlines,
  *   rivers (e.g., Haulover Creek directly beneath the Belize Swing Bridge,
  *   BelChina Bridge, and BelCan Bridge), and urban drainage canals directly
- *   from NARCO's persistent Layer 2 OSM geometry.
+ *   from 10-99's persistent Layer 2 OSM geometry.
  * Responsibilities:
  *   - Ingest OSM `coastlines` and `waterways` from `overview_vectors.json`
  *     and loaded Layer 2 chunks into a fast grid-bucketed segment index.
  *   - Compute signed coastline distance using OpenStreetMap's authoritative
  *     `natural=coastline` winding convention (land strictly on LEFT, sea
- *     strictly on RIGHT) so the ocean meets the seawall with meter accuracy.
+ *     strictly on RIGHT) for mapped local coastlines.
  *   - Compute local finite-chord distances to mapped rivers and canals for
  *     terrain carving. Mesh/bank parity and survey accuracy remain separate.
  * Dependencies:
@@ -44,11 +44,12 @@
  * v0.1.39: inlandRiverDatum.ts supplies DEM-relative stage after ranking.
  * R192: bounded metric rejection preserves exact coast and width-aware channel ranking.
  * Tests: tests/hydrology-metric-bounds.ts; KB r192-hydrology-query-audit.md.
+ * R222 directed corner and coverage admission. See artifacts/r222-terrain-audit.md.
  * Status: staged candidate, full index and owner acceptance pending.
   * querySurfaceWaterway excludes explicit buried culverts before ranking; diagnostic queryWaterway retains them.
  */
 
-import {COLD_DETAIL_COASTS,resolveCoastOwnership,type CoastOwnership} from './coastlineSourcePolicy.ts';
+import {COLD_DETAIL_COASTS,CoastCoverage,type CoastOwnership} from './coastlineSourcePolicy.ts';
 import {reconstructWaterway, reconstructOverviewWaterway} from './reconstructionCorrections.ts';
 import {isSubsurfaceWaterway,isArchivedBuriedOverview} from './subsurfaceWaterwayPolicy.ts';
 import {resolveWaterwayDimensions} from './waterwayDimensions.ts';
@@ -127,50 +128,9 @@ const SURVEYED_HAULOVER_CREEK: ReadonlyArray<readonly [number, number]> = [
   [17.49379, -88.18539], // Harbor Mouth (c_1249350660 / rw_947451685 end)
 ];
 
-/**
- * Cold-start approximate Belize City urban shoreline polylines (land on LEFT):
- * Unverified legacy chords remain provisional outside explicitly reconciled intervals.
- * Southern Foreshore -> Swing Bridge South Mouth -> Fort George / Baron Bliss -> Marine Parade -> Northside.
- */
-const COLD_BELIZE_COASTS: ReadonlyArray<ReadonlyArray<readonly [number, number]>> = [
-  // Southern Foreshore heading NE toward Haulover Creek south mouth
-  [
-    [17.48645, -88.18898],
-    [17.48712, -88.18828],
-    [17.48779, -88.18702],
-    [17.48911, -88.18641],
-    [17.49175, -88.18579],
-    [17.49343, -88.18569],
-    [17.49379, -88.18539],
-  ],
-  // Fort George peninsula: Haulover north mouth -> Baron Bliss Lighthouse -> Belize Sign -> East Point
-  [
-    [17.49424, -88.18497],
-    [17.49350, -88.18390],
-    [17.49265, -88.18305],
-    [17.49178, -88.18254],
-    [17.49132, -88.18190],
-    [17.49130, -88.18128],
-    [17.49250, -88.18095],
-    [17.49415, -88.18105],
-    [17.49560, -88.18119],
-  ],
-  // Marine Parade -> Princess Margaret Drive waterfront heading NW
-  [
-    [17.49560, -88.18119],
-    [17.49790, -88.18220],
-    [17.50084, -88.18328],
-    [17.50148, -88.18576],
-    [17.50197, -88.18650],
-    // Exact detailed source begins here; do not bridge the actual marina with a chord.
-    [17.504222, -88.187877],
-  ],
-  [
-    // Continue the unrelated legacy seed beyond the exact detailed source endpoint.
-    [17.512972, -88.189304],
-    [17.51488, -88.19258],
-  ],
-];
+// Only the uncovered extension remains provisional. Its start is the exact
+// endpoint of the final detailed interval. No competing chord spans the city.
+const COLD_BELIZE_COASTS=[[[17.512972,-88.189304],[17.51488,-88.19258]]] as const;
 
 export class NarcoHydrologyIndex {
   private readonly coastWindow=new HydrologyCandidateWindow<CoastSegment>();
@@ -180,7 +140,7 @@ export class NarcoHydrologyIndex {
   private readonly journal:Array<Pick<NarcoOverviewData,'coastlines'|'waterways'>|{waterways:NarcoWaterway[]}>=[];
   constructionInputs(){return this.journal.slice();}
   private readonly coastGrid = new HydrologySegmentGrid<CoastSegment>();
-  private readonly coastAuthority=new Map<string,number>();
+  private readonly coastAuthority=new CoastCoverage();
   private readonly waterGrid = new HydrologySegmentGrid<WaterwaySegment>();
   private maxWaterHalfWidthM=0;
   private readonly ingestedIds = new Set<string>();
@@ -188,14 +148,14 @@ export class NarcoHydrologyIndex {
   private revision = 0;
 
   constructor() {
-    this.seedSurveyedBelizeCityFallback();
+    this.seedStartupHydrology();
   }
 
   getRevision(): number {
     return this.revision;
   }
 
-  private seedSurveyedBelizeCityFallback(): void {
+  private seedStartupHydrology(): void {
     for (let i = 0; i < COLD_BELIZE_COASTS.length; i++) {
       this.addCoastPolyline(`seed_coast_${i}`, COLD_BELIZE_COASTS[i]);
     }
@@ -255,8 +215,7 @@ export class NarcoHydrologyIndex {
     if (this.ingestedIds.has(id) || coords.length < 2) return false;
     this.ingestedIds.add(id);
     // Only explicitly matched feature coverage supersedes another source.
-    const ownership=resolveCoastOwnership(id,coords);
-    if(ownership)this.coastAuthority.set(ownership.key,Math.max(this.coastAuthority.get(ownership.key)??0,ownership.priority));
+    const ownership=this.coastAuthority.register(id,coords);
     for (let i = 0; i < coords.length - 1; i++) {
       const [lat1, lon1] = coords[i];
       const [lat2, lon2] = coords[i + 1];
@@ -296,13 +255,27 @@ export class NarcoHydrologyIndex {
     if(!candidates.length)return null;
     const frame=new HydrologyMetricQuery(latDeg,lonDeg),scratch={distSq:0,sign:0,t:0};
     let bestDistSq=maxSearchM*maxSearchM,bestSign=0,found=false;
+    let vertex:CoastSegment|undefined,atStart=false;
     for(const s of this.coastWindow.select(candidates,latDeg,lonDeg,maxSearchM,frame)){
       // Only the same proven feature interval can supersede an older source.
-      if(s.ownership&&s.ownership.priority<(this.coastAuthority.get(s.ownership.key)??0))continue;
+      if(s.ownership?.superseded)continue;
       // Conservative broad rejection; keep the exact strict nearest-coast rule.
       const hit=frame.distance(s,scratch,maxSearchM);
-      if(hit&&hit.distSq<bestDistSq){
+      if(hit&&hit.distSq<bestDistSq&&!(vertex&&(hit.t===0||hit.t===1)&&bestDistSq-hit.distSq<1e-7)){
         bestDistSq=hit.distSq;bestSign=hit.sign;found=true;
+        // For an endpoint minimum both adjacent finite segments can tie.
+        vertex=hit.t===0||hit.t===1?s:undefined;atStart=hit.t===0;
+      }else if(hit&&vertex&&Math.abs(hit.distSq-bestDistSq)<1e-7){
+        // At a convex land corner the outside wedge is sea. A concave
+        // corner's corresponding wedge is land. Never join unrelated ends.
+        const incoming=atStart?s:vertex,outgoing=atStart?vertex:s;
+        if(hit.t===(atStart?1:0)&&incoming.lat2===outgoing.lat1&&incoming.lon2===outgoing.lon1){
+          const a=incoming.a,b=incoming.b,c=outgoing.b;
+          const x=b.x-a.x,y=b.y-a.y,z=b.z-a.z,u=c.x-b.x,v=c.y-b.y,w=c.z-b.z;
+          // ECEF scalar triple product gives the directed local turn, including seam crossings.
+          const turn=(y*w-z*v)*b.x+(z*u-x*w)*b.y+(x*v-y*u)*b.z;
+          if(turn!==0)bestSign=turn>0?-1:1;
+        }
       }
     }
     if(!found)return null;

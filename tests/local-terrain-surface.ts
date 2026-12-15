@@ -1,5 +1,6 @@
 /**
  * File: tests/local-terrain-surface.ts — resident local triangle support integration.
+ * R222 imports ./terrain-boundary-mesh.ts. See artifacts/r222-terrain-audit.md and CHANGELOG.md.
  * R191: actual constructed TerrainQuadtree; KB r191-release-audit.md.
  * CPU test of actual mesh construction, independent Three.js mesh raycast,
  * registry selection and LocalEnvironment publication gate. Also checks shader
@@ -104,3 +105,6 @@ for(const la of [-80,-45,0,45,80,90])for(const h of [-100,0,1500,5000,9000]){
 const prev=uniforms.uLocalCutoutRadius.value;assert.throws(()=>tree.syncRenderState(new THREE.Vector3(0,0,1),0,{absoluteAltitudeM:1,altitudeAglM:1},new THREE.Vector3(),10,false),/Invalid local terrain cutout/);assert.equal(uniforms.uLocalCutoutRadius.value,prev);
 g.dispose();material.dispose();tree.dispose();texture.dispose();
 console.log(JSON.stringify({status:'PASS',probes,maxErrorM:maxError,negativeControls,cutoutChecks,rawSupportM:10,visibleM:visual,repairedSupportM:visual,baselineDeltaM:10-visual}));
+
+// Exercise the exact supplemental triangles used by the resident BVH.
+await import('./terrain-boundary-mesh.ts');

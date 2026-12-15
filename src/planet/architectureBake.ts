@@ -10,6 +10,8 @@
  * architecture.worker.ts, architectureStream.ts, tests/architecture-stream.ts.
  * WGS84 degrees, ASL and local metres. Fresh worker required for source replay.
  * Cache faults warn and recompute. Source/geometry faults reject the batch.
+ * R222 changes terrain authority. Invalidate old cached foundations globally.
+ * See artifacts/r222-terrain-audit.md and scripts/bakeArchitecture.ts.
  * Implemented R210. See r211-release-audit.md and CHANGELOG.md.
  */
 import {sha256HexBrowser} from '../world/narcoIndexedDb.ts';
@@ -42,7 +44,7 @@ async function contextKey(job:ArchitectureJob){
   const bytes=new Uint8Array(samples.buffer,samples.byteOffset,samples.byteLength);
   return [header,samples.constructor.name,await sha256HexBrowser(bytes.slice().buffer)];
  }));
- return digest(['architecture-v1',job.chunks,job.water,grids]);
+ return digest(['architecture-v2',job.chunks,job.water,grids]);
 }
 
 // Each task has its own terrain singletons. Reject accidental worker reuse.

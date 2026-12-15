@@ -1,10 +1,10 @@
 /**
  * File: src/releaseVersion.ts — immutable game update identity.
- * Purpose: compile-time version shared by title/HUD and residency signatures.
- * Depends on none; consumers hudController.ts, chunkResidencyPlan.ts,
+ * Purpose: export GAME_VERSION at module load. Unitless deterministic literal. No deployment state.
+ * Depends on none; consumers src/ui/hudController.ts, src/planet/chunkResidencyPlan.ts,
  * scripts/validateReleaseVersion.mjs. Exact equality with package/lock and
  * latest changelog. No network or mutation. Preflight rejects mismatches.
- * Tests release preflight and browser smoke; knowledge operations.md.
- * Status: v0.1.155-alpha engineering release; hosted validation separate.
+ * Tests tests/release-notes.mjs and tests/browser/run_smoke.py. See r223-release-audit.md and CHANGELOG.md.
+ * Status: v0.1.156-alpha engineering release; hosted validation separate.
  */
-export const GAME_VERSION = '0.1.155-alpha';
+export const GAME_VERSION = '0.1.156-alpha';

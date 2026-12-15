@@ -2,6 +2,13 @@
 
 Companion to [overall release history](CHANGELOG.md) and [backend/engine changelog](CHANGELOG_BACKEND.md). Record only actual shipped or staged changes to playable world assets, rendering, controls, UI, character, vehicles, collision, streaming behavior or other observable mechanics. Each new entry must identify status (staged, deployed, runtime verified, owner accepted), actual affected locations/mechanics and reproducible smoke steps where applicable. Backend-only work must be explicitly labeled, never described as a new visual fix.
 
+## [0.1.156-alpha] — 2026-12-15 (R221–R223)
+
+- Local terrain follows sampled shorelines and ground-level infrastructure more closely. A streamed door no longer inherits another chunk’s saved pose.
+- CPU checks matched 680 shoreline observations at two resolutions. The largest remaining measured offset was 1.068 m. Narrow channels, distant transitions, frame time and visual acceptance remain open.
+
+[Release audit](10-99/knowledge/project_engineering_reference/artifacts/r223-release-audit.md)
+
 ## [0.1.155-alpha] — 2026-12-14 (R218–R220)
 
 - Architecture packets with invalid physical or display metadata, or conflicting door pose identifiers across packet owners, are rejected before worker publication. This is admission hardening, not a new visual reconstruction or control change.

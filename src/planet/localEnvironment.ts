@@ -56,6 +56,9 @@
  * and sceneTerrainWarmup. Late revision failures withdraw local cutout.
  * Tests: local-frame-terrain.ts, chunk-replacement-transaction.ts. No live authority change.
  * Tests player-terrain-patch-review.ts; status: experimental review, live browser unverified.
+ * R222 terrainBoundaryMesh.ts supplies shared render and BVH triangles.
+ * Native review retains the base grid. Tests local-patch-publication.ts,
+ * local-terrain-surface.ts. See artifacts/r222-terrain-audit.md and CHANGELOG.md.
  * R96: localTerrainSurface.ts supplies revision-current dry triangle fallback to collision;
  * localCanalMask.ts publishes detached raster with CPU mask. See tests/local-terrain-surface.ts.
  * R105 prepareSpawnInfrastructure forwards the destination publication guard
@@ -96,7 +99,8 @@ import {ChunkConstructionProfile} from './chunkConstructionProfile.ts';
 import {LocalCanalMask} from './localCanalMask.ts';
 import {LocalTerrainSurface} from './localTerrainSurface.ts';
 import {LocalTerrainFrame} from './localTerrainFrame.ts';
-import {rebuildMicroTerrainGeometry} from './microTerrainGeometry.ts';
+import {refineTerrainBoundaries} from './terrainBoundaryMesh.ts';
+import {rebuildMicroTerrainGeometry,terrainVertex} from './microTerrainGeometry.ts';
 import {createMicroTerrainGrid,MICRO_TERRAIN_HALF_SIZE_M as PATCH_HALF_SIZE_M} from './microTerrainGrid.ts';
 import {SettlementBuilder} from './settlementBuilder.ts';
 import {PlayerTerrainPatchReview} from './playerTerrainPatchReview.ts';
@@ -485,10 +489,12 @@ export class LocalEnvironment extends THREE.Group {
     const frame=new LocalTerrainFrame(centerLat,centerLon);
     const hasInfra=this.chunk3d.hasActiveGeometry();
     this.canalMask.rebuild(this.chunk3d.getVisibleCanalSegments(),frame,PATCH_HALF_SIZE_M);
-    const dryVertices=rebuildMicroTerrainGeometry(this.microTerrainGeo,frame,
-      (lat,lon)=>this.pipeline.sampleTerrain(lat,lon,true),
-      hasInfra?(lat,lon)=>this.chunk3d.collision.queryInfrastructureSupportElev(lat,lon):undefined);
-
+    // Sample the stable chart once. Supplemental probes follow identical
+    // terrain and infrastructure rules, including explicit water stages.
+    const sample=(lat:number,lon:number)=>this.pipeline.sampleTerrain(lat,lon,true);
+    const support=hasInfra?(lat:number,lon:number)=>this.chunk3d.collision.queryInfrastructureSupportElev(lat,lon):undefined;
+    const labels=new Uint8Array(this.microTerrainGeo.getAttribute('aMicroXZ').count);
+    const dryVertices=rebuildMicroTerrainGeometry(this.microTerrainGeo,frame,sample,support,labels);
     this.foliage.populate(
       this.pipeline,
       frame,
@@ -501,7 +507,16 @@ export class LocalEnvironment extends THREE.Group {
     setEnuQuaternion(centerLat, centerLon, this.patchQuat);
     // Build the index from the same validated Float32 positions. Publication
     // remains gated by the enclosing patch revision and visibility transaction.
-    this.physicalTerrain=new LocalTerrainSurface(this.microTerrainGeo,frame,dryVertices);
+    const base=this.microTerrainGeo;
+    const next=refineTerrainBoundaries(base,frame,labels,dryVertices,
+      (x,z)=>terrainVertex(frame,x,z,sample,support));
+    // Build the indirect index before publishing either side. Failed BVH
+    // preparation must release the detached mesh but never the reusable grid.
+    try{this.physicalTerrain=new LocalTerrainSurface(next.geometry,frame,next.dry);}
+    catch(error){if(next.geometry!==base)next.geometry.dispose();throw error;}
+    const previous=this.microTerrainMesh.geometry;
+    this.microTerrainMesh.geometry=next.geometry;
+    if(previous!==base&&previous!==next.geometry)previous.dispose();
     this.lastAnchorLat=centerLat;this.lastAnchorLon=centerLon;
   }
 
@@ -528,6 +543,8 @@ export class LocalEnvironment extends THREE.Group {
     this.groundDetailTex.dispose();
     this.bakedPatchTex.dispose();
     this.canalMask.dispose();
+    // The persistent base and displayed refinement may alias on uniform land.
+    if(this.microTerrainMesh.geometry!==this.microTerrainGeo)this.microTerrainMesh.geometry.dispose();
     this.microTerrainGeo.dispose();
     this.microTerrainMat.dispose();
   }

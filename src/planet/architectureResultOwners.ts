@@ -17,7 +17,9 @@
  * tests/architecture-metadata-admission.ts, artifacts/r219-metadata-admission-audit.md.
  * R220 checks unique door pose IDs across incoming and retained packet owners.
  * Public hasUniqueArchitectureDoorOwners; tests/architecture-result-owners.ts,
- * artifacts/r220-release-audit.md. Status: R220 candidate; hosted and gameplay validation separate.
+ * artifacts/r220-release-audit.md. R220 hosted PASS.
+ * R221 documents the additional runtime check in buildingDoorRuntime.ts.
+ * See artifacts/r221-door-audit.md and CHANGELOG.md. Gameplay acceptance pending.
  */
 import {hasValidArchitectureMetadataRecords} from './architectureMetadataRecords.ts';
 import type {ArchitecturePacket} from './architectureAsset.ts';
@@ -35,11 +37,11 @@ export function matchesArchitectureOwners(expected:ReadonlySet<string>,packets:u
  return true;
 }
 
-// DoorRuntime stores changed poses by definition ID across resident chunks.
+// Resident leaves require unique IDs even with chunk-scoped session storage.
 // Check the entire proposed packet set before merging any incoming owner.
 // The retained and incoming maps are disjoint by matchesArchitectureOwners
 // and the stream's changed-mask selection. This gate does not certify IDs
-// in missing packets reconstructed synchronously or source provenance.
+// in missing packets. The manager validates final leaves after local reconstruction.
 export function hasUniqueArchitectureDoorOwners(retained:ReadonlyMap<string,ArchitecturePacket>,incoming:ReadonlyMap<string,ArchitecturePacket>):boolean{
  const seen=new Set<string>();
  for(const packets of [retained,incoming]){

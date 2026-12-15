@@ -1,0 +1,13 @@
+R223 pre-publication checks · 2026-12-15 America/Belize · see r223-release-audit.md
+R220 parent 7ed38b8341b5d991730eb37937e0c6724b36c51e
+R222 tree 2b77b3b336a714bf7816d403015163ab3e693d0a
+sha256sum -c SHA256SUMS 76/76 PASS. git hash-object overlay vs manifest 56/56 PASS.
+R222 unchanged CPU suite 81 targeted entry points recorded in r222-validation-evidence.txt.
+node scripts/validateReleaseVersion.mjs PASS 0.1.156-alpha
+node tests/release-heading-admission.mjs PASS 34 negative 4 positive
+node tests/release-identity.mjs PASS
+node tests/release-ledgers.mjs PASS 15 negative 2 positive
+node tests/release-notes.mjs PASS 27 negative 4 positive and actual baked version
+node tests/knowledge-paths.mjs PASS 8 negative 3 positive
+node scripts/validateWorldArtifacts.mjs PASS 6 files 5382 records zero failures
+Hosted build, deployment and player checks separate. Capture results by SHA in next checkpoint.

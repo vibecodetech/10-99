@@ -20,6 +20,12 @@
  * R95 adds actor-owned high-camera residency and camera-only release controls.
  * R87/R95 registers, unified-construction.md, CHANGELOG.md. Deterministic; no IO or L2 writes.
  * R195: fixture signature map uses exact ResidentAssetSignature tuple; residentAssetSignature.ts.
+ * R221 injects duplicate physical leaf IDs before publication. No exports.
+ * Dependencies also include node:assert/strict, floatingOrigin.ts, wgs84.ts,
+ * worldRegistryTypes.ts, buildingInteriorShell.ts, buildingDoorGeometry.ts,
+ * ownedBufferLedger.ts, chunkBufferAccounting.ts, chunkDebugOverlayBuilder.ts,
+ * buildingNameSigns.ts. Implemented CPU test, see artifacts/r221-door-audit.md
+ * for ownership decision, pending changelog and dependency links.
  */
 import type {ResidentAssetSignature} from '../src/planet/residentAssetSignature.ts';
 import assert from 'node:assert/strict';
@@ -144,7 +150,7 @@ try{
  chunks=oldChunks;await Promise.all(chunks.map(loadFixture));sync();assert.deepEqual(activeRam(),['a','b']);
  console.log('R105 real repository + physical neighborhood demand transaction PASS');
  // Repeat failures with a changed revision and actual new construction height.
- for(const stage of ['second-builder','index','attach','revision','projection','plan','reentrant'] as const){
+ for(const stage of ['duplicate-door','second-builder','index','attach','revision','projection','plan','reentrant'] as const){
   const old=[...live.loaded.values()],oldBundles=manager.collision.getActiveBundles(),oldRev=manager.getRevision(),oldSignature=live.ownershipSignature;
   const beforeFailure=manager.getBufferStats().residentBytes;
   const oldSupport=support(17.502);assert.ok(oldSupport!==null);
@@ -155,6 +161,15 @@ try{
   live.buildChunkGpu=(...args)=>{
    if(stage==='second-builder'&&args[0].id==='b')throw marker;
    const entry=build(...args);
+   // Simulate two fallback owners returning the same leaf key. Use the actual
+   // pose builder and barrier conversion so normal staging owns both geometries.
+   if(stage==='duplicate-door'){
+    const lat=args[0].bounds.minLat,lon=-88.2,my=111132,mx=106100;
+    const leaf={id:'shared',name:'Fixture',hinge:{e:0,s:0},ux:1,uz:0,width:1,height:2,floorY:1,lat,lon,my,mx};
+    entry.doorResident=doorRuntime.prepare(entry.id,entry.group,[leaf],entry.collisionBundle.barriers,
+     new ChunkGeodeticProjection(lat,lon,my,mx),material,entry.geometries);
+    entry.collisionBundle={...entry.collisionBundle,barriers:doorRuntime.preparedBarriers(entry.doorResident)};
+   }
    for(const geo of entry.geometries){staged.set(geo,0);geo.addEventListener('dispose',()=>staged.set(geo,staged.get(geo)!+1));}
    if(stage==='index'&&args[0].id==='b')entry.collisionBundle.minLat=NaN;
    if(stage==='revision'&&args[0].id==='b')rev++;
@@ -175,7 +190,7 @@ try{
   };
   if(stage==='plan')failSample=true;
   rev++;value+=1;origin.setOrigin(geodeticToEcef(17.5,-88.2001,0));
-  try{assert.throws(()=>sync(),{message: /fixture|Invalid collision chunk bounds|Elevation revision changed|Reentrant chunk residency/},stage);}finally{manager.add=add;live.buildChunkGpu=build;ChunkGeodeticProjection.prototype.geometry=project;failSample=false;}
+  try{assert.throws(()=>sync(),{message: stage==='duplicate-door'?/Duplicate door pose owner/:/fixture|Invalid collision chunk bounds|Elevation revision changed|Reentrant chunk residency/},stage);}finally{manager.add=add;live.buildChunkGpu=build;ChunkGeodeticProjection.prototype.geometry=project;failSample=false;}
   if(stage==='projection'){assert.ok(rejectedGeometry);assert.equal(rejectedDisposed,1);projectionCleanupControls++;}
   assert.equal(manager.getBufferStats().stagedBytes,0);assert.equal(manager.getBufferStats().residentBytes,beforeFailure);
   assert.equal(manager.getRevision(),oldRev);assert.equal(live.ownershipSignature,oldSignature);

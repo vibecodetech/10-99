@@ -1,0 +1,203 @@
+R221 · local CPU evidence · r221-door-audit.md and r221-map.md
+R220 Cloudflare build 7f397538-cf33-4576-a47e-cb5b95c96907 success, push SHA 7ed38b8341b5d991730eb37937e0c6724b36c51e
+Worker deployment 09040846-2dbb-4b6f-af42-dab5c8b37a2f 100%. No GitHub push runs returned.
+ARCHITECTURE_RESULT_OWNERS_PASS {"checks":100}
+Physical door, glass, wall and session-state regressions PASS
+Geometry regressions: 246/246 passed
+Current Version ID: 1cdb131e-3e55-4054-a632-0c03670812e5
+R219 recovery 75/75 checksum entries passed. 354 fetched Git source, test, script and knowledge identities matched before edits using preserved bases. Three 0.186.1 tarball matches lockfile SHA512. Node 24.24.0 --experimental-transform-types with a test-only loader erasing imports of interfaces from src/types.ts. No geometry or collision substitutes. Archive replay backed fetch with local GitHub binaries, passed through readArchive and checkedPacket. Occupied slot reread separately. CPU tests only.
+Baseline failures with new cases
+AssertionError [ERR_ASSERTION]: Missing expected exception: duplicate-door
+AssertionError [ERR_ASSERTION]: foreign pose after eviction
+
+building-openings 0
+chunk-replacement-transaction 0
+architecture-stream 0
+resident-building-access-context 0
+resident-building-road-context 0
+building-room-partitions 0
+building-multi-storeys 0
+building-native-entry 0
+building-native-entry-mesh 0
+building-two-storeys 0
+prepared-collision-ownership 0
+building-ground-access 0
+owned-buffer-ledger 0
+building-entry-admission 0
+building-access-resolution 0
+building-envelope 0
+building-footprint-index 0
+
+archive-full.log
+(node:158) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+6cce1b70f72fe6d7ba9cc629728d64f161b4eb50d7c9733455cf6a6e84d8f414 10337 0
+308419cbd96026e8491432c2745106aa631f73d61cd46e503db187589c02c837 33257798 0
+1a052dfe8db410faee786733980c25cc98761c895a742ffefc7b97bde21df2ff 112792141 840
+8153e952e90e8bc2d4814b6c99ae0f2e7af61ea53b2db8a490197b440203ca7a 24269461 0
+d064bb5d4503cf71f69b8a6c7831545c10cdfa09b6cf7b09c8cd535cdf0acb23 3401242 0
+{ slots: 5, bytes: 173730979, parts: 18, doors: 840 }
+PASS full archived door batch, position components 226800 changed 258
+
+verify-architecture-stream.log
+(node:9) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ARCHITECTURE_READY {"ms":0.22201799999993455,"chunks":1,"hits":0,"archives":0,"writes":0}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":1,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"load","reason":"superseded","generation":1,"chunkCount":1,"elapsedMs":2}
+ARCHITECTURE_STREAM_PASS three charts, seam, paired packet integrity, revision, movement and cancellation
+ARCHITECTURE_ARCHIVE_PASS round trips, wrong keys and truncated frames
+ARCHITECTURE_READY {"ms":0.08916099999987637,"chunks":1,"hits":0,"archives":0,"writes":0}
+ARCHITECTURE_READY {"ms":0.08789499999988948,"chunks":1,"hits":0,"archives":0,"writes":0}
+ARCHITECTURE_OVERLAP_PASS {"explicit":10,"legacyMismatches":4,"seam":100000,"ordinary":100000,"lifecycle":28}
+ARCHITECTURE_READY {"ms":0,"chunks":1,"hits":1,"archives":0,"writes":0}
+ARCHITECTURE_READY {"ms":34999,"chunks":1,"hits":1,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Architecture worker deadline
+Architecture worker unavailable, using local builder Architecture worker deadline
+Architecture worker unavailable, using local builder Architecture worker deadline
+Architecture worker unavailable, using local builder Architecture worker deadline
+Architecture worker unavailable, using local builder Architecture worker deadline
+ARCHITECTURE_READY {"ms":34999,"chunks":1,"hits":1,"archives":0,"writes":0}
+ARCHITECTURE_READY {"ms":35000,"chunks":1,"hits":1,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Architecture worker deadline
+ARCHITECTURE_READY {"ms":34999,"chunks":1,"hits":1,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder fixture failure
+ARCHITECTURE_WORKER_LIFECYCLE_PASS {"checks":46}
+ARCHITECTURE_READY {"ms":0.2105619999999817,"chunks":2,"hits":0,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+ARCHITECTURE_READY {"ms":0.019879999999830034,"chunks":2,"hits":0,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+ARCHITECTURE_READY {"ms":0.01083399999993162,"chunks":2,"hits":0,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+ARCHITECTURE_READY {"ms":0.00973399999998037,"chunks":2,"hits":0,"archives":0,"writes":0}
+ARCHITECTURE_READY {"ms":0.04182700000001205,"chunks":1,"hits":0,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Duplicate architecture door pose owner
+ARCHITECTURE_READY {"ms":0.016220999999859487,"chunks":2,"hits":0,"archives":0,"writes":0}
+ARCHITECTURE_READY {"ms":0.012549000000035448,"chunks":2,"hits":0,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Duplicate architecture door pose owner
+ARCHITECTURE_READY {"ms":0.011412000000063927,"chunks":2,"hits":0,"archives":0,"writes":0}
+ARCHITECTURE_READY {"ms":0.017043000000057873,"chunks":1,"hits":0,"archives":0,"writes":0}
+ARCHITECTURE_RESULT_OWNERS_PASS {"checks":100}
+ARCHITECTURE_PACKET_SHAPE_PASS {"checks":61}
+ARCHITECTURE_CACHE_ADMISSION_PASS {"checks":69,"malformed":26}
+ARCHITECTURE_FINITE_ADMISSION_PASS {"checks":27}
+ARCHITECTURE_COLLISION_ADMISSION_PASS {"checks":77,"invalid":18}
+ARCHITECTURE_METADATA_ADMISSION_PASS {"checks":131,"invalid":40}
+
+verify-building-access-resolution.log
+FINAL_BUILDING_ACCESS_PASS {"direct":12,"flight":12,"alternates":12,"fixed":12,"wet":12,"compound":12}
+FIXED_COMPOUND_ACCESS_PASS {"fixedCompound":12,"eligibleCompound":12}
+(node:125) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+verify-building-entry-admission.log
+ENTRY_ADMISSION_PASS {"dry":12,"gradeRejects":48,"clearanceRejects":36,"admissions":12,"blockedAdmissions":12,"flights":12,"alternates":12}
+(node:117) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+verify-building-envelope.log
+Building envelope tests passed
+LEVEL_ENVELOPE {"levels":1,"nominal":3.15,"beforeWallPerStorey":2.65,"afterWallPerStorey":3.15,"afterTotal":6.05}
+LEVEL_ENVELOPE {"levels":2,"nominal":3.15,"beforeWallPerStorey":2.65,"afterWallPerStorey":3.15,"afterTotal":9.2}
+LEVEL_ENVELOPE {"levels":6,"nominal":3.55,"beforeWallPerStorey":3.2433333333333336,"afterWallPerStorey":3.5499999999999994,"afterTotal":22.239999999999995}
+LEVEL_ENVELOPE {"levels":12,"nominal":3.55,"beforeWallPerStorey":3.3216666666666668,"afterWallPerStorey":3.5499999999999994,"afterTotal":43.53999999999999}
+R31 inferred integer-storey height and measured envelope controls PASS
+BUILDING_HEIGHT_EVIDENCE_PASS {"consistent":600,"ambiguousCount":2100,"retained":600,"legacyFailureControls":3,"measuredControls":3}
+(node:133) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+verify-building-footprint-index.log
+Indexed building overlap predicate parity PASS
+(node:141) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+verify-building-ground-access.log
+Shared building datum, bounded dense grade probes, alternate dry access and envelope dimensions PASS
+(node:101) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+verify-building-multi-storeys.log
+Connected multi-storey stack and inferred legacy count regression PASS
+(node:61) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+verify-building-native-entry-mesh.log
+Actual off-center wall/door/window/foundation geometry and grade gate PASS
+(node:77) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+verify-building-native-entry.log
+Mapped entry source offset, native wall normalization, dimension/restriction controls and exact dry threshold samples PASS
+(node:69) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+verify-building-openings.log
+Physical door, glass, wall and session-state regressions PASS
+(node:9) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+verify-building-room-partitions.log
+Real room partition, hinged door, foundation slab and unresolved-envelope regression PASS
+(node:53) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+verify-building-two-storeys.log
+Evidence-gated two-storey physical slab, stair, spawn and overhead regressions PASS
+(node:85) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+verify-chunk-replacement-transaction.log
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+(node:17) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":1,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":1,"chunkCount":1,"elapsedMs":5}
+R105 cancelled destination attachment preserves previous physical ownership PASS
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":3,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":3,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":3,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"construct_end","phase":"construct","reason":"none","generation":3,"chunkCount":1,"elapsedMs":6}
+R106 postcommit retirement callback runs after actor admission PASS
+R105 real repository + physical neighborhood demand transaction PASS
+Actor-owned residency PASS: four high-camera clearances retain actual road mesh and support 9.14000049050317
+R107 immutable retirement ownership PASS
+{"status":"PASS","failedNeighborhoods":9,"retries":9,"retainedSupport":true,"resourceRetirement":true,"cleanupAfterCommit":true,"doorPoseRetention":true,"doorDiagnosticControls":1,"projectionCleanupControls":1,"instanceCleanupControls":1,"signPageCleanupControls":1}
+
+verify-owned-buffer-ledger.log
+Owned backing-store ledger and production collector PASS: 236 unique bytes, shared phase ownership, 252-byte observed peak
+(node:109) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+verify-prepared-collision-ownership.log
+PREPARED_COLLISION_OWNERSHIP {"checks":51,"failures":0,"examples":[]}
+(node:93) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+verify-resident-building-access-context.log
+Foreign road entry witness {"lat":17.5,"initial":{"levels":2,"steps":4,"height":6.4,"width":9.000002413056418,"depth":11.999999934955346},"blocked":{"levels":0,"steps":0,"height":6.4,"width":9.000002413056418,"depth":11.999999934955346}}
+Foreign footprint entry witness {"lat":17.5,"overlap":{"levels":0,"steps":0,"height":6.4,"width":9.000002413056418,"depth":11.999999934955346}}
+Foreign park/roof occupancy witness {"lat":17.5,"planted":6,"blocked":0}
+Foreign road entry witness {"lat":-33,"initial":{"levels":2,"steps":4,"height":6.4,"width":8.999994388683056,"depth":12.000000103348897},"blocked":{"levels":0,"steps":0,"height":6.4,"width":8.999994388683056,"depth":12.000000103348897}}
+Foreign footprint entry witness {"lat":-33,"overlap":{"levels":0,"steps":0,"height":6.4,"width":8.999994388683056,"depth":12.000000103348897}}
+Foreign park/roof occupancy witness {"lat":-33,"planted":6,"blocked":0}
+Foreign road entry witness {"lat":70,"initial":{"levels":2,"steps":4,"height":6.4,"width":9.000021795615083,"depth":11.999999927356878},"blocked":{"levels":0,"steps":0,"height":6.4,"width":9.000021795615083,"depth":11.999999927356878}}
+Foreign footprint entry witness {"lat":70,"overlap":{"levels":0,"steps":0,"height":6.4,"width":9.000021795615083,"depth":11.999999927356878}}
+Foreign park/roof occupancy witness {"lat":70,"planted":6,"blocked":0}
+Symmetric co-resident building access and immutable ownership PASS
+(node:37) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+verify-resident-building-road-context.log
+West Canal source witness {"alone":{"visible":true,"support":true,"buildings":0},"together":{"visible":false,"support":false,"buildings":1},"lat":17.4926695,"lon":-88.189178,"roadId":"w_375433983","buildingId":"b_375485568"}
+Cross-chunk road occupancy and source ownership PASS
+(node:45) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

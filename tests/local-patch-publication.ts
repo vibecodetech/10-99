@@ -6,12 +6,13 @@
  * Registered by validateGeometry.mjs. Owns temporary geometry and fixture state only.
  * WGS84 degrees/ENU metres. Verifies invalidation, cutout withdrawal and successful retry
  * for terrain, mask, foliage and drape failures. No live renderer or collision acceptance.
+ * R222 supplies the real Mesh geometry destination. See artifacts/r222-terrain-audit.md and CHANGELOG.md.
  * R96 checks actual local terrain fallback withdrawal/retry and distinct chunk revision change.
  * R94 fixture supplies the physical bed independently of mesh sampling.
  * R86 register, unified-construction.md, planetary-continuity.md. Failures propagate.
  */
 import assert from 'node:assert/strict';
-import {Group,Quaternion,Texture,Vector3} from 'three';
+import {Mesh,Group,Quaternion,Texture,Vector3} from 'three';
 import {LocalEnvironment} from '../src/planet/localEnvironment.ts';
 import {createMicroTerrainGrid} from '../src/planet/microTerrainGrid.ts';
 import {FloatingOrigin} from '../src/geodesy/floatingOrigin.ts';
@@ -30,7 +31,7 @@ const state={
  chunk3d:{syncAround:()=>{},hasActiveGeometry:()=>false,getRevision:()=>revision+chunkOffset,getVisibleCanalSegments:()=>[]},
  settlements:{setGroundGeometryHidden:()=>{},update:()=>{},getActiveSettlement:()=>null},
  patchGroup,patchClip:{value:290},foliage:{visible:true,populate:()=>guard('foliage')},
- canalMask:{texture,isMasked:()=>false,rebuild:()=>guard('mask')},microTerrainGeo:g,
+ canalMask:{texture,isMasked:()=>false,rebuild:()=>guard('mask')},microTerrainGeo:g,microTerrainMesh:new Mesh(g),
  nativeReview:{suspend:()=>{suspensions++;guard('cleanup');},request:()=>{requests++;}},
  patchOriginEcef:{x:0,y:0,z:0},patchQuat:new Quaternion(),patchEast:new Vector3(),patchSouth:new Vector3(),
  lastAnchorLat:NaN,lastAnchorLon:NaN,lastDemRev:-1,lastChunkRev:-1,lastSettlementId:null,bakedRasterLoaded:false,
@@ -60,5 +61,21 @@ for(const stage of ['terrain','mask','foliage','drape']){
 // Distinct chunk revision changes during presentation must withdraw both support and cutout.
 revision++;failedStage='chunk-revision';assert.throws(update,/Chunk revision changed/);assert.equal(env.queryLocalTerrainElevation(focus.latDeg,focus.lonDeg),null);assert.deepEqual(env.getCutoutState(),{center:null,radius:0});
 failedStage='';update();assert.equal(live.lastChunkRev,revision+chunkOffset);assert.ok(Math.abs(env.queryLocalTerrainElevation(focus.latDeg,focus.lonDeg)!-revision)<.00001);
-g.dispose();texture.dispose();
+// Exercise production installation with a coast across the patch. The BVH
+// must use the displayed refinement and retire it on return to uniform ground.
+const original=live.pipeline.sampleTerrain;
+Object.assign(live.pipeline,{sampleTerrain:(_lat:number,lon:number)=>lon>focus.lonDeg+.00001
+ ?{...sample(-3),isLand:false,waterSurfaceElevM:0}:sample(2)});
+revision++;update();
+const displayed=live.microTerrainMesh.geometry;
+assert.notEqual(displayed,g);
+assert.ok(displayed.getAttribute('position').count>g.getAttribute('position').count);
+const land=env.queryLocalTerrainElevation(focus.latDeg,focus.lonDeg);
+assert.ok(land!==null&&Math.abs(land-2)<.001);
+assert.equal(env.queryLocalTerrainElevation(focus.latDeg,focus.lonDeg+.00005),null);
+let retired=0;
+displayed.addEventListener('dispose',()=>retired++);
+live.pipeline.sampleTerrain=original;revision++;update();
+assert.equal(live.microTerrainMesh.geometry,g);assert.equal(retired,1);
+g.dispose();texture.dispose();live.microTerrainMesh.material.dispose();
 console.log(JSON.stringify({status:'PASS',failedStageControls:cases,successfulRetries:cases,cutoutWithdrawn:true,revisionPreserved:true,physicalFallbackWithdrawn:true,chunkRevisionControl:1}));

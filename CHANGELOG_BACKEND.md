@@ -2,6 +2,14 @@
 
 Companion to [overall release history](CHANGELOG.md) and [player-visible changelog](CHANGELOG_FRONTEND.md). This ledger includes offline construction, native engine, simulation, persistence, networking and validation changes. Internal improvements do not establish visual or physical acceptance. Staged entries are not deployed.
 
+## [0.1.156-alpha] — 2026-12-15 (R221–R223)
+
+- R221 scopes saved door poses to their owning chunk and checks duplicate leaf identities before attaching reconstructed architecture.
+- R222 resolves competing coastline sources, refines mixed terrain triangles for both rendering and collision, and rebuilds five architecture packets with v2 cache keys.
+- CPU checks matched 680 shoreline observations at two resolutions. The largest remaining measured offset was 1.068 m. Narrow channels, distant transitions, frame time and visual acceptance remain open.
+
+[Release audit](10-99/knowledge/project_engineering_reference/artifacts/r223-release-audit.md)
+
 ## [0.1.155-alpha] — 2026-12-14 (R218–R220)
 
 - R218 shares the physical collision record contract across architecture worker admission, cache checksum generation and persistent reads; R219 rejects invalid door, sign and inspection metadata using one shared validator.

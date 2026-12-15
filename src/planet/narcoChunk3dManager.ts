@@ -1,5 +1,8 @@
 /**
  * src/planet/narcoChunk3dManager.ts — Owns architectureStream.ts lifecycle and paired chunkGpuCandidate.ts publication for localEnvironment.ts.
+ * R221 implemented locally. Reject duplicate prepared door owners before
+ * attachment via ./buildingDoorRuntime.ts. Ownership decision, test evidence
+ * and pending changelog in artifacts/r221-door-audit.md.
  * Implemented R211. See tests/architecture-stream.ts, r211-map.md, r211-release-audit.md and CHANGELOG.md.
  * File: src/planet/narcoChunk3dManager.ts — L3 detailed physical residency controller.
  * Purpose: reconcile the ready 3x3 regional neighborhood and retain synchronized
@@ -417,6 +420,9 @@ export class NarcoChunk3dManager extends THREE.Group {
           profile?.enter('accounting');
           origin.ecefToLocal(entry.anchorEcef,entry.group.position);
         }
+        // Packet checks cannot see synchronous fallback leaves. Check the exact
+        // proposed set before attachment, while all staged work can roll back.
+        this.doorRuntime.assertUniqueOwners([...retained.values(),...staged].map(entry=>entry.doorResident));
         // New children remain invisible during attachment (Three.js emits events).
         profile?.enter('attachment');
         for(const entry of staged)this.add(entry.group);
