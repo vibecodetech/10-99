@@ -2,6 +2,14 @@
 
 Companion to [overall release history](CHANGELOG.md) and [player-visible changelog](CHANGELOG_FRONTEND.md). This ledger includes offline construction, native engine, simulation, persistence, networking and validation changes. Internal improvements do not establish visual or physical acceptance. Staged entries are not deployed.
 
+## [0.1.158-alpha] — 2026-12-15 (R228–R230)
+
+- R228 and R229 validate the current mapped water footprint before publishing terrain cutouts during warmup and active rendering.
+- R230 clips same-grade pavement and junction fill against vehicle decks. Ground paths respect building footprints. Mesh, paint and collision use the surviving surfaces.
+- Engineering candidate. Parcel dimensions, canal bank support, complete street traversal and player acceptance remain open.
+
+[Release audit](10-99/knowledge/project_engineering_reference/artifacts/r230-audit.md)
+
 ## [0.1.157-alpha] — 2026-12-15 (R224–R227)
 
 - R224–R226 correct polar ocean topology, share mapped marine material and finite tangent clipping, and retain the same terrain-anchored geometry above and below the water surface.

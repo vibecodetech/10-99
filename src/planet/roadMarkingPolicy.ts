@@ -1,4 +1,5 @@
 /**
+ * R230 consumer chunkBridgeBuilder.ts. Tests tests/deck-grade-clip.ts and r230-audit.md.
  * File: src/planet/roadMarkingPolicy.ts — conservative provisional centreline choice.
  * Purpose: avoid invented opposing lanes and edge paint on evidence-limited streets;
  * preserve existing marking choices elsewhere, including known single-lane/one-way streets

@@ -9,7 +9,8 @@
  * Deterministic; verifies revision retries, invalidation, actor demand, and returned
  * sample. No permanent state changes; fixture exceptions and assertions propagate.
  * Knowledge unified-construction.md, planetary-continuity.md; CHANGELOG R95.
- * Status: candidate regression.
+ * R228: verify resident geographic anchor publication and retry withdrawal.
+ * KB artifacts/r228-handoff-audit.md. Status: candidate regression.
  */
 import assert from 'node:assert/strict';
 import {Group,Quaternion,Texture,Vector3} from 'three';
@@ -51,6 +52,8 @@ try{
  assert.equal(samples,2);assert.equal(syncs,2);assert.equal(builds,1);assert.equal(settlements,1);
  assert.equal(live.patchClip.value,290);assert.ok(patchGroup.visible);assert.ok(env.getCutoutState().radius>289);
  assert.equal(live.lastDemRev,revision);
+ // The published owner is the resident chart, not the independently located camera.
+ assert.deepEqual(env.getCutoutState().anchor,{latDeg:focus.latDeg,lonDeg:focus.lonDeg});
  // Unchanged frame uses one physical camera sample and no local reconstruction.
  let before=samples;update();assert.equal(samples,before+1);assert.equal(builds,1);
  // A synchronous prefetch revision change must be caught before chunk admission.
@@ -71,5 +74,6 @@ try{
  assert.throws(()=>update(),/Terrain revision changed/);assert.equal(live.lastDemRev,oldRev);
  assert.ok(Number.isNaN(live.lastAnchorLat));assert.deepEqual(env.getCutoutState(),{center:null,radius:0});
  changeAt='none';const repaired=update();assert.equal(repaired.altitudeAglM,2);assert.equal(live.lastDemRev,revision);assert.ok(env.getCutoutState().radius>289);
+ assert.deepEqual(env.getCutoutState().anchor,{latDeg:focus.latDeg,lonDeg:focus.lonDeg});
  console.log(JSON.stringify({status:'PASS',hydrationControls:2,stableSample:1,actorPrefetchControls:2,boundedChurnAttempts:3,lateRevisionRollback:1,successfulRetry:1,samples,prefetches,syncs,builds}));
 }finally{texture.dispose();}

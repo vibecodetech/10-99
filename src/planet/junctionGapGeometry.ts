@@ -6,7 +6,7 @@
  * roadSurfaceTriangles.ts, roundaboutCurvePlan.ts, chunkCorridorTypes.ts,
  * worldCollisionSystem.ts and constants.ts.
  * Consumer chunkRoadBuilder.ts. Public createJunctionGapIndex, emitJunctionGap.
- * SI metres and WGS84 degrees. Deterministic. Only non-elevated local
+ * SI metres and WGS84 degrees. Deterministic. R230 local bridge, culvert and ordinary
  * road/sidewalk/median top triangles at compatible grades subtract from the provisional
  * fan. Render and register identical residual pieces; no support under a removed
  * piece. Legacy analytic strips cannot subtract. Do not alter median or islands.
@@ -47,10 +47,11 @@ function compatibleTriangles(tri:Triangle,y:number):Triangle[]{
 }
 export function createJunctionGapIndex(strips:readonly SurfaceStripCollider[],lat:number,lon:number,my:number,mx:number){
  const entries:Indexed[]=[];
- // Index only actual ordinary ground surfaces, not bridges, interiors,
- // or underground covers. Emitted median tops also reserve their actual area. Projection inverts the same mesh datum.
+ // Bridge flags describe structural ownership. Actual grade intersection
+ // below distinguishes a landing from a deck passing above the junction.
+ // See tests/deck-grade-clip.ts, r230-audit.md and CHANGELOG.md.
  for(const s of strips){
-  if(s.isElevated||s.excludeFromSpawn||s.solidThicknessM||!(s.kind==='road'||s.kind==='sidewalk'||s.kind==='roundabout'||s.kind==='median'))continue;
+  if((s.isElevated&&s.kind!=='bridge')||s.excludeFromSpawn||s.solidThicknessM||!(s.kind==='bridge'||s.kind==='culvert'||s.kind==='road'||s.kind==='sidewalk'||s.kind==='roundabout'||s.kind==='median'))continue;
   for(const tri of s.triangles??[]){
    const p=tri.map(([la,lo,asl])=>{const x=(lo-lon)*mx,z=(lat-la)*my;return {x,z,y:asl-(x*x+z*z)/(2*WGS84_MEAN_RADIUS)};}) as unknown as Triangle;
    if(Math.abs(signedPolygonArea(p))<=1e-9)continue;

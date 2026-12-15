@@ -1,4 +1,7 @@
 /**
+ * File src/planet/chunkBridgeBuilder.ts. R230 chunkRoadBuilder.ts selects deck
+ * material. roadMarkingPolicy.ts and roadSurfaceAppearance.ts guard center paint.
+ * Tests tests/deck-grade-clip.ts. See r230-audit.md and CHANGELOG.md.
  * 10-99 System B — Continuous Bridge & Elevated Pedestrian Overpass Builder
  *
  * Purpose:
@@ -50,6 +53,8 @@
  *     approaches aligned with the OSM footway centerline.
  */
 
+import {shouldDrawOpposingCenterline} from './roadMarkingPolicy.ts';
+import {isExplicitUnpavedRoad} from './roadSurfaceAppearance.ts';
 import {buildPedestrianOverpass} from './chunkPedestrianBridge.ts';
 import {findElevatedRiverCrossing,applyRiverBridgeGrade,RIVER_BRIDGE_GRADE_SPAN_M} from './riverBridgeGrade.ts';
 import type {ResolvedWaterwaySegment} from './chunkCorridorTypes.ts';
@@ -273,16 +278,19 @@ function buildVehicularBridge(
 
     if(isSwingBridge)emitSwingBridgeSides(a,b,halfW,ctx,walkOuter);
 
-    const dashW = 0.13;
-    pushQuadUV(
-      ctx.laneWhite,
-      a.e - nx * dashW, a.deckY + 0.02, a.s - nz * dashW,
-      a.e + nx * dashW, a.deckY + 0.02, a.s + nz * dashW,
-      b.e + nx * dashW, b.deckY + 0.02, b.s + nz * dashW,
-      b.e - nx * dashW, b.deckY + 0.02, b.s - nz * dashW,
-      0, 0, 1, 1
-    );
-
+    // A short bridge does not establish a second lane. Match ordinary
+    // approach eligibility and omit unsupported paint on rough decks.
+    if(width>=5.8&&shouldDrawOpposingCenterline(road)&&!isExplicitUnpavedRoad(road)){
+      const dashW = 0.13;
+      pushQuadUV(
+        ctx.laneWhite,
+        a.e - nx * dashW, a.deckY + 0.02, a.s - nz * dashW,
+        a.e + nx * dashW, a.deckY + 0.02, a.s + nz * dashW,
+        b.e + nx * dashW, b.deckY + 0.02, b.s + nz * dashW,
+        b.e - nx * dashW, b.deckY + 0.02, b.s - nz * dashW,
+        0, 0, 1, 1
+      );
+    }
     const deckHalf = spansWater ? walkOuter : halfW + .25;
     ctx.walkableBridges.push({
       lat1: a.lat, lon1: a.lon, lat2: b.lat, lon2: b.lon,

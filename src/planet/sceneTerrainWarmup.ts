@@ -9,6 +9,10 @@
  * title prewarm does not construct local infrastructure. R95 shares the returned
  * snapshot and explicitly distinguishes physical actor from camera-only warmup. Errors propagate.
  * R96: forward the actual patch up vector during warmup.
+ * R229: sceneWaterHandoff.ts admits the complete mapped ocean frame before
+ * terrain publication; artifacts/r229-admission-audit.md.
+ * R228: use shared resident water ownership from urbanTerrainPolicy.ts;
+ * tests/scene-simulation-routing.ts, artifacts/r228-handoff-audit.md.
  * R188: physical local hydration remains synchronous; planetary optional detail
  * is deferred to ordinary streaming frames. Tests terrain-entry-warmup.ts;
  * KB r188-world-entry-audit.md.
@@ -23,6 +27,7 @@ import type {TerrainQuadtree} from './terrainQuadtree.ts';
 import type {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
 import {sampleCameraTerrainMetrics} from './sceneFlightTelemetry.ts';
 import {syncCameraNear} from './sceneCameraNear.ts';
+import {resolveSceneWaterHandoff} from './sceneWaterHandoff.ts';
 interface WarmupSystems {
  pipeline:Pick<GeospatialPipeline,'samplePhysicalTerrain'>;
  localEnv:Pick<LocalEnvironment,'update'|'getCutoutState'>;
@@ -38,7 +43,7 @@ export function prewarmSceneTerrain(systems:WarmupSystems,camera:PerspectiveCame
  const cutout:ReturnType<LocalEnvironment['getCutoutState']>=includeLocal?localEnv.getCutoutState():{center:null,radius:0};
  // Preserve title projection preparation; ordinary frame updates own gameplay near-plane changes.
  if(!includeLocal)syncCameraNear(camera,metrics.nearestSurfaceClearanceM);
- terrain.syncRenderState(sunDirection,elapsedSec,{absoluteAltitudeM:geo.altMeters,altitudeAglM:metrics.altitudeAglM},cutout.center,cutout.radius,false,cutout.up);
+ terrain.syncRenderState(sunDirection,elapsedSec,{absoluteAltitudeM:geo.altMeters,altitudeAglM:metrics.altitudeAglM},cutout.center,cutout.radius,resolveSceneWaterHandoff(cutout,geo),cutout.up);
  // Publish current ready coverage; optional terrain builds resume in frame updates.
  terrain.prewarmAround(ecef,camera,origin);
 }

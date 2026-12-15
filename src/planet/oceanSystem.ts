@@ -13,6 +13,8 @@
  * R226 mapped geometry is medium-independent: both sides use the same
  * resident footprint, curvature and sea stage. Procedural waves/rim fade
  * remain exclusive to the unbounded horizon. See r226-release-audit.md.
+ * R229 shared production admission also preflights scene and warmup before
+ * coarse cutout publication; artifacts/r229-admission-audit.md.
  * R225 oceanPatchFootprint.ts validates the tangent frame, bounds calm patch
  * tessellation and anchors it to the resident patch; oceanPatchShader.ts composes
  * both clip paths. Hidden masks are released.
@@ -31,13 +33,11 @@ import {geodeticToEcef} from '../geodesy/wgs84.ts';
 import {setEnuQuaternion} from '../geodesy/enuQuaternion.ts';
 import {GeodeticCoord} from '../types.ts';
 import {buildOceanIndices} from './oceanPatchTopology.ts';
-import {resolveOceanPatchExtent} from './oceanPatchFootprint.ts';
+import {resolveProductionOceanPatchExtent,OCEAN_RADIAL_SEGMENTS as RADIAL_SEGMENTS,OCEAN_BASE_RADIUS_M as BASE_OCEAN_RADIUS_METERS} from './oceanPatchFootprint.ts';
 import {createOceanPatchMaterial} from './oceanPatchMaterial.ts';
 import {OCEAN_PATCH_CLIP_GLSL,OCEAN_SURFACE_DROP_GLSL} from './oceanPatchShader.ts';
 
-const RADIAL_SEGMENTS = 104;
 const RADIAL_RINGS = 76;
-const BASE_OCEAN_RADIUS_METERS = 58_000;
 
 /**
  * Builds a polar radial ocean disc whose inner rings have crisp metre-scale
@@ -333,7 +333,7 @@ export class OceanSystem extends THREE.Group {
     // In the reconstructed city, tiles own distant water at every altitude.
     // The local ocean only replaces water inside the active detailed patch.
     // Validate the complete mapped frame before changing any render ownership.
-    const mappedExtent=urbanPatch?resolveOceanPatchExtent(urbanPatch,BASE_OCEAN_RADIUS_METERS,RADIAL_SEGMENTS):null;
+    const mappedExtent=urbanPatch?resolveProductionOceanPatchExtent(urbanPatch):null;
     const showOcean=urbanPatch?mappedExtent!==null:cameraAltMeters<1_400;
     const mappedPatch=mappedExtent!==null;
     const calmPatch=mappedPatch&&!isSubmerged;

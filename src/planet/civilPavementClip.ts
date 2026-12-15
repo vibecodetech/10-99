@@ -8,7 +8,8 @@
  * Local east/up/south metres; deterministic, no IO or source mutation.
  * Preserve original plane and diagonal. Null means no positive-area cut;
  * [] means fully occupied. Ground occupancy is conservative, not a survey.
- * Caller excludes elevated structures and circular cores. Work bounded with
+ * R230 optional per-face deck blockers from deckGradeClip.ts preserve distinct grades.
+ * Tests tests/deck-grade-clip.ts. See r230-audit.md and CHANGELOG.md. Work bounded with
  * explicit errors; no partial fallback. Tests building-corridor-clearance.ts.
  * Knowledge core-dependencies.md, recording-audit-register.md; v0.1.109 candidate.
  */
@@ -25,15 +26,19 @@ export function createPavementExclusionIndex(polygons:readonly BoundedPolygon[])
 const cross=(a:XZ,b:XZ,c:XZ)=>(b.x-a.x)*(c.z-a.z)-(b.z-a.z)*(c.x-a.x);
 /** Clip actual residual triangles, including prior ring clips, rather than
  * removing a whole road interval or modifying the source width. */
-export function clipPavementTop(q:RoadSurfaceQuad,prior:readonly ApproachTriangle[]|null,index:PavementExclusionIndex):ApproachTriangle[]|null{
+export function clipPavementTop(q:RoadSurfaceQuad,prior:readonly ApproachTriangle[]|null,index:PavementExclusionIndex,deck?:(face:ApproachTriangle)=>BoundedPolygon[]):ApproachTriangle[]|null{
  const blockers=index(q);
- if(!blockers.length)return prior===null?null:[...prior];
+ if(!blockers.length&&!deck)return prior===null?null:[...prior];
  const out:ApproachTriangle[]=[],budget=new MedianPolygonBudget();
  let changed=false;
  for(const tri of prior??[[q[0],q[1],q[2]],[q[0],q[2],q[3]]] as const){
   const [a,b,c]=tri,det=cross(a,b,c),area=Math.abs(det)/2;
   if(area<=1e-9)continue;
-  const pieces=boundedResidualFaces(tri,blockers,budget);
+  // Restrict grade-aware deck subtraction to this exact approach plane.
+  const obstacles=deck?[...blockers,...deck(tri)]:blockers;
+  // Preserve the original winding and avoid splitting unaffected faces.
+  if(!obstacles.length){out.push(tri);continue;}
+  const pieces=boundedResidualFaces(tri,obstacles,budget);
   if(area-pieces.reduce((sum,p)=>sum+Math.abs(signedPolygonArea(p)),0)>1e-9)changed=true;
   // Recover the original triangle plane at every new boundary vertex.
   const at=(p:XZ):P=>({...p,y:a.y+cross(a,p,c)/det*(b.y-a.y)+cross(a,b,p)/det*(c.y-a.y)});

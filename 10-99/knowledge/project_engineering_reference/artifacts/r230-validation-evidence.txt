@@ -1,0 +1,672 @@
+R230 CPU release evidence | 2026-12-15 America/Belize
+See r230-audit.md for reproduction and limitations. Review list r230-frontage.jsonl.
+R229 ZIP SHA256 27061795856c64cb6318d9d512ab845c966062bb994b6bd3ac53e03da01ada40
+103944.mp4 SHA256 f9d453c720f49df329722c87b1aaa5657f572c0a9c2ebc6040f395498eb461e3
+104632.mp4 SHA256 84a4cfb9530e9b1c72fc27081efaaa618a256904cd73c9d490fcf539169149a7
+Live 0.1.157-alpha browser smoke blocked before player entry on initial and retry: WebGL 2 unavailable. No interactive city completion.
+Local checks
+Knowledge path PASS: 10-99/knowledge
+Release version PASS: 0.1.158-alpha
+Application TypeScript PASS
+Application plus four new TypeScript diagnostics PASS
+Unit PASS
+Verified packaged world: 6 artifact files, 5382 chunk records; failures=0
+✓ built in 1.70s
+scene-world-presentation PASS
+scene-simulation-routing PASS
+local-frame-terrain PASS
+City PASS
+
+Road graph
+{"boundary":{"w_480227100":["w_29372781"],"w_1257168385":["w_1113123007"]},"ways":2284,"nodes":9908,"groups":5,"largest":2279,"ends":92,"detached":[],"otherGroups":[["w_1157114456","w_1157114457"],["w_480227100"],["w_1257168385"],["w_1226720452"]]}
+
+before | cell, ways, buildings, deck probes, road duplicates, junction duplicates
+bz_r87_c53 14 3 0 0 0
+bz_r87_c54 0 0 0 0 0
+bz_r88_c53 33 111 0 0 0
+bz_r88_c54 30 71 56 6 18
+bz_r88_c55 20 60 0 0 0
+bz_r88_c57 13 2 0 0 0
+bz_r89_c53 1 0 0 0 0
+bz_r89_c55 39 119 0 0 0
+bz_r89_c56 115 630 0 0 0
+bz_r89_c57 644 6254 504 154 262
+bz_r89_c58 373 1718 532 138 339
+bz_r90_c53 0 0 0 0 0
+bz_r90_c54 0 0 0 0 0
+bz_r90_c55 76 398 28 9 15
+bz_r90_c56 460 2931 84 17 32
+bz_r90_c57 634 4129 28 10 13
+bz_r90_c58 91 583 0 0 0
+bz_r90_c59 0 0 0 0 0
+bz_r91_c53 0 8 0 0 0
+bz_r91_c54 0 0 0 0 0
+bz_r91_c55 107 187 236 17 31
+bz_r91_c57 0 4 0 0 0
+bz_r91_c58 0 0 0 0 0
+bz_r92_c53 157 639 0 0 0
+bz_r92_c54 16 46 0 0 0
+bz_r92_c55 4 9 0 0 0
+bz_r92_c58 0 0 0 0 0
+{"cells":27,"streets":2640,"buildings":17902,"bridges":75,"canals":120,"segments":53,"samples":1468,"stacked":351,"filled":710,"unresolved":["w_1093264232","w_1103952014","w_1114726514","w_1114740388","w_1115106602","w_1115756067","w_113520636","w_1150588041","w_1151649959","w_1157114448","w_1157118209","w_1185724101","w_1186036891","w_1204458314","w_1230965738","w_1230978307","w_1232335700","w_1232335701","w_1232335702","w_1232335703","w_1232335704","w_1250775865","w_1250871834","w_1251279762","w_1251502410","w_1251502411","w_1270866153","w_1272721709","w_1272730199","w_1303381362","w_1306292028","w_1338985167","w_1365117325","w_1420131891","w_259179265","w_25977950","w_30751832","w_30752724","w_30752814","w_30752888","w_30752939","w_30752940","w_30752986","w_30753159","w_30753301","w_30753905","w_30753908","w_30777566","w_30777573","w_375241536","w_375292494","w_375453686","w_43756498","w_505330158","w_554753176","w_563715484","w_612089795","w_612089797","w_625674557","w_625674567","w_625674568","w_625674573","w_675736782","w_676442068","w_868766526","w_868766527","w_934453470","w_957377970","w_957377971"]}
+
+finalcity3 | cell, ways, buildings, deck probes, road duplicates, junction duplicates
+bz_r87_c53 14 3 0 0 0
+bz_r87_c54 0 0 0 0 0
+bz_r88_c53 33 111 0 0 0
+bz_r88_c54 30 71 56 0 0
+bz_r88_c55 20 60 0 0 0
+bz_r88_c57 13 2 0 0 0
+bz_r89_c53 1 0 0 0 0
+bz_r89_c55 39 119 0 0 0
+bz_r89_c56 115 630 0 0 0
+bz_r89_c57 644 6254 504 0 0
+bz_r89_c58 373 1718 532 0 0
+bz_r90_c53 0 0 0 0 0
+bz_r90_c54 0 0 0 0 0
+bz_r90_c55 76 398 28 0 0
+bz_r90_c56 460 2931 84 0 0
+bz_r90_c57 634 4129 28 0 0
+bz_r90_c58 91 583 0 0 0
+bz_r90_c59 0 0 0 0 0
+bz_r91_c53 0 8 0 0 0
+bz_r91_c54 0 0 0 0 0
+bz_r91_c55 107 187 236 0 0
+bz_r91_c57 0 4 0 0 0
+bz_r91_c58 0 0 0 0 0
+bz_r92_c53 157 639 0 0 0
+bz_r92_c54 16 46 0 0 0
+bz_r92_c55 4 9 0 0 0
+bz_r92_c58 0 0 0 0 0
+{"cells":27,"streets":2640,"buildings":17902,"bridges":75,"canals":120,"segments":53,"samples":1468,"stacked":0,"filled":0,"unresolved":["w_1093264232","w_1103952014","w_1114726514","w_1114740388","w_1115106602","w_1115756067","w_113520636","w_1150588041","w_1151649959","w_1157114448","w_1157118209","w_1185724101","w_1186036891","w_1204458314","w_1230965738","w_1230978307","w_1232335700","w_1232335701","w_1232335702","w_1232335703","w_1232335704","w_1250775865","w_1250871834","w_1251279762","w_1251502410","w_1251502411","w_1270866153","w_1272721709","w_1272730199","w_1303381362","w_1306292028","w_1338985167","w_1365117325","w_1420131891","w_259179265","w_25977950","w_30751832","w_30752724","w_30752814","w_30752888","w_30752939","w_30752940","w_30752986","w_30753159","w_30753301","w_30753905","w_30753908","w_30777566","w_30777573","w_375241536","w_375292494","w_375453686","w_43756498","w_505330158","w_554753176","w_563715484","w_612089795","w_612089797","w_625674557","w_625674567","w_625674568","w_625674573","w_675736782","w_676442068","w_868766526","w_868766527","w_934453470","w_957377970","w_957377971"]}
+
+Initial sequential validation 244/246. Bridge parity assumed asphalt and the global reference JSON was missing locally. Required exact concrete for both fixtures and restored JSON from parent. Independent parallel replay of all 246 entries in scripts/validateGeometry.mjs initially 241/246 with five missing-input failures. Restored Coney and native sidewalk fixtures from project archive and Natural Earth manifest plus 15 exact parts from parent, then reran all five. Aggregate exit status 246/246 PASS. Replays were separate child processes, not a clean CI run. Unchanged production behavior after the replay except whitespace. Final unit replay includes foreign-owner test. Local strict compilation also included the four new test files.
+
+=== reruns ===
+chunk-traversal.ts 0
+hydrology-candidate-window.ts 0
+mesh-quad-normal-parity.ts 0
+road-ownership.ts 0
+architecture-stream.ts 0
+search-dedup.ts 0
+corridor-reconstruction.ts 0
+physical-corridor-surfaces.ts 0
+geodetic-bridge-traversal.ts 0
+terrain-coverage.ts 0
+provisional-climate.ts 0
+terrain-grid-topology.ts 0
+terrain-grid-topology-mesh.ts 0
+north-front-traversal.ts 0
+terrain-resident-victim.ts 0
+terrain-tile-publication.ts 0
+terrain-cache-coarse-reclamation.ts 0
+terrain-cache-admission.ts 0
+terrain-mutation-gate.ts 0
+scene-membership-publication.ts 0
+terrain-cache-cleanup.ts 0
+terrain-scene-membership.ts 0
+terrain-entry-warmup.ts 0
+bootstrap-mirror-readiness.ts 0
+terrain-physical-projection.ts 0
+camera-clearance.ts 0
+terrain-buffer-budget.ts 0
+dump-truck.ts 0
+north-front-truck.ts 0
+road-surface-parity.ts 0
+waterway-precedence.ts 0
+swing-bridge-assembly.ts 0
+channel-road-continuity.ts 0
+north-front-landing.ts 0
+median-drain-parity.ts 0
+urban-engine-continuity.ts 0
+downtown-scale.ts 0
+albert-street-evidence.ts 0
+road-geometry-ownership.ts 0
+urban-detail-repair.ts 0
+albert-frontage-repair.ts 0
+mesh-box-buffer-parity.ts 0
+prop-building-clearance-index.ts 0
+mesh-disk-normal-parity.ts 0
+reality-first.ts 0
+hotel-crossings.ts 0
+building-openings.ts 0
+building-roof-parity.ts 0
+horizontal-contact-evidence.ts 0
+building-two-storeys.ts 0
+layered-surface-support.ts 0
+collision-query-admission.ts 0
+direct-physical-query-admission.ts 0
+analytic-surface-admission.ts 0
+collision-index-admission.ts 0
+collision-index-budget.ts 0
+prepared-collision-ownership.ts 0
+north-front-real-crossing.ts 0
+coastal-building-ground.ts 0
+building-entry-vertical-access.ts 0
+building-envelope-source-contract.ts 0
+building-entry-contact-coverage.ts 0
+building-entry-side-contact.ts 0
+building-entry-admission.ts 0
+building-entry-plan-contract.ts 0
+building-facade-directional-clearance.ts 0
+building-access-resolution.ts 0
+building-entry-admission-native.ts 0
+building-foundation-skirt.ts 0
+building-foundation-continuity.ts 0
+finite-short-barrier-contact.ts 0
+finite-barrier-sweep.ts 0
+graded-barrier-sweep.ts 0
+compound-building-massing.ts 0
+finite-barrier-radius-coverage.ts 0
+ordered-barrier-entry.ts 0
+building-footprint-index.ts 0
+building-multi-storeys.ts 0
+building-ridge-roofs.ts 0
+building-room-partitions.ts 0
+building-concave-stairs.ts 0
+road-dimension-policy.ts 0
+waterway-rail-policy.ts 0
+construction-coordinate-lru.ts 0
+building-construction-policy.ts 0
+construction-elevation-dependencies.ts 0
+chunk-construction-profile.ts 0
+construction-elevation-trace.ts 0
+resident-asset-signature.ts 0
+world-metric-scale.ts 0
+hydrology-metric-bounds.ts 0
+atlas-national-scale.ts 0
+local-physical-offsets.ts 0
+planet-mesh-scale.ts 0
+channel-bank-grade.ts 0
+local-terrain-scale.ts 0
+micro-terrain-transaction.ts 0
+local-canal-mask-transaction.ts 0
+micro-terrain-seating.ts 0
+terrain-stage-eligibility.ts 0
+archived-local-terrain-surface.ts 0
+character-view-input.ts 0
+foliage-stage-transaction.ts 0
+scene-input-routing.ts 0
+scene-world-presentation.ts 0
+free-flight-stage.ts 0
+scene-simulation-routing.ts 0
+scene-hud-presentation.ts 0
+location-preset-initialization.ts 0
+ground-relative-detail.ts 0
+atlas-travel-gate.ts 0
+title-destination-catalogue.ts 0
+xr-entry-request.ts 0
+scene-flight-return.ts 0
+local-frame-terrain.ts 0
+parked-vehicle-residency.ts 0
+chunk-replacement-transaction.ts 0
+local-patch-publication.ts 0
+owned-buffer-ledger.ts 0
+resident-building-road-context.ts 0
+resident-building-access-context.ts 0
+settlement-ground-scale.ts 0
+hydrology-metric-scale.ts 0
+terrain-water-support.ts 0
+inland-terrain-continuity.ts 0
+local-terrain-surface.ts 0
+bridge-profile-range.ts 0
+elevation-binary-contract.ts 0
+regional-heightfield.ts 0
+regional-heightfield-mosaic.ts 0
+masked-regional-heightfield.ts 0
+masked-terrain-query-batch.ts 0
+masked-regional-heightfield-mosaic.ts 0
+inland-bridge-grade.ts 0
+geoid-vertical-datum.ts 0
+authenticated-terrain-range.ts 0
+async-geoid-normalization.ts 0
+http-terrain-range.ts 0
+http-terrain-chunks.ts 0
+sector-pack-invalidation.ts 0
+terrain-streaming-budget.ts 0
+world-streaming-leases.ts 0
+chunk-inspection-demand.ts 0
+terrain-antimeridian-mosaic.ts 0
+terrain-mixed-resolution.ts 0
+async-masked-terrain-mosaic.ts 0
+terrain-periodic-seam.ts 0
+terrain-polar-ownership.ts 0
+terrain-asset-catalogue.ts 0
+async-terrain-chunk-frontier.ts 0
+terrain-polar-bulk.ts 0
+physical-vertical-reference.ts 0
+cube-sphere-geodetic-contract.ts 0
+player-terrain-patch-review.ts 0
+terrain-atlas-query-parity.ts 0
+dimensional-inspection.ts 0
+road-surface-appearance.ts 0
+road-paint-junction-parity.ts 0
+building-ground-access.ts 0
+road-grade-continuity.ts 0
+storey-mask-repair.ts 0
+street-frontage-median.ts 0
+building-compound-grade.ts 0
+library-concrete-frontage.ts 0
+princess-margaret-terminal.ts 0
+character-flight.ts 0
+bridge-parity.ts 0
+player-flight-altitude.ts 0
+flight-camera-near.ts 0
+roundabout-curves.ts 0
+path-curve-continuity.ts 0
+global-land-mask.ts 0
+median-boundary-continuity.ts 0
+ribbon-boundary-join.ts 0
+road-width-defaults.ts 0
+adaptive-median-caps.ts 0
+median-station-continuity.ts 0
+drain-cover-continuity.ts 0
+sidewalk-continuation.ts 0
+curved-road-continuation.ts 0
+short-median-continuity.ts 0
+narrow-median-taper.ts 0
+junction-gap-surfaces.ts 0
+sidewalk-corner-returns.ts 0
+junction-corner-apron.ts 0
+median-road-footprints.ts 0
+measured-princess-margaret.ts 0
+civil-ownership-repair.ts 0
+roundabout-approach-sidewalks.ts 0
+roundabout-approach-widths.ts 0
+inferred-sidewalk-fragments.ts 0
+widening-dividers.ts 0
+paired-median-edge-fit.ts 0
+median-way-continuation.ts 0
+ordinary-divider-polygons.ts 0
+complex-divider-polygons.ts 0
+curb-finish-policy.ts 0
+compact-roundabout-ownership.ts 0
+paired-carriageway-paint.ts 0
+median-owner-continuation.ts 0
+median-turf-seams.ts 0
+split-roundabout-ownership.ts 0
+median-footprint-index.ts 0
+median-station-partition.ts 0
+civil-bounded-index.ts 0
+civil-finish-paint.ts 0
+building-corridor-clearance.ts 0
+median-continuity-bounds.ts 0
+recorded-dry-ground.ts 0
+civil-corridor-integration.ts 0
+civil-physical-footprints.ts 0
+finite-channel-ownership.ts 0
+civil-area-partition.ts 0
+resident-civil-crossings.ts 0
+civil-physical-surfaces.ts 0
+civil-roundabout-holes.ts 0
+divider-area-reconstruction.ts 0
+civil-native-occupancy.ts 0
+civil-ground-replacement.ts 0
+civil-relation-planning.ts 0
+recorded-dry-ground-policy.ts 0
+civil-ground-grid-partition.ts 0
+building-native-entry.ts 0
+building-native-entry-mesh.ts 0
+native-crossing-ladder.ts 1
+covered-culvert-surface.ts 0
+civil-reviewed-ground.ts 0
+native-crossing-passage.ts 1
+divider-road-edge-reconstruction.ts 0
+native-civil-evidence.ts 0
+finite-sidewalk-polygon-mesh.ts 0
+road-semantics.mjs 0
+civil-source-evidence.mjs 0
+terrain-source-detail.mjs 0
+finite-sidewalk-vehicle-cuts.ts 1
+source-archive-admission.mjs 0
+asset-batch-publication.mjs 0
+civil-relations.mjs 0
+site-source-evidence.mjs 0
+native-divider-sidewalk-ownership.ts 1
+catalogue-json.mjs 0
+covered-waterway-overview.mjs 0
+osm-pbf-extraction.mjs 0
+global-land-mask-source.mjs 1
+archived-subsurface-migration.ts 0
+elevation-baker-staging.mjs 0
+
+=== retest ===
+native-crossing-ladder.ts 0
+native-crossing-passage.ts 0
+finite-sidewalk-vehicle-cuts.ts 0
+global-land-mask-source.mjs 0
+native-divider-sidewalk-ownership.ts 0
+
+=== rerun/bridge-parity.ts.log ===
+w_279042011 Orange Street: L=4.090m legacy interval overlap=0.150m new clear opening=2.454m
+w_279041855 Church Street: L=4.588m legacy interval overlap=0.000m new clear opening=2.753m
+w_279042066 Water Lane: L=2.298m legacy interval overlap=2.844m new clear opening=1.379m
+w_947458863 Water Lane: L=1.214m legacy interval overlap=4.066m new clear opening=0.729m
+PASS: 4 archived spans, 456 geometry cases, 9 bypass cases, 8 invalid-input cases
+Swing Bridge 0 mesh delta (m) 0.00019034970033970922
+Swing Bridge 4.15 mesh delta (m) 0.00019034970018960706
+BelCan Bridge 0 mesh delta (m) 0.0000016457327700614144
+BelCan Bridge 4.15 mesh delta (m) 0
+
+=== rerun/north-front-real-crossing.ts.log ===
+North Front real DEM crossing {"probes":750,"truckSteps":150,"failures":0,"failureGroups":{},"firstFailures":[]}
+
+=== rerun/north-front-traversal.ts.log ===
+Raw-DEM support discrepancy {
+  la: 17.4963764,
+  lo: -88.1873582,
+  terrain: -2,
+  available: 1.5842519783002085,
+  kind: 'road',
+  name: 'North Front Street',
+  mesh: 1.5842487998241208
+}
+Raw-DEM support discrepancy {
+  la: 17.496363600000002,
+  lo: -88.1873468,
+  terrain: -2,
+  available: 1.2230457167914974,
+  kind: 'road',
+  name: 'North Front Street',
+  mesh: 1.2230407092742819
+}
+Raw-DEM support discrepancy {
+  la: 17.496350800000002,
+  lo: -88.18733540000001,
+  terrain: -2,
+  available: 0.8630897188104175,
+  kind: 'road',
+  name: 'North Front Street',
+  mesh: 0.8630837788017386
+}
+Raw-DEM support discrepancy {
+  la: 17.496338,
+  lo: -88.187324,
+  terrain: -2,
+  available: 0.5031337206411659,
+  kind: 'road',
+  name: 'North Front Street',
+  mesh: 0.5031273956986111
+}
+North Front Street: 295 outside-owner positions retain visible-surface support; 4 raw-DEM queries require separate approach verification.
+North Front Street continuous support samples { direction: 1, samples: 5345 }
+North Front Street continuous support samples { direction: -1, samples: 5345 }
+
+=== rerun/global-land-mask-source.mjs.log ===
+{"sourceSha256":"1ac90796408bc6ad6911d69448485d3c4dbf2190370080368a09976e1c9f7416","sourceBytes":10157965,"vertices":446175,"polygons":6837,"rings":6838,"segments":439321,"cellReferences":447492,"modules":20,"mode":"--check"}
+
+=== rerun/native-divider-sidewalk-ownership.ts.log ===
+controlled {"sidewalkTops":26194,"old":{"count":139,"sum":12.947643779864572},"now":{"count":0,"sum":0},"beforeM2":21280.71794257968,"afterM2":21267.770301117896,"removedM2":12.947641461782041}
+controlled: divider reservations 26194 -> 201, identical divider plan and owned buffers
+controlled: 120 divider support probes, 34 shared measured polygon partitions
+archived {"sidewalkTops":26194,"old":{"count":139,"sum":12.947643779864572},"now":{"count":0,"sum":0},"beforeM2":21280.71794257968,"afterM2":21267.770301117896,"removedM2":12.947641461782041}
+archived: divider reservations 26194 -> 201, identical divider plan and owned buffers
+archived: 120 divider support probes, 34 shared measured polygon partitions
+Archived building exclusion admission: 172421 records, zero errors (existing small-ring gate retained)
+
+=== rerun/local-terrain-surface.ts.log ===
+{"status":"PASS","probes":84,"maxErrorM":8.502945014754459e-10,"negativeControls":70,"cutoutChecks":90,"rawSupportM":10,"visibleM":8.456772637334169,"repairedSupportM":8.456772637334169,"baselineDeltaM":1.5432273626658315}
+R222 BOUNDARY PASS {"software":true,"seat":false,"raw":5.90789794921875,"refined":0.02471923828125,"vertices":6743,"area":384400}
+R222 BOUNDARY PASS {"software":true,"seat":true,"raw":5.90606689453125,"refined":0.02471923828125,"vertices":6743,"area":384400}
+R222 BOUNDARY PASS {"software":false,"seat":false,"raw":2.80975341796875,"refined":0.02471923828125,"vertices":18794,"area":384400}
+R222 BOUNDARY PASS {"software":false,"seat":true,"raw":2.81158447265625,"refined":0.02471923828125,"vertices":18794,"area":384400}
+R222 THREE-WAY PASS 4 offsets
+
+=== rerun/terrain-stage-eligibility.ts.log ===
+{"dryCoarse":{"h":-3,"lift":0,"bound":5879872.727367659,"maxDistance":5864804.136730671},"dryDetail":{"h":-2.9999999990343262,"lift":0,"bound":7481.104702631217,"maxDistance":6920.335009141053},"wetCoarse":{"h":112.44000000040978,"lift":0,"bound":5879978.862622031,"maxDistance":5864910.378191682},"wetDetail":{"h":109.00000000030413,"lift":3.4399999351157833,"bound":7481.228910742061,"maxDistance":6920.455760501316},"spawnDistance":0,"spawnAlt":-3,"truckFit":true,"truckExit":true}
+{"height":-0.3,"drain":{"distM":2.8592128667260156e-10,"halfWidthM":10,"bedElevM":-0.75,"kind":"drain"},"h":{"elevM":-0.3,"surfaceKind":"road","waterSurfaceElevM":-0.18,"visibleElevM":null,"colliderElevM":-0.3,"deltaM":null,"roadName":"controlled low road","roadWidthM":10,"hasCollider":true},"fit":false,"exit":false,"reason":"Submerged wheel support at axle -2.80 m"}
+{"height":-0.1,"drain":{"distM":2.8592128667260156e-10,"halfWidthM":10,"bedElevM":-0.75,"kind":"drain"},"h":{"elevM":-0.1,"surfaceKind":"road","waterSurfaceElevM":-0.18,"visibleElevM":null,"colliderElevM":-0.1,"deltaM":null,"roadName":"controlled low road","roadWidthM":10,"hasCollider":true},"fit":true,"exit":true,"reason":""}
+{"status":"PASS","positiveControls":83,"rejectionControls":17,"actualVertices":1764,"actualWet":8,"actualPositiveWet":8,"maxBedError":0.004490541365126936,"maxStageError":0.004490541365126936,"archivedCenterBed":109.23738796890493,"archivedCenterStage":112.67738796890494}
+
+=== finalunit ===
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> 10-99@0.1.158-alpha test:unit
+> node tests/knowledge-paths.mjs && node tests/release-notes.mjs && node tests/release-ledgers.mjs && node tests/release-heading-admission.mjs && node --import tsx tests/building-footprint-index.ts && node tests/release-identity.mjs && node --import tsx tests/fixed-step-clock.ts && node --import tsx tests/building-envelope.ts && node --import tsx tests/waterway-dimensions.ts && node tests/building-height.mjs && node --import tsx tests/artifact-integrity.ts && node --import tsx tests/surface-parity.ts && node --import tsx tests/chunk-ram-cache.ts && node --import tsx tests/spawn-preparation.ts && node --import tsx tests/deferred-chunk-mirror.ts && node tests/building-storey-plan.mjs && node --import tsx tests/ocean-patch-topology.ts && node --import tsx tests/ocean-patch-material.ts && node --import tsx tests/ocean-patch-footprint.ts && node --import tsx tests/ocean-patch-shader.ts && node --import tsx tests/mapped-water-handoff.ts && node --import tsx tests/deck-grade-clip.ts
+
+Knowledge path PASS: 8 rejection controls, 3 positive controls
+RELEASE NOTES PASS: 27 negative controls, 4 positive controls, actual baked version
+Release ledger PASS: 15 rejection controls, 2 positive controls
+R151 heading admission PASS: 34 rejection assertions, 4 positive assertions
+Indexed building overlap predicate parity PASS
+Release identity regression PASS
+Fixed-step scheduling regression passed
+Building envelope tests passed
+LEVEL_ENVELOPE {"levels":1,"nominal":3.15,"beforeWallPerStorey":2.65,"afterWallPerStorey":3.15,"afterTotal":6.05}
+LEVEL_ENVELOPE {"levels":2,"nominal":3.15,"beforeWallPerStorey":2.65,"afterWallPerStorey":3.15,"afterTotal":9.2}
+LEVEL_ENVELOPE {"levels":6,"nominal":3.55,"beforeWallPerStorey":3.2433333333333336,"afterWallPerStorey":3.5499999999999994,"afterTotal":22.239999999999995}
+LEVEL_ENVELOPE {"levels":12,"nominal":3.55,"beforeWallPerStorey":3.3216666666666668,"afterWallPerStorey":3.5499999999999994,"afterTotal":43.53999999999999}
+R31 inferred integer-storey height and measured envelope controls PASS
+BUILDING_HEIGHT_EVIDENCE_PASS {"consistent":600,"ambiguousCount":2100,"retained":600,"legacyFailureControls":3,"measuredControls":3}
+Waterway dimensions verified
+Building height provenance, units and independent storeys verified
+Artifact integrity positive and negative controls passed
+Surface parity positive and negative controls passed
+R105 physical demand stage PASS: reservations, abandonment, competing publication, capacity and flush
+World IndexedDB upgrade blocked; using verified network artifacts
+Chunk RAM/sector cache race, demand, capacity, cooldown, hidden GPU queries and IndexedDB events PASS
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":2,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"load","reason":"superseded","generation":1,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":2,"chunkCount":1,"elapsedMs":3}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":2,"chunkCount":1,"elapsedMs":5}
+SPAWN_PREPARATION_PHASE {"event":"construct_end","phase":"construct","reason":"none","generation":2,"chunkCount":1,"elapsedMs":5}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":3,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"failure","phase":"load","reason":"chunk_unavailable","generation":3,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_FAILURE {"reason":"chunk_unavailable","failedId":"bad","pendingIds":["bad"],"timeoutMs":80}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":4,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"reserve","reason":"superseded","generation":4,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":6,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"failure","phase":"load","reason":"deadline","generation":6,"chunkCount":1,"elapsedMs":82}
+SPAWN_PREPARATION_FAILURE {"reason":"deadline","failedId":null,"pendingIds":["timeout"],"timeoutMs":80}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":2,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"failure","phase":"load","reason":"chunk_unavailable","generation":1,"chunkCount":2,"elapsedMs":1}
+SPAWN_PREPARATION_FAILURE {"reason":"chunk_unavailable","failedId":"failed","pendingIds":["failed","hung"],"timeoutMs":1000}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":7,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"reserve","reason":"superseded","generation":7,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":9,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":9,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":9,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"construct","reason":"superseded","generation":9,"chunkCount":1,"elapsedMs":2}
+Spawn reservation, cancellation, timeout and ready-only construction PASS
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":2,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":3,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"reserve","reason":"superseded","generation":2,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"reserve","reason":"superseded","generation":1,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":3,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":3,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"construct_end","phase":"construct","reason":"none","generation":3,"chunkCount":1,"elapsedMs":3}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":1,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":1,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"construct","reason":"superseded","generation":1,"chunkCount":1,"elapsedMs":2}
+R103 reentrant release ownership PASS
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":1,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":3,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":3,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":3,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"construct_end","phase":"construct","reason":"none","generation":3,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":4,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":4,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":5,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":5,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":5,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"construct_end","phase":"construct","reason":"none","generation":5,"chunkCount":1,"elapsedMs":2}
+R103 actor authorization PASS: microtask retirement, one-use claim and generation replacement
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":1,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"load","reason":"superseded","generation":1,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":3,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":3,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":4,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":4,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":4,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"construct_end","phase":"construct","reason":"none","generation":4,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":5,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":5,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"load","reason":"superseded","generation":5,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":6,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":6,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":6,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"failure","phase":"construct","reason":"exception","generation":6,"chunkCount":1,"elapsedMs":2}
+Destination construction failed Error: fixture construction failed
+    at Object.construct (<repo>/tests/spawn-preparation.ts:114:81)
+    at Object.claim (<repo>/src/planet/spawnPreparation.ts:195:16)
+    at <anonymous> (<repo>/tests/spawn-preparation.ts:115:26)
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":7,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":7,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":7,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":1,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"failure","phase":"load","reason":"deadline","generation":1,"chunkCount":1,"elapsedMs":43}
+R104 destination publication boundary PASS: live lease, discard, replacement, vehicle exclusion, exception and expiry
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":1,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"failure","phase":"load","reason":"deadline","generation":1,"chunkCount":1,"elapsedMs":203}
+R105 monotonic permit expiry PASS under blocked timer delivery
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"failure","phase":"load","reason":"deadline","generation":1,"chunkCount":1,"elapsedMs":181}
+SPAWN_PREPARATION_FAILURE {"reason":"deadline","failedId":null,"pendingIds":[],"timeoutMs":100}
+R105 monotonic load deadline PASS under blocked timer delivery
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":1,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"load","reason":"superseded","generation":1,"chunkCount":1,"elapsedMs":3}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":3,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":3,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":3,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"construct_end","phase":"construct","reason":"none","generation":3,"chunkCount":1,"elapsedMs":3}
+R104 production ChunkRamCache integration PASS: actor demand, pinned unclaimed destination, discard eviction and claimed demand
+{"status":"PASS","reads":64,"residentLimit":3,"mirrorLimit":3,"initialStarts":3,"initialDenials":61,"flushes":20,"flushDenials":20,"settlementRecovery":true,"staleDispatchChecks":2,"failureControls":4,"verifiedReadIndependence":true}
+Building storey plan regression PASS
+PASS 15890 nondegenerate upward triangles; 5 rejected dimensions
+Ocean patch standard material CPU contract PASS
+Ocean mapped medium and retirement integration PASS
+PASS 1040 polygon edge probes; 19 rejected cases; 3 retirement cases; first ring pitch <0.24 m
+PASS 23 production footprint admission controls
+PASS 8 source composition controls; 12 missing or duplicate anchors rejected
+PASS 10 mapped-medium source controls; 5 rim geometry controls (CPU only)
+Mapped water handoff PASS: 58 controls, 10 rejected inputs
+PASS deck overlap, grade separation, sloped residual, finish, paint and ground path controls
+PASS foreign deck exclusion and sole physical ownership
+
+=== finalbuild ===
+vite v8.4.0 building client environment for production...
+transforming...
+✓ 831 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                            2.02 kB │ gzip:     0.77 kB
+dist/assets/worker-_Lh8Vt-i.js                            41.90 kB
+dist/assets/basis_transcoder-o4Hde_L7.js                  57.52 kB
+dist/assets/draco_wasm_wrapper-fZCQGLGb.js                58.45 kB
+dist/assets/draco_wasm_wrapper-DxJM36Ib.js                58.76 kB
+dist/assets/draco_decoder-Z1_iN-Ht.wasm                  192.42 kB │ gzip:    64.11 kB
+dist/assets/draco_decoder-C32yEggz.wasm                  285.74 kB │ gzip:    89.66 kB
+dist/assets/basis_transcoder-VXdx5NbI.wasm               527.33 kB │ gzip:   248.94 kB
+dist/assets/draco_decoder-fzg4nYZr.js                    719.41 kB
+dist/assets/architecture.worker-ChgsVr9b.js           12,399.58 kB
+dist/assets/index-sRB6vUCj.css                            24.95 kB │ gzip:     5.11 kB
+dist/assets/PanelMaterialFactory2-B7Bsnbpv.js              0.07 kB │ gzip:     0.09 kB
+dist/assets/WebGPUDirectCompositor-ovsG29w4.js             0.07 kB │ gzip:     0.07 kB
+dist/assets/three.webgpu-rxEsfmae.js                       0.12 kB │ gzip:     0.12 kB
+dist/assets/SimulatorLightingEvents-Bs7HI1wS.js            0.29 kB │ gzip:     0.17 kB
+dist/assets/WebGPUDirectCompositor2-8_fkKKxy.js            0.47 kB │ gzip:     0.32 kB
+dist/assets/Pass-CfzI1Ggq.js                               0.69 kB │ gzip:     0.40 kB
+dist/assets/SimulatorDepthWebGPURenderer-DWoNpGKy.js       0.70 kB │ gzip:     0.44 kB
+dist/assets/rolldown-runtime-BLXQ4ufn.js                   0.77 kB │ gzip:     0.44 kB
+dist/assets/DayNightCycleWebGPU-CHb6Jfc3.js                0.78 kB │ gzip:     0.46 kB
+dist/assets/WebGPUOcclusionUtils-DT-MLYra.js               0.82 kB │ gzip:     0.51 kB
+dist/assets/ThreeDisposal-ByyJ91mK.js                      0.91 kB │ gzip:     0.42 kB
+dist/assets/ReticleWebGPUMaterial-DLuVHdoa.js              0.99 kB │ gzip:     0.58 kB
+dist/assets/WebGLDirectCompositor-DT3s5PTP.js              1.36 kB │ gzip:     0.50 kB
+dist/assets/WebGPURenderTargetCompositor-CC_LmYQf.js       1.57 kB │ gzip:     0.59 kB
+dist/assets/preload-helper-DdBB-4Xk.js                     1.71 kB │ gzip:     0.88 kB
+dist/assets/DepthMeshWebGPUMaterial-CN8RJ73x.js            1.75 kB │ gzip:     0.96 kB
+dist/assets/UITextInput-CoFLTa0T.js                        7.89 kB │ gzip:     2.57 kB
+dist/assets/WebGPUOcclusionPass-BXzkEUhn.js                8.30 kB │ gzip:     2.33 kB
+dist/assets/WebGPUUIMaterials-CSoicDog.js                  9.76 kB │ gzip:     3.56 kB
+dist/assets/HandPoses-DaabQczj.js                         10.57 kB │ gzip:     3.45 kB
+dist/assets/three.tsl-C3HpMTm2.js                         10.79 kB │ gzip:     3.74 kB
+dist/assets/DayNightCycle-Bat8MIm_.js                     13.04 kB │ gzip:     4.78 kB
+dist/assets/EditableText-B6QvSwnB.js                      18.89 kB │ gzip:     6.64 kB
+dist/assets/BufferGeometryUtils-C1M7dFdY.js               21.22 kB │ gzip:     6.53 kB
+dist/assets/PanelMaterialFactory-Dk8kQfUd.js              22.38 kB │ gzip:     5.32 kB
+dist/assets/src-DZwQYCgv.js                               45.70 kB │ gzip:    14.49 kB
+dist/assets/MeshBVH-CxgFNnxJ.js                           46.84 kB │ gzip:    15.36 kB
+dist/assets/audio_bundle-Wa-n1mbS.js                      48.99 kB │ gzip:    16.98 kB
+dist/assets/SimulatorElements-BvLvZjhJ.js                 51.70 kB │ gzip:    15.16 kB
+dist/assets/UIKitBackend-BBYdpHTB.js                      67.20 kB │ gzip:    20.59 kB
+dist/assets/Simulator-B0YzYtOg.js                         84.19 kB │ gzip:    22.33 kB
+dist/assets/vision_bundle-CO-jHA3f.js                    134.87 kB │ gzip:    39.95 kB
+dist/assets/openai-5E6WmbtX.js                           148.56 kB │ gzip:    35.38 kB
+dist/assets/three.core-D4wqXKuy.js                       324.29 kB │ gzip:    86.18 kB
+dist/assets/three.module-qnb5gnOi.js                     352.09 kB │ gzip:    84.64 kB
+dist/assets/web-B0Byau6f.js                              399.05 kB │ gzip:    74.62 kB
+dist/assets/ModelLoader-BYhQJqss.js                      421.48 kB │ gzip:   125.95 kB
+dist/assets/three.webgpu-dA_ZCPP2.js                     677.06 kB │ gzip:   188.70 kB
+dist/assets/dist-5rlv0wEG.js                             683.42 kB │ gzip:   377.07 kB
+dist/assets/spark.module-6hoDWgdM.js                   2,695.48 kB │ gzip:   954.30 kB
+dist/assets/index-DYmHfbFB.js                         13,266.84 kB │ gzip: 6,532.52 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 1.70s
+
+Reviewed paths
+10-99/knowledge/project_engineering_reference/README.md
+10-99/knowledge/project_engineering_reference/artifacts/continuation-state.md
+10-99/knowledge/project_engineering_reference/artifacts/generated-file-map.md
+10-99/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r228.txt
+10-99/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r229.txt
+10-99/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r230.txt
+10-99/knowledge/project_engineering_reference/artifacts/operations.md
+10-99/knowledge/project_engineering_reference/artifacts/physical-world-roadmap.md
+10-99/knowledge/project_engineering_reference/artifacts/quality-register.md
+10-99/knowledge/project_engineering_reference/artifacts/r228-handoff-audit.md
+10-99/knowledge/project_engineering_reference/artifacts/r228-map.md
+10-99/knowledge/project_engineering_reference/artifacts/r228-validation-evidence.txt
+10-99/knowledge/project_engineering_reference/artifacts/r229-admission-audit.md
+10-99/knowledge/project_engineering_reference/artifacts/r229-map.md
+10-99/knowledge/project_engineering_reference/artifacts/r229-validation-evidence.txt
+10-99/knowledge/project_engineering_reference/artifacts/r230-audit.md
+10-99/knowledge/project_engineering_reference/artifacts/r230-frontage.jsonl
+10-99/knowledge/project_engineering_reference/artifacts/r230-validation-evidence.txt
+10-99/knowledge/project_engineering_reference/metadata.json
+CHANGELOG.md
+CHANGELOG_BACKEND.md
+CHANGELOG_FRONTEND.md
+README.md
+package-lock.json
+package.json
+src/geospatial/urbanTerrainPolicy.ts
+src/planet/chunkBridgeBuilder.ts
+src/planet/chunkRoadBuilder.ts
+src/planet/civilPavementClip.ts
+src/planet/deckGradeClip.ts
+src/planet/junctionGapGeometry.ts
+src/planet/localEnvironment.ts
+src/planet/oceanPatchFootprint.ts
+src/planet/oceanSystem.ts
+src/planet/roadFootwaySpans.ts
+src/planet/roadMarkingPolicy.ts
+src/planet/roadSurfaceAppearance.ts
+src/planet/sceneTerrainWarmup.ts
+src/planet/sceneWaterHandoff.ts
+src/planet/sceneWorldPresentation.ts
+src/releaseNotes.json
+src/releaseVersion.ts
+tests/bridge-parity.ts
+tests/city-frontage-review.ts
+tests/city-landing-smoke.ts
+tests/city-road-graph.ts
+tests/deck-grade-clip.ts
+tests/local-frame-terrain.ts
+tests/mapped-water-handoff.ts
+tests/ocean-patch-footprint.ts
+tests/scene-simulation-routing.ts
+tests/scene-world-presentation.ts

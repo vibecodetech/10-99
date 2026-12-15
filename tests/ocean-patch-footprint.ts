@@ -4,10 +4,11 @@
  * Consumer: package.json test:unit. No GPU, world IO, collision or state.
  * Metres, unit vectors; independent polygon coverage at production ring counts.
  * Tests malformed admission, retirement and different world tangent frames.
- * KB artifacts/r225-ocean-audit.md. R225 scoped regression only.
+ * R229 tests production wrapper parity and exact capacity admission.
+ * KB artifacts/r225-ocean-audit.md, r229-admission-audit.md. CPU only.
  */
 import assert from 'node:assert/strict';
-import {resolveOceanPatchExtent,type OceanPatchFootprint} from '../src/planet/oceanPatchFootprint.ts';
+import {resolveOceanPatchExtent,resolveProductionOceanPatchExtent,OCEAN_RADIAL_SEGMENTS,OCEAN_BASE_RADIUS_M,type OceanPatchFootprint} from '../src/planet/oceanPatchFootprint.ts';
 import {buildOceanIndices} from '../src/planet/oceanPatchTopology.ts';
 const up={x:0,y:1,z:0},east={x:1,y:0,z:0},south={x:0,y:0,z:1};
 const valid:OceanPatchFootprint={center:{x:220,y:-17,z:18},radius:289.2,up,channelMask:{texture:{},east,south,spanM:620}};
@@ -44,3 +45,13 @@ const bad:OceanPatchFootprint[]=[
 for(const patch of bad)assert.throws(()=>resolveOceanPatchExtent(patch,base,sectors),RangeError);
 for(const [b,s] of [[0,104],[NaN,104],[base,2],[base,3.5]])assert.throws(()=>resolveOceanPatchExtent(valid,b,s),RangeError);
 console.log(`PASS ${coverage} polygon edge probes; ${bad.length+4} rejected cases; 3 retirement cases; first ring pitch <0.24 m`);
+
+// The shared production entry point must preserve the exact historical geometry
+// dimensions and reject the same invalid active frames at either consumer.
+assert.equal(OCEAN_RADIAL_SEGMENTS,sectors);assert.equal(OCEAN_BASE_RADIUS_M,base);
+let productionControls=2;
+for(const radius of [0,1,1.00001,2,289.2,1000]){
+ const patch={...valid,radius};assert.deepEqual(resolveProductionOceanPatchExtent(patch),resolveOceanPatchExtent(patch,base,sectors));productionControls++;
+}
+for(const patch of bad){assert.throws(()=>resolveProductionOceanPatchExtent(patch),RangeError);productionControls++;}
+console.log(`PASS ${productionControls} production footprint admission controls`);

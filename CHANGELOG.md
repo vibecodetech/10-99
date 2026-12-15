@@ -1,5 +1,14 @@
 # 10-99 game changelog
 
+## [0.1.158-alpha] — 2026-12-15
+
+- R228 and R229 validate the current mapped water footprint before publishing terrain cutouts during warmup and active rendering.
+- R230 clips same-grade pavement and junction fill against vehicle decks. Ground paths respect building footprints. Mesh, paint and collision use the surviving surfaces.
+- Vehicle bridges follow mapped finishes. Narrow decks no longer receive automatic center stripes. Check Barrack Road, Eve Street, New Road and North Front Street from road level and above.
+- Engineering candidate. Parcel dimensions, canal bank support, complete street traversal and player acceptance remain open.
+
+[Release audit](10-99/knowledge/project_engineering_reference/artifacts/r230-audit.md)
+
 ## [0.1.157-alpha] — 2026-12-15
 
 - R224–R226 correct polar ocean topology, share mapped marine material and finite tangent clipping, and retain the same terrain-anchored geometry above and below the water surface.

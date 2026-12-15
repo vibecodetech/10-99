@@ -38,6 +38,9 @@
  * prepareSpawnInfrastructure avoids pre-spawn duplicate micro-terrain construction; v0.1.18-alpha. Tests building-openings.ts;
  * CHANGELOG.md v0.1.17-alpha.
  * Knowledge: 10-99/knowledge/project_engineering_reference/artifacts/planetary-continuity.md.
+ * R228 publishes the revision-current geographic anchor with the cutout for
+ * sceneWorldPresentation.ts and sceneTerrainWarmup.ts; no coverage expansion.
+ * KB artifacts/r228-handoff-audit.md; tests/mapped-water-handoff.ts.
  * v0.1.116 shares visible canal raster and local patch basis with oceanSystem.ts;
  * no independent wet footprint, no texture ownership transfer.
  * R67 optional build-anchored native patch review uses actual micro grid/focus and
@@ -71,6 +74,7 @@
 
 import * as THREE from 'three';
 
+import type {WaterHandoffAnchor} from '../geospatial/urbanTerrainPolicy.ts';
 import {localWgs84Metric} from '../geodesy/localWgs84Metric.ts';
 import {FloatingOrigin} from '../geodesy/floatingOrigin.ts';
 import {
@@ -332,11 +336,12 @@ export class LocalEnvironment extends THREE.Group {
 
   // Share the exact existing visible-channel raster and patch frame with the
   // ocean renderer. No second footprint or new mask acquisition is needed.
-  getCutoutState(): {center: THREE.Vector3 | null; radius: number; up?:THREE.Vector3; channelMask?: {texture:THREE.Texture;east:THREE.Vector3;south:THREE.Vector3;spanM:number}} {
+  getCutoutState(): {center: THREE.Vector3 | null; radius: number; anchor?:WaterHandoffAnchor; up?:THREE.Vector3; channelMask?: {texture:THREE.Texture;east:THREE.Vector3;south:THREE.Vector3;spanM:number}} {
     if (!this.hasCurrentPatch()) {
       return {center: null, radius: 0};
     }
     return {center: this.patchGroup.position, radius: Math.max(0,this.patchClip.value-(PATCH_OUTER_CLIP_M-PATCH_CUTOUT_RADIUS_M)),
+      anchor:{latDeg:this.lastAnchorLat,lonDeg:this.lastAnchorLon},
       up:new THREE.Vector3(0,1,0).applyQuaternion(this.patchQuat),
       channelMask:{texture:this.canalMask.texture,east:this.patchEast,south:this.patchSouth,spanM:PATCH_HALF_SIZE_M*2}};
   }

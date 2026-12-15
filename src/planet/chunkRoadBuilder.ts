@@ -1,4 +1,9 @@
 /**
+ * File src/planet/chunkRoadBuilder.ts. R230 roadProvisionalWidthEvidence.ts protects
+ * separated paths. roadSurfaceAppearance.ts routes actual deck finish.
+ * R230 deckGradeClip.ts supplies same-grade bridge blockers to civilPavementClip.ts
+ * for shared pavement, paint and support. Includes resident foreign deck reservations. See r230-audit.md,
+ * tests/deck-grade-clip.ts, tests/city-landing-smoke.ts and CHANGELOG.md.
  * 10-99 System B — Connected Mitered Road Network, Sidewalk, Median & Collider Builder
  *
  * Native crossing tops and divider exclusions share nativeCrossingPassage.ts;
@@ -130,7 +135,7 @@ import type {CivilSourceEvidence} from '../world/civilSourceEvidence.ts';
 import {emitCivilCrossingPaint,type CivilCrossingAudit} from './civilCrossingMesh.ts';
 import {replaceReviewedCivilGround,type CivilGroundAudit} from './civilGroundReplacement.ts';
 import {emitCulvertStructures} from './chunkCulvertStructures.ts';
-import {buildContinuousBridge} from './chunkBridgeBuilder.ts';
+import {buildContinuousBridge,isPedestrianOverpass} from './chunkBridgeBuilder.ts';
 import {ownsRoundaboutCore} from './roundaboutCurvePlan.ts';
 import {clipApproachTop,emitClippedApproachTop} from './roundaboutApproachTop.ts';
 import {drapeRoadPaintTail} from './roadPaintDrape.ts';
@@ -154,6 +159,8 @@ import {resolveMedianFinish} from '../world/curbFinishPolicy.ts';
 import {emitDividerAreas} from './dividerAreaMesh.ts';
 import {planNativeCrossingPassages,nativeBridgePassageExclusions} from './nativeCrossingPassage.ts';
 import {dividerPhysicalExclusions} from './dividerPhysicalExclusions.ts';
+import {permitsGroundCorridorEvidence} from './roadProvisionalWidthEvidence.ts';
+import {createDeckGradeClip} from './deckGradeClip.ts';
 import {createPavementExclusionIndex,clipPavementTop} from './civilPavementClip.ts';
 import {archivedBelcanCarriageway} from '../world/belcanCarriagewayEvidence.ts';
 import {princessMargaretDividedCarriageway} from '../world/princessMargaretCorridorEvidence.ts';
@@ -272,11 +279,30 @@ export function buildChunkRoadsGeometry(
   const barriers: BarrierSegmentCollider[] = [];
   const monumentColliders: BuildingCollider[] = [];
 
+  const surfaceBuffer=(finish:ReturnType<typeof roadSurfaceFinish>)=>finish==='concrete'?concreteRoad:finish==='unpaved'?unpaved:asphalt;
+  const reservations:SurfaceStripCollider[]=[];
   // Pass 1: Continuous bridges & pedestrian overpasses (with matching colliders)
   for (const road of chunk.roads) {
-    if (road.coords.length < 2 || !road.bridge || !ownsRoad(road.id)) continue;
+    if (road.coords.length < 2 || !road.bridge) continue;
+    // A neighbour may own the bridge while we own its approach or junction.
+    // Replay only its geometry contract into disposable buffers. No foreign
+    // geometry, physics records or barriers enter the returned chunk.
+    if(!ownsRoad(road.id)){
+      if(isPedestrianOverpass(road))continue;
+      const scratch:SurfaceStripCollider[]=[];
+      buildContinuousBridge(road,{
+        asphalt:createPosNormUvBuf(),bridgeWalkways:createPosNormUvBuf(),
+        concrete:createPosNormUvBuf(),steel:createPosNormUvBuf(),laneWhite:createPosNormUvBuf(),
+        strips:scratch,walkableBridges:[],barriers:[],metersPerLat,metersPerLon,
+        bridgeAbutments:corridor.bridgeAbutments,waterwaySegments:corridor.waterwaySegments,
+        landingSections,toLocal:corridor.toLocalRaw
+      });
+      for(const s of scratch)if(s.kind==='bridge')reservations.push(s);
+      continue;
+    }
     buildContinuousBridge(road, {
-      asphalt,
+      // The bridge API calls its top buffer asphalt even for mapped concrete.
+      asphalt:surfaceBuffer(roadSurfaceFinish(road)),
       bridgeWalkways,
       concrete,
       steel,
@@ -297,10 +323,14 @@ export function buildChunkRoadsGeometry(
     });
   }
 
+  // Freeze deck ownership before adding any ground strips.
+  const reservedSurfaces=()=>reservations.length?[...strips,...reservations]:strips;
+  const deckClip=createDeckGradeClip(reservedSurfaces(),anchorLat,anchorLon,metersPerLat,metersPerLon);
+
   // Homogeneous junctions retain the mapped surface. Mixed or unknown
   // surfaces keep the previous provisional asphalt transition.
   const junctionFinishes=resolveJunctionFinishes(corridor.roads,corridor.junctions);
-  const surfaceBuffer=(finish:ReturnType<typeof roadSurfaceFinish>)=>finish==='concrete'?concreteRoad:finish==='unpaved'?unpaved:asphalt;
+
   // v0.1.97 assembled multi-way rings also have one deterministic owner.
   // v0.1.96 explicit closed cores own their actual pavement; compact
   // loops are not rendered as ordinary ribbons or planted islands.
@@ -378,9 +408,12 @@ export function buildChunkRoadsGeometry(
         if(nativePassage.length)strips.push({lat1:a.lat,lon1:a.lon,lat2:b.lat,lon2:b.lon,halfWidthM:halfW+.12,startElevM:a.rawElev+layerY,endElevM:b.rawElev+layerY,kind:'sidewalk',roadName,roadWidthM:width,sourceRoadIds:[road.id],triangles:nativePassage.map(([p,q,r])=>supportTriangles(p,q,r,r)[0])});
         continue;
       }
+      // Ground pedestrian ways must respect the same occupied building rings
+      // after vehicle cuts. Preserve steps, indoor paths and separated levels.
+      const pathGround=isFootway&&road.highway!=='steps'&&permitsGroundCorridorEvidence(road);
       const footCuts=rc.footwayVehicleCuts?.[i];
       if(isFootway&&footCuts?.length){
-        emitOpenFootway({buf:targetRoadBuf,strips,support:supportTriangles,quad:[lA,rA,rB,lB],cuts:footCuts,v0,v1,drop:skirtDrop,
+        emitOpenFootway({exclusions:pathGround?groundExclusions:undefined,buf:targetRoadBuf,strips,support:supportTriangles,quad:[lA,rA,rB,lB],cuts:footCuts,v0,v1,drop:skirtDrop,
           strip:{lat1:a.lat,lon1:a.lon,lat2:b.lat,lon2:b.lon,halfWidthM:halfW+.12,startElevM:a.rawElev+layerY,endElevM:b.rawElev+layerY,kind:'sidewalk',roadName,roadWidthM:width}});
         continue;
       }
@@ -388,7 +421,7 @@ export function buildChunkRoadsGeometry(
       // not stack the same-grade approach pavement on it.
       const coreResidual=!isFootway&&!isRoundabout&&corridor.roundabouts.some(rb=>ownsRoundaboutCore(rb.curve))?clipApproachTop([ta,tb,tc,td],corridor.roundabouts):null;
       // Clip only occupied ground area, keeping the remaining mesh and support.
-      const residual=!isFootway&&!isRoundabout?clipPavementTop([ta,tb,tc,td],coreResidual,groundExclusions):coreResidual;
+      const residual=pathGround?clipPavementTop([ta,tb,tc,td],null,groundExclusions):!isFootway&&!isRoundabout?clipPavementTop([ta,tb,tc,td],coreResidual,groundExclusions,deckClip):coreResidual;
       if(residual)emitClippedApproachTop(targetRoadBuf,residual,[ta,tb,tc,td],v0,v1,skirtDrop);
       else{
       pushQuadUV(targetRoadBuf, ta.x, ta.y, ta.z, tb.x, tb.y, tb.z, tc.x, tc.y, tc.z, td.x, td.y, td.z, 0, v0, 1, v1);
@@ -566,7 +599,7 @@ export function buildChunkRoadsGeometry(
   // The road-facing wedge shares the curb's exact boundary and material
   // transitions. Emit before indexing residual disk pavement.
   if(cornerPlans.corners.some(c=>c.apron))emitJunctionCornerAprons(cornerPlans.corners,corridor.junctions,
-    createJunctionGapIndex(strips,anchorLat,anchorLon,metersPerLat,metersPerLon),surfaceBuffer,strips,
+    createJunctionGapIndex(reservedSurfaces(),anchorLat,anchorLon,metersPerLat,metersPerLon),surfaceBuffer,strips,
     createRoadSurfaceVertexProjector(anchorLat,anchorLon,metersPerLat,metersPerLon));
 
   // Construct complete finite divider area before residual junction pavement.
@@ -582,7 +615,7 @@ export function buildChunkRoadsGeometry(
   // Fill only residual junction pavement not already supplied by the actual
   // local road/sidewalk tops. Avoid duplicate round patches and phantom support.
   if(junctionCandidates.length){
-    const candidates=createJunctionGapIndex(strips,anchorLat,anchorLon,metersPerLat,metersPerLon);
+    const candidates=createJunctionGapIndex(reservedSurfaces(),anchorLat,anchorLon,metersPerLat,metersPerLon);
     for(const node of junctionCandidates){
       // A residual junction fan must not reintroduce pavement through buildings.
       const r=node.maxHalfW*1.1,y=node.y+node.maxLayer;

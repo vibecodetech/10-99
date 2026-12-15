@@ -2,16 +2,23 @@
  * File: src/planet/oceanPatchFootprint.ts — mapped ocean patch admission and extent.
  * L3 presentation policy; owns finite tangent-frame validation and disc scale.
  * No water classification, collision, geometry allocation, external IO or state.
- * Dependencies: none. Consumer: oceanSystem.ts (R225 cumulative staging).
- * Exports: OceanPatchFootprint, OceanPatchExtent, resolveOceanPatchExtent.
+ * Dependencies: none. Consumers: oceanSystem.ts, sceneWaterHandoff.ts.
+ * Exports: OceanPatchFootprint, OceanPatchExtent, resolveOceanPatchExtent,
+ * resolveProductionOceanPatchExtent, OCEAN_RADIAL_SEGMENTS, OCEAN_BASE_RADIUS_M.
  * Coordinates: origin-relative ECEF metres, unit geodetic up/east/south.
  * The outer polygon encloses the admitted tangent circle; no camera-altitude
  * dependency for the calm mapped surface. Retired patches own no ocean disc.
  * Invalid active frames fail explicitly before material or visibility changes.
  * Does not change geographic eligibility or certify GPU/shoreline parity.
  * Tests: tests/ocean-patch-footprint.ts; KB artifacts/r225-ocean-audit.md;
- * R225 candidate, no version bump or release ledger change.
+ * R229 shares production dimensions and preflight with frame and warmup;
+ * artifacts/r229-admission-audit.md. R227 deployed; R229 staged.
  */
+// Production mesh dimensions are owned here so preflight and rendering cannot
+// drift to different capacity limits. Rings affect sampling, not clip extent.
+export const OCEAN_RADIAL_SEGMENTS=104;
+export const OCEAN_BASE_RADIUS_M=58_000;
+
 interface Vec3 {readonly x:number;readonly y:number;readonly z:number}
 export interface OceanPatchFootprint {
   readonly center:Vec3|null;
@@ -49,4 +56,9 @@ export function resolveOceanPatchExtent(patch:OceanPatchFootprint,baseRadiusM:nu
   if(!Number.isFinite(radiusScale)||radiusScale<=0||radiusScale>1)
     throw new RangeError('Mapped ocean patch exceeds local disc capacity');
   return {outerRadiusM,radiusScale};
+}
+
+/** Use exactly the production tessellation contract at every admission boundary. */
+export function resolveProductionOceanPatchExtent(patch:OceanPatchFootprint):OceanPatchExtent|null {
+  return resolveOceanPatchExtent(patch,OCEAN_BASE_RADIUS_M,OCEAN_RADIAL_SEGMENTS);
 }

@@ -1,0 +1,154 @@
+R229 validation evidence
+R229-D1: malformed mapped-ocean mask or oversized footprint can pass scene ownership selection, publish the coarse terrain cutout, then fail at ocean admission (warmup omitted ocean admission entirely). Both real orchestration functions reproduced missing expected exception with instrumented subsystem callbacks. Shared sceneWaterHandoff now preflights the exact production footprint before terrain publication in both paths; the renderer independently retains the same admission. This is admission ordering, not whole-frame transactional rollback. R228 producer regression now PASS with exact pinned Three 0.186.1 and three-mesh-bvh 0.9.18; BVH tar SHA512 equals committed lock. R227 deployed c9a4fa78079934b6526a3fc65f66ff43f6653850, 100% traffic, Cloudflare de67935a-f5f8-4b30-a30c-44930340f849 SUCCESS; Worker ac680b73-2e04-4b4b-bca3-424fff37ed39. GitHub push runs empty. R229 staged CPU tests pass; two broader geometry tests exceeded local time limits, full pinned build and GPU/player acceptance remain open. Existing geographic scope, physical stages, collision, source data and dependency versions unchanged. No milestone closure or release version bump. R230 is next scheduled cumulative commit round.
+
+Exact package SHA512: sha512-S76hOBnsSG4jsuEyCu98K63klONG4NwJANabPY1LUD5l7oUgu2xtKC0IwnX/XyPzo4YZ1D7ZU+gHVA479UdQmA==
+R228 archive CRC and all 20 candidate/15 original identities PASS. Index tree 383d660b3653cb78eef3e86e724f917896a00987.
+
+=== baseline-scene-world-presentation.log ===
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Missing expected exception.
+    at file:///mnt/data/r227/vibecodetech-10-99-b3c577d/tests/scene-world-presentation.ts:130:12
+    at ModuleJob.run (node:internal/modules/esm/module_job:274:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:644:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: undefined,
+  expected: /Invalid mapped ocean channel mask/,
+  operator: 'throws'
+}
+
+Node.js v22.16.0
+
+=== baseline-scene-simulation-routing.log ===
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Missing expected exception.
+    at file:///mnt/data/r227/vibecodetech-10-99-b3c577d/tests/scene-simulation-routing.ts:91:12
+    at ModuleJob.run (node:internal/modules/esm/module_job:274:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:644:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: undefined,
+  expected: /Invalid mapped ocean channel mask/,
+  operator: 'throws'
+}
+
+Node.js v22.16.0
+
+=== scoped-tests.log ===
+=== scene-world-presentation ===
+Scene world presentation PASS: camera/patch boundary ownership, high-camera actor and inspection routes, shared local physical snapshot, title and actor focus, shared cutout/medium, pause and real scene wiring
+=== scene-simulation-routing ===
+Scene simulation routing PASS: 11 owner/pause/map/XR cases, ECEF rebase, raw diagnostic time, two entry warmup sequences and real scene wiring
+=== mapped-water-handoff ===
+Mapped water handoff PASS: 58 controls, 10 rejected inputs
+=== ocean-patch-footprint ===
+PASS 1040 polygon edge probes; 19 rejected cases; 3 retirement cases; first ring pitch <0.24 m
+=== ocean-patch-material ===
+Ocean patch standard material CPU contract PASS
+Ocean mapped medium and retirement integration PASS
+=== ocean-patch-shader ===
+PASS 8 source composition controls; 12 missing or duplicate anchors rejected
+PASS 10 mapped-medium source controls; 5 rim geometry controls (CPU only)
+=== ocean-patch-topology ===
+PASS 15890 nondegenerate upward triangles; 5 rejected dimensions
+=== local-frame-terrain ===
+{"status":"PASS","hydrationControls":2,"stableSample":1,"actorPrefetchControls":2,"boundedChurnAttempts":3,"lateRevisionRollback":1,"successfulRetry":1,"samples":12,"prefetches":12,"syncs":8,"builds":4}
+=== local-terrain-surface ===
+
+=== local-frame-terrain.log ===
+{"status":"PASS","hydrationControls":2,"stableSample":1,"actorPrefetchControls":2,"boundedChurnAttempts":3,"lateRevisionRollback":1,"successfulRetry":1,"samples":12,"prefetches":12,"syncs":8,"builds":4}
+
+=== terrain-screen-detail.log ===
+PASS projection 480/30/250
+PASS projection 480/30/1000
+PASS projection 480/30/1362365
+PASS projection 480/60/250
+PASS projection 480/60/1000
+PASS projection 480/60/1362365
+PASS projection 480/90/250
+PASS projection 480/90/1000
+PASS projection 480/90/1362365
+PASS projection 960/30/250
+PASS projection 960/30/1000
+PASS projection 960/30/1362365
+PASS projection 960/60/250
+PASS projection 960/60/1000
+PASS projection 960/60/1362365
+PASS projection 960/90/250
+PASS projection 960/90/1000
+PASS projection 960/90/1362365
+PASS projection 1080/30/250
+PASS projection 1080/30/1000
+PASS projection 1080/30/1362365
+PASS projection 1080/60/250
+PASS projection 1080/60/1000
+PASS projection 1080/60/1362365
+PASS projection 1080/90/250
+PASS projection 1080/90/1000
+PASS projection 1080/90/1362365
+PASS projection 2160/30/250
+PASS projection 2160/30/1000
+PASS projection 2160/30/1362365
+PASS projection 2160/60/250
+PASS projection 2160/60/1000
+PASS projection 2160/60/1362365
+PASS projection 2160/90/250
+PASS projection 2160/90/1000
+PASS projection 2160/90/1362365
+PASS recorded 960px view requests detail earlier
+PASS resolution responds to real pixel count
+PASS narrow FOV refines earlier
+PASS hysteresis and merge
+PASS children halve projected pitch
+PASS zero distance refines
+PASS zero-height framebuffer preserves previous height
+PASS restored framebuffer adopts new height
+PASS invalid framebuffer height
+PASS invalid framebuffer height
+PASS invalid framebuffer height
+PASS invalid framebuffer height
+PASS invalid framebuffer height
+PASS invalid framebuffer height
+PASS bad projection
+PASS bad projection
+PASS bad projection
+PASS bad projection
+PASS bad pitch
+PASS bad pitch
+PASS bad pitch
+PASS bad pitch
+PASS bad pitch
+PASS uniform marine coral_reef
+PASS uniform marine continental_shelf
+PASS uniform marine abyssal_ocean
+PASS uniform marine ocean_trench
+PASS preserve dry
+PASS preserve mapped river
+PASS preserve elevated lake
+PASS preserve ice
+PASS invalid stage
+PASS invalid retained color
+{"suite":"R180 screen detail and marine palette","checks":69,"status":"PASS"}
+exit=0
+
+=== free-flight-stage.log ===
+{"status":"PASS","controlled":[{"lat":-80,"lon":-170,"bed":-103,"stage":null,"altitude":-100.8,"agl":2.200000000000003,"submerged":false,"fog":0.000135,"oceanUnderwater":0,"nearM":0.22},{"lat":-80,"lon":-170,"bed":-103,"stage":-100,"altitude":-101,"agl":2,"submerged":true,"fog":0.022,"oceanUnderwater":1,"nearM":0.22},{"lat":-40,"lon":-90,"bed":-6,"stage":null,"altitude":-3.8,"agl":2.2,"submerged":false,"fog":0.000135,"oceanUnderwater":0,"nearM":0.22},{"lat":-40,"lon":-90,"bed":-6,"stage":-3,"altitude":-4,"agl":2,"submerged":true,"fog":0.022,"oceanUnderwater":1,"nearM":0.22},{"lat":0,"lon":-10,"bed":-3,"stage":null,"altitude":-0.7999999999999998,"agl":2.2,"submerged":false,"fog":0.000135,"oceanUnderwater":0,"nearM":0.22},{"lat":0,"lon":-10,"bed":-3,"stage":0,"altitude":-1,"agl":2,"submerged":true,"fog":0.022,"oceanUnderwater":1,"nearM":0.22},{"lat":40,"lon":70,"bed":97,"stage":null,"altitude":99.2,"agl":2.200000000000003,"submerged":false,"fog":0.000135,"oceanUnderwater":0,"nearM":0.22},{"lat":40,"lon":70,"bed":97,"stage":100,"altitude":99,"agl":2,"submerged":true,"fog":0.022,"oceanUnderwater":1,"nearM":0.22},{"lat":80,"lon":150,"bed":997,"stage":null,"altitude":999.2,"agl":2.2000000000000455,"submerged":false,"fog":0.0001349925525211866,"oceanUnderwater":0,"nearM":0.22},{"lat":80,"lon":150,"bed":997,"stage":1000,"altitude":999,"agl":2,"submerged":true,"fog":0.022,"oceanUnderwater":1,"nearM":0.22}],"negativeControls":8,"archive":{"samples":121,"wetCount":70,"dryCount":51,"lat":17.150756,"lon":-89.0653985,"bed":109.23738796890493,"stage":112.67738796890494,"altitude":110.95738796890492,"fog":0.022}}
+exit=0
+
+=== terrain-entry-warmup.log ===
+{"suite":"R188 terrain entry warmup","cases":8,"optionalEntryBuilds":0,"normalBuilds":192,"refinedCases":8,"relocations":8,"flushRecoveries":8,"status":"PASS"}
+exit=0
+
+=== terrain-stage-eligibility.log ===
+{"dryCoarse":{"h":-3,"lift":0,"bound":5879872.727367659,"maxDistance":5864804.136730671},"dryDetail":{"h":-2.9999999990343262,"lift":0,"bound":7481.104702631217,"maxDistance":6920.335009141053},"wetCoarse":{"h":112.44000000040978,"lift":0,"bound":5879978.862622031,"maxDistance":5864910.378191682},"wetDetail":{"h":109.00000000030413,"lift":3.4399999351157833,"bound":7481.228910742061,"maxDistance":6920.455760501316},"spawnDistance":0,"spawnAlt":-3,"truckFit":true,"truckExit":true}
+exit=124
+
+Final replay of both scene suites and footprint suite PASS, 23 production controls. Scoped strict tsc 5.8.3 PASS. World integrity PASS 6 artifacts, 5382 records. Static map 1032 authored files. Local-terrain-surface tool limit 200 sec; terrain-stage-eligibility exit 124 (18 sec); no terminal PASS. Full candidate app, production, GPU, browser/player NOT VERIFIED.

@@ -1,6 +1,20 @@
 {
   "releases": [
     {
+      "version": "0.1.158-alpha",
+      "date": "2026-12-15",
+      "backend": [
+        "R228 and R229 validate the current mapped water footprint before publishing terrain cutouts during warmup and active rendering.",
+        "R230 clips same-grade pavement and junction fill against vehicle decks. Ground paths respect building footprints. Mesh, paint and collision use the surviving surfaces."
+      ],
+      "frontend": [
+        "Vehicle bridges follow mapped finishes. Narrow decks no longer receive automatic center stripes. Check Barrack Road, Eve Street, New Road and North Front Street from road level and above."
+      ],
+      "limitations": [
+        "Engineering candidate. Parcel dimensions, canal bank support, complete street traversal and player acceptance remain open."
+      ]
+    },
+    {
       "version": "0.1.157-alpha",
       "date": "2026-12-15",
       "backend": [

@@ -1,4 +1,6 @@
 /**
+ * R229 verifies malformed mapped masks fail before terrain publication and retry.
+ * KB artifacts/r229-admission-audit.md.
  * File: tests/scene-simulation-routing.ts — exclusive control routing and warmup parity.
  * CPU integration of actual advanceSceneSimulation, FixedStepClock, FloatingOrigin,
  * SceneDiagnostics, prewarmSceneTerrain with injected controller boundaries.
@@ -9,6 +11,8 @@
  * camera/rig origin delta, raw frame telemetry, and title/local warmup order.
  * Knowledge gameplay.md, planetary-continuity.md, quality-register.md; CHANGELOG R94.
  * R97: assert terrain capacity and admission telemetry from actual SceneDiagnostics.
+ * R228: warmup uses the same resident-water policy as frame presentation;
+ * artifacts/r228-handoff-audit.md.
  */
 import assert from 'node:assert/strict';
 import {cameraTerrainMetrics} from '../src/world/cameraTerrainMetrics.ts';
@@ -48,12 +52,28 @@ assert.equal(snap.terrainCacheCapacity,760);assert.equal(snap.terrainAdmissionDe
 assert.equal(snap.chunkBufferStats?.uniqueBytes,64);assert.equal(snap.chunkBufferStats?.peakBytes,128);
 assert.equal(snap.frameMs,20);assert.equal(snap.maxFrameMs,100);assert.equal(snap.flightDistanceM,12);assert.equal(snap.simulationSeconds,4/60);
 // Entry/teleport prewarming preserves local cutout and the distinct height references.
-const cutout={center:new THREE.Vector3(1,2,3),radius:289.2,up:new THREE.Vector3(0,0,1)};let expectLocal=true;
+const cutout:{center:THREE.Vector3;radius:number;up:THREE.Vector3;anchor:{latDeg:number;lonDeg:number};channelMask?:{texture:THREE.Texture;east:THREE.Vector3;south:THREE.Vector3;spanM:number}}={center:new THREE.Vector3(1,2,3),radius:289.2,up:new THREE.Vector3(0,0,1),anchor:{latDeg:17.5,lonDeg:-88.2}};let expectLocal=true;let expectMapped=true;
 const warm:Parameters<typeof prewarmSceneTerrain>[0]={origin,pipeline:{samplePhysicalTerrain:()=>{calls.push('sample');return {elevationMeters:5000,isLand:true};}},
  localEnv:{update:(f,o,c,demand)=>{assert.equal(f,geo);assert.equal(c,geo);assert.equal(o,origin);assert.deepEqual(demand,{reviewPatch:false,requirePhysicalSupport:true});calls.push('hydrate');return cameraTerrainMetrics(5002,{elevationMeters:5000,isLand:true});},getCutoutState:()=>{calls.push('cutout');return cutout;}},
- terrain:{syncRenderState:(_sun,_t,heights,center,radius,_urban,up)=>{assert.deepEqual(heights,{absoluteAltitudeM:5002,altitudeAglM:2});assert.equal(center,expectLocal?cutout.center:null);assert.equal(radius,expectLocal?cutout.radius:0);assert.equal(up,expectLocal?cutout.up:undefined);calls.push('render');},prewarmAround:(e,c,o)=>{assert.equal(e,ecef);assert.equal(c,camera);assert.equal(o,origin);calls.push('warm');}}};
+ terrain:{syncRenderState:(_sun,_t,heights,center,radius,_urban,up)=>{assert.deepEqual(heights,{absoluteAltitudeM:5002,altitudeAglM:2});assert.equal(center,expectLocal?cutout.center:null);assert.equal(radius,expectLocal?cutout.radius:0);assert.equal(up,expectLocal?cutout.up:undefined);assert.equal(_urban,expectMapped);calls.push('render');},prewarmAround:(e,c,o)=>{assert.equal(e,ecef);assert.equal(c,camera);assert.equal(o,origin);calls.push('warm');}}};
 prewarmSceneTerrain(warm,camera,geo,ecef,new THREE.Vector3(),0,true,true);assert.deepEqual(calls.splice(0),['hydrate','cutout','render','warm']);
-expectLocal=false;prewarmSceneTerrain(warm,camera,geo,ecef,new THREE.Vector3(),0,false,false);assert.deepEqual(calls.splice(0),['sample','render','warm']);assert.equal(camera.near,.22);
+// Warmup uses the same complete admission before suppressing coarse terrain.
+const badTexture=new THREE.Texture();
+try{
+ cutout.channelMask={texture:badTexture,east:new THREE.Vector3(1,0,0),south:new THREE.Vector3(0,1,0),spanM:0};
+ assert.throws(()=>prewarmSceneTerrain(warm,camera,geo,ecef,new THREE.Vector3(),0,true,true),/Invalid mapped ocean channel mask/);
+ assert.deepEqual(calls.splice(0),['hydrate','cutout'],'Rejected warmup published terrain state');
+}finally{delete cutout.channelMask;badTexture.dispose();}
+// Capacity overflow must be rejected before changing the shared cutout as well.
+const validRadius=cutout.radius;
+try{
+ cutout.radius=58_000;
+ assert.throws(()=>prewarmSceneTerrain(warm,camera,geo,ecef,new THREE.Vector3(),0,true,true),/Mapped ocean patch exceeds local disc capacity/);
+ assert.deepEqual(calls.splice(0),['hydrate','cutout']);
+}finally{cutout.radius=validRadius;}
+
+prewarmSceneTerrain(warm,camera,geo,ecef,new THREE.Vector3(),0,true,true);assert.deepEqual(calls.splice(0),['hydrate','cutout','render','warm']);
+expectLocal=false;expectMapped=false;prewarmSceneTerrain(warm,camera,geo,ecef,new THREE.Vector3(),0,false,false);assert.deepEqual(calls.splice(0),['sample','render','warm']);assert.equal(camera.near,.22);
 const source=fs.readFileSync('src/planet/earthSceneScript.ts','utf8');const frame=source.slice(source.indexOf('  update(): void {'),source.indexOf('  private pushLiveHudSnapshot'));
 assert.equal((frame.match(/advanceSceneSimulation\(/g)??[]).length,1);assert.ok(frame.indexOf('advanceSceneSimulation(')<frame.indexOf('this.worldPresentation.update('));
 console.log('Scene simulation routing PASS: 11 owner/pause/map/XR cases, ECEF rebase, raw diagnostic time, two entry warmup sequences and real scene wiring');

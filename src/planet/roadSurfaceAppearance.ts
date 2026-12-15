@@ -1,4 +1,5 @@
 /**
+ * R230 consumer chunkBridgeBuilder.ts. Tests tests/deck-grade-clip.ts and r230-audit.md.
  * File: src/planet/roadSurfaceAppearance.ts — evidence-based road finish policy.
  * L3 pure presentation selection; no geometry, friction, source mutation or IO.
  * Depends on worldRegistryTypes.ts; consumers chunkRoadBuilder.ts and
@@ -7,7 +8,7 @@
  * Unitless source surface tags; deterministic. Explicit unpaved tags only;
  * unknown/compound surfaces preserve legacy behavior. No inference from class.
  * Non-responsibilities: surveying finish, weather, junction transitions,
- * bridges, independent pedestrian paths, traction or pavement thickness.
+ * independent pedestrian paths, traction or pavement thickness.
  * Tests road-surface-appearance.ts; knowledge world-reconstruction.md;
  * CHANGELOG v0.1.42-alpha. Visual acceptance pending.
  */

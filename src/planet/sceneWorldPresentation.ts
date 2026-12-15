@@ -12,6 +12,11 @@
  * Reconcile one stable terrain revision before publishing the local cutout to terrain/ocean;
  * errors propagate. No global cross-component rollback or GPU/browser acceptance claim.
  * R96: forward the actual local patch geodetic up vector to coarse cutout.
+ * R229: sceneWaterHandoff.ts admits the complete mapped ocean frame before
+ * terrain publication; artifacts/r229-admission-audit.md.
+ * R228: select mapped water from the resident cutout owner, not a detached
+ * camera. Same policy as sceneTerrainWarmup.ts via urbanTerrainPolicy.ts.
+ * Tests scene-world-presentation.ts; artifacts/r228-handoff-audit.md.
  * Tests: tests/scene-world-presentation.ts, tests/free-flight-stage.ts; knowledge
  * planetary-continuity.md, unified-construction.md, quality-register.md; CHANGELOG R93–R95.
  * R178 physical camera near plane is independent of orbital clearance;
@@ -31,7 +36,7 @@ import type {AtmosphereSystem} from './atmosphereSystem.ts';
 import type {TerrainQuadtree} from './terrainQuadtree.ts';
 import type {OceanSystem} from './oceanSystem.ts';
 import {getGeodeticNormal} from '../geodesy/wgs84.ts';
-import {inBelizeCityTerrainRegion} from '../geospatial/urbanTerrainPolicy.ts';
+import {resolveSceneWaterHandoff} from './sceneWaterHandoff.ts';
 import {syncCameraNear} from './sceneCameraNear.ts';
 interface PresentationDependencies {
   localEnv:Pick<LocalEnvironment,'update'|'getCutoutState'>;
@@ -77,7 +82,7 @@ export class SceneWorldPresentation {
     truck.sync(origin,appMode!=='title'&&(requirePhysicalSupport||cameraMetrics.altitudeAglM<4500));
     truck.showHud(appMode==='playing'&&!inFreeFlight&&!frame.fullMapOpen&&!frame.drawerOpen);
     // A single published cutout coordinates local geometry and ocean handoff.
-    const cutout=localEnv.getCutoutState(),urbanWater=inBelizeCityTerrainRegion(geo.latDeg,geo.lonDeg);
+    const cutout=localEnv.getCutoutState(),urbanWater=resolveSceneWaterHandoff(cutout,geo);
     terrain.syncRenderState(atmosphere.sunDirection,elapsedSec,{absoluteAltitudeM:geo.altMeters,altitudeAglM:cameraMetrics.altitudeAglM},cutout.center,cutout.radius,urbanWater,cutout.up);
     terrain.updateStreaming(ecef,camera,origin);
     ocean.update(elapsedSec,geo,origin,atmosphere.sunDirection,geo.altMeters,cameraMetrics.isSubmerged,

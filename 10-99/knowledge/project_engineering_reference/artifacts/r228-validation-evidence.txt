@@ -1,0 +1,196 @@
+Cloudflare Workers Builds GET build de67935a-f5f8-4b30-a30c-44930340f849: stopped, success; created 2026-12-15T15:24:46.853Z, stopped 2026-12-15T15:32:40.951Z. GitHub branch engineering/smoke-remediation exact c9a4fa78079934b6526a3fc65f66ff43f6653850.
+Selected observed build log lines (returned logs page truncated; terminal and stage lines present):
+Executing user build command: npm run build:pages
+> 10-99@0.1.157-alpha build:pages
+> npm ci --no-audit --no-fund && npm run validate && node scripts/preparePagesRelease.mjs
+> 10-99@0.1.157-alpha validate
+> 10-99@0.1.157-alpha lint
+> tsc --noEmit
+> 10-99@0.1.157-alpha test:unit
+PASS 15890 nondegenerate upward triangles; 5 rejected dimensions
+Ocean patch standard material CPU contract PASS
+Ocean mapped medium and retirement integration PASS
+PASS 1040 polygon edge probes; 19 rejected cases; 3 retirement cases; first ring pitch <0.24 m
+PASS 10 mapped-medium source controls; 5 rim geometry controls (CPU only)
+> 10-99@0.1.157-alpha test:world
+Verified packaged world: 6 artifact files, 5382 chunk records; failures=0
+> 10-99@0.1.157-alpha test:geometry
+Scene world presentation PASS: six frames, high-camera actor and inspection routes, shared local physical snapshot, title and actor focus, shared cutout/medium, pause and real scene wiring
+Scene simulation routing PASS: 11 owner/pause/map/XR cases, ECEF rebase, raw diagnostic time, two entry warmup sequences and real scene wiring
+Actual off-center wall/door/window/foundation geometry and grade gate PASS
+> 10-99@0.1.157-alpha build
+Pages release checks PASS: {"name":"10-99","version":"0.1.157-alpha","commit":"c9a4fa78079934b6526a3fc65f66ff43f6653850","branch":"engineering/smoke-remediation","worldFiles":104,"worldManifestSha256":"a1cf73202d364beb3e5824bafd7a06a698b34f42471ac67dc1dba0c5c39b4137","productionFiles":194,"largestAssetBytes":13263717}
+Success: Build command completed
+Current Version ID: ac680b73-2e04-4b4b-bca3-424fff37ed39
+Success: Deploy command completed
+Active deployment created 2026-12-15T15:32:36.886548Z, 100% traffic, exact R227 commit. GitHub push workflows returned empty. No GPU/gameplay evidence from hosted build.
+
+Exact local baseline index tree 383d660b3653cb78eef3e86e724f917896a00987; worktree initially unchanged. Node 22.16.0, TS5.8.3; actual locked Three.js 0.186.1.
+
+--- baseline-scene-world-presentation.ts.log ---
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+false !== true
+
+    at Object.syncRenderState (file:///mnt/data/r227/vibecodetech-10-99-b3c577d/tests/scene-world-presentation.ts:33:249)
+    at SceneWorldPresentation.update (file:///mnt/data/r227/vibecodetech-10-99-b3c577d/src/planet/sceneWorldPresentation.ts:36:17)
+    at file:///mnt/data/r227/vibecodetech-10-99-b3c577d/tests/scene-world-presentation.ts:115:11
+    at ModuleJob.run (node:internal/modules/esm/module_job:274:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:644:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: 'strictEqual'
+}
+
+Node.js v22.16.0
+
+--- baseline-scene-simulation-routing.ts.log ---
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+false !== true
+
+    at Object.syncRenderState (file:///mnt/data/r227/vibecodetech-10-99-b3c577d/tests/scene-simulation-routing.ts:84:334)
+    at prewarmSceneTerrain (file:///mnt/data/r227/vibecodetech-10-99-b3c577d/src/planet/sceneTerrainWarmup.ts:12:13)
+    at file:///mnt/data/r227/vibecodetech-10-99-b3c577d/tests/scene-simulation-routing.ts:85:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:274:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:644:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: 'strictEqual'
+}
+
+Node.js v22.16.0
+
+--- scoped-tests.log ---
+=== tests/mapped-water-handoff.ts
+Mapped water handoff PASS: 58 controls, 10 rejected inputs
+=== tests/scene-world-presentation.ts
+Scene world presentation PASS: camera/patch boundary ownership, high-camera actor and inspection routes, shared local physical snapshot, title and actor focus, shared cutout/medium, pause and real scene wiring
+=== tests/scene-simulation-routing.ts
+Scene simulation routing PASS: 11 owner/pause/map/XR cases, ECEF rebase, raw diagnostic time, two entry warmup sequences and real scene wiring
+=== tests/ocean-patch-material.ts
+Ocean patch standard material CPU contract PASS
+Ocean mapped medium and retirement integration PASS
+=== tests/ocean-patch-topology.ts
+PASS 15890 nondegenerate upward triangles; 5 rejected dimensions
+=== tests/ocean-patch-footprint.ts
+PASS 1040 polygon edge probes; 19 rejected cases; 3 retirement cases; first ring pitch <0.24 m
+=== tests/ocean-patch-shader.ts
+PASS 8 source composition controls; 12 missing or duplicate anchors rejected
+PASS 10 mapped-medium source controls; 5 rim geometry controls (CPU only)
+=== tests/free-flight-stage.ts
+{"status":"PASS","controlled":[{"lat":-80,"lon":-170,"bed":-103,"stage":null,"altitude":-100.8,"agl":2.200000000000003,"submerged":false,"fog":0.000135,"oceanUnderwater":0,"nearM":0.22},{"lat":-80,"lon":-170,"bed":-103,"stage":-100,"altitude":-101,"agl":2,"submerged":true,"fog":0.022,"oceanUnderwater":1,"nearM":0.22},{"lat":-40,"lon":-90,"bed":-6,"stage":null,"altitude":-3.8,"agl":2.2,"submerged":false,"fog":0.000135,"oceanUnderwater":0,"nearM":0.22},{"lat":-40,"lon":-90,"bed":-6,"stage":-3,"altitude":-4,"agl":2,"submerged":true,"fog":0.022,"oceanUnderwater":1,"nearM":0.22},{"lat":0,"lon":-10,"bed":-3,"stage":null,"altitude":-0.7999999999999998,"agl":2.2,"submerged":false,"fog":0.000135,"oceanUnderwater":0,"nearM":0.22},{"lat":0,"lon":-10,"bed":-3,"stage":0,"altitude":-1,"agl":2,"submerged":true,"fog":0.022,"oceanUnderwater":1,"nearM":0.22},{"lat":40,"lon":70,"bed":97,"stage":null,"altitude":99.2,"agl":2.200000000000003,"submerged":false,"fog":0.000135,"oceanUnderwater":0,"nearM":0.22},{"lat":40,"lon":70,"bed":97,"stage":100,"altitude":99,"agl":2,"submerged":true,"fog":0.022,"oceanUnderwater":1,"nearM":0.22},{"lat":80,"lon":150,"bed":997,"stage":null,"altitude":999.2,"agl":2.2000000000000455,"submerged":false,"fog":0.0001349925525211866,"oceanUnderwater":0,"nearM":0.22},{"lat":80,"lon":150,"bed":997,"stage":1000,"altitude":999,"agl":2,"submerged":true,"fog":0.022,"oceanUnderwater":1,"nearM":0.22}],"negativeControls":8,"archive":{"samples":121,"wetCount":70,"dryCount":51,"lat":17.150756,"lon":-89.0653985,"bed":109.23738796890493,"stage":112.67738796890494,"altitude":110.95738796890492,"fog":0.022}}
+=== tests/terrain-screen-detail.ts
+PASS projection 480/30/250
+PASS projection 480/30/1000
+PASS projection 480/30/1362365
+PASS projection 480/60/250
+PASS projection 480/60/1000
+PASS projection 480/60/1362365
+PASS projection 480/90/250
+PASS projection 480/90/1000
+PASS projection 480/90/1362365
+PASS projection 960/30/250
+PASS projection 960/30/1000
+PASS projection 960/30/1362365
+PASS projection 960/60/250
+PASS projection 960/60/1000
+PASS projection 960/60/1362365
+PASS projection 960/90/250
+PASS projection 960/90/1000
+PASS projection 960/90/1362365
+PASS projection 1080/30/250
+PASS projection 1080/30/1000
+PASS projection 1080/30/1362365
+PASS projection 1080/60/250
+PASS projection 1080/60/1000
+PASS projection 1080/60/1362365
+PASS projection 1080/90/250
+PASS projection 1080/90/1000
+PASS projection 1080/90/1362365
+PASS projection 2160/30/250
+PASS projection 2160/30/1000
+PASS projection 2160/30/1362365
+PASS projection 2160/60/250
+PASS projection 2160/60/1000
+PASS projection 2160/60/1362365
+PASS projection 2160/90/250
+PASS projection 2160/90/1000
+PASS projection 2160/90/1362365
+PASS recorded 960px view requests detail earlier
+PASS resolution responds to real pixel count
+PASS narrow FOV refines earlier
+PASS hysteresis and merge
+PASS children halve projected pitch
+PASS zero distance refines
+PASS zero-height framebuffer preserves previous height
+PASS restored framebuffer adopts new height
+PASS invalid framebuffer height
+PASS invalid framebuffer height
+PASS invalid framebuffer height
+PASS invalid framebuffer height
+PASS invalid framebuffer height
+PASS invalid framebuffer height
+PASS bad projection
+PASS bad projection
+PASS bad projection
+PASS bad projection
+PASS bad pitch
+PASS bad pitch
+PASS bad pitch
+PASS bad pitch
+PASS bad pitch
+PASS uniform marine coral_reef
+PASS uniform marine continental_shelf
+PASS uniform marine abyssal_ocean
+PASS uniform marine ocean_trench
+PASS preserve dry
+PASS preserve mapped river
+PASS preserve elevated lake
+PASS preserve ice
+PASS invalid stage
+PASS invalid retained color
+{"suite":"R180 screen detail and marine palette","checks":69,"status":"PASS"}
+
+--- local-frame-terrain.log ---
+
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'three-mesh-bvh' imported from /mnt/data/r227/vibecodetech-10-99-b3c577d/src/planet/localTerrainSurface.ts
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:256:9)
+    at packageResolve (node:internal/modules/esm/resolve:768:81)
+    at moduleResolve (node:internal/modules/esm/resolve:854:18)
+    at defaultResolve (node:internal/modules/esm/resolve:984:11)
+    at nextResolve (node:internal/modules/esm/hooks:748:28)
+    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)
+    at handleMessage (node:internal/modules/esm/worker:199:24)
+    at checkForMessages (node:internal/modules/esm/worker:141:28)
+    at process.<anonymous> (node:internal/modules/esm/worker:160:5)
+    at process.emit (node:events:518:28) {
+  code: 'ERR_MODULE_NOT_FOUND'
+}
+
+Node.js v22.16.0
+
+--- terrain-entry-warmup.log ---
+{"suite":"R188 terrain entry warmup","cases":8,"optionalEntryBuilds":0,"normalBuilds":192,"refinedCases":8,"relocations":8,"flushRecoveries":8,"status":"PASS"}
+
+--- map.log ---
+Wrote 10-99/knowledge/project_engineering_reference/artifacts/generated-file-map.md for 1031 authored files.
+
+Pure policy strict tsc PASS (exit 0); world artifact validation PASS (6 files, 5382 records); release version PASS 0.1.157-alpha. Static import scan: 332 runtime repository modules; three and three-mesh-bvh external static dependencies. No GPU/owner or full candidate build.
