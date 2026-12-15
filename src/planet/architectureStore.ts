@@ -1,16 +1,23 @@
 /**
  * File: src/planet/architectureStore.ts — persistent local construction store.
  * Owns one IndexedDB connection per worker job, no GPU or RAM eviction.
- * Depends on architectureAsset.ts, ../world/narcoIndexedDb.ts and Web Crypto.
- * Consumer architectureBake.ts. Public digest, checkedPacket and openArchitectureStore.
+ * Depends on architectureAsset.ts, architecturePacketShape.ts, architectureMeshFinite.ts,
+ * ../world/narcoIndexedDb.ts and Web Crypto.
+ * Consumers architectureBake.ts, architectureArchive.ts and scripts/bakeArchitecture.ts.
+ * Public digest, packetChecksum, checkedPacket, openArchitectureStore, stored types.
  * Binary32 mesh bytes, unprojected local metres and unchanged collision metadata.
  * Content-addressed inputs; checksum detects corruption, not malicious authors.
  * Atomic packet writes. Browser quota, clearing or eviction can remove local
  * copies. Persistence errors propagate to the bake's explicit rebuild path.
- * Implemented R210. tests/architecture-stream.ts, r211-release-audit.md, CHANGELOG.md.
+ * Implemented R210; R216 checks packet shape before hashing or cache admission.
+ * tests/architecture-stream.ts, tests/architecture-cache-admission.ts;
+ * R217 validates finite attributes before hashing; tests/architecture-finite-admission.ts.
+ * r211-release-audit.md, r216-cache-admission-audit.md, r217-release-audit.md, CHANGELOG.md.
  */
 import {sha256HexBrowser} from '../world/narcoIndexedDb.ts';
 import {packetBuffers,type ArchitecturePacket} from './architectureAsset.ts';
+import {hasArchitecturePacketShape} from './architecturePacketShape.ts';
+import {hasFiniteArchitectureMesh} from './architectureMeshFinite.ts';
 
 // The input pipeline accepts finite canonical world JSON. Hash byte arrays
 // separately so the vertex arrays never become multi-megabyte JSON strings.
@@ -25,6 +32,12 @@ export type StoredPacket={key:string;checksum:string;packet:ArchitecturePacket};
 // Include channel membership in addition to byte hashes. Missing and swapped
 // channels must never redirect intact geometry into a different material.
 export async function packetChecksum(key:string,packet:ArchitecturePacket){
+ // A matching digest is not proof of a valid schema. Reject before hashing,
+ // so both local and archived reads enter the existing per-owner rebuild path.
+ // Valid packet byte ordering and historical checksum identity remain unchanged.
+ if(!hasArchitecturePacketShape(packet))throw Error('Invalid architecture packet shape');
+ // Hash identity alone cannot make NaN or infinity usable by the renderer.
+ if(!hasFiniteArchitectureMesh(packet))throw Error('Nonfinite architecture mesh');
  const bytes=await Promise.all(packetBuffers(packet).map(sha256HexBrowser));
  if(bytes.some(hash=>!hash))throw Error('Missing architecture digest');
  const layout=Object.entries(packet.meshes).map(([name,m])=>[name,m?Object.keys(m):null]);

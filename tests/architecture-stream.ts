@@ -5,15 +5,21 @@
  * architectureBake,architectureStore,architectureStream,chunkBuildingBuilder,
  * spawnPreparation}.ts, src/world/worldRegistryTypes.ts and structuredClone.
  * Called by scripts/validateGeometry.mjs; calls architecture-stream-overlap.ts
- * architecture-worker-lifecycle.ts and architecture-result-owners.ts.
+ * architecture-worker-lifecycle.ts, architecture-result-owners.ts,
+ * architecture-packet-shape.ts, architecture-cache-admission.ts; uses architecture-packet-fixture.ts and
+ * architecturePacketShape.ts for real packet structure checks.
  * WGS84 degrees, ASL/local metres.
  * Seeded input, checksum and publication assertions throw on regressions.
  * CPU validation only. See r211-release-audit.md, r212-stream-overlap-audit.md,
- * r213-worker-lifecycle-audit.md, r214-release-audit.md and CHANGELOG.md.
+ * r213-worker-lifecycle-audit.md, r214-release-audit.md,
+ * r215-packet-shape-audit.md, r217-release-audit.md and CHANGELOG.md.
+ * R217 registers architecture-finite-admission.ts.
  */
 import assert from 'node:assert/strict';
 import {demandCell,detailMask} from '../src/planet/architectureDemand.ts';
 import {pack,unpack} from '../src/planet/architectureAsset.ts';
+import {hasArchitecturePacketShape} from '../src/planet/architecturePacketShape.ts';
+import {emptyArchitecturePacket} from './architecture-packet-fixture.ts';
 import {ArchitectureStream} from '../src/planet/architectureStream.ts';
 import {bakeArchitecture} from '../src/planet/architectureBake.ts';
 import {packetChecksum,checkedPacket,type StoredPacket} from '../src/planet/architectureStore.ts';
@@ -54,6 +60,8 @@ for(const [lat,lon] of [[17.5,-88.2],[-33,151],[51,-.5]]){
  // Persist geometry and collision as one unit. Reject stale keys, metadata
  // tampering and changed vertex bytes. Projection must not mutate the packet.
  const packet=pack(near),key='fixture';
+ // Real builder output must satisfy the shared worker admission shape.
+ assert.equal(hasArchitecturePacketShape(packet),true);
  const saved={key,packet,checksum:await packetChecksum(key,packet)};
  const decoded=unpack(await checkedPacket(key,structuredClone(saved)));
  assert.deepEqual(pack(decoded),packet);
@@ -89,13 +97,14 @@ assert.equal(store.size,3);
 // A stale reply from a superseded or reversed movement must not become active.
 const originalWorker=Reflect.get(globalThis,'Worker');
 const workers:MockWorker[]=[];
+const mockPacket=emptyArchitecturePacket();
 class MockWorker{
  onmessage!:(e:unknown)=>void;
  terminated=false;
  constructor(){workers.push(this);}
  postMessage(){}
  terminate(){this.terminated=true;}
- respond(){this.onmessage({data:{result:{packets:new Map(),hits:0,writes:0}}});}
+ respond(){this.onmessage({data:{result:{packets:new Map([[chunk.id,mockPacket]]),hits:0,writes:0,archives:0}}});}
 }
 Reflect.set(globalThis,'Worker',MockWorker);
 try{
@@ -106,6 +115,8 @@ try{
  workers[0].respond();workers[1].respond();await Promise.all([first,second]);
  const current=stream.resolve([chunk],1,17.51,-88.2,true);
  assert.equal(current.masks.get(chunk.id),'0');
+ // The new destination must actually admit the valid worker packet.
+ assert.equal(current.packets.get(chunk.id),mockPacket);
  assert.notEqual(stream.resolve([chunk],2,17.51,-88.2,false),current);
  const near=stream.resolve([chunk],2,17.502,-88.2,true);
  assert.equal(near.masks.get(chunk.id),'1');
@@ -149,3 +160,12 @@ await import('./architecture-worker-lifecycle.ts');
 
 // Verify complete requested-owner admission before changing a packet plan.
 await import('./architecture-result-owners.ts');
+
+// Test structural rejection before any shared plan publication.
+await import('./architecture-packet-shape.ts');
+
+// Validate persistent cache admission without changing valid legacy digests.
+await import('./architecture-cache-admission.ts');
+
+// Reject nonfinite numeric attributes before transfer or cache admission.
+await import('./architecture-finite-admission.ts');

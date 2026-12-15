@@ -4,13 +4,15 @@
  * geometry, persistence or actual browser scheduling. Depends on node:assert/strict,
  * architectureStream.ts, architectureAsset.ts (type), worldRegistryTypes.ts (type).
  * Consumer tests/architecture-stream.ts. Units: WGS84 degrees, monotonic ms.
- * Tests the real stream state machine with mock delivery; opaque packet identity
- * markers are not valid geometry. Restores globals and clears all worker timers.
- * R213 candidate; knowledge r213-worker-lifecycle-audit.md, CHANGELOG.md.
+ * Tests the real stream state machine with mock delivery; structural packet
+ * fixtures from architecture-packet-fixture.ts do not prove physical geometry. Restores globals and clears all worker timers.
+ * R213 candidate; R215 fixture migration; knowledge r213-worker-lifecycle-audit.md,
+ * r215-packet-shape-audit.md, r217-release-audit.md, CHANGELOG.md.
+ * R217 additionally measures the post-validation deadline boundary.
  */
 import assert from 'node:assert/strict';
 import {ArchitectureStream} from '../src/planet/architectureStream.ts';
-import type {ArchitecturePacket} from '../src/planet/architectureAsset.ts';
+import {emptyArchitecturePacket} from './architecture-packet-fixture.ts';
 import type {NarcoChunkData} from '../src/world/worldRegistryTypes.ts';
 
 const chunk:NarcoChunkData={id:'owner',row:0,col:0,
@@ -19,9 +21,9 @@ const chunk:NarcoChunkData={id:'owner',row:0,col:0,
  roofShape:'flat',heightEvidence:{source:'osm_levels_estimate',value:'2'},
  footprint:[[.005,.005],[.0051,.005],[.0051,.0051],[.005,.0051]]}]};
 const source=[chunk];
-// Only reference ownership is observed; do not pass this marker to unpack().
-const marker={} as ArchitecturePacket;
-let now=100,constructorCost=0,postCost=0,checks=0;
+// Only packet identity is observed; shape-valid but empty synthetic fixture.
+const marker=emptyArchitecturePacket();
+let now=100,constructorCost=0,postCost=0,replyReadCost=0,checks=0;
 const workers:WorkerMock[]=[];
 class WorkerMock{
  onmessage!:(e:unknown)=>void;
@@ -45,7 +47,7 @@ const last=()=>workers.at(-1)!;
 // Use the real timer implementation, but deliver a queued message before the
 // timer task. Simulated monotonic time makes the blocked-main-thread race exact.
 Object.defineProperty(globalThis,'Worker',{configurable:true,writable:true,value:WorkerMock});
-Object.defineProperty(globalThis,'performance',{configurable:true,writable:true,value:{now:()=>now}});
+Object.defineProperty(globalThis,'performance',{configurable:true,writable:true,value:{now:()=>{const current=now;now+=replyReadCost;return current;}}});
 try{
  for(const elapsed of [0,34999,35000,35001,70000]){
   const stream=new ArchitectureStream();
@@ -71,6 +73,17 @@ try{
    eq(stream.resolve(source,1,.005,.005,true).packets.get(chunk.id),startup+posting<35000?marker:undefined);
    eq(worker.terminated,true);
   }finally{stream.clear();constructorCost=0;postCost=0;}
+ }
+ // Simulate time consumed during reply validation. A reply initially inside
+ // budget is not admitted if validation itself crosses the absolute deadline.
+ for(const [elapsed,cost,admitted] of [[34998,1,true],[34999,1,false],[34999,0,true]] as const){
+  const stream=new ArchitectureStream();
+  try{
+   const pending=stream.prepare(source,1,.005,.005);const worker=last();
+   now+=elapsed;replyReadCost=cost;worker.respond();replyReadCost=0;await pending;
+   eq(stream.resolve(source,1,.005,.005,true).packets.get(chunk.id),admitted?marker:undefined);
+   eq(worker.terminated,true);
+  }finally{replyReadCost=0;stream.clear();}
  }
  // Superseding a destination with an already active plan must retire the old
  // ticket before its resolved cancellation promise can write a stale ready plan.

@@ -1,0 +1,160 @@
+R217 fresh local scoped evidence. Baseline finite and deadline cases exit 1; separate cache reproduction returned true for nonfinite packet. Final six suites exit 0. Strict tsc exit 0 if log empty; Node 22.16.0, tsc 5.8.3, test-only adapters. Full checkout DNS failed; actual GPU, pinned application, browser, and real data NOT RUN.
+
+=== finite-before.log ===
+(node:1880) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+true !== false
+
+    at file:///tmp/r217/scoped-replay/tests/architecture-finite-admission.ts:33:10
+    at ModuleJob.run (node:internal/modules/esm/module_job:274:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:644:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: true,
+  expected: false,
+  operator: 'strictEqual'
+}
+
+Node.js v22.16.0
+
+=== deadline-before.log ===
+(node:1957) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ARCHITECTURE_READY {"ms":0,"chunks":1,"hits":1,"archives":0,"writes":0}
+ARCHITECTURE_READY {"ms":34999,"chunks":1,"hits":1,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Architecture worker deadline
+Architecture worker unavailable, using local builder Architecture worker deadline
+Architecture worker unavailable, using local builder Architecture worker deadline
+Architecture worker unavailable, using local builder Architecture worker deadline
+Architecture worker unavailable, using local builder Architecture worker deadline
+ARCHITECTURE_READY {"ms":34999,"chunks":1,"hits":1,"archives":0,"writes":0}
+ARCHITECTURE_READY {"ms":34999,"chunks":1,"hits":1,"archives":0,"writes":0}
+ARCHITECTURE_READY {"ms":35000,"chunks":1,"hits":1,"archives":0,"writes":0}
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ {
++   meshes: {
++     accentPainted: null,
++     concreteSteps: null,
++     doorsTrim: null,
++     interiorFloors: null,
++     interiorGlass: null,
++     roofs: null,
++     walls: null,
++     windows: null
++   },
++   records: {
++     colliders: [],
++     entryDoors: [],
++     inspectRecords: [],
++     interiorBarriers: [],
++     interiorStrips: [],
++     nameSigns: []
++   }
++ }
+- undefined
+
+    at eq (file:///tmp/r217/scoped-replay/tests/architecture-worker-lifecycle.ts:45:53)
+    at file:///tmp/r217/scoped-replay/tests/architecture-worker-lifecycle.ts:84:4 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: {
+    meshes: {
+      walls: null,
+      roofs: null,
+      windows: null,
+      doorsTrim: null,
+      accentPainted: null,
+      concreteSteps: null,
+      interiorFloors: null,
+      interiorGlass: null
+    },
+    records: {
+      entryDoors: [],
+      interiorBarriers: [],
+      interiorStrips: [],
+      inspectRecords: [],
+      nameSigns: [],
+      colliders: []
+    }
+  },
+  expected: undefined,
+  operator: 'strictEqual'
+}
+
+Node.js v22.16.0
+
+=== final-architecture-stream-overlap.log ===
+(node:1970) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ARCHITECTURE_READY {"ms":0.26522900000000504,"chunks":1,"hits":0,"archives":0,"writes":0}
+ARCHITECTURE_READY {"ms":0.08612000000000819,"chunks":1,"hits":0,"archives":0,"writes":0}
+ARCHITECTURE_OVERLAP_PASS {"explicit":10,"legacyMismatches":4,"seam":100000,"ordinary":100000,"lifecycle":28}
+
+=== final-architecture-worker-lifecycle.log ===
+(node:1982) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ARCHITECTURE_READY {"ms":0,"chunks":1,"hits":1,"archives":0,"writes":0}
+ARCHITECTURE_READY {"ms":34999,"chunks":1,"hits":1,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Architecture worker deadline
+Architecture worker unavailable, using local builder Architecture worker deadline
+Architecture worker unavailable, using local builder Architecture worker deadline
+Architecture worker unavailable, using local builder Architecture worker deadline
+Architecture worker unavailable, using local builder Architecture worker deadline
+ARCHITECTURE_READY {"ms":34999,"chunks":1,"hits":1,"archives":0,"writes":0}
+ARCHITECTURE_READY {"ms":35000,"chunks":1,"hits":1,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Architecture worker deadline
+ARCHITECTURE_READY {"ms":34999,"chunks":1,"hits":1,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder fixture failure
+ARCHITECTURE_WORKER_LIFECYCLE_PASS {"checks":46}
+
+=== final-architecture-result-owners.log ===
+(node:1994) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ARCHITECTURE_READY {"ms":0.5457509999999957,"chunks":2,"hits":0,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+ARCHITECTURE_READY {"ms":0.03924899999999809,"chunks":2,"hits":0,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+ARCHITECTURE_READY {"ms":0.02999499999999955,"chunks":2,"hits":0,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+ARCHITECTURE_READY {"ms":0.14831299999998748,"chunks":2,"hits":0,"archives":0,"writes":0}
+ARCHITECTURE_READY {"ms":0.03512200000000121,"chunks":1,"hits":0,"archives":0,"writes":0}
+ARCHITECTURE_RESULT_OWNERS_PASS {"checks":80}
+
+=== final-architecture-packet-shape.log ===
+(node:2006) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ARCHITECTURE_PACKET_SHAPE_PASS {"checks":61}
+
+=== final-architecture-cache-admission.log ===
+(node:2018) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ARCHITECTURE_CACHE_ADMISSION_PASS {"checks":69,"malformed":26}
+
+=== final-architecture-finite-admission.log ===
+(node:2030) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ARCHITECTURE_FINITE_ADMISSION_PASS {"checks":27}
+
+=== typecheck.log ===
+

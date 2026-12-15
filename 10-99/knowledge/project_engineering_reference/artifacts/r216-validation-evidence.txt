@@ -1,0 +1,87 @@
+Exact R214 store Git blob: 1e6d272e347ca665b43011fe909d8ec867610064
+Baseline failure (exit 1):
+(node:1127) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Missing expected rejection.
+    at async file:///mnt/data/10-99_R216_uncommitted/scoped-replay/tests/architecture-cache-admission.ts:58:2 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: undefined,
+  expected: /Invalid architecture packet shape/,
+  operator: 'rejects'
+}
+
+Node.js v22.16.0
+
+Fresh scoped tests:
+(node:1248) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ARCHITECTURE_CACHE_ADMISSION_PASS {"checks":69,"malformed":26}
+
+(node:1236) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ARCHITECTURE_PACKET_SHAPE_PASS {"checks":61}
+
+(node:1224) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ARCHITECTURE_READY {"ms":0.7092770000000002,"chunks":2,"hits":0,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+ARCHITECTURE_READY {"ms":0.03797700000001214,"chunks":2,"hits":0,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+ARCHITECTURE_READY {"ms":0.02803199999999606,"chunks":2,"hits":0,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+ARCHITECTURE_READY {"ms":0.030205000000009363,"chunks":2,"hits":0,"archives":0,"writes":0}
+ARCHITECTURE_READY {"ms":0.02216299999999194,"chunks":1,"hits":0,"archives":0,"writes":0}
+ARCHITECTURE_RESULT_OWNERS_PASS {"checks":80}
+
+(node:1200) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ARCHITECTURE_READY {"ms":0.1719489999999979,"chunks":1,"hits":0,"archives":0,"writes":0}
+ARCHITECTURE_READY {"ms":0.0803499999999957,"chunks":1,"hits":0,"archives":0,"writes":0}
+ARCHITECTURE_OVERLAP_PASS {"explicit":10,"legacyMismatches":4,"seam":100000,"ordinary":100000,"lifecycle":28}
+
+(node:1212) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ARCHITECTURE_READY {"ms":0,"chunks":1,"hits":1,"archives":0,"writes":0}
+ARCHITECTURE_READY {"ms":34999,"chunks":1,"hits":1,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Architecture worker deadline
+Architecture worker unavailable, using local builder Architecture worker deadline
+Architecture worker unavailable, using local builder Architecture worker deadline
+Architecture worker unavailable, using local builder Architecture worker deadline
+Architecture worker unavailable, using local builder Architecture worker deadline
+ARCHITECTURE_READY {"ms":34999,"chunks":1,"hits":1,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder fixture failure
+ARCHITECTURE_WORKER_LIFECYCLE_PASS {"checks":40}
+
+
+Scoped strict tsc 5.8.3: no diagnostics. Node 22.16.0 native type stripping. Three import adapter throws on actual geometry; exact SHA-256 excerpt uses Node Web Crypto; test-only source/registry types from R215. Full pinned tests/build not run.
+
+Candidate source blob identities:
+src/planet/architectureAsset.ts 2eb5ad41084e831f85c9c5baa593bef1069488ba
+src/planet/architecturePacketShape.ts b74ccb8b669433bdc75a205ba5421e7fb768bc6e
+src/planet/architectureResultOwners.ts 59376d043a5f258927b0f42703ee5bf4a5a4caf5
+src/planet/architectureStream.ts e897cc8b83638773f720b243e70996b4d3b75cbd
+tests/architecture-packet-fixture.ts db9f79ed5021ef299d9ed55574c29b5f38bac485
+tests/architecture-packet-shape.ts 0a4830bf91576d215431c2ec6ae1f7bc0f5c2459
+tests/architecture-result-owners.ts 9feca28b154ce896e0467f6283a8649d6bb003fd
+tests/architecture-stream-overlap.ts 17f0cf8efaf5db3c4e7e088f25a7ae596580ee00
+tests/architecture-stream.ts 94a99097e2e5c91e368e0caaaf3db9c8b45abbac
+tests/architecture-worker-lifecycle.ts a7cc9dd41a570c393ada320e094c6db3081f52cf
+src/planet/architectureStore.ts e9ed44160fff9b5c7322b5c45bd21ec986a9e39e
+tests/architecture-cache-admission.ts b5767a18ecb7d1cdb0ff919cdcb782da53c16c0e
+Applied 23 files; full register preserved; no commit made.
+INSTALLER_PASS exact source blobs 12/12; source patch apply-check; dirty checkout rejected; optimized Python rejected; both register generations byte-preserved; HEAD unchanged. Synthetic KB baseline only.
+
+R216 automation lookup returned 404; no duplicate timer created. GitHub branch head verified unchanged; R214 deployment evidence carried forward from R215.

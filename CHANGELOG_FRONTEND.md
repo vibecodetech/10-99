@@ -2,6 +2,13 @@
 
 Companion to [overall release history](CHANGELOG.md) and [backend/engine changelog](CHANGELOG_BACKEND.md). Record only actual shipped or staged changes to playable world assets, rendering, controls, UI, character, vehicles, collision, streaming behavior or other observable mechanics. Each new entry must identify status (staged, deployed, runtime verified, owner accepted), actual affected locations/mechanics and reproducible smoke steps where applicable. Backend-only work must be explicitly labeled, never described as a new visual fix.
 
+## [0.1.154-alpha] — 2026-12-14 (R215–R217)
+
+- Invalid architecture packets now fall back to the existing reconstruction path instead of being accepted into a streaming plan. Player coordinates, building geometry, permanent collision assets and controls are unchanged.
+- Fresh scoped regressions passed 200,000 angular comparisons, 10 explicit boundary controls, 28 seam checks, 46 deadline checks, 80 owner checks, 61 shape checks, 69 cache checks and 27 finite-attribute checks; scoped strict TypeScript passed with test adapters. Full pinned application, production build and actual browser/GPU/IndexedDB gameplay were not executed locally; mandatory hosted validation remains unchanged.
+- No verified loading-time, FPS or visual improvement; semantic record validation, under-60-second entry, physical accuracy and owner acceptance remain open. R214 is the last independently confirmed hosted release at preparation.
+- [Release audit](10-99/knowledge/project_engineering_reference/artifacts/r217-release-audit.md).
+
 ## [0.1.153-alpha] — 2026-12-14 (R212–R214)
 
 - The streaming policy preserves existing detail during within-overlap seam crossings and rejects expired or misrouted worker results. Player coordinates, geometry, collision assets and controls are unchanged.

@@ -15,6 +15,10 @@
  * Knowledge r211-release-audit.md, r212-stream-overlap-audit.md,
  * r213-worker-lifecycle-audit.md, r214-release-audit.md, CHANGELOG.md.
  * R214 validates complete worker owner coverage before modifying a plan.
+ * R215 adds structural packet admission through architectureResultOwners.ts.
+ * Tests: tests/architecture-packet-shape.ts, tests/architecture-result-owners.ts;
+ * knowledge r215-packet-shape-audit.md. R217 rechecks deadline after numeric admission;
+ * tests/architecture-worker-lifecycle.ts, knowledge r217-release-audit.md.
  */
 import {narcoElevationGrid} from '../world/narcoElevationGrid.ts';
 import {narcoHydrology} from '../world/narcoHydrology.ts';
@@ -150,7 +154,10 @@ export class ArchitectureStream{
     // Use the monotonic deadline, not timer dispatch order, for packet admission.
     if(performance.now()>=deadline){failed('Architecture worker deadline');return;}
     const result=e.data?.result;
-    if(!result||!matchesArchitectureOwners(expected,result.packets)){failed(e.data?.error??'Invalid architecture result owners');return;}
+    if(!result||!matchesArchitectureOwners(expected,result.packets)){failed(e.data?.error??'Invalid architecture result owners or packet shape');return;}
+    // Numeric validation traverses vertex buffers; admission must still be
+    // within the original deadline after that work.
+    if(performance.now()>=deadline){failed('Architecture worker deadline');return;}
     // Admit the complete batch atomically; invalid batches leave retained
     // packets untouched and missing detail uses the existing local builder.
     for(const [id,packet] of result.packets)plan.packets.set(id,packet);

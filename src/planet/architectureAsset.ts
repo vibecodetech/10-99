@@ -1,18 +1,19 @@
 /**
  * File: src/planet/architectureAsset.ts — native unprojected building packets.
  * Transfers geometry and matching physical records together. No scene ownership,
- * terrain decisions, IO or door pose storage. Depends on three and types from
- * chunkBuildingBuilder.ts. Consumers architectureBake.ts, chunkGpuCandidate.ts,
+ * terrain decisions, IO or door pose storage. Depends on three,
+ * architecturePacketShape.ts (shared mesh channels) and chunkBuildingBuilder.ts (type). Consumers architectureBake.ts, chunkGpuCandidate.ts,
  * architectureStore.ts and architecture.worker.ts. Public pack/unpack, packetBuffers.
  * Local metres, unit normals, UV and RGB. Preserves typed array bits. Each
  * decode owns fresh arrays because live geodetic projection mutates positions.
  * Invalid attribute layouts throw. Static building meshes only, no instances.
- * Implemented R210. tests/architecture-stream.ts, r211-release-audit.md, CHANGELOG.md.
+ * Implemented R210; R215 shares the transfer schema, no byte layout change.
+ * tests/architecture-stream.ts, r211-release-audit.md, r215-packet-shape-audit.md, CHANGELOG.md.
  */
 import {BufferGeometry,BufferAttribute} from 'three';
 import type {ChunkBuildingGeometries} from './chunkBuildingBuilder.ts';
 
-const channels=['walls','roofs','windows','doorsTrim','accentPainted','concreteSteps','interiorFloors','interiorGlass'] as const;
+import {ARCHITECTURE_MESH_CHANNELS as channels} from './architecturePacketShape.ts';
 type Channel=typeof channels[number];
 type Attributes={position:Float32Array;normal:Float32Array;uv:Float32Array;color?:Float32Array};
 export type ArchitecturePacket={

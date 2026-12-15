@@ -2,6 +2,14 @@
 
 Companion to [overall release history](CHANGELOG.md) and [player-visible changelog](CHANGELOG_FRONTEND.md). This ledger includes offline construction, native engine, simulation, persistence, networking and validation changes. Internal improvements do not establish visual or physical acceptance. Staged entries are not deployed.
 
+## [0.1.154-alpha] — 2026-12-14 (R215–R217)
+
+- R215–R216 enforce exact structural packet admission for workers and persistent checksums, preserving valid historical digest ordering and the native per-owner rebuild path.
+- R217 rejects nonfinite Float32 mesh attributes at both admission boundaries and rechecks the absolute worker deadline after validation; no coordinate or source mutation.
+- Fresh scoped regressions passed 200,000 angular comparisons, 10 explicit boundary controls, 28 seam checks, 46 deadline checks, 80 owner checks, 61 shape checks, 69 cache checks and 27 finite-attribute checks; scoped strict TypeScript passed with test adapters. Full pinned application, production build and actual browser/GPU/IndexedDB gameplay were not executed locally; mandatory hosted validation remains unchanged.
+- No verified loading-time, FPS or visual improvement; semantic record validation, under-60-second entry, physical accuracy and owner acceptance remain open. R214 is the last independently confirmed hosted release at preparation.
+- [Release audit](10-99/knowledge/project_engineering_reference/artifacts/r217-release-audit.md).
+
 ## [0.1.153-alpha] — 2026-12-14 (R212–R214)
 
 - R212 uses periodic longitude separation for the shared architecture overlap guard. R213 enforces the existing absolute monotonic worker deadline and retires superseded destination tickets before cancellation or claim.

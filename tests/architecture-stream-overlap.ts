@@ -6,10 +6,12 @@
  * Consumer tests/architecture-stream.ts (geometry runner). WGS84 degrees.
  * Mock worker tests retention, reversal, late messages, completion and fallback.
  * No GPU, network, actual worker construction or browser persistence validation.
- * R212 candidate; knowledge r212-stream-overlap-audit.md.
+ * R212 candidate; R215 shape-valid fixtures from architecture-packet-fixture.ts.
+ * Knowledge r212-stream-overlap-audit.md, r215-packet-shape-audit.md; CHANGELOG.md.
  */
 import assert from 'node:assert/strict';
 import {ArchitectureStream} from '../src/planet/architectureStream.ts';
+import {emptyArchitecturePacket} from './architecture-packet-fixture.ts';
 import {exceedsArchitectureOverlap} from '../src/planet/architectureDemandOverlap.ts';
 import type {NarcoChunkData} from '../src/world/worldRegistryTypes.ts';
 
@@ -57,9 +59,9 @@ class WorkerMock{
  constructor(){workers.push(this);}
  postMessage(job:{masks:Map<string,string>}){this.job=job;}
  terminate(){this.terminated=true;}
- // Return opaque markers for exactly the requested occupied owners; the test
- // observes scheduler state and does not decode geometry.
- respond(){this.onmessage({data:{result:{packets:new Map([...this.job!.masks.keys()].map(id=>[id,{}])),hits:0,writes:0,archives:0}}});}
+ // Return shape-valid fixtures for exactly the requested occupied owners;
+ // the test observes scheduler state and does not decode geometry.
+ respond(){this.onmessage({data:{result:{packets:new Map([...this.job!.masks.keys()].map(id=>[id,emptyArchitecturePacket()])),hits:0,writes:0,archives:0}}});}
 }
 const previous=Reflect.get(globalThis,'Worker');
 Reflect.set(globalThis,'Worker',WorkerMock);
@@ -85,6 +87,8 @@ try{
    workers.at(-1)!.respond();await Promise.resolve();
    const ready=stream.resolve(source,1,0,-side*179.9999,false);
    assert.equal(ready.masks.get(chunk.id),'1');checks++;
+   // Ensure this is real packet admission, not a synchronous fallback.
+   assert.equal(ready.packets.has(chunk.id),true);checks++;
    assert.notEqual(ready,old);checks++;
   }finally{stream.clear();}
   // Genuine exhaustion still cancels the worker and selects detail immediately.

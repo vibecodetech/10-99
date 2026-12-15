@@ -1,16 +1,18 @@
 /**
  * File: tests/architecture-result-owners.ts — worker batch owner admission.
- * Owns synthetic source fixtures and opaque packet identities only; no geometry,
- * GPU, IO or permanent state. Depends on architectureStream.ts, architectureAsset.ts
- * (type), worldRegistryTypes.ts (type), node:assert/strict. Consumer architecture-stream.ts.
+ * Owns synthetic source fixtures and structural packet identities only; no geometry,
+ * GPU, IO or permanent state. Depends on architectureStream.ts,
+ * architecture-packet-fixture.ts, worldRegistryTypes.ts (type), node:assert/strict.
+ * Consumer architecture-stream.ts.
  * WGS84 degrees, deterministic mock replies, restores Worker and releases timers.
  * Tests atomic admission for full destinations and incremental movement; invalid
  * batches must fall back without replacing retained owner packets.
- * Status R214 scoped CPU regression; knowledge r214-release-audit.md, CHANGELOG.md.
+ * Status R214/R215 scoped CPU regression; knowledge r214-release-audit.md,
+ * r215-packet-shape-audit.md, CHANGELOG.md.
  */
 import assert from 'node:assert/strict';
 import {ArchitectureStream} from '../src/planet/architectureStream.ts';
-import type {ArchitecturePacket} from '../src/planet/architectureAsset.ts';
+import {emptyArchitecturePacket} from './architecture-packet-fixture.ts';
 import type {NarcoChunkData} from '../src/world/worldRegistryTypes.ts';
 
 // A changed detail mask and an unchanged owner share one source neighborhood.
@@ -20,8 +22,8 @@ function fixture(id:string,lon:number,occupied=true):NarcoChunkData{
    center:[0,lon],roofShape:'flat',footprint:[[0,lon],[.0001,lon],[.0001,lon+.00001],[0,lon+.00001]]}]:[]};
 }
 const a=fixture('changed',.004),b=fixture('retained',0),empty=fixture('empty',0,false),source=[a,b,empty];
-// Packet markers test identity and routing only, never actual mesh decoding.
-const pa={} as ArchitecturePacket,pb={} as ArchitecturePacket,nextA={} as ArchitecturePacket,wrong={} as ArchitecturePacket;
+// Shape-valid markers test identity and routing, never actual mesh decoding.
+const pa=emptyArchitecturePacket(),pb=emptyArchitecturePacket(),nextA=emptyArchitecturePacket(),wrong=emptyArchitecturePacket();
 const workers:WorkerMock[]=[];
 class WorkerMock{
  terminated=false;
@@ -48,6 +50,8 @@ try{
   [new Map([[a.id,pa],[b.id,null]]),false],
   [new Map([[a.id,pa],[b.id,undefined]]),false],
   [new Map<string,unknown>([[a.id,pa],[b.id,42]]),false],
+  // Correct owner IDs with malformed packet shape must also reject the whole batch.
+  [new Map<string,unknown>([[a.id,pa],[b.id,{}]]),false],
   [new Map(),false],[{},false]
  ];
  for(const [packets,valid] of batches){
@@ -63,7 +67,8 @@ try{
  }
  // An incremental batch must contain only changed, occupied owners. In
  // particular, it may not overwrite an already retained packet with a stale one.
- for(const valid of [false,true]){
+ for(const mode of ['wrong-owner','malformed','valid'] as const){
+  const valid=mode==='valid';
   const stream=new ArchitectureStream();
   try{
    const initial=stream.prepare(source,1,0,0);last().respond(new Map([[a.id,pa],[b.id,pb]]));await initial;
@@ -71,7 +76,8 @@ try{
    eq(plan.masks.get(a.id),'0');eq(plan.masks.get(b.id),'1');eq(plan.packets.get(b.id),pb);
    eq(stream.resolve(source,1,0,.002,false),plan);
    const worker=last();eq(worker.job?.masks.size,1);eq(worker.job?.masks.get(a.id),'1');
-   worker.respond(valid?new Map([[a.id,nextA]]):new Map([[a.id,nextA],[b.id,wrong]]));await Promise.resolve();
+   // The malformed case has exactly the correct owner; shape alone rejects it.
+   worker.respond(valid?new Map([[a.id,nextA]]):mode==='malformed'?new Map([[a.id,{}]]):new Map([[a.id,nextA],[b.id,wrong]]));await Promise.resolve();
    const selected=stream.resolve(source,1,0,.002,false);
    eq(selected.masks.get(a.id),'1');eq(selected.packets.get(b.id),pb);
    eq(selected.packets.get(a.id),valid?nextA:undefined);eq(worker.terminated,true);
