@@ -16,8 +16,10 @@
  * Limitations: widths are provisional corridor estimates, NOT surveyed dimensions. No extension
  * across unmapped canal gaps. Source IDs and coordinates derive from the packaged Belize dataset;
  * placement correction is supported by user recording 2026-11-27 18:10 (at ~112 s).
-  * Exact archived buried-drain evidence delegated to subsurfaceWaterwayPolicy.ts; no height change.
+ * R232: ./canalWidthEvidence.ts, tests/canal-constraints.ts, r232-audit.md.
+ * Exact archived buried-drain evidence delegated to subsurfaceWaterwayPolicy.ts; no height change.
  */
+import {applyCanalWidthEvidence} from "./canalWidthEvidence.ts";
 import {restoreArchivedSubsurfaceEvidence} from './subsurfaceWaterwayPolicy.ts';
 import type {NarcoWaterway, NarcoRoad} from './worldRegistryTypes.ts';
 
@@ -34,7 +36,7 @@ const originalStarts: Readonly<Record<string,[number,number]>> = {
 
 export function reconstructWaterway(w: NarcoWaterway): NarcoWaterway {
   const fix = corrections[w.id];
-  if (!fix) return restoreArchivedSubsurfaceEvidence(w);
+  if (!fix) return applyCanalWidthEvidence(restoreArchivedSubsurfaceEvidence(w));
   return {...w,kind:'canal',width:fix.width,
     widthEvidence:{source:'local_corridor_estimate',value:'2026-11-27 recording + paired OSM centerlines; not surveyed'},
     coords:fix.coords.map(([lat,lon])=>[lat,lon])};

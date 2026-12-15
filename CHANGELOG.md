@@ -1,5 +1,13 @@
 # 10-99 game changelog
 
+## [0.1.160-alpha] — 2026-12-15
+
+- R232 uses independent transverse bridge spans to constrain unmeasured canal widths across native packs. Detailed and overview hydrology share the estimated profile.
+- Inspect Northside Canal at Eve, Daly and North Front. Narrower estimated water footprints leave more land beside mapped buildings.
+- Engineering estimates only. Bank ends, property boundaries, building support and road conflicts remain under review.
+
+[Release audit](10-99/knowledge/project_engineering_reference/artifacts/r232-audit.md)
+
 ## [0.1.159-alpha] — 2026-12-15
 
 - R231 derives canal footbridge grades from connected pedestrian paths and preserves separate highway and river profiles. Compatible open channel bends share water and bed endpoints.

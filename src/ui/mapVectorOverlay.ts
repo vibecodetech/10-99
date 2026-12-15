@@ -14,7 +14,9 @@
  *   - `../geospatial/americasAtlas.ts`, `../geospatial/worldVectorData.ts`,
  *     `../world/narcoWorldRepo.ts`, `../types.ts`, reconstructionCorrections.ts
  *     and subsurfaceWaterwayPolicy.ts (surface-only map lines).
- * Uncommitted: exact buried-only overview migration; no source edits.
+ * src/ui/mapVectorOverlay.ts — R232 implemented. Canvas draw exports and layer types for ./internalMapRenderer.ts,
+ * WGS84 to pixels. Missing evidence retains legacy widths. See tests/canal-constraints.ts,
+ * r232-audit.md and CHANGELOG.md. No ownership of hydrology or source edits.
  * Tests archived-subsurface-migration.ts; consolidated-repair-working.md.
  * Invariants:
  *   - Pure 2D canvas drawing from in-memory persistent Layer 2 / embedded data.
@@ -24,7 +26,7 @@
  */
 
 import {isArchivedBuriedOverview,isSubsurfaceWaterway} from '../world/subsurfaceWaterwayPolicy.ts';
-import {reconstructWaterway} from '../world/reconstructionCorrections.ts';
+import {reconstructOverviewWaterway,reconstructWaterway} from '../world/reconstructionCorrections.ts';
 import {getSettlementsInRadius} from '../geospatial/americasAtlas.ts';
 import {
   INFRASTRUCTURE_POIS,
@@ -112,7 +114,10 @@ export function drawBelizeOverviewLayer(
   if (layers.rivers && zoom >= 7.0) {
     ctx.strokeStyle = style === 'street' ? '#58a8d8' : '#4cc2f0';
     ctx.lineWidth = (zoom > 11 ? 2.2 : 1.4) * dpr;
-    for (const rw of ov.waterways) if(!isArchivedBuriedOverview(rw)) strokeLatLonPath(ctx, rw.coords, w, h, project);
+    // Match full canal alignment in the overview as well as the detail layer.
+    for (const [i,rw] of ov.waterways.entries()) {
+      if(!isArchivedBuriedOverview(rw)) strokeLatLonPath(ctx,reconstructOverviewWaterway(rw,i).coords,w,h,project);
+    }
   }
 
   if (layers.highways && zoom >= 6.5 && zoom < 12.2) {
@@ -169,9 +174,11 @@ export function drawBelizeChunksLayer(
   }
 
   for (const chunk of chunks) {
-    for (const ww of chunk.waterways) {
+    for (const source of chunk.waterways) {
+      // Use the same corridor estimates as terrain and exposed bank geometry.
+      const ww = reconstructWaterway(source);
       // Underground drains are source records, not exposed surface map lines.
-      if (seenWater.has(ww.id)||isSubsurfaceWaterway(reconstructWaterway(ww))) continue;
+      if (seenWater.has(ww.id)||isSubsurfaceWaterway(ww)) continue;
       seenWater.add(ww.id);
       ctx.strokeStyle =
         ww.kind === 'coastline'

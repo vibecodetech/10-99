@@ -6,8 +6,12 @@
  * metres. Deterministic. Missing packs, non-finite bounds or empty scans fail.
  * Includes contact. Source widths and footprints are provisional. No ownership,
  * parcel survey, structural bearing or rendered collision inference.
- * Implemented R230. See r230-audit.md, CHANGELOG.md, city-landing-smoke.ts.
+ * R232 compares exposed effective strips with source contacts. See r232-audit.md. See r230-audit.md, CHANGELOG.md, city-landing-smoke.ts.
  */
+import rows from '../src/world/canalConstraints.json';
+import {reconstructWaterway} from '../src/world/reconstructionCorrections.ts';
+import {isSubsurfaceWaterway} from '../src/world/subsurfaceWaterwayPolicy.ts';
+import {resolveWaterwayDimensions} from '../src/world/waterwayDimensions.ts';
 import fs from 'node:fs';
 import type {NarcoChunkData} from '../src/world/worldRegistryTypes.ts';
 import {FiniteBoundsIndex} from '../src/planet/finiteBoundsIndex.ts';
@@ -63,7 +67,12 @@ for(const c of chunks){
   if(w.kind!=='canal'||ids.has(w.id))continue;
   ids.add(w.id);
   scan(w.id,w.coords,w.width/2,'canal');
+  // Compare like-for-like surface strips, excluding known covered culverts.
+  const resolved=reconstructWaterway(w);
+  if(isSubsurfaceWaterway(resolved))continue;
+  scan(w.id,resolved.coords,resolveWaterwayDimensions(resolved).halfW,'exposed');
+  scan(w.id,resolved.coords,rows.some(row=>row.id===resolved.id)&&resolved!==w?7:resolveWaterwayDimensions(resolved).halfW,'legacyExposed');
  }
 }
-if(groups.size!==4)throw Error('Incomplete source review');
+if(groups.size!==6)throw Error('Incomplete source review');
 for(const [category,hits] of groups)console.log(JSON.stringify({category,count:hits.size,pairs:[...hits].sort()}));

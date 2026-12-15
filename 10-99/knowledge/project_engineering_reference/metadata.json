@@ -516,11 +516,14 @@
     "artifacts/milestone-1-master-repair-register-r230.txt",
     "artifacts/r231-audit.md",
     "artifacts/r231-validation-evidence.txt",
-    "artifacts/milestone-1-master-repair-register-r231.txt"
+    "artifacts/milestone-1-master-repair-register-r231.txt",
+    "artifacts/r232-audit.md",
+    "artifacts/r232-validation-evidence.txt",
+    "artifacts/milestone-1-master-repair-register-r232.txt"
   ],
   "scope": "unrestricted engineering constitution, detailed technical reference and full scoped source snapshot",
   "limitations": "Static AST/literal map; native symbols/link edges and semantic runtime mapping require manual verification; whole-engine precision compliance incomplete.",
-  "current_checkpoint": "R231_0.1.159-alpha_CPU_CANDIDATE_PLAYER_AND_PARCELS_OPEN",
+  "current_checkpoint": "R232_0.1.160-alpha_CPU_SMOKE_VISUAL_AND_PARCELS_OPEN",
   "target_architecture": "Native C++20 binary64 CPU reference; Vulkan FP64 compute candidate; legacy browser comparison only",
   "strict_precision_status": "FAIL_BLOCKED",
   "controlling_roadmap": "artifacts/physical-world-roadmap.md",

@@ -1,3 +1,9 @@
+## R232 · 0.1.160-alpha · 15 December 2026 · Belize
+
+Explicit post-smoke commit request. Constrain generic canal widths using transverse bridge evidence and preserve mapped buildings. In 27 cells the exposed canal strip review drops from 134 to 65 contact pairs. Six CPU player runs crossed the recorded footbridges. Road gaps and parcel truth remain open. Stage R233 and R234 before R235 unless an explicit commit supersedes the cadence.
+
+[Audit](r232-audit.md) · [Evidence](r232-validation-evidence.txt) · [Full register](milestone-1-master-repair-register-r232.txt) · [Code map](generated-file-map.md)
+
 ## R231 · 0.1.159-alpha · 15 December 2026 · Belize
 
 Explicit Repair & Commit request supersedes staging. Connected canal footbridges now follow both approach heights. Open water and bed ribbons share compatible bend sections. The three recorded spans passed 774 two-way CPU support queries. Player, bank and parcel acceptance remains open. R232 and R233 are the next staged rounds before R234 unless explicitly superseded.

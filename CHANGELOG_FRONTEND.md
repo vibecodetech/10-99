@@ -2,6 +2,13 @@
 
 Companion to [overall release history](CHANGELOG.md) and [backend/engine changelog](CHANGELOG_BACKEND.md). Record only actual shipped or staged changes to playable world assets, rendering, controls, UI, character, vehicles, collision, streaming behavior or other observable mechanics. Each new entry must identify status (staged, deployed, runtime verified, owner accepted), actual affected locations/mechanics and reproducible smoke steps where applicable. Backend-only work must be explicitly labeled, never described as a new visual fix.
 
+## [0.1.160-alpha] — 2026-12-15 (R232)
+
+- Inspect Northside Canal at Eve, Daly and North Front. Narrower estimated water footprints leave more land beside mapped buildings.
+- Engineering estimates only. Bank ends, property boundaries, building support and road conflicts remain under review.
+
+[Release audit](10-99/knowledge/project_engineering_reference/artifacts/r232-audit.md)
+
 ## [0.1.159-alpha] — 2026-12-15 (R231)
 
 - Check both approaches to the North Front and Eve Street footbridges on foot. The short canal decks now meet the paths without highway-height ramps or guessed support columns.

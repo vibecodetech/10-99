@@ -1,6 +1,19 @@
 {
   "releases": [
     {
+      "version": "0.1.160-alpha",
+      "date": "2026-12-15",
+      "backend": [
+        "R232 uses independent transverse bridge spans to constrain unmeasured canal widths across native packs. Detailed and overview hydrology share the estimated profile."
+      ],
+      "frontend": [
+        "Inspect Northside Canal at Eve, Daly and North Front. Narrower estimated water footprints leave more land beside mapped buildings."
+      ],
+      "limitations": [
+        "Engineering estimates only. Bank ends, property boundaries, building support and road conflicts remain under review."
+      ]
+    },
+    {
       "version": "0.1.159-alpha",
       "date": "2026-12-15",
       "backend": [

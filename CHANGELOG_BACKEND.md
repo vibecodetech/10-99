@@ -2,6 +2,13 @@
 
 Companion to [overall release history](CHANGELOG.md) and [player-visible changelog](CHANGELOG_FRONTEND.md). This ledger includes offline construction, native engine, simulation, persistence, networking and validation changes. Internal improvements do not establish visual or physical acceptance. Staged entries are not deployed.
 
+## [0.1.160-alpha] — 2026-12-15 (R232)
+
+- R232 uses independent transverse bridge spans to constrain unmeasured canal widths across native packs. Detailed and overview hydrology share the estimated profile.
+- Engineering estimates only. Bank ends, property boundaries, building support and road conflicts remain under review.
+
+[Release audit](10-99/knowledge/project_engineering_reference/artifacts/r232-audit.md)
+
 ## [0.1.159-alpha] — 2026-12-15 (R231)
 
 - R231 derives canal footbridge grades from connected pedestrian paths and preserves separate highway and river profiles. Compatible open channel bends share water and bed endpoints.
