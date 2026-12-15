@@ -4,9 +4,11 @@
  * Owns only a per-build reference budget, not geometry, registry, mesh or IO.
  * Depends on collisionQueryInput.ts, worldCollisionTypes.ts, pedestrianDeckSupport.ts (types).
  * R174 admits the immutable CollisionBundleSnapshot view, not a writable alias.
- * Consumers: worldCollisionIndex.ts, tests/collision-index-budget.ts.
+ * Consumers: worldCollisionIndex.ts, architectureCollisionRecords.ts,
+ * tests/collision-index-budget.ts, tests/architecture-collision-admission.ts.
  * WGS84 degrees, legacy ASL/SI metres, cell counts.
- * Public validateCollisionBundle, createCollisionCellBudget; deterministic, synchronous.
+ * Public validateCollisionBundle, validateCollisionRecords, createCollisionCellBudget;
+ * deterministic, synchronous.
  * Canonical nonpolar chunk bounds, finite collider fields, nonnegative extents,
  * ordered intervals, finite triangle vertices, wall ring enclosed by its bounds;
  * no mutation or clipping of geometry.
@@ -16,7 +18,7 @@
  * Tests: tests/collision-index-admission.ts, tests/collision-index-budget.ts;
  * artifacts/r173-index-admission-audit.md,
  * r173-dependency-delta.md, r174-prepared-index-audit.md, r176-ring-envelope-audit.md;
- * CHANGELOG.md v0.1.139-alpha baseline. Status: R176 scoped candidate.
+ * CHANGELOG.md v0.1.139-alpha baseline. Status: R218 scoped candidate; shared record-only validation before architecture admission.
  */
 import {requireCollisionPosition,requireCollisionHeight,requireCollisionRadius} from './collisionQueryInput.ts';
 import type {CollisionBundleSnapshot} from './worldCollisionTypes.ts';
@@ -52,6 +54,12 @@ export function validateCollisionBundle(b:CollisionBundleSnapshot):void{
  }
  if(Math.abs(b.minLat)===90||Math.abs(b.maxLat)===90)throw new RangeError('Collision chunk requires a nonpolar chart');
  if(!Number.isSafeInteger(b.culvertCount)||b.culvertCount<0)throw new RangeError('Invalid collision culvert count');
+ validateCollisionRecords(b);
+}
+
+/** Shared physical record checks, independent of chunk ownership and indexing budget.
+ * Architecture packets carry records, not complete collision bundles. */
+export function validateCollisionRecords(b:Pick<CollisionBundleSnapshot,'strips'|'disks'|'barriers'|'buildings'>):void{
  for(const s of b.strips){
   requireCollisionPosition(s.lat1,s.lon1);requireCollisionPosition(s.lat2,s.lon2);
   requireCollisionRadius(s.halfWidthM,'strip half width');requireCollisionRadius(s.roadWidthM,'road width');

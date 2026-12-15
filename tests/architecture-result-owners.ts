@@ -7,7 +7,8 @@
  * WGS84 degrees, deterministic mock replies, restores Worker and releases timers.
  * Tests atomic admission for full destinations and incremental movement; invalid
  * batches must fall back without replacing retained owner packets.
- * Status R214/R215 scoped CPU regression; knowledge r214-release-audit.md,
+ * R220 cross-owner door pose identity tests, including retained owners.
+ * Knowledge r220-release-audit.md. Status R220 scoped CPU regression; knowledge r214-release-audit.md,
  * r215-packet-shape-audit.md, CHANGELOG.md.
  */
 import assert from 'node:assert/strict';
@@ -81,6 +82,40 @@ try{
    const selected=stream.resolve(source,1,0,.002,false);
    eq(selected.masks.get(a.id),'1');eq(selected.packets.get(b.id),pb);
    eq(selected.packets.get(a.id),valid?nextA:undefined);eq(worker.terminated,true);
+  }finally{stream.clear();}
+ }
+ // Door state is keyed globally by definition ID, not by chunk. Reject a
+ // duplicate across fresh owners or a retained owner before publishing any reply.
+ const withDoor=(id:string)=>{
+  const packet=emptyArchitecturePacket();
+  packet.records.entryDoors.push({id,name:'',hinge:{e:0,s:0},ux:1,uz:0,width:1,height:2,floorY:0,lat:0,lon:0,my:111000,mx:111000});
+  return packet;
+ };
+ for(const duplicate of [true,false]){
+  const stream=new ArchitectureStream();
+  try{
+   const left=withDoor('door-a'),right=withDoor(duplicate?'door-a':'door-b');
+   const pending=stream.prepare(source,1,0,0);const worker=last();
+   worker.respond(new Map([[a.id,left],[b.id,right]]));await pending;
+   const selected=stream.resolve(source,1,0,0,true);
+   eq(selected.packets.size,duplicate?0:2);eq(worker.terminated,true);
+   eq(selected.packets.get(a.id),duplicate?undefined:left);
+   eq(selected.packets.get(b.id),duplicate?undefined:right);
+  }finally{stream.clear();}
+ }
+ for(const duplicate of [true,false]){
+  const stream=new ArchitectureStream();
+  try{
+   const left=withDoor('door-a'),right=withDoor('door-b');
+   const pending=stream.prepare(source,1,0,0);last().respond(new Map([[a.id,left],[b.id,right]]));await pending;
+   const plan=stream.resolve(source,1,0,0,true);
+   eq(plan.packets.get(b.id),right);
+   eq(stream.resolve(source,1,0,.002,false),plan);
+   const worker=last(),replacement=withDoor(duplicate?'door-b':'door-a');
+   eq(worker.job?.masks.size,1);worker.respond(new Map([[a.id,replacement]]));await Promise.resolve();
+   const selected=stream.resolve(source,1,0,.002,false);
+   eq(selected.packets.get(b.id),right);
+   eq(selected.packets.get(a.id),duplicate?undefined:replacement);eq(worker.terminated,true);
   }finally{stream.clear();}
  }
 }finally{if(previous)Object.defineProperty(globalThis,'Worker',previous);else Reflect.deleteProperty(globalThis,'Worker');}

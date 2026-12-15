@@ -13,7 +13,10 @@
  * CPU validation only. See r211-release-audit.md, r212-stream-overlap-audit.md,
  * r213-worker-lifecycle-audit.md, r214-release-audit.md,
  * r215-packet-shape-audit.md, r217-release-audit.md and CHANGELOG.md.
- * R217 registers architecture-finite-admission.ts.
+ * R217 registers architecture-finite-admission.ts; R218 architecture-collision-admission.ts.
+ * R219 registers architecture-metadata-admission.ts; artifacts/r219-metadata-admission-audit.md.
+ * R220 extends architecture-result-owners.ts with cross-owner door admission.
+ * Knowledge artifacts/r220-release-audit.md. Status: R220 candidate; hosted validation outstanding.
  */
 import assert from 'node:assert/strict';
 import {demandCell,detailMask} from '../src/planet/architectureDemand.ts';
@@ -169,3 +172,9 @@ await import('./architecture-cache-admission.ts');
 
 // Reject nonfinite numeric attributes before transfer or cache admission.
 await import('./architecture-finite-admission.ts');
+
+// Reject unusable physical records before worker or persisted packet admission.
+await import('./architecture-collision-admission.ts');
+
+// Reject malformed door, nameplate and inspection metadata at admission.
+await import('./architecture-metadata-admission.ts');

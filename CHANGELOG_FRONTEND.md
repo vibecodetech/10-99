@@ -2,6 +2,13 @@
 
 Companion to [overall release history](CHANGELOG.md) and [backend/engine changelog](CHANGELOG_BACKEND.md). Record only actual shipped or staged changes to playable world assets, rendering, controls, UI, character, vehicles, collision, streaming behavior or other observable mechanics. Each new entry must identify status (staged, deployed, runtime verified, owner accepted), actual affected locations/mechanics and reproducible smoke steps where applicable. Backend-only work must be explicitly labeled, never described as a new visual fix.
 
+## [0.1.155-alpha] — 2026-12-14 (R218–R220)
+
+- Architecture packets with invalid physical or display metadata, or conflicting door pose identifiers across packet owners, are rejected before worker publication. This is admission hardening, not a new visual reconstruction or control change.
+- Fresh scoped checks passed 549 assertions and 200,000 angular comparisons, with strict scoped TypeScript using isolated adapters. Full pinned application, real historical archive integration, geometry, production build and browser/GPU/player validation were not run locally; the mandatory hosted pipeline is unchanged.
+- No geographical asset or dependency change, no verified entry-time, FPS or visual gain. Synchronous fallback ownership, physical reconstruction and owner acceptance remain open. R217 is the last independently verified deployed baseline at preparation.
+- [Release audit](10-99/knowledge/project_engineering_reference/artifacts/r220-release-audit.md).
+
 ## [0.1.154-alpha] — 2026-12-14 (R215–R217)
 
 - Invalid architecture packets now fall back to the existing reconstruction path instead of being accepted into a streaming plan. Player coordinates, building geometry, permanent collision assets and controls are unchanged.

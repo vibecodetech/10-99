@@ -1,0 +1,235 @@
+R220 scoped replay evidence
+75/75 archive SHA256; 8 candidate + 4 baseline Git source IDs PASS. Exact collision query helper Git identity PASS.
+Node 22.16.0, TypeScript 5.8.3; isolated test adapters; full pinned build not run locally.
+Baseline cross-owner and retained experiments each exited 1; final suites and strict tsc exit 0.
+
+=== cross-owner-baseline.log ===
+(node:4710) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ARCHITECTURE_READY {"ms":0.6237979999999936,"chunks":2,"hits":0,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+ARCHITECTURE_READY {"ms":0.13629500000000405,"chunks":2,"hits":0,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+ARCHITECTURE_READY {"ms":0.043655999999998585,"chunks":2,"hits":0,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+ARCHITECTURE_READY {"ms":0.026700000000005275,"chunks":2,"hits":0,"archives":0,"writes":0}
+ARCHITECTURE_READY {"ms":0.03641499999999098,"chunks":1,"hits":0,"archives":0,"writes":0}
+ARCHITECTURE_READY {"ms":0.11982000000000426,"chunks":2,"hits":0,"archives":0,"writes":0}
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+2 !== 0
+
+    at eq (file:///mnt/data/R220_work/replay/tests/architecture-result-owners.ts:42:53)
+    at file:///mnt/data/R220_work/replay/tests/architecture-result-owners.ts:101:4 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 2,
+  expected: 0,
+  operator: 'strictEqual'
+}
+
+Node.js v22.16.0
+
+=== retained-baseline.log ===
+(node:4740) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ARCHITECTURE_READY {"ms":0.6581789999999899,"chunks":2,"hits":0,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+ARCHITECTURE_READY {"ms":0.13734700000000544,"chunks":2,"hits":0,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+ARCHITECTURE_READY {"ms":0.03932899999999506,"chunks":2,"hits":0,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+ARCHITECTURE_READY {"ms":0.030706000000009226,"chunks":2,"hits":0,"archives":0,"writes":0}
+ARCHITECTURE_READY {"ms":0.029955000000001064,"chunks":1,"hits":0,"archives":0,"writes":0}
+ARCHITECTURE_READY {"ms":0.11927900000000591,"chunks":2,"hits":0,"archives":0,"writes":0}
+ARCHITECTURE_READY {"ms":0.03613400000000411,"chunks":1,"hits":0,"archives":0,"writes":0}
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ {
++   meshes: {
++     accentPainted: null,
++     concreteSteps: null,
++     doorsTrim: null,
++     interiorFloors: null,
++     interiorGlass: null,
++     roofs: null,
++     walls: null,
++     windows: null
++   },
++   records: {
++     colliders: [],
++     entryDoors: [
++       {
++         floorY: 0,
++         height: 2,
++         hinge: {
++           e: 0,
++           s: 0
++         },
++         id: 'door-b',
++         lat: 0,
++         lon: 0,
++         mx: 111000,
++         my: 111000,
++         name: '',
++         ux: 1,
++         uz: 0,
++         width: 1
++       }
++     ],
++     inspectRecords: [],
++     interiorBarriers: [],
++     interiorStrips: [],
++     nameSigns: []
++   }
++ }
+- undefined
+
+    at eq (file:///mnt/data/R220_work/replay/tests/r220-retained-baseline.ts:42:53)
+    at file:///mnt/data/R220_work/replay/tests/r220-retained-baseline.ts:106:4 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: {
+    meshes: {
+      walls: null,
+      roofs: null,
+      windows: null,
+      doorsTrim: null,
+      accentPainted: null,
+      concreteSteps: null,
+      interiorFloors: null,
+      interiorGlass: null
+    },
+    records: {
+      entryDoors: [
+        {
+          id: 'door-b',
+          name: '',
+          hinge: { e: 0, s: 0 },
+          ux: 1,
+          uz: 0,
+          width: 1,
+          height: 2,
+          floorY: 0,
+          lat: 0,
+          lon: 0,
+          my: 111000,
+          mx: 111000
+        }
+      ],
+      interiorBarriers: [],
+      interiorStrips: [],
+      inspectRecords: [],
+      nameSigns: [],
+      colliders: []
+    }
+  },
+  expected: undefined,
+  operator: 'strictEqual'
+}
+
+Node.js v22.16.0
+
+=== final_architecture-cache-admission.log ===
+(node:4824) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ARCHITECTURE_CACHE_ADMISSION_PASS {"checks":69,"malformed":26}
+
+=== final_architecture-collision-admission.log ===
+(node:4848) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ARCHITECTURE_COLLISION_ADMISSION_PASS {"checks":77,"invalid":18}
+
+=== final_architecture-finite-admission.log ===
+(node:4836) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ARCHITECTURE_FINITE_ADMISSION_PASS {"checks":27}
+
+=== final_architecture-metadata-admission.log ===
+(node:4860) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ARCHITECTURE_METADATA_ADMISSION_PASS {"checks":131,"invalid":40}
+
+=== final_architecture-packet-shape.log ===
+(node:4812) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ARCHITECTURE_PACKET_SHAPE_PASS {"checks":61}
+
+=== final_architecture-result-owners.log ===
+(node:4800) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ARCHITECTURE_READY {"ms":0.7809750000000122,"chunks":2,"hits":0,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+ARCHITECTURE_READY {"ms":0.23077699999998913,"chunks":2,"hits":0,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+ARCHITECTURE_READY {"ms":0.046508999999986145,"chunks":2,"hits":0,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+ARCHITECTURE_READY {"ms":0.16397600000001944,"chunks":2,"hits":0,"archives":0,"writes":0}
+ARCHITECTURE_READY {"ms":0.04603900000000749,"chunks":1,"hits":0,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Duplicate architecture door pose owner
+ARCHITECTURE_READY {"ms":0.0342510000000118,"chunks":2,"hits":0,"archives":0,"writes":0}
+ARCHITECTURE_READY {"ms":0.027761999999995624,"chunks":2,"hits":0,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Duplicate architecture door pose owner
+ARCHITECTURE_READY {"ms":0.024527000000006183,"chunks":2,"hits":0,"archives":0,"writes":0}
+ARCHITECTURE_READY {"ms":0.027901999999983218,"chunks":1,"hits":0,"archives":0,"writes":0}
+ARCHITECTURE_RESULT_OWNERS_PASS {"checks":100}
+
+=== final_architecture-stream-overlap.log ===
+(node:4776) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ARCHITECTURE_READY {"ms":0.4202420000000018,"chunks":1,"hits":0,"archives":0,"writes":0}
+ARCHITECTURE_READY {"ms":0.1319480000000084,"chunks":1,"hits":0,"archives":0,"writes":0}
+ARCHITECTURE_OVERLAP_PASS {"explicit":10,"legacyMismatches":4,"seam":100000,"ordinary":100000,"lifecycle":28}
+
+=== final_architecture-worker-lifecycle.log ===
+(node:4788) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ARCHITECTURE_READY {"ms":0,"chunks":1,"hits":1,"archives":0,"writes":0}
+ARCHITECTURE_READY {"ms":34999,"chunks":1,"hits":1,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Architecture worker deadline
+Architecture worker unavailable, using local builder Architecture worker deadline
+Architecture worker unavailable, using local builder Architecture worker deadline
+Architecture worker unavailable, using local builder Architecture worker deadline
+Architecture worker unavailable, using local builder Architecture worker deadline
+ARCHITECTURE_READY {"ms":34999,"chunks":1,"hits":1,"archives":0,"writes":0}
+ARCHITECTURE_READY {"ms":35000,"chunks":1,"hits":1,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Architecture worker deadline
+ARCHITECTURE_READY {"ms":34999,"chunks":1,"hits":1,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder fixture failure
+ARCHITECTURE_WORKER_LIFECYCLE_PASS {"checks":46}
+
+=== typecheck.log ===
+

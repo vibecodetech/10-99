@@ -19,13 +19,15 @@
  * Tests: tests/architecture-packet-shape.ts, tests/architecture-result-owners.ts;
  * knowledge r215-packet-shape-audit.md. R217 rechecks deadline after numeric admission;
  * tests/architecture-worker-lifecycle.ts, knowledge r217-release-audit.md.
+ * R220 rejects cross-owner door pose aliasing before atomic packet merge;
+ * tests/architecture-result-owners.ts, artifacts/r220-release-audit.md.
  */
 import {narcoElevationGrid} from '../world/narcoElevationGrid.ts';
 import {narcoHydrology} from '../world/narcoHydrology.ts';
 import type {NarcoChunkData} from '../world/worldRegistryTypes.ts';
 import {demandCell,detailMask,type DetailCell} from './architectureDemand.ts';
 import {exceedsArchitectureOverlap} from './architectureDemandOverlap.ts';
-import {matchesArchitectureOwners} from './architectureResultOwners.ts';
+import {matchesArchitectureOwners,hasUniqueArchitectureDoorOwners} from './architectureResultOwners.ts';
 import type {ArchitecturePacket} from './architectureAsset.ts';
 import type {ArchitectureJob,ArchitectureResult} from './architectureBake.ts';
 
@@ -155,7 +157,10 @@ export class ArchitectureStream{
     if(performance.now()>=deadline){failed('Architecture worker deadline');return;}
     const result=e.data?.result;
     if(!result||!matchesArchitectureOwners(expected,result.packets)){failed(e.data?.error??'Invalid architecture result owners or packet shape');return;}
-    // Numeric validation traverses vertex buffers; admission must still be
+    // Retained owners are part of the proposed plan. Reject a shared door
+    // state key before any incoming owner can overwrite or alias it.
+    if(!hasUniqueArchitectureDoorOwners(plan.packets,result.packets)){failed('Duplicate architecture door pose owner');return;}
+    // Numeric and ownership validation traverse packet data; admission must still be
     // within the original deadline after that work.
     if(performance.now()>=deadline){failed('Architecture worker deadline');return;}
     // Admit the complete batch atomically; invalid batches leave retained

@@ -1,0 +1,183 @@
+R219 scoped execution: Node 22.16.0; TypeScript 5.8.3; strict scoped tsc exit 0; full pinned app not run.
+R218 extracted zip checksums 54/54 PASS, source 6/6, cumulative patch 8/8 before/after identity PASS.
+Collision query helper: corrected one comment punctuation character in local replay only; exact Git blob dd5cba6b9482df375dc8f47ca7803b5301471981; final suite replay after identity recovery PASS.
+
+--- r218_replay_architecture-cache-admission.log ---
+(node:3236) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ARCHITECTURE_CACHE_ADMISSION_PASS {"checks":69,"malformed":26}
+
+--- r218_replay_architecture-collision-admission.log ---
+(node:3260) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ARCHITECTURE_COLLISION_ADMISSION_PASS {"checks":77,"invalid":18}
+
+--- r218_replay_architecture-finite-admission.log ---
+(node:3248) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ARCHITECTURE_FINITE_ADMISSION_PASS {"checks":27}
+
+--- r218_replay_architecture-packet-shape.log ---
+(node:3188) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ARCHITECTURE_PACKET_SHAPE_PASS {"checks":61}
+
+--- r218_replay_architecture-result-owners.log ---
+(node:3200) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ARCHITECTURE_READY {"ms":0.7801639999999992,"chunks":2,"hits":0,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+ARCHITECTURE_READY {"ms":0.11378100000000302,"chunks":2,"hits":0,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+ARCHITECTURE_READY {"ms":0.041122000000001435,"chunks":2,"hits":0,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+ARCHITECTURE_READY {"ms":0.0649879999999996,"chunks":2,"hits":0,"archives":0,"writes":0}
+ARCHITECTURE_READY {"ms":0.03643499999999733,"chunks":1,"hits":0,"archives":0,"writes":0}
+ARCHITECTURE_RESULT_OWNERS_PASS {"checks":80}
+
+--- r218_replay_architecture-stream-overlap.log ---
+(node:3212) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ARCHITECTURE_READY {"ms":0.48702199999999607,"chunks":1,"hits":0,"archives":0,"writes":0}
+ARCHITECTURE_READY {"ms":0.08657000000000892,"chunks":1,"hits":0,"archives":0,"writes":0}
+ARCHITECTURE_OVERLAP_PASS {"explicit":10,"legacyMismatches":4,"seam":100000,"ordinary":100000,"lifecycle":28}
+
+--- r218_replay_architecture-worker-lifecycle.log ---
+(node:3224) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ARCHITECTURE_READY {"ms":0,"chunks":1,"hits":1,"archives":0,"writes":0}
+ARCHITECTURE_READY {"ms":34999,"chunks":1,"hits":1,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Architecture worker deadline
+Architecture worker unavailable, using local builder Architecture worker deadline
+Architecture worker unavailable, using local builder Architecture worker deadline
+Architecture worker unavailable, using local builder Architecture worker deadline
+Architecture worker unavailable, using local builder Architecture worker deadline
+ARCHITECTURE_READY {"ms":34999,"chunks":1,"hits":1,"archives":0,"writes":0}
+ARCHITECTURE_READY {"ms":35000,"chunks":1,"hits":1,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Architecture worker deadline
+ARCHITECTURE_READY {"ms":34999,"chunks":1,"hits":1,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder fixture failure
+ARCHITECTURE_WORKER_LIFECYCLE_PASS {"checks":46}
+
+--- baseline-metadata.log ---
+(node:3496) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+R219_BASELINE_DEFECT {"label":"door metric","ownerAccepted":true,"cacheAccepted":true}
+R219_BASELINE_DEFECT {"label":"sign text","ownerAccepted":true,"cacheAccepted":true}
+R219_BASELINE_DEFECT {"label":"inspection elevation","ownerAccepted":true,"cacheAccepted":true}
+
+--- final_architecture-cache-admission.log ---
+(node:3901) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ARCHITECTURE_CACHE_ADMISSION_PASS {"checks":69,"malformed":26}
+
+--- final_architecture-collision-admission.log ---
+(node:3925) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ARCHITECTURE_COLLISION_ADMISSION_PASS {"checks":77,"invalid":18}
+
+--- final_architecture-finite-admission.log ---
+(node:3913) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ARCHITECTURE_FINITE_ADMISSION_PASS {"checks":27}
+
+--- final_architecture-metadata-admission.log ---
+(node:3937) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ARCHITECTURE_METADATA_ADMISSION_PASS {"checks":131,"invalid":40}
+
+--- final_architecture-packet-shape.log ---
+(node:3853) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ARCHITECTURE_PACKET_SHAPE_PASS {"checks":61}
+
+--- final_architecture-result-owners.log ---
+(node:3865) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ARCHITECTURE_READY {"ms":1.1348780000000005,"chunks":2,"hits":0,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+ARCHITECTURE_READY {"ms":0.27408700000000863,"chunks":2,"hits":0,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+ARCHITECTURE_READY {"ms":0.06312299999999027,"chunks":2,"hits":0,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+ARCHITECTURE_READY {"ms":0.06970400000000154,"chunks":2,"hits":0,"archives":0,"writes":0}
+ARCHITECTURE_READY {"ms":0.05298899999999662,"chunks":1,"hits":0,"archives":0,"writes":0}
+ARCHITECTURE_RESULT_OWNERS_PASS {"checks":80}
+
+--- final_architecture-stream-overlap.log ---
+(node:3877) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ARCHITECTURE_READY {"ms":0.5153569999999945,"chunks":1,"hits":0,"archives":0,"writes":0}
+ARCHITECTURE_READY {"ms":0.08410499999999388,"chunks":1,"hits":0,"archives":0,"writes":0}
+ARCHITECTURE_OVERLAP_PASS {"explicit":10,"legacyMismatches":4,"seam":100000,"ordinary":100000,"lifecycle":28}
+
+--- final_architecture-worker-lifecycle.log ---
+(node:3889) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ARCHITECTURE_READY {"ms":0,"chunks":1,"hits":1,"archives":0,"writes":0}
+ARCHITECTURE_READY {"ms":34999,"chunks":1,"hits":1,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Architecture worker deadline
+Architecture worker unavailable, using local builder Architecture worker deadline
+Architecture worker unavailable, using local builder Architecture worker deadline
+Architecture worker unavailable, using local builder Architecture worker deadline
+Architecture worker unavailable, using local builder Architecture worker deadline
+ARCHITECTURE_READY {"ms":34999,"chunks":1,"hits":1,"archives":0,"writes":0}
+ARCHITECTURE_READY {"ms":35000,"chunks":1,"hits":1,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Architecture worker deadline
+ARCHITECTURE_READY {"ms":34999,"chunks":1,"hits":1,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder fixture failure
+ARCHITECTURE_WORKER_LIFECYCLE_PASS {"checks":46}
+
+--- typecheck.log ---
+
+Cumulative source identities:
+{
+  "src/planet/architectureCollisionRecords.ts": {
+    "before": null,
+    "after": "279b3d52ed637479800a1690427af86114badf65"
+  },
+  "src/planet/architectureMetadataRecords.ts": {
+    "before": null,
+    "after": "b629f09f8c6273e107636fff16cd03fce5445b92"
+  },
+  "src/planet/architectureResultOwners.ts": {
+    "before": "03615812c91c9633872eb8b0f6ffd08cbfad2403",
+    "after": "57407d4fe67d21718af5ea7f2458cb701849a4b3"
+  },
+  "src/planet/architectureStore.ts": {
+    "before": "67332e5c35a07b95fe5eebf9e15aca7d6982841c",
+    "after": "071d4873370b47c5bc139dff3b6d59a222599bf2"
+  },
+  "src/planet/collisionIndexAdmission.ts": {
+    "before": "d36bbc458238ebb97265131f32c01f0385fba6e4",
+    "after": "30a542fd125e7fbee000783a06e991f72792e915"
+  },
+  "tests/architecture-collision-admission.ts": {
+    "before": null,
+    "after": "90c67dcf87f4ba1907581cb2f54c067d64a33fe7"
+  },
+  "tests/architecture-metadata-admission.ts": {
+    "before": null,
+    "after": "8d9891a04621961e54da1260a9ff6b6e105794e9"
+  },
+  "tests/architecture-stream.ts": {
+    "before": "b2ad10ff10734901a2554da2715d03f859e9386d",
+    "after": "4776ab7255000fc2f87b9ce6338441804424a7e8"
+  }
+}

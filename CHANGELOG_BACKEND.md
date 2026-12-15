@@ -2,6 +2,14 @@
 
 Companion to [overall release history](CHANGELOG.md) and [player-visible changelog](CHANGELOG_FRONTEND.md). This ledger includes offline construction, native engine, simulation, persistence, networking and validation changes. Internal improvements do not establish visual or physical acceptance. Staged entries are not deployed.
 
+## [0.1.155-alpha] — 2026-12-14 (R218–R220)
+
+- R218 shares the physical collision record contract across architecture worker admission, cache checksum generation and persistent reads; R219 rejects invalid door, sign and inspection metadata using one shared validator.
+- R220 rejects duplicate door pose IDs across incoming and retained architecture packets before atomic worker-batch admission. Valid historical checksum layout and the existing reconstruction fallback are unchanged.
+- Fresh scoped checks passed 549 assertions and 200,000 angular comparisons, with strict scoped TypeScript using isolated adapters. Full pinned application, real historical archive integration, geometry, production build and browser/GPU/player validation were not run locally; the mandatory hosted pipeline is unchanged.
+- No geographical asset or dependency change, no verified entry-time, FPS or visual gain. Synchronous fallback ownership, physical reconstruction and owner acceptance remain open. R217 is the last independently verified deployed baseline at preparation.
+- [Release audit](10-99/knowledge/project_engineering_reference/artifacts/r220-release-audit.md).
+
 ## [0.1.154-alpha] — 2026-12-14 (R215–R217)
 
 - R215–R216 enforce exact structural packet admission for workers and persistent checksums, preserving valid historical digest ordering and the native per-owner rebuild path.
