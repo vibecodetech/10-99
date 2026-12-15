@@ -1,3 +1,21 @@
+## R227 · cumulative v0.1.157-alpha release candidate · 15 December 2026 America/Belize
+
+R226 recovery gate: exact uploaded R223 archive reconstructs Git tree 6f5d2d4412aafe89e9da5e7a61e7ef483b5ee53e (1,810 blobs). Both Three packages match lock SHA-512. Applied all 34 guarded overlay paths, real pinned material/medium lifecycle and stock ShaderLib hooks PASS; scoped strict typecheck, free-flight stage, scene presentation, terrain screen palette and world integrity PASS. Full static map regenerated (1,030 authored files). Full locked install unavailable offline; browser WebGL context creation blocked; no GPU, visual, FPS or full application acceptance. v0.1.157-alpha is a candidate for the overdue commit; mandatory hosted validation unchanged; only deployed manifest establishes live version. No next unrelated scope until hosted validation and runtime evidence. Historical 139 requirements, 118 aliases, 8 partial and 0 formal retained. Issue #33 remains open for integration/acceptance.
+
+[Audit](r227-release-audit.md) · [Evidence](r227-validation-evidence.txt) · [Map](r227-map.md) · [Register](milestone-1-master-repair-register-r227.txt) · [Issue #33](https://github.com/vibecodetech/10-99/issues/33)
+
+## R226 — scheduled cumulative release round 3/3 · BLOCKED
+
+R225 archive and exact affected-source identities verified. R226 corrects medium-dependent mapped ocean footprint/anchor and shares curved shader geometry; scoped CPU tests pass, real Three integration blocked. Exact R223 remains deployed; no commit or release bump. Full validation remains mandatory. GitHub issue #33 archives audit; retain commit round and historical open requirements.
+
+[Audit](r226-release-audit.md) · [Map](r226-map.md) · [Evidence](r226-validation-evidence.txt) · [Register](milestone-1-master-repair-register-r226.txt) · [Draft changelogs](r226-unreleased-changelogs.md)
+
+## R225 — mapped ocean footprint · uncommitted 2/2
+
+R224 topology re-audited; R225 corrects opaque depth ownership, requires shader anchors, bounds calm mapped sea to the resident patch and validates finite frame and mask. Scoped native CPU tests pass; exact checkout, pinned integration, GPU and visual acceptance remain open. R226 cumulative commit and changelogs only after gates.
+
+[Audit](r225-ocean-audit.md) · [Map](r225-map.md) · [Evidence](r225-validation-evidence.txt)
+
 ## R223 · 0.1.156-alpha · 15 December 2026 America/Belize
 
 Cumulative release round 3/3 supersedes the R221 and R222 staging notices. Door ownership and terrain joins passed targeted CPU validation. Verify hosted results against the release commit before treating it as deployed. The next cycle begins at 1/2. Keep R222-P1 and R222-V1 open for performance and visual checks.

@@ -1,0 +1,26 @@
+R226 scoped fresh validation; no full release acceptance
+11 original blob identities and 29 prior overlay paths verified; archive CRC PASS.
+Native git ls-remote FAIL DNS; raw older Library recovery BLOCKED; material test BLOCKED ERR_MODULE_NOT_FOUND three.
+Node 22.16.0; TypeScript 5.8.3. Three pure production helpers strict typecheck exit 0.
+(node:828) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS 15890 nondegenerate upward triangles; 5 rejected dimensions
+(node:839) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS 1040 polygon edge probes; 19 rejected cases; 3 retirement cases; first ring pitch <0.24 m
+(node:850) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS 8 source composition controls; 12 missing or duplicate anchors rejected
+PASS 10 mapped-medium source controls; 5 rim geometry controls (CPU only)
+
+Independent R225/R226 source comparison:
+{"status":"PASS","baselineSourceChecks":3,"baselineRejections":2,"repairedControls":2,"localOuterM":290.3324541687836,"legacyMinimumOuterM":58000,"legacyMinimumScaleRatio":199.77098380562694}
+
+Scoped TypeScript AST parse and import/export inventory:
+{"f":"src/planet/oceanSystem.ts","lines":414,"deps":["../constants.ts","../geodesy/enuQuaternion.ts","../geodesy/floatingOrigin.ts","../geodesy/wgs84.ts","../types.ts","./oceanPatchFootprint.ts","./oceanPatchMaterial.ts","./oceanPatchShader.ts","./oceanPatchTopology.ts","three"],"exports":["OceanSystem"]}
+{"f":"src/planet/oceanPatchShader.ts","lines":72,"deps":[],"exports":["OCEAN_PATCH_CLIP_GLSL","OCEAN_SURFACE_DROP_GLSL","buildOceanPatchShaders"]}
+{"f":"src/planet/oceanPatchMaterial.ts","lines":39,"deps":["./oceanPatchShader.ts","./terrainTileColor.ts","three"],"exports":["createOceanPatchMaterial"]}
+{"f":"tests/ocean-patch-shader.ts","lines":65,"deps":["../src/planet/oceanPatchShader.ts","node:assert/strict","node:fs"],"exports":[]}
+{"f":"tests/ocean-patch-material.ts","lines":61,"deps":["../src/geodesy/floatingOrigin.ts","../src/planet/oceanPatchMaterial.ts","../src/planet/oceanPatchShader.ts","../src/planet/oceanSystem.ts","../src/planet/terrainTileColor.ts","node:assert/strict","three"],"exports":[]}
+
+All affected local reverse edges checked. Full pinned application lint/unit/world/geometry/build, actual Three, GPU, browser, gameplay and FPS NOT RUN. Cloudflare exact R223 success and active traffic 100%. GitHub issue #33 archived, no branch mutation.

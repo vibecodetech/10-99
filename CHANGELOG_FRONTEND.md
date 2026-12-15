@@ -2,6 +2,13 @@
 
 Companion to [overall release history](CHANGELOG.md) and [backend/engine changelog](CHANGELOG_BACKEND.md). Record only actual shipped or staged changes to playable world assets, rendering, controls, UI, character, vehicles, collision, streaming behavior or other observable mechanics. Each new entry must identify status (staged, deployed, runtime verified, owner accepted), actual affected locations/mechanics and reproducible smoke steps where applicable. Backend-only work must be explicitly labeled, never described as a new visual fix.
 
+## [0.1.157-alpha] — 2026-12-15 (R224–R227)
+
+- Mapped water is intended to retain its footprint when entering or leaving the water, with a shared marine color palette. Existing mapped coverage is retained; this is a candidate pending GPU and player acceptance.
+- Pinned Three.js CPU material and lifecycle, scoped typecheck, terrain palette, free-flight stage, scene presentation and packaged world checks passed. Full application validation and build need the hosted locked dependency graph; local WebGL context creation failed. No verified visual or FPS improvement.
+
+[Release audit](10-99/knowledge/project_engineering_reference/artifacts/r227-release-audit.md)
+
 ## [0.1.156-alpha] — 2026-12-15 (R221–R223)
 
 - Local terrain follows sampled shorelines and ground-level infrastructure more closely. A streamed door no longer inherits another chunk’s saved pose.

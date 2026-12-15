@@ -1,0 +1,9 @@
+R225 evidence (scoped, not full release validation)
+Baseline R223 b3c577d97e2c0bf1cc617e37e771cc9ddcb1bc2e, Cloudflare success and 100% active exact Worker.
+Prior R224 candidate/evidence ZIP integrity PASS; topology rerun PASS 15,890 nondegenerate upward triangles, five rejected dimensions.
+R225 footprint PASS 1,040 polygon edge probes, 19 rejected inputs, 3 retirement cases, first ring pitch <0.24 m.
+R225 shader composition PASS eight source controls and 12 missing/duplicate anchor rejections; not GLSL execution.
+Strict scoped TypeScript 5.8.3 / Node 22.16.0 (not pinned release environment); no substitutes for Three.
+Full project typecheck, material test, world/geometry regression, production build, browser/GPU/player/visual/performance NOT RUN. Full tree/dependencies blocked by native Git DNS and absent package cache.
+11 exact original Git blob identities matched, including the complete 1,284,291-byte R223 register. Exact cumulative source/KB transformation PASS: 29 overlay paths; original register prefix preserved.
+Scoped dependency audit PASS: 1,028 map rows, 10 changed/new TypeScript rows independently parsed using TypeScript 5.8.3; 26 literal import edges, 12 named exports and direct reverse edges checked. Inherited map rows retained; no full rescan.

@@ -3,7 +3,9 @@
  * L3 presentation only: owns the open-ocean material fallback, not terrain
  * height, wet/dry classification, bathymetry, landcover, water physics or IO.
  * Depends on ../types.ts (type); consumers terrainTile.ts,
- * tests/terrain-screen-detail.ts. RGB is linear reflectance, stage in metres.
+ * tests/terrain-screen-detail.ts, oceanPatchMaterial.ts and tests/ocean-patch-material.ts.
+ * RGB is linear reflectance, stage in metres. R224 exports the shared palette;
+ * see r224-video-audit.md. No palette value or source change.
  * Deterministic, preserves land, inland water and ice colors; refuses to
  * visualize unqualified seabed depth as measured shallow-water geography.
  * Uniform marine color is a provisional material, not satellite imagery.
@@ -12,7 +14,7 @@
 import type {TerrainSample} from '../types.ts';
 export type TerrainColorSample=Pick<TerrainSample,'colorR'|'colorG'|'colorB'|'isInlandWaterway'|'biome'>;
 export type LinearTerrainColor=readonly [number,number,number];
-const MARINE_SURFACE:LinearTerrainColor=[.018,.075,.15];
+export const MARINE_SURFACE:LinearTerrainColor=[.018,.075,.15];
 
 /** Open sea appearance is independent of provisional bed depth and tile LOD. */
 export function terrainTileColor(sample:TerrainColorSample,stage:number|null):LinearTerrainColor {

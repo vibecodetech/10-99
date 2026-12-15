@@ -1,0 +1,18 @@
+R227 validation evidence — exact recovered tree and pinned Three packages
+Git tree 6f5d2d4412aafe89e9da5e7a61e7ef483b5ee53e PASS, 1810 tracked blobs. Both lock SHA-512 tarballs PASS. Overlay 34 paths applied after verification of 11 original blobs and 34 candidate SHA-256/blob hashes.
+Node 22.16.0; TypeScript 5.8.3. Scoped strict typecheck (actual @types/three, skipLibCheck) exit 0. Real Three 0.186.1 CPU material hook, stock ShaderLib, medium switch and retirement PASS. Native Node type-only strip initially failed for legacy import; temporary real TypeScript transpile-only loader used instead. No dependency mock.
+Topology PASS 15890 triangles, 5 invalid dimensions. Footprint PASS 1040 probes, 19 invalid inputs, 3 retirement. Shader PASS 8 source controls, 12 anchor rejections, 10 medium and 5 rim controls. Terrain palette 69 checks PASS. Free-flight-stage PASS 10 controlled samples, 8 negative controls, archive 121 samples (70 wet/51 dry). Scene presentation PASS 6 frames. World artifacts PASS 6 files/5382 chunks/zero failures. Release version PASS 0.1.157-alpha; notes 27 negative/4 positive; ledger 15 negative/2 positive; heading 34 negative/4 positive; release identity PASS. Full source map 1030 records.
+Ground-relative-detail and terrain-boundary-mesh blocked by missing dependency. Full offline npm ci failed ENOTCACHED yoga-layout 3.2.1. Full app validation and production build NOT RUN. GPU fixture loopback navigation blocked; local bytes loaded without networking, context creation failed before any draw. Actual GPU readback, player, performance and owner acceptance NOT RUN.
+{
+  "result": {
+    "pass": false,
+    "error": "Error: THREE.WebGLRenderer: Error creating WebGL context.",
+    "body": "{\"pass\":false,\"error\":\"Error: THREE.WebGLRenderer: Error creating WebGL context.\"}"
+  },
+  "errors": [
+    "THREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, Sandboxed = no, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .",
+    "THREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, Sandboxed = no, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .",
+    "THREE.WebGLRenderer: THREE.WebGLRenderer: Error creating WebGL context."
+  ]
+}
+Verified packaged world: 6 artifact files, 5382 chunk records; failures=0

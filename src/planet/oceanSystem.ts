@@ -6,8 +6,19 @@
  * earthSceneScript.ts receives LocalEnvironment.getCutoutState(). Metres,
  * WGS84 coordinates, seconds; deterministic for camera/time/patch inputs.
  * v0.1.116 local visible canal raster excludes competing ocean fragments.
- * Texture is borrowed; localEnvironment owns disposal. Distant tile handoff
- * unchanged. Browser shader/visual acceptance remains unverified.
+ * Texture is borrowed; localEnvironment owns disposal. R224 uses oceanPatchTopology.ts
+ * and oceanPatchMaterial.ts, matching terrainTileColor.ts and terrainMaterial.ts
+ * for mapped above-water presentation. Calm clipped surface is provisional;
+ * open ocean/submerged keep legacy material. GPU/visual acceptance pending.
+ * R226 mapped geometry is medium-independent: both sides use the same
+ * resident footprint, curvature and sea stage. Procedural waves/rim fade
+ * remain exclusive to the unbounded horizon. See r226-release-audit.md.
+ * R225 oceanPatchFootprint.ts validates the tangent frame, bounds calm patch
+ * tessellation and anchors it to the resident patch; oceanPatchShader.ts composes
+ * both clip paths. Hidden masks are released.
+ * Tests ocean-patch-topology.ts, ocean-patch-material.ts (medium integration),
+ * ocean-patch-footprint.ts, ocean-patch-shader.ts;
+ * KB r224-video-audit.md and r225-ocean-audit.md. Existing mapped eligibility retained.
  * R93 uses shared physical camera medium, not altitude sign; no ocean geometry change.
  * Tests urban-engine-continuity.ts and free-flight-stage.ts; knowledge recording-audit-register.md, planetary-continuity.md.
  */
@@ -19,6 +30,10 @@ import {geodeticToEcef} from '../geodesy/wgs84.ts';
 // Renderer ENU orientation uses geodesy/enuQuaternion.ts; numerical WGS84 math stays in wgs84.ts.
 import {setEnuQuaternion} from '../geodesy/enuQuaternion.ts';
 import {GeodeticCoord} from '../types.ts';
+import {buildOceanIndices} from './oceanPatchTopology.ts';
+import {resolveOceanPatchExtent} from './oceanPatchFootprint.ts';
+import {createOceanPatchMaterial} from './oceanPatchMaterial.ts';
+import {OCEAN_PATCH_CLIP_GLSL,OCEAN_SURFACE_DROP_GLSL} from './oceanPatchShader.ts';
 
 const RADIAL_SEGMENTS = 104;
 const RADIAL_RINGS = 76;
@@ -30,7 +45,7 @@ const BASE_OCEAN_RADIUS_METERS = 58_000;
  * to the distant horizon with zero abrupt edge cutoff.
  *
  * Stores normalized radial coordinate `uRadius` in UV.x so the vertex shader can
- * scale smoothly with altitude while applying exact WGS84 Earth curvature drop.
+ * scale smoothly with altitude while applying a spherical Earth curvature approximation.
  */
 function createCurvedHorizonOceanGeometry(): THREE.BufferGeometry {
   const ringVerts = RADIAL_SEGMENTS + 1;
@@ -62,27 +77,14 @@ function createCurvedHorizonOceanGeometry(): THREE.BufferGeometry {
     }
   }
 
-  const indices = new Uint32Array(RADIAL_RINGS * RADIAL_SEGMENTS * 6);
-  let ptr = 0;
-  for (let rIdx = 0; rIdx < RADIAL_RINGS; rIdx++) {
-    for (let aIdx = 0; aIdx < RADIAL_SEGMENTS; aIdx++) {
-      const a = rIdx * ringVerts + aIdx;
-      const b = a + 1;
-      const c = (rIdx + 1) * ringVerts + aIdx;
-      const d = c + 1;
-      indices[ptr++] = a;
-      indices[ptr++] = c;
-      indices[ptr++] = b;
-      indices[ptr++] = b;
-      indices[ptr++] = c;
-      indices[ptr++] = d;
-    }
-  }
+  // Upward winding and a nondegenerate center fan are shared with CPU tests.
+  const indices=buildOceanIndices(RADIAL_RINGS,RADIAL_SEGMENTS);
 
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
   geo.setIndex(new THREE.BufferAttribute(indices, 1));
+  geo.computeVertexNormals();
   return geo;
 }
 
@@ -94,6 +96,8 @@ const HORIZON_OCEAN_VERTEX = /* glsl */ `
   uniform float uRadiusScale;
   uniform float uEarthRadius;
   uniform vec2 uAnchorOffset;
+  uniform float uUrbanClip;
+  ${OCEAN_SURFACE_DROP_GLSL}
 
   varying vec3 vWorldPos;
   varying vec3 vNormalWorld;
@@ -114,6 +118,10 @@ const HORIZON_OCEAN_VERTEX = /* glsl */ `
     // Attenuate geometric wave displacement smoothly with distance and keep nearshore chop clean
     float waveAtten = (1.0 - smoothstep(260.0, 2400.0, r)) * (0.45 + 0.55 * smoothstep(20.0, 260.0, r));
 
+    // Mapped water shares the calm surface above and below the stage.
+    // Switching camera medium must not move the rendered interface.
+    if (uUrbanClip > 0.5) waveAtten = 0.0;
+
     float w1 = sin(wCoord.x * 0.085 + wCoord.y * 0.042 + uTime * 1.25) * 0.11;
     float w2 = sin(wCoord.x * -0.052 + wCoord.y * 0.118 + uTime * 1.65) * 0.075;
     float w3 = cos(wCoord.x * 0.21 - wCoord.y * 0.175 + uTime * 2.25) * 0.036;
@@ -132,20 +140,19 @@ const HORIZON_OCEAN_VERTEX = /* glsl */ `
       sin(wCoord.x * 0.21 - wCoord.y * 0.175 + uTime * 2.25) * 0.036 * 0.175
     ) * waveAtten;
 
-    // Exact WGS84 planetary curvature drop: y = R - sqrt(R^2 - r^2) ≈ r^2 / (2R)
-    float clampedR = min(r, uEarthRadius * 0.35);
+    // Shared spherical presentation sag (not a surveyed ellipsoid).
     // Rationalized expression avoids catastrophic float cancellation near shore.
-    float curveDrop = clampedR * clampedR / (uEarthRadius + sqrt(max(1.0, uEarthRadius * uEarthRadius - clampedR * clampedR)));
+    float curveDrop = oceanSurfaceDrop(r,uEarthRadius);
     pos.y = h - 0.03 - curveDrop;
 
     // Tilt local normal smoothly along curved planet surface
-    vec2 radialSlope = (clampedR > 1.0) ? (pos.xz / max(1.0, uEarthRadius)) : vec2(0.0);
+    vec2 radialSlope = pos.xz / max(1.0, uEarthRadius);
     vec3 nLocal = normalize(vec3(-dx + radialSlope.x, 1.0, -dz + radialSlope.y));
     vNormalWorld = normalize(mat3(modelMatrix) * nLocal);
     vWaveHeight = h;
 
     // Smooth feather only at the extreme outer rim (past the visible horizon)
-    vEdgeFade = 1.0 - smoothstep(0.84, 1.0, uv.x);
+    vEdgeFade = uUrbanClip > 0.5 ? 1.0 : 1.0 - smoothstep(0.84, 1.0, uv.x);
 
     vec4 wp = modelMatrix * vec4(pos, 1.0);
     vWorldPos = wp.xyz;
@@ -168,6 +175,7 @@ const HORIZON_OCEAN_FRAGMENT = /* glsl */ `
   uniform float uOpacityScale;
   uniform float uUrbanClip;
   uniform vec3 uUrbanClipCenter;
+  uniform vec3 uUrbanClipUp;
   uniform float uUrbanClipRadius;
   uniform sampler2D uChannelMask;
   uniform float uChannelMaskActive;
@@ -184,18 +192,8 @@ const HORIZON_OCEAN_FRAGMENT = /* glsl */ `
 
   void main() {
     #include <logdepthbuf_fragment>
-    // An unmasked horizon disc must not cover the coarse urban terrain.
-    // Within the detailed patch, normal depth testing still owns the shore.
-    if(uUrbanClip>0.5 && distance(vWorldPos,uUrbanClipCenter)>uUrbanClipRadius)discard;
-    // Constructed canal water is emitted at its own stage. The ocean wave
-    // amplitude can exceed that stage and cut light-blue polygons through it.
-    // Use the same finite visible-channel raster as local terrain, not an
-    // expanded mask or a second geographic classification.
-    if(uChannelMaskActive>0.5){
-      vec3 d=vWorldPos-uUrbanClipCenter;
-      vec2 uv=vec2(dot(d,uChannelEast),dot(d,uChannelSouth))/uChannelSpanM+vec2(0.5);
-      if(all(greaterThanEqual(uv,vec2(0.0)))&&all(lessThanEqual(uv,vec2(1.0)))&&texture2D(uChannelMask,uv).r>0.5)discard;
-    }
+    // Complement the coarse terrain tangent cutout and preserve channel ownership.
+    ${OCEAN_PATCH_CLIP_GLSL}
 
     vec3 N = normalize(vNormalWorld);
     if (!gl_FrontFacing) N = -N;
@@ -206,7 +204,8 @@ const HORIZON_OCEAN_FRAGMENT = /* glsl */ `
     float r2 = cos(vWaveCoord.x * -0.78 + vWaveCoord.y * 1.42 - uTime * 1.9);
     float r3 = sin(vWaveCoord.x * 0.28 - vWaveCoord.y * 0.34 + uTime * 1.1);
     vec3 rippleOffset = vec3((r1 + r3 * 0.6) * 0.032, 0.0, (r2 - r3 * 0.6) * 0.032) * (0.25 + 0.75 * rippleAtten);
-    N = normalize(N + rippleOffset);
+    // The finite mapped interface has no camera-anchored capillary phase.
+    if (uUrbanClip < 0.5) N = normalize(N + rippleOffset);
 
     vec3 toCam = cameraPosition - vWorldPos;
     float viewDist = length(toCam);
@@ -268,7 +267,7 @@ const HORIZON_OCEAN_FRAGMENT = /* glsl */ `
 
 /**
  * Continuous Curved-Horizon 3D Ocean System (with full logarithmic depth buffer support):
- * - Polar exponential ocean disc curving accurately along Earth's WGS84 radius
+ * - Polar exponential ocean disc using the equatorial-radius spherical approximation
  *   from 0 m at the player's feet all the way past the geometric horizon (58–180 km).
  * - Eliminates the old 2.4 km water cutoff and coarse-sphere chord-sag artifacts.
  * - Matches AtmosphereSystem's horizon fog & sky colors dynamically across the day/night cycle.
@@ -276,9 +275,11 @@ const HORIZON_OCEAN_FRAGMENT = /* glsl */ `
 export class OceanSystem extends THREE.Group {
   private readonly oceanMesh: THREE.Mesh;
   private readonly oceanMat: THREE.ShaderMaterial;
+  private readonly patchMat: THREE.MeshStandardMaterial;
 
   private readonly tempEcef = {x: 0, y: 0, z: 0};
   private readonly tempQuat = new THREE.Quaternion();
+  private readonly localUp=new THREE.Vector3(0,1,0);
 
   constructor() {
     super();
@@ -297,7 +298,7 @@ export class OceanSystem extends THREE.Group {
         uAnchorOffset: {value: new THREE.Vector2(0, 0)},
         uIsUnderwater: {value: 0},
         uOpacityScale: {value: 1.0},
-        uUrbanClip:{value:0},uUrbanClipCenter:{value:new THREE.Vector3()},uUrbanClipRadius:{value:0},
+        uUrbanClip:{value:0},uUrbanClipCenter:{value:new THREE.Vector3()},uUrbanClipUp:{value:new THREE.Vector3(0,1,0)},uUrbanClipRadius:{value:0},
         uChannelMask:{value:null as THREE.Texture|null},uChannelMaskActive:{value:0},
         uChannelEast:{value:new THREE.Vector3(1,0,0)},uChannelSouth:{value:new THREE.Vector3(0,0,1)},uChannelSpanM:{value:1},
       },
@@ -308,6 +309,7 @@ export class OceanSystem extends THREE.Group {
       depthWrite: false,
     });
 
+    this.patchMat=createOceanPatchMaterial(this.oceanMat.uniforms);
     this.oceanMesh = new THREE.Mesh(geo, this.oceanMat);
     this.oceanMesh.frustumCulled = false;
     this.oceanMesh.renderOrder = 2;
@@ -324,15 +326,27 @@ export class OceanSystem extends THREE.Group {
     fogColor?: THREE.Color,
     skyZenithColor?: THREE.Color,
     fogDensity?: number,
-    urbanPatch?:{center:THREE.Vector3|null;radius:number;channelMask?:{texture:THREE.Texture;east:THREE.Vector3;south:THREE.Vector3;spanM:number}},
+    urbanPatch?:{center:THREE.Vector3|null;radius:number;up?:THREE.Vector3;channelMask?:{texture:THREE.Texture;east:THREE.Vector3;south:THREE.Vector3;spanM:number}},
   ): void {
     // Hand off to the tile water surface before the local terrain cutout
     // retires. The unmasked ocean disc otherwise covers low coastal land.
     // In the reconstructed city, tiles own distant water at every altitude.
     // The local ocean only replaces water inside the active detailed patch.
-    const showOcean=urbanPatch?Boolean(urbanPatch.center&&urbanPatch.radius>1):cameraAltMeters<1_400;
-    this.oceanMesh.visible = showOcean;
-    if (!showOcean) return;
+    // Validate the complete mapped frame before changing any render ownership.
+    const mappedExtent=urbanPatch?resolveOceanPatchExtent(urbanPatch,BASE_OCEAN_RADIUS_METERS,RADIAL_SEGMENTS):null;
+    const showOcean=urbanPatch?mappedExtent!==null:cameraAltMeters<1_400;
+    const mappedPatch=mappedExtent!==null;
+    const calmPatch=mappedPatch&&!isSubmerged;
+    this.oceanMesh.visible=showOcean;
+    if(!showOcean){
+      // Hidden patches must release borrowed channel textures and clip state.
+      const u=this.oceanMat.uniforms;
+      u.uUrbanClip.value=0;u.uUrbanClipRadius.value=0;
+      u.uChannelMaskActive.value=0;u.uChannelMask.value=null;
+      this.oceanMesh.material=this.oceanMat;
+      return;
+    }
+    this.oceanMesh.material=calmPatch?this.patchMat:this.oceanMat;
 
     // Expand outer ocean horizon radius smoothly as the camera climbs higher
     const altitudeHorizonM = Math.sqrt(2 * WGS84_A * Math.max(25, cameraAltMeters)) * 1.45;
@@ -341,14 +355,23 @@ export class OceanSystem extends THREE.Group {
       BASE_OCEAN_RADIUS_METERS,
       260_000,
     );
-    const radiusScale = targetRadiusM / BASE_OCEAN_RADIUS_METERS;
+    // Both mapped media tessellate the same finite footprint, not the horizon.
+    const radiusScale=mappedExtent?.radiusScale??targetRadiusM/BASE_OCEAN_RADIUS_METERS;
 
     // Snap anchor to ~15 m geodetic grid so waves never shimmer when walking
     const snapLat = Math.round(focusGeo.latDeg * 7200) / 7200;
     const snapLon = Math.round(focusGeo.lonDeg * 7200) / 7200;
-    geodeticToEcef(snapLat, snapLon, 0, this.tempEcef);
-    origin.ecefToLocal(this.tempEcef, this.oceanMesh.position);
-    setEnuQuaternion(snapLat, snapLon, this.tempQuat);
+    // The mapped circular surface has no wave phase or directional texture.
+    // Anchor directly to the current terrain footprint, even when camera and
+    // actor focus differ. Keep legacy geodetic wave anchoring for other modes.
+    if(mappedPatch){
+      this.oceanMesh.position.copy(urbanPatch!.center!);
+      this.tempQuat.setFromUnitVectors(this.localUp,urbanPatch!.up!);
+    }else{
+      geodeticToEcef(snapLat,snapLon,0,this.tempEcef);
+      origin.ecefToLocal(this.tempEcef,this.oceanMesh.position);
+      setEnuQuaternion(snapLat,snapLon,this.tempQuat);
+    }
     this.oceanMesh.quaternion.copy(this.tempQuat);
 
     // Continuous wrapped wave-coordinate offset in metres so swells stay locked to Earth
@@ -364,11 +387,13 @@ export class OceanSystem extends THREE.Group {
     if (fogDensity !== undefined) u.uFogDensity.value = fogDensity;
     u.uTime.value = elapsedSec;
     u.uRadiusScale.value = radiusScale;
-    u.uAnchorOffset.value.set(eastWorldM, northWorldM);
+    // Mapped geometry and normals do not depend on camera wave coordinates.
+    u.uAnchorOffset.value.set(mappedPatch?0:eastWorldM, mappedPatch?0:northWorldM);
     // Presentation follows the classified water volume; the ocean mesh remains at its own sea datum.
     u.uIsUnderwater.value = isSubmerged ? 1.0 : 0.0;
     u.uUrbanClip.value=urbanPatch?1:0;
     if(urbanPatch?.center)u.uUrbanClipCenter.value.copy(urbanPatch.center);
+    if(urbanPatch?.up)u.uUrbanClipUp.value.copy(urbanPatch.up);
     u.uUrbanClipRadius.value=urbanPatch?.radius??0;
     // Reset mask state on patch retirement or global-mode handoff.
     const mask=urbanPatch?.channelMask;
@@ -384,5 +409,6 @@ export class OceanSystem extends THREE.Group {
   dispose(): void {
     this.oceanMesh.geometry.dispose();
     this.oceanMat.dispose();
+    this.patchMat.dispose();
   }
 }

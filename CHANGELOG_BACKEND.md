@@ -2,6 +2,14 @@
 
 Companion to [overall release history](CHANGELOG.md) and [player-visible changelog](CHANGELOG_FRONTEND.md). This ledger includes offline construction, native engine, simulation, persistence, networking and validation changes. Internal improvements do not establish visual or physical acceptance. Staged entries are not deployed.
 
+## [0.1.157-alpha] — 2026-12-15 (R224–R227)
+
+- R224–R226 correct polar ocean topology, share mapped marine material and finite tangent clipping, and retain the same terrain-anchored geometry above and below the water surface.
+- R227 verifies the exact R223 tree and pinned Three.js packages, exercises the actual stock material shader hooks and adds an isolated WebGL readback fixture.
+- Pinned Three.js CPU material and lifecycle, scoped typecheck, terrain palette, free-flight stage, scene presentation and packaged world checks passed. Full application validation and build need the hosted locked dependency graph; local WebGL context creation failed. No verified visual or FPS improvement.
+
+[Release audit](10-99/knowledge/project_engineering_reference/artifacts/r227-release-audit.md)
+
 ## [0.1.156-alpha] — 2026-12-15 (R221–R223)
 
 - R221 scopes saved door poses to their owning chunk and checks duplicate leaf identities before attaching reconstructed architecture.
