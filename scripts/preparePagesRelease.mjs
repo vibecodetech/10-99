@@ -11,9 +11,11 @@
  * State: job-local dist; units: bytes and Git SHA; deterministic for identical inputs.
  * Knowledge: 10-99/knowledge/project_engineering_reference/artifacts/operations.md.
  * R67 binds optional Vite review config to the verified stage via verifyTerrainReviewRelease.mjs.
+ * R214 candidate checks copied native architecture catalogue and content-addressed parts.
  * Status: Cloudflare checkout identity guard and optional R66 reviewed terrain gate implemented; deployed verification pending. R66 tests/terrain-asset-catalogue.ts.
  */
 import fs from 'node:fs';
+import {readArchitectureCatalogue} from './architectureArchiveDisk.mjs';
 import {validateBuildCommit} from './validateBuildCommit.mjs';
 import {validateReleaseVersion} from './validateReleaseVersion.mjs';
 import {verifyStagedTerrainAssets} from './verifyTerrainReleaseStage.mjs';
@@ -48,6 +50,20 @@ for(const f of source) {
   builtWorld.delete(f.rel);
 }
 if(builtWorld.size) throw Error('Unexpected stale world assets: '+[...builtWorld.keys()].slice(0,5).join(', '));
+// Native constructed archives are independent from the raw world inventory.
+const archiveSource=path.resolve('public/architecture'),archiveDist=path.join(dist,'architecture');
+const archiveFiles=inventory(archiveSource),archiveBuilt=new Map(inventory(archiveDist).map(f=>[f.rel,f]));
+for(const file of archiveFiles){
+ const built=archiveBuilt.get(file.rel);
+ if(!built||built.size!==file.size||hash(built.full)!==hash(file.full))throw Error('Production architecture differs: '+file.rel);
+ if(file.rel.endsWith('.bin')&&hash(file.full)+'.bin'!==file.rel)throw Error('Invalid architecture content address: '+file.rel);
+ archiveBuilt.delete(file.rel);
+}
+if(archiveBuilt.size)throw Error('Unexpected production architecture assets');
+const {catalogue}=readArchitectureCatalogue('src/planet/architectureCatalog.ts');
+if(fs.readFileSync(path.join(archiveDist,'catalogue.json'),'utf8')!==JSON.stringify(catalogue,null,2)+'\n')throw Error('Architecture catalogue copy differs');
+for(const slot of Object.values(catalogue))for(const name of slot.files)
+ if(!archiveFiles.some(file=>file.rel===name))throw Error('Missing catalogued architecture part '+name);
 const files=inventory(dist).filter(f=>f.rel!=='release.json');
 if(files.length+1>maxFiles) throw Error('Cloudflare Pages free file count exceeded');
 for(const f of files) if(f.size>maxBytes) throw Error('Cloudflare Pages file size exceeded: '+f.rel);
@@ -63,6 +79,6 @@ const branch=process.env.WORKERS_CI_BRANCH||process.env.CF_PAGES_BRANCH||process
 // Reject mismatched game, package, lockfile and changelog versions before publishing.
 const version=validateReleaseVersion();
 const largest=files.reduce((a,b)=>a.size>b.size?a:b);
-const release={name:'10-99',version,commit,branch,worldFiles:source.length,worldManifestSha256:hash(path.join(distWorld,'manifest.json')),productionFiles:files.length+1,largestAssetBytes:largest.size,...(terrainCatalogue?{terrainCatalogue}: {}),...(terrainReview?{terrainReview}: {})};
+const release={name:'10-99',version,commit,branch,worldFiles:source.length,worldManifestSha256:hash(path.join(distWorld,'manifest.json')),productionFiles:files.length+1,largestAssetBytes:largest.size,architectureFiles:archiveFiles.length,architectureCatalogueSha256:hash(path.join(archiveDist,'catalogue.json')),...(terrainCatalogue?{terrainCatalogue}: {}),...(terrainReview?{terrainReview}: {})};
 fs.writeFileSync(path.join(dist,'release.json'),JSON.stringify(release,null,2)+'\n');
 console.log('Pages release checks PASS: '+JSON.stringify(release));

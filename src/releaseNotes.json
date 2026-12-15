@@ -1,6 +1,21 @@
 {
   "releases": [
     {
+      "version": "0.1.153-alpha",
+      "date": "2026-12-14",
+      "backend": [
+        "R212 shares wrapped longitude for background architecture retention. R213 resolves directed coastline corners and retires the conflicting archived Marine Parade approximation.",
+        "R214 derives current archive identities before build, verifies immutable disk parts and regenerates missing required contexts offline."
+      ],
+      "frontend": [
+        "F2 Diagnostics includes a terrain defect report with captured coordinates, elevation and optional proposed raise/lower values. Reporting does not modify terrain.",
+        "Corrected coastline classification and retained background streaming are staged for physical and browser validation."
+      ],
+      "limitations": [
+        "Validation candidate only. Architecture-v2 archive generation, full hosted checks and live under-60-second loading remain pending. No authenticated editing or survey acceptance."
+      ]
+    },
+    {
       "version": "0.1.152-alpha",
       "date": "2026-12-14",
       "backend": [

@@ -29,8 +29,12 @@
  * Limitations:
  *   - Updated only when the developer drawer is open.
  * R108 recovery: reports unique chunk CPU buffer bytes, not GPU allocation.
+ * R213 candidate delegates native defect JSON capture/export to
+ * terrainDefectReportPanel.ts; no world editing or admin authority.
+ * Tests terrain-defect-report.ts; KB terrain-admin-workflow.md.
  */
 
+import {TerrainDefectReportPanel} from './terrainDefectReportPanel.ts';
 import {formatDistance,formatFeet,formatArea} from '../geodesy/customaryUnits.ts';
 import {CHARACTER_CONSTANTS, GEOSPATIAL_DATASETS} from '../constants.ts';
 import type {BuildingInspectRecord} from '../planet/chunkBuildingDetails.ts';
@@ -55,6 +59,7 @@ export interface DevDiagnosticsCallbacks {
 export class DevDiagnosticsPanel {
   readonly diagnosticsElement: HTMLDivElement;
   readonly verifyElement: HTMLDivElement;
+  private readonly terrainReporter=new TerrainDefectReportPanel();
 
   private diagFpsEl!: HTMLSpanElement;
   private diagMemEl!: HTMLSpanElement;
@@ -105,6 +110,8 @@ export class DevDiagnosticsPanel {
     surfaceSample?: SurfaceCollisionSample | null,
     collisionStats?: CollisionStats | null
   ): void {
+    // Report-only capture shares the exact diagnostic focus, never an edit.
+    this.terrainReporter.observe(coord,terrainElevMeters,provenance,surfaceSample,nearestBuilding?.id);
     const contact=collisionStats?.lastContact;
     this.contactEl.textContent=contact
       ? contact.kind+' · '+contact.source+' · chunk '+contact.chunkId+' · '+contact.lat.toFixed(8)+','+contact.lon.toFixed(8)+' · foot '+contact.altM.toFixed(3)+' m · collider '+contact.baseM.toFixed(3)+'–'+contact.topM.toFixed(3)+' m ASL'
@@ -310,7 +317,7 @@ export class DevDiagnosticsPanel {
       dsSec.appendChild(card);
     }
 
-    panel.append(perfSec, surfSec, bldSec, vizSec, dsSec);
+    panel.append(this.terrainReporter.element, perfSec, surfSec, bldSec, vizSec, dsSec);
     return panel;
   }
 

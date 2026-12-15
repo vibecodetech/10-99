@@ -1,0 +1,21 @@
+R212 | 2026-12-14 America/Belize | uncommitted 1/2
+R211 branch: c45c6584a7f565648b29e0976864335e972b6bd9
+Cloudflare build dd02fbab-cedd-43f3-9db8-d84afa7f5118 success
+deployment ed119399-b049-413b-88b1-4f919aec57e6
+Worker 05e1d63d-3b0d-4c9b-873a-0b442985190d 100%
+production creation 2026-12-15T00:25:11.743481Z
+Owner report: 246/246 geometry, 16/16 unit, 34/34 Python, 5382 world, TypeScript/deployment/live <60s PASS; independent browser not run.
+R212 connector replay, original fetched function/class bodies stripped of TS types/imports; mock Worker, clock, elevation/hydrology and equatorial metric:
+direction | meridian | baseline retained/worker alive | candidate retained/worker alive
++1 180 false/false true/true
++1 90 true/true true/true
++1 0 true/true true/true
++1 -90 true/true true/true
+-1 180 false/false true/true
+-1 90 true/true true/true
+-1 0 true/true true/true
+-1 -90 true/true true/true
+Baseline 6/8; candidate 8/8. Old mask 1 all cases; baseline seam immediate mask 0. Candidate retained mask 1 until worker completion (completion assertions added to TS test but not executed in this replay).
+Full test file and complete suite NOT RUN. GitHub local checkout failed DNS. Production manifest request failed. No fresh browser performance or independent geometry claim.
+
+Second replay of exact staged source blobs: baseline/candidate worker retention 6/8→8/8, worker completion 8/8→8/8, fast-travel fallback 8/8→8/8, reversed movement 6/8→8/8; 100,000 independent modulo-offset comparisons and 10,000 baseline/candidate footprint-mask comparisons PASS; ±180 aliases both zero. Synthetic Worker, clock, terrain and WGS84 differential metric adapters; explicit TS-only syntax removal. Full application suite still NOT RUN. Cloudflare R211 build logs independently confirm tsc --noEmit, test:unit command, 246/246 geometry, 5382 world records failures=0, architecture stream/archive tests, production build and exact release identity; 104 world files, 176 production files, largest asset 13,239,074 bytes. User-reported Python count and live entry not independently measured. Bundle-size warning remains.

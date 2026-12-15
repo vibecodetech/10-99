@@ -1,5 +1,14 @@
 # 10-99 game changelog
 
+## [0.1.153-alpha] — 2026-12-14
+
+- R212 shares wrapped longitude for background architecture retention. R213 resolves directed coastline corners and retires the conflicting archived Marine Parade approximation.
+- R214 derives current archive identities before build, verifies immutable disk parts and regenerates missing required contexts offline.
+- F2 Diagnostics includes a terrain defect report with captured coordinates, elevation and optional proposed raise/lower values. Reporting does not modify terrain.
+- Corrected coastline classification and retained background streaming are staged for physical and browser validation.
+- Validation candidate only. Architecture-v2 archive generation, full hosted checks and live under-60-second loading remain pending. No authenticated editing or survey acceptance.
+- [Release audit](10-99/knowledge/project_engineering_reference/artifacts/r214-release-audit.md).
+
 ## [0.1.152-alpha] — 2026-12-14
 
 - R209–R211 move building construction to a worker and reuse verified geometry and collision records from project archives or IndexedDB. Nearby terrain samples reuse conservative water and coastline candidate lists.

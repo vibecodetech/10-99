@@ -6,10 +6,11 @@
  * spawnPreparation}.ts, src/world/worldRegistryTypes.ts and structuredClone.
  * Called by scripts/validateGeometry.mjs. WGS84 degrees, ASL/local metres.
  * Seeded input, checksum and publication assertions throw on regressions.
- * CPU validation only. See r211-release-audit.md and CHANGELOG.md.
+ * CPU validation only. See r211-release-audit.md, r212-architecture-seam-audit.md
+ * and CHANGELOG.md (next release pending).
  */
 import assert from 'node:assert/strict';
-import {demandCell,detailMask} from '../src/planet/architectureDemand.ts';
+import {demandCell,detailMask,architectureLongitudeOffset} from '../src/planet/architectureDemand.ts';
 import {pack,unpack} from '../src/planet/architectureAsset.ts';
 import {ArchitectureStream} from '../src/planet/architectureStream.ts';
 import {bakeArchitecture} from '../src/planet/architectureBake.ts';
@@ -113,6 +114,47 @@ try{
  pending.respond();await Promise.resolve();
  assert.equal(stream.resolve([chunk],2,17.502,-88.2,false),near);
  stream.clear();
+
+ // Both directions across the antimeridian must keep the prior physical
+ // selection while a changed mask is prepared. Ordinary meridians are controls.
+ const wrap=(lon:number)=>lon>180?lon-360:lon< -180?lon+360:lon;
+ assert.equal(architectureLongitudeOffset(180,-180),0);
+ assert.equal(architectureLongitudeOffset(-180,180),0);
+ for(const direction of [1,-1])for(const meridian of [180,90,0,-90]){
+  const source=fixture(0,wrap(meridian-direction*.004));
+  const prior=wrap(meridian-direction*.002),target=wrap(meridian+direction*.0001);
+  const seam=new ArchitectureStream();
+  const before=seam.resolve([source],1,0,prior,true);
+  assert.equal(before.masks.get(source.id),'1');
+  const count=workers.length;
+  assert.equal(seam.resolve([source],1,0,target,false),before);
+  assert.equal(workers.length,count+1);
+  const worker=workers.at(-1)!;
+  assert.equal(worker.terminated,false);
+  worker.respond();await Promise.resolve();
+  assert.equal(seam.resolve([source],1,0,target,false).masks.get(source.id),'0');
+  seam.clear();
+
+  // The overlap limit must still force synchronous fallback for genuinely
+  // distant movement, and a reversed request must ignore its stale reply.
+  const fast=new ArchitectureStream();
+  const fastBefore=fast.resolve([source],1,0,prior,true);
+  const distant=wrap(meridian+direction*.0021);
+  const far=fast.resolve([source],1,0,distant,false);
+  assert.notEqual(far,fastBefore);
+  assert.equal(far.masks.get(source.id),'0');
+  assert.equal(workers.at(-1)!.terminated,true);
+  fast.clear();
+  const reversed=new ArchitectureStream();
+  const retained=reversed.resolve([source],1,0,prior,true);
+  assert.equal(reversed.resolve([source],1,0,target,false),retained);
+  const abandoned=workers.at(-1)!;
+  assert.equal(reversed.resolve([source],1,0,prior,false),retained);
+  assert.equal(abandoned.terminated,true);
+  abandoned.respond();await Promise.resolve();
+  assert.equal(reversed.resolve([source],1,0,prior,false),retained);
+  reversed.clear();
+ }
 }finally{Reflect.set(globalThis,'Worker',originalWorker);}
 
 // Cancelling a request while detached construction is pending only releases
