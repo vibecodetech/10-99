@@ -1,13 +1,15 @@
 /**
  * File: src/planet/canalMaskFootprint.ts — finite local channel mask footprint.
  * L3 pure raster geometry input, not terrain/collision/DEM or mesh ownership.
- * Depends on no modules. Consumer localCanalMask.ts; tests/storey-mask-repair.ts.
+ * Depends on no modules. Consumer canalMaskSections.ts; tests/storey-mask-repair.ts.
  * Public canalMaskFootprint. Local east/south metres; half width is the resolved
  * visible wet ribbon width, not an extra bank clearance. No longitudinal or
  * lateral expansion into dry ground, including at road crossing gaps.
  * Deterministic, no IO; invalid dimensions throw, degenerate segment returns null.
  * Raster quantization and local chart/mesh tolerances remain; not a survey.
- * Knowledge recording-audit-register.md; CHANGELOG v0.1.48-alpha. Candidate.
+ * Knowledge recording-audit-register.md; CHANGELOG v0.1.48-alpha. Implemented.
+ * R233 keeps this wet base exact. canalMaskSections.ts adds only existing
+ * bank coverage. See tests/canal-bank-seams.ts and r233-audit.md.
  */
 type Point=readonly [number,number];
 export function canalMaskFootprint(ax:number,az:number,bx:number,bz:number,halfWidthM:number):readonly Point[]|null{

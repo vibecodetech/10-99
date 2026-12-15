@@ -1,6 +1,7 @@
 /**
  * R231 channelRibbonJoins.ts shares finite bend sections for water and bed.
- * Deterministic L3 appends to caller buffers. No wall plan changes. Invalid
+ * Deterministic L3 appends to caller buffers. R233 shared wall sections via channelBankSections.ts.
+ * See tests/canal-bank-seams.ts, r233-audit.md. Invalid
  * section fails construction. tests/channel-ribbon-joins.ts, r231-audit.md, CHANGELOG.md.
  * Purpose: emit open water, bank geometry, covered drains and evidence-backed rails.
  * Responsibilities: separate walkable tops from bank walls; honor crossing breaks.
@@ -27,15 +28,16 @@
  * Tests finite-channel-ownership.ts, inland-terrain-continuity.ts, channel-bank-grade.ts.
  * R35: channelBankProfile.ts owns variable-height retaining sections; rail bases
  * and coping follow the same endpoint profile. Source bank stages provisional.
- * Wall collision, plan joins and native integration remain unverified.
+ * Coping tops use canalCopingSupport.ts. Side collision and native integration remain unverified.
  */
+import {appendCopingSupport} from './canalCopingSupport.ts';
 import {planChannelRibbonJoins} from './channelRibbonJoins.ts';
 import {emitObservedCanalTerminal} from './canalTerminalGeometry.ts';
 import {railForSegment} from '../world/waterwayRailPolicy.ts';
 import {emitPhysicalMetalRailing} from './physicalMetalRailing.ts';
 import {channelBedAsl,channelWaterAsl} from '../world/channelTerrainProfile.ts';
 import {bankWallWidth} from './channelRoadClearance.ts';
-import {pedestrianOpenSpans} from './roadCrossingIntervals.ts';
+import {bankSpans,bankSection,planBankSections} from './channelBankSections.ts';
 import {planDrainCoverJoins} from './drainCoverPlan.ts';
 import {emitDrainCover} from './chunkDrainCoverGeometry.ts';
 import type {ResolvedWaterwaySegment} from './chunkCorridorTypes.ts';
@@ -55,6 +57,7 @@ interface Context {
 export function emitChannelGeometry(waterSegs:readonly ResolvedWaterwaySegment[],ctx:Context):void {
  const {waterBuf,bankBuf,coverBuf,railBuf,promenadeStrips,barriers,metersPerLat,metersPerLon,ownsWaterway}=ctx;
   const joins=planChannelRibbonJoins(waterSegs);
+  const banks=planBankSections(waterSegs,joins);
   const coverJoins=planDrainCoverJoins(waterSegs);
   let arc = 0;
   for (const seg of waterSegs) {
@@ -119,24 +122,26 @@ export function emitChannelGeometry(waterSegs:readonly ResolvedWaterwaySegment[]
       end:{waterY:endY,bedY:bedEndY,topY:endTop}};
     const start=bankGrade(grade,0),end=bankGrade(grade,1);
     for (const side of [-1, 1]) {
-      const bank=side===1?'right':'left';
-      const subSpans=pedestrianOpenSpans([...seg.crossingBreaks,...(seg.bankBreaks?.[bank]??[])]);
+      const subSpans=bankSpans(seg,side);
+      const section=(t:number)=>bankSection(seg,banks.get(seg),t);
+      const axes=(a:number,b:number)=>({a:section(a).normal,b:section(b).normal});
       const wallOff=seg.halfW+wallW*.45;
       // The lower foundation is a graded prism: its top stays below the
       // water at every station, even across a crossing on a steep segment.
-      const center=(t:number)=>({x:seg.a.e+(seg.b.e-seg.a.e)*t+side*seg.nx*wallOff,
-        z:seg.a.s+(seg.b.s-seg.a.s)*t+side*seg.nz*wallOff});
+      const center=(t:number)=>section(t).at(side*wallOff);
       emitBankPrism(bankBuf,center(0),center(1),wallW,
-        {bottom:start.bottom,top:start.lowerTop},{bottom:end.bottom,top:end.lowerTop});
+        {bottom:start.bottom,top:start.lowerTop},{bottom:end.bottom,top:end.lowerTop},axes(0,1));
       // Upper walls and coping use the exact cut endpoints and common grade.
       for(const [t0,t1] of subSpans){
         const subLen=(t1-t0)*seg.len;
-        if(subLen<.08)continue;
         const a=center(t0),b=center(t1),g0=bankGrade(grade,t0),g1=bankGrade(grade,t1);
         emitBankPrism(bankBuf,a,b,wallW,
-          {bottom:g0.lowerTop,top:g0.top},{bottom:g1.lowerTop,top:g1.top});
-        emitBankPrism(bankBuf,a,b,wallW+.14,
-          {bottom:g0.top,top:g0.top+.12},{bottom:g1.top,top:g1.top+.12});
+          {bottom:g0.lowerTop,top:g0.top},{bottom:g1.lowerTop,top:g1.top},axes(t0,t1));
+        const cap=emitBankPrism(bankBuf,a,b,wallW+.14,
+          {bottom:g0.top,top:g0.top+.12},{bottom:g1.top,top:g1.top+.12},axes(t0,t1));
+
+        // Register only finite visible tops. Never bridge a crossing gap.
+        if(seg.kind==='canal')appendCopingSupport(seg,cap,wallW+.14,promenadeStrips,metersPerLat,metersPerLon);
 
         // In east/south coordinates the positive normal is geographic right.
         // Bank evidence is independent of waterway ID and material selection.
@@ -144,11 +149,10 @@ export function emitChannelGeometry(waterSegs:readonly ResolvedWaterwaySegment[]
           const target=rail.finish==='yellow'?railBuf:ctx.steelRailBuf;
           if(!target)throw Error('Missing material buffer for '+rail.finish+' bank railing');
           const point=(t:number)=>({
-            x:seg.a.e+(seg.b.e-seg.a.e)*t+side*seg.nx*wallOff,
-            z:seg.a.s+(seg.b.s-seg.a.s)*t+side*seg.nz*wallOff,
+            ...center(t),
             y:bankGrade(grade,t).top+.12,
-            lat:seg.a.lat+(seg.b.lat-seg.a.lat)*t-side*seg.nz*wallOff/metersPerLat,
-            lon:seg.a.lon+(seg.b.lon-seg.a.lon)*t+side*seg.nx*wallOff/metersPerLon,
+            lat:seg.a.lat+(seg.b.lat-seg.a.lat)*t-side*section(t).normal.z*wallOff/metersPerLat,
+            lon:seg.a.lon+(seg.b.lon-seg.a.lon)*t+side*section(t).normal.x*wallOff/metersPerLon,
             asl:(seg.bankProfile?seg.bankProfile.startTopAsl+(seg.bankProfile.endTopAsl-seg.bankProfile.startTopAsl)*t:
               seg.bankTopAsl+(seg.inlandRiver?(seg.inlandRiver.endAsl-seg.inlandRiver.startAsl)*(t-.5):0))+.12
           });

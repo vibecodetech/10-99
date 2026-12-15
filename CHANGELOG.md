@@ -1,5 +1,13 @@
 # 10-99 game changelog
 
+## [0.1.161-alpha] — 2026-12-15
+
+- R233 shares bounded bend sections across canal walls, coping, rails and terrain cutouts. Ground-level canals use vertex bank grades.
+- Check green terrain slivers along concrete canals and inspect wall joins on both sides of bends.
+- Visual confirmation pending. Road openings, narrow walls, terminal contours and building clearances remain under review.
+
+[Release audit](10-99/knowledge/project_engineering_reference/artifacts/r233-audit.md)
+
 ## [0.1.160-alpha] — 2026-12-15
 
 - R232 uses independent transverse bridge spans to constrain unmeasured canal widths across native packs. Detailed and overview hydrology share the estimated profile.

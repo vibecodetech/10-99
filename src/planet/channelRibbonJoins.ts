@@ -1,11 +1,11 @@
 /**
  * src/planet/channelRibbonJoins.ts — shared water and bed sections at open bends.
- * L3 transient plan owned by chunkChannelGeometry.ts. Reads chunkCorridorTypes.ts
+ * L3 shared by chunkChannelGeometry.ts, channelBankSections.ts and canalMaskSections.ts. Reads chunkCorridorTypes.ts
  * and ../constants.ts. planChannelRibbonJoins returns optional endpoint offsets
  * in local east/south metres and curvature-adjusted Y. No IO, hydrology edits,
  * wall or railing relocation, cap inference, terrain edits or source mutation.
  * Exact WGS84 same-way vertices only. Ambiguous or folding bends remain separate.
- * Deterministic per resident set. R231 implemented, provisional. CHANGELOG.md,
+ * Deterministic per resident set. R233 consumers use shared section identity. See r233-audit.md. R231 implemented, provisional. CHANGELOG.md,
  * r231-audit.md and tests/channel-ribbon-joins.ts document acceptance limits.
  */
 import type {ResolvedWaterwaySegment as Segment} from './chunkCorridorTypes.ts';

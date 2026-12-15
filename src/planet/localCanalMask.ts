@@ -13,13 +13,14 @@
  * by canvas, local finite ribbon approximation remains.
  * v0.1.48 canalMaskFootprint.ts removes the extra bank margin; tests/storey-mask-repair.ts.
  * Tests: tests/local-terrain-scale.ts chart mapping; visual mask parity pending.
- * Knowledge: planetary-continuity.md; CHANGELOG.md. Status: CI pending.
+ * Knowledge: planetary-continuity.md; CHANGELOG.md. R233 implemented via canalMaskSections.ts.
+ * See tests/canal-bank-seams.ts, r233-audit.md. Coverage extends to solid wall centres only.
  * Invariants: no mask for unrendered canals, no whole-cell removal, no external calls.
  * Limitations: local patch only; texture resolution ~0.30 m at 620 m extent.
  */
 import * as THREE from 'three';
 import {CanalMaskPixels} from './canalMaskPixels.ts';
-import {canalMaskFootprint} from './canalMaskFootprint.ts';
+import {canalMaskSections} from './canalMaskSections.ts';
 import type {ResolvedWaterwaySegment} from './chunkCorridorTypes.ts';
 import type {LocalTerrainFrame} from './localTerrainFrame.ts';
 export class LocalCanalMask{
@@ -41,15 +42,8 @@ export class LocalCanalMask{
   const n=candidate.width=candidate.height=2048,scale=n/(2*half);
   const c=candidate.getContext('2d');if(!c)throw new Error('Canal mask requires a 2D context');
   c.fillStyle='#000';c.fillRect(0,0,n,n);c.fillStyle='#fff';
-  const a={x:0,y:0,z:0},b={x:0,y:0,z:0};
-  for(const s of segs){
-   // Mask anchors are geographic source endpoints projected to the same
-   // physical plane as the terrain grid, not a second degrees-to-metres chart.
-   frame.point(s.a.lat,s.a.lon,0,a);frame.point(s.b.lat,s.b.lon,0,b);
-   const ax=a.x,az=a.z,bx=b.x,bz=b.z;
-   // Do not discard extra terrain under absent coping at crossing/bank breaks.
-   // The mask uses the finite wet width rather than an expanded bank margin.
-   const ring=canalMaskFootprint(ax,az,bx,bz,s.halfW);if(!ring)continue;
+  // Rasterize the wet ribbon and only the concrete that actually exists.
+  for(const ring of canalMaskSections(segs,frame)){
    c.beginPath();
    ring.forEach(([x,z],i)=>{
     const px=(x+half)*scale,py=(z+half)*scale;

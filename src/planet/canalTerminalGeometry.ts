@@ -1,4 +1,5 @@
 /**
+ * R233 align terminal top with channelTopology.ts vertex grade. See tests/princess-margaret-terminal.ts, r233-audit.md and CHANGELOG.md.
  * File: src/planet/canalTerminalGeometry.ts — observed finite canal end.
  * L3 physical geometry only; caller owns buffers and collision arrays.
  * Depends on princessMargaretCorridorEvidence.ts, waterwayRailPolicy.ts,
@@ -36,7 +37,7 @@ export function emitObservedCanalTerminal(seg:ResolvedWaterwaySegment,c:Context)
  // a conflicting bank/road boundary. This retains unresolved gaps honestly.
  const cuts=[...seg.crossingBreaks,...(seg.bankBreaks?.left??[]),...(seg.bankBreaks?.right??[])];
  if(cuts.some(([a,b])=>b>a&&b>=1-margin))return false;
- const off=seg.halfW+width*.45,bed=channelBedAsl(seg.kind)-seg.curveDrop-.05,topY=seg.bankTopY+.12;
+ const off=seg.halfW+width*.45,bed=channelBedAsl(seg.kind)-seg.curveDrop-.05,topY=(seg.bankProfile?.endTopY??seg.bankTopY)+.12;
  const height=topY-bed;
  if(!Number.isFinite(height)||height<=0)throw Error('Invalid terminal wall height '+seg.waterwayId);
  const lat=end.lat+end.s/c.metersPerLat,lon=end.lon-end.e/c.metersPerLon;

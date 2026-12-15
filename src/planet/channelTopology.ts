@@ -1,4 +1,6 @@
 /**
+ * R233 supplies canal vertex grades to chunkChannelGeometry.ts for shared coping.
+ * See tests/canal-bank-seams.ts and r233-audit.md.
  * src/planet/channelTopology.ts — L2 resolved surface channel sections and grid.
  * Extracted from ./chunkCorridorTopology.ts (sole consumer), R232. Owns per-build
  * bank geometry and lookup buckets. No road edits, rendering or elevation writes.
@@ -124,8 +126,8 @@ export function resolveChannelTopology(chunk:NarcoChunkData,metersPerLat:number,
         halfW,
         waterY: (startAsl+endAsl)*.5 - curveDrop,
         ...(elevated?{inlandRiver:{startAsl,endAsl,startWaterY:startAsl-va.loc.curveDrop,endWaterY:endAsl-vb.loc.curveDrop}}:{}),
-        // Adjacent elevated segments share the same source-vertex coping height.
-        ...(elevated?{bankProfile:{startTopY:smoothedBank[i]-va.loc.curveDrop,
+        // Adjacent canal and elevated segments share the same source-vertex coping height.
+        ...(elevated||kind==='canal'?{bankProfile:{startTopY:smoothedBank[i]-va.loc.curveDrop,
           endTopY:smoothedBank[i+1]-vb.loc.curveDrop,startTopAsl:smoothedBank[i],endTopAsl:smoothedBank[i+1]}}:{}),
         bankTopY: bankTopAsl - curveDrop,
         bankTopAsl,

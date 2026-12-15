@@ -1,6 +1,19 @@
 {
   "releases": [
     {
+      "version": "0.1.161-alpha",
+      "date": "2026-12-15",
+      "backend": [
+        "R233 shares bounded bend sections across canal walls, coping, rails and terrain cutouts. Ground-level canals use vertex bank grades."
+      ],
+      "frontend": [
+        "Check green terrain slivers along concrete canals and inspect wall joins on both sides of bends."
+      ],
+      "limitations": [
+        "Visual confirmation pending. Road openings, narrow walls, terminal contours and building clearances remain under review."
+      ]
+    },
+    {
       "version": "0.1.160-alpha",
       "date": "2026-12-15",
       "backend": [

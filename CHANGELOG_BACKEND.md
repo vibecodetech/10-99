@@ -2,6 +2,13 @@
 
 Companion to [overall release history](CHANGELOG.md) and [player-visible changelog](CHANGELOG_FRONTEND.md). This ledger includes offline construction, native engine, simulation, persistence, networking and validation changes. Internal improvements do not establish visual or physical acceptance. Staged entries are not deployed.
 
+## [0.1.161-alpha] — 2026-12-15 (R233)
+
+- R233 shares bounded bend sections across canal walls, coping, rails and terrain cutouts. Ground-level canals use vertex bank grades.
+- Visual confirmation pending. Road openings, narrow walls, terminal contours and building clearances remain under review.
+
+[Release audit](10-99/knowledge/project_engineering_reference/artifacts/r233-audit.md)
+
 ## [0.1.160-alpha] — 2026-12-15 (R232)
 
 - R232 uses independent transverse bridge spans to constrain unmeasured canal widths across native packs. Detailed and overview hydrology share the estimated profile.

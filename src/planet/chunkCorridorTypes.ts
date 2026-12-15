@@ -189,7 +189,7 @@ export interface ResolvedWaterwaySegment {
   waterY: number;
   /** Elevated channel endpoints (legacy field name); coastal ribbon otherwise. */
   inlandRiver?:{startWaterY:number;endWaterY:number;startAsl:number;endAsl:number};
-  /** Shared elevated-bank vertex heights; legacy flat segment fixtures omit this. */
+  /** Shared elevated and canal bank heights via channelTopology.ts (R233, tests/canal-bank-seams.ts, r233-audit.md); legacy flat segment fixtures omit this. */
   bankProfile?:{startTopY:number;endTopY:number;startTopAsl:number;endTopAsl:number};
   bankTopY: number;
   bankTopAsl: number;

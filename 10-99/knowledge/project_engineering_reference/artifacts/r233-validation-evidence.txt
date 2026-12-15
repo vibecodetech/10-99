@@ -1,0 +1,335 @@
+10-99 R233 | 0.1.161-alpha | 15 December 2026 America/Belize
+Parent 038de9f68a1b605cde7fa1c1ef6bd514a8a416a1 tree e5829fb18a09a31a5888d763b6ad53ef860f78c9
+All 26 modified originals matched the frozen GitHub tree. 9 additions.
+Prior Worker 4d3fec9f-34d3-4040-9e0f-9f7968d88b11 at 100%. No GitHub push workflow returned for parent.
+See r233-audit.md, generated-file-map.md, milestone-1-master-repair-register-r233.txt and issue #35 for post-push results.
+Screen Recording 2026-12-15 164516.mp4 SHA256 def50b430487c05bea9d2bf11b425ca5918d4e2f193816c061155308b8611d77
+Video sampled every five seconds plus targeted views. No owner acceptance assumed.
+CPU validation. Interactive city travel, raster GPU parity, performance and survey accuracy NOT VERIFIED.
+npm run validate PASS. Extended strict TypeScript including R233 tests PASS.
+Local validation began during implementation. First 12 geometry entries rerun after support changes, final skew logic checked with a dedicated negative control, city mesh, collision, road and player fixtures. Final full hosted gate tracked in #35.
+Initial New Road planner check failed under an 85% projection guard. The revised planner limits bearing width by projecting all corners. New Road remains a required positive case.
+The 334 wet-side raster leaks are modelled worst-case displacements in synthetic tests, not counts from a rendered frame.
+Knowledge path PASS: 10-99/knowledge
+Release version PASS: 0.1.161-alpha
+Knowledge path PASS: 8 rejection controls, 3 positive controls
+Verified packaged world: 6 artifact files, 5382 chunk records; failures=0
+Verified constrained ways 13 Belize overview matches 13
+Swing Bridge 0 mesh delta (m) 0.00019034970033970922
+Swing Bridge 4.15 mesh delta (m) 0.00019034970018960706
+Maximum local overpass mesh/support delta (m) 4.6627414329591943e-7
+North Front actual mapped bank clearance: 6 independent mesh probes; retained-bank terrain boundary and natural river negative control
+North Front real DEM crossing {"probes":750,"truckSteps":150,"failures":0,"failureGroups":{},"firstFailures":[]}
+CHANNEL_BANK_GRADE_PASS {"meshAndSubmergenceProbes":472,"legacyFlatFoundationViolations":18,"interfaceControls":5,"invalidControls":3}
+Geometry regressions: 250/250 passed
+✓ built in 2.56s
+
+canal-bank-seams
+CANAL_BANK_SEAMS_PASS {"corners":16,"checks":720,"oldLeaks":334}
+
+city-canal-banks
+{"id":"w_1092725557","len":8.700459588373038,"low":0.7999999999999088,"high":7.90045958837313,"opening":7.100459588373221}
+{"cells":27,"segments":492,"joins":259,"triangles":1778,"candidates":{"w_28583294":7.462377456561375,"w_30669478":10.157824194487429,"w_30669753":7.369996542998118,"w_1186036901":6.391839420780605,"w_279042015":4.966658175220787,"w_1092725323":5.236869870980067,"w_1092725557":7.100459588373038,"w_1120200340":9.285588294424658,"w_779744025":4.874671558474582}}
+
+city-road-graph
+{"boundary":{"w_480227100":["w_29372781"],"w_1257168385":["w_1113123007"]},"ways":2284,"nodes":9908,"groups":5,"largest":2279,"ends":92,"detached":[],"otherGroups":[["w_1157114456","w_1157114457"],["w_480227100"],["w_1257168385"],["w_1226720452"]]}
+
+city-landing-smoke
+bz_r87_c53 14 3 0 0 0
+bz_r87_c54 0 0 0 0 0
+bz_r88_c53 33 111 0 0 0
+bz_r88_c54 30 71 56 0 0
+bz_r88_c55 20 60 0 0 0
+bz_r88_c57 13 2 0 0 0
+bz_r89_c53 1 0 0 0 0
+bz_r89_c55 39 119 0 0 0
+bz_r89_c56 115 630 0 0 0
+bz_r89_c57 644 6254 504 0 0
+bz_r89_c58 373 1718 532 0 0
+bz_r90_c53 0 0 0 0 0
+bz_r90_c54 0 0 0 0 0
+bz_r90_c55 76 398 28 0 0
+bz_r90_c56 460 2931 84 0 0
+bz_r90_c57 634 4129 28 0 0
+bz_r90_c58 91 583 0 0 0
+bz_r90_c59 0 0 0 0 0
+bz_r91_c53 0 8 0 0 0
+bz_r91_c54 0 0 0 0 0
+bz_r91_c55 107 187 236 0 0
+bz_r91_c57 0 4 0 0 0
+bz_r91_c58 0 0 0 0 0
+bz_r92_c53 157 639 0 0 0
+bz_r92_c54 16 46 0 0 0
+bz_r92_c55 4 9 0 0 0
+bz_r92_c58 0 0 0 0 0
+{"cells":27,"streets":2640,"buildings":17902,"bridges":75,"canals":120,"segments":53,"samples":1468,"stacked":0,"filled":0,"unresolved":["w_1093264232","w_1103952014","w_1114726514","w_1114740388","w_1115106602","w_1115756067","w_113520636","w_1150588041","w_1151649959","w_1157114448","w_1157118209","w_1185724101","w_1186036891","w_1204458314","w_1230965738","w_1230978307","w_1232335700","w_1232335701","w_1232335702","w_1232335703","w_1232335704","w_1250775865","w_1250871834","w_1251279762","w_1251502410","w_1251502411","w_1270866153","w_1272721709","w_1272730199","w_1303381362","w_1306292028","w_1338985167","w_1365117325","w_1420131891","w_259179265","w_25977950","w_30751832","w_30752724","w_30752814","w_30752888","w_30752939","w_30752940","w_30752986","w_30753159","w_30753301","w_30753905","w_30753908","w_30777566","w_30777573","w_375241536","w_375292494","w_375453686","w_43756498","w_505330158","w_554753176","w_563715484","w_612089795","w_612089797","w_625674557","w_625674567","w_625674568","w_625674573","w_675736782","w_676442068","w_868766526","w_868766527","w_934453470","w_957377970","w_957377971"]}
+
+canal-player with registered channel props
+{"id":"w_1092725526","start":[17.496536,-88.187059],"n":84,"remaining":0.03555783461550993,"misses":0,"modes":["walk","run"],"kinds":["overpass"]}
+{"id":"w_1092725526","start":[17.496567,-88.187093],"n":84,"remaining":0.03555797192178015,"misses":0,"modes":["walk","run"],"kinds":["overpass"]}
+{"id":"w_1498624958","start":[17.498737,-88.184342],"n":121,"remaining":0.005153469127164063,"misses":0,"modes":["walk","run"],"kinds":["overpass","sidewalk"]}
+{"id":"w_1498624958","start":[17.498672,-88.184335],"n":121,"remaining":0.005153215249592685,"misses":0,"modes":["walk","run"],"kinds":["sidewalk","overpass"]}
+{"id":"w_1498624960","start":[17.498846,-88.184256],"n":426,"remaining":0.06293283303856852,"misses":0,"modes":["walk","run"],"kinds":["overpass","sidewalk"]}
+{"id":"w_1498624960","start":[17.498614,-88.184212],"n":426,"remaining":0.06293191498312774,"misses":0,"modes":["walk","run"],"kinds":["sidewalk","overpass"]}
+
+city-road-support at approximately 20 cm including complete boundary ways
+{"ways":2284,"count":1813646,"metres":361620.7138728918,"miss":3992,"bridgeMiss":0,"bridgeSamples":5862,"flaggedWays":57,"kinds":{"road":1792836,"junction":966,"roundabout":8076,"culvert":208,"bridge":5851,"terrain":3992,"sidewalk":1558,"median":153,"overpass":6}}
+All outputs of city-road-support, city-frontage-review, city-road-graph, city-landing-smoke and canal-player matched R232 byte-for-byte. See r232-validation-evidence.txt for full pairs and stations.
+graph233 SHA256 c5cb1e4efef6c1d490db46b94293f4b0e46e0c1775974f2b35ae7aa983efc914
+front233 SHA256 f1f05ae10291225ac6b0375c5edcd707c3e663afe8c971288de8ef76dcf27f8f
+sweep233 SHA256 cb52ce3109c3a10c0e00327b55061029c33133b2b74e576aaa5196973265a8fe
+player233 SHA256 e305175da7c9741c733fcb294523990c548ae786d1bc8188eb483c9a1a218907
+banks233c SHA256 6f971223540e5465ed4c71db29dadfbc505bf6f0c2d3d4eb30bcd788b47a07e8
+city233c SHA256 bc5c59cbe6b318dd2dd70f9ded08ae864ba00e08b59f958212fa86a87a411421
+
+Local gate inventory
+=== canal-bank-seams ===
+=== canal-constraints ===
+=== channel-ribbon-joins ===
+=== canal-footbridge ===
+=== architecture-stream ===
+=== hydrology-candidate-window ===
+=== mesh-quad-normal-parity ===
+=== chunk-traversal ===
+=== road-ownership ===
+=== road-geometry-ownership ===
+=== north-front-traversal ===
+=== bridge-parity ===
+=== search-dedup ===
+=== corridor-reconstruction ===
+=== physical-corridor-surfaces ===
+=== geodetic-bridge-traversal ===
+=== terrain-coverage ===
+=== provisional-climate ===
+=== terrain-grid-topology ===
+=== terrain-grid-topology-mesh ===
+=== terrain-cache-admission ===
+=== terrain-resident-victim ===
+=== terrain-tile-publication ===
+=== terrain-cache-coarse-reclamation ===
+=== terrain-cache-cleanup ===
+=== terrain-mutation-gate ===
+=== scene-membership-publication ===
+=== terrain-scene-membership ===
+=== terrain-entry-warmup ===
+=== bootstrap-mirror-readiness ===
+=== terrain-physical-projection ===
+=== terrain-buffer-budget ===
+=== camera-clearance ===
+=== dump-truck ===
+=== north-front-truck ===
+=== road-surface-parity ===
+=== waterway-precedence ===
+=== swing-bridge-assembly ===
+=== channel-road-continuity ===
+=== north-front-real-crossing ===
+=== north-front-landing ===
+=== median-drain-parity ===
+=== urban-engine-continuity ===
+=== downtown-scale ===
+=== albert-street-evidence ===
+=== albert-frontage-repair ===
+=== urban-detail-repair ===
+=== prop-building-clearance-index ===
+=== mesh-box-buffer-parity ===
+=== mesh-disk-normal-parity ===
+=== hotel-crossings ===
+=== reality-first ===
+=== coastal-building-ground ===
+=== building-openings ===
+=== building-roof-parity ===
+=== horizontal-contact-evidence ===
+=== building-two-storeys ===
+=== layered-surface-support ===
+=== collision-query-admission ===
+=== direct-physical-query-admission ===
+=== analytic-surface-admission ===
+=== collision-index-admission ===
+=== collision-index-budget ===
+=== prepared-collision-ownership ===
+=== building-envelope-source-contract ===
+=== building-entry-vertical-access ===
+=== building-entry-contact-coverage ===
+=== building-entry-side-contact ===
+=== building-entry-admission ===
+=== building-entry-plan-contract ===
+=== building-entry-admission-native ===
+=== building-facade-directional-clearance ===
+=== building-access-resolution ===
+=== compound-building-massing ===
+=== building-foundation-skirt ===
+=== building-foundation-continuity ===
+=== finite-short-barrier-contact ===
+=== finite-barrier-sweep ===
+=== graded-barrier-sweep ===
+=== finite-barrier-radius-coverage ===
+=== ordered-barrier-entry ===
+=== building-multi-storeys ===
+=== building-room-partitions ===
+=== building-footprint-index ===
+=== building-ridge-roofs ===
+=== building-concave-stairs ===
+=== building-construction-policy ===
+=== waterway-rail-policy ===
+=== road-dimension-policy ===
+=== construction-elevation-dependencies ===
+=== construction-coordinate-lru ===
+=== construction-elevation-trace ===
+=== chunk-construction-profile ===
+=== resident-asset-signature ===
+=== hydrology-metric-bounds ===
+=== world-metric-scale ===
+=== planet-mesh-scale ===
+=== atlas-national-scale ===
+=== channel-bank-grade ===
+=== local-physical-offsets ===
+=== local-terrain-scale ===
+=== micro-terrain-transaction ===
+=== micro-terrain-seating ===
+=== local-terrain-surface ===
+=== local-canal-mask-transaction ===
+=== archived-local-terrain-surface ===
+=== terrain-stage-eligibility ===
+=== character-view-input ===
+=== foliage-stage-transaction ===
+=== free-flight-stage ===
+=== scene-input-routing ===
+=== scene-world-presentation ===
+=== ground-relative-detail ===
+=== scene-simulation-routing ===
+=== scene-hud-presentation ===
+=== location-preset-initialization ===
+=== title-destination-catalogue ===
+=== atlas-travel-gate ===
+=== xr-entry-request ===
+=== local-frame-terrain ===
+=== scene-flight-return ===
+=== parked-vehicle-residency ===
+=== local-patch-publication ===
+=== chunk-replacement-transaction ===
+=== owned-buffer-ledger ===
+=== resident-building-road-context ===
+=== resident-building-access-context ===
+=== hydrology-metric-scale ===
+=== settlement-ground-scale ===
+=== inland-terrain-continuity ===
+=== terrain-water-support ===
+=== inland-bridge-grade ===
+=== bridge-profile-range ===
+=== elevation-binary-contract ===
+=== regional-heightfield ===
+=== regional-heightfield-mosaic ===
+=== masked-regional-heightfield ===
+=== masked-terrain-query-batch ===
+=== masked-regional-heightfield-mosaic ===
+=== geoid-vertical-datum ===
+=== authenticated-terrain-range ===
+=== async-geoid-normalization ===
+=== http-terrain-range ===
+=== http-terrain-chunks ===
+=== terrain-streaming-budget ===
+=== world-streaming-leases ===
+=== sector-pack-invalidation ===
+=== chunk-inspection-demand ===
+=== async-masked-terrain-mosaic ===
+=== terrain-antimeridian-mosaic ===
+=== terrain-mixed-resolution ===
+=== terrain-periodic-seam ===
+=== terrain-polar-ownership ===
+=== terrain-polar-bulk ===
+=== async-terrain-chunk-frontier ===
+=== terrain-asset-catalogue ===
+=== player-terrain-patch-review ===
+=== physical-vertical-reference ===
+=== cube-sphere-geodetic-contract ===
+=== terrain-atlas-query-parity ===
+=== road-surface-appearance ===
+=== dimensional-inspection ===
+=== road-paint-junction-parity ===
+=== road-grade-continuity ===
+=== building-ground-access ===
+=== building-compound-grade ===
+=== street-frontage-median ===
+=== storey-mask-repair ===
+=== library-concrete-frontage ===
+=== road-width-defaults ===
+=== princess-margaret-terminal ===
+=== measured-princess-margaret ===
+=== character-flight ===
+=== player-flight-altitude ===
+=== flight-camera-near ===
+=== global-land-mask ===
+=== roundabout-curves ===
+=== path-curve-continuity ===
+=== median-boundary-continuity ===
+=== ribbon-boundary-join ===
+=== adaptive-median-caps ===
+=== sidewalk-continuation ===
+=== median-station-continuity ===
+=== drain-cover-continuity ===
+=== curved-road-continuation ===
+=== junction-gap-surfaces ===
+=== short-median-continuity ===
+=== narrow-median-taper ===
+=== sidewalk-corner-returns ===
+=== junction-corner-apron ===
+=== roundabout-approach-sidewalks ===
+=== roundabout-approach-widths ===
+=== median-road-footprints ===
+=== civil-corridor-integration ===
+=== civil-ownership-repair ===
+=== inferred-sidewalk-fragments ===
+=== curb-finish-policy ===
+=== widening-dividers ===
+=== paired-median-edge-fit ===
+=== median-way-continuation ===
+=== complex-divider-polygons ===
+=== ordinary-divider-polygons ===
+=== median-owner-continuation ===
+=== compact-roundabout-ownership ===
+=== paired-carriageway-paint ===
+=== split-roundabout-ownership ===
+=== median-continuity-bounds ===
+=== median-turf-seams ===
+=== median-footprint-index ===
+=== median-station-partition ===
+=== civil-bounded-index ===
+=== building-corridor-clearance ===
+=== civil-finish-paint ===
+=== divider-area-reconstruction ===
+=== divider-road-edge-reconstruction ===
+=== recorded-dry-ground ===
+=== finite-channel-ownership ===
+=== civil-physical-footprints ===
+=== civil-area-partition ===
+=== resident-civil-crossings ===
+=== civil-physical-surfaces ===
+=== civil-roundabout-holes ===
+=== civil-ground-replacement ===
+=== civil-native-occupancy ===
+=== civil-relation-planning ===
+=== civil-ground-grid-partition ===
+=== recorded-dry-ground-policy ===
+=== civil-reviewed-ground ===
+=== building-native-entry ===
+=== building-native-entry-mesh ===
+=== native-crossing-ladder ===
+=== native-crossing-passage ===
+=== covered-culvert-surface ===
+=== native-civil-evidence ===
+=== finite-sidewalk-vehicle-cuts ===
+=== archived-subsurface-migration ===
+=== finite-sidewalk-polygon-mesh ===
+=== native-divider-sidewalk-ownership ===
+=== road-semantics ===
+=== civil-source-evidence ===
+=== terrain-source-detail ===
+=== source-archive-admission ===
+=== elevation-baker-staging ===
+=== asset-batch-publication ===
+=== civil-relations ===
+=== site-source-evidence ===
+=== osm-pbf-extraction ===
+=== catalogue-json ===
+=== covered-waterway-overview ===
+=== global-land-mask-source ===

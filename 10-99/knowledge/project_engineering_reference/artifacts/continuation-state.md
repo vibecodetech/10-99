@@ -1,3 +1,9 @@
+## R233 · 0.1.161-alpha · 15 December 2026 · Belize
+
+Explicit Repair & Commit overrides staging. Shared canal bank corners and grades, solid wall mask coverage, physical coping support and skew-aware provisional canal bridge seats. New Road measured 7.10 m between submerged abutments along the span. Visual confirmation, wall sides and approach ownership remain open. Next staged rounds R234 and R235, then R236 commit unless explicitly superseded.
+
+[Audit](r233-audit.md) · [Evidence](r233-validation-evidence.txt) · [Complete register](milestone-1-master-repair-register-r233.txt) · [Code map](generated-file-map.md)
+
 ## R232 · 0.1.160-alpha · 15 December 2026 · Belize
 
 Explicit post-smoke commit request. Constrain generic canal widths using transverse bridge evidence and preserve mapped buildings. In 27 cells the exposed canal strip review drops from 134 to 65 contact pairs. Six CPU player runs crossed the recorded footbridges. Road gaps and parcel truth remain open. Stage R233 and R234 before R235 unless an explicit commit supersedes the cadence.

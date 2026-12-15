@@ -9,10 +9,10 @@
  * Units: local east/up/south metres and normalized segment station [0,1].
  * Determinism: pure profile, append-only geometry, no IO. Failures: invalid or
  * inverted profiles and degenerate prisms throw; no silent height correction.
- * Limits: source stage and bank elevations remain estimates; adjacent plan-view
- * miter joins and wall collision are separate unresolved gates.
+ * Limits: source stage and bank elevations remain estimates; wall collision remains open.
+ * R233 optional miter axes via channelBankSections.ts. See tests/canal-bank-seams.ts, r233-audit.md, CHANGELOG.md.
  * Tests: tests/channel-bank-grade.ts; R35 register, geodesy-physics.md.
- * Status: uncommitted candidate; scoped mesh validation only.
+ * Status: implemented; scoped mesh validation only.
  */
 import {pushQuadUV,type PosNormUvBuf} from './meshQuadBuffer.ts';
 
@@ -47,19 +47,27 @@ export function bankGrade(grade:BankGrade,t:number):{bottom:number;lowerTop:numb
  * Use the exact finite endpoints and the existing outward CCW face convention.
  * Unlike a translated flat box, every side follows the channel grade. */
 export function emitBankPrism(buf:PosNormUvBuf,a:Point,b:Point,width:number,
-  start:VerticalSection,end:VerticalSection):void{
+  start:VerticalSection,end:VerticalSection,axes?:{a:Point;b:Point}):readonly [Vertex,Vertex,Vertex,Vertex]{
   const len=Math.hypot(b.x-a.x,b.z-a.z);
   if(![a.x,a.z,b.x,b.z,width,start.bottom,start.top,end.bottom,end.top].every(Number.isFinite)||
     len<=0||width<=0||start.top<=start.bottom||end.top<=end.bottom)
     throw new RangeError('Invalid retaining bank prism');
   const nx=-(b.z-a.z)/len*width/2,nz=(b.x-a.x)/len*width/2;
-  const point=(p:Point,side:number,y:number):Vertex=>({x:p.x+nx*side,y,z:p.z+nz*side});
+  // A miter section can tilt along the wall. Preserve true perpendicular
+  // width by using the supplied offset per metre rather than normalizing it.
+  const point=(p:Point,side:number,y:number):Vertex=>{
+    const axis=p===a?axes?.a:axes?.b;
+    if(axis&&(!Number.isFinite(axis.x)||!Number.isFinite(axis.z)))throw RangeError('Invalid bank axis');
+    return {x:p.x+(axis?axis.x*width/2:nx)*side,y,z:p.z+(axis?axis.z*width/2:nz)*side};
+  };
   const al=point(a,-1,start.top),ar=point(a,1,start.top),br=point(b,1,end.top),bl=point(b,-1,end.top);
   const dl=point(a,-1,start.bottom),dr=point(a,1,start.bottom),er=point(b,1,end.bottom),el=point(b,-1,end.bottom);
-  // Each quad is planar: top/bottom are linear in station, sides vertical.
+  // Each triangle owns its normal even on nonplanar sloping miter caps.
   const quad=(v:Vertex,w:Vertex,x:Vertex,y:Vertex)=>pushQuadUV(buf,v.x,v.y,v.z,w.x,w.y,w.z,x.x,x.y,x.z,y.x,y.y,y.z);
   quad(al,ar,br,bl);quad(el,er,dr,dl);
   // Preserve outward side and end normals for FrontSide renderers.
   quad(dl,al,bl,el);quad(er,br,ar,dr);
   quad(dr,ar,al,dl);quad(el,bl,br,er);
+  // Return the emitted diagonal for canalCopingSupport.ts.
+  return [al,ar,br,bl];
 }

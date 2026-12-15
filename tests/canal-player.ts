@@ -1,13 +1,14 @@
 /**
- * tests/canal-player.ts — R232 manual CPU player traversal.
+ * tests/canal-player.ts — R233 manual CPU player traversal.
  * Offline CPU fixture. Owns transient native grids, chunk buffers and collider
  * registry. No network, writes, graphics or survey inference. WGS84,
  * ASL and local east/south metres. Exports none. Deterministic fixture IDs.
  * Reads three, node:assert/strict, node:fs, ../src/{geospatial/geospatialPipeline,world/narcoHydrology,
  * world/narcoElevationGrid,world/worldRegistryTypes,planet/chunkRoadBuilder,
  * geodesy/localWgs84Metric,planet/worldCollisionSystem,planet/chunkBuildingBuilder,character/characterController,geodesy/floatingOrigin}.ts. Throws on failure.
- * node --import tsx tests/canal-player.ts, r232-audit.md, CHANGELOG.md. Implemented.
+ * node --import tsx tests/canal-player.ts, r233-audit.md, CHANGELOG.md. Implemented.
  */
+import {emitChannelGeometry} from '../src/planet/chunkChannelGeometry.ts';
 import {CharacterController} from "../src/character/characterController.ts";
 import {FloatingOrigin} from "../src/geodesy/floatingOrigin.ts";
 import {buildChunkBuildingsGeometry} from "../src/planet/chunkBuildingBuilder.ts";
@@ -44,6 +45,10 @@ for(const c of cells){
  const lat=c.bounds.minLat+.01,lon=c.bounds.minLon+.01;
  const {metersPerLat:my,metersPerLon:mx}=localWgs84Metric(lat);
  const g=buildChunkRoadsGeometry(c,lat,lon,my,mx,pipe);
+ // Include channel coping, covers and railings in the movement registry.
+ const buf=()=>({pos:[] as number[],norm:[] as number[],uv:[] as number[]});
+ emitChannelGeometry(g.corridor.waterwaySegments,{waterBuf:buf(),bankBuf:buf(),coverBuf:buf(),railBuf:buf(),
+  steelRailBuf:buf(),promenadeStrips:g.strips,barriers:g.barriers,metersPerLat:my,metersPerLon:mx,ownsWaterway:()=>true});
  const sys=new WorldCollisionSystem();
  sys.registerChunk({...c.bounds,chunkId:c.id,strips:g.strips,disks:g.disks,
   barriers:g.barriers,buildings:buildChunkBuildingsGeometry(c,lat,lon,my,mx,pipe).colliders,culvertCount:g.corridor.culverts.length});

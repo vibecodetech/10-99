@@ -1,4 +1,6 @@
 /**
+ * R233 canalBridgeSupports.ts bounds intermediate canal abutments. Provisional.
+ * See tests/canal-bank-seams.ts, r233-audit.md, CHANGELOG.md.
  * R231 canalFootbridgeGrade.ts receives resolved approach evidence via
  * chunkRoadBuilder.ts and chunkBridgeBuilder.ts for chunkPedestrianBridge.ts.
  * Provisional L3 grade only. tests/canal-footbridge.ts, r231-audit.md, CHANGELOG.md.
@@ -61,6 +63,7 @@ import {isExplicitUnpavedRoad} from './roadSurfaceAppearance.ts';
 import {buildPedestrianOverpass} from './chunkPedestrianBridge.ts';
 import {findElevatedRiverCrossing,applyRiverBridgeGrade,RIVER_BRIDGE_GRADE_SPAN_M} from './riverBridgeGrade.ts';
 import type {ResolvedRoadCorridor,ResolvedWaterwaySegment} from './chunkCorridorTypes.ts';
+import {planCanalBridgeSupports} from './canalBridgeSupports.ts';
 import {planShortBridgeSupports} from './shortBridgeSupportPlan.ts';
 import {emitSwingBridgeSides} from './swingBridgeSideStructure.ts';
 import {emitSlopedBeam} from './chunkSlopedBeam.ts';
@@ -358,10 +361,12 @@ function buildVehicularBridge(
     }
   }
 
+  // Keep reviewed structures and river grades out of generic canal planning.
+  const reviewed=isNorthFront||isMappedSwing||isSwingBridge;
   const shortSupports = planShortBridgeSupports(
     totalLen, spansWater ? walkOuter * 2 : width, pts.length,
-    isNorthFront || isMappedSwing || isSwingBridge,
-  );
+    reviewed,
+  ) ?? (reviewed||riverGradePrepared?null:planCanalBridgeSupports(pts,spansWater?walkOuter*2:width,ctx.waterwaySegments));
   // Even a very short nonstandard span must not request a station beyond
   // its endpoint. Keep the existing setback on ordinary spans; the smaller
   // midpoint-limited setback handles sub-metre fallback geometry.
