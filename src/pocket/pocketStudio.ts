@@ -10,7 +10,7 @@
  * Browser-local storage; primitives and reviewed generated environments; server publishing not implemented.
  * Depends on generated/recipe.ts and pocketFaq.ts; no arbitrary code execution.
  * Knowledge: 10-99/knowledge/project_engineering_reference/artifacts/r249-pocket-dimension.md.
- * Status: R253 candidate; tests/pocket-forest.ts and tests/pocket-forest-geometry.ts;
+ * Status: R254 candidate; tests/pocket-scene-snapshot.ts; tests/pocket-forest.ts and tests/pocket-forest-geometry.ts;
  * r253-forest.md; CHANGELOG.md.
  */
 import {copyWorkspace,newObject,newForestObject,newWorkspace,shapes,validateWorkspace,MAX_OBJECTS,
@@ -146,7 +146,13 @@ export async function mountPocketStudio():Promise<void>{
   function exportProject():void{
     const w=validateWorkspace(requireDraft());
     download(filename(w.name)+'.pocket.json',new Blob([JSON.stringify(w,null,2)+'\n'],{type:'application/json'}));
-    report('Exported portable editable workspace');
+    report('Exported editable recipe only — requires the matching 10-99 generator');
+  }
+  function exportScene():void{
+    const w=validateWorkspace(requireDraft());
+    const json=viewport.exportSceneJson(w);
+    download(filename(w.name)+'.scene.json',new Blob([json],{type:'application/json'}));
+    report('Exported complete Three.js scene JSON — load with ObjectLoader, do not regenerate');
   }
   async function exportGlb():Promise<void>{
     const w=validateWorkspace(requireDraft());
@@ -242,7 +248,8 @@ export async function mountPocketStudio():Promise<void>{
         button('Delete object',()=>{selected=null;change(requireDraft().objects.filter(x=>x.id!==o.id));}));
     }
     publishButton=button('Publish local snapshot',publish,dirty||!draft.objects.length);
-    inspector.append(el('h2','Export and publish'),button('Export editable JSON',exportProject),
+    inspector.append(el('h2','Export and publish'),button('Export editable recipe JSON',exportProject),
+      button('Export complete scene JSON',exportScene,!draft.objects.length),
       button('Export GLB',exportGlb,!draft.objects.length),publishButton,
       button(draft.revision===0?'Discard preview':'Delete saved dimension',async()=>{const w=requireDraft();if(!confirm(w.revision===0?'Discard unsaved preview?':'Delete saved dimension and its draft? Published snapshots are retained.'))return;
         if(w.revision>0)await store.remove(w.id,w.revision);draft=null;selected=null;undo=[];redo=[];setDirty(false);catalogue=await store.read();refresh();report('Dimension closed');}));

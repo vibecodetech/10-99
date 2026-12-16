@@ -1,6 +1,19 @@
 {
   "releases": [
     {
+      "version": "0.1.174-alpha",
+      "date": "2026-12-16",
+      "backend": [
+        "R254 adds native resident-scene JSON serialization, preserving actual displaced vertex buffers, indices, instance matrices and colors, materials, authored transforms and view metadata. Generic raw buffer geometry prevents parametric serialization from losing terrain or rock deformation. No new dependencies or Earth asset changes."
+      ],
+      "frontend": [
+        "Staged separate Export editable recipe JSON and Export complete scene JSON buttons. The complete .scene.json snapshot is loaded directly with the matching Three.js ObjectLoader rather than regenerating a scene from counts. FAQ documents exact loading, camera and renderer settings."
+      ],
+      "limitations": [
+        "R253 hosted geometry 264/264 and forest geometry 169 rays passed. Five existing local CPU regressions rerun PASS; new actual Three.js snapshot round-trip registered for hosted validation. Static solid snapshot excludes editor helpers and does not guarantee pixel-identical rendering across renderers; unsupported textured/animated assets reject explicitly. GLB fidelity, arbitrary external scene import, physical traversal and Earth publication remain separate gates."
+      ]
+    },
+    {
       "version": "0.1.173-alpha",
       "date": "2026-12-16",
       "backend": [

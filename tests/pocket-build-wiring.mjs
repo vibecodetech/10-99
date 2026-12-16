@@ -31,4 +31,6 @@ assert.ok(studio.includes("searchParams.get('template')==='forest'"));
 assert.ok(studio.includes("button('Asset generation FAQ'"));
 assert.ok(viewport.includes('createObjectScene(o)'));
 assert.ok(viewport.includes('this.flight.dispose()'));
+assert.ok(studio.includes("button('Export complete scene JSON',exportScene"));
+assert.ok(viewport.includes('createSceneSnapshot(this.content,workspace'));
 console.log('Pocket build wiring PASS: stylesheet, isolated entry, startup escape, database, gesture/resource ownership, forest template, FAQ, flight and export');

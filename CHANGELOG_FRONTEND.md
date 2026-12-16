@@ -2,6 +2,13 @@
 
 Companion to [overall release history](CHANGELOG.md) and [backend/engine changelog](CHANGELOG_BACKEND.md). Record only actual shipped or staged changes to playable world assets, rendering, controls, UI, character, vehicles, collision, streaming behavior or other observable mechanics. Each new entry must identify status (staged, deployed, runtime verified, owner accepted), actual affected locations/mechanics and reproducible smoke steps where applicable. Backend-only work must be explicitly labeled, never described as a new visual fix.
 
+## [0.1.174-alpha] — 2026-12-16 (R254)
+
+- Staged separate Export editable recipe JSON and Export complete scene JSON buttons. The complete .scene.json snapshot is loaded directly with the matching Three.js ObjectLoader rather than regenerating a scene from counts. FAQ documents exact loading, camera and renderer settings.
+- R253 hosted geometry 264/264 and forest geometry 169 rays passed. Five existing local CPU regressions rerun PASS; new actual Three.js snapshot round-trip registered for hosted validation. Static solid snapshot excludes editor helpers and does not guarantee pixel-identical rendering across renderers; unsupported textured/animated assets reject explicitly. GLB fidelity, arbitrary external scene import, physical traversal and Earth publication remain separate gates.
+
+[Engineering audit](10-99/knowledge/project_engineering_reference/artifacts/r254-export-fidelity.md)
+
 ## [0.1.173-alpha] — 2026-12-16 (R253)
 
 - Staged first full-layer creative environment template: winding trail, terrain, oak/birch botanical geometry, bamboo, stumps, rocks, grass and puddles. New forest workspace, direct preview, root transform and density/seed controls, free flight, trail entry, grid toggle and in-game code generation FAQ with JSON/source examples.

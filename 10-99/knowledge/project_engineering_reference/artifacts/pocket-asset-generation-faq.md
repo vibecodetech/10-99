@@ -70,3 +70,44 @@ Create New one-acre forest or open the direct template preview. Select the root;
 
 ## How do I place an environment on Earth?
 Only after source and location review: WGS84 anchor, ENU orientation, terrain ownership, source-derived vegetation, mesh/collision parity, physical traversal, streaming/LOD, budget and rollback acceptance. This fictional forest is intentionally isolated from real Earth. Local publication is not authenticated Earth publication.
+
+
+## R254 — Why does another AI generate a different scene from my JSON?
+
+The .pocket.json file is an editable recipe, not a complete model. It refers to the exact compiled generator version and records its seed, parameters, dimensions and transforms. Another AI cannot reconstruct the same mesh, instance transforms, colors, materials or terrain from these inputs alone. Do not ask an AI to invent the geometry. Use **Export complete scene JSON** for a self-contained static Three.js scene, including actual authored mesh buffers, indices, vertex colors, instance matrices/colors, materials, background, lights, camera and renderer metadata. The snapshot excludes editor selection/grid helpers and normalizes wireframe to authored solid materials. Its userData.pocketScene contains the exact validated recipe and source release for provenance, not an instruction to regenerate. Existing .pocket.json remains the editable input and is not replaced.
+
+### Example — load the exported scene directly
+
+Use the same Three.js revision as userData.pocketScene.threeRevision (R254 uses project-pinned three 0.186.x). With a local file picker and a matching Three.js module:
+
+```js
+import * as THREE from 'three';
+
+async function preview(file, host) {
+  const data = JSON.parse(await file.text());
+  const scene = new THREE.ObjectLoader().parse(data);
+  const meta = scene.userData.pocketScene;
+  if (meta.format !== '10-99.three-scene' ||
+      meta.threeRevision !== THREE.REVISION) {
+    throw new Error('Use the matching 10-99 Three.js revision');
+  }
+  const camera = scene.getObjectByProperty('uuid', meta.cameraUuid);
+  if (!(camera instanceof THREE.PerspectiveCamera)) {
+    throw new Error('Snapshot camera missing');
+  }
+  const renderer = new THREE.WebGLRenderer({
+    antialias: true,
+    logarithmicDepthBuffer: meta.renderer.logarithmicDepthBuffer
+  });
+  renderer.toneMapping = meta.renderer.toneMapping;
+  renderer.toneMappingExposure = meta.renderer.toneMappingExposure;
+  renderer.outputColorSpace = meta.renderer.outputColorSpace;
+  const width = Math.max(1, host.clientWidth);
+  renderer.setSize(width, width / camera.aspect);
+  host.append(renderer.domElement);
+  renderer.render(scene, camera);
+  // Caller owns renderer, scene and eventual disposal.
+}
+```
+
+Prompt for an external AI: "Load the provided complete Three.js scene JSON using ObjectLoader.parse with the recorded Three.js revision. Do not create a new procedural forest, reinterpret counts, replace meshes, simplify leaves or change materials. Use the recorded camera, lights, background and renderer settings. Report unsupported features explicitly." A different renderer can still change pixels, shadows, transparency, color management and lighting. For interchange with other engines use GLB, which is a separate export and does not promise identical rendering or instance color support. The .scene.json snapshot is not admitted by the editable recipe importer. The runtime does not execute uploaded code.

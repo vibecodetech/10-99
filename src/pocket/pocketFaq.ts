@@ -21,12 +21,21 @@ export function showPocketFaq(host:HTMLElement):void{
     ['Can I paste and execute arbitrary JavaScript?','No. The importer accepts validated workspace JSON, not executable scripts. A new generator needs a reviewed, versioned recipe ID and a compiled native module. This prevents arbitrary code from reading saves or mutating the game.'],
     ['How do I load the first forest?','Choose New one-acre forest in Dimensions. Select the forest root to adjust its position, rotation, scale, seed and layer attempt counts. Save, undo/redo, reopen, publish a local snapshot or export.'],
     ['How do I inspect a scene?','Orbit with left drag, pan with right drag and zoom with scroll. Enable free flight, focus the viewport, then WASD, Q/E or Ctrl/Space; Shift boosts speed. Frame scene or Enter forest trail to reset the view. Flight is not physical player simulation.'],
-    ['What does an environment export include?','The authored root, terrain, trail, puddles, botanical meshes, grass and rocks. GLB exports static geometry/materials; editable JSON stores the versioned recipe and transforms. Runtime shaders, scene lights and cameras are not part of the asset.'],
+    ['What does an environment export include?','The authored root, terrain, trail, puddles, botanical meshes, grass and rocks. GLB exports static geometry/materials. Editable recipe JSON stores only the versioned generator inputs; it cannot reproduce the forest in an unrelated generator. Complete scene JSON embeds the actual geometry, instances, materials, camera and lights. Load it with Three.js ObjectLoader, not an AI rewrite. Pixel-identical rendering requires matching renderer settings and hardware.'],
     ['Can I publish directly to Earth?','No. Earth placement requires approved source provenance, WGS84 position, orientation, terrain ownership, collision parity, LOD and performance review. The fictional oak/birch forest is not a surveyed Belize location.']
   ]){add('h3',q);add('p',a);}
   add('h3','Example 1 — importable environment workspace JSON');
   add('pre',JSON.stringify(exampleWorkspace,null,2));
-  add('h3','Example 2 — reviewed generator source pattern');
+  add('h3','Example 2 — load complete scene JSON (no procedural regeneration)');
+  add('pre',[
+    "import * as THREE from 'three';",
+    "const scene = new THREE.ObjectLoader().parse(JSON.parse(fileText));",
+    "const meta = scene.userData.pocketScene;",
+    "const camera = scene.getObjectByProperty('uuid', meta.cameraUuid);",
+    "// Use the matching THREE.REVISION and supplied camera and renderer settings.",
+    "// Render this scene directly; do not reconstruct trees from the recipe."
+  ].join('\n'));
+  add('h3','Example 3 — reviewed generator source pattern');
   add('pre',[
     "import * as THREE from 'three';",
     '// Return owned geometry; the host supplies rendering and cleanup.',

@@ -1,5 +1,13 @@
 # 10-99 game changelog
 
+## [0.1.174-alpha] — 2026-12-16
+
+- R254 adds native resident-scene JSON serialization, preserving actual displaced vertex buffers, indices, instance matrices and colors, materials, authored transforms and view metadata. Generic raw buffer geometry prevents parametric serialization from losing terrain or rock deformation. No new dependencies or Earth asset changes.
+- Staged separate Export editable recipe JSON and Export complete scene JSON buttons. The complete .scene.json snapshot is loaded directly with the matching Three.js ObjectLoader rather than regenerating a scene from counts. FAQ documents exact loading, camera and renderer settings.
+- R253 hosted geometry 264/264 and forest geometry 169 rays passed. Five existing local CPU regressions rerun PASS; new actual Three.js snapshot round-trip registered for hosted validation. Static solid snapshot excludes editor helpers and does not guarantee pixel-identical rendering across renderers; unsupported textured/animated assets reject explicitly. GLB fidelity, arbitrary external scene import, physical traversal and Earth publication remain separate gates.
+
+[Engineering audit](10-99/knowledge/project_engineering_reference/artifacts/r254-export-fidelity.md)
+
 ## [0.1.173-alpha] — 2026-12-16
 
 - R253 registers the reviewed one-acre procedural forest generator with deterministic seeded layout, bounded recipe admission, native terrain/vegetation/detail mesh assembly and resource ownership. Generated scenes persist through existing workspace revisions and share static export geometry. No real Earth placement or permanent world asset mutation.

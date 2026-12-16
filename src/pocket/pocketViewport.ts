@@ -8,13 +8,15 @@
  * Render-on-demand; resize observer and DOM listeners disposed on teardown.
  * WebGL failure propagates; exports only authored objects, not grid/light/helpers.
  * Knowledge: 10-99/knowledge/project_engineering_reference/artifacts/r249-pocket-dimension.md.
- * Status: R253 candidate; tests/pocket-editor-policy.ts, pocket-resource-index.ts, pocket-pointer.ts,
+ * Snapshot dependency: pocketSceneSnapshot.ts; test tests/pocket-scene-snapshot.ts.
+ * Status: R254 candidate; tests/pocket-editor-policy.ts, pocket-resource-index.ts, pocket-pointer.ts,
  * pocket-forest-geometry.ts; browser/GPU acceptance pending; r253-forest.md.
  */
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
-import type {PocketObject} from './pocketModel.ts';
+import type {PocketObject,PocketWorkspace} from './pocketModel.ts';
+import {createSceneSnapshot} from './pocketSceneSnapshot.ts';
 import {fitPocketCamera} from './pocketCameraFit.ts';
 import {PocketResourceIndex} from './pocketResourceIndex.ts';
 import {PocketPointer} from './pocketPointer.ts';
@@ -28,6 +30,8 @@ export class PocketViewport{
   private readonly scene=new THREE.Scene();
   private readonly camera=new THREE.PerspectiveCamera(50,1,0.01,500000);
   private readonly content=new THREE.Group();
+  private readonly hemi=new THREE.HemisphereLight(0xffffff,0x53616b,2);
+  private readonly sun=new THREE.DirectionalLight(0xffffff,2.2);
   private readonly resources=new PocketResourceIndex<THREE.Group>({
     create:(o,wireframe)=>{const m=createObjectScene(o,wireframe);this.content.add(m);return m;},
     update:applyObjectScene,
@@ -46,8 +50,9 @@ export class PocketViewport{
   constructor(private readonly host:HTMLElement,private readonly select:(id:string|null)=>void){
     this.renderer.setPixelRatio(Math.min(devicePixelRatio,2));
     this.scene.background=new THREE.Color(0x172331);
-    this.scene.add(this.content,this.grid,new THREE.HemisphereLight(0xffffff,0x53616b,2));
-    const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(8,12,6);this.scene.add(sun);
+    this.content.name='Authored objects';
+    this.scene.add(this.content,this.grid,this.hemi);
+    this.sun.position.set(8,12,6);this.scene.add(this.sun);
     this.outline.visible=false;this.scene.add(this.outline);
     this.camera.position.set(8,6,10);
     this.host.append(this.renderer.domElement);
@@ -129,6 +134,12 @@ export class PocketViewport{
     this.controls.target.copy(sphere.center);this.flight.setOrigin(sphere.center);
     this.camera.position.copy(sphere.center).add(new THREE.Vector3(1,0.7,1).normalize().multiplyScalar(fit.distance));
     this.controls.update();this.draw();
+  }
+  // Capture resident geometry, instance colors and actual inspection presentation without regenerating.
+  exportSceneJson(workspace:PocketWorkspace):string{
+    const background=this.scene.background;if(!(background instanceof THREE.Color))throw Error('Unsupported scene background');
+    return createSceneSnapshot(this.content,workspace,{camera:this.camera,background,lights:[this.hemi,this.sun],target:this.controls.target,
+      renderer:{toneMapping:this.renderer.toneMapping,toneMappingExposure:this.renderer.toneMappingExposure,outputColorSpace:this.renderer.outputColorSpace,logarithmicDepthBuffer:true}});
   }
   // Use fresh meshes so wireframe and viewport helper state cannot leak into output.
   async exportGlb(objects:readonly PocketObject[]):Promise<ArrayBuffer>{

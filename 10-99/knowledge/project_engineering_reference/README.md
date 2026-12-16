@@ -1,3 +1,7 @@
+## R254 · owner-authorized immediate commit · v0.1.174-alpha · 16 December 2026 Belize
+
+R253 exact hosted deployment succeeded (264/264 geometry, 169 forest rays, 24 mesh batches, 104 world files). Owner recordings establish cross-environment visual mismatch: editable recipe was interpreted as a new generator. R254 separates recipe JSON and full resident-scene JSON, raw buffer serialization, explicit ObjectLoader loading and FAQ. Five existing CPU regressions rerun PASS; new actual Three.js round-trip and hosted build pending. No Earth asset mutation. [Export audit](artifacts/r254-export-fidelity.md) · [FAQ](artifacts/pocket-asset-generation-faq.md)
+
 ## R253 · owner-authorized immediate commit · v0.1.173-alpha · 16 December 2026 Belize
 
 R252 exact hosted build succeeded; geometry 264/264, 104 world files, 196 production files, manifest unchanged, Worker version 442086c7-6b14-4c3e-a0d9-c8ece5de9fb6. Owner confirmed Pocket Dimension running. R253 reviews owner forest source, registers deterministic fictional one-acre creative environment, seed/density/root controls, free flight and FAQ. Exact local model/layout tests PASS; hosted geometry/build and actual browser acceptance pending. No Earth coordinate placement without provenance and approval. [Audit](artifacts/r253-forest.md) · [FAQ](artifacts/pocket-asset-generation-faq.md)
