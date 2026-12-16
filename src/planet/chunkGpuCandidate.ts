@@ -1,4 +1,5 @@
 /**
+ * R241 ownedCanals legacy field includes constructed tidal river ribbons with a finite bed; natural elevated rivers remain terrain-owned. See r241-waterway-junction-audit.md.
  * src/planet/chunkGpuCandidate.ts — Consumes architectureAsset.ts or chunkBuildingBuilder.ts fallback for narcoChunk3dManager.ts.
  * Implemented R211. See tests/architecture-stream.ts, r211-map.md, r211-release-audit.md and CHANGELOG.md.
  * File: src/planet/chunkGpuCandidate.ts — detached L3 physical chunk construction.
@@ -263,6 +264,8 @@ export function buildChunkGpuCandidate(this:ChunkGpuBuildContext,
     profile?.enterMesh('propProjection');
     addMesh(props.waterSurface, this.materials.canalWaterMat, false, true);
     addMesh(props.embankmentConcrete, this.materials.concreteStructMat, false, true);
+    // Publish an actual tidal bed before admitting the matching terrain cutout.
+    addMesh(props.riverBed??null, this.materials.unpavedMat, false, true);
     addMesh(props.drainCovers, this.materials.concreteStructMat, false, true, true);
     addMesh(props.steelFurniture, this.materials.steelTrussMat, true, true);
     addMesh(props.yellowGuardrail, this.materials.guardrailYellowMat, true, true);
@@ -324,7 +327,7 @@ export function buildChunkGpuCandidate(this:ChunkGpuBuildContext,
       walkableBridges: roads.walkableBridges,
       buildingRecords: buildings.inspectRecords,
       corridor,
-      ownedCanals:corridor.waterwaySegments.filter(s=>s.kind==='canal'&&ownsWaterway(s.waterwayId)),
+      ownedCanals:corridor.waterwaySegments.filter(s=>(s.kind==='canal'||(s.kind==='river'&&!s.inlandRiver))&&ownsWaterway(s.waterwayId)),
       civilCrossingAudit:roads.civilCrossingAudit,
       civilGroundAudit:roads.civilGroundAudit,
       nativeGroundClear,

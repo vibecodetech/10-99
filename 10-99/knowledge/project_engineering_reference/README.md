@@ -1,3 +1,7 @@
+## R241 · 0.1.165-alpha · 16 December 2026 Belize
+
+Recovered R240 overlay (17/17 checksums) and reconstructed a shared waterway-junction candidate. Scoped helper and raw-source outlet fixture pass; full integrated validation, deployment, visual acceptance and inventory regeneration remain open. Preserve all previous repair records. [Audit and scoped dependency delta](artifacts/r241-waterway-junction-audit.md)
+
 ## R239 · 0.1.164-alpha · 15 December 2026 Belize
 
 The owner requested an early cumulative commit after R238. R239 replaces nearest-grid channel cuts with continuous distance sampling across all local terrain, ocean exclusion and CPU support queries. R238 includes checked tangent travel along barriers. Automated checks passed locally. Hosted and owner acceptance are separate. After publication keep R240 and R241 uncommitted and commit R242 with changelogs unless superseded.

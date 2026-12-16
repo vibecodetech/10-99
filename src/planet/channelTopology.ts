@@ -1,4 +1,5 @@
 /**
+ * R241 waterwayJunctionOpenings.ts plans compatible wet contacts using resident grid and channelRoadClearance.ts; provisional stage and width. Tests waterway-junction-openings.ts; r241-waterway-junction-audit.md.
  * R233 supplies canal vertex grades to chunkChannelGeometry.ts for shared coping.
  * See tests/canal-bank-seams.ts and r233-audit.md.
  * src/planet/channelTopology.ts — L2 resolved surface channel sections and grid.
@@ -10,6 +11,8 @@
  * tests/canal-footbridge.ts, tests/canal-constraints.ts, r232-audit.md, CHANGELOG.md.
  * Implemented. Smoothed banks are estimates. Sampler failures propagate.
  */
+import {channelJunctionBreaks} from './waterwayJunctionOpenings.ts';
+import {bankWallWidth} from './channelRoadClearance.ts';
 import {resolveWaterwayRail} from '../world/waterwayRailPolicy.ts';
 import {inlandRiverOffset} from '../world/inlandRiverDatum.ts';
 import {channelWaterAsl} from '../world/channelTerrainProfile.ts';
@@ -158,6 +161,19 @@ export function resolveChannelTopology(chunk:NarcoChunkData,metersPerLat:number,
         arr.push(w);
       }
     }
+  }
+
+  // Use the existing metric grid as a broad phase, including non-rendering peer owners.
+  for(const s of waterwaySegments){
+    if(s.kind==='drain')continue;
+    const peers=new Set<ResolvedWaterwaySegment>();
+    const pad=s.halfW+bankWallWidth(s)+.14;
+    for(let x=Math.floor((Math.min(s.a.e,s.b.e)-pad)/WATER_CELL);x<=Math.floor((Math.max(s.a.e,s.b.e)+pad)/WATER_CELL);x++){
+      for(let z=Math.floor((Math.min(s.a.s,s.b.s)-pad)/WATER_CELL);z<=Math.floor((Math.max(s.a.s,s.b.s)+pad)/WATER_CELL);z++){
+        for(const p of waterwayGrid.get(`${x}_${z}`)??[])peers.add(p);
+      }
+    }
+    s.waterwayJunctionBreaks=channelJunctionBreaks(s,[...peers],bankWallWidth(s));
   }
 
   const findNearestWaterway = (e: number, s: number): ResolvedWaterwaySegment | null => {

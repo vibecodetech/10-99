@@ -1,4 +1,5 @@
 /**
+ * R241 includes constructed tidal river wall coverage, not elevated natural rivers. Resident admission: chunkGpuCandidate.ts. See r241-waterway-junction-audit.md.
  * src/planet/canalMaskSections.ts — L3 terrain cutout polygon generation.
  * canalMaskSections reads ./chunkCorridorTypes.ts and ./localTerrainFrame.ts,
  * ./channelRibbonJoins.ts, ./canalMaskFootprint.ts, ./channelRoadClearance.ts
@@ -51,7 +52,7 @@ export function* canalGradeSections(segments:readonly Segment[],frame:LocalTerra
    };
    yield section([edge(0,-1),edge(0,1),edge(1,1),edge(1,-1)]);
   }
-  if(s.kind!=='canal')continue;
+  if(s.kind!=='canal'&&(s.kind!=='river'||s.inlandRiver))continue;
   // Centre the raster boundary inside solid concrete. A 48 cm wall hides
   // the 21.41 cm maximum centre-to-corner error of a 620 m / 2048 texel.
   // Overlap the wet quad to avoid antialiasing cracks at shared edges.

@@ -1,4 +1,5 @@
 /**
+ * R241 waterwayJunctionBreaks: channelTopology.ts writes; channelBankSections.ts, chunkChannelGeometry.ts, canalBankCutFace.ts, canalTerminalGeometry.ts read. See r241-waterway-junction-audit.md.
  * 10-99 System B — Infrastructure Corridor Topology Types and Shared Metric Math
  *
  * Purpose:
@@ -198,6 +199,8 @@ export interface ResolvedWaterwaySegment {
   crossingBreaks: Array<[number, number]>;
   /** Finite road clearance affects only the bank actually intersected, including oblique approaches. */
   bankBreaks?:{left:Array<[number,number]>;right:Array<[number,number]>};
+  /** R241: finite compatible wet-footprint cuts, separate from road reservations. */
+  waterwayJunctionBreaks?:{left:Array<[number,number]>;right:Array<[number,number]>;endOpen:boolean};
   /** Normalized evidence profile; null is explicitly unresolved. */
   rail?:WaterwayRailProfile|null;
   /** Explicit source evidence; undefined is unknown, not open. */

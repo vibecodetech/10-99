@@ -1,4 +1,5 @@
 /**
+ * R241 bank spans share the waterwayJunctionBreaks contract from channelTopology.ts with renderer and mask. See r241-waterway-junction-audit.md.
  * src/planet/channelBankSections.ts — shared L3 wall, coping and terrain plan.
  * Reads ./chunkCorridorTypes.ts, ./channelRibbonJoins.ts, ./channelRoadClearance.ts
  * and ./roadCrossingIntervals.ts. Consumers ./chunkChannelGeometry.ts and
@@ -19,7 +20,8 @@ type Sections={start?:Offset;end?:Offset};
 // The renderer and mask must agree even when only one wall is interrupted.
 export function bankSpans(s:Segment,side:number){
  const cuts=s.bankBreaks?.[side===1?'right':'left']??[];
- return pedestrianOpenSpans([...s.crossingBreaks,...cuts]).filter(([a,b])=>(b-a)*s.len>=.08);
+ const wet=s.waterwayJunctionBreaks?.[side===1?'right':'left']??[];
+ return pedestrianOpenSpans([...s.crossingBreaks,...cuts,...wet]).filter(([a,b])=>(b-a)*s.len>=.08);
 }
 
 // Both incident spans must have room for the outer coping corner before any

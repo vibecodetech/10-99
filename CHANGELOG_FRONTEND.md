@@ -2,6 +2,13 @@
 
 Companion to [overall release history](CHANGELOG.md) and [backend/engine changelog](CHANGELOG_BACKEND.md). Record only actual shipped or staged changes to playable world assets, rendering, controls, UI, character, vehicles, collision, streaming behavior or other observable mechanics. Each new entry must identify status (staged, deployed, runtime verified, owner accepted), actual affected locations/mechanics and reproducible smoke steps where applicable. Backend-only work must be explicitly labeled, never described as a new visual fix.
 
+## [0.1.165-alpha] — 2026-12-16 (R240–R241)
+
+- Engineering candidate: connected river and canal openings, visible tidal beds and retained coastal support. Recheck Southern Foreshore, Carl Lindberg Rogers Street and Zietown Street.
+- Scoped geometry algorithm and raw outlet fixtures passed; full integration, hosted validation, underwater views, performance and owner acceptance remain open. Provisional widths and bed elevations are not surveys.
+
+[Engineering audit](10-99/knowledge/project_engineering_reference/artifacts/r241-waterway-junction-audit.md)
+
 ## [0.1.164-alpha] — 2026-12-15 (R238–R239)
 
 - Canal edges follow diagonal banks without the old grid steps. Check low flyovers and walking or sprinting alongside railings.

@@ -1,6 +1,19 @@
 {
   "releases": [
     {
+      "version": "0.1.165-alpha",
+      "date": "2026-12-16",
+      "backend": [
+        "R240–R241 recover finite canal lining and introduce a shared local wet-boundary plan for coastal structures, channel banks and tidal terrain-mask admission."
+      ],
+      "frontend": [
+        "Engineering candidate: connected river and canal openings, visible tidal beds and retained coastal support. Recheck Southern Foreshore, Carl Lindberg Rogers Street and Zietown Street."
+      ],
+      "limitations": [
+        "Scoped geometry algorithm and raw outlet fixtures passed; full integration, hosted validation, underwater views, performance and owner acceptance remain open. Provisional widths and bed elevations are not surveys."
+      ]
+    },
+    {
       "version": "0.1.164-alpha",
       "date": "2026-12-15",
       "backend": [

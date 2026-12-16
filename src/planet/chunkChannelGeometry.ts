@@ -1,4 +1,5 @@
 /**
+ * R240/241 recovered canalBankCutFace.ts and finite wet-junction cuts, separate from road breaks; tidal river bed buffer. Consumer chunkUrbanPropsBuilder.ts. Tests canal-bank-cut-face.ts and waterway-junction-openings.ts. Candidate; r241-waterway-junction-audit.md.
  * R231 channelRibbonJoins.ts shares finite bend sections for water and bed.
  * Deterministic L3 appends to caller buffers. R233 shared wall sections via channelBankSections.ts.
  * See tests/canal-bank-seams.ts, r233-audit.md. Invalid
@@ -30,6 +31,8 @@
  * and coping follow the same endpoint profile. Source bank stages provisional.
  * Coping tops use canalCopingSupport.ts. Side collision and native integration remain unverified.
  */
+import {emitCanalBankCutFace} from './canalBankCutFace.ts';
+import {pedestrianOpenSpans} from './roadCrossingIntervals.ts';
 import {appendCopingSupport} from './canalCopingSupport.ts';
 import {planChannelRibbonJoins} from './channelRibbonJoins.ts';
 import {emitObservedCanalTerminal} from './canalTerminalGeometry.ts';
@@ -45,7 +48,7 @@ import {pushQuadUV,type PosNormUvBuf} from './meshQuadBuffer.ts';
 import {bankGrade,emitBankPrism,type BankGrade} from './channelBankProfile.ts';
 import type {BarrierSegmentCollider,SurfaceStripCollider} from './worldCollisionSystem.ts';
 interface Context {
- waterBuf:PosNormUvBuf;bankBuf:PosNormUvBuf;coverBuf:PosNormUvBuf;railBuf:PosNormUvBuf;steelRailBuf?:PosNormUvBuf;
+ waterBuf:PosNormUvBuf;bankBuf:PosNormUvBuf;coverBuf:PosNormUvBuf;railBuf:PosNormUvBuf;steelRailBuf?:PosNormUvBuf;riverBedBuf?:PosNormUvBuf;
  promenadeStrips:SurfaceStripCollider[];barriers:BarrierSegmentCollider[];
  metersPerLat:number;metersPerLon:number;ownsWaterway:(id:string)=>boolean;
 }
@@ -64,7 +67,6 @@ export function emitChannelGeometry(waterSegs:readonly ResolvedWaterwaySegment[]
     // Full corridor stays available for occupancy; only the owner emits geometry.
     if (!ownsWaterway(seg.waterwayId)) continue;
     const rail=railForSegment(seg);
-    const isCanalOrDrain = seg.kind === 'canal' || seg.kind === 'drain';
     // Covered roadside drainage: top slab and support share the same endpoints.
     // Do not render water, raised bank walls or rails across a walkable cover.
     if (seg.kind === 'drain' && seg.drainCover) {
@@ -98,10 +100,11 @@ export function emitChannelGeometry(waterSegs:readonly ResolvedWaterwaySegment[]
     const bedStartY=seg.inlandRiver||join?.start?startY+bedOffset:channelBedAsl(seg.kind)-seg.curveDrop;
     const bedEndY=seg.inlandRiver||join?.end?endY+bedOffset:channelBedAsl(seg.kind)-seg.curveDrop;
     // Concrete U-channel floor slab beneath shallow urban canals/drains
-    if (isCanalOrDrain) {
-      // Shared bed ASL, rather than a second shallower decorative channel floor.
+    // All constructed open channels require a finite floor before the matching mask.
+    // Tidal river sediment is provisional; elevated natural rivers returned above.
+    {
       pushQuadUV(
-        bankBuf,
+        seg.kind==='river'?(ctx.riverBedBuf??bankBuf):bankBuf,
         seg.a.e - ax, bedStartY, seg.a.s - az,
         seg.a.e + ax, bedStartY, seg.a.s + az,
         seg.b.e + bx, bedEndY, seg.b.s + bz,
@@ -120,7 +123,6 @@ export function emitChannelGeometry(waterSegs:readonly ResolvedWaterwaySegment[]
     const endTop=seg.bankProfile?.endTopY??(seg.inlandRiver?endY+freeboard:seg.bankTopY);
     const grade:BankGrade={start:{waterY:startY,bedY:bedStartY,topY:startTop},
       end:{waterY:endY,bedY:bedEndY,topY:endTop}};
-    const start=bankGrade(grade,0),end=bankGrade(grade,1);
     for (const side of [-1, 1]) {
       const subSpans=bankSpans(seg,side);
       const section=(t:number)=>bankSection(seg,banks.get(seg),t);
@@ -129,8 +131,15 @@ export function emitChannelGeometry(waterSegs:readonly ResolvedWaterwaySegment[]
       // The lower foundation is a graded prism: its top stays below the
       // water at every station, even across a crossing on a steep segment.
       const center=(t:number)=>section(t).at(side*wallOff);
-      emitBankPrism(bankBuf,center(0),center(1),wallW,
-        {bottom:start.bottom,top:start.lowerTop},{bottom:end.bottom,top:end.lowerTop},axes(0,1));
+      // A bridge permits a submerged foundation; an open water junction does not.
+      const wetCuts=seg.waterwayJunctionBreaks?.[side===1?'right':'left']??[];
+      for(const [l,r] of pedestrianOpenSpans(wetCuts)){
+        const g0=bankGrade(grade,l),g1=bankGrade(grade,r);
+        emitBankPrism(bankBuf,center(l),center(r),wallW,
+          {bottom:g0.bottom,top:g0.lowerTop},{bottom:g1.bottom,top:g1.lowerTop},axes(l,r));
+      }
+      // Recovered R240 lining is limited to road reservations, never wet cuts.
+      emitCanalBankCutFace(bankBuf,seg,side,grade,ax,az,bx,bz);
       // Upper walls and coping use the exact cut endpoints and common grade.
       for(const [t0,t1] of subSpans){
         const subLen=(t1-t0)*seg.len;

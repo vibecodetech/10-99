@@ -1,0 +1,24 @@
+# R241 — finite connected water boundary reconstruction
+
+Date: 2026-12-16 America/Belize. Baseline f69b59af38fcecb65976e5d750dc7d92c41de7af, v0.1.164-alpha. Status: integration candidate, not validated release. Owner authorized early commit.
+
+## Recovery and evidence
+Recovered prior R240 overlay from owner Library (10-99_R240_uncommitted_overlay.zip, SHA256 66077083c930a26c50186ed7748415bd6173cac3168ac8cd68a36ea65fc89e0e, all 17 manifest entries verified). R240 archived report claims 257 geometry checks, 5382 world records, build and matched browser captures; not re-executed in this session. The later Codex workspace and its actual 21-ray/296-span logs were not recovered. Owner screenshot/video evidence shows barriers at the river mouth, connected canal walls, exposed green shards and see-through terrain. Fly mode does not establish collision failure. Original recordings and archive remain in owner Library; binary evidence not uploaded to GitHub in this session.
+
+## Source authority
+Archived chunk pack public/narco-world/regions/belize/chunk_packs/pack_r8_c5.json, bz_r89_c58: Haulover Creek rw_947451685 shares endpoint 17.493786,-88.185392 with c_1249350660 and c_1118460519. rw_947458862 and rw_1092724525 share other source vertices with that river. Raw 24 m river width and 14 m canal width are estimates and may differ from runtime reconstructed widths. No permanent source changed.
+
+## Integration map
+- [waterwayJunctionOpenings.ts](../../../../src/planet/waterwayJunctionOpenings.ts) reads roadCrossingIntervals.ts, projects finite source ribbons into local metres, clips bank and coastal stations. Consumers: channelTopology.ts, chunkUrbanPropsBuilder.ts, tests/waterway-junction-openings.ts.
+- [channelTopology.ts](../../../../src/planet/channelTopology.ts) uses existing grid; writes waterwayJunctionBreaks on [chunkCorridorTypes.ts](../../../../src/planet/chunkCorridorTypes.ts). [channelBankSections.ts](../../../../src/planet/channelBankSections.ts) consumes cuts for upper bank, coping, rails and mask. [chunkChannelGeometry.ts](../../../../src/planet/chunkChannelGeometry.ts) clips foundations separately from road reservations and emits inferred tidal bed.
+- [canalBankCutFace.ts](../../../../src/planet/canalBankCutFace.ts) preserves R240 lining without closing wet openings. [canalTerminalGeometry.ts](../../../../src/planet/canalTerminalGeometry.ts) rejects terminal closure at connected endpoints.
+- [chunkUrbanPropsBuilder.ts](../../../../src/planet/chunkUrbanPropsBuilder.ts) clips coast and projects actual promenade top triangles via roadSurfaceTriangles.ts. [chunkGpuCandidate.ts](../../../../src/planet/chunkGpuCandidate.ts) owns bed geometry and admits constructed tidal river to legacy ownedCanals list; [canalMaskSections.ts](../../../../src/planet/canalMaskSections.ts) uses same open bank spans. Existing local terrain and ocean consumers use resident mask.
+- [Tests](../../../../tests/waterway-junction-openings.ts), [recovered lining test](../../../../tests/canal-bank-cut-face.ts), [registry](../../../../scripts/validateGeometry.mjs).
+
+## Actual verification
+PASS 17/17 recovered archive SHA256 checks. PASS isolated helper TypeScript strict check (local tsc 5.8.3) and Node 22.16 type-stripping fixture with isolated exact pedestrianOpenSpans reproduction. First archived outlet test FAIL: west coast contacts river only at shared endpoint; corrected exact source-node admission; repeat PASS, retained west interval [0,0.7650521816402369], east [0.22005933259998312,1]. New helper and test Git blob IDs match the locally executed bytes: 142a80d99f146c8e4735e07ccb0e4765225f6f13 and 61cb030508f955e223919d5241b286d47f625edd. No complete checkout in current environment (network DNS failure); integrated mesh/collision, full lint/unit/world/geometry/build, browser, deployment and owner acceptance NOT RUN/NOT VERIFIED. Static mapping above is a scoped delta; complete inventory regeneration blocked. Full historic register retained unchanged.
+
+## Open acceptance
+R241-D1 coastal opening: verify exact outlet rays at and below water, dry promenade support and no phantom barrier. R241-D2 connected canal/river banks: verify both joining arms and retained opposite bank, legitimate bridges and covered drains. R241-D3 underwater terrain integrity: verify no visible sky/map holes, shards, bed seams or missing shoreline at both quality settings and during re-entry. R240-D1 lining: re-run actual Zietown mesh fixture. Cross-chunk owner consistency, mitered footprints, stage tolerance 0.25 m, inferred bathymetry, broad-phase cost and actual runtime support remain open. No percentage or ETA. Do not mark any owner defect closed from helper tests alone.
+
+[Hub](../README.md) · [Prior R239](r239-audit.md) · [Continuation](continuation-state.md) · [Changelog](../../../../CHANGELOG.md)

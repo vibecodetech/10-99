@@ -1,5 +1,13 @@
 # 10-99 game changelog
 
+## [0.1.165-alpha] — 2026-12-16
+
+- R240–R241 recover finite canal lining and introduce a shared local wet-boundary plan for coastal structures, channel banks and tidal terrain-mask admission.
+- Engineering candidate: connected river and canal openings, visible tidal beds and retained coastal support. Recheck Southern Foreshore, Carl Lindberg Rogers Street and Zietown Street.
+- Scoped geometry algorithm and raw outlet fixtures passed; full integration, hosted validation, underwater views, performance and owner acceptance remain open. Provisional widths and bed elevations are not surveys.
+
+[Engineering audit](10-99/knowledge/project_engineering_reference/artifacts/r241-waterway-junction-audit.md)
+
 ## [0.1.164-alpha] — 2026-12-15
 
 - R238–R239 share a native linear distance field across channel cutouts and terrain support. Blocked character motion now checks tangent travel against active colliders.

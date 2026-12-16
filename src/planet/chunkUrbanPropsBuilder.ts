@@ -1,4 +1,5 @@
 /**
+ * R241 waterwayJunctionOpenings.ts clips coastal structure and support; roadSurfaceTriangles.ts projects retained top; inferred riverBed owned by chunkGpuCandidate.ts. Tests waterway-junction-openings.ts; r241-waterway-junction-audit.md. Candidate.
  * 10-99 System B — Coordinated Urban Waterways, Canal Railings & Street Furniture Builder
  *
  * Purpose:
@@ -53,6 +54,8 @@ import {
   createPalmCrownGeometry,
   createPalmTrunkGeometry,
 } from './biomeGeometryFactory.ts';
+import {coastalWaterOpenSpans} from './waterwayJunctionOpenings.ts';
+import {createRoadSurfaceProjector} from './roadSurfaceTriangles.ts';
 import {emitChannelGeometry} from './chunkChannelGeometry.ts';
 import {corridorPropClear} from './corridorPropClearance.ts';
 import type {NativeGroundClearance} from './nativeGroundClearance.ts';
@@ -76,6 +79,8 @@ export interface ChunkUrbanPropsResult {
   /** Original mapped-building index; native-ground clearance is deliberately excluded. */
   buildingClear: ReturnType<typeof buildPropBuildingClearance>;
   waterSurface: THREE.BufferGeometry | null;
+  /** Finite inferred tidal sediment, separate from retaining concrete. */
+  riverBed?: THREE.BufferGeometry | null;
   embankmentConcrete: THREE.BufferGeometry | null;
   drainCovers: THREE.BufferGeometry | null;
   steelFurniture: THREE.BufferGeometry | null;
@@ -154,6 +159,7 @@ export function buildChunkUrbanProps(
   clearanceBuildings:readonly NarcoChunkData['buildings'][number][]=chunk.buildings,
 ): ChunkUrbanPropsResult {
   const waterBuf = createPosNormUvBuf();
+  const riverBedBuf = createPosNormUvBuf();
   const bankBuf = createPosNormUvBuf();
   const coverBuf = createPosNormUvBuf();
   const steelBuf = createPosNormUvBuf();
@@ -188,12 +194,21 @@ export function buildChunkUrbanProps(
   const isUrbanChunk = chunk.roads.length >= 6 || chunk.buildings.length >= 12;
 
   // 1A. Real 3D Concrete Coastal Seawall & Seafront Promenade along urban coastlines
+  const waterSegs=corridor?.waterwaySegments??[];
+  const projectTop=createRoadSurfaceProjector(anchorLat,anchorLon,metersPerLat,metersPerLon);
   let seawallLampAccum = 14;
   for (const ww of chunk.waterways) {
     if (ww.kind !== 'coastline' || ww.coords.length < 2 || !isUrbanChunk || !ownsWaterway(ww.id)) continue;
     for (let i = 0; i < ww.coords.length - 1; i++) {
-      const a = toLocal(ww.coords[i][0], ww.coords[i][1]);
-      const b = toLocal(ww.coords[i + 1][0], ww.coords[i + 1][1]);
+      const start=toLocal(ww.coords[i][0],ww.coords[i][1]);
+      const end=toLocal(ww.coords[i+1][0],ww.coords[i+1][1]);
+      const spans=coastalWaterOpenSpans({a:{e:start.east,s:start.south},b:{e:end.east,s:end.south}},waterSegs);
+      // Only dry finite spans own structure, collision and furniture.
+      for(const [t0,t1] of spans){
+      const at=(t:number)=>({east:start.east+(end.east-start.east)*t,south:start.south+(end.south-start.south)*t});
+      const a=at(t0),b=at(t1);
+      const latA=anchorLat-a.south/metersPerLat,lonA=anchorLon+a.east/metersPerLon;
+      const latB=anchorLat-b.south/metersPerLat,lonB=anchorLon+b.east/metersPerLon;
       const dx = b.east - a.east;
       const dz = b.south - a.south;
       const len = Math.hypot(dx, dz);
@@ -214,40 +229,44 @@ export function buildChunkUrbanProps(
       const wallH = wallTopY - wallBotY;
       const promTopAsl = wallTopAsl + 0.06;
 
-      pushBox(bankBuf, mx, (wallTopY + wallBotY) * 0.5, mz, ux, uz, 0.72, wallH, len + 0.16);
-      pushBox(bankBuf, mx, wallTopY + 0.12, mz, ux, uz, 0.94, 0.24, len + 0.16);
-      pushBox(bankBuf, mx + seaX * 0.85, -0.28 - curveDrop, mz + seaZ * 0.85, ux, uz, 1.15, 1.35, len + 0.12);
-      pushBox(bankBuf, mx + landX * 1.65, wallTopY - 0.115, mz + landZ * 1.65, ux, uz, 2.7, 0.35, len + 0.16);
+      pushBox(bankBuf, mx, (wallTopY + wallBotY) * 0.5, mz, ux, uz, 0.72, wallH, len + (t0===0&&t1===1 ? 0.16 : 0));
+      pushBox(bankBuf, mx, wallTopY + 0.12, mz, ux, uz, 0.94, 0.24, len + (t0===0&&t1===1 ? 0.16 : 0));
+      pushBox(bankBuf, mx + seaX * 0.85, -0.28 - curveDrop, mz + seaZ * 0.85, ux, uz, 1.15, 1.35, len + (t0===0&&t1===1 ? 0.12 : 0));
+      pushBox(bankBuf, mx + landX * 1.65, wallTopY - 0.115, mz + landZ * 1.65, ux, uz, 2.7, 0.35, len + (t0===0&&t1===1 ? 0.16 : 0));
 
       // 1:1 synchronized seawall coping barrier & walkable seafront promenade collider
       barriers.push({
-        lat1: ww.coords[i][0],
-        lon1: ww.coords[i][1],
-        lat2: ww.coords[i + 1][0],
-        lon2: ww.coords[i + 1][1],
+        lat1: latA,
+        lon1: lonA,
+        lat2: latB,
+        lon2: lonB,
         baseElevM: wallTopAsl - 0.2,
         topElevM: wallTopAsl + 0.30,
         thicknessM: 0.92,
         kind: 'seawall',
       });
+      // Exact visible top quad, including only retained end overlap.
+      const extra=t0===0&&t1===1 ? .08 : 0;
+      const point=(end:number,side:number)=>({x:mx+landX*(1.65+side*1.35)+ux*end*(len/2+extra),y:wallTopY+.06,z:mz+landZ*(1.65+side*1.35)+uz*end*(len/2+extra)});
       promenadeStrips.push({
-        lat1: ww.coords[i][0] - (landZ * 1.65) / metersPerLat,
-        lon1: ww.coords[i][1] + (landX * 1.65) / metersPerLon,
-        lat2: ww.coords[i + 1][0] - (landZ * 1.65) / metersPerLat,
-        lon2: ww.coords[i + 1][1] + (landX * 1.65) / metersPerLon,
-        halfWidthM: 1.4,
+        lat1: latA - (landZ * 1.65) / metersPerLat,
+        lon1: lonA + (landX * 1.65) / metersPerLon,
+        lat2: latB - (landZ * 1.65) / metersPerLat,
+        lon2: lonB + (landX * 1.65) / metersPerLon,
+        halfWidthM: 1.35,
         startElevM: promTopAsl,
         endElevM: promTopAsl,
         kind: 'sidewalk',
         roadName: 'Seafront Promenade',
         roadWidthM: 2.7,
+        triangles:projectTop(point(-1,1),point(-1,-1),point(1,-1),point(1,1)),
       });
 
       seawallLampAccum += len;
       if (seawallLampAccum >= 26.0) {
         seawallLampAccum = 0;
-        if(lampClear(mx+landX*2.4,mz+landZ*2.4))emitStreetlight(steelBuf, lampBuf, mx + landX * 2.4, wallTopY + 0.05, mz + landZ * 2.4, seaX, seaZ, 6.8);
-        if (palmMatrices.length < 110&&treeClear(mx+landX*3.8,mz+landZ*3.8)) {
+        if(lampClear(mx+landX*2.4,mz+landZ*2.4)&&!isInsideAnyWaterway(mx+landX*2.4,mz+landZ*2.4,waterSegs))emitStreetlight(steelBuf, lampBuf, mx + landX * 2.4, wallTopY + 0.05, mz + landZ * 2.4, seaX, seaZ, 6.8);
+        if (palmMatrices.length < 110&&treeClear(mx+landX*3.8,mz+landZ*3.8)&&!isInsideAnyWaterway(mx+landX*3.8,mz+landZ*3.8,waterSegs)) {
           dummy.position.set(mx + landX * 3.8, wallTopY - 0.02, mz + landZ * 3.8);
           dummy.rotation.set(0.04, Math.atan2(seaX, seaZ), -0.02);
           dummy.scale.setScalar(0.86 + hash2D(i * 11, Math.round(mx), 29) * 0.36);
@@ -255,12 +274,12 @@ export function buildChunkUrbanProps(
           palmMatrices.push(dummy.matrix.clone());
         }
       }
+      }
     }
   }
 
   // Use the same resolved channel spans for geometry and physical records.
-  const waterSegs=corridor?.waterwaySegments??[];
-  emitChannelGeometry(waterSegs,{waterBuf,bankBuf,coverBuf,railBuf,steelRailBuf:steelBuf,promenadeStrips,barriers,metersPerLat,metersPerLon,ownsWaterway});
+  emitChannelGeometry(waterSegs,{waterBuf,bankBuf,riverBedBuf,coverBuf,railBuf,steelRailBuf:steelBuf,promenadeStrips,barriers,metersPerLat,metersPerLon,ownsWaterway});
 
   // 2. Roundabout Landscaping: Royal Palms, Ornamental Shrubs & Perimeter Streetlights
   for (let rIdx = 0; rIdx < roundabouts.length; rIdx++) {
@@ -408,6 +427,7 @@ export function buildChunkUrbanProps(
     // Transfer the already-built index; no second grid is needed by runtime occupancy.
     buildingClear: buildingOnlyClear,
     waterSurface: toBufferGeometry(waterBuf),
+    riverBed: toBufferGeometry(riverBedBuf),
     embankmentConcrete: toBufferGeometry(bankBuf),
     drainCovers: toBufferGeometry(coverBuf),
     steelFurniture: toBufferGeometry(steelBuf),

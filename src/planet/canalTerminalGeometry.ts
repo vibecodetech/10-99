@@ -1,4 +1,5 @@
 /**
+ * R241 rejects observed transverse terminals at compatible open-water connections; shared contract in chunkCorridorTypes.ts. See r241-waterway-junction-audit.md.
  * R233 align terminal top with channelTopology.ts vertex grade. See tests/princess-margaret-terminal.ts, r233-audit.md and CHANGELOG.md.
  * File: src/planet/canalTerminalGeometry.ts — observed finite canal end.
  * L3 physical geometry only; caller owns buffers and collision arrays.
@@ -28,7 +29,7 @@ import type {BarrierSegmentCollider,SurfaceStripCollider} from './worldCollision
 type Context={bankBuf:PosNormUvBuf;railBuf:PosNormUvBuf;barriers:BarrierSegmentCollider[];
  promenadeStrips:SurfaceStripCollider[];metersPerLat:number;metersPerLon:number};
 export function emitObservedCanalTerminal(seg:ResolvedWaterwaySegment,c:Context):boolean{
- if(seg.kind!=='canal'||seg.drainCover||seg.inlandRiver)return false;
+ if(seg.kind!=='canal'||seg.drainCover||seg.inlandRiver||seg.waterwayJunctionBreaks?.endOpen)return false;
  const end=observedPrincessMargaretTerminal(seg.waterwayId,seg.b.lat,seg.b.lon)?seg.b:null;
  const rail=railForSegment(seg);
  if(!end||rail?.finish!=='yellow'||rail.side!=='both')return false;
