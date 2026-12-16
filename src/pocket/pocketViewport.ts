@@ -2,17 +2,21 @@
  * File: src/pocket/pocketViewport.ts — Three.js isolated real-time creative renderer.
  * Owns scene, camera, orbit, selection raycast, GPU resources and GLB geometry export.
  * Does not load Earth or implement physics/collision. Depends on three,
- * OrbitControls, GLTFExporter, pocketModel.ts; consumer pocketStudio.ts.
+ * OrbitControls, GLTFExporter, pocketModel.ts, pocketCameraFit.ts, pocketResourceIndex.ts, pocketPointer.ts; consumer pocketStudio.ts.
  * Public PocketViewport. Metres, right-handed Y-up, XYZ Euler degrees.
  * Render-on-demand; resize observer and DOM listeners disposed on teardown.
  * WebGL failure propagates; exports only authored objects, not grid/light/helpers.
  * Knowledge: 10-99/knowledge/project_engineering_reference/artifacts/r249-pocket-dimension.md.
- * Status: R249 candidate; tests/pocket-dimension.ts covers model, browser acceptance pending.
+ * Status: R252 candidate; tests/pocket-editor-policy.ts, pocket-resource-index.ts and pocket-pointer.ts;
+ * browser and GPU acceptance pending; r252-pocket-release.md.
  */
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
 import type {PocketObject} from './pocketModel.ts';
+import {fitPocketCamera} from './pocketCameraFit.ts';
+import {PocketResourceIndex} from './pocketResourceIndex.ts';
+import {PocketPointer} from './pocketPointer.ts';
 
 function geometry(shape:PocketObject['shape']):THREE.BufferGeometry{
   // Unit shapes make inspector dimensions correspond to the bounding box.
@@ -24,13 +28,18 @@ function geometry(shape:PocketObject['shape']):THREE.BufferGeometry{
     case 'box':return new THREE.BoxGeometry(1,1,1);
   }
 }
-function mesh(o:PocketObject):THREE.Mesh<THREE.BufferGeometry,THREE.MeshStandardMaterial>{
-  const m=new THREE.Mesh(geometry(o.shape),new THREE.MeshStandardMaterial({
-    color:o.color,roughness:o.roughness,metalness:o.metalness}));
+type PocketMesh=THREE.Mesh<THREE.BufferGeometry,THREE.MeshStandardMaterial>;
+function applyMesh(m:PocketMesh,o:PocketObject,wireframe:boolean):void{
+  // Existing primitive geometry stays resident; only actual material/transform values change.
   m.name=o.name;m.userData={pocketId:o.id};
   m.position.set(...o.position);m.scale.set(...o.size);
   m.rotation.set(...o.rotation.map(THREE.MathUtils.degToRad) as [number,number,number],'XYZ');
-  return m;
+  m.material.color.set(o.color);m.material.roughness=o.roughness;m.material.metalness=o.metalness;
+  if(m.material.wireframe!==wireframe){m.material.wireframe=wireframe;m.material.needsUpdate=true;}
+}
+function mesh(o:PocketObject,wireframe=false):PocketMesh{
+  const m=new THREE.Mesh(geometry(o.shape),new THREE.MeshStandardMaterial());
+  applyMesh(m,o,wireframe);return m;
 }
 function disposeGroup(group:THREE.Group):void{
   for(const item of [...group.children]){
@@ -39,16 +48,21 @@ function disposeGroup(group:THREE.Group):void{
   }
 }
 export class PocketViewport{
-  private readonly renderer=new THREE.WebGLRenderer({antialias:true});
+  private readonly renderer=new THREE.WebGLRenderer({antialias:true,logarithmicDepthBuffer:true});
   private readonly scene=new THREE.Scene();
   private readonly camera=new THREE.PerspectiveCamera(50,1,0.01,500000);
   private readonly content=new THREE.Group();
+  private readonly resources=new PocketResourceIndex<PocketMesh>({
+    create:(o,wireframe)=>{const m=mesh(o,wireframe);this.content.add(m);return m;},
+    update:applyMesh,
+    remove:m=>{this.content.remove(m);m.geometry.dispose();m.material.dispose();},
+  });
   private readonly grid=new THREE.GridHelper(100,100,0x667788,0x384653);
   private readonly controls:OrbitControls;
   private readonly outline=new THREE.BoxHelper(new THREE.Object3D(),0xffc45d);
   private readonly observer:ResizeObserver;
   private readonly raycaster=new THREE.Raycaster();
-  private down:[number,number]|null=null;
+  private readonly pointer=new PocketPointer();
   private disposed=false;
   constructor(private readonly host:HTMLElement,private readonly select:(id:string|null)=>void){
     this.renderer.setPixelRatio(Math.min(devicePixelRatio,2));
@@ -62,9 +76,14 @@ export class PocketViewport{
     this.controls.target.set(0,0.7,0);this.controls.maxDistance=200000;
     this.controls.addEventListener('change',this.draw);this.controls.update();
     const canvas=this.renderer.domElement;
-    canvas.addEventListener('pointerdown',this.pointerDown);
-    canvas.addEventListener('pointerup',this.pointerUp);
-    canvas.addEventListener('pointercancel',this.cancelPointer);
+    // Observe the full gesture before OrbitControls consumes pointer events.
+    canvas.addEventListener('pointerdown',this.pointerDown,true);
+    canvas.addEventListener('pointermove',this.pointerMove,true);
+    canvas.addEventListener('pointerup',this.pointerUp,true);
+    canvas.addEventListener('pointercancel',this.cancelPointer,true);
+    canvas.addEventListener('lostpointercapture',this.cancelPointer,true);
+    canvas.addEventListener('pointerleave',this.pointerLeave,true);
+    window.addEventListener('blur',this.resetPointer);
     this.observer=new ResizeObserver(this.resize);this.observer.observe(host);this.resize();
   }
   private draw=():void=>{if(!this.disposed)this.renderer.render(this.scene,this.camera);};
@@ -74,35 +93,43 @@ export class PocketViewport{
     this.camera.aspect=w/h;this.camera.updateProjectionMatrix();
     this.renderer.setSize(w,h,false);this.draw();
   };
-  private pointerDown=(e:PointerEvent):void=>{this.down=e.button===0?[e.clientX,e.clientY]:null;};
-  private cancelPointer=():void=>{this.down=null;};
-  // Only a short click selects; orbit drags never change selection.
+  private pointerDown=(e:PointerEvent):void=>{this.pointer.down(e);};
+  private pointerMove=(e:PointerEvent):void=>{this.pointer.move(e);};
+  private cancelPointer=(e:PointerEvent):void=>{this.pointer.cancel(e.pointerId);};
+  private pointerLeave=(e:PointerEvent):void=>{
+    // Uncaptured pointers may leave without an up event on this canvas.
+    if(!this.renderer.domElement.hasPointerCapture(e.pointerId))this.pointer.cancel(e.pointerId);
+  };
+  private resetPointer=():void=>{this.pointer.reset();};
+  // Only a complete single-pointer click inside the visible viewport can select.
   private pointerUp=(e:PointerEvent):void=>{
-    const d=this.down;this.down=null;
-    if(!d||Math.hypot(e.clientX-d[0],e.clientY-d[1])>4)return;
+    if(!this.pointer.up(e))return;
     const b=this.renderer.domElement.getBoundingClientRect();
+    if(b.width<=0||b.height<=0||e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)return;
     this.raycaster.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1),this.camera);
     const hit=this.raycaster.intersectObjects(this.content.children,false)[0];
     this.select(hit?String(hit.object.userData.pocketId):null);
   };
   setObjects(objects:readonly PocketObject[],selected:string|null,wireframe:boolean):void{
-    disposeGroup(this.content);
-    for(const o of objects){const m=mesh(o);m.material.wireframe=wireframe;this.content.add(m);}
+    this.resources.sync(objects,wireframe);
     this.content.updateMatrixWorld(true);
     this.setSelection(selected);
   }
   setSelection(id:string|null):void{
-    const target=this.content.children.find(o=>o.userData.pocketId===id);
+    const target=id===null?undefined:this.resources.get(id);
     this.outline.visible=Boolean(target);
     if(target)this.outline.setFromObject(target);
     this.draw();
   }
   frame():void{
     const bounds=new THREE.Box3().setFromObject(this.content);
-    const center=bounds.isEmpty()?new THREE.Vector3():bounds.getCenter(new THREE.Vector3());
-    const extent=bounds.isEmpty()?4:Math.max(1,bounds.getSize(new THREE.Vector3()).length());
-    this.controls.target.copy(center);
-    this.camera.position.copy(center).add(new THREE.Vector3(1,0.7,1).normalize().multiplyScalar(extent*1.6));
+    const sphere=bounds.isEmpty()?new THREE.Sphere(new THREE.Vector3(),2):bounds.getBoundingSphere(new THREE.Sphere());
+    const fit=fitPocketCamera(sphere.radius,this.camera.aspect,this.camera.fov);
+    // The camera and orbit distance use the same admitted metric fit and clipping bounds.
+    this.camera.near=fit.near;this.camera.far=fit.far;this.camera.updateProjectionMatrix();
+    this.controls.minDistance=0.0001;this.controls.maxDistance=fit.maxDistance;
+    this.controls.target.copy(sphere.center);
+    this.camera.position.copy(sphere.center).add(new THREE.Vector3(1,0.7,1).normalize().multiplyScalar(fit.distance));
     this.controls.update();this.draw();
   }
   // Use fresh meshes so wireframe and viewport helper state cannot leak into output.
@@ -121,9 +148,11 @@ export class PocketViewport{
     if(this.disposed)return;this.disposed=true;
     this.observer.disconnect();this.controls.removeEventListener('change',this.draw);this.controls.dispose();
     const c=this.renderer.domElement;
-    c.removeEventListener('pointerdown',this.pointerDown);c.removeEventListener('pointerup',this.pointerUp);
-    c.removeEventListener('pointercancel',this.cancelPointer);
-    disposeGroup(this.content);this.outline.geometry.dispose();this.outline.material.dispose();
+    c.removeEventListener('pointerdown',this.pointerDown,true);c.removeEventListener('pointermove',this.pointerMove,true);
+    c.removeEventListener('pointerup',this.pointerUp,true);c.removeEventListener('pointercancel',this.cancelPointer,true);
+    c.removeEventListener('lostpointercapture',this.cancelPointer,true);c.removeEventListener('pointerleave',this.pointerLeave,true);
+    window.removeEventListener('blur',this.resetPointer);this.pointer.reset();
+    this.resources.clear();this.outline.geometry.dispose();this.outline.material.dispose();
     this.grid.geometry.dispose();const mats=Array.isArray(this.grid.material)?this.grid.material:[this.grid.material];
     mats.forEach(m=>m.dispose());this.renderer.dispose();c.remove();
   }

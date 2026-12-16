@@ -1,14 +1,14 @@
 /**
  * File: src/pocket/pocketStore.ts — isolated browser-local workspace and asset library.
- * Owns versioned saves, optimistic stale-save checks, immutable library snapshots.
+ * Owns versioned saves, stale-save checks, immutable library snapshots over a supplied storage port.
  * Does not write Earth, GitHub, server or runtime caches. Layer: authoring persistence.
- * Depends on pocketModel.ts and Storage contract; consumers pocketStudio.ts,
+ * Depends on pocketModel.ts and Storage contract; consumers pocketDatabase.ts,
  * tests/pocket-dimension.ts. Public PocketStore; units inherited from model.
  * Synchronous one-key writes, schema validation before commit; no background work.
  * Quota/corruption/conflict errors propagate; no automatic destructive recovery.
- * Cross-tab compare is not a transactional lock; portable backups recommended.
+ * Production caller pocketDatabase.ts supplies the native transaction boundary; this core alone does not lock.
  * Knowledge: 10-99/knowledge/project_engineering_reference/artifacts/r249-pocket-dimension.md.
- * Status: R249 candidate; tests/pocket-dimension.ts; CHANGELOG.md.
+ * Status: R251 uncommitted transaction-local core; tests/pocket-dimension.ts; CHANGELOG.md (R249).
  */
 import {MAX_ASSETS,MAX_WORKSPACES,validateAsset,validateWorkspace,
   type PocketAsset,type PocketWorkspace} from './pocketModel.ts';

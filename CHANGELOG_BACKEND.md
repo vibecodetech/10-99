@@ -2,6 +2,13 @@
 
 Companion to [overall release history](CHANGELOG.md) and [player-visible changelog](CHANGELOG_FRONTEND.md). This ledger includes offline construction, native engine, simulation, persistence, networking and validation changes. Internal improvements do not establish visual or physical acceptance. Staged entries are not deployed.
 
+## [0.1.172-alpha] — 2026-12-16 (R250–R252)
+
+- R250–R252 restore strict stylesheet admission, preserve workspace precision, replace creative localStorage writes with native IndexedDB transactions and non-destructive migration, and reconcile viewport resources by object identity. No permanent Earth asset changes.
+- Scoped strict TypeScript and four CPU regression suites passed; native IndexedDB browser smoke blocked by managed browser policy. Full hosted build, runtime GLB/WebGL and owner acceptance remain separate gates. Browser-local data is not durable server storage or authenticated Earth publication; previous terrain acceptance remains open.
+
+[Engineering audit](10-99/knowledge/project_engineering_reference/artifacts/r252-pocket-release.md)
+
 ## [0.1.171-alpha] — 2026-12-16 (R249)
 
 - R249 adds a validated local metric workspace schema, revisioned browser-local saves, immutable local asset-library snapshots, portable JSON and GLB export without modifying Earth construction.

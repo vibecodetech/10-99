@@ -1,3 +1,15 @@
+## R252 · cumulative commit round · v0.1.172-alpha · 16 December 2026 Belize
+
+Recovered exact R251 cumulative tree; R249 failed TS2882 and R248 remains last successful hosted release at audit time. Preserve R250/R251 repairs; add single-pointer selection admission, full gesture cancellation and shared UI selection error boundary. Four scoped CPU regressions and strict domain TypeScript passed. Full hosted build and native browser acceptance pending; no Earth asset mutation. [Release audit and dependency delta](r252-pocket-release.md)
+
+## R251 · uncommitted round 2 of 2 · 16 December 2026 Belize
+
+R250 tree recovered. R249 build remains failed; R248 remains last successful deployment. Native IndexedDB catalogue transaction boundary, non-destructive legacy migration, asynchronous UI admission and ID-based mesh lifecycle staged. Scoped strict TypeScript and 500-object resource policy, original workspace and 126 camera-fit regressions PASS. Chromium localhost smoke BLOCKED by managed browser policy; full integration not verified. No branch or changelog change. [Audit and dependency delta](r251-pocket-audit.md)
+
+## R250 · uncommitted round 1 of 2 · 16 December 2026 Belize
+
+R248 hosted 264/264 geometry suites PASS and deployed. R249 Cloudflare build FAIL at TS2882: untyped side-effect CSS import. R250 stages HTML stylesheet admission, field rollback and precision, aspect-aware scene fit, and startup escape. Exact original CPU regression rerun PASS; new independent policy tests and strict CSS positive/negative fixture PASS; integrated build and browser unverified. No branch or release-version change. [Audit and dependency delta](r250-pocket-audit.md)
+
 ## R249 · 0.1.171-alpha candidate · 16 December 2026 Belize
 
 Owner authorized one-shot Pocket Dimension development and commit. Isolated creative mode, local workspace/library persistence and portable exports implemented as a staged foundation; actual Earth placement, authenticated publication, physics and advanced modeling remain planned. Full integrated and owner validation pending; R248 terrain acceptance unchanged. [Audit and dependency delta](r249-pocket-dimension.md)

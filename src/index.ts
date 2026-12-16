@@ -6,7 +6,7 @@
  * Public entry via DOMContentLoaded; local authoring branch bypasses Earth init.
  * WGS84 gameplay versus local metric workspace; no simultaneous scene ownership.
  * Failures surface in startup dialog. Knowledge: 10-99/knowledge/project_engineering_reference/artifacts/r249-pocket-dimension.md.
- * Status: R249 candidate; tests/pocket-dimension.ts and existing browser smoke; CHANGELOG.md.
+ * Status: R252 candidate asynchronous creative startup; tests/pocket-build-wiring.mjs, tests/pocket-dimension.ts; CHANGELOG.md.
  */
 import * as xb from 'xrblocks';
 
@@ -41,7 +41,7 @@ async function start(): Promise<void> {
   // Pocket Dimension owns an isolated local scene; do not initialize Earth or XR.
   if(new URL(location.href).searchParams.get('mode')==='pocket'){
     const {mountPocketStudio}=await import('./pocket/pocketStudio.ts');
-    mountPocketStudio();return;
+    await mountPocketStudio();return;
   }
   // Fail unsupported renderers before initializing large geographical datasets.
   const isSoftwareGl = detectSoftwareWebGL();
@@ -75,6 +75,12 @@ document.addEventListener('DOMContentLoaded', () => {
     retry.textContent = 'Retry startup';
     retry.onclick = () => location.reload();
     dialog.append(title, detail, retry);
+    // A broken creative save or unsupported viewport must not trap Earth entry.
+    if(new URL(location.href).searchParams.get('mode')==='pocket'){
+      const exit=document.createElement('button');exit.textContent='Return to Earth title';
+      exit.onclick=()=>{const url=new URL(location.href);url.searchParams.delete('mode');location.assign(url.href);};
+      dialog.append(exit);
+    }
     dialog.addEventListener('cancel', event => event.preventDefault());
     document.body.append(dialog);
     dialog.showModal();
