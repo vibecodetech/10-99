@@ -1,6 +1,19 @@
 {
   "releases": [
     {
+      "version": "0.1.173-alpha",
+      "date": "2026-12-16",
+      "backend": [
+        "R253 registers the reviewed one-acre procedural forest generator with deterministic seeded layout, bounded recipe admission, native terrain/vegetation/detail mesh assembly and resource ownership. Generated scenes persist through existing workspace revisions and share static export geometry. No real Earth placement or permanent world asset mutation."
+      ],
+      "frontend": [
+        "Staged first full-layer creative environment template: winding trail, terrain, oak/birch botanical geometry, bamboo, stumps, rocks, grass and puddles. New forest workspace, direct preview, root transform and density/seed controls, free flight, trail entry, grid toggle and in-game code generation FAQ with JSON/source examples."
+      ],
+      "limitations": [
+        "Local exact recipe/layout/model and five CPU regression suites passed. Actual Three.js geometry suite and hosted build pending at commit; WebGL, GLB round-trip, instance color fidelity, animation, LOD, physical collision and Earth placement not accepted. Forest is fictional; one generated environment per workspace; no arbitrary code execution or authenticated server publication."
+      ]
+    },
+    {
       "version": "0.1.172-alpha",
       "date": "2026-12-16",
       "backend": [

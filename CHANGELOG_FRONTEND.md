@@ -2,6 +2,13 @@
 
 Companion to [overall release history](CHANGELOG.md) and [backend/engine changelog](CHANGELOG_BACKEND.md). Record only actual shipped or staged changes to playable world assets, rendering, controls, UI, character, vehicles, collision, streaming behavior or other observable mechanics. Each new entry must identify status (staged, deployed, runtime verified, owner accepted), actual affected locations/mechanics and reproducible smoke steps where applicable. Backend-only work must be explicitly labeled, never described as a new visual fix.
 
+## [0.1.173-alpha] — 2026-12-16 (R253)
+
+- Staged first full-layer creative environment template: winding trail, terrain, oak/birch botanical geometry, bamboo, stumps, rocks, grass and puddles. New forest workspace, direct preview, root transform and density/seed controls, free flight, trail entry, grid toggle and in-game code generation FAQ with JSON/source examples.
+- Local exact recipe/layout/model and five CPU regression suites passed. Actual Three.js geometry suite and hosted build pending at commit; WebGL, GLB round-trip, instance color fidelity, animation, LOD, physical collision and Earth placement not accepted. Forest is fictional; one generated environment per workspace; no arbitrary code execution or authenticated server publication.
+
+[Engineering audit](10-99/knowledge/project_engineering_reference/artifacts/r253-forest.md) · [Asset generation FAQ](10-99/knowledge/project_engineering_reference/artifacts/pocket-asset-generation-faq.md)
+
 ## [0.1.172-alpha] — 2026-12-16 (R250–R252)
 
 - Staged Pocket Dimension release recovery: reliable inspector rollback, aspect-aware framing, return-to-Earth startup recovery, asynchronous saves and selection protection against orbit drags and multi-pointer gestures. Smoke: create, edit, save, reopen, publish a local snapshot, export and return to Earth.

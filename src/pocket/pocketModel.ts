@@ -6,16 +6,19 @@
  * Public: workspace/object/library types, validators and constructors. Metres,
  * right-handed Y-up coordinates, Euler degrees XYZ; dimensions strictly positive.
  * Validation is deterministic; creation uses random IDs. No network or world effects.
- * Rejects malformed, nonfinite and oversized records; primitives only, no code/assets by URL.
+ * Rejects malformed, nonfinite and oversized records; reviewed generator recipes only, no code/assets by URL.
+ * Depends on generated/recipe.ts. Generated object scale is dimensionless, not primitive dimensions.
  * Knowledge: 10-99/knowledge/project_engineering_reference/artifacts/r249-pocket-dimension.md.
- * Status: R249 candidate; tests/pocket-dimension.ts; CHANGELOG.md.
+ * Status: R253 candidate; tests/pocket-dimension.ts, tests/pocket-forest.ts; CHANGELOG.md.
  */
+import {defaultForest,validateRecipe,type GeneratedRecipe} from './generated/recipe.ts';
 export const shapes = ['box','sphere','cylinder','cone','plane'] as const;
-export type Shape = typeof shapes[number];
+export type PrimitiveShape = typeof shapes[number];
+export type Shape = PrimitiveShape|'generated';
 export type Vec3 = [number,number,number];
 export interface PocketObject {
   id:string; name:string; shape:Shape; position:Vec3; rotation:Vec3;
-  size:Vec3; color:string; roughness:number; metalness:number;
+  size:Vec3; color:string; roughness:number; metalness:number; recipe?:GeneratedRecipe;
 }
 export interface PocketWorkspace {
   schema:1; id:string; name:string; kind:'asset'|'environment'; revision:number;
@@ -56,12 +59,14 @@ function vector(value:unknown,min:number,max:number):Vec3{
 }
 export function validateObject(value:unknown):PocketObject{
   const v=record(value);
-  if(!shapes.includes(v.shape as Shape))throw Error('Unsupported primitive');
+  const generated=v.shape==='generated';
+  if(!generated&&!shapes.includes(v.shape as PrimitiveShape))throw Error('Unsupported primitive');
+  if(!generated&&v.recipe!==undefined)throw Error('Primitive cannot carry generator recipe');
   if(typeof v.color!=='string'||!/^#[0-9a-fA-F]{6}$/.test(v.color))throw Error('Invalid material color');
   return {id:id(v.id),name:name(v.name),shape:v.shape as Shape,
     position:vector(v.position,-100000,100000),rotation:vector(v.rotation,-36000,36000),
-    size:vector(v.size,0.001,10000),color:v.color,roughness:number(v.roughness,0,1),
-    metalness:number(v.metalness,0,1)};
+    size:vector(v.size,generated ? .1 : .001,generated?4:10000),color:v.color,roughness:number(v.roughness,0,1),
+    metalness:number(v.metalness,0,1),...(generated?{recipe:validateRecipe(v.recipe)}:{})};
 }
 export function validateWorkspace(value:unknown):PocketWorkspace{
   const v=record(value);
@@ -69,6 +74,9 @@ export function validateWorkspace(value:unknown):PocketWorkspace{
   if(!Array.isArray(v.objects)||v.objects.length>MAX_OBJECTS)throw Error('Object count exceeds workspace limit');
   const objects=v.objects.map(validateObject);
   if(new Set(objects.map(o=>o.id)).size!==objects.length)throw Error('Duplicate object identity');
+  // One full generated environment per workspace bounds geometry and export cost.
+  const generated=objects.filter(o=>o.shape==='generated').length;
+  if(generated>1||(generated&&v.kind!=='environment'))throw Error('One generated environment per environment workspace is permitted');
   return {schema:1,id:id(v.id),name:name(v.name),kind:v.kind,revision:integer(v.revision),objects};
 }
 export function validateAsset(value:unknown):PocketAsset{
@@ -85,8 +93,11 @@ export function copyWorkspace(source:PocketWorkspace,title:string):PocketWorkspa
   return validateWorkspace({...source,id:crypto.randomUUID(),name:title,revision:0,
     objects:source.objects.map(o=>({...o,id:crypto.randomUUID()}))});
 }
-export function newObject(shape:Shape):PocketObject{
+export function newObject(shape:PrimitiveShape):PocketObject{
   return validateObject({id:crypto.randomUUID(),name:shape[0].toUpperCase()+shape.slice(1),
     shape,position:[0,shape==='plane'?0:0.5,0],rotation:[0,0,0],
     size:shape==='plane'?[10,0.02,10]:[1,1,1],color:'#9caab8',roughness:0.7,metalness:0});
+}
+export function newForestObject():PocketObject{
+  return validateObject({id:crypto.randomUUID(),name:'One-acre procedural forest',shape:'generated',position:[0,0,0],rotation:[0,0,0],size:[1,1,1],color:'#ffffff',roughness:.9,metalness:0,recipe:defaultForest()});
 }

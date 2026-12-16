@@ -2,6 +2,13 @@
 
 Companion to [overall release history](CHANGELOG.md) and [player-visible changelog](CHANGELOG_FRONTEND.md). This ledger includes offline construction, native engine, simulation, persistence, networking and validation changes. Internal improvements do not establish visual or physical acceptance. Staged entries are not deployed.
 
+## [0.1.173-alpha] — 2026-12-16 (R253)
+
+- R253 registers the reviewed one-acre procedural forest generator with deterministic seeded layout, bounded recipe admission, native terrain/vegetation/detail mesh assembly and resource ownership. Generated scenes persist through existing workspace revisions and share static export geometry. No real Earth placement or permanent world asset mutation.
+- Local exact recipe/layout/model and five CPU regression suites passed. Actual Three.js geometry suite and hosted build pending at commit; WebGL, GLB round-trip, instance color fidelity, animation, LOD, physical collision and Earth placement not accepted. Forest is fictional; one generated environment per workspace; no arbitrary code execution or authenticated server publication.
+
+[Engineering audit](10-99/knowledge/project_engineering_reference/artifacts/r253-forest.md) · [Asset generation FAQ](10-99/knowledge/project_engineering_reference/artifacts/pocket-asset-generation-faq.md)
+
 ## [0.1.172-alpha] — 2026-12-16 (R250–R252)
 
 - R250–R252 restore strict stylesheet admission, preserve workspace precision, replace creative localStorage writes with native IndexedDB transactions and non-destructive migration, and reconcile viewport resources by object identity. No permanent Earth asset changes.

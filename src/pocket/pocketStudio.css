@@ -2,7 +2,7 @@
  * Owns desktop/responsive layout only; admitted by ../../index.html, styles pocketStudio.ts; depends on
  * inherited src/index.css theme. No game HUD changes or state. CSS pixels.
  * Knowledge: 10-99/knowledge/project_engineering_reference/artifacts/r249-pocket-dimension.md.
- * Status: R252 candidate; browser acceptance pending. CHANGELOG.md.
+ * Status: R253 candidate; browser acceptance pending. CHANGELOG.md.
  */
 .pd-shell {position:fixed;inset:0;z-index:30;display:grid;grid-template-columns:220px minmax(0,1fr) 280px;grid-template-rows:auto minmax(0,1fr) auto;background:#101720;color:#e9edf3;font:14px system-ui,sans-serif;user-select:text;}
 .pd-shell header {grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid #354657;}
@@ -23,3 +23,8 @@
 .pd-shell input[type=color] {min-height:32px;}
 .pd-shell footer {grid-column:1/-1;padding:8px 12px;border-top:1px solid #354657;min-height:34px;overflow-wrap:anywhere;}
 @media(max-width:760px) {.pd-shell {grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(180px,1fr) minmax(100px,1fr) auto;}.pd-shell .pd-viewport {grid-column:1/-1;grid-row:2;}.pd-shell .pd-side {grid-row:3;}.pd-shell header h1 {font-size:16px;}}
+
+.pd-shell dialog.pd-faq {color:#e9edf3;background:#182330;border:1px solid #496075;border-radius:8px;padding:20px;width:min(760px,90vw);max-height:85vh;overflow:auto;}
+.pd-shell dialog.pd-faq::backdrop {background:#0009;}
+.pd-shell .pd-faq pre {white-space:pre-wrap;overflow-wrap:anywhere;padding:10px;background:#101720;border:1px solid #354657;user-select:text;}
+.pd-shell .pd-faq h3 {color:#efc477;font-size:15px;margin:15px 0 5px;}

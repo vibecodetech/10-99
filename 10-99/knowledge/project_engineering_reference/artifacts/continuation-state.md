@@ -1,3 +1,7 @@
+## R253 · owner-authorized immediate commit · v0.1.173-alpha · 16 December 2026 Belize
+
+R252 exact hosted build succeeded; geometry 264/264, 104 world files, 196 production files, manifest unchanged, Worker version 442086c7-6b14-4c3e-a0d9-c8ece5de9fb6. Owner confirmed Pocket Dimension running. R253 reviews owner forest source, registers deterministic fictional one-acre creative environment, seed/density/root controls, free flight and FAQ. Exact local model/layout tests PASS; hosted geometry/build and actual browser acceptance pending. No Earth coordinate placement without provenance and approval. [Audit](r253-forest.md) · [FAQ](pocket-asset-generation-faq.md)
+
 ## R252 · cumulative commit round · v0.1.172-alpha · 16 December 2026 Belize
 
 Recovered exact R251 cumulative tree; R249 failed TS2882 and R248 remains last successful hosted release at audit time. Preserve R250/R251 repairs; add single-pointer selection admission, full gesture cancellation and shared UI selection error boundary. Four scoped CPU regressions and strict domain TypeScript passed. Full hosted build and native browser acceptance pending; no Earth asset mutation. [Release audit and dependency delta](r252-pocket-release.md)

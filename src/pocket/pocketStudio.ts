@@ -7,17 +7,20 @@
  * Scoped pocketStudio.css is admitted by ../../index.html, not a TS side-effect import.
  * Public mountPocketStudio(); local metric units, explicit revision and validation.
  * Browser events update one draft; saves and exports report errors, no silent reset.
- * Browser-local storage, primitive modeling only; server publishing is not implemented.
+ * Browser-local storage; primitives and reviewed generated environments; server publishing not implemented.
+ * Depends on generated/recipe.ts and pocketFaq.ts; no arbitrary code execution.
  * Knowledge: 10-99/knowledge/project_engineering_reference/artifacts/r249-pocket-dimension.md.
- * Status: R252 candidate; tests/pocket-editor-policy.ts, tests/pocket-build-wiring.mjs;
- * r252-pocket-release.md; CHANGELOG.md.
+ * Status: R253 candidate; tests/pocket-forest.ts and tests/pocket-forest-geometry.ts;
+ * r253-forest.md; CHANGELOG.md.
  */
-import {copyWorkspace,newObject,newWorkspace,shapes,validateWorkspace,MAX_OBJECTS,
-  type PocketObject,type PocketWorkspace,type Shape,type Vec3} from './pocketModel.ts';
+import {copyWorkspace,newObject,newForestObject,newWorkspace,shapes,validateWorkspace,MAX_OBJECTS,
+  type PocketObject,type PocketWorkspace,type PrimitiveShape,type Vec3} from './pocketModel.ts';
 import {PocketDatabase} from './pocketDatabase.ts';
 import {PocketViewport} from './pocketViewport.ts';
 import {GAME_VERSION} from '../releaseVersion.ts';
 import {createFieldCommit,finiteField} from './pocketField.ts';
+import {forestLimits,type ForestCount} from './generated/recipe.ts';
+import {showPocketFaq} from './pocketFaq.ts';
 
 function el<K extends keyof HTMLElementTagNameMap>(tag:K,text?:string):HTMLElementTagNameMap[K]{
   const node=document.createElement(tag);if(text!==undefined)node.textContent=text;return node;
@@ -33,7 +36,7 @@ export async function mountPocketStudio():Promise<void>{
   const store=await PocketDatabase.open();
   let catalogue:Awaited<ReturnType<PocketDatabase['read']>>;
   try{catalogue=await store.read();}catch(error){store.close();throw error;}
-  let busy=false;
+  let busy=false,flight=false;
   let draft:PocketWorkspace|null=null,selected:string|null=null,dirty=false,wireframe=false;
   let undo:PocketObject[][]=[],redo:PocketObject[][]=[];
   let undoButton:HTMLButtonElement|undefined,redoButton:HTMLButtonElement|undefined,publishButton:HTMLButtonElement|undefined;
@@ -84,10 +87,14 @@ export async function mountPocketStudio():Promise<void>{
   // Validate the whole candidate before replacing state or recording history.
   function change(objects:PocketObject[],rebuildInspector=true):void{
     const current=requireDraft(),next=validateWorkspace({...current,objects});
+    // Admit the scene representation before committing draft/history, so rejected generator edits do not persist.
+    try{viewport.setObjects(next.objects,selected,wireframe);}catch(error){
+      viewport.setObjects(current.objects,current.objects.some(o=>o.id===selected)?selected:null,wireframe);throw error;
+    }
     undo.push(current.objects);if(undo.length>50)undo.shift();redo=[];draft=next;setDirty(true);
-    if(rebuildInspector)refresh();else{
+    if(rebuildInspector){renderWorkspaces();renderInspector();}else{
       // Preserve the focused input and pending button click during a field commit.
-      viewport.setObjects(next.objects,selected,wireframe);syncHistoryButtons();
+      syncHistoryButtons();
       for(const b of workspaces.querySelectorAll<HTMLButtonElement>('[data-pocket-object]')){
         const object=next.objects.find(o=>o.id===b.dataset.pocketObject);if(object)b.textContent=object.name;
       }
@@ -120,7 +127,13 @@ export async function mountPocketStudio():Promise<void>{
     const title=prompt('Save independent copy as',w.name+' copy');if(title===null)return;
     const saved=await store.save(copyWorkspace(w,title));catalogue=await store.read();open(saved);
   }
-  function add(shape:Shape):void{
+  async function createForest():Promise<void>{
+    if(!mayLeave())return;
+    const object=newForestObject(),w=await store.save({...newWorkspace('One-acre procedural forest','environment'),objects:[object]});
+    catalogue=await store.read();open(w);selected=object.id;viewport.setSelection(selected);renderWorkspaces();renderInspector();viewport.enterForest(object.id);
+    report('Forest created · fictional local environment · enable flight to explore');
+  }
+  function add(shape:PrimitiveShape):void{
     const w=requireDraft();if(w.objects.length>=MAX_OBJECTS)throw Error('Object limit reached');
     const o=newObject(shape);selected=o.id;change([...w.objects,o]);viewport.frame();
   }
@@ -153,7 +166,7 @@ export async function mountPocketStudio():Promise<void>{
   // Use text nodes for all imported names; no user-controlled markup.
   function renderWorkspaces():void{
     workspaces.replaceChildren(el('h2','Dimensions'),button('+ New asset',()=>create('asset')),
-      button('+ New environment',()=>create('environment')),button('Refresh saved catalogue',async()=>{catalogue=await store.read();renderWorkspaces();report('Saved catalogue refreshed');}));
+      button('+ New environment',()=>create('environment')),button('+ New one-acre forest',createForest),button('Refresh saved catalogue',async()=>{catalogue=await store.read();renderWorkspaces();report('Saved catalogue refreshed');}));
     for(const w of catalogue.workspaces){
       const b=button(w.name+' · r'+w.revision,async()=>{if(mayLeave()){catalogue=await store.read();const latest=catalogue.workspaces.find(x=>x.id===w.id);if(!latest)throw Error('Workspace deleted');open(latest);}});
       b.setAttribute('aria-pressed',String(w.id===draft?.id));workspaces.append(b);
@@ -194,17 +207,19 @@ export async function mountPocketStudio():Promise<void>{
       textField('Workspace name',draft.name,v=>{draft=validateWorkspace({...requireDraft(),name:v});setDirty(true);syncHistoryButtons();}),
       button('Save',save),button('Save as copy',()=>clone(requireDraft())),
       undoButton,redoButton,
-      button('Frame scene',()=>viewport.frame()),button(wireframe?'Solid view':'Wireframe',()=>{wireframe=!wireframe;refresh();}));
+      button('Frame scene',()=>viewport.frame()),button(wireframe?'Solid view':'Wireframe',()=>{wireframe=!wireframe;refresh();}),
+      button('Toggle grid',()=>{report(viewport.toggleGrid()?'Grid visible':'Grid hidden');}),
+      button(flight?'Disable free flight':'Enable free flight',()=>{flight=!flight;renderInspector();viewport.setFlight(flight);report(flight?'Flight: focus viewport, WASD / Q E / Space Ctrl, Shift boost':'Orbit mode');}));
     inspector.append(el('h2','Add primitive'));
     for(const shape of shapes)inspector.append(button('+ '+shape,()=>add(shape)));
     const o=draft.objects.find(x=>x.id===selected);
     if(o){
-      inspector.append(el('h2','Selected object'),textField('Name',o.name,v=>replace(o.id,current=>({...current,name:v}))),
-        textField('Color',o.color,v=>replace(o.id,current=>({...current,color:v})),'color'));
+      inspector.append(el('h2','Selected object'),textField('Name',o.name,v=>replace(o.id,current=>({...current,name:v}))));
+      if(o.shape!=='generated')inspector.append(textField('Color',o.color,v=>replace(o.id,current=>({...current,color:v})),'color'));
       for(const [key,title,min,max] of [
         ['position','Position (m)',-100000,100000],
         ['rotation','Rotation (°)',-36000,36000],
-        ['size','Dimensions (m)',0.001,10000]
+        ['size',o.shape==='generated'?'Creative scale (×)':'Dimensions (m)',o.shape==='generated' ? .1 : .001,o.shape==='generated'?4:10000]
       ] as const){
         for(const [i,axis] of ['X','Y','Z'].entries()){
           inspector.append(numericField(title+' '+axis,o[key][i],min,max,v=>{
@@ -212,7 +227,16 @@ export async function mountPocketStudio():Promise<void>{
           }));
         }
       }
-      inspector.append(numericField('Roughness',o.roughness,0,1,v=>replace(o.id,current=>({...current,roughness:v}))),
+      if(o.shape==='generated'&&o.recipe){
+        const recipe=o.recipe;
+        inspector.append(el('h2','Forest generator v1'),el('p','Original footprint: 1 acre. Counts are attempt budgets; trail/spacing filters can reduce them.'),
+          button('Enter forest trail',()=>viewport.enterForest(o.id)),
+          numericField('Seed',recipe.seed,0,4294967295,v=>replace(o.id,current=>({...current,recipe:{...current.recipe!,seed:v}}))));
+        for(const key of Object.keys(forestLimits) as ForestCount[]){
+          inspector.append(numericField(key+' attempts',recipe[key],0,forestLimits[key],v=>replace(o.id,current=>({...current,recipe:{...current.recipe!,[key]:v}}))));
+        }
+        inspector.append(button('Delete environment',()=>{selected=null;change(requireDraft().objects.filter(x=>x.id!==o.id));}));
+      }else inspector.append(numericField('Roughness',o.roughness,0,1,v=>replace(o.id,current=>({...current,roughness:v}))),
         numericField('Metalness',o.metalness,0,1,v=>replace(o.id,current=>({...current,metalness:v}))),
         button('Duplicate',()=>{const w=requireDraft();if(w.objects.length>=MAX_OBJECTS)throw Error('Object limit reached');const current=w.objects.find(x=>x.id===o.id);if(!current)throw Error('Object no longer exists');const copy={...current,id:crypto.randomUUID(),name:current.name.slice(0,95)+' copy'};selected=copy.id;change([...w.objects,copy]);}),
         button('Delete object',()=>{selected=null;change(requireDraft().objects.filter(x=>x.id!==o.id));}));
@@ -220,11 +244,17 @@ export async function mountPocketStudio():Promise<void>{
     publishButton=button('Publish local snapshot',publish,dirty||!draft.objects.length);
     inspector.append(el('h2','Export and publish'),button('Export editable JSON',exportProject),
       button('Export GLB',exportGlb,!draft.objects.length),publishButton,
-      button('Delete saved dimension',async()=>{const w=requireDraft();if(!confirm('Delete saved dimension and its draft? Published snapshots are retained.'))return;
-        await store.remove(w.id,w.revision);draft=null;selected=null;undo=[];redo=[];setDirty(false);catalogue=await store.read();refresh();report('Dimension deleted');}));
+      button(draft.revision===0?'Discard preview':'Delete saved dimension',async()=>{const w=requireDraft();if(!confirm(w.revision===0?'Discard unsaved preview?':'Delete saved dimension and its draft? Published snapshots are retained.'))return;
+        if(w.revision>0)await store.remove(w.id,w.revision);draft=null;selected=null;undo=[];redo=[];setDirty(false);catalogue=await store.read();refresh();report('Dimension closed');}));
   }
-  bar.append(button('Return to Earth title',()=>{if(mayLeave()){setDirty(false);const url=new URL(location.href);url.searchParams.delete('mode');location.assign(url.href);}}));
+  bar.append(button('Asset generation FAQ',()=>showPocketFaq(shell)));
+  bar.append(button('Return to Earth title',()=>{if(mayLeave()){setDirty(false);const url=new URL(location.href);url.searchParams.delete('mode');url.searchParams.delete('template');location.assign(url.href);}}));
   // Catalogue refresh is explicit across tabs; all writes are transactionally revision-checked.
   window.addEventListener('pagehide',e=>{if(!e.persisted){viewport.dispose();store.close();window.removeEventListener('beforeunload',warn);}});
-  refresh();report('Local sandbox · drag to orbit, right drag to pan, scroll to zoom, click to select. Back up important work with JSON export.');
+  // A direct preset URL opens a fresh unsaved draft, never silently duplicates persisted workspaces.
+  if(new URL(location.href).searchParams.get('template')==='forest'){
+    const object=newForestObject();open({...newWorkspace('One-acre procedural forest','environment'),objects:[object]});
+    selected=object.id;setDirty(true);viewport.setSelection(selected);renderWorkspaces();renderInspector();viewport.enterForest(object.id);
+    report('Forest preview · Save to keep this independent workspace');
+  }else{refresh();report('Local sandbox · drag to orbit, right drag to pan, scroll to zoom, click to select. Back up important work with JSON export.');}
 }

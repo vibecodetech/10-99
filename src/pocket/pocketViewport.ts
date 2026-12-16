@@ -2,13 +2,14 @@
  * File: src/pocket/pocketViewport.ts — Three.js isolated real-time creative renderer.
  * Owns scene, camera, orbit, selection raycast, GPU resources and GLB geometry export.
  * Does not load Earth or implement physics/collision. Depends on three,
- * OrbitControls, GLTFExporter, pocketModel.ts, pocketCameraFit.ts, pocketResourceIndex.ts, pocketPointer.ts; consumer pocketStudio.ts.
+ * OrbitControls, GLTFExporter, pocketModel.ts, pocketCameraFit.ts, pocketResourceIndex.ts, pocketPointer.ts,
+ * pocketObjectScene.ts, pocketSceneResources.ts, pocketFlight.ts, generated/forestLayout.ts; consumer pocketStudio.ts.
  * Public PocketViewport. Metres, right-handed Y-up, XYZ Euler degrees.
  * Render-on-demand; resize observer and DOM listeners disposed on teardown.
  * WebGL failure propagates; exports only authored objects, not grid/light/helpers.
  * Knowledge: 10-99/knowledge/project_engineering_reference/artifacts/r249-pocket-dimension.md.
- * Status: R252 candidate; tests/pocket-editor-policy.ts, pocket-resource-index.ts and pocket-pointer.ts;
- * browser and GPU acceptance pending; r252-pocket-release.md.
+ * Status: R253 candidate; tests/pocket-editor-policy.ts, pocket-resource-index.ts, pocket-pointer.ts,
+ * pocket-forest-geometry.ts; browser/GPU acceptance pending; r253-forest.md.
  */
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -17,48 +18,26 @@ import type {PocketObject} from './pocketModel.ts';
 import {fitPocketCamera} from './pocketCameraFit.ts';
 import {PocketResourceIndex} from './pocketResourceIndex.ts';
 import {PocketPointer} from './pocketPointer.ts';
+import {createObjectScene,applyObjectScene} from './pocketObjectScene.ts';
+import {disposeSceneResources} from './pocketSceneResources.ts';
+import {PocketFlight} from './pocketFlight.ts';
+import {trailCenter,surfaceHeight} from './generated/forestLayout.ts';
 
-function geometry(shape:PocketObject['shape']):THREE.BufferGeometry{
-  // Unit shapes make inspector dimensions correspond to the bounding box.
-  switch(shape){
-    case 'sphere':return new THREE.SphereGeometry(0.5,32,16);
-    case 'cylinder':return new THREE.CylinderGeometry(0.5,0.5,1,32);
-    case 'cone':return new THREE.ConeGeometry(0.5,1,32);
-    case 'plane': // A thin solid slab has an explicit depth, unlike a zero-thickness face.
-    case 'box':return new THREE.BoxGeometry(1,1,1);
-  }
-}
-type PocketMesh=THREE.Mesh<THREE.BufferGeometry,THREE.MeshStandardMaterial>;
-function applyMesh(m:PocketMesh,o:PocketObject,wireframe:boolean):void{
-  // Existing primitive geometry stays resident; only actual material/transform values change.
-  m.name=o.name;m.userData={pocketId:o.id};
-  m.position.set(...o.position);m.scale.set(...o.size);
-  m.rotation.set(...o.rotation.map(THREE.MathUtils.degToRad) as [number,number,number],'XYZ');
-  m.material.color.set(o.color);m.material.roughness=o.roughness;m.material.metalness=o.metalness;
-  if(m.material.wireframe!==wireframe){m.material.wireframe=wireframe;m.material.needsUpdate=true;}
-}
-function mesh(o:PocketObject,wireframe=false):PocketMesh{
-  const m=new THREE.Mesh(geometry(o.shape),new THREE.MeshStandardMaterial());
-  applyMesh(m,o,wireframe);return m;
-}
-function disposeGroup(group:THREE.Group):void{
-  for(const item of [...group.children]){
-    if(item instanceof THREE.Mesh){item.geometry.dispose();item.material.dispose();}
-    group.remove(item);
-  }
-}
 export class PocketViewport{
   private readonly renderer=new THREE.WebGLRenderer({antialias:true,logarithmicDepthBuffer:true});
   private readonly scene=new THREE.Scene();
   private readonly camera=new THREE.PerspectiveCamera(50,1,0.01,500000);
   private readonly content=new THREE.Group();
-  private readonly resources=new PocketResourceIndex<PocketMesh>({
-    create:(o,wireframe)=>{const m=mesh(o,wireframe);this.content.add(m);return m;},
-    update:applyMesh,
-    remove:m=>{this.content.remove(m);m.geometry.dispose();m.material.dispose();},
+  private readonly resources=new PocketResourceIndex<THREE.Group>({
+    create:(o,wireframe)=>{const m=createObjectScene(o,wireframe);this.content.add(m);return m;},
+    update:applyObjectScene,
+    remove:m=>{this.content.remove(m);disposeSceneResources(m);},
   });
   private readonly grid=new THREE.GridHelper(100,100,0x667788,0x384653);
   private readonly controls:OrbitControls;
+  private readonly flight:PocketFlight;
+  private gridEnabled=true;
+  private hadEnvironment=false;
   private readonly outline=new THREE.BoxHelper(new THREE.Object3D(),0xffc45d);
   private readonly observer:ResizeObserver;
   private readonly raycaster=new THREE.Raycaster();
@@ -76,6 +55,7 @@ export class PocketViewport{
     this.controls.target.set(0,0.7,0);this.controls.maxDistance=200000;
     this.controls.addEventListener('change',this.draw);this.controls.update();
     const canvas=this.renderer.domElement;
+    this.flight=new PocketFlight(canvas,this.camera,this.controls,this.draw);
     // Observe the full gesture before OrbitControls consumes pointer events.
     canvas.addEventListener('pointerdown',this.pointerDown,true);
     canvas.addEventListener('pointermove',this.pointerMove,true);
@@ -93,7 +73,7 @@ export class PocketViewport{
     this.camera.aspect=w/h;this.camera.updateProjectionMatrix();
     this.renderer.setSize(w,h,false);this.draw();
   };
-  private pointerDown=(e:PointerEvent):void=>{this.pointer.down(e);};
+  private pointerDown=(e:PointerEvent):void=>{this.renderer.domElement.focus({preventScroll:true});this.pointer.down(e);};
   private pointerMove=(e:PointerEvent):void=>{this.pointer.move(e);};
   private cancelPointer=(e:PointerEvent):void=>{this.pointer.cancel(e.pointerId);};
   private pointerLeave=(e:PointerEvent):void=>{
@@ -107,11 +87,18 @@ export class PocketViewport{
     const b=this.renderer.domElement.getBoundingClientRect();
     if(b.width<=0||b.height<=0||e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)return;
     this.raycaster.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1),this.camera);
-    const hit=this.raycaster.intersectObjects(this.content.children,false)[0];
-    this.select(hit?String(hit.object.userData.pocketId):null);
+    const hit=this.raycaster.intersectObjects(this.content.children,true)[0];
+    let node:THREE.Object3D|null=hit?.object??null;
+    // Resolve a generated child surface to its single editable authored root.
+    while(node&&node.parent!==this.content)node=node.parent;
+    this.select(node?String(node.userData.pocketId):null);
   };
   setObjects(objects:readonly PocketObject[],selected:string|null,wireframe:boolean):void{
     this.resources.sync(objects,wireframe);
+    const environment=objects.some(o=>o.shape==='generated');
+    if(environment!==this.hadEnvironment){this.gridEnabled=!environment;this.hadEnvironment=environment;}
+    this.scene.background=new THREE.Color(environment?0xcce0ff:0x172331);
+    this.grid.visible=this.gridEnabled;
     this.content.updateMatrixWorld(true);
     this.setSelection(selected);
   }
@@ -121,6 +108,17 @@ export class PocketViewport{
     if(target)this.outline.setFromObject(target);
     this.draw();
   }
+  setFlight(value:boolean):void{this.flight.setEnabled(value);}
+  toggleGrid():boolean{this.gridEnabled=!this.gridEnabled;this.grid.visible=this.gridEnabled;this.draw();return this.gridEnabled;}
+  enterForest(id:string):void{
+    const root=this.resources.get(id);if(!root)throw Error('Environment is not resident');
+    root.updateMatrixWorld(true);
+    const start=-27,end=-20;
+    const point=(z:number)=>new THREE.Vector3(trailCenter(z),surfaceHeight(trailCenter(z),z)+1.8,z);
+    this.camera.position.copy(root.localToWorld(point(start)));this.controls.target.copy(root.localToWorld(point(end)));
+    this.camera.near=.05;this.camera.far=14000;this.camera.updateProjectionMatrix();
+    this.flight.setOrigin(root.getWorldPosition(new THREE.Vector3()));this.controls.update();this.draw();
+  }
   frame():void{
     const bounds=new THREE.Box3().setFromObject(this.content);
     const sphere=bounds.isEmpty()?new THREE.Sphere(new THREE.Vector3(),2):bounds.getBoundingSphere(new THREE.Sphere());
@@ -128,7 +126,7 @@ export class PocketViewport{
     // The camera and orbit distance use the same admitted metric fit and clipping bounds.
     this.camera.near=fit.near;this.camera.far=fit.far;this.camera.updateProjectionMatrix();
     this.controls.minDistance=0.0001;this.controls.maxDistance=fit.maxDistance;
-    this.controls.target.copy(sphere.center);
+    this.controls.target.copy(sphere.center);this.flight.setOrigin(sphere.center);
     this.camera.position.copy(sphere.center).add(new THREE.Vector3(1,0.7,1).normalize().multiplyScalar(fit.distance));
     this.controls.update();this.draw();
   }
@@ -137,16 +135,16 @@ export class PocketViewport{
     if(!objects.length)throw Error('No objects to export');
     const group=new THREE.Group();
     try{
-      for(const o of objects)group.add(mesh(o));
+      for(const o of objects)group.add(createObjectScene(o));
       group.updateMatrixWorld(true);
       const output=await new GLTFExporter().parseAsync(group,{binary:true});
       if(!(output instanceof ArrayBuffer))throw Error('Expected binary glTF');
       return output;
-    }finally{disposeGroup(group);}
+    }finally{disposeSceneResources(group);}
   }
   dispose():void{
     if(this.disposed)return;this.disposed=true;
-    this.observer.disconnect();this.controls.removeEventListener('change',this.draw);this.controls.dispose();
+    this.observer.disconnect();this.flight.dispose();this.controls.removeEventListener('change',this.draw);this.controls.dispose();
     const c=this.renderer.domElement;
     c.removeEventListener('pointerdown',this.pointerDown,true);c.removeEventListener('pointermove',this.pointerMove,true);
     c.removeEventListener('pointerup',this.pointerUp,true);c.removeEventListener('pointercancel',this.cancelPointer,true);

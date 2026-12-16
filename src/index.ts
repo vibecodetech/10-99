@@ -6,7 +6,7 @@
  * Public entry via DOMContentLoaded; local authoring branch bypasses Earth init.
  * WGS84 gameplay versus local metric workspace; no simultaneous scene ownership.
  * Failures surface in startup dialog. Knowledge: 10-99/knowledge/project_engineering_reference/artifacts/r249-pocket-dimension.md.
- * Status: R252 candidate asynchronous creative startup; tests/pocket-build-wiring.mjs, tests/pocket-dimension.ts; CHANGELOG.md.
+ * Status: R253 candidate asynchronous creative startup; tests/pocket-build-wiring.mjs, tests/pocket-dimension.ts; CHANGELOG.md.
  */
 import * as xb from 'xrblocks';
 
@@ -78,7 +78,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // A broken creative save or unsupported viewport must not trap Earth entry.
     if(new URL(location.href).searchParams.get('mode')==='pocket'){
       const exit=document.createElement('button');exit.textContent='Return to Earth title';
-      exit.onclick=()=>{const url=new URL(location.href);url.searchParams.delete('mode');location.assign(url.href);};
+      exit.onclick=()=>{const url=new URL(location.href);url.searchParams.delete('mode');url.searchParams.delete('template');location.assign(url.href);};
       dialog.append(exit);
     }
     dialog.addEventListener('cancel', event => event.preventDefault());
