@@ -1,3 +1,15 @@
+## R245 · 0.1.167-alpha · 16 December 2026 Belize
+
+R245-D1 reproduced a 4.66 m artificial step immediately outside raised banks in a synthetic case. Shared cubic falloff passes 246 probes and two failure controls. Local smoke and coverage limits are recorded below. Visual acceptance remains open. [Audit](r245-audit.md) · [Evidence](r245-evidence.txt) · [Full register](milestone-1-master-repair-register-r245.txt)
+
+## R244 · 16 December 2026 · Round 2 uncommitted
+
+R243-D1 integrated local PASS. R244-D1 reproduced 1.25 m → 5.91 m, repaired to 1.25 m. R244-D2 strict fixture cleanup PASS. R244-D3 cold Swing Bridge entry exceeded 90 s during concurrent validation. Track separately from geometry. R242-D1–D7 remain subject to visual and physical acceptance. [Audit](r244-publication-audit.md) · [Full register](milestone-1-master-repair-register-r244.txt)
+
+## R243 — uncommitted round 1 · 16 December 2026 Belize
+
+R242 hosted continuous terrain test PASS (2,176 rays, both quality modes); overall geometry 258/259 FAIL because the lifecycle fixture lacked bedAt. Candidate uses real LocalCanalMask and adds wet publication, bed failure, rollback and empty replacement controls. Local scalar verification 202 centre-bed/sample cases and 2 remote controls passed; integrated R243 test remains blocked/not run. Live release remains v0.1.165-alpha. [Audit and dependency delta](r243-publication-audit.md)
+
 ## R242 · 0.1.166-alpha · 16 December 2026 Belize
 
 R241 deployed with 258/258 geometry suites but owner underwater inspection failed. R242 replaces destructive terrain masking with continuous soil geometry and grades retained foundations to deeper connected beds. Exact scoped modules: 1661 local assertion cases PASS; full integrated/hosted/runtime acceptance pending. No new concealment assets. [Audit](r242-terrain-integrity-audit.md) · [Scoped dependency delta](r242-terrain-map.md)

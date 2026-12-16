@@ -1,0 +1,1559 @@
+10-99 R245 local validation · 16 December 2026 · America/Belize
+Baseline cc8ae7c0d11def87f5b39d838e2f23d9ca15ad8c. Node 24.24.0. Locked dependencies via npm ci.
+A missing release date diagnostic on the initial changelog heading was corrected by removing its round suffix. Release gate rerun PASS.
+Strict compiler with rootDir . including src, types.d.ts and tests/{continuous-channel-terrain,local-patch-publication,local-canal-mask-transaction}.ts exit 0.
+1,074 tracked authored paths regenerated with isolated TypeScript 5.9.3.
+Build and package check below ran before commit. The checkout hash in that temporary manifest is the parent only. Never deploy the local precommit output.
+Geometry 259/259. First 21 from serial registry through bridge-parity, subsequent 238 by exact registry name in five workers via node --import tsx or node for mjs. The serial continuation is excluded. Expected injected failures remain in the output.
+Scalar replay (metres) for 1.25 source, 9 adjusted, 8 stage, 2.04 depth
+distance     R244               R245
+0            1.25               1.25
+0.000001     5.910000000014485  1.2500000000363283
+0.4          7.455              5.125
+0.8          9                  9
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> 10-99@0.1.167-alpha build
+> vite build
+
+vite v8.4.0 building client environment for production...
+transforming...
+✓ 851 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                            2.02 kB │ gzip:     0.77 kB
+dist/assets/worker-_Lh8Vt-i.js                            41.90 kB
+dist/assets/basis_transcoder-o4Hde_L7.js                  57.52 kB
+dist/assets/draco_wasm_wrapper-fZCQGLGb.js                58.45 kB
+dist/assets/draco_wasm_wrapper-DxJM36Ib.js                58.76 kB
+dist/assets/draco_decoder-Z1_iN-Ht.wasm                  192.42 kB │ gzip:    64.11 kB
+dist/assets/draco_decoder-C32yEggz.wasm                  285.74 kB │ gzip:    89.66 kB
+dist/assets/basis_transcoder-VXdx5NbI.wasm               527.33 kB │ gzip:   248.94 kB
+dist/assets/draco_decoder-fzg4nYZr.js                    719.41 kB
+dist/assets/architecture.worker-C0Hw7eci.js           12,408.01 kB
+dist/assets/index-sRB6vUCj.css                            24.95 kB │ gzip:     5.11 kB
+dist/assets/PanelMaterialFactory2-B7Bsnbpv.js              0.07 kB │ gzip:     0.09 kB
+dist/assets/WebGPUDirectCompositor-ovsG29w4.js             0.07 kB │ gzip:     0.07 kB
+dist/assets/three.webgpu-rxEsfmae.js                       0.12 kB │ gzip:     0.12 kB
+dist/assets/SimulatorLightingEvents-Bs7HI1wS.js            0.29 kB │ gzip:     0.17 kB
+dist/assets/WebGPUDirectCompositor2-8_fkKKxy.js            0.47 kB │ gzip:     0.32 kB
+dist/assets/Pass-CfzI1Ggq.js                               0.69 kB │ gzip:     0.40 kB
+dist/assets/SimulatorDepthWebGPURenderer-DWoNpGKy.js       0.70 kB │ gzip:     0.44 kB
+dist/assets/rolldown-runtime-BLXQ4ufn.js                   0.77 kB │ gzip:     0.44 kB
+dist/assets/DayNightCycleWebGPU-CHb6Jfc3.js                0.78 kB │ gzip:     0.46 kB
+dist/assets/WebGPUOcclusionUtils-DT-MLYra.js               0.82 kB │ gzip:     0.51 kB
+dist/assets/ThreeDisposal-ByyJ91mK.js                      0.91 kB │ gzip:     0.42 kB
+dist/assets/ReticleWebGPUMaterial-DLuVHdoa.js              0.99 kB │ gzip:     0.58 kB
+dist/assets/WebGLDirectCompositor-DT3s5PTP.js              1.36 kB │ gzip:     0.50 kB
+dist/assets/WebGPURenderTargetCompositor-CC_LmYQf.js       1.57 kB │ gzip:     0.59 kB
+dist/assets/preload-helper-DdBB-4Xk.js                     1.71 kB │ gzip:     0.88 kB
+dist/assets/DepthMeshWebGPUMaterial-CN8RJ73x.js            1.75 kB │ gzip:     0.96 kB
+dist/assets/UITextInput-CoFLTa0T.js                        7.89 kB │ gzip:     2.57 kB
+dist/assets/WebGPUOcclusionPass-BXzkEUhn.js                8.30 kB │ gzip:     2.33 kB
+dist/assets/WebGPUUIMaterials-CSoicDog.js                  9.76 kB │ gzip:     3.56 kB
+dist/assets/HandPoses-DaabQczj.js                         10.57 kB │ gzip:     3.45 kB
+dist/assets/three.tsl-C3HpMTm2.js                         10.79 kB │ gzip:     3.74 kB
+dist/assets/DayNightCycle-Bat8MIm_.js                     13.04 kB │ gzip:     4.78 kB
+dist/assets/EditableText-B6QvSwnB.js                      18.89 kB │ gzip:     6.64 kB
+dist/assets/BufferGeometryUtils-C1M7dFdY.js               21.22 kB │ gzip:     6.53 kB
+dist/assets/PanelMaterialFactory-Dk8kQfUd.js              22.38 kB │ gzip:     5.32 kB
+dist/assets/src-DZwQYCgv.js                               45.70 kB │ gzip:    14.49 kB
+dist/assets/MeshBVH-CxgFNnxJ.js                           46.84 kB │ gzip:    15.36 kB
+dist/assets/audio_bundle-Wa-n1mbS.js                      48.99 kB │ gzip:    16.98 kB
+dist/assets/SimulatorElements-BvLvZjhJ.js                 51.70 kB │ gzip:    15.16 kB
+dist/assets/UIKitBackend-BBYdpHTB.js                      67.20 kB │ gzip:    20.59 kB
+dist/assets/Simulator-B0YzYtOg.js                         84.19 kB │ gzip:    22.33 kB
+dist/assets/vision_bundle-CO-jHA3f.js                    134.87 kB │ gzip:    39.95 kB
+dist/assets/openai-5E6WmbtX.js                           148.56 kB │ gzip:    35.38 kB
+dist/assets/three.core-D4wqXKuy.js                       324.29 kB │ gzip:    86.18 kB
+dist/assets/three.module-qnb5gnOi.js                     352.09 kB │ gzip:    84.64 kB
+dist/assets/web-B0Byau6f.js                              399.05 kB │ gzip:    74.62 kB
+dist/assets/ModelLoader-BYhQJqss.js                      421.48 kB │ gzip:   125.95 kB
+dist/assets/three.webgpu-dA_ZCPP2.js                     677.06 kB │ gzip:   188.70 kB
+dist/assets/dist-5rlv0wEG.js                             683.42 kB │ gzip:   377.07 kB
+dist/assets/spark.module-6hoDWgdM.js                   2,695.48 kB │ gzip:   954.30 kB
+dist/assets/index-DK2p-8ph.js                         13,300.53 kB │ gzip: 6,543.80 kB
+
+[plugin builtin:vite-reporter]
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 6.69s
+Pages release checks PASS: {"name":"10-99","version":"0.1.167-alpha","commit":"cc8ae7c0d11def87f5b39d838e2f23d9ca15ad8c","branch":"engineering/smoke-remediation","worldFiles":104,"worldManifestSha256":"a1cf73202d364beb3e5824bafd7a06a698b34f42471ac67dc1dba0c5c39b4137","productionFiles":194,"largestAssetBytes":13300532}
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> 10-99@0.1.167-alpha validate
+> node scripts/validateKnowledgePaths.mjs && node scripts/validateReleaseVersion.mjs && npm run lint && npm run test:unit && npm run test:world && npm run test:geometry && npm run build
+
+Knowledge path PASS: 10-99/knowledge
+Release version PASS: 0.1.167-alpha
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> 10-99@0.1.167-alpha lint
+> tsc --noEmit
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> 10-99@0.1.167-alpha test:unit
+> node tests/knowledge-paths.mjs && node tests/release-notes.mjs && node tests/release-ledgers.mjs && node tests/release-heading-admission.mjs && node --import tsx tests/building-footprint-index.ts && node tests/release-identity.mjs && node --import tsx tests/fixed-step-clock.ts && node --import tsx tests/building-envelope.ts && node --import tsx tests/waterway-dimensions.ts && node tests/building-height.mjs && node --import tsx tests/artifact-integrity.ts && node --import tsx tests/surface-parity.ts && node --import tsx tests/chunk-ram-cache.ts && node --import tsx tests/spawn-preparation.ts && node --import tsx tests/deferred-chunk-mirror.ts && node tests/building-storey-plan.mjs && node --import tsx tests/ocean-patch-topology.ts && node --import tsx tests/ocean-patch-material.ts && node --import tsx tests/ocean-patch-footprint.ts && node --import tsx tests/ocean-patch-shader.ts && node --import tsx tests/mapped-water-handoff.ts && node --import tsx tests/deck-grade-clip.ts
+
+Knowledge path PASS: 8 rejection controls, 3 positive controls
+RELEASE NOTES PASS: 27 negative controls, 4 positive controls, actual baked version
+Release ledger PASS: 15 rejection controls, 2 positive controls
+R151 heading admission PASS: 34 rejection assertions, 4 positive assertions
+Indexed building overlap predicate parity PASS
+Release identity regression PASS
+Fixed-step scheduling regression passed
+Building envelope tests passed
+LEVEL_ENVELOPE {"levels":1,"nominal":3.15,"beforeWallPerStorey":2.65,"afterWallPerStorey":3.15,"afterTotal":6.05}
+LEVEL_ENVELOPE {"levels":2,"nominal":3.15,"beforeWallPerStorey":2.65,"afterWallPerStorey":3.15,"afterTotal":9.2}
+LEVEL_ENVELOPE {"levels":6,"nominal":3.55,"beforeWallPerStorey":3.2433333333333336,"afterWallPerStorey":3.5499999999999994,"afterTotal":22.239999999999995}
+LEVEL_ENVELOPE {"levels":12,"nominal":3.55,"beforeWallPerStorey":3.3216666666666668,"afterWallPerStorey":3.5499999999999994,"afterTotal":43.53999999999999}
+R31 inferred integer-storey height and measured envelope controls PASS
+BUILDING_HEIGHT_EVIDENCE_PASS {"consistent":600,"ambiguousCount":2100,"retained":600,"legacyFailureControls":3,"measuredControls":3}
+Waterway dimensions verified
+Building height provenance, units and independent storeys verified
+Artifact integrity positive and negative controls passed
+Surface parity positive and negative controls passed
+R105 physical demand stage PASS: reservations, abandonment, competing publication, capacity and flush
+World IndexedDB upgrade blocked; using verified network artifacts
+Chunk RAM/sector cache race, demand, capacity, cooldown, hidden GPU queries and IndexedDB events PASS
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":2,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"load","reason":"superseded","generation":1,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":2,"chunkCount":1,"elapsedMs":4}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":2,"chunkCount":1,"elapsedMs":6}
+SPAWN_PREPARATION_PHASE {"event":"construct_end","phase":"construct","reason":"none","generation":2,"chunkCount":1,"elapsedMs":6}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":3,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"failure","phase":"load","reason":"chunk_unavailable","generation":3,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_FAILURE {"reason":"chunk_unavailable","failedId":"bad","pendingIds":["bad"],"timeoutMs":80}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":4,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"reserve","reason":"superseded","generation":4,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":6,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"failure","phase":"load","reason":"deadline","generation":6,"chunkCount":1,"elapsedMs":81}
+SPAWN_PREPARATION_FAILURE {"reason":"deadline","failedId":null,"pendingIds":["timeout"],"timeoutMs":80}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":2,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"failure","phase":"load","reason":"chunk_unavailable","generation":1,"chunkCount":2,"elapsedMs":2}
+SPAWN_PREPARATION_FAILURE {"reason":"chunk_unavailable","failedId":"failed","pendingIds":["failed","hung"],"timeoutMs":1000}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":7,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"reserve","reason":"superseded","generation":7,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":9,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":9,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":9,"chunkCount":1,"elapsedMs":3}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"construct","reason":"superseded","generation":9,"chunkCount":1,"elapsedMs":3}
+Spawn reservation, cancellation, timeout and ready-only construction PASS
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":2,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":3,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"reserve","reason":"superseded","generation":2,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"reserve","reason":"superseded","generation":1,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":3,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":3,"chunkCount":1,"elapsedMs":3}
+SPAWN_PREPARATION_PHASE {"event":"construct_end","phase":"construct","reason":"none","generation":3,"chunkCount":1,"elapsedMs":4}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":1,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":1,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"construct","reason":"superseded","generation":1,"chunkCount":1,"elapsedMs":2}
+R103 reentrant release ownership PASS
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":1,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":3,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":3,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":3,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"construct_end","phase":"construct","reason":"none","generation":3,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":4,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":4,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":5,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":5,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":5,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"construct_end","phase":"construct","reason":"none","generation":5,"chunkCount":1,"elapsedMs":2}
+R103 actor authorization PASS: microtask retirement, one-use claim and generation replacement
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":1,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"load","reason":"superseded","generation":1,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":3,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":3,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":4,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":4,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":4,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"construct_end","phase":"construct","reason":"none","generation":4,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":5,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":5,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"load","reason":"superseded","generation":5,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":6,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":6,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":6,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"failure","phase":"construct","reason":"exception","generation":6,"chunkCount":1,"elapsedMs":2}
+Destination construction failed Error: fixture construction failed
+    at Object.construct (<repo>/tests/spawn-preparation.ts:114:81)
+    at Object.claim (<repo>/src/planet/spawnPreparation.ts:195:16)
+    at <anonymous> (<repo>/tests/spawn-preparation.ts:115:26)
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":7,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":7,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":7,"chunkCount":1,"elapsedMs":3}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":1,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"failure","phase":"load","reason":"deadline","generation":1,"chunkCount":1,"elapsedMs":43}
+R104 destination publication boundary PASS: live lease, discard, replacement, vehicle exclusion, exception and expiry
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":1,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"failure","phase":"load","reason":"deadline","generation":1,"chunkCount":1,"elapsedMs":203}
+R105 monotonic permit expiry PASS under blocked timer delivery
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"failure","phase":"load","reason":"deadline","generation":1,"chunkCount":1,"elapsedMs":182}
+SPAWN_PREPARATION_FAILURE {"reason":"deadline","failedId":null,"pendingIds":[],"timeoutMs":100}
+R105 monotonic load deadline PASS under blocked timer delivery
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":1,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"load","reason":"superseded","generation":1,"chunkCount":1,"elapsedMs":4}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":3,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":3,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":3,"chunkCount":1,"elapsedMs":3}
+SPAWN_PREPARATION_PHASE {"event":"construct_end","phase":"construct","reason":"none","generation":3,"chunkCount":1,"elapsedMs":3}
+R104 production ChunkRamCache integration PASS: actor demand, pinned unclaimed destination, discard eviction and claimed demand
+{"status":"PASS","reads":64,"residentLimit":3,"mirrorLimit":3,"initialStarts":3,"initialDenials":61,"flushes":20,"flushDenials":20,"settlementRecovery":true,"staleDispatchChecks":2,"failureControls":4,"verifiedReadIndependence":true}
+Building storey plan regression PASS
+PASS 15890 nondegenerate upward triangles; 5 rejected dimensions
+Ocean patch standard material CPU contract PASS
+Ocean mapped medium and retirement integration PASS
+PASS 1040 polygon edge probes; 19 rejected cases; 3 retirement cases; first ring pitch <0.24 m
+PASS 23 production footprint admission controls
+PASS 8 source composition controls; 12 missing or duplicate anchors rejected
+PASS 10 mapped-medium source controls; 5 rim geometry controls (CPU only)
+Mapped water handoff PASS: 58 controls, 10 rejected inputs
+PASS deck overlap, grade separation, sloped residual, finish, paint and ground path controls
+PASS foreign deck exclusion and sole physical ownership
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> 10-99@0.1.167-alpha test:world
+> node scripts/validateWorldArtifacts.mjs
+
+Verified packaged world: 6 artifact files, 5382 chunk records; failures=0
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> 10-99@0.1.167-alpha test:geometry
+> node scripts/validateGeometry.mjs
+
+
+exit 0 continuous-channel-terrain
+
+R245 bank edge PASS: 246 samples, 2 negative controls
+R242 CONTINUOUS TERRAIN PASS {"scalar":1646,"rays":2176,"qualityModes":2}
+
+exit 0 waterway-junction-openings
+
+PASS finite coast outlet, T-junction, opposite bank, grade/covered/separated controls, reversal and exact terminal
+PASS archived Haulover Creek raw outlet, retained spans {"w":[[0,0.7650521816402369]],"e":[[0.22005933259998312,1]]}
+
+exit 0 canal-bank-cut-face
+
+PASS both sides, shared cuts, crossing subtraction, inner wall offset, actual merged Zietown face
+
+exit 0 canal-edge-continuity
+
+{"count":16016,"worstMetres":0.001827239990234375,"nearestControlMetres":0.21141510009765627}
+
+exit 0 character-barrier-slide
+
+R238_SLIDE_PASS {"travelled":5.175882389288069,"checks":24}
+
+exit 0 bank-transition-overlap
+
+BANK_OVERLAP_PASS {"maxJump":0.000013333333332976594,"rays":10}
+
+exit 0 terrain-feature-refinement
+
+{"status":"PASS","boundaryCases":36,"meshCases":24,"oldMisses":24,"budgetControls":2,"transitionCases":54,"transitionControls":4}
+
+exit 0 canal-terrain-grade
+
+{"status":"PASS","grades":84,"controls":21,"oldFailures":87}
+
+exit 0 canal-terrain-cutout
+
+{"status":"PASS","checks":75,"syntheticWorstOldEdgeDropM":9.380645161290323}
+
+exit 0 canal-bank-seams
+
+CANAL_BANK_SEAMS_PASS {"corners":16,"checks":720,"oldLeaks":334}
+
+exit 0 canal-constraints
+
+Verified constrained ways 13 Belize overview matches 13
+
+exit 0 channel-ribbon-joins
+
+Channel bend water and floor seams, winding and negative controls PASS
+
+exit 0 canal-footbridge
+
+w_1092725526 { length: 4.9809972363483626, maxGrade: 0, probes: 102 }
+w_1498624958 {
+  length: 7.232164314340298,
+  maxGrade: 0.0034296275386162607,
+  probes: 148
+}
+w_1498624960 {
+  length: 26.098289891338062,
+  maxGrade: 0.0019832845254011684,
+  probes: 524
+}
+
+exit 0 architecture-stream
+
+ARCHITECTURE_READY {"ms":0.37772000000018124,"chunks":1,"hits":0,"archives":0,"writes":0}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":1,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"load","reason":"superseded","generation":1,"chunkCount":1,"elapsedMs":2}
+ARCHITECTURE_STREAM_PASS three charts, seam, paired packet integrity, revision, movement and cancellation
+ARCHITECTURE_ARCHIVE_PASS round trips, wrong keys and truncated frames
+ARCHITECTURE_READY {"ms":0.11776599999984683,"chunks":1,"hits":0,"archives":0,"writes":0}
+ARCHITECTURE_READY {"ms":0.1423459999998613,"chunks":1,"hits":0,"archives":0,"writes":0}
+ARCHITECTURE_OVERLAP_PASS {"explicit":10,"legacyMismatches":4,"seam":100000,"ordinary":100000,"lifecycle":28}
+ARCHITECTURE_READY {"ms":0,"chunks":1,"hits":1,"archives":0,"writes":0}
+ARCHITECTURE_READY {"ms":34999,"chunks":1,"hits":1,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Architecture worker deadline
+Architecture worker unavailable, using local builder Architecture worker deadline
+Architecture worker unavailable, using local builder Architecture worker deadline
+Architecture worker unavailable, using local builder Architecture worker deadline
+Architecture worker unavailable, using local builder Architecture worker deadline
+ARCHITECTURE_READY {"ms":34999,"chunks":1,"hits":1,"archives":0,"writes":0}
+ARCHITECTURE_READY {"ms":35000,"chunks":1,"hits":1,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Architecture worker deadline
+ARCHITECTURE_READY {"ms":34999,"chunks":1,"hits":1,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder fixture failure
+ARCHITECTURE_WORKER_LIFECYCLE_PASS {"checks":46}
+ARCHITECTURE_READY {"ms":0.10941600000001017,"chunks":2,"hits":0,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+ARCHITECTURE_READY {"ms":0.021910000000161745,"chunks":2,"hits":0,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+ARCHITECTURE_READY {"ms":0.026436000000103377,"chunks":2,"hits":0,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Invalid architecture result owners or packet shape
+ARCHITECTURE_READY {"ms":0.1292599999999311,"chunks":2,"hits":0,"archives":0,"writes":0}
+ARCHITECTURE_READY {"ms":0.016699999999900683,"chunks":1,"hits":0,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Duplicate architecture door pose owner
+ARCHITECTURE_READY {"ms":0.04277600000000348,"chunks":2,"hits":0,"archives":0,"writes":0}
+ARCHITECTURE_READY {"ms":0.08335799999986193,"chunks":2,"hits":0,"archives":0,"writes":0}
+Architecture worker unavailable, using local builder Duplicate architecture door pose owner
+ARCHITECTURE_READY {"ms":0.017130999999835694,"chunks":2,"hits":0,"archives":0,"writes":0}
+ARCHITECTURE_READY {"ms":0.02316900000005262,"chunks":1,"hits":0,"archives":0,"writes":0}
+ARCHITECTURE_RESULT_OWNERS_PASS {"checks":100}
+ARCHITECTURE_PACKET_SHAPE_PASS {"checks":61}
+ARCHITECTURE_CACHE_ADMISSION_PASS {"checks":69,"malformed":26}
+ARCHITECTURE_FINITE_ADMISSION_PASS {"checks":27}
+ARCHITECTURE_COLLISION_ADMISSION_PASS {"checks":77,"invalid":18}
+ARCHITECTURE_METADATA_ADMISSION_PASS {"checks":131,"invalid":40}
+
+exit 0 hydrology-candidate-window
+
+HYDROLOGY_WINDOW_PASS {"checks":1600,"removed":85372}
+
+exit 0 mesh-quad-normal-parity
+
+MESH_QUAD_NORMAL_PARITY_PASS 14 fixture triangles, 96 tapered panel triangles
+
+exit 0 chunk-traversal
+
+Continuous cross-boundary road support, railing, building and unload checks passed
+
+exit 0 road-ownership
+
+North Front Street has one deterministic owner; ownership transfers on unload.
+
+exit 0 road-geometry-ownership
+
+Full road builders completed before and after owner unload { owner: 'bz_r89_c58', ownerStrips: 178, nonownerStrips: 0 } { owner: 'bz_r89_c57', ownerStrips: 98, nonownerStrips: 0 }
+Shared-road geometry emitted once before and after owner handoff
+
+exit 0 north-front-traversal
+
+North Front Street: 295 outside-owner positions retain visible-surface support; 0 raw-DEM queries require separate approach verification.
+North Front Street continuous support samples { direction: 1, samples: 5345 }
+North Front Street continuous support samples { direction: -1, samples: 5345 }
+
+exit 0 bridge-parity
+
+w_279042011 Orange Street: L=4.090m legacy interval overlap=0.150m new clear opening=2.454m
+w_279041855 Church Street: L=4.588m legacy interval overlap=0.000m new clear opening=2.753m
+w_279042066 Water Lane: L=2.298m legacy interval overlap=2.844m new clear opening=1.379m
+w_947458863 Water Lane: L=1.214m legacy interval overlap=4.066m new clear opening=0.729m
+PASS: 4 archived spans, 456 geometry cases, 9 bypass cases, 8 invalid-input cases
+Swing Bridge 0 mesh delta (m) 0.00019034970033970922
+Swing Bridge 4.15 mesh delta (m) 0.00019034970018960706
+BelCan Bridge 0 mesh delta (m) 0.0000016457327700614144
+BelCan Bridge 4.15 mesh delta (m) 0
+
+exit 0 search-dedup
+Search preserves distinct source identities.
+
+exit 0 corridor-reconstruction
+Princess Margaret Drive canal centerline, width, median conflicts, overpass classification, building envelope and WGS84 units verified
+
+exit 0 physical-corridor-surfaces
+Maximum local overpass mesh/support delta (m) 4.6627414329591943e-7
+Covered drain ray/support, canal rail exclusion, clipped pedestrian crossing, and 94 overpass deck sections verified
+National Flags Monument mapped identity, bounded geometry, attribute parity, and independent flag display verified
+
+exit 0 geodetic-bridge-traversal
+Legacy ray 6.750148112885654 independent legacy vertex error (m) 2.8030688297621946
+Geodetic bridge triangle samples 376 maximum delta metres 0.00009452458471059799 centerline movement steps 3062
+
+exit 0 terrain-coverage
+PASS projection 480/30/250
+PASS projection 480/30/1000
+PASS projection 480/30/1362365
+PASS projection 480/60/250
+PASS projection 480/60/1000
+PASS projection 480/60/1362365
+PASS projection 480/90/250
+PASS projection 480/90/1000
+PASS projection 480/90/1362365
+PASS projection 960/30/250
+PASS projection 960/30/1000
+PASS projection 960/30/1362365
+PASS projection 960/60/250
+PASS projection 960/60/1000
+PASS projection 960/60/1362365
+PASS projection 960/90/250
+PASS projection 960/90/1000
+PASS projection 960/90/1362365
+PASS projection 1080/30/250
+PASS projection 1080/30/1000
+PASS projection 1080/30/1362365
+PASS projection 1080/60/250
+PASS projection 1080/60/1000
+PASS projection 1080/60/1362365
+PASS projection 1080/90/250
+PASS projection 1080/90/1000
+PASS projection 1080/90/1362365
+PASS projection 2160/30/250
+PASS projection 2160/30/1000
+PASS projection 2160/30/1362365
+PASS projection 2160/60/250
+PASS projection 2160/60/1000
+PASS projection 2160/60/1362365
+PASS projection 2160/90/250
+PASS projection 2160/90/1000
+PASS projection 2160/90/1362365
+PASS recorded 960px view requests detail earlier
+PASS resolution responds to real pixel count
+PASS narrow FOV refines earlier
+PASS hysteresis and merge
+PASS children halve projected pitch
+PASS zero distance refines
+PASS zero-height framebuffer preserves previous height
+PASS restored framebuffer adopts new height
+PASS invalid framebuffer height
+PASS invalid framebuffer height
+PASS invalid framebuffer height
+PASS invalid framebuffer height
+PASS invalid framebuffer height
+PASS invalid framebuffer height
+PASS bad projection
+PASS bad projection
+PASS bad projection
+PASS bad projection
+PASS bad pitch
+PASS bad pitch
+PASS bad pitch
+PASS bad pitch
+PASS bad pitch
+PASS uniform marine coral_reef
+PASS uniform marine continental_shelf
+PASS uniform marine abyssal_ocean
+PASS uniform marine ocean_trench
+PASS preserve dry
+PASS preserve mapped river
+PASS preserve elevated lake
+PASS preserve ice
+PASS invalid stage
+PASS invalid retained color
+{"suite":"R180 screen detail and marine palette","checks":69,"status":"PASS"}
+Terrain coverage: cold, partial, full, eviction, culling, hysteresis and budget verified
+
+exit 0 provisional-climate
+{"suite":"R182 provisional climate","checks":36744,"maxMoistureJump":9.597656225324158e-7,"maxColorJump":0.00000974999999825421,"status":"PASS"}
+
+exit 0 terrain-grid-topology
+{"suite":"R183 terrain grid topology","checks":607,"legacyWrong":2,"alternateCount":2,"fullGridWorstCaseQueries":400,"status":"PASS"}
+
+exit 0 terrain-grid-topology-mesh
+{"suite":"R183 actual terrain grid topology","tiles":24,"centerQueries":24,"status":"PASS"}
+
+exit 0 terrain-cache-admission
+{"status":"PASS","frames":280,"locations":35,"peakResidentDuringBuild":760,"peakMetadataNodes":454,"evictions":6670,"routeAdmissionDenials":0,"rootOnlyAdmissionDenials":24,"coverageFailures":0,"flushRecovery":true}
+
+exit 0 terrain-resident-victim
+{"suite":"R185 terrain residency policy","checks":779,"failures":0,"reclaimed":4,"status":"PASS"}
+
+exit 0 terrain-tile-publication
+{"suite":"R186 terrain publication","checks":58,"failures":0,"status":"PASS"}
+
+exit 0 terrain-cache-coarse-reclamation
+{"suite":"R185 actual dormant coarse cache reclamation","reclaimed":4,"builds":4,"injectedRetirementFault":false,"coverageFailures":0,"status":"PASS"}
+{"suite":"R185 actual dormant coarse cache reclamation","reclaimed":4,"builds":3,"injectedRetirementFault":true,"coverageFailures":0,"status":"PASS"}
+
+exit 0 terrain-cache-cleanup
+{"suite":"R187 terrain full cleanup","cases":2,"status":"PASS"}
+
+exit 0 terrain-mutation-gate
+R188 terrain mutation gate: 46/46 PASS
+
+exit 0 scene-membership-publication
+R189 scene membership publication: 65/65 PASS
+
+exit 0 terrain-scene-membership
+{"suite":"R189 actual terrain scene membership","faults":2,"status":"PASS"}
+
+exit 0 terrain-entry-warmup
+{"suite":"R188 terrain entry warmup","cases":8,"optionalEntryBuilds":0,"normalBuilds":192,"refinedCases":8,"relocations":8,"flushRecoveries":8,"status":"PASS"}
+
+exit 0 bootstrap-mirror-readiness
+{"suite":"R189 bootstrap archived artifact control","first":"ready","fetches":7,"bytesRead":5982446,"firstEventMs":388.43,"parallelManifestRead":true,"writes":7,"completed":7}
+{"suite":"R189 bootstrap mirror readiness","checks":26,"status":"PASS"}
+World bootstrap mirror incomplete; previous offline manifest retained 1
+World bootstrap mirror incomplete; previous offline manifest retained 1
+World bootstrap mirror dispatch failed Error: injected dispatch failure
+    at BootstrapMirrorBatch.dispatch (<repo>/tests/bootstrap-mirror-readiness.ts:41:60)
+    at BootstrapMirrorBatch.schedule (<repo>/src/world/bootstrapMirrorBatch.ts:39:12)
+    at <anonymous> (<repo>/tests/bootstrap-mirror-readiness.ts:41:172)
+
+exit 0 terrain-physical-projection
+{"suite":"R190 exact physical terrain projection","count":2062,"wet":1046,"dry":1016,"dem":1981,"fallback":81,"status":"PASS"}
+
+exit 0 terrain-buffer-budget
+{"status":"PASS","actualTileBytes":43020,"scratchBytes":9600,"rootOnlyCapacityBytes":310740,"rootOnlyResidentBytes":258120,"rootOnlyDeferred":24,"stagePeakBytes":310740,"flushRecovery":true,"failureRollback":true}
+
+exit 0 camera-clearance
+Finite camera clearance, altitude, contraction and inactive registry verified
+
+exit 0 dump-truck
+Existing truck numerical controls retained: { stoppingM: 33.64073580217903, loadedSpeed: 13.693642231859487 }
+sedan mass 1450 kg; 6-second speed 24.08 m/s; loaded 21.48
+suv mass 2150 kg; 6-second speed 25.19 m/s; loaded 21.75
+pickup mass 2450 kg; 6-second speed 25.67 m/s; loaded 21.05
+dump-truck mass 14000 kg; 6-second speed 15.20 m/s; loaded 10.69
+432 force/steering/grade combinations; friction circle, static hold, invalid input and load controls PASS
+Dump truck mass, load acceleration, stopping, reverse, steering, grade, geographic distance and prop clearance verified { stoppingM: 33.64073580217903, loadedSpeed: 13.693642231859487 }
+Truck registry fit, safe spawn, narrow-road rejection, parked collision and explicit road width verified
+
+exit 0 north-front-truck
+North Front short bridge: shared source endpoints, consistent provisional width, triangle bounds, 160 controlled truck steps verified
+
+exit 0 road-surface-parity
+Road miter and both sidewalk top quads: ray/registry/drape parity and negative exterior support
+
+exit 0 waterway-precedence
+Northside Canal exact overview/detail match; detailed precedence in both hydration orders
+
+exit 0 swing-bridge-assembly
+Actual Swing Bridge three-way assembly: integrated deck and sidewalk support verified in controlled fixture
+
+exit 0 channel-road-continuity
+North Front actual mapped bank clearance: 6 independent mesh probes; retained-bank terrain boundary and natural river negative control
+
+exit 0 north-front-real-crossing
+North Front real DEM crossing {"probes":750,"truckSteps":150,"failures":0,"failureGroups":{},"firstFailures":[]}
+
+exit 0 north-front-landing
+North Front shared miters and full lowered apron span coverage verified
+
+exit 0 median-drain-parity
+Median/covered drain exact top and exterior support: 20 positive, 6 negative; recorded source IDs present (not route acceptance)
+
+exit 0 urban-engine-continuity
+Urban refresh fixture { face: 3, level: 6, x: 33, y: 44 } urban grid vertices 2 eligible true
+Urban refresh fixture { face: 3, level: 9, x: 266, y: 355 } urban grid vertices 72 eligible true
+Urban refresh fixture { face: 3, level: 6, x: 0, y: 0 } urban grid vertices 0 eligible false
+Urban LOD sampling 625 probes; land=544 water=81; facade clearance and marking controls PASS
+
+exit 0 downtown-scale
+Physical scale w_30669714 {
+  reference: 555.0009365370577,
+  length: 555.0009337850652,
+  projected: 555.0009365371183
+}
+Physical scale w_30669495 {
+  reference: 214.8850199172541,
+  length: 214.88501393855313,
+  projected: 214.8850199127217
+}
+OPEN Albert source footprint conflicts {"samples":568,"inside":100,"ids":["b_375420728","b_375420730","b_375420732","b_375420734","b_375421381","b_375422002","b_375422007","b_375422008"]}
+Bishop provisional envelope {"samples":218,"minSide":4.240281394903881,"rawWidth":4,"renderWidth":5.5}
+Projected road mesh width and visual standing rig {"measured":5.477889900673576,"compressed":2.738944950336788,"height":1.7961400020122529}
+Downtown scale diagnostics complete; recorded source conflicts remain OPEN
+
+exit 0 albert-street-evidence
+OPEN recorded Albert window {"road":{"samples":169,"inside":57},"east":{"samples":171,"inside":0},"west":{"samples":168,"inside":113,"ids":["b_295592937","b_375420728","b_375420730","b_375420731","b_375420732","b_375420734","b_375421379","b_375421380","b_375421381","b_375422001","b_525445213"]}}
+Albert targeted sidewalk projection protection and inspector evidence wiring PASS; raw conflicts remain recorded; corrected wall survey OPEN
+
+exit 0 albert-frontage-repair
+Albert provisional repair {"corrected":32,"coordinateSamples":1013,"meshProbes":257,"maxDelta":0.0019997525919541437,"negativeControl":"PASS","sourceUnchanged":true}
+
+exit 0 urban-detail-repair
+Urban detail repair {"paintArea":105.28102761378977,"concreteArea":2431.1185544926084,"paintRatio":0.04330559174880004,"sourceNamed":208,"actualIdentities":208,"fixtureSigns":5,"trees":177}
+
+exit 0 prop-building-clearance-index
+PROP_CLEARANCE_INDEX_PASS {"checks":50646,"open":16676,"blocked":7324,"extremeControls":4,"invalidControls":5,"boundedControls":310}
+
+exit 0 mesh-box-buffer-parity
+MESH_BOX_BUFFER_PARITY_PASS {"cases":4099,"exact":1623204,"physical":55}
+
+exit 0 mesh-disk-normal-parity
+MESH_DISK_NORMAL_PARITY_PASS {"cases":144,"faces":2700,"exact":44820,"sloped":108,"flat":36,"maxLegacyError":63.434948822922394,"flatCapVertices":48,"degenerateControls":2}
+
+exit 0 hotel-crossings
+Hotel and crossing regression {"levels":6,"estimatedHeightM":20.2,"sourceDepthM":202.64557812697223,"wallBarriers":609,"floorTriangles":20,"meshFloorDeltaM":0.00004437829555196158,"doorway":"PASS","upperSolid":"PASS"}
+
+exit 0 reality-first
+Global reality-first policy fixture PASS
+
+exit 0 coastal-building-ground
+COAST_BUILDING {"label":"cold","vertices":22,"minLandM":7.789394081224501}
+COAST_BUILDING {"label":"overview","vertices":22,"minLandM":7.789394081224501}
+COAST_BUILDING {"label":"detailed","vertices":22,"minLandM":7.789394081224501}
+COAST_BUILDING_DEM {"vertexMinM":1.4,"vertexMaxM":2.54,"wetVertexCount":0,"probes":1350,"wetFloorProbes":0,"maxTerrainAboveFloorM":0,"provenance":"OSM source footprint · height provenance unavailable · WGS84 source-derived extents (not surveyed) · provisional footprint-constrained flat roof · procedural facade · name from building-name b_295732805 · six reported hotel floors; 20.2 m provisional massing, annex heights unverified; ground-floor shell provisional, no verified room layout or elevator · provisional compound grade seed; access not yet checked · final provisional physical threshold steps; surveyed access/layout unresolved · physical provisional entry steps 5 · dry foundation faces 145; grounded 147; unresolved 0 · 0 levels with provisional physical room divider; detailed layout unverified · physical ground entry/door and fixed glazing; unconstructed upper volumes have no simulated openings · provisional unbuilt hall raised 0.768 m; bounded ceiling and checked inferred access (2148 samples, 0 wet; upper mass/layout unresolved) · construction outcome: compound-unresolved","overlappingSourceRecords":[{"id":"b_553113444","heightM":20.4,"kind":"yes"},{"id":"b_553113445","heightM":23.8,"kind":"yes"}],"remainingAcceptance":"OPEN"}
+R222 COAST PASS 12 snapshots, cold/overview/detail, both arrival orders and turns
+R222 CPU {"lat":17.502,"software":true,"supplemental":5792,"ms":330.866172}
+R222 TRANSECTS {"lat":17.502,"software":true,"count":139,"skipped":62,"missing":0,"base":[4.758741917845967,13.781271631800792,33.868327859142966],"candidate":[0.018613448236758146,0.2602553967125303,1.0677054389467315]}
+R222 CPU {"lat":17.502,"software":false,"supplemental":5406,"ms":299.66827099999864}
+R222 TRANSECTS {"lat":17.502,"software":false,"count":139,"skipped":62,"missing":0,"base":[2.050821651113104,6.491738585806928,22.895391576885828],"candidate":[0.018613448236758146,0.14992289188971597,1.0167324345924555]}
+R222 CPU {"lat":17.496,"software":true,"supplemental":5159,"ms":350.58212300000014}
+R222 TRANSECTS {"lat":17.496,"software":true,"count":201,"skipped":0,"missing":0,"base":[0.8284829421527506,4.443615683440579,8.130674716834228],"candidate":[0.012403730841482385,0.0324551423218038,0.17789551471456377]}
+R222 CPU {"lat":17.496,"software":false,"supplemental":4884,"ms":239.01964699999917}
+R222 TRANSECTS {"lat":17.496,"software":false,"count":201,"skipped":0,"missing":0,"base":[1.070154769200395,2.3458094216992236,3.2801776719232727],"candidate":[0.012403730841482385,0.0324551423218038,0.17789551471456377]}
+
+exit 0 building-openings
+Physical door, glass, wall and session-state regressions PASS
+
+exit 0 building-roof-parity
+Footprint-constrained roof and independent physical support parity PASS
+
+exit 0 horizontal-contact-evidence
+Horizontal contact evidence PASS
+
+exit 0 building-two-storeys
+Evidence-gated two-storey physical slab, stair, spawn and overhead regressions PASS
+
+exit 0 layered-surface-support
+LAYERED_SURFACE_SUPPORT {"checks":378,"failures":0,"examples":[]}
+
+exit 0 collision-query-admission
+COLLISION_QUERY_ADMISSION {"checks":1247,"failures":0,"examples":[]}
+
+exit 0 direct-physical-query-admission
+DIRECT_PHYSICAL_QUERY_ADMISSION {"checks":528,"failures":0,"examples":[]}
+
+exit 0 analytic-surface-admission
+ANALYTIC_SURFACE_ADMISSION {"checks":420,"failures":0,"examples":[]}
+
+exit 0 collision-index-admission
+COLLISION_INDEX_ADMISSION {"checks":591,"failures":0,"examples":[]}
+
+exit 0 collision-index-budget
+COLLISION_INDEX_BUDGET {"checks":41,"failures":0}
+COLLISION_RING_ENVELOPE {"checks":21,"failures":0,"examples":[]}
+
+exit 0 prepared-collision-ownership
+PREPARED_COLLISION_OWNERSHIP {"checks":51,"failures":0,"examples":[]}
+
+exit 0 building-envelope-source-contract
+BUILDING_SOURCE_ENVELOPE_NATIVE_PASS {"fixtures":10,"meshChecks":40,"clearanceChecks":10,"approachSupportChecks":80}
+
+exit 0 building-entry-vertical-access
+ENTRY_VERTICAL_ACCESS_PASS {"plans":96,"meshProbes":3996,"foundationProbes":576,"negativeControls":30,"slopeControls":3,"sideBarrierControls":576}
+
+exit 0 building-entry-contact-coverage
+ENTRY_CONTACT_COVERAGE_PASS {"dry":12,"blocked":12,"wet":12,"toe":12,"station":12,"side":24,"budget":12,"invalidPlan":12}
+
+exit 0 building-entry-side-contact
+ENTRY_SIDE_CONTACT_NATIVE_PASS {"sideContacts":24,"approachSupport":60,"unblockedFront":60,"emptyControls":12}
+
+exit 0 building-entry-admission
+ENTRY_ADMISSION_PASS {"dry":12,"gradeRejects":48,"clearanceRejects":36,"admissions":12,"blockedAdmissions":12,"flights":12,"alternates":12}
+
+exit 0 building-entry-plan-contract
+ENTRY_PLAN_CONTRACT_PASS {"valid":12,"seamRejects":24,"malformed":120,"stale":48}
+
+exit 0 building-entry-admission-native
+ENTRY_ADMISSION_NATIVE_PASS {"direct":3,"blocked":3,"mappedPositive":3,"mappedReject":3}
+
+exit 0 building-facade-directional-clearance
+DIRECTIONAL_FACADE_CLEARANCE_PASS {"charts":18,"clearRuns":54,"frontLimits":54,"endpointLimits":36,"ownership":54,"overflow":18,"direct":18,"flights":18,"rejected":18}
+
+exit 0 building-access-resolution
+FINAL_BUILDING_ACCESS_PASS {"direct":12,"flight":12,"alternates":12,"fixed":12,"wet":12,"compound":12}
+FIXED_COMPOUND_ACCESS_PASS {"fixedCompound":12,"eligibleCompound":12}
+
+exit 0 compound-building-massing
+Archived compound podium and raised mass ground-wall regression PASS
+
+exit 0 building-foundation-skirt
+Dry foundation mesh/barrier and entrance/wet negative regression PASS
+
+exit 0 building-foundation-continuity
+FOUNDATION_CONTINUITY_PASS {"slope":12,"depression":12,"wet":12,"oversize":12,"invalid":12,"meshChecks":9864,"apertureChecks":432,"collisionChecks":12,"aboveChecks":12,"doorChecks":12,"budgetChecks":12,"flatFaces":276}
+
+exit 0 finite-short-barrier-contact
+FINITE_SHORT_BARRIER_CONTACT_PASS {"direct":6,"endpoint":6,"crossings":360,"above":360,"extension":360,"camera":720}
+
+exit 0 finite-barrier-sweep
+FINITE_BARRIER_SWEEP_PASS {"caps":240,"seams":60,"negative":300,"above":240,"inactive":60,"stopChecks":300,"sideExits":240,"capOverlap":240}
+
+exit 0 graded-barrier-sweep
+GRADED_BARRIER_SWEEP {"tally":{"risingTop":120,"fallingBase":120,"sill":24,"clearLow":120,"clearOverhead":120,"clearOffset":120,"reverse":120,"stopChecks":240},"failures":{}}
+GRADED_BARRIER_BOUNDARY_PASS {"singleton":6,"split":6,"invalid":4}
+
+exit 0 finite-barrier-radius-coverage
+FINITE_BARRIER_RADIUS_COVERAGE {"tally":{"long":60,"stationary":60,"short":60,"above":60,"clear":60,"stop":60},"failures":{}}
+
+exit 0 ordered-barrier-entry
+ORDERED_BARRIER_ENTRY {"tally":{"earliest":480,"stop":480,"order":480,"farOnly":120,"above":120,"clear":120,"normal":480},"failures":{}}
+INITIAL_OVERLAP_ORDER {"overlap":120,"retreat":120,"failures":{}}
+ORDERED_BARRIER_TIE_THICKNESS_PASS {"ties":12,"thickness":24}
+
+exit 0 building-multi-storeys
+Connected multi-storey stack and inferred legacy count regression PASS
+
+exit 0 building-room-partitions
+Real room partition, hinged door, foundation slab and unresolved-envelope regression PASS
+
+exit 0 building-footprint-index
+Indexed building overlap predicate parity PASS
+
+exit 0 building-ridge-roofs
+Source-aware ridge roofs, connected gable ends and mesh/support parity PASS
+
+exit 0 building-concave-stairs
+Concave building stair placement and physical slab construction PASS
+
+exit 0 building-construction-policy
+Shared construction policy, explicit incomplete outcomes and height allocation PASS {"status":"levels-constructed","reason":"levels-constructed","representedLevels":1,"constructedLevels":1,"partitionedLevels":1}
+
+exit 0 waterway-rail-policy
+ID-independent waterway rail evidence, material, sides, physical height and crossing clearance PASS
+
+exit 0 road-dimension-policy
+Shared road and bridge width, evidence precedence and opposite-bank protection PASS
+
+exit 0 construction-elevation-dependencies
+Exact bounded elevation memo and production construction dependency invalidation PASS
+Resident corridor topology reuse, exact invalidation and eviction PASS
+
+exit 0 construction-coordinate-lru
+{"status":"PASS","operationControls":69345,"capacities":5,"adaptiveControls":10,"invalidControls":9,"revisionControls":7}
+
+exit 0 construction-elevation-trace
+{"status":"PASS","referenceOperations":275000,"capacities":5,"orderedSnapshots":5,"exactInvalidation":true,"sealed":true}
+
+exit 0 chunk-construction-profile
+{"meshPhases":15,"meshTransitions":15000,"status":"PASS","phaseCount":12,"transitions":20000,"invalidClockControls":5,"partialFailure":true,"sealed":true}
+
+exit 0 resident-asset-signature
+{"status":"PASS","legacyComparisons":117992,"missingControls":3,"contextControls":3}
+{"status":"PASS","productionComparisons":1024,"samplerOrderControls":32,"localFieldControls":32}
+
+exit 0 hydrology-metric-bounds
+{"status":"PASS","checks":618730,"rejected":118450,"eligible":323758,"rankingControls":2,"invalidControls":2}
+
+exit 0 world-metric-scale
+WORLD_METRIC {"lat":0,"metersPerLat":110574.27582159435,"metersPerLon":111319.49079327357}
+WORLD_METRIC {"lat":17.4956,"metersPerLat":110674.70416802588,"metersPerLon":106201.98861666466}
+WORLD_METRIC {"lat":45,"metersPerLat":111131.77741417562,"metersPerLon":78846.83509397812}
+WORLD_METRIC {"lat":60,"metersPerLat":111412.28745777943,"metersPerLon":55800.001572436144}
+WORLD_METRIC {"lat":80,"metersPerLat":111659.94041422333,"metersPerLon":19393.48552813215}
+WORLD_METRIC {"lat":89,"metersPerLat":111693.6356386667,"metersPerLon":1949.3267271149064}
+World local metric regression PASS; survey, vertical datum and global chart topology remain open.
+
+exit 0 planet-mesh-scale
+PLANET_MESH_SCALE_PASS {"rootFaces":6,"detailTiles":3,"vertices":3969,"maxResidualM":0.18773751678988204,"equatorialDiameterM":12756274,"polarDiameterM":12713504.628490359,"equatorialCircumferenceM":40075016.68557849}
+
+exit 0 atlas-national-scale
+ATLAS_DISTANCE {"name":"Corozal–Punta Gorda","expected":257954.80876593327,"measured":257954.80876525515,"error":6.781192496418953e-7}
+ATLAS_DISTANCE {"name":"Belize City–Belmopan","expected":66629.83540166906,"measured":66629.83539701292,"error":0.0000046561326598748565}
+ATLAS_DISTANCE {"name":"Belize City–San Ignacio","expected":101040.117435225,"measured":101040.11743551114,"error":2.861488610506058e-7}
+ATLAS_DISTANCE {"name":"Belize City–San Pedro","expected":52810.61565323448,"measured":52810.61565232205,"error":9.124341886490583e-7}
+ATLAS_DISTANCE {"name":"Belize City–Dangriga","expected":58483.859372743565,"measured":58483.859372707324,"error":3.6241544876247644e-8}
+ATLAS_DISTANCE {"name":"Corozal–Orange Walk","expected":39228.88733933652,"measured":39228.88733861745,"error":7.190683390945196e-7}
+ATLAS_DISTANCE {"name":"high-latitude radius","expected":1949.3019931248934,"measured":1949.3019931240092,"error":8.842562237987295e-10}
+ATLAS_DISTANCE {"name":"southern high-latitude radius","expected":1949.3019931248934,"measured":1949.3019931240092,"error":8.842562237987295e-10}
+ATLAS_DISTANCE {"name":"antimeridian","expected":2123.9886623522975,"measured":2123.988662182613,"error":1.6968442650977522e-7}
+ATLAS_DISTANCE {"name":"polar seam","expected":1116.9397954771944,"measured":1116.9397954776375,"error":4.431512934388593e-10}
+ATLAS_DISTANCE {"name":"national coverage north–south","expected":320946.1545581563,"measured":320946.15455815487,"error":1.4551915228366852e-9}
+ATLAS_DISTANCE {"name":"national coverage width","expected":212800.5770331325,"measured":212800.57703398832,"error":8.558272384107113e-7}
+ATLAS_SCOPED_PASS {"distanceControls":12,"radiusControls":24,"maxErrorM":0.0000046561326598748565,"localProjection":{"eastM":106.20129173192544,"northM":110.67499057801578,"chordM":153.3873133880208}}
+ATLAS_NATIVE_PASS
+
+exit 0 channel-bank-grade
+CHANNEL_BANK_GRADE_PASS {"meshAndSubmergenceProbes":472,"legacyFlatFoundationViolations":18,"interfaceControls":5,"invalidControls":3}
+
+exit 0 local-physical-offsets
+Local physical offsets, bounded spawn rings and truck displacement PASS; global topology and actual traversal remain open.
+
+exit 0 local-terrain-scale
+Local terrain physical chart PASS: actual 620 m mesh, poles/seam, repeatability and support seating; DEM datum and visual handover remain open.
+
+exit 0 micro-terrain-transaction
+{"status":"PASS","failureControls":21,"successfulVertices":20866,"gridSizes":[4225,16641],"residentAttributesPreserved":true,"independentDirectWriterParity":true}
+
+exit 0 micro-terrain-seating
+{"bed":109.23738796890493,"stage":112.67738796890494,"wetMesh":109.23738861083984,"dryMesh":-1.0800000429153442,"stripOutside":null,"stripBeyond":null,"diskOutside":null,"stripPhysical":false,"diskPhysical":false}
+{"status":"PASS","positiveControls":40,"rejectionControls":5,"actualMacalBed":109.23738796890493,"actualMacalStage":112.67738796890494,"wetMesh":109.23738861083984,"dryMesh":-1.0800000429153442}
+
+exit 0 local-terrain-surface
+{"status":"PASS","probes":84,"maxErrorM":8.502945014754459e-10,"negativeControls":70,"cutoutChecks":90,"rawSupportM":10,"visibleM":8.456772637334169,"repairedSupportM":8.456772637334169,"baselineDeltaM":1.5432273626658315}
+R222 BOUNDARY PASS {"software":true,"seat":false,"raw":5.90789794921875,"refined":0.02471923828125,"vertices":6743,"area":384400}
+R222 BOUNDARY PASS {"software":true,"seat":true,"raw":5.90606689453125,"refined":0.02471923828125,"vertices":6743,"area":384400}
+R222 BOUNDARY PASS {"software":false,"seat":false,"raw":2.80975341796875,"refined":0.02471923828125,"vertices":18794,"area":384400}
+R222 BOUNDARY PASS {"software":false,"seat":true,"raw":2.81158447265625,"refined":0.02471923828125,"vertices":18794,"area":384400}
+R222 THREE-WAY PASS 4 offsets
+
+exit 0 local-canal-mask-transaction
+{"status":"PASS","pixelChecks":19,"transactionFailureControls":5,"successfulReplacementControls":3}
+
+exit 0 archived-local-terrain-surface
+{"status":"PASS","reports":[{"name":"Belize City","dry":70,"wet":23,"mixed":7,"maxRawDeltaM":0.0030577573392278623,"maxRepairedDeltaM":1.2780279057267308e-9,"maxMixedDeltaM":3.0584492835030157},{"name":"Macal River","dry":87,"wet":9,"mixed":4,"maxRawDeltaM":1.9208465563199866,"maxRepairedDeltaM":1.2340990451775724e-9,"maxMixedDeltaM":1.946690916949649},{"name":"Maya Mountains","dry":100,"wet":0,"mixed":0,"maxRawDeltaM":0.029926423336888774,"maxRepairedDeltaM":1.4320562513603363e-9,"maxMixedDeltaM":0}]}
+
+exit 0 terrain-stage-eligibility
+{"dryCoarse":{"h":-3,"lift":0,"bound":5879872.727367659,"maxDistance":5864804.136730671},"dryDetail":{"h":-2.9999999990343262,"lift":0,"bound":7481.104702631217,"maxDistance":6920.335009141053},"wetCoarse":{"h":112.44000000040978,"lift":0,"bound":5879978.862622031,"maxDistance":5864910.378191682},"wetDetail":{"h":109.00000000030413,"lift":3.4399999351157833,"bound":7481.228910742061,"maxDistance":6920.455760501316},"spawnDistance":0,"spawnAlt":-3,"truckFit":true,"truckExit":true}
+{"height":-0.3,"drain":{"distM":2.8592128667260156e-10,"halfWidthM":10,"bedElevM":-0.75,"kind":"drain"},"h":{"elevM":-0.3,"surfaceKind":"road","waterSurfaceElevM":-0.18,"visibleElevM":null,"colliderElevM":-0.3,"deltaM":null,"roadName":"controlled low road","roadWidthM":10,"hasCollider":true},"fit":false,"exit":false,"reason":"Submerged wheel support at axle -2.80 m"}
+{"height":-0.1,"drain":{"distM":2.8592128667260156e-10,"halfWidthM":10,"bedElevM":-0.75,"kind":"drain"},"h":{"elevM":-0.1,"surfaceKind":"road","waterSurfaceElevM":-0.18,"visibleElevM":null,"colliderElevM":-0.1,"deltaM":null,"roadName":"controlled low road","roadWidthM":10,"hasCollider":true},"fit":true,"exit":true,"reason":""}
+{"status":"PASS","positiveControls":83,"rejectionControls":17,"actualVertices":1764,"actualWet":8,"actualPositiveWet":8,"maxBedError":0.004490541365126936,"maxStageError":0.004490541365126936,"archivedCenterBed":109.23738796890493,"archivedCenterStage":112.67738796890494}
+
+exit 0 character-view-input
+{"status":"PASS","trace":[{"label":"initial","telemetry":{"geodetic":{"latDeg":17.495600000000007,"lonDeg":-88.1864,"altMeters":2},"terrainElevationMeters":2,"altitudeAglMeters":0,"speedMetersPerSec":0,"locomotion":"idle","perspective":"third-person","biome":"urban_coastal","headingDeg":8.021409131831547,"isSubmerged":false,"provenance":"procedural-detail"},"position":[-0.5604043934162954,-3.361541806772104,-3.9055598288069255],"quaternion":[0.9809650903252037,0.006966674994569577,-0.06654053385574532,0.1822945812606],"fov":62},{"label":"pointer-lock","telemetry":{"geodetic":{"latDeg":17.49560000000001,"lonDeg":-88.1864,"altMeters":2},"terrainElevationMeters":2,"altitudeAglMeters":0,"speedMetersPerSec":0,"locomotion":"idle","perspective":"third-person","biome":"urban_coastal","headingDeg":12.14670525677343,"isSubmerged":false,"provenance":"procedural-detail"},"position":[-0.6380998913954948,-3.386791768160107,-3.879802097384399],"quaternion":[0.9754325624059836,0.0038778513128552372,-0.10209214534014727,0.1951754911025933],"fov":62},{"label":"first-person","telemetry":{"geodetic":{"latDeg":17.495600000000014,"lonDeg":-88.1864,"altMeters":2},"terrainElevationMeters":2,"altitudeAglMeters":0,"speedMetersPerSec":0,"locomotion":"idle","perspective":"first-person","biome":"urban_coastal","headingDeg":12.14670525677343,"isSubmerged":false,"provenance":"procedural-detail"},"position":[0.04950171141497769,-1.563350154927367,0.4930373974281112],"quaternion":[0.9754325624059836,0.0038778513128552333,-0.10209214534014727,0.19517549110259336],"fov":62},{"label":"third-person","telemetry":{"geodetic":{"latDeg":17.495600000000017,"lonDeg":-88.1864,"altMeters":2},"terrainElevationMeters":2,"altitudeAglMeters":0,"speedMetersPerSec":0,"locomotion":"idle","perspective":"third-person","biome":"urban_coastal","headingDeg":12.14670525677343,"isSubmerged":false,"provenance":"procedural-detail"},"position":[-0.8923347836360638,-3.4694145880972647,-3.795517753243109],"quaternion":[0.9754325624059836,0.0038778513128552333,-0.10209214534014727,0.19517549110259336],"fov":62},{"label":"moving","telemetry":{"geodetic":{"latDeg":17.495622439472285,"lonDeg":-88.18639496685262,"altMeters":2},"terrainElevationMeters":2,"altitudeAglMeters":0,"speedMetersPerSec":3.6998981151374055,"locomotion":"run","perspective":"third-person","biome":"urban_coastal","headingDeg":12.14670525677343,"isSubmerged":false,"provenance":"procedural-detail"},"position":[-0.4222549480833351,-2.766866556159434,-1.6150320668883351],"quaternion":[0.9754325246679607,0.0038778729649094,-0.10209213148142589,0.19517568652559014],"fov":62},{"label":"blurred","telemetry":{"geodetic":{"latDeg":17.495624512129393,"lonDeg":-88.18639450195832,"altMeters":2},"terrainElevationMeters":2,"altitudeAglMeters":0,"speedMetersPerSec":2.8054701035146696e-9,"locomotion":"idle","perspective":"third-person","biome":"urban_coastal","headingDeg":12.14670525677343,"isSubmerged":false,"provenance":"procedural-detail"},"position":[-0.33453526351546603,-2.63576678391377,-1.2081403532640553],"quaternion":[0.9754325211822271,0.00387787496483295,-0.10209213020134271,0.19517570457614158],"fov":62},{"label":"drag-zoom","telemetry":{"geodetic":{"latDeg":17.495624512130014,"lonDeg":-88.18639450195832,"altMeters":2},"terrainElevationMeters":2,"altitudeAglMeters":0,"speedMetersPerSec":2.3328289616589053e-15,"locomotion":"idle","perspective":"third-person","biome":"urban_coastal","headingDeg":16.95955073587237,"isSubmerged":false,"provenance":"procedural-detail"},"position":[-1.1511296435769416,-3.441481123590175,-2.4206112995682383],"quaternion":[0.9664116155117557,0.0019709739465345426,-0.14350106736170315,0.2131950945301324],"fov":62},{"label":"rebased","telemetry":{"geodetic":{"latDeg":17.495624512130014,"lonDeg":-88.18639450195832,"altMeters":2},"terrainElevationMeters":2,"altitudeAglMeters":0,"speedMetersPerSec":2.3328289616589053e-15,"locomotion":"idle","perspective":"third-person","biome":"urban_coastal","headingDeg":16.95955073587237,"isSubmerged":false,"provenance":"procedural-detail"},"position":[-12.218502147121844,-7.936838970431391,-15.563476063770624],"quaternion":[0.9664116155117557,0.0019709739465345426,-0.14350106736170315,0.2131950945301324],"fov":62}]}
+
+exit 0 foliage-stage-transaction
+{"positive":[257,257,420,420,0,0,0,0,180,0],"negative":[257,257,420,420,0,0,0,0,180,0],"dryCoral":[0,0,0,0,0,0,0,0,0,0],"oceanCoral":[0,0,0,0,0,0,0,0,0,260],"inlandCoral":[0,0,0,0,0,0,0,0,0,0],"deepMangrove":[0,0,0,0,0,0,0,0,0,0],"shallowMangrove":[0,0,0,0,0,0,200,200,0,0],"mutated":0,"reads":80}
+PASS foliage habitat, failed publication, deterministic retry, invalid stage, occupancy and instance ownership
+
+exit 0 free-flight-stage
+{"status":"PASS","controlled":[{"lat":-80,"lon":-170,"bed":-103,"stage":null,"altitude":-100.8,"agl":2.200000000000003,"submerged":false,"fog":0.000135,"oceanUnderwater":0,"nearM":0.22},{"lat":-80,"lon":-170,"bed":-103,"stage":-100,"altitude":-101,"agl":2,"submerged":true,"fog":0.022,"oceanUnderwater":1,"nearM":0.22},{"lat":-40,"lon":-90,"bed":-6,"stage":null,"altitude":-3.8,"agl":2.2,"submerged":false,"fog":0.000135,"oceanUnderwater":0,"nearM":0.22},{"lat":-40,"lon":-90,"bed":-6,"stage":-3,"altitude":-4,"agl":2,"submerged":true,"fog":0.022,"oceanUnderwater":1,"nearM":0.22},{"lat":0,"lon":-10,"bed":-3,"stage":null,"altitude":-0.7999999999999998,"agl":2.2,"submerged":false,"fog":0.000135,"oceanUnderwater":0,"nearM":0.22},{"lat":0,"lon":-10,"bed":-3,"stage":0,"altitude":-1,"agl":2,"submerged":true,"fog":0.022,"oceanUnderwater":1,"nearM":0.22},{"lat":40,"lon":70,"bed":97,"stage":null,"altitude":99.2,"agl":2.200000000000003,"submerged":false,"fog":0.000135,"oceanUnderwater":0,"nearM":0.22},{"lat":40,"lon":70,"bed":97,"stage":100,"altitude":99,"agl":2,"submerged":true,"fog":0.022,"oceanUnderwater":1,"nearM":0.22},{"lat":80,"lon":150,"bed":997,"stage":null,"altitude":999.2,"agl":2.2000000000000455,"submerged":false,"fog":0.0001349925525211866,"oceanUnderwater":0,"nearM":0.22},{"lat":80,"lon":150,"bed":997,"stage":1000,"altitude":999,"agl":2,"submerged":true,"fog":0.022,"oceanUnderwater":1,"nearM":0.22}],"negativeControls":8,"archive":{"samples":121,"wetCount":70,"dryCount":51,"lat":17.150756,"lon":-89.0653985,"bed":109.23738796890493,"stage":112.67738796890494,"altitude":110.95738796890492,"fog":0.022}}
+
+exit 0 scene-input-routing
+Scene input routing PASS: title, exclusive modes, truck safety, overlays, pause, pointer lock and cleanup
+
+exit 0 scene-world-presentation
+Scene world presentation PASS: camera/patch boundary ownership, high-camera actor and inspection routes, shared local physical snapshot, title and actor focus, shared cutout/medium, pause and real scene wiring
+
+exit 0 ground-relative-detail
+{"status":"PASS","detailControls":55,"samples":56,"records":[{"bed":-100,"clearance":2,"patchClipM":290,"foliage":true,"shadow":true},{"bed":-100,"clearance":1800,"patchClipM":145,"foliage":false,"shadow":false},{"bed":-100,"clearance":2400,"patchClipM":0,"foliage":false,"shadow":false},{"bed":0,"clearance":2,"patchClipM":290,"foliage":true,"shadow":true},{"bed":0,"clearance":1800,"patchClipM":145,"foliage":false,"shadow":false},{"bed":0,"clearance":2400,"patchClipM":0,"foliage":false,"shadow":false},{"bed":1500,"clearance":2,"patchClipM":290,"foliage":true,"shadow":true},{"bed":1500,"clearance":1800,"patchClipM":145,"foliage":false,"shadow":false},{"bed":1500,"clearance":2400,"patchClipM":0,"foliage":false,"shadow":false},{"bed":5000,"clearance":2,"patchClipM":290,"foliage":true,"shadow":true},{"bed":5000,"clearance":1800,"patchClipM":145,"foliage":false,"shadow":false},{"bed":5000,"clearance":2400,"patchClipM":0,"foliage":false,"shadow":false},{"bed":9000,"clearance":2,"patchClipM":290,"foliage":true,"shadow":true},{"bed":9000,"clearance":1800,"patchClipM":145,"foliage":false,"shadow":false},{"bed":9000,"clearance":2400,"patchClipM":0,"foliage":false,"shadow":false}],"autoFlightSpeedsMps":[7.999999999019595,7.999999999019595,7.999999999019595,7.999999999019595,7.999999999019595],"deepWaterControls":4,"idleAltitudeM":12.2}
+
+exit 0 scene-simulation-routing
+Scene simulation routing PASS: 11 owner/pause/map/XR cases, ECEF rebase, raw diagnostic time, two entry warmup sequences and real scene wiring
+
+exit 0 scene-hud-presentation
+Scene HUD presentation PASS: seed, 80ms cadence, full/minimap, vehicle/player/flight surface ownership, invalidation, paused refresh, shared frame medium
+
+exit 0 location-preset-initialization
+Atlas-first initialization PASS; 172 ordered teleport presets
+
+exit 0 title-destination-catalogue
+Title destinations PASS: 56 countries/territories; 5445 records, 5274 mapped; 5301 Belize records
+Country inventory: Algeria, Antarctica, Argentina, Australia, Bahamas, Barbados, Belize, Bolivia, Brazil, Canada, Cayman Islands, Chile, China, Colombia, Costa Rica, Cuba, Curacao, Dominican Republic, Ecuador, Egypt, El Salvador, France, French Guiana, Germany, Greenland, Guatemala, Guyana, Haiti, Honduras, India, Italy, Jamaica, Japan, Kenya, Mexico, Nepal, Nicaragua, Nigeria, Pacific Ocean, Panama, Paraguay, Peru, Puerto Rico, Saint Lucia, Singapore, South Africa, South Korea, Spain, Suriname, Trinidad & Tobago, Turkey, United Arab Emirates, United Kingdom, United States, Uruguay, Venezuela
+
+exit 0 atlas-travel-gate
+Atlas travel gate PASS: pending exclusivity, failed preparation, exception recovery and successful close
+
+exit 0 xr-entry-request
+XR entry request PASS: managed identity, exclusive admission, rejection, retry, synchronous event and disposal
+
+exit 0 local-frame-terrain
+{"status":"PASS","hydrationControls":2,"stableSample":1,"actorPrefetchControls":2,"boundedChurnAttempts":3,"lateRevisionRollback":1,"successfulRetry":1,"samples":12,"prefetches":12,"syncs":8,"builds":4}
+
+exit 0 scene-flight-return
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":1,"chunkCount":1,"elapsedMs":3}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":1,"chunkCount":1,"elapsedMs":7}
+SPAWN_PREPARATION_PHASE {"event":"construct_end","phase":"construct","reason":"none","generation":1,"chunkCount":1,"elapsedMs":7}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":2,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"failure","phase":"load","reason":"chunk_unavailable","generation":2,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":3,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"load","reason":"superseded","generation":3,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":5,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":5,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":5,"chunkCount":1,"elapsedMs":4}
+SPAWN_PREPARATION_PHASE {"event":"construct_end","phase":"construct","reason":"none","generation":5,"chunkCount":1,"elapsedMs":4}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":6,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":6,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":6,"chunkCount":1,"elapsedMs":3}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":7,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":7,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":9,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":9,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":9,"chunkCount":1,"elapsedMs":3}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"construct","reason":"superseded","generation":9,"chunkCount":1,"elapsedMs":3}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":11,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":11,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"load","reason":"superseded","generation":11,"chunkCount":1,"elapsedMs":2}
+Scene flight return PASS: success, unavailable chunk, cancellation, paused control, prop failure, reentrant authorization and scene wiring
+SPAWN_PREPARATION_FAILURE {"reason":"chunk_unavailable","failedId":"required-chunk","pendingIds":["required-chunk"],"timeoutMs":2000}
+
+exit 0 parked-vehicle-residency
+Parked vehicle residency PASS: real barrier withdrawal, retry, flush, occupied and no-pose controls
+
+exit 0 local-patch-publication
+{"status":"PASS","failedStageControls":5,"successfulRetries":5,"cutoutWithdrawn":true,"revisionPreserved":true,"physicalFallbackWithdrawn":true,"chunkRevisionControl":1,"actualBedPublication":true,"overlapSourceM":1.25,"overlapPublishedM":1.25,"wetWithdrawalAndDryRetry":true}
+
+exit 0 chunk-replacement-transaction
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":1,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":1,"chunkCount":1,"elapsedMs":6}
+R105 cancelled destination attachment preserves previous physical ownership PASS
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":3,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":3,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":3,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"construct_end","phase":"construct","reason":"none","generation":3,"chunkCount":1,"elapsedMs":11}
+R106 postcommit retirement callback runs after actor admission PASS
+R105 real repository + physical neighborhood demand transaction PASS
+Actor-owned residency PASS: four high-camera clearances retain actual road mesh and support 9.14000049050317
+R107 immutable retirement ownership PASS
+{"status":"PASS","failedNeighborhoods":9,"retries":9,"retainedSupport":true,"resourceRetirement":true,"cleanupAfterCommit":true,"doorPoseRetention":true,"doorDiagnosticControls":1,"projectionCleanupControls":1,"instanceCleanupControls":1,"signPageCleanupControls":1}
+
+exit 0 owned-buffer-ledger
+Owned backing-store ledger and production collector PASS: 236 unique bytes, shared phase ownership, 252-byte observed peak
+
+exit 0 resident-building-road-context
+West Canal source witness {"alone":{"visible":true,"support":true,"buildings":0},"together":{"visible":false,"support":false,"buildings":1},"lat":17.4926695,"lon":-88.189178,"roadId":"w_375433983","buildingId":"b_375485568"}
+Cross-chunk road occupancy and source ownership PASS
+
+exit 0 resident-building-access-context
+Foreign road entry witness {"lat":17.5,"initial":{"levels":2,"steps":4,"height":6.4,"width":9.000002413056418,"depth":11.999999934955346},"blocked":{"levels":0,"steps":0,"height":6.4,"width":9.000002413056418,"depth":11.999999934955346}}
+Foreign footprint entry witness {"lat":17.5,"overlap":{"levels":0,"steps":0,"height":6.4,"width":9.000002413056418,"depth":11.999999934955346}}
+Foreign park/roof occupancy witness {"lat":17.5,"planted":6,"blocked":0}
+Foreign road entry witness {"lat":-33,"initial":{"levels":2,"steps":4,"height":6.4,"width":8.999994388683056,"depth":12.000000103348897},"blocked":{"levels":0,"steps":0,"height":6.4,"width":8.999994388683056,"depth":12.000000103348897}}
+Foreign footprint entry witness {"lat":-33,"overlap":{"levels":0,"steps":0,"height":6.4,"width":8.999994388683056,"depth":12.000000103348897}}
+Foreign park/roof occupancy witness {"lat":-33,"planted":6,"blocked":0}
+Foreign road entry witness {"lat":70,"initial":{"levels":2,"steps":4,"height":6.4,"width":9.000021795615083,"depth":11.999999927356878},"blocked":{"levels":0,"steps":0,"height":6.4,"width":9.000021795615083,"depth":11.999999927356878}}
+Foreign footprint entry witness {"lat":70,"overlap":{"levels":0,"steps":0,"height":6.4,"width":9.000021795615083,"depth":11.999999927356878}}
+Foreign park/roof occupancy witness {"lat":70,"planted":6,"blocked":0}
+Symmetric co-resident building access and immutable ownership PASS
+
+exit 0 hydrology-metric-scale
+Hydrology physical finite chords, directed coast, high-latitude radius, seam and wide channel PASS; real survey and global topology remain open.
+Hydrology candidate reuse, hydration invalidation and oversized envelope coverage PASS
+
+exit 0 settlement-ground-scale
+Settlement ground chart and occupancy physical offsets PASS; fallback layout survey and browser parity remain open.
+Aerial beacon classified surface anchors PASS: 27 atlas-coordinate fixture checks; invalid stage preserves resident markers.
+
+exit 0 inland-terrain-continuity
+INLAND_TERRAIN {"mountain":545.2678152536969,"key":{"face":3,"level":9,"x":261,"y":352}}
+National DEM refresh and real archived relief PASS; high-resolution terrain and gameplay remain OPEN.
+MACAL_STAGE {"raw":113.67666943238346,"bed":109.23738796890493,"water":112.67738796890494,"source":"rw_206851171"}
+Macal source terrain/stage continuity PASS; survey and traversal remain OPEN.
+R32 global source-vertex datum bound PASS; tidal/mesh/collision remain OPEN.
+
+exit 0 terrain-water-support
+{"status":"PASS","positiveControls":74,"rejectionControls":7,"sourceControls":213,"bed":109.23738796890493,"stage":112.67738796890494,"submergedFlatTruckRejected":true,"submergedDeckRejected":true,"aboveStageDeckRetained":true}
+
+exit 0 inland-bridge-grade
+INLAND_BRIDGE_GRADE_PASS {"meshChecks":117,"registryChecks":117,"chartChecks":12,"peaks":[98.97838773775557,98.97857615059309]}
+
+exit 0 bridge-profile-range
+BRIDGE_PROFILE_RANGE_PASS {"extrema":24,"terminal":48,"finite":60,"invalid":60,"stationControls":96,"stationNegatives":192}
+
+exit 0 elevation-binary-contract
+ELEVATION_BINARY_CONTRACT_PASS {"valid":2,"invalid":30,"invalidQueries":8}
+FULL_RANGE_ELEVATION_V3_PASS {"samples":[-10984.125000000007,8848.860000000002,3276.900000000005,-3791.989746123456],"bounds":{"minLat":17.123456789,"maxLat":17.223456789,"minLon":-89.123456789,"maxLon":-89.023456789},"cornerChecks":4,"bilinear":1,"negativeControls":12,"bytes":104}
+
+exit 0 regional-heightfield
+REGIONAL_ENDPOINT_ROUNDOFF_PASS 8
+REGIONAL_FINE_NATIVE_PASS 1330
+REGIONAL_HEIGHTFIELD_PASS {"nodes":1330,"queries":1258,"negative":17,"flat":1,"immutability":2,"uncovered":2}
+
+exit 0 regional-heightfield-mosaic
+REGIONAL_FINE_MOSAIC_PASS 16
+REGIONAL_MOSAIC_PASS {"samples":3368,"order":3364,"negative":38,"holes":16}
+DENSE_MOSAIC_REFERENCE_PASS 3
+
+exit 0 masked-regional-heightfield
+MASKED_READER_PASS {"native":3325,"interior":2770,"holes":295,"edges":10,"negative":26,"maxRead":1024,"charts":5}
+
+exit 0 masked-terrain-query-batch
+MASKED_QUERY_BATCH_PASS {"queries":452,"scalar":{"reads":578,"bytes":525618},"batch":{"reads":9,"bytes":6718},"reverseCumulative":{"reads":16,"bytes":12874},"negative":5,"maxBatch":8192}
+
+exit 0 masked-regional-heightfield-mosaic
+MASKED_ENDPOINT_ROUNDOFF_PASS 16
+MASKED_MOSAIC_PASS {"valid":5080,"missing":784,"order":5864,"negative":46,"charts":4,"layouts":2}
+MASKED_MOSAIC_REFERENCE_PASS 2
+
+exit 0 geoid-vertical-datum
+GEOID_VERTICAL_DATUM_PASS {"queries":2450,"normalized":7350,"negative":33,"charts":2,"missing":1,"identity":1,"reviewSnapshotControls":3}
+R59_TERRAIN_SOURCE_SNAPSHOT_PASS
+
+exit 0 authenticated-terrain-range
+R60_ORPHAN_TRANSPORT_PASS
+AUTHENTICATED_TERRAIN_RANGE_PASS {"concurrentReaders":20,"cancelledWaiters":64,"activeReadLimit":32,"batchQueries":800,"parity":7740,"missing":2,"transportCalls":5,"cacheBudgetBytes":131072}
+
+exit 0 async-geoid-normalization
+ASYNC_GEOID_NORMALIZATION_PASS {"parity":6100,"normalized":6100,"negative":21,"fixtures":2,"cacheBudgetBytes":131072}
+R63_GEOID_BATCH_PASS {"queries":600,"reverse":600,"scalarPayloadReads":599,"batchPayloadReads":3,"maxBatch":8192,"normalizationControls":9}
+
+exit 0 http-terrain-range
+HTTP_TERRAIN_RANGE_PASS {"negative":37,"requests":33,"redirectTargetRequests":0,"sharedReaders":20,"abandonedResponses":4,"packBytes":131089,"cacheBudget":131072}
+
+exit 0 http-terrain-chunks
+HTTP_TERRAIN_CHUNKS_PASS {"partitions":2,"objects":5,"negatives":6,"requests":19,"rangeRequests":0,"exactReconstruction":true}
+
+exit 0 terrain-streaming-budget
+TERRAIN_STREAMING_BUDGET_PASS {"negative":23,"syntheticPacks":3,"peakConcurrentTransport":1,"httpRequests":6,"httpPeak":1,"rangeHeaders":3,"final":{"readers":0,"reservedCacheBytes":0,"activeReads":0,"reservedReadBytes":0,"activeChunks":0,"queuedChunks":0,"reservedInFlightBytes":0}}
+
+exit 0 world-streaming-leases
+{"status":"PASS","generations":20,"chunkLimit":3,"packLimit":2,"chunkStarts":3,"packStarts":2,"initialDenied":{"chunks":17,"packs":18},"stalePublications":0,"preDispatchSkipped":2,"settlementRecovery":true,"nestedFallback":true,"demandProtection":true}
+
+exit 0 sector-pack-invalidation
+Sector-pack invalidation PASS: replacement, stale success/failure, flush failure, capacity, current error, conditional integrity identity and pre-dispatch skip
+
+exit 0 chunk-inspection-demand
+{"status":"PASS","archivedActorIds":8,"archivedRemoteMapIds":23,"actorActiveAfterPan":8,"firstOptionalReads":4,"warmMapRecords":4,"flushIsolation":true,"headroomReserved":3,"requiredAdmissionRecovery":true,"destinationPinsPreserved":true,"pressureRedraws":12,"pressureInitialReads":6,"requiredCanEvictMap":true,"panCanReplaceOptional":true}
+
+exit 0 async-masked-terrain-mosaic
+ASYNC_MASKED_MOSAIC_PASS {"valid":5080,"missing":784,"order":5864,"batchParity":11728,"negative":59,"charts":4,"layouts":2,"sharedBudgetDrain":true}
+
+exit 0 terrain-antimeridian-mosaic
+TERRAIN_ANTIMERIDIAN_MOSAIC_PASS {"controls":8603,"negatives":9,"layouts":4}
+
+exit 0 terrain-mixed-resolution
+TERRAIN_MIXED_RESOLUTION_PASS {"controls":6877,"negatives":24,"policy":"explicit-nested-exact-shared-nodes"}
+
+exit 0 terrain-periodic-seam
+TERRAIN_PERIODIC_SEAM_PASS {"positive":5263,"negative":30,"fullSpan":true,"partialLatitude":true}
+TERRAIN_TRIMMED_PERIODIC_PASS {"trimmedControls":1563}
+TERRAIN_STANDALONE_TRIMMED_PASS {"standaloneControls":436}
+
+exit 0 terrain-polar-ownership
+TERRAIN_POLAR_OWNERSHIP_PASS {"controls":926,"negatives":26}
+
+exit 0 terrain-polar-bulk
+TERRAIN_POLAR_BULK_PASS {"controls":9187,"negatives":10,"wideNodes":65542,"oneArcsecondNodes":2592002,"wideSpans":514,"globalSpans":2532}
+
+exit 0 async-terrain-chunk-frontier
+ASYNC_TERRAIN_CHUNK_FRONTIER_PASS {"queries":669,"splitNodes":4,"scalarReads":619,"batchReads":5,"reverseParity":669,"maxBatch":8192,"dependencyOrder":true,"corruptionCancellationRetry":true,"sharedBudgetDrain":true}
+
+exit 0 terrain-asset-catalogue
+TERRAIN_ASSET_CATALOGUE_PASS {"packs":4,"objects":4,"negative":44,"requests":41,"rangeHeaders":0,"compressedDescriptors":21,"normalizedSeam":111.5,"mixedResolutionSession":true,"resourceDrain":true}
+
+exit 0 player-terrain-patch-review
+PLAYER_TERRAIN_PATCH_REVIEW_PASS {"vertices":29316,"maxError":1.0393819138698746e-9,"negatives":20,"reentryControls":8,"superseded":2,"opens":1,"closes":1,"lateClosed":1,"completeOnly":true}
+
+exit 0 physical-vertical-reference
+PHYSICAL_VERTICAL_REFERENCE_PASS {"controls":60,"negatives":12,"completeReferenceVertices":4,"referenceCopyIsolation":true,"detailedCalls":1,"numericCalls":0}
+
+exit 0 cube-sphere-geodetic-contract
+CUBE_SPHERE_GEODETIC_CONTRACT_PASS {"seams":1224,"maxDeltaM":2.6399596758299897e-9,"rejectedDeltaM":10692.316496081343}
+
+exit 0 terrain-atlas-query-parity
+Terrain height parity (cold/hydrated incl. actual Macal), exact viewport projection, stationary-marker invalidation PASS; browser timing OPEN.
+
+exit 0 road-surface-appearance
+Unpaved roads, source sidewalks, junction finish and support parity PASS
+
+exit 0 dimensional-inspection
+Customary units, route/acre, building evidence/datum and mapped milepost assembly PASS
+
+exit 0 road-paint-junction-parity
+Road paint clipped to real mitered triangle planes; junction fan positive and phantom-support negative controls PASS
+
+exit 0 road-grade-continuity
+Long road hill grade, exact mesh/support and continuous dash phase PASS
+
+exit 0 building-ground-access
+Shared building datum, bounded dense grade probes, alternate dry access and envelope dimensions PASS
+
+exit 0 building-compound-grade
+Actual hotel grade {"samples":2148,"wet":0,"floorRaiseM":0.7677114145629957,"entryEdge":5,"headroomM":2.65}
+ACTUAL_COMPOUND_FINAL_ACCESS_PASS {"edge":7,"floorRaiseM":0.7677114145629957,"headroomM":2.65,"entrySteps":5}
+ACTUAL_COMPOUND_FOUNDATION_PASS {"faces":145,"grounded":147,"unresolved":0,"samples":1391,"foundationChecks":4181}
+ACTUAL_COMPOUND_FOUNDATION_COVERAGE_PASS {"exposedChecks":3975,"missingFaces":0}
+
+exit 0 street-frontage-median
+Finite street-facing facade, transverse median opening and archived Leo Bradley junction source PASS; live traversal OPEN
+
+exit 0 storey-mask-repair
+Narrow connected physical storeys and finite nonexpanded canal mask PASS; actual location smoke OPEN
+
+exit 0 library-concrete-frontage
+Archived concrete finish, library public east frontage, identical road support PASS; visual fidelity OPEN
+
+exit 0 road-width-defaults
+Broad fixture: 8.4 -> 7m per ribbon; canonical source-boundary overlap 36.144000 -> 0.000000 m2
+Archived source-only canonical boundary pair w_25879646 w_25976860 overlap m2 80.143231 -> 0.000000
+Archived source-only canonical boundary pair w_25976881 w_544269680 overlap m2 253.377611 -> 0.000000
+Archived source-only canonical boundary pair w_1157114445 w_1157114446 overlap m2 1.196932 -> 0.000000
+Archived source-only canonical boundary pair w_25981960 w_25981991 overlap m2 23.644229 -> 0.000000
+Archived source-only canonical boundary pair w_553386732 w_962912484 overlap m2 188.418578 -> 112.865052
+Broad paired widths: source priority, reciprocal coverage, source-split/reversal, controls and archived dimension preservation PASS
+Reciprocal width coverage: 35% mutual A/B rejected; genuine C/D retained; input/reversal controls PASS
+Segment-specific reciprocity: unrelated long chord rejected, C/D retained, input/reversal controls PASS
+Shared source station intervals: 51.966% / 76.682%; 75 deterministic symmetry/bounds controls PASS
+Common station reciprocity: independently sufficient windows with insufficient mutual coverage rejected; parallel/order/reversal/source controls PASS
+Narrow common stations: A 51.966% rejected, B 76.682% retained; measured peer, split, reversal and negative controls PASS
+Archived Central American Boulevard: 11 exact source records, 7 narrow IDs preserved across 3 chart anchors PASS
+Canonical finite source-boundary overlap 15.120000 -> 0.000000 m2
+Integrated canonical boundaries, protected raw metadata, real resolver overlay, broad reciprocity and station controls PASS
+Integrated repeated terminal, reciprocal junction, two-way and protected containment regressions PASS
+straight 10 10 [ [ 3.2, 3.2, 3.2, 3.2, 3.2, 3.2 ], [ 3.2, 3.2, 3.2, 3.2, 3.2, 3.2 ] ]
+Western Avenue native source-only: [
+  {
+    id: 'w_30752684',
+    base: 4,
+    sections: 42,
+    widened: 39,
+    certified: 35,
+    required: 41
+  },
+  {
+    id: 'w_375289104',
+    base: 4,
+    sections: 42,
+    widened: 37,
+    certified: 36,
+    required: 41
+  }
+] cells 81 81
+Median lane policy: canonical width, higher lane count, clearance/protected/source controls PASS
+Owner clarification: explicit 1/1, 1/2, 3/2 and 1/unknown default 2 PASS
+Exact external convex obstacle veto and final certification obstruction controls PASS
+local peer lane counts [
+  [ 0, 3, 3 ], [ 1, 3, 3 ],
+  [ 2, 3, 3 ], [ 3, 3, 3 ],
+  [ 4, 3, 0 ], [ 5, 2, 0 ],
+  [ 6, 2, 2 ], [ 7, 2, 2 ],
+  [ 8, 2, 2 ], [ 9, 2, 2 ]
+]
+Station-specific higher lane evidence retained; two competing seam spans unresolved, reversed input parity PASS
+Directional source lane metadata: 12 cases, both input orders PASS
+Directional raw protection: unknown peer expands only; contradictory data veto; finite higher peer inheritance PASS
+protected junction a [
+  [ 0, 2 ],
+  [ 8.000000000172703, 3.2 ],
+  [ 16.000000000345405, 3.2 ],
+  [ 23.999999999008935, 3.2 ],
+  [ 31.999999999181636, 3.2 ],
+  [ 39.99999999935434, 3.2 ]
+]
+protected junction b [
+  [ 0, 2 ],
+  [ 8.000000000172703, 3.2 ],
+  [ 16.000000000345405, 3.2 ],
+  [ 23.999999999008935, 3.2 ],
+  [ 31.999999999181636, 3.2 ],
+  [ 39.99999999935434, 3.2 ]
+]
+protected junction b [
+  [ 0, 2 ],
+  [ 8.000000000172703, 3.2 ],
+  [ 16.000000000345405, 3.2 ],
+  [ 23.999999999008935, 3.2 ],
+  [ 31.999999999181636, 3.2 ],
+  [ 39.99999999935434, 3.2 ]
+]
+protected junction a [
+  [ 0, 2 ],
+  [ 8.000000000172703, 3.2 ],
+  [ 16.000000000345405, 3.2 ],
+  [ 23.999999999008935, 3.2 ],
+  [ 31.999999999181636, 3.2 ],
+  [ 39.99999999935434, 3.2 ]
+]
+roundabout clearance clear-corner false 3.2
+roundabout clearance unknown-ring false 2
+roundabout clearance actual-overlap false 2
+roundabout clearance clear-corner true 3.2
+roundabout clearance unknown-ring true 2
+roundabout clearance actual-overlap true 2
+Structural controls: culvert, water, landing spans remain unchanged PASS
+ordinary split widths false [ 3.2, 3.2, 3.2, 3.2 ]
+ordinary split widths true [ 3.2, 3.2, 3.2, 3.2 ]
+shared seam control blocked false 4
+shared seam control explicit false 4
+shared seam control junction false 4
+shared seam control curved false 6.4
+shared seam control curved-blocked false 4.000000000000001
+shared seam control blocked true 4
+shared seam control explicit true 4
+shared seam control junction true 4
+shared seam control curved true 6.4
+shared seam control curved-blocked true 4.000000000000001
+unequal source segmentation 16 false 19
+unequal source segmentation 16 true 19
+unequal source segmentation 32 false 19
+unequal source segmentation 32 true 19
+unequal source segmentation 56 false 19
+unequal source segmentation 56 true 19
+unequal source segmentation 64 false 19
+unequal source segmentation 64 true 19
+crossing-pavement certification false [
+  [ 'wide-a', 3, 0 ],
+  [ 'wide-a', 4, 0 ],
+  [ 'wide-b', 4, 0 ],
+  [ 'wide-b', 5, 0 ]
+] clear 14
+crossing-pavement certification true [
+  [ 'wide-b', 4, 0 ],
+  [ 'wide-b', 5, 0 ],
+  [ 'wide-a', 3, 0 ],
+  [ 'wide-a', 4, 0 ]
+] clear 14
+final structural certification culvert PASS
+final structural certification water PASS
+final structural certification landing PASS
+final structural certification unknown-ring PASS
+R29 transition certified clear 14 20
+R29 transition certified clear 14 20
+R29 transition certified clear 5 12
+R29 transition certified clear 5 12
+R29 four straight/curved accepted input-order controls and six transactional negative controls PASS
+R30 dense transition candidates clear false accepted 9 trials 9 limit 32 certified before/after 126 180
+R30 dense transition candidates clear true accepted 9 trials 9 limit 32 certified before/after 126 180
+R30 dense transition candidates blocked false accepted 8 trials 8 limit 32 certified before/after 126 174
+R30 dense transition candidates blocked true accepted 8 trials 8 limit 32 certified before/after 126 174
+R30 dense transition candidates budget false accepted 32 trials 32 limit 32 certified before/after 462 654
+R30 dense transition candidates budget true accepted 32 trials 32 limit 32 certified before/after 462 654
+Canonical lane paint: 1–4 lanes, exact lateral positions, grade, finite intervals, duplicate and invalid controls PASS
+Variable-width continuous edge paint: both real pavement offsets and grade PASS
+Certified approach separator gate: 96 cases PASS
+Constant-width edge paint shared miter: 10 controls, legacy endpoint-centre gap up to 1.942674m, canonical mismatch <1e-8m PASS
+Sparse parking candidates: [
+  { station: 42, kind: 'pickup' },
+  { station: 132, kind: 'sedan' },
+  { station: 222, kind: 'dump-truck' },
+  { station: 312, kind: 'sedan' }
+]
+Determinism, right-hand lane, reverse/left-hand traffic, clearance veto, one-lane protection PASS
+Junction exclusion and non-vacuous reverse placement PASS
+Reference-based provisional carriageway widths, source priority and physical mesh width PASS
+Global paired carriageway source evidence, actual pavement gap, mesh/support and archive controls PASS
+Global short-way subdivision invariance, one-lane widths and paint evidence PASS
+
+exit 0 princess-margaret-terminal
+Exact four-lane source pair, observed canal end retaining top and transverse rail, crossing-clearance negative controls PASS; live terminal clearance OPEN
+
+exit 0 measured-princess-margaret
+Measured corridor station 22.80m; SSB trace area 751.6599999999997 perimeter 164.38284186507684; physical surface and false median exclusion PASS; owner acceptance OPEN
+
+exit 0 character-flight
+PLAYER_FLIGHT_ACTOR_ASCENT {"steps":936,"simulatedSeconds":15.6,"altitudeM":100051.21527176909}
+Playable character flight: bounded velocity, actual body takeoff/hover, gravity return and spawn reset PASS
+
+exit 0 player-flight-altitude
+PLAYER_FLIGHT_ALTITUDE {"checks":40,"failures":0,"examples":[],"normal":{"h":100159.19184197696,"t":25.949999999999807,"milestones":{"100":7.883333333333311,"1000":12.866666666666886,"10000":17.750000000000274,"100000":25.949999999999807},"v":{"east":0,"north":0,"up":11999.999999999993}},"boosted":{"h":100044.78211453062,"t":15.716666666667027,"milestones":{"100":6.333333333333316,"1000":9.000000000000027,"10000":11.566666666666821,"100000":15.716666666667027},"v":{"east":0,"north":0,"up":23999.99999997695}},"descent":{"h":0.026384553437486996,"elapsed":14.683333333333643,"v":{"east":0,"north":0,"up":-5}}}
+
+exit 0 flight-camera-near
+FLIGHT_CAMERA_NEAR {"checks":23,"failures":0,"examples":[]}
+
+exit 0 global-land-mask
+{"suite":"R179 global land query","checks":1218,"failures":0,"edgeReads":128,"examples":[]}
+Global land mask: 317 independent controls, periodicity, poles and rejection passed
+
+exit 0 roundabout-curves
+Measured roundabout radii, adaptive mesh, actual support and generic/irregular guards PASS
+
+exit 0 path-curve-continuity
+Bounded tangent arcs, mapped cycling/footway precedence and exact physical strips PASS
+
+exit 0 median-boundary-continuity
+Finite opposing carriageway pairing, parallel sidewalk exclusion and rounded median mesh/support PASS
+
+exit 0 ribbon-boundary-join
+Shared finite curved ribbon seam, actual curb/turf vertices, 25 mesh support probes and negative join controls PASS
+
+exit 0 adaptive-median-caps
+Adaptive 5mm median cap chord bound, actual curved mesh/support and bare-neighbor grass termination PASS
+
+exit 0 sidewalk-continuation
+Straight named way split and pedestrian attachment sidewalk mesh/support; actual junction negative controls PASS
+
+exit 0 median-station-continuity
+Shared source station width transition and 25 actual mesh/support probes; clipped and ambiguous controls PASS
+
+exit 0 drain-cover-continuity
+Finite drainage enclosure, continuous bent slabs, 15 mesh and below-cover recovery probes, open-water controls PASS
+
+exit 0 curved-road-continuation
+Broad width continuation: 8 orientation/order/junction arrangements, 10 negative controls, pavement/sidewalk/support seam parity PASS
+Archived Freetown three-leg source seam: nominal 7.4 / 7.0m, common physical 7.4m before miter scale, support/sidewalk parity PASS
+Exact prior Freetown second source-boundary witness retained (flat chart, not rendered ray)
+Unequal provisional straight seam: 8 orientation/order controls; 1.536m² -> 0m² overlap, no added pavement, exact sidewalk/support seam, 12 negative controls PASS
+Shared curved road/sidewalk cross-sections in both source orientations, 45 mesh/support probes and negative controls PASS
+Real junction through-section: both source orientations share exact pavement-edge vertices; independent third leg and ambiguous controls PASS
+
+exit 0 junction-gap-surfaces
+Finite residual junction area, 6 mesh/collider probes, continuous opposite sidewalk and true branch opening PASS
+
+exit 0 short-median-continuity
+Short paired median subdivision, 20 exact mesh/support probes, isolated fragment and true vehicle opening PASS
+
+exit 0 narrow-median-taper
+Finite narrow median taper, independent road clearance, mesh/support and clipped-width controls PASS
+
+exit 0 sidewalk-corner-returns
+Two finite tangent sidewalk returns, 18 mesh/support probes, branch opening and obstacle/ownership controls PASS
+
+exit 0 junction-corner-apron
+Finite mixed-finish junction aprons: independent area, actual seam/mesh/support and land controls PASS
+
+exit 0 roundabout-approach-sidewalks
+MS212549 actual archived roundabout approach new mesh/support probes {"ids":["w_25879646","w_25976860","w_25976881","w_25976980","w_25976981","w_25976988","w_25977641","w_25981960","w_25981989","w_25981991","w_28583325","w_375399305","w_375406276","w_375406278","w_375406279","w_375443067","w_375964430","w_375964431","w_375964432","w_375969214","w_375969215","w_375969219","w_375969220","w_376125506","w_376143446","w_544269680","w_553113462","w_553113464","w_555797201","w_992920086","w_992920087","w_1157114445","w_1157114446","w_1157118197","w_1157118198","w_1497194365"],"gained":55,"counts":{"w_25976873":47,"w_376125508":8}}
+
+exit 0 roundabout-approach-widths
+MS212549 exact northern approach widths: four source ways, 9 actual old/new road mesh/support probes, 3 reclaimed exterior stations
+
+exit 0 median-road-footprints
+Finite median road footprint: exact taper station, parallel and same-owner conflict, separated grades, five mesh/support probes PASS
+
+exit 0 civil-corridor-integration
+Saint Thomas exact archive: 12 actual non-pedestrian median probes PASS
+Belcan yellow curb actual archive {"cells":34,"vertices":894,"roadId":"w_1157114445","lat":17.50420738691092,"lon":-88.1973337089077,"extent":"provisional","productionGeometryUnchanged":true}
+Archived Belcan guards, measured core exclusion and 2893 median mesh/support probes PASS
+
+exit 0 civil-ownership-repair
+Measured core ownership, 8 independent mesh/support probes, grade-separated pedestrian controls PASS
+
+exit 0 inferred-sidewalk-fragments
+Isolated inferred sidewalk actual archive {"removedSpans":208,"confirmedMeshAndSupportAbsence":[{"roadId":"w_25976860","lat":17.506639026693197,"lon":-88.20296540497954,"lengthM":4.810021930748411},{"roadId":"w_25976980","lat":17.50444754478006,"lon":-88.19496150925552,"lengthM":2.152697721724403},{"roadId":"w_25977277","lat":17.502250569960434,"lon":-88.19009127090821,"lengthM":1.0448705216571468},{"roadId":"w_25977277","lat":17.502280787605876,"lon":-88.19009499000303,"lengthM":5.43289097370445},{"roadId":"w_25977565","lat":17.501846012255534,"lon":-88.1930842703509,"lengthM":0.543593553835808},{"roadId":"w_25977565","lat":17.501857814887114,"lon":-88.19310063877195,"lengthM":3.8051548764261494},{"roadId":"w_25977565","lat":17.50194043330817,"lon":-88.19321521771931,"lengthM":0.5435935538358058},{"roadId":"w_25977565","lat":17.50194412163054,"lon":-88.1932203328509,"lengthM":0.815390330753712},{"roadId":"w_25977565","lat":17.502406637255536,"lon":-88.19386177035089,"lengthM":2.7179677691790345},{"roadId":"w_25977565","lat":17.502416226893693,"lon":-88.19387506969301,"lengthM":0.8153903306627506},{"roadId":"w_25977565","lat":17.502454585446326,"lon":-88.19392826706141,"lengthM":2.446170991988252},{"roadId":"w_25977565","lat":17.502473336360666,"lon":-88.19395427167395,"lengthM":4.5951069180405435}]}
+Disconnected inferred sidewalk synthetic mesh/support and protected connectivity controls PASS
+
+exit 0 curb-finish-policy
+Global curb finish policy: side-specific paint, neutral unknown, roundabout physical parity; archived Belcan outer red additional vertices 168
+
+exit 0 widening-dividers
+Archived widened divider profiles {"count":68,"nearOwnerRoute":[{"roadId":"w_25977641","lat":17.50683071582919,"lon":-88.19646877208207,"widthM":0.7856726806195496,"joined":true},{"roadId":"w_25977641","lat":17.50724925304033,"lon":-88.19673473751735,"widthM":0.7336393144912897,"joined":false},{"roadId":"w_553113462","lat":17.507686181272206,"lon":-88.19718175663327,"widthM":7.421949048710606,"joined":false},{"roadId":"w_553113462","lat":17.50768053798116,"lon":-88.19717236368194,"widthM":6.557080364726148,"joined":false},{"roadId":"w_553113462","lat":17.50767419188569,"lon":-88.19716310790554,"widthM":6.0345782966430646,"joined":true},{"roadId":"w_553113462","lat":17.507667355097944,"lon":-88.19715386758374,"widthM":5.586840235605224,"joined":true},{"roadId":"w_553113462","lat":17.50765062564535,"lon":-88.1971312313317,"widthM":5.196897811821102,"joined":true},{"roadId":"w_553113463","lat":17.507935986656374,"lon":-88.19744591166119,"widthM":4.920150800316901,"joined":true},{"roadId":"w_553113463","lat":17.507913582896993,"lon":-88.19743124121872,"widthM":6.327141211219391,"joined":false},{"roadId":"w_553113463","lat":17.50795930016032,"lon":-88.19746456144853,"widthM":3.954860581589627,"joined":true}]}
+Widening divider: 31 independent mesh/support probes, anchored continuation and vehicle opening controls PASS
+
+exit 0 paired-median-edge-fit
+Archived median continuity diagnostics {"segments":62,"joined":56,"exposedEnds":26}
+Paired side overlap: 30 independent concrete/landscaped mesh and support probes; real crossing controls PASS
+
+exit 0 median-way-continuation
+Archived verified median opposing-way seams []
+Median opposing-way continuity: 12 before/after concrete and grass mesh/support probes; false continuation and cut controls PASS
+
+exit 0 complex-divider-polygons
+Archived complex divider residuals {"candidates":182,"nonempty":179,"inspection":[{"roadId":"w_25879646","lat":17.50655361713949,"lon":-88.20262307009,"clips":10,"topTriangles":18},{"roadId":"w_25879646","lat":17.50663817857639,"lon":-88.20276627889041,"clips":17,"topTriangles":9},{"roadId":"w_25879646","lat":17.50661980995498,"lon":-88.20274025181916,"clips":14,"topTriangles":22},{"roadId":"w_25879646","lat":17.506659961772268,"lon":-88.2027973935851,"clips":20,"topTriangles":108},{"roadId":"w_25976881","lat":17.50690465959175,"lon":-88.20307960704181,"clips":96,"topTriangles":10},{"roadId":"w_25976881","lat":17.506959526720266,"lon":-88.203160512364,"clips":18,"topTriangles":128},{"roadId":"w_25976881","lat":17.506934446323942,"lon":-88.20312243655721,"clips":64,"topTriangles":170},{"roadId":"w_25976881","lat":17.50692888778258,"lon":-88.20311420252985,"clips":75,"topTriangles":97},{"roadId":"w_25976881","lat":17.50696562053969,"lon":-88.20317040948822,"clips":18,"topTriangles":78},{"roadId":"w_25976881","lat":17.50984614122176,"lon":-88.20977088464006,"clips":6,"topTriangles":13},{"roadId":"w_25976881","lat":17.510509625309755,"lon":-88.21174871639016,"clips":12,"topTriangles":4},{"roadId":"w_25976881","lat":17.510524014205544,"lon":-88.21186377515772,"clips":16,"topTriangles":99}]}
+Complex divider polygon difference: independent mesh/support notch and crossing probes, curb inset, T-junction boundary PASS
+
+exit 0 ordinary-divider-polygons
+Ordinary divider polygons: 96 independent concrete/grass mesh/support probes and opening controls PASS
+
+exit 0 median-owner-continuation
+Archived verified median owner seams []
+Median owner continuity: 48 before/after concrete and grass mesh/support probes and negative controls PASS
+
+exit 0 compact-roundabout-ownership
+Compact roundabout actual Queen Street {"id":"w_1428879341","centerlineRadiusM":3.101328736011641,"outerRadiusM":6.801328736011641,"coreProbes":48,"approaches":4,"gradeControls":5,"medianControls":3}
+
+exit 0 paired-carriageway-paint
+Divider side ownership: partial grades, interior interval, simultaneous separation, finite endpoints, subdivision, reverse station, negative controls PASS
+Broad side ownership: two synthetic inner-side claims; reverse raw direction, missing peer, grade, identity and explicit sidewalk controls PASS
+Native shared-node residual pair w_553386732/w_962912484 node 17.503242,-88.197018 finite side claims 8 normalized intervals 8
+Physical divider candidate area (same-name / mixed-name / split same-name / split mixed-name): 48.192000 48.192000 48.768000 48.384000 m2; split unique area 48.192000 48.192000
+Native Philip Goldson source-only cell count 38 candidate area 1108.761000 m2; no final union or mesh claim
+Reciprocal grouping, actual physical cells, duplicate/grade/identity/reversal/split controls PASS
+Paired carriageway paint: 12 independent emitted paint probes, archive partial intervals {"partial":105,"roads":["w_25976860","w_25976881","w_25976980","w_25976988","w_25977593","w_25977641","w_25981404","w_25981459","w_25981960","w_25981989","w_25981991","w_28583325","w_30752684","w_375289104","w_375406278","w_375406279","w_375443067","w_375964430","w_375964431","w_375964432","w_375969214","w_375969215","w_375969219","w_375969220","w_375969221","w_376125506","w_376143446","w_376154929","w_544269680","w_553113459","w_553113462","w_553113463","w_553113464","w_553386732","w_553386734","w_962912484","w_992920086","w_992920087","w_1157114446","w_1157118197","w_1157118198","w_1157118199","w_1157118200","w_1157118201","w_1228545407","w_1497194365","w_1497194367","w_1497194368","w_1505437002"]}
+
+exit 0 split-roundabout-ownership
+Actual Therese Felix assembled ring {"members":["w_25982009","w_979913183","w_1219109668"],"owner":"w_1219109668","radiusM":16.89349208266732,"coreProbes":72,"islands":1}
+
+exit 0 median-continuity-bounds
+Recorded boulevard median diagnostic {"spans":130,"micro":2,"joined":129}
+Median continuity bounds: 46 independent mesh/support probes; 84 index/brute-force queries, 2343 exact candidates vs 100884 brute-force pairs PASS
+
+exit 0 median-turf-seams
+Reciprocal median turf seams: 22 independent mesh/support probes, bare-neighbor controls PASS
+
+exit 0 median-footprint-index
+Bounded median footprint index: 103 exact ordered brute-force parity queries, oversized and invalid bounds controls PASS
+
+exit 0 median-station-partition
+Finite station partition, converging tip and five turf/support probes PASS
+
+exit 0 civil-bounded-index
+Civil bounds: 183 indexed versus exact scan queries PASS
+
+exit 0 building-corridor-clearance
+straight source subdivisions 0,15,30 width 4.79 clear canonical spans 2
+straight source subdivisions 0,1,8,22,29,30 width 4.79 clear canonical spans 5
+straight source subdivisions 30,21,7,0 width 4.79 clear canonical spans 3
+Straight source subdivision, evidence/grade protections and finite conflict controls PASS
+Building corridor clearance: [{"roadId":"w_30752788","originalWidthM":7,"widthM":3.8,"reason":"provisional-clearance-fit"},{"roadId":"w_30752793","originalWidthM":7,"widthM":4.61,"reason":"provisional-clearance-fit"},{"roadId":"w_30752797","originalWidthM":7,"widthM":4.65,"reason":"provisional-clearance-fit"},{"roadId":"w_518593035","originalWidthM":7,"widthM":5.49,"reason":"provisional-clearance-fit"}]; independent road mesh/support and source controls PASS
+
+exit 0 civil-finish-paint
+Civil finish, paint, median residual ownership and archive connector controls PASS
+
+exit 0 divider-area-reconstruction
+Local divider weld: connected U, point-only near-grade control, unchanged XY area, six shared edges, reverse order, T-junction, grade conflict, separate owners and outside query PASS
+{"lowTurfAreaM2":13.568200000000001,"highTurfAreaM2":5.9882,"flatTurfAreaM2":5.656399999999994,"slopingTurfAreaM2":5.656399999999994,"meshSupportOwners":8,"subdividedStations":199,"subdividedTurfAreaM2":315.33640000000145,"controls":"PASS"}
+{"connectedComponents":1,"physicalPerimeterM":18,"separateEndEdges":2,"endHeights":[[0,0],[0.6499999999999999,0.7]],"teePerimeterM":12,"slopingPerimeterM":12,"stackedPerimeterM":8,"residentWallTriangles":4,"topSupportStreamParity":"PASS","nearGradeResidentWall":"PASS","controls":"PASS"}
+Archived polygon area {"candidates":1793,"concreteFaces":1830,"turfFaces":3813,"areaM2":13753.445625716926,"perimeterEdges":3842}
+Divider area: 57 mesh/support probes, full union/inset area, exterior-only curb, crossing and grade controls PASS
+
+exit 0 divider-road-edge-reconstruction
+subdivision 0.02m reverse=false: cells=3 candidateArea=60.720000
+subdivision 0.02m reverse=true: cells=3 candidateArea=60.720000
+subdivision 0.049m reverse=false: cells=3 candidateArea=60.720000
+subdivision 0.049m reverse=true: cells=3 candidateArea=60.720000
+subdivision 0.051m reverse=false: cells=3 candidateArea=60.720000
+subdivision 0.051m reverse=true: cells=3 candidateArea=60.720000
+short cell obstacle: residual=0.030000m² removed=0.030000m²
+Short divider overlap: 6 subdivision fixtures, five negative controls and exact partial/full obstacle subtraction PASS
+Freetown source evidence {"roads":[{"id":"w_25976981","width":7.4,"points":3,"roundabout":false},{"id":"w_25976988","width":7,"points":14,"roundabout":false},{"id":"w_375964432","width":7,"points":28,"roundabout":false}],"cells":[{"owners":["w_375964432","w_25976981"],"width":19.45084985420203},{"owners":["w_375964432","w_25976981"],"width":21.20619091371022},{"owners":["w_375964432","w_25976981"],"width":23.099016221767915},{"owners":["w_375964432","w_25976981"],"width":24.951439129313773},{"owners":["w_375964432","w_25976981"],"width":25.43218604929961},{"owners":["w_375964432","w_25976981"],"width":11.157308372758196},{"owners":["w_375964432","w_25976981"],"width":12.703357417130013},{"owners":["w_375964432","w_25976981"],"width":14.25537548212743},{"owners":["w_375964432","w_25976981"],"width":17.525218830943373},{"owners":["w_375964432","w_25976988"],"width":6.576377627849995},{"owners":["w_375964432","w_25976988"],"width":7.321200029718159},{"owners":["w_375964432","w_25976988"],"width":10.147341656496765},{"owners":["w_375964432","w_25976988"],"width":10.56823129783465},{"owners":["w_375964432","w_25976988"],"width":5.637672173709909},{"owners":["w_375964432","w_25976988"],"width":5.994462510706779},{"owners":["w_375964432","w_25976988"],"width":6.2342550778379495},{"owners":["w_375964432","w_25976988"],"width":4.308849407427898},{"owners":["w_375964432","w_25976988"],"width":4.493082615765484},{"owners":["w_375964432","w_25976988"],"width":2.946966972987994},{"owners":["w_375964432","w_25976988"],"width":3.624760907607932},{"owners":["w_375964432","w_25976988"],"width":3.6585149252473066},{"owners":["w_375964432","w_25976988"],"width":2.941660985483967},{"owners":["w_375964432","w_25976988"],"width":2.604176576245173},{"owners":["w_375964432","w_25976988"],"width":2.6512018336478285},{"owners":["w_375964432","w_25976988"],"width":2.1574886020323696},{"owners":["w_375964432","w_25976988"],"width":2.292658733383284},{"owners":["w_375964432","w_25976988"],"width":1.7090160567548978},{"owners":["w_375964432","w_25976988"],"width":1.906557466396194},{"owners":["w_375964432","w_25976988"],"width":1.260543511476957},{"owners":["w_375964432","w_25976988"],"width":1.5204561994683843}]}
+Freetown through-road source junction {"count":3,"section":{"aId":"w_25976981","bId":"w_25976988","aEnd":true,"bEnd":false,"a":{"nx":0.3558644205395272,"nz":0.9345375937831858,"scale":1.0111289530775933,"halfW":3.7},"b":{"nx":0.3558644205395272,"nz":0.9345375937831858,"scale":1.0111289530775933,"halfW":3.7}}}
+Freetown second witness actual road mesh/support verified {"x":39.324367974799515,"z":8.994720780534998}
+Independent archive gap witnesses {"ids":["w_1157114445","w_1157114446"],"stations":4,"noGap":0,"core":0,"obstacle":0,"occupied":0,"eligible":12,"distinctStations":4,"first":{"x":-95.57724167310127,"z":9.27665399599001},"last":{"x":-63.718161115903904,"z":9.052401794681412}}
+Independent archive gap witnesses {"ids":["w_25976981","w_375964432"],"stations":80,"noGap":1,"core":143,"obstacle":0,"occupied":20,"eligible":155,"distinctStations":33,"first":{"x":38.12537096776072,"z":7.472111686733697},"last":{"x":41.21162123269059,"z":7.031726400966967}}
+Road-edge reconstruction: 282 independent full-gap mesh/support probes including 167 archive probes; Freetown alias, crossing, measured exclusion and negative controls PASS
+
+exit 0 recorded-dry-ground
+Later recorded route: 4 dry witnesses, 4 mapped wet witnesses excluded from dry assertions
+Recorded dry-ground archived DEM witnesses 5; retained mapped creek
+
+exit 0 finite-channel-ownership
+Finite bank-specific clearance and exact concrete end bounds
+
+exit 0 civil-physical-footprints
+Civil finite footprints PASS: concave mapped area, shared bent sections, explicit crossing admission, two-carriageway paint, grade and unknown-source negatives
+
+exit 0 civil-area-partition
+Civil area partition PASS: exact 120m² union, 8m² refuge, retained road area, duplicate and conflict controls
+
+exit 0 resident-civil-crossings
+Resident civil crossings PASS: cross-chunk evidence, 8m² actual pavement paint, no median/bridge/interior support, grade/unknown negatives
+
+exit 0 civil-physical-surfaces
+Civil physical surfaces PASS: 120m² native mesh, 9 render/support probes, ramp grades, T-junction, real opening, replacement and negative controls
+
+exit 0 civil-roundabout-holes
+Civil roundabout holes PASS: 205m² irregular circulation, 5 support and 4 absence probes, invalid hole controls
+
+exit 0 civil-ground-replacement
+Civil ground replacement PASS: 112m² native surface, explicit 8m² opening, four support heights, two absent probes, legacy walls/paint removed, protected/missing/conflicting scope and geometry controls
+
+exit 0 civil-native-occupancy
+Native occupancy PASS: actual pavement extent, true opening, finite corners and radius, legacy road/building/water controls
+
+exit 0 civil-relation-planning
+Civil multipolygon plan PASS: 93m², two outer areas and 16m² interior hole; negative controls passed
+
+exit 0 civil-ground-grid-partition
+Civil ground grid partition PASS: preserved 3D area and seven support grades, exact shared seams, one-owner vertical walls, stable source identity
+
+exit 0 recorded-dry-ground-policy
+Recorded dry-ground policy PASS: unchanged heights clear contradictory mask, existing bounds and creek negative control retained
+
+exit 0 civil-reviewed-ground
+Reviewed ground integration PASS: source-to-mesh 120m2, 3 support and 1 absence probes, explicit grades, CLI, atomic attachment, actual patched builder/validator, deterministic rebuild; stale archive and rehashed source rejected
+
+exit 0 building-native-entry
+Mapped entry source offset, native wall normalization, dimension/restriction controls and exact dry threshold samples PASS
+
+exit 0 building-native-entry-mesh
+Actual off-center wall/door/window/foundation geometry and grade gate PASS
+
+exit 0 native-crossing-ladder
+Native Coney crossing PASS: 4 exact carriageways, 129 paint triangles, 2.2m provisional path width; ladder control area=4.600m²; no collision mutation
+
+exit 0 native-crossing-passage
+Native Coney passage PASS: 31 upward mesh/support probes, 429 continuous centerline probes, 31 no-median-support probes, 8 inferred cells, 3.356m² native passage removed from divider; no vehicle overlap, controlled grade and estimated widths
+Archived Coney dry passage PASS: 2.029, 2.019, 2.012, 2.001, 1.990, 1.979m; 31 residual triangles; genuine creek remains wet
+
+exit 0 covered-culvert-surface
+Covered culvert exact source restoration, explicit-evidence precedence and competing exposed-channel ranking PASS
+
+exit 0 native-civil-evidence
+w_25976873: prior 50.19m diameter and 9.74m band, 84 native core sectors
+w_376125508: prior 16.72m diameter and 6.23m band, 56 native core sectors
+Native civil source migration PASS: 12 exact ways; 280 mesh/support probes; 34 measured patches; irregular island rejected
+
+exit 0 finite-sidewalk-vehicle-cuts
+Native full-chunk controlled grade: polygon-only 0.2598m² restored, 22 independent supported witnesses
+Native full-chunk controlled grade: 0.646m recovered Cleghorn sidewalk; sampled road rise 0.000m over 5.821m; 15 positive, 12 negative, 7 numeric mesh/support probes; 547 eligible source roads
+Native full-chunk archived grade: polygon-only 0.2598m² restored, 22 independent supported witnesses
+Native full-chunk numeric polygon audit: 1163 candidate spans, 5872 upward triangle support probes, 11586 non-top triangles; all finite
+Native full-chunk archived grade: 0.646m recovered Cleghorn sidewalk; sampled road rise -0.034m over 5.821m; 15 positive, 12 negative, 7 numeric mesh/support probes; 547 eligible source roads
+Oblique miter residual/grade/structure controls PASS (7 positive finite cut pairs)
+
+exit 0 archived-subsurface-migration
+923 exact buried source migrations, 48 buried-only overview records, stale evidence and exposed occupancy controls PASS
+
+exit 0 finite-sidewalk-polygon-mesh
+Ordinary sidewalk ground clearance: 8 -> 6 m², zero positive-area blocker overlap; hard cuts, full exclusion, disjoint/touching, stale chart, grade and folded-chart controls PASS
+Finite sidewalk polygon: 6.500m² retained (2.5m² more than station cut), 16 wall triangles, 0.353m² clipped paint; grade, support, hard-cut and stale-chart controls PASS
+
+exit 0 native-divider-sidewalk-ownership
+controlled {"sidewalkTops":26194,"old":{"count":139,"sum":12.947643779864572},"now":{"count":0,"sum":0},"beforeM2":21280.71794257968,"afterM2":21267.770301117896,"removedM2":12.947641461782041}
+controlled: divider reservations 26194 -> 201, identical divider plan and owned buffers
+controlled: 120 divider support probes, 34 shared measured polygon partitions
+archived {"sidewalkTops":26194,"old":{"count":139,"sum":12.947643779864572},"now":{"count":0,"sum":0},"beforeM2":21280.71794257968,"afterM2":21267.770301117896,"removedM2":12.947641461782041}
+archived: divider reservations 26194 -> 201, identical divider plan and owned buffers
+archived: 120 divider support probes, 34 shared measured polygon partitions
+Archived building exclusion admission: 172421 records, zero errors (existing small-ring gate retained)
+
+exit 0 road-semantics
+Road semantics and milepost provenance fixtures verified
+
+exit 0 civil-source-evidence
+Civil source evidence and finite chunk coverage fixtures PASS
+Civil persisted evidence validation fixtures PASS
+
+exit 0 terrain-source-detail
+Terrain source resolution, cross-tile interpolation and immutable archive fixtures PASS
+
+exit 0 source-archive-admission
+SOURCE ARCHIVE ADMISSION PASS: bounded verify/reuse, final symlink replacement, growth, short reads, truncation, 20 failure cleanups, corrupt verify/reuse, FIFO verify/reuse, local pin symlink/digest, zero provider calls, no overwrite
+
+exit 0 elevation-baker-staging
+ELEVATION_BAKER_STAGING_PASS {"preserved":4,"ioPreserved":3,"successful":4,"idempotent":4,"tiles":50}
+
+exit 0 asset-batch-publication
+ASSET_BATCH_PUBLICATION_PASS rollback_existing=1 rollback_new=1 recovery_retained=1 symlink_rejected=1 idempotent=3 staging_failure=1 published_cleanup_failure=1
+
+exit 0 civil-relations
+Civil relation member assembly, independent coverage and persisted validation PASS
+
+exit 0 site-source-evidence
+Native architecture/water source evidence PASS: original parts, entrances, indoor levels, wetland distinction, relation holes and negative controls
+
+exit 0 osm-pbf-extraction
+Actual PBF decoder/extractor PASS: raw + zlib, signed offsets, native tags/precision, cycleway, cross-cell canals, complete local areas, untagged relation members, architecture, shared entrance identity/dimensions lossless catalogue round-trip, conflict and rehashed membership rejection, canonical manifest/table admission, byte substitution control, wrong-cell producer/full/selected reader, five other exact-coverage families and displaced-bounds producer/reader controls, four corrupt-input controls, 10 pinned admission rejections across both encodings and importer receipt round-trip
+
+exit 0 catalogue-json
+Catalogue JSON PASS: 8 malformed byte/value controls, 4 framing controls, canonical multi-block UTF-8, empty table and four exact-byte mismatch controls
+CATALOGUE ADMISSION IDENTITY PASS: 4 substitution controls, 2 valid pinned identities
+CATALOGUE FILE ADMISSION PASS: 13 rejection controls, 6 exact-byte controls, 2 actual post-close substitution controls, 40 early-cancellation controls
+CATALOGUE MANIFEST ADMISSION PASS: 9 rejection controls, 3 exact-byte positives, one observed post-open substitution
+CATALOGUE CONSTRUCTION OPTIONS PASS: 10 rejection controls, 2 valid routes
+
+exit 0 covered-waterway-overview
+Covered overview exact migration, exposed ownership and immutable input PASS
+
+exit 0 global-land-mask-source
+{"sourceSha256":"1ac90796408bc6ad6911d69448485d3c4dbf2190370080368a09976e1c9f7416","sourceBytes":10157965,"vertices":446175,"polygons":6837,"rings":6838,"segments":439321,"cellReferences":447492,"modules":20,"mode":"--check"}
+
+Chromium local production smoke
+158.0.8127.0 {'http': 200, 'title': '10-99 — Planet Earth', 'navigation_to_dom_seconds': 0.56, 'navigation_to_title_seconds': 4.083} {'surface': 'title', 'version': '0.1.167-alpha'}
+{'input_elapsed_seconds': 0.23492592200000217, 'limit_seconds': 30}
+{'lat': 17.495376395072082, 'lon': -88.18698350327212, 'alt_m': 2.555187053040992, 'mode': 'player', 'speed_mps': 0, 'heading_deg': 8.021409131831547, 'locomotion': 'idle', 'frame_ms': 21565.8, 'max_frame_ms': 21565.8, 'terrain_build_ms': 5.399999999965075, 'terrain_build_count': 1, 'terrain_coverage_failures': 0, 'terrain_cache_capacity': 760, 'terrain_admission_denials': 0, 'terrain_buffer_bytes': 1376640, 'terrain_buffer_capacity_bytes': 32747820, 'terrain_peak_buffer_bytes': 1386240, 'chunk_buffers': {'stagedBytes': 0, 'residentBytes': 212600032, 'retiredBytes': 0, 'uniqueBytes': 212600032, 'peakBytes': 212600032, 'owners': 6}, 'cached_tiles': 32, 'active_tiles': 17, 'origin_shifts': 100, 'raw': '17.4954° N\n·\n88.1870° W\n·\n8.38 ft (2.56 m) ASL\n·\nidle · 0.0 mph\n·\n16:05 UTC', 'region': 'Swing Bridge (Bridge) · Belize City · urban coastal', 'precision': 'engine telemetry', 'input_to_verified_player_seconds': 31.612, 'navigation_to_verified_player_seconds': 36.539}
+{'surface': 'hud', 'version': '0.1.167-alpha'}
+{"diagnostics": {"Frame Rate": "35 fps \u00b7 24.17 s overload time discarded", "Frame Time": "716.7 ms \u00b7 session max 21565.8 ms", "Terrain Frontier": "0 structural frontier failures", "Terrain CPU Build": "13.2 ms \u00b7 1 tiles built", "Native terrain review": "Disabled (research only)", "Flight Distance": "\u2014", "JS Heap Memory": "82.4 MB", "Terrain Tiles": "24 active / 15 queued", "Tile Cache": "60/760 tiles \u00b7 0 deferred this frame \u00b7 2.46/31.23 MiB buffers \u00b7 chunk CPU 202.75 MiB", "Deepest Active LOD": "LOD 3", "Streamed Triangles": "23.0k", "Floating Origin": "100 shifts", "Terrain Elevation": "2.56 m ASL (Cam 3 m)", "Active Settlement": "Belize City (167 indexed)", "Data Mode": "10-99 Layer 2 Persistent World (1:1 WGS84 \u00b7 0 Ext Calls) \u00b7 Layer 2 Independent", "Active Surface": "SIDEWALK", "Road / Structure": "Swing Bridge", "Surface Width": "5.05 ft (1.54 m)", "Vis / Col Elev": "Support 2.56 m \u00b7 run Verify for mesh probe", "Collider Sync": "Collider present \u00b7 parity unverified", "Active Colliders": "68440 strips \u00b7 1156 disks \u00b7 12654 bldgs \u00b7 49895 rails \u00b7 1 culverts", "Last Resolved Contact (historical)": "bridge_railing \u00b7 barrier segment \u00b7 chunk bz_r89_c58 \u00b7 17.49537600,-88.18698300 \u00b7 foot 2.553 m \u00b7 collider 2.555\u20133.615 m ASL", "Nearest Building": "Residential Structure (30.6 m away)", "Semantic Class": "residential (OSM: yes)", "W \u00d7 D \u00d7 H / footprint": "66.20 ft (20.18 m) \u00d7 71.89 ft (21.91 m) \u00d7 11.15 ft (3.40 m) \u00b7 footprint 2512.5 sq ft \u00b7 0.0577 ac", "Floors built / represented": "0/1 constructed \u00b7 8.69 ft (2.65 m) nominal/fl", "Door Clearance": "0.00 ft (0.00 m) (Player 5.91 ft (1.80 m))", "Base / Roof ASL": "Base 2.16 m \u00b7 Roof 5.56 m", "Scale Ratio": "1.89\u00d7 human height (1:1)", "Provenance": "OSM source footprint \u00b7 height provenance unavailable \u00b7 WGS84 source-derived extents (not surveyed) \u00b7 unverified concave roof profile; bounded flat proxy; requested gabled ridge unresolved \u00b7 procedural facade \u00b7 alternate provisional physical threshold steps; surveyed access/layout unresolved \u00b7 0 levels with provisional physical room divider; detailed layout unverified \u00b7 unresolved solid envelope; no simulated doors/windows/steps \u00b7 floor grade unresolved (71 samples, 7 wet, 0 invalid) \u00b7 construction outcome: grade-unresolved"}, "local_parity": [{"title": "Local rendered infrastructure / support parity", "status": "PASS", "detail": "Measured: Mesh 2.555 m \u00b7 support 2.555 m \u00b7 delta 0.6 mm (sidewalk) | Target: Registered support and independent mesh elevation within 5 mm"}], "all_verification_rows": [{"title": "WGS84 Oblate Spheroid Scale (1:1)", "status": "PASS", "detail": "Measured: Eq 12756.274 km \u00b7 Pol 12713.505 km \u00b7 1/f=298.257 | Target: Eq 12,756.274 km \u00b7 Pol 12,713.505 km"}, {"title": "Geodetic \u2194 ECEF Round-Trip Precision", "status": "PASS", "detail": "Measured: Max error 9.31e-10 m | Target: < 1.0e-4 m across global poles & equator"}, {"title": "Real-World Geodesic Distances", "status": "PASS", "detail": "Measured: Belize\u2013Miami 1233.2 km \u00b7 NYC\u2013London 5585.2 km | Target: Belize\u2013Miami ~1,236.5 km \u00b7 NYC\u2013London ~5,585.2 km"}, {"title": "Global Topography & Bathymetry Anchors", "status": "PASS", "detail": "Measured: Everest 8783m \u00b7 Belize 2.3m \u00b7 Mariana -9880m | Target: Everest ~8,849m \u00b7 Belize coastal \u00b7 Mariana ~-10,984m"}, {"title": "Floating-Origin 32-bit GPU Stability", "status": "PASS", "detail": "Measured: Err 5.55e-8 m \u00b7 Shifts 100 | Target: < 1.0e-4 m street-level precision"}, {"title": "Radial Planetary Gravity & Hemisphere Up-Vectors", "status": "PASS", "detail": "Measured: ENU ortho 1.1e-16 \u00b7 Syd.z=-0.56 | Target: Orthonormal ENU (<1e-9), negative Z normal in S. Hemisphere"}, {"title": "Dynamic Cube-Sphere Quadtree Streaming", "status": "PASS", "detail": "Measured: 25 active \u00b7 64 cached \u00b7 max LOD 3 | Target: >= 6 active WGS84 quadtree patches streaming"}, {"title": "Americas Gazetteer & Belize Street Resolution", "status": "PASS", "detail": "Measured: 167 places \u00b7 37 Americas countries \u00b7 Spawn: Regent St | Target: >= 85 settlements/landmarks + valid Belize City street resolved"}, {"title": "Runtime External Geographical Independence", "status": "NOT VERIFIED", "detail": "Measured: 0 external geo attempts \u00b7 9 10-99 Layer 2 loads | Target: 0 external requests; browser-level network trace required for PASS"}, {"title": "10-99 Layer 2 Persistent Belize World & Binary DEM", "status": "PASS", "detail": "Measured: 5382 chunks \u00b7 38283 roads \u00b7 172421 bldgs \u00b7 2 binary DEMs | Target: READY Belize manifest, >0 chunks/roads/buildings, >=1 binary DEM"}, {"title": "Global physical terrain source coverage", "status": "NOT VERIFIED", "detail": "Measured: Natural Earth 5.1.1 coastline; global DEM incomplete; no orbital texture | Target: Measured, datum-qualified terrain and validated geometry at every LOD"}, {"title": "Local rendered infrastructure / support parity", "status": "PASS", "detail": "Measured: Mesh 2.555 m \u00b7 support 2.555 m \u00b7 delta 0.6 mm (sidewalk) | Target: Registered support and independent mesh elevation within 5 mm"}, {"title": "Regional Physical Collision Coverage", "status": "NOT VERIFIED", "detail": "Measured: 68440 strips \u00b7 12654 solid bldgs \u00b7 49895 rails | Target: Independent traversal and regional geometry verification required"}]}
+
+['  File "<python>/lib/python3.12/site-packages/playwright/_impl/_connection.py", line 632, in wrap_api_call', '    raise rewrite_error(error, f"{parsed_st[\'apiName\']}: {error}") from None', 'playwright._impl._errors.TimeoutError: Page.screenshot: Timeout 30000ms exceeded.', 'Call log:', '  - taking page screenshot', '  - waiting for fonts to load...', '  - fonts loaded', '']
+Chromium local production retry
+158.0.8127.0 {'http': 200, 'title': '10-99 — Planet Earth', 'navigation_to_dom_seconds': 0.82, 'navigation_to_title_seconds': 4.377} {'surface': 'title', 'version': '0.1.167-alpha'}
+{'input_elapsed_seconds': 0.8005038359999617, 'limit_seconds': 30}
+{'lat': 17.49537639507215, 'lon': -88.18698350327212, 'alt_m': 2.555187053044973, 'mode': 'player', 'speed_mps': 0, 'heading_deg': 8.021409131831547, 'locomotion': 'idle', 'frame_ms': 200, 'max_frame_ms': 50198, 'terrain_build_ms': 13, 'terrain_build_count': 1, 'terrain_coverage_failures': 0, 'terrain_cache_capacity': 760, 'terrain_admission_denials': 0, 'terrain_buffer_bytes': 903420, 'terrain_buffer_capacity_bytes': 32747820, 'terrain_peak_buffer_bytes': 913020, 'chunk_buffers': {'stagedBytes': 0, 'residentBytes': 217595032, 'retiredBytes': 0, 'uniqueBytes': 217595032, 'peakBytes': 217595032, 'owners': 6}, 'cached_tiles': 21, 'active_tiles': 15, 'origin_shifts': 175, 'raw': '17.4954° N\n·\n88.1870° W\n·\n8.38 ft (2.56 m) ASL\n·\nidle · 0.0 mph\n·\n16:23 UTC', 'region': 'Swing Bridge (Bridge) · Belize City · urban coastal', 'precision': 'engine telemetry', 'input_to_verified_player_seconds': 80.856, 'navigation_to_verified_player_seconds': 86.804}
+{'surface': 'hud', 'version': '0.1.167-alpha'}
+{"diagnostics": {"Frame Rate": "31 fps \u00b7 49.95 s overload time discarded", "Frame Time": "16.7 ms \u00b7 session max 50198.0 ms", "Terrain Frontier": "0 structural frontier failures", "Terrain CPU Build": "10.0 ms \u00b7 1 tiles built", "Native terrain review": "Disabled (research only)", "Flight Distance": "\u2014", "JS Heap Memory": "77.6 MB", "Terrain Tiles": "18 active / 14 queued", "Tile Cache": "37/760 tiles \u00b7 0 deferred this frame \u00b7 1.52/31.23 MiB buffers \u00b7 chunk CPU 207.51 MiB", "Deepest Active LOD": "LOD 3", "Streamed Triangles": "17.3k", "Floating Origin": "175 shifts", "Terrain Elevation": "2.56 m ASL (Cam 3 m)", "Active Settlement": "Belize City (167 indexed)", "Data Mode": "10-99 Layer 2 Persistent World (1:1 WGS84 \u00b7 0 Ext Calls) \u00b7 Layer 2 Independent", "Active Surface": "SIDEWALK", "Road / Structure": "Swing Bridge", "Surface Width": "5.05 ft (1.54 m)", "Vis / Col Elev": "Support 2.56 m \u00b7 run Verify for mesh probe", "Collider Sync": "Collider present \u00b7 parity unverified", "Active Colliders": "68700 strips \u00b7 1156 disks \u00b7 12663 bldgs \u00b7 52194 rails \u00b7 1 culverts", "Last Resolved Contact (historical)": "bridge_railing \u00b7 barrier segment \u00b7 chunk bz_r89_c58 \u00b7 17.49537600,-88.18698300 \u00b7 foot 2.553 m \u00b7 collider 2.555\u20133.615 m ASL", "Nearest Building": "Residential Structure (30.6 m away)", "Semantic Class": "residential (OSM: yes)", "W \u00d7 D \u00d7 H / footprint": "66.20 ft (20.18 m) \u00d7 71.89 ft (21.91 m) \u00d7 11.15 ft (3.40 m) \u00b7 footprint 2512.5 sq ft \u00b7 0.0577 ac", "Floors built / represented": "0/1 constructed \u00b7 8.69 ft (2.65 m) nominal/fl", "Door Clearance": "0.00 ft (0.00 m) (Player 5.91 ft (1.80 m))", "Base / Roof ASL": "Base 2.16 m \u00b7 Roof 5.56 m", "Scale Ratio": "1.89\u00d7 human height (1:1)", "Provenance": "OSM source footprint \u00b7 height provenance unavailable \u00b7 WGS84 source-derived extents (not surveyed) \u00b7 unverified concave roof profile; bounded flat proxy; requested gabled ridge unresolved \u00b7 procedural facade \u00b7 alternate provisional physical threshold steps; surveyed access/layout unresolved \u00b7 0 levels with provisional physical room divider; detailed layout unverified \u00b7 unresolved solid envelope; no simulated doors/windows/steps \u00b7 floor grade unresolved (71 samples, 7 wet, 0 invalid) \u00b7 construction outcome: grade-unresolved"}, "local_parity": [{"title": "Local rendered infrastructure / support parity", "status": "PASS", "detail": "Measured: Mesh 2.555 m \u00b7 support 2.555 m \u00b7 delta 0.6 mm (sidewalk) | Target: Registered support and independent mesh elevation within 5 mm"}], "all_verification_rows": [{"title": "WGS84 Oblate Spheroid Scale (1:1)", "status": "PASS", "detail": "Measured: Eq 12756.274 km \u00b7 Pol 12713.505 km \u00b7 1/f=298.257 | Target: Eq 12,756.274 km \u00b7 Pol 12,713.505 km"}, {"title": "Geodetic \u2194 ECEF Round-Trip Precision", "status": "PASS", "detail": "Measured: Max error 9.31e-10 m | Target: < 1.0e-4 m across global poles & equator"}, {"title": "Real-World Geodesic Distances", "status": "PASS", "detail": "Measured: Belize\u2013Miami 1233.2 km \u00b7 NYC\u2013London 5585.2 km | Target: Belize\u2013Miami ~1,236.5 km \u00b7 NYC\u2013London ~5,585.2 km"}, {"title": "Global Topography & Bathymetry Anchors", "status": "PASS", "detail": "Measured: Everest 8783m \u00b7 Belize 2.3m \u00b7 Mariana -9880m | Target: Everest ~8,849m \u00b7 Belize coastal \u00b7 Mariana ~-10,984m"}, {"title": "Floating-Origin 32-bit GPU Stability", "status": "PASS", "detail": "Measured: Err 5.55e-8 m \u00b7 Shifts 175 | Target: < 1.0e-4 m street-level precision"}, {"title": "Radial Planetary Gravity & Hemisphere Up-Vectors", "status": "PASS", "detail": "Measured: ENU ortho 1.1e-16 \u00b7 Syd.z=-0.56 | Target: Orthonormal ENU (<1e-9), negative Z normal in S. Hemisphere"}, {"title": "Dynamic Cube-Sphere Quadtree Streaming", "status": "PASS", "detail": "Measured: 21 active \u00b7 41 cached \u00b7 max LOD 3 | Target: >= 6 active WGS84 quadtree patches streaming"}, {"title": "Americas Gazetteer & Belize Street Resolution", "status": "PASS", "detail": "Measured: 167 places \u00b7 37 Americas countries \u00b7 Spawn: Regent St | Target: >= 85 settlements/landmarks + valid Belize City street resolved"}, {"title": "Runtime External Geographical Independence", "status": "NOT VERIFIED", "detail": "Measured: 0 external geo attempts \u00b7 9 10-99 Layer 2 loads | Target: 0 external requests; browser-level network trace required for PASS"}, {"title": "10-99 Layer 2 Persistent Belize World & Binary DEM", "status": "PASS", "detail": "Measured: 5382 chunks \u00b7 38283 roads \u00b7 172421 bldgs \u00b7 2 binary DEMs | Target: READY Belize manifest, >0 chunks/roads/buildings, >=1 binary DEM"}, {"title": "Global physical terrain source coverage", "status": "NOT VERIFIED", "detail": "Measured: Natural Earth 5.1.1 coastline; global DEM incomplete; no orbital texture | Target: Measured, datum-qualified terrain and validated geometry at every LOD"}, {"title": "Local rendered infrastructure / support parity", "status": "PASS", "detail": "Measured: Mesh 2.555 m \u00b7 support 2.555 m \u00b7 delta 0.6 mm (sidewalk) | Target: Registered support and independent mesh elevation within 5 mm"}, {"title": "Regional Physical Collision Coverage", "status": "NOT VERIFIED", "detail": "Measured: 68700 strips \u00b7 12663 solid bldgs \u00b7 52194 rails | Target: Independent traversal and regional geometry verification required"}]}
+Forward metres 3.84

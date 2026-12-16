@@ -65,11 +65,11 @@
  * local-terrain-surface.ts. See artifacts/r222-terrain-audit.md and CHANGELOG.md.
  * R96: localTerrainSurface.ts supplies revision-current dry triangle fallback to collision;
  * localCanalMask.ts publishes detached raster with CPU mask. See tests/local-terrain-surface.ts.
- * R234: local terrain samples inside that published canal mask omit the second
+ * Superseded by R242. R234: local terrain samples inside that published canal mask omit the second
  * excavation, preventing masked vertices from lowering adjacent visible land.
  * Physical wet-bed queries and infrastructure collision retain existing ownership.
  * See r234-audit.md, tests/canal-terrain-cutout.ts and tests/terrain-physical-projection.ts.
- * R235 shares finite grade field via localCanalMask.ts and canalTerrainGrade.ts;
+ * Superseded by R242. R235 shares finite grade field via localCanalMask.ts and canalTerrainGrade.ts;
  * masked source DEM trenches no longer define hidden terrain vertices.
  * tests/local-canal-mask-transaction.ts, tests/canal-terrain-grade.ts, r235-audit.md.
  * R236 terrainBankTransition.ts and finite feature callback share the current
@@ -79,7 +79,9 @@
  * R197: destination CPU phase report via chunkConstructionProfile.ts; emitted
  * after manager returns/fails, never inside physical commit. Tests chunk-construction-profile.ts,
  * tests/browser/test_construction_diagnostics.py. KB r197-entry-profile-audit.md.
- * Status: R197 staged, live timing and rendered canal alignment unverified.
+ * R244 implemented. Pass untouched elevation to continuousChannelTerrain.ts
+ * for both base and refined samples. tests/local-patch-publication.ts,
+ * artifacts/r244-publication-audit.md, CHANGELOG.md. Visual acceptance pending.
  * R237 integration and dependencies in artifacts/r237-audit.md and CHANGELOG.md.
  */
 
@@ -518,7 +520,9 @@ export class LocalEnvironment extends THREE.Group {
     const sample=(lat:number,lon:number,x:number,z:number)=>{
       const raw=this.pipeline.sampleTerrain(lat,lon,true);
       const bank=visibleCanals.length&&raw.isLand?bankTransitionSample(raw,this.canalMask.landTransitionAt(x,z)):raw;
-      return continuousChannelSample(bank,this.canalMask.bedAt(x,z,bank.elevationMeters));
+      // R245 fades the source ceiling into the dry bank. Only a ribbon
+      // interior owns wet classification. See artifacts/r245-audit.md.
+      return continuousChannelSample(bank,this.canalMask.bedAt(x,z,bank.elevationMeters),raw.elevationMeters);
     };
     const support=hasInfra?(lat:number,lon:number)=>this.chunk3d.collision.queryInfrastructureSupportElev(lat,lon):undefined;
     const labels=new Uint8Array(this.microTerrainGeo.getAttribute('aMicroXZ').count);

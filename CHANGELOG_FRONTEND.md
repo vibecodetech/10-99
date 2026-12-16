@@ -2,6 +2,13 @@
 
 Companion to [overall release history](CHANGELOG.md) and [backend/engine changelog](CHANGELOG_BACKEND.md). Record only actual shipped or staged changes to playable world assets, rendering, controls, UI, character, vehicles, collision, streaming behavior or other observable mechanics. Each new entry must identify status (staged, deployed, runtime verified, owner accepted), actual affected locations/mechanics and reproducible smoke steps where applicable. Backend-only work must be explicitly labeled, never described as a new visual fix.
 
+## [0.1.167-alpha] — 2026-12-16 (R243–R245)
+
+- Staged for all local waterways. Inspect raised canal banks and river junctions above and below water in both quality modes, then leave and return. Check for abrupt ground steps and missing terrain.
+- Synthetic terrain checks do not establish surveyed depths, wet collision parity, deployment or owner acceptance.
+
+[Engineering audit](10-99/knowledge/project_engineering_reference/artifacts/r245-audit.md)
+
 ## [0.1.166-alpha] — 2026-12-16 (R242)
 
 - Engineering candidate: inspect river mouths and canal junctions from above and below water. Terrain must remain present without depending on walls or floor meshes to conceal missing ground.

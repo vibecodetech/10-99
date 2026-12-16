@@ -2,6 +2,13 @@
 
 Companion to [overall release history](CHANGELOG.md) and [player-visible changelog](CHANGELOG_FRONTEND.md). This ledger includes offline construction, native engine, simulation, persistence, networking and validation changes. Internal improvements do not establish visual or physical acceptance. Staged entries are not deployed.
 
+## [0.1.167-alpha] — 2026-12-16 (R243–R245)
+
+- R243–R245 restore publication and rollback tests with the production mask. The shared terrain sampler now preserves deeper source elevations under raised banks and fades that constraint across the existing 0.8 m transition.
+- Synthetic terrain checks do not establish surveyed depths, wet collision parity, deployment or owner acceptance.
+
+[Engineering audit](10-99/knowledge/project_engineering_reference/artifacts/r245-audit.md)
+
 ## [0.1.166-alpha] — 2026-12-16 (R242)
 
 - R242 replaces destructive channel terrain masking with finite downward bed constraints on the continuous terrain mesh. Retained foundations grade to adjoining deeper waterway beds without reintroducing transverse barriers.

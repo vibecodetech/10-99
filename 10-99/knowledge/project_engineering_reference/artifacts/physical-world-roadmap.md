@@ -1,3 +1,11 @@
+## R245 · 0.1.167-alpha · 16 December 2026 Belize
+
+Priority remains the R242 river mouth, channel junction, bank and slab route. Measure submerged collision against independent mesh rays in both modes and repeat after eviction. Profile cold startup separately. Preserve dry and remote controls. [Audit](r245-audit.md) · [Evidence](r245-evidence.txt) · [Full register](milestone-1-master-repair-register-r245.txt)
+
+## R244 · 16 December 2026 · Round 2 uncommitted
+
+First recheck cold entry and publication under load. Then probe canal slab to sediment, local to coarse seams, underside visibility, green fragments and wet support parity across both quality modes. Compare owner route with remote control patches before closing any item. [Audit](r244-publication-audit.md) · [Full register](milestone-1-master-repair-register-r244.txt)
+
 ## R242 · 0.1.166-alpha · 16 December 2026 Belize
 
 R241 deployed with 258/258 geometry suites but owner underwater inspection failed. R242 replaces destructive terrain masking with continuous soil geometry and grades retained foundations to deeper connected beds. Exact scoped modules: 1661 local assertion cases PASS; full integrated/hosted/runtime acceptance pending. No new concealment assets. [Audit](r242-terrain-integrity-audit.md) · [Scoped dependency delta](r242-terrain-map.md)

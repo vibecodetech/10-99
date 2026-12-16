@@ -1,4 +1,6 @@
 /**
+ * R245 bedAt returns the maximum unitless source influence over finite ribbons.
+ * Implemented. See tests/continuous-channel-terrain.ts and artifacts/r245-audit.md.
  * R242 uses indexed finite wet profiles and continuousChannelTerrain.ts to retain soil beneath beds; legacy hidden grade API remains for historical regression only. See r242-terrain-integrity-audit.md.
  * File: src/planet/canalTerrainGrade.ts — finite canal land-sheet grade field.
  * L3 deterministic construction; owns transient polygon index and grade query.
@@ -131,17 +133,20 @@ export class CanalTerrainGradeField{
   * containing ribbon, not from its exterior transition. */
  bedAt(x:number,z:number,raw:number):BedConstraint|null{
   if(!Number.isFinite(raw))throw RangeError('Invalid raw channel terrain');
-  let elevation=raw,stage=Infinity,found=false,inside=false;
+  let elevation=raw,weight=0,stage=Infinity,found=false,inside=false;
   for(const s of this.candidates(x,z)){
    if(!s.bed)continue;
    const dx=s.bx-s.ax,dz=s.bz-s.az;
    const t=clamp(((x-s.ax)*dx+(z-s.az)*dz)/(dx*dx+dz*dz),0,1);
    const cut=channelBedConstraint(raw,s.bed,t,Math.sqrt(distanceSquared(s.ring,x,z)));
    if(!cut)continue;
+   // Tightest source ceiling wins independently of stage and bed depth.
+   // Max keeps duplicate or reordered ribbons from amplifying the cut.
+   weight=Math.max(weight,cut.weight);
    found=true;elevation=Math.min(elevation,cut.elevation);
    if(cut.inside){inside=true;stage=Math.min(stage,cut.stage);}
   }
-  return found?{elevation,stage:inside?stage:0,inside}:null;
+  return found?{elevation,weight,stage:inside?stage:0,inside}:null;
  }
  /** Blend all open walls in reach to avoid a grade step at their bisector.
   * Keep the strongest compact envelope so duplicate support cannot extend

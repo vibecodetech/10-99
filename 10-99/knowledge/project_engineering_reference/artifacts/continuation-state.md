@@ -1,3 +1,15 @@
+## R245 · 0.1.167-alpha · 16 December 2026 Belize
+
+Round 3 incorporates both recovered rounds. Confirm Cloudflare builds the engineering branch and compare release.json with the R245 commit before attributing a live result. Next two rounds stay uncommitted unless expressly directed. Keep underwater traversal and performance gates open. [Audit](r245-audit.md) · [Evidence](r245-evidence.txt) · [Full register](milestone-1-master-repair-register-r245.txt)
+
+## R244 · 16 December 2026 · Round 2 uncommitted
+
+Resume from the cumulative R244 tree on cc8ae7c0d11def87f5b39d838e2f23d9ca15ad8c. R245 is the commit and changelog round. Reconcile the failed R242 candidate v0.1.166-alpha with release ledgers and rerun validation before deployment. Do not infer acceptance from synthetic terrain rays. See [evidence](r244-evidence.txt). [Audit](r244-publication-audit.md) · [Full register](milestone-1-master-repair-register-r244.txt)
+
+## R243 — uncommitted round 1 · 16 December 2026 Belize
+
+R242 hosted continuous terrain test PASS (2,176 rays, both quality modes); overall geometry 258/259 FAIL because the lifecycle fixture lacked bedAt. Candidate uses real LocalCanalMask and adds wet publication, bed failure, rollback and empty replacement controls. Local scalar verification 202 centre-bed/sample cases and 2 remote controls passed; integrated R243 test remains blocked/not run. Live release remains v0.1.165-alpha. [Audit and dependency delta](r243-publication-audit.md)
+
 ## R242 · 0.1.166-alpha · 16 December 2026 Belize
 
 R241 deployed with 258/258 geometry suites but owner underwater inspection failed. R242 replaces destructive terrain masking with continuous soil geometry and grades retained foundations to deeper connected beds. Exact scoped modules: 1661 local assertion cases PASS; full integrated/hosted/runtime acceptance pending. No new concealment assets. [Audit](r242-terrain-integrity-audit.md) · [Scoped dependency delta](r242-terrain-map.md)

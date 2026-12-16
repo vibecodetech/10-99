@@ -1,3 +1,15 @@
+## R245 · 0.1.167-alpha · 16 December 2026 Belize
+
+Cumulative R243–R245 engineering release candidate. Real mask publication and rollback tests restored. The shared channel sampler now tapers the source ceiling across the wet edge. [Audit](artifacts/r245-audit.md) · [Evidence](artifacts/r245-evidence.txt) · [Full register](artifacts/milestone-1-master-repair-register-r245.txt)
+
+## R244 · 16 December 2026 · Round 2 uncommitted
+
+Publication and rollback regressions now pass locally. A wet bank overlap no longer raises the original terrain. See [validation evidence](artifacts/r244-evidence.txt) and [refreshed dependency map](artifacts/generated-file-map.md). [Audit](artifacts/r244-publication-audit.md) · [Full register](artifacts/milestone-1-master-repair-register-r244.txt)
+
+## R243 — uncommitted round 1 · 16 December 2026 Belize
+
+R242 hosted continuous terrain test PASS (2,176 rays, both quality modes); overall geometry 258/259 FAIL because the lifecycle fixture lacked bedAt. Candidate uses real LocalCanalMask and adds wet publication, bed failure, rollback and empty replacement controls. Local scalar verification 202 centre-bed/sample cases and 2 remote controls passed; integrated R243 test remains blocked/not run. Live release remains v0.1.165-alpha. [Audit and dependency delta](artifacts/r243-publication-audit.md)
+
 ## R242 · 0.1.166-alpha · 16 December 2026 Belize
 
 R241 deployed with 258/258 geometry suites but owner underwater inspection failed. R242 replaces destructive terrain masking with continuous soil geometry and grades retained foundations to deeper connected beds. Exact scoped modules: 1661 local assertion cases PASS; full integrated/hosted/runtime acceptance pending. No new concealment assets. [Audit](artifacts/r242-terrain-integrity-audit.md) · [Scoped dependency delta](artifacts/r242-terrain-map.md)

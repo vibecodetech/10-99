@@ -8,7 +8,7 @@
  * WGS84, chart metres, legacy ASL, triangle indices. No IO except source checks/log.
  * Tests true ground triangles without any water, wall or floor mesh in the scene.
  * Deterministic, fails on missing rays, area loss, incorrect depth or wet opening.
- * No browser/GPU, survey or underwater collision claim. R242 candidate.
+ * No browser/GPU, survey or underwater collision claim. R245 implemented. See artifacts/r245-audit.md.
  * See artifacts/r242-terrain-integrity-audit.md and CHANGELOG.md.
  */
 import assert from 'node:assert/strict';
@@ -60,6 +60,31 @@ for(const f of fields){
  assert.equal(f.bedAt(-4.5,-20,1.5)!.inside,false);
 }
 for(let x=-12;x<=12;x++)for(let z=-12;z<=12;z++)assert.deepEqual(fields[0].bedAt(x,z,1.5),fields[1].bedAt(x,z,1.5));
+// Probe the composed bank and source at a synthetic raised canal. Check
+// exact endpoints, a micrometre outside and every centimetre of falloff.
+const raised={...branch,bed:{...canal,startStage:8,endStage:8}};
+const raisedBank={...raw,elevationMeters:9};
+const peer={...raised,ring:branch.ring.map(([x,z])=>[x-.2,z] as const),bed:{...raised.bed,startStage:10,endStage:10}};
+for(const sections of [[raised],[raised,peer],[peer,raised,raised]]){
+ const field=new CanalTerrainGradeField(sections,310,2048);
+ let prior=1.25;
+ for(const d of [0,.000001,...Array.from({length:80},(_,i)=>(i+1)/100)]){
+  const cut=field.bedAt(4+d,-30,9);
+  const sample=continuousChannelSample(raisedBank,cut,1.25);
+  // Nearest ribbon supplies the strongest source ceiling in either order.
+  const u=d/.8,expected=1.25+7.75*u*u*(3-2*u);
+  assert.ok(Math.abs(sample.elevationMeters-expected)<1e-9);
+  assert.ok(sample.elevationMeters>=prior-1e-12);
+  assert.equal(sample.isLand,d>0);
+  assert.equal(sample.waterSurfaceElevM,d===0?8:undefined);
+  prior=sample.elevationMeters;
+ }
+}
+const contact=channelBedConstraint(9,raised.bed,.5,0)!;
+// Malformed constraints must fail before contaminating a shared mesh.
+assert.throws(()=>continuousChannelSample(raisedBank,{...contact,weight:NaN},1.25),RangeError);
+assert.throws(()=>continuousChannelSample(raisedBank,{...contact,weight:.5},1.25),RangeError);
+console.log('R245 bank edge PASS: 246 samples, 2 negative controls');
 // The retained canal foundation tapers to the actual deeper river policy;
 // no foundation station may enter the wet opening or deepen remote banks.
 const way=(id:string,kind:WaterwayFootprint['kind'],a:number,b:number,c:number,d:number,w:number):WaterwayFootprint=>

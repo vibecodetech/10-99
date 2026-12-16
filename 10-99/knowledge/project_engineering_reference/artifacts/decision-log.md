@@ -1,3 +1,11 @@
+## R245 · 0.1.167-alpha · 16 December 2026 Belize
+
+R245 supersedes the R244 hard source cap at the exterior boundary. Carry the strongest cubic influence separately from the lowest bed and wet stage. Apply it once, without accumulating depth when polygons overlap. [Audit](r245-audit.md) · [Evidence](r245-evidence.txt) · [Full register](milestone-1-master-repair-register-r245.txt)
+
+## R244 · 16 December 2026 · Round 2 uncommitted
+
+Keep source elevation as an independent upper bound inside finite wet ribbons. Keep dry bank seating and the compact exterior taper unchanged. No new runtime IO or ownership transfer. [Audit](r244-publication-audit.md) · [Full register](milestone-1-master-repair-register-r244.txt)
+
 # R178 — current engineering increment
 
 R178 owner-authorized double caps and remove fake orbital paths. Adopt public-domain archived Natural Earth source as generalized land classifier, retain provisional heights explicitly until measured global DEM; no separate orbital image. Physical near plane 0.22 m and 18 km airborne demand boundary selected as engineering defaults.

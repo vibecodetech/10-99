@@ -1,6 +1,19 @@
 {
   "releases": [
     {
+      "version": "0.1.167-alpha",
+      "date": "2026-12-16",
+      "backend": [
+        "R243–R245 restore publication and rollback tests with the production mask. The shared terrain sampler now preserves deeper source elevations under raised banks and fades that constraint across the existing 0.8 m transition."
+      ],
+      "frontend": [
+        "Staged for all local waterways. Inspect raised canal banks and river junctions above and below water in both quality modes, then leave and return. Check for abrupt ground steps and missing terrain."
+      ],
+      "limitations": [
+        "Synthetic terrain checks do not establish surveyed depths, wet collision parity, deployment or owner acceptance."
+      ]
+    },
+    {
       "version": "0.1.166-alpha",
       "date": "2026-12-16",
       "backend": [
