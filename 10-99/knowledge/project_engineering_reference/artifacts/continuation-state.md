@@ -1,3 +1,11 @@
+## R255 · 0.1.175-alpha · authorized release · 16 December 2026 Belize
+
+The recovery checkpoint below is historical. PD-021 and rotated static matrix fidelity passed locally with locked Three.js. Deployment and owner review are separate. [Audit and map](r255-release.md) · [Results](r255-local-results.txt) · [Full register](milestone-1-master-repair-register-r255.txt)
+
+## R255 · uncommitted round 1 · 16 December 2026 Belize
+
+R254 exact Cloudflare build failed at scene snapshot numeric equality (signed zero in normals); R253 remains deployed, owner manifest matches prior hosted evidence. Native finite JSON comparison retains exact nonzero values, rejects nonfinite buffers and records numeric contract. Five prior local regressions plus 13-control numeric suite PASS; actual ObjectLoader round-trip and hosted release remain pending. No world, version or changelog changes in this uncommitted round. [Audit](r255-export-recovery.md) · [Hosted failure evidence](r255-r254-hosted-failure.json)
+
 ## R254 · owner-authorized immediate commit · v0.1.174-alpha · 16 December 2026 Belize
 
 R253 exact hosted deployment succeeded (264/264 geometry, 169 forest rays, 24 mesh batches, 104 world files). Owner recordings establish cross-environment visual mismatch: editable recipe was interpreted as a new generator. R254 separates recipe JSON and full resident-scene JSON, raw buffer serialization, explicit ObjectLoader loading and FAQ. Five existing CPU regressions rerun PASS; new actual Three.js round-trip and hosted build pending. No Earth asset mutation. [Export audit](r254-export-fidelity.md) · [FAQ](pocket-asset-generation-faq.md)

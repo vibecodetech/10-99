@@ -1,0 +1,207 @@
+{
+  "buildId": "c978e583-f5a0-4edb-a9be-3bfe0ab8848a",
+  "sha": "08e90d07b027abb49f6394a24ffb5ba6dbf82f7e",
+  "status": "stopped",
+  "outcome": "fail",
+  "stopped": "2026-12-16T20:24:50.170Z",
+  "sourceLogTruncated": false,
+  "selection": "Gate lines, assertion start through first signed-zero differences, test stack frames and final status; verbatim selected lines.",
+  "lines": [
+    [
+      1797452678427,
+      "Knowledge path PASS: 10-99/knowledge"
+    ],
+    [
+      1797452678473,
+      "Release version PASS: 0.1.174-alpha"
+    ],
+    [
+      1797452678613,
+      "> tsc --noEmit"
+    ],
+    [
+      1797452680399,
+      "Knowledge path PASS: 8 rejection controls, 3 positive controls"
+    ],
+    [
+      1797452685900,
+      "Pocket Dimension schema, isolation, save conflict, immutable publication and failure controls PASS"
+    ],
+    [
+      1797452686092,
+      "Pocket editor policy PASS: 7 invalid field controls, canonical rollback, 126 camera fits, 6 invalid camera controls"
+    ],
+    [
+      1797452686125,
+      "Pocket build wiring PASS: stylesheet, isolated entry, startup escape, database, gesture/resource ownership, forest template, FAQ, flight and export"
+    ],
+    [
+      1797452686324,
+      "Pocket resource index PASS: 500 objects, one update, no-op, wireframe, replacement, deletion, invalid admission, idempotent cleanup"
+    ],
+    [
+      1797452686526,
+      "Pocket pointer PASS: click/jitter, returned drag, endpoint drag, both pinch lift orders, secondary/nonprimary, cancellation, reset, orphan release, recovery"
+    ],
+    [
+      1797452686855,
+      "Pocket forest PASS: {\"trees\":36,\"bamboo\":23,\"stumps\":8,\"rocks\":53,\"grass\":26280,\"puddles\":16} 26416 grounded sites; deterministic recipe, bounds, persistence and rejection controls"
+    ],
+    [
+      1797452687803,
+      "Pocket forest geometry PASS: 169 terrain rays, 24 mesh batches, instancing, finite geometry, transform reuse and recipe replacement"
+    ],
+    [
+      1797452688719,
+      "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:"
+    ],
+    [
+      1797452688719,
+      "+ actual - expected"
+    ],
+    [
+      1797452688719,
+      "... Skipped lines"
+    ],
+    [
+      1797452688719,
+      ""
+    ],
+    [
+      1797452688719,
+      "  ["
+    ],
+    [
+      1797452688719,
+      "    0,"
+    ],
+    [
+      1797452688719,
+      "    1,"
+    ],
+    [
+      1797452688719,
+      "    0,"
+    ],
+    [
+      1797452688719,
+      "    0,"
+    ],
+    [
+      1797452688719,
+      "..."
+    ],
+    [
+      1797452688720,
+      "    0,"
+    ],
+    [
+      1797452688720,
+      "+   -0,"
+    ],
+    [
+      1797452688720,
+      "-   0,"
+    ],
+    [
+      1797452688720,
+      "    1,"
+    ],
+    [
+      1797452688720,
+      "    0,"
+    ],
+    [
+      1797452688720,
+      "+   -0,"
+    ],
+    [
+      1797452688720,
+      "-   0,"
+    ],
+    [
+      1797452688720,
+      "    1,"
+    ],
+    [
+      1797452688720,
+      "    0,"
+    ],
+    [
+      1797452688720,
+      "+   -0,"
+    ],
+    [
+      1797452688720,
+      "-   0,"
+    ],
+    [
+      1797452688720,
+      "    1,"
+    ],
+    [
+      1797452688720,
+      "    0,"
+    ],
+    [
+      1797452688720,
+      "    0,"
+    ],
+    [
+      1797452688720,
+      "    1,"
+    ],
+    [
+      1797452688720,
+      "    0,"
+    ],
+    [
+      1797452688720,
+      "..."
+    ],
+    [
+      1797452688720,
+      "    0,"
+    ],
+    [
+      1797452688720,
+      "+   -0,"
+    ],
+    [
+      1797452688720,
+      "-   0,"
+    ],
+    [
+      1797452688720,
+      "    1,"
+    ],
+    [
+      1797452688720,
+      "    0,"
+    ],
+    [
+      1797452688720,
+      "+   -0,"
+    ],
+    [
+      1797452688720,
+      "-   0,"
+    ],
+    [
+      1797452688720,
+      "    1,"
+    ],
+    [
+      1797452688720,
+      "    0,"
+    ],
+    [
+      1797452688797,
+      "    at <anonymous> (/opt/buildhome/repo/tests/pocket-scene-snapshot.ts:43:48)"
+    ],
+    [
+      1797452688803,
+      "Failed: error occurred while running build command"
+    ]
+  ]
+}

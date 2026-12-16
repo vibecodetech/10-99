@@ -2,6 +2,13 @@
 
 Companion to [overall release history](CHANGELOG.md) and [backend/engine changelog](CHANGELOG_BACKEND.md). Record only actual shipped or staged changes to playable world assets, rendering, controls, UI, character, vehicles, collision, streaming behavior or other observable mechanics. Each new entry must identify status (staged, deployed, runtime verified, owner accepted), actual affected locations/mechanics and reproducible smoke steps where applicable. Backend-only work must be explicitly labeled, never described as a new visual fix.
 
+## [0.1.175-alpha] — 2026-12-16 (R255)
+
+- Staged for Pocket Dimension. Export a forest with a rotated, scaled box using Export complete scene JSON. Load the snapshot with Three.js ObjectLoader and inspect the solid scene. The live editor stays editable.
+- Static authored transforms use local matrices with automatic updates disabled. Camera controls remain available. Browser visuals, owner acceptance and Earth placement remain unverified.
+
+[Engineering audit](10-99/knowledge/project_engineering_reference/artifacts/r255-release.md)
+
 ## [0.1.174-alpha] — 2026-12-16 (R254)
 
 - Staged separate Export editable recipe JSON and Export complete scene JSON buttons. The complete .scene.json snapshot is loaded directly with the matching Three.js ObjectLoader rather than regenerating a scene from counts. FAQ documents exact loading, camera and renderer settings.

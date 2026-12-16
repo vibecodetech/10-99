@@ -1,6 +1,19 @@
 {
   "releases": [
     {
+      "version": "0.1.175-alpha",
+      "date": "2026-12-16",
+      "backend": [
+        "R255 preserves static scene matrices through ObjectLoader, checks finite snapshot data and compares JSON numbers exactly with equivalent signed zeros."
+      ],
+      "frontend": [
+        "Staged for Pocket Dimension. Export a forest with a rotated, scaled box using Export complete scene JSON. Load the snapshot with Three.js ObjectLoader and inspect the solid scene. The live editor stays editable."
+      ],
+      "limitations": [
+        "Static authored transforms use local matrices with automatic updates disabled. Camera controls remain available. Browser visuals, owner acceptance and Earth placement remain unverified."
+      ]
+    },
+    {
       "version": "0.1.174-alpha",
       "date": "2026-12-16",
       "backend": [

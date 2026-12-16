@@ -111,3 +111,7 @@ async function preview(file, host) {
 ```
 
 Prompt for an external AI: "Load the provided complete Three.js scene JSON using ObjectLoader.parse with the recorded Three.js revision. Do not create a new procedural forest, reinterpret counts, replace meshes, simplify leaves or change materials. Use the recorded camera, lights, background and renderer settings. Report unsupported features explicitly." A different renderer can still change pixels, shadows, transparency, color management and lighting. For interchange with other engines use GLB, which is a separate export and does not promise identical rendering or instance color support. The .scene.json snapshot is not admitted by the editable recipe importer. The runtime does not execute uploaded code.
+
+## How do I read a static transform in R255?
+
+After ObjectLoader.parse, call scene.updateMatrixWorld(true). Read the authored nodes’ matrix or matrixWorld. Their automatic local updates are disabled to avoid precision loss. Calling updateMatrix() will overwrite the stored matrix with the default editable transform. Use the recipe for editing. The inspection camera is independent. See the [decision and test](r255-release.md).

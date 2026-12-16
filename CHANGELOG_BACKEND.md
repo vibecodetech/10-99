@@ -2,6 +2,13 @@
 
 Companion to [overall release history](CHANGELOG.md) and [player-visible changelog](CHANGELOG_FRONTEND.md). This ledger includes offline construction, native engine, simulation, persistence, networking and validation changes. Internal improvements do not establish visual or physical acceptance. Staged entries are not deployed.
 
+## [0.1.175-alpha] — 2026-12-16 (R255)
+
+- R255 preserves static scene matrices through ObjectLoader, checks finite snapshot data and compares JSON numbers exactly with equivalent signed zeros.
+- Static authored transforms use local matrices with automatic updates disabled. Camera controls remain available. Browser visuals, owner acceptance and Earth placement remain unverified.
+
+[Engineering audit](10-99/knowledge/project_engineering_reference/artifacts/r255-release.md)
+
 ## [0.1.174-alpha] — 2026-12-16 (R254)
 
 - R254 adds native resident-scene JSON serialization, preserving actual displaced vertex buffers, indices, instance matrices and colors, materials, authored transforms and view metadata. Generic raw buffer geometry prevents parametric serialization from losing terrain or rock deformation. No new dependencies or Earth asset changes.
