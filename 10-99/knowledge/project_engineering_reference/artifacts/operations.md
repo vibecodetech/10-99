@@ -1,3 +1,7 @@
+## R246 · 0.1.168-alpha candidate · 16 December 2026 Belize
+
+R245 hosted 259/259 geometry PASS and deployed, but owner bank-grade inspection FAIL. Finite retained-bank contact and distinct dry refinement label implemented; exact dimension-policy checks 1008 PASS, integrated grade rays and hosted acceptance pending. No concealment assets. [Audit, evidence and dependency delta](r246-bank-contact-audit.md)
+
 ## R245 · 0.1.167-alpha · 16 December 2026 Belize
 
 R242 failed hosted geometry at local-patch-publication. Check this fixture and all registered cases on the R245 build, then verify live SHA, HUD version and Swing Bridge before the underwater route. One active hourly release monitor observed. [Audit](r245-audit.md) · [Evidence](r245-evidence.txt) · [Full register](milestone-1-master-repair-register-r245.txt)

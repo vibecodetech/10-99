@@ -1,4 +1,5 @@
 /**
+ * R246 retained contact suppresses only its own exterior bed fade; wet union remains authoritative. Separate contact boundary participates in refinement. See r246-bank-contact-audit.md.
  * R245 bedAt returns the maximum unitless source influence over finite ribbons.
  * Implemented. See tests/continuous-channel-terrain.ts and artifacts/r245-audit.md.
  * R242 uses indexed finite wet profiles and continuousChannelTerrain.ts to retain soil beneath beds; legacy hidden grade API remains for historical regression only. See r242-terrain-integrity-audit.md.
@@ -31,6 +32,8 @@ export type CanalGradeSection=Readonly<{
  bank?:true;
  /** Only actual finite wet ribbons supply a bed/stage profile. */
  bed?:BedProfile;
+ /** Finite landward contact associated with precisely this wet profile. */
+ retained?:Readonly<{owner:BedProfile;ring:readonly CanalGradePoint[]}>;
 }>;
 const CELL=16;
 const SEATING_M=.08;
@@ -65,7 +68,11 @@ export class CanalTerrainGradeField{
    if(s.ring.length<3||![s.ax,s.az,s.bx,s.bz,s.startTopAsl,s.endTopAsl].every(Number.isFinite)||
      s.ring.some(p=>!p.every(Number.isFinite))||Math.hypot(s.bx-s.ax,s.bz-s.az)<.05)
     throw new RangeError('Invalid canal grade section');
-   const xs=s.ring.map(p=>p[0]),zs=s.ring.map(p=>p[1]);
+   if(s.retained&&(!s.bank||s.retained.ring.length<3||s.retained.ring.some(p=>!p.every(Number.isFinite))))
+    throw RangeError('Invalid retained bank contact');
+   // Index the full contact independently of the narrower ocean mask.
+   const points=s.retained?[...s.ring,...s.retained.ring]:s.ring;
+   const xs=points.map(p=>p[0]),zs=points.map(p=>p[1]);
    // Limit index membership to the resident patch. Far channels add no cells.
    if(s.bed&&(![s.bed.startStage,s.bed.endStage,s.bed.depth].every(Number.isFinite)||s.bed.depth<=0))throw RangeError('Invalid channel bed profile');
    const reach=Math.max(this.tolerance+(s.bank?BANK_TRANSITION_M:0),s.bed?BED_TRANSITION_M:0);
@@ -92,7 +99,8 @@ export class CanalTerrainGradeField{
   for(let i=loX;i<=hiX;i++)for(let j=loZ;j<=hiZ;j++)for(const section of this.cells.get(`${i}_${j}`)??[]){
    if(seen.has(section))continue;
    seen.add(section);
-   if(triangleTouchesRingBoundary(t,section.ring))return true;
+   if(triangleTouchesRingBoundary(t,section.ring)||
+      (section.retained&&triangleTouchesRingBoundary(t,section.retained.ring)))return true;
   }
   return false;
  }
@@ -134,12 +142,18 @@ export class CanalTerrainGradeField{
  bedAt(x:number,z:number,raw:number):BedConstraint|null{
   if(!Number.isFinite(raw))throw RangeError('Invalid raw channel terrain');
   let elevation=raw,weight=0,stage=Infinity,found=false,inside=false;
-  for(const s of this.candidates(x,z)){
+  const candidates=this.candidates(x,z);
+  // A surviving retaining bank terminates its own exterior bed fade.
+  // A distinct overlapping wet ribbon remains authoritative, including
+  // at a real junction. Identity is shared by the section producer.
+  const protectedOwners=new Set<BedProfile>();
+  for(const s of candidates)if(s.retained&&distanceSquared(s.retained.ring,x,z)===0)protectedOwners.add(s.retained.owner);
+  for(const s of candidates){
    if(!s.bed)continue;
    const dx=s.bx-s.ax,dz=s.bz-s.az;
    const t=clamp(((x-s.ax)*dx+(z-s.az)*dz)/(dx*dx+dz*dz),0,1);
    const cut=channelBedConstraint(raw,s.bed,t,Math.sqrt(distanceSquared(s.ring,x,z)));
-   if(!cut)continue;
+   if(!cut||(!cut.inside&&protectedOwners.has(s.bed)))continue;
    // Tightest source ceiling wins independently of stage and bed depth.
    // Max keeps duplicate or reordered ribbons from amplifying the cut.
    weight=Math.max(weight,cut.weight);
@@ -153,7 +167,16 @@ export class CanalTerrainGradeField{
   * the transition. The caller still excludes wet exterior and seats roads. */
  landTransitionAt(x:number,z:number):BankGradeConstraint|null{
   let weight=0,total=0,grade=0;
-  for(const section of this.candidates(x,z)){
+  const candidates=this.candidates(x,z);
+  // Pin the dry contact to the same constructed bank grade across the
+  // full finite landward strip. A wet source remains wet at the caller.
+  let contact:number|null=null;
+  for(const s of candidates)if(s.retained&&distanceSquared(s.retained.ring,x,z)===0){
+   const value=this.target(s,x,z);
+   contact=contact===null?value:Math.min(contact,value);
+  }
+  if(contact!==null)return {grade:contact,weight:1,retained:true};
+  for(const section of candidates){
    // Wet ribbons and openings have no exterior retaining structure.
    if(!section.bank)continue;
    const squared=distanceSquared(section.ring,x,z);

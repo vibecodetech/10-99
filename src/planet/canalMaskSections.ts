@@ -1,4 +1,5 @@
 /**
+ * R246 retainedBankTerrain.ts derives a separate finite land-contact ring from actual surviving wall spans; ocean raster unchanged. See r246-bank-contact-audit.md.
  * R242 carries finite wet stage/depth separately from dry wall grade. Mask is for ocean ownership, not terrain deletion. See r242-terrain-integrity-audit.md.
  * R241 includes constructed tidal river wall coverage, not elevated natural rivers. Resident admission: chunkGpuCandidate.ts. See r241-waterway-junction-audit.md.
  * src/planet/canalMaskSections.ts — L3 terrain cutout polygon generation.
@@ -22,6 +23,7 @@ import {planChannelRibbonJoins} from './channelRibbonJoins.ts';
 import {bankSpans,planBankSections,bankSection} from './channelBankSections.ts';
 import {bankWallWidth} from './channelRoadClearance.ts';
 import {channelBedAsl,channelWaterAsl} from '../world/channelTerrainProfile.ts';
+import {retainedBankReach} from './retainedBankTerrain.ts';
 import {canalMaskFootprint} from './canalMaskFootprint.ts';
 
 type Point=readonly [number,number];
@@ -69,7 +71,12 @@ export function* canalGradeSections(segments:readonly Segment[],frame:LocalTerra
    for(const [l,r] of bankSpans(s,side)){
     const inner=s.halfW-width,outer=s.halfW+.45*width;
     // Only open-span wall polygons may constrain exterior dry land.
-    yield section([point(l,inner),point(l,outer),point(r,outer),point(r,inner)],true);
+    // The ocean raster retains its historical ring. Terrain grade ownership
+    // separately reaches the actual outer wall face and the existing fade.
+    // Both rings use the renderer's finite open spans and miter plan.
+    const contactOuter=s.halfW+retainedBankReach(width);
+    yield {...section([point(l,inner),point(l,outer),point(r,outer),point(r,inner)],true),
+      retained:{owner:bed,ring:[point(l,s.halfW),point(l,contactOuter),point(r,contactOuter),point(r,s.halfW)]}};
    }
   }
  }

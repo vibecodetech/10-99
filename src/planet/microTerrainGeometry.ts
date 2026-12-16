@@ -1,4 +1,5 @@
 /**
+ * R246 label 3 marks dry retained contact for terrainBoundaryMesh.ts refinement; still dry in the physical byte classification. Roads retain seating precedence.
  * File: src/planet/microTerrainGeometry.ts — local terrain mesh writer.
  * Purpose: rebuild sampled WGS84 terrain vertices on a stable physical grid.
  * Responsibilities: sample each immutable grid position, seat terrain beneath
@@ -37,8 +38,8 @@ import {terrainWaterStage} from '../world/legacyTerrainSupport.ts';
 import {LocalTerrainFrame} from './localTerrainFrame.ts';
 import {writeMicroTerrainTransaction} from './microTerrainMeshTransaction.ts';
 
-type PatchSample=TerrainSample & {terrainCutout?:true};
-export type TerrainVertex={lat:number;lon:number;elev:number;r:number;g:number;b:number;label:0|1|2};
+type PatchSample=TerrainSample & {terrainCutout?:true;retainedBank?:true};
+export type TerrainVertex={lat:number;lon:number;elev:number;r:number;g:number;b:number;label:0|1|2|3};
 /** Shared source and seating policy for original and boundary probes. The
  * label distinguishes wet beds, natural land and lowered infrastructure. */
 export function terrainVertex(frame:LocalTerrainFrame,x:number,z:number,
@@ -61,7 +62,7 @@ export function terrainVertex(frame:LocalTerrainFrame,x:number,z:number,
   }
  }
  return {lat,lon,elev,r:sample.colorR,g:sample.colorG,b:sample.colorB,
-  label:wet?0:elev<sample.elevationMeters?2:1};
+  label:wet?0:elev<sample.elevationMeters?2:sample.retainedBank?3:1};
 }
 
 export function rebuildMicroTerrainGeometry(geometry:BufferGeometry,frame:LocalTerrainFrame,

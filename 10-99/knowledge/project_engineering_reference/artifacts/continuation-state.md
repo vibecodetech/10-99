@@ -1,3 +1,7 @@
+## R246 · 0.1.168-alpha candidate · 16 December 2026 Belize
+
+R245 hosted 259/259 geometry PASS and deployed, but owner bank-grade inspection FAIL. Finite retained-bank contact and distinct dry refinement label implemented; exact dimension-policy checks 1008 PASS, integrated grade rays and hosted acceptance pending. No concealment assets. [Audit, evidence and dependency delta](r246-bank-contact-audit.md)
+
 ## R245 · 0.1.167-alpha · 16 December 2026 Belize
 
 Round 3 incorporates both recovered rounds. Confirm Cloudflare builds the engineering branch and compare release.json with the R245 commit before attributing a live result. Next two rounds stay uncommitted unless expressly directed. Keep underwater traversal and performance gates open. [Audit](r245-audit.md) · [Evidence](r245-evidence.txt) · [Full register](milestone-1-master-repair-register-r245.txt)

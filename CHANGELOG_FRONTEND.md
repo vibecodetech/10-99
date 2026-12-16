@@ -2,6 +2,13 @@
 
 Companion to [overall release history](CHANGELOG.md) and [backend/engine changelog](CHANGELOG_BACKEND.md). Record only actual shipped or staged changes to playable world assets, rendering, controls, UI, character, vehicles, collision, streaming behavior or other observable mechanics. Each new entry must identify status (staged, deployed, runtime verified, owner accepted), actual affected locations/mechanics and reproducible smoke steps where applicable. Backend-only work must be explicitly labeled, never described as a new visual fix.
 
+## [0.1.168-alpha] — 2026-12-16 (R246)
+
+- Staged for all eligible retained canals and tidal river banks. Reinspect the repeating triangular depressions and blue strips on North Front Street and West Canal Street, including both terrain quality modes and bridge approaches.
+- Exact isolated dimension-policy modules passed 1008 local checks. New full-mesh landward grade regression, complete hosted build, visual acceptance and wet collision parity remain pending; no additional concealment assets or survey claim.
+
+[Engineering audit](10-99/knowledge/project_engineering_reference/artifacts/r246-bank-contact-audit.md)
+
 ## [0.1.167-alpha] — 2026-12-16 (R243–R245)
 
 - Staged for all local waterways. Inspect raised canal banks and river junctions above and below water in both quality modes, then leave and return. Check for abrupt ground steps and missing terrain.

@@ -1,6 +1,19 @@
 {
   "releases": [
     {
+      "version": "0.1.168-alpha",
+      "date": "2026-12-16",
+      "backend": [
+        "R246 separates surviving retaining-bank land contact from the ocean mask. The finite contact suppresses its own exterior bed fade and supplies a distinct dry terrain refinement label; wet overlaps and crossing openings retain their existing ownership."
+      ],
+      "frontend": [
+        "Staged for all eligible retained canals and tidal river banks. Reinspect the repeating triangular depressions and blue strips on North Front Street and West Canal Street, including both terrain quality modes and bridge approaches."
+      ],
+      "limitations": [
+        "Exact isolated dimension-policy modules passed 1008 local checks. New full-mesh landward grade regression, complete hosted build, visual acceptance and wet collision parity remain pending; no additional concealment assets or survey claim."
+      ]
+    },
+    {
       "version": "0.1.167-alpha",
       "date": "2026-12-16",
       "backend": [

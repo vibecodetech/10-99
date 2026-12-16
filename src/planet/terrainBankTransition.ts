@@ -1,4 +1,5 @@
 /**
+ * R246 passes finite retainedBank marker to microTerrainGeometry.ts; existing dry-only and infrastructure seating policy unchanged.
  * File: src/planet/terrainBankTransition.ts — compact dry bank grade transition.
  * L3 provisional geometry policy; pure scalar functions, no IO, state, source
  * mutation, water admission, surveyed grade inference or infrastructure seating.
@@ -12,7 +13,7 @@
  * R237 integration and dependencies in artifacts/r237-audit.md and CHANGELOG.md.
  */
 export const BANK_TRANSITION_M=2;
-export type BankGradeConstraint=Readonly<{grade:number;weight:number}>;
+export type BankGradeConstraint=Readonly<{grade:number;weight:number;retained?:true}>;
 /** C1 compact kernel: flat derivative at each endpoint, no global smoothing. */
 export function bankTransitionWeight(distanceOutsideTolerance:number):number{
  if(!Number.isFinite(distanceOutsideTolerance))throw new RangeError('Invalid bank transition distance');
@@ -30,5 +31,7 @@ export function bankTransitionSample<T extends {elevationMeters:number;isLand:bo
  if(weight===0)return sample;
  const elevationMeters=sample.elevationMeters+(grade-sample.elevationMeters)*weight;
  if(!Number.isFinite(elevationMeters))throw new RangeError('Nonfinite bank transition');
- return {...sample,elevationMeters};
+ // The contact label allows the shared terrain triangulator to discover
+ // the dry plateau independently of the wet edge and ordinary land.
+ return {...sample,elevationMeters,...(constraint.retained?{retainedBank:true as const}:{})};
 }

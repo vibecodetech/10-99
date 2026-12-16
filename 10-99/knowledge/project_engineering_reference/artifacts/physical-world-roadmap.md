@@ -1,3 +1,7 @@
+## R246 · 0.1.168-alpha candidate · 16 December 2026 Belize
+
+R245 hosted 259/259 geometry PASS and deployed, but owner bank-grade inspection FAIL. Finite retained-bank contact and distinct dry refinement label implemented; exact dimension-policy checks 1008 PASS, integrated grade rays and hosted acceptance pending. No concealment assets. [Audit, evidence and dependency delta](r246-bank-contact-audit.md)
+
 ## R245 · 0.1.167-alpha · 16 December 2026 Belize
 
 Priority remains the R242 river mouth, channel junction, bank and slab route. Measure submerged collision against independent mesh rays in both modes and repeat after eviction. Profile cold startup separately. Preserve dry and remote controls. [Audit](r245-audit.md) · [Evidence](r245-evidence.txt) · [Full register](milestone-1-master-repair-register-r245.txt)

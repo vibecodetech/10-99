@@ -1,5 +1,13 @@
 # 10-99 game changelog
 
+## [0.1.168-alpha] — 2026-12-16
+
+- R246 separates surviving retaining-bank land contact from the ocean mask. The finite contact suppresses its own exterior bed fade and supplies a distinct dry terrain refinement label; wet overlaps and crossing openings retain their existing ownership.
+- Staged for all eligible retained canals and tidal river banks. Reinspect the repeating triangular depressions and blue strips on North Front Street and West Canal Street, including both terrain quality modes and bridge approaches.
+- Exact isolated dimension-policy modules passed 1008 local checks. New full-mesh landward grade regression, complete hosted build, visual acceptance and wet collision parity remain pending; no additional concealment assets or survey claim.
+
+[Engineering audit](10-99/knowledge/project_engineering_reference/artifacts/r246-bank-contact-audit.md)
+
 ## [0.1.167-alpha] — 2026-12-16
 
 - R243–R245 restore publication and rollback tests with the production mask. The shared terrain sampler now preserves deeper source elevations under raised banks and fades that constraint across the existing 0.8 m transition.
