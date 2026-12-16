@@ -2,6 +2,13 @@
 
 Companion to [overall release history](CHANGELOG.md) and [player-visible changelog](CHANGELOG_FRONTEND.md). This ledger includes offline construction, native engine, simulation, persistence, networking and validation changes. Internal improvements do not establish visual or physical acceptance. Staged entries are not deployed.
 
+## [0.1.163-alpha] — 2026-12-15 (R235–R237)
+
+- R235–R237 use constructed canal grades, refine finite boundaries between equal terrain labels and blend overlapping dry bank transitions. Parallel canal wall clearance now uses pavement width independently of railing evidence.
+- Bank transitions use a provisional 2 m falloff. Subcell coverage, true wall placement, GPU performance and owner acceptance remain open.
+
+[Engineering audit](10-99/knowledge/project_engineering_reference/artifacts/r237-audit.md)
+
 ## [0.1.162-alpha] — 2026-12-15 (R234)
 
 - R234 separates local masked canal terrain vertices from the source excavation; ordinary elevation and physical water/bed queries are unchanged. Base and refinement probes use the same immutable chart.

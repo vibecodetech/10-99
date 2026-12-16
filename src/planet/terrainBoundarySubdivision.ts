@@ -6,12 +6,16 @@
  * vertex storage and stable material labels. Dimensionless indices and counts.
  * Deterministic cyclic winding. Each pass is admitted as a whole before sampling.
  * A dense patch keeps its last complete subdivision to bound subsequent search.
- * Exceptions abort detached construction. Cannot discover homogeneous subcell features.
+ * R236: optional finite feature predicate marks homogeneous triangles before
+ * midpoint sampling. Caller terrainBoundaryMesh.ts supplies indexed canal boundaries.
+ * Exceptions abort detached construction; budget still bounds unresolved features.
+ * Tests tests/terrain-feature-refinement.ts; r236-audit.md. Implemented.
  * Tests tests/terrain-boundary-mesh.ts and tests/coastal-building-ground.ts.
  * R222 implemented. See artifacts/r222-terrain-audit.md and CHANGELOG.md.
+ * R237 integration and dependencies in artifacts/r237-audit.md and CHANGELOG.md.
  */
 export function subdivideBoundaries(input:ArrayLike<number>,rounds:number,labels:readonly number[],
- midpoint:(a:number,b:number)=>number):ArrayLike<number>{
+ midpoint:(a:number,b:number)=>number,featureTouches?:(a:number,b:number,c:number)=>boolean):ArrayLike<number>{
  let triangles=input;
  // Reserve the complete remaining transition budget. No per-cell early
  // exits are permitted, since those would leave hanging edges at the limit.
@@ -21,7 +25,8 @@ export function subdivideBoundaries(input:ArrayLike<number>,rounds:number,labels
   const marked=new Map<number,number>();
   for(let k=0;k<triangles.length;k+=3){
    const a=triangles[k],b=triangles[k+1],c=triangles[k+2];
-   if(labels[a]===labels[b]&&labels[b]===labels[c])continue;
+   // Sampled labels alone miss narrow channels entirely inside one triangle.
+   if(labels[a]===labels[b]&&labels[b]===labels[c]&&!featureTouches?.(a,b,c))continue;
    marked.set(key(a,b),-1);marked.set(key(b,c),-1);marked.set(key(c,a),-1);
   }
   // The next pass may use seven vertices per input plus two center fans

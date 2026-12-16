@@ -1,4 +1,10 @@
 /**
+ * File: tests/physical-corridor-surfaces.ts — L3 CPU geometry regression.
+ * Registered by scripts/validateGeometry.mjs. No exports. Owns disposable buffers
+ * and queries only. Imports below are the exact dependency list. WGS84 degrees,
+ * east/south and ASL metres. Deterministic archive reads and console output.
+ * Throws on geometry or support mismatch. No browser or GPU validation.
+ * R237 implemented. See r237-audit.md and CHANGELOG.md.
  * Regression: real rendered channel cover and pedestrian bridge top vs registered support.
  * Synthetic flat/sloped fixtures isolate topology; packaged overpass checks the actual road.
  */
@@ -23,7 +29,16 @@ const c=ctx();emitChannelGeometry([w],c);assert.equal(c.barriers.length,4);asser
 // sidewalk reserve must not cut the canal guard. Transverse crossing still cuts.
 const aligned={...w,crossingBreaks:[]};
 assert.deepEqual(corridorBankRoadBreaks(5.3,0,5.3,10,5.35,3.5,aligned),[]);
-assert.ok(corridorBankRoadBreaks(5.3,0,5.3,10,5.35,3.5,{...aligned,waterwayId:'unverified'}).length);
+// Rail evidence may only change the rail. Exercise both sides with and without
+// pavement contact, then verify that an unprotected drain retains its reserve.
+const unmarked={...aligned,waterwayId:'unverified'};
+for(const sign of [-1,1]){
+ const x=sign*5.3,overlap=sign*4;
+ assert.deepEqual(corridorBankRoadBreaks(x,0,x,10,5.35,3.5,unmarked),[]);
+ assert.deepEqual(corridorBankRoadBreaks(overlap,0,overlap,10,5.35,3.5,unmarked),[[0,1]]);
+ assert.ok(corridorBankRoadBreaks(x,0,x,10,5.35,3.5,{...unmarked,kind:'drain'}).length);
+}
+assert.ok(corridorBankRoadBreaks(-5,5,5,5,2,1.5,unmarked).length);
 assert.ok(corridorBankRoadBreaks(-5,5,5,5,2,1.5,aligned).length);
 assert.ok(corridorBankRoadBreaks(4,0,4,10,5.35,3.5,aligned).length,'real pavement overlap must clear');
 const retained=ctx();emitChannelGeometry([aligned],retained);assert.equal(retained.barriers.length,2);

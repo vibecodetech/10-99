@@ -4,7 +4,7 @@
  * Responsibilities: intersect bank centre segments with expanded finite road rectangle.
  * Non-responsibilities: alter source geometry, infer crossings, grade decks or emit mesh.
  * Layer: L3 topology calculation; no state or IO.
- * Depends on: chunkCorridorTypes.ts (type). Consumers: chunkCorridorTopology.ts,
+ * Depends on: chunkCorridorTypes.ts (type). Consumers: channelCrossingOwnership.ts,
  * tests/channel-road-continuity.ts. Units: local east/south metres, normalized intervals.
  * Contract: both wall footprints included; only actual overlap produces a break.
  * v0.1.29: corridorBankRoadBreaks preserves rail clearance on observed median canals;
@@ -12,11 +12,14 @@
  * waterway. Tests physical-corridor-surfaces.ts, waterway-rail-policy.ts.
  * v0.1.32 parallel road conflicts can be queried per bank; genuine crossing
  * cuts remain common. Tests road-dimension-policy.ts.
+ * R235 uses bankClearanceWidth.ts; tests/canal-bank-seams.ts and r235-audit.md.
  * Limits: transverse common union may remove a slightly longer coping section;
  * grade separation and surveyed structural spans need independent validation.
  * Knowledge: recording-audit-register.md, CHANGELOG.md. Status: CI pending.
+ * R237 integration and dependencies in artifacts/r237-audit.md and CHANGELOG.md.
  */
 import type {ResolvedWaterwaySegment} from './chunkCorridorTypes.ts';
+import {bankClearanceWidth} from './bankClearanceWidth.ts';
 import {railForSegment} from '../world/waterwayRailPolicy.ts';
 export function bankWallWidth(w:ResolvedWaterwaySegment):number{
   return w.kind==='river'?.85:w.kind==='drain'?.18:Math.min(.48,w.halfW*.45);
@@ -47,14 +50,15 @@ export function bankRoadBreaks(ax:number,az:number,bx:number,bz:number,halfClear
   return intervals;
 }
 
-/** The evidence-backed median canal is bordered by parallel carriageways.
- * Their generic sidewalk allowance must not erase a physical canal guard.
- * Use the actual pavement width for parallel approaches only; preserve the
- * existing full crossing allowance for transverse roads and other channels. */
+/** R235: parallel concrete canal clearance uses actual pavement regardless
+ * of rail evidence. Preserve transverse allowances and legacy non-canal rails.
+ * Real sidewalk conflicts remain subject to physical reconstruction review. */
 export function corridorBankRoadBreaks(ax:number,az:number,bx:number,bz:number,halfClearance:number,pavementHalfWidth:number,w:ResolvedWaterwaySegment,bank?:'left'|'right'):Array<[number,number]>{
  const len=Math.hypot(bx-ax,bz-az);
  if(len<.05)return [];
- const parallel=Math.abs(((bx-ax)*w.ux+(bz-az)*w.uz)/len)>.90;
- const width=parallel&&railForSegment(w)!==null?pavementHalfWidth:halfClearance;
+ // Structural concrete must not depend on the presence of rail evidence.
+ const alignment=Math.abs(((bx-ax)*w.ux+(bz-az)*w.uz)/len);
+ const width=bankClearanceWidth(w.kind,alignment,halfClearance,pavementHalfWidth,
+  w.kind!=='canal'&&alignment>.90&&railForSegment(w)!==null);
  return bankRoadBreaks(ax,az,bx,bz,width,w,bank);
 }

@@ -1,6 +1,19 @@
 {
   "releases": [
     {
+      "version": "0.1.163-alpha",
+      "date": "2026-12-15",
+      "backend": [
+        "R235–R237 use constructed canal grades, refine finite boundaries between equal terrain labels and blend overlapping dry bank transitions. Parallel canal wall clearance now uses pavement width independently of railing evidence."
+      ],
+      "frontend": [
+        "Check both canal walls at bends and crossings, including grassy strips between nearby walls. Compare walking support and low-angle views on both terrain quality settings."
+      ],
+      "limitations": [
+        "Bank transitions use a provisional 2 m falloff. Subcell coverage, true wall placement, GPU performance and owner acceptance remain open."
+      ]
+    },
+    {
       "version": "0.1.162-alpha",
       "date": "2026-12-15",
       "backend": [

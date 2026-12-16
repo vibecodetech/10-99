@@ -1,7 +1,7 @@
 /**
  * src/planet/localEnvironment.ts — Local scene residency. Routes WGS84 requests to narcoChunk3dManager.ts for earthSceneScript.ts.
  * Implemented R211. See tests/architecture-stream.ts, r211-map.md, r211-release-audit.md and CHANGELOG.md.
- * NARCO System B — Local High-Detail Environment Streamer
+ * 10-99 System B — Local High-Detail Environment Streamer
  *
  * Purpose:
  *   Streams street-level WGS84-curved micro-terrain, biome-matched instanced
@@ -68,12 +68,18 @@
  * excavation, preventing masked vertices from lowering adjacent visible land.
  * Physical wet-bed queries and infrastructure collision retain existing ownership.
  * See r234-audit.md, tests/canal-terrain-cutout.ts and tests/terrain-physical-projection.ts.
+ * R235 shares finite grade field via localCanalMask.ts and canalTerrainGrade.ts;
+ * masked source DEM trenches no longer define hidden terrain vertices.
+ * tests/local-canal-mask-transaction.ts, tests/canal-terrain-grade.ts, r235-audit.md.
+ * R236 terrainBankTransition.ts and finite feature callback share the current
+ * mask/grade ownership in terrainBoundaryMesh.ts. See r236-audit.md. Implemented.
  * R105 prepareSpawnInfrastructure forwards the destination publication guard
  * into NarcoChunk3dManager.syncAround before physical ownership can change.
  * R197: destination CPU phase report via chunkConstructionProfile.ts; emitted
  * after manager returns/fails, never inside physical commit. Tests chunk-construction-profile.ts,
  * tests/browser/test_construction_diagnostics.py. KB r197-entry-profile-audit.md.
  * Status: R197 staged, live timing and rendered canal alignment unverified.
+ * R237 integration and dependencies in artifacts/r237-audit.md and CHANGELOG.md.
  */
 
 import * as THREE from 'three';
@@ -105,6 +111,8 @@ import {createGroundDetailTexture} from './biomeGeometryFactory.ts';
 import {NarcoChunk3dManager} from './narcoChunk3dManager.ts';
 import {ChunkConstructionProfile} from './chunkConstructionProfile.ts';
 import {LocalCanalMask} from './localCanalMask.ts';
+import {canalGradeSample} from './canalTerrainGrade.ts';
+import {bankTransitionSample} from './terrainBankTransition.ts';
 import {LocalTerrainSurface} from './localTerrainSurface.ts';
 import {LocalTerrainFrame} from './localTerrainFrame.ts';
 import {refineTerrainBoundaries} from './terrainBoundaryMesh.ts';
@@ -497,13 +505,22 @@ export class LocalEnvironment extends THREE.Group {
     // orthographic ellipsoid chart. No longitude clamp or pole overflow.
     const frame=new LocalTerrainFrame(centerLat,centerLon);
     const hasInfra=this.chunk3d.hasActiveGeometry();
-    this.canalMask.rebuild(this.chunk3d.getVisibleCanalSegments(),frame,PATCH_HALF_SIZE_M);
+    const visibleCanals=this.chunk3d.getVisibleCanalSegments();
+    this.canalMask.rebuild(visibleCanals,frame,PATCH_HALF_SIZE_M);
     // Sample the stable chart once. Supplemental probes follow identical
     // terrain and infrastructure rules, including explicit water stages.
     // The shader will discard these exact chart locations. Keep a continuous
     // underlying land sheet instead of letting hidden carved vertices deform
     // the visible bank. Refinement probes use this same sampling callback.
-    const sample=(lat:number,lon:number,x:number,z:number)=>this.pipeline.sampleTerrain(lat,lon,true,this.canalMask.isMasked(x,z));
+    const sample=(lat:number,lon:number,x:number,z:number)=>{
+      const masked=this.canalMask.isMasked(x,z),raw=this.pipeline.sampleTerrain(lat,lon,true,masked);
+      // Source DEM may already include a trench. Reconstruct the hidden
+      // land sheet from the actual bank grade, not the carved/raw elevation.
+      if(masked)return canalGradeSample(raw,this.canalMask.requireMaskedGrade(x,z));
+      // Exterior transition is confined to actual open bank sections and dry
+      // source samples. Ordinary infrastructure seating still runs afterwards.
+      return visibleCanals.length&&raw.isLand?bankTransitionSample(raw,this.canalMask.landTransitionAt(x,z)):raw;
+    };
     const support=hasInfra?(lat:number,lon:number)=>this.chunk3d.collision.queryInfrastructureSupportElev(lat,lon):undefined;
     const labels=new Uint8Array(this.microTerrainGeo.getAttribute('aMicroXZ').count);
     const dryVertices=rebuildMicroTerrainGeometry(this.microTerrainGeo,frame,sample,support,labels);
@@ -521,7 +538,8 @@ export class LocalEnvironment extends THREE.Group {
     // remains gated by the enclosing patch revision and visibility transaction.
     const base=this.microTerrainGeo;
     const next=refineTerrainBoundaries(base,frame,labels,dryVertices,
-      (x,z)=>terrainVertex(frame,x,z,sample,support));
+      (x,z)=>terrainVertex(frame,x,z,sample,support),
+      visibleCanals.length?triangle=>this.canalMask.touchesBoundary(triangle):undefined);
     // Build the indirect index before publishing either side. Failed BVH
     // preparation must release the detached mesh but never the reusable grid.
     try{this.physicalTerrain=new LocalTerrainSurface(next.geometry,frame,next.dry);}

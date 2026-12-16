@@ -1,17 +1,20 @@
 /**
  * tests/canal-bank-seams.ts — R233 CPU seam and quantization regression.
  * scripts/validateGeometry.mjs runs this deterministic test. No exports, IO,
+ * R235 adds rail-independent parallel pavement and emitted coping controls.
  * GPU or persistent state. Reads node:assert/strict and ../src/planet/
  * {chunkChannelGeometry,chunkCorridorTypes,channelBankSections,canalMaskSections,
  * localTerrainFrame,canalBridgeSupports,worldCollisionSystem}.ts. Local east/south metres and WGS84. Assertions fail
  * on dry opening loss, fold, mesh disagreement or missing coverage. Pixel
  * centres approximate rasterization. See r233-audit.md, CHANGELOG.md. Implemented.
+ * R237 integration and dependencies in artifacts/r237-audit.md and CHANGELOG.md.
  */
 import {WorldCollisionSystem,type SurfaceStripCollider} from '../src/planet/worldCollisionSystem.ts';
 import {planCanalBridgeSupports} from '../src/planet/canalBridgeSupports.ts';
 import assert from 'node:assert/strict';
 import {emitChannelGeometry} from '../src/planet/chunkChannelGeometry.ts';
 import type {ResolvedWaterwaySegment as Segment} from '../src/planet/chunkCorridorTypes.ts';
+import {corridorBankRoadBreaks} from '../src/planet/channelRoadClearance.ts';
 import {planBankSections} from '../src/planet/channelBankSections.ts';
 import {canalMaskSections} from '../src/planet/canalMaskSections.ts';
 import {LocalTerrainFrame} from '../src/planet/localTerrainFrame.ts';
@@ -114,4 +117,19 @@ for(const channels of [[],[a,a],[{...a,kind:'river' as const}],[b]])
  assert.equal(planCanalBridgeSupports(deck,8,channels),null);
 for(const ends of [[pt(10,-2),pt(10,2)],[pt(10,-8),pt(10,8)],[...deck,pt(12,2)],[pt(10,-1),pt(10,6)]])
  assert.equal(planCanalBridgeSupports(ends,8,[a]),null);
+// R235: parallel pavement at z=±6 m is clear of both finite walls.
+// Old generic 4.85 m clearance removed both upper spans for rail:null.
+const bare:Segment={...a,rail:null,bankBreaks:{left:[],right:[]}};
+for(const side of ['left','right'] as const){
+ const z=side==='left'?-6:6;
+ bare.bankBreaks![side].push(...corridorBankRoadBreaks(0,z,20,z,4.85,3,bare,side));
+ assert.deepEqual(bare.bankBreaks![side],[]);
+ // Actual pavement overlap is not exempt from the structural clearance rule.
+ const nearZ=side==='left'?-5:5;
+ assert.ok(corridorBankRoadBreaks(0,nearZ,20,nearZ,4.85,3,bare,side).length);
+}
+const restored:SurfaceStripCollider[]=[];
+emitChannelGeometry([bare],{waterBuf:buf(),bankBuf:buf(),coverBuf:buf(),railBuf:buf(),promenadeStrips:restored,
+ barriers:[],metersPerLat:110675,metersPerLon:106200,ownsWaterway:()=>true});
+assert.equal(restored.length,2);
 console.log('CANAL_BANK_SEAMS_PASS',JSON.stringify({corners,checks,oldLeaks}));

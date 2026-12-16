@@ -15,17 +15,26 @@
  * Tests: tests/local-terrain-scale.ts chart mapping; visual mask parity pending.
  * Knowledge: planetary-continuity.md; CHANGELOG.md. R233 implemented via canalMaskSections.ts.
  * See tests/canal-bank-seams.ts, r233-audit.md. Coverage extends to solid wall centres only.
+ * R235 adds canalTerrainGrade.ts field with shared polygon publication;
+ * requireMaskedGrade fails explicitly if the exact raster has no grade owner.
+ * R236 exposes bounded dry transition and finite edge discovery from the same
+ * grade index, no second geometry owner. terrainConstraintIntersection.ts (type).
+ * See tests/local-canal-mask-transaction.ts, r235-audit.md and r236-audit.md.
  * Invariants: no mask for unrendered canals, no whole-cell removal, no external calls.
  * Limitations: local patch only; texture resolution ~0.30 m at 620 m extent.
+ * R237 integration and dependencies in artifacts/r237-audit.md and CHANGELOG.md.
  */
 import * as THREE from 'three';
 import {CanalMaskPixels} from './canalMaskPixels.ts';
-import {canalMaskSections} from './canalMaskSections.ts';
+import {canalGradeSections} from './canalMaskSections.ts';
+import {CanalTerrainGradeField} from './canalTerrainGrade.ts';
+import type {ConstraintTriangle} from './terrainConstraintIntersection.ts';
 import type {ResolvedWaterwaySegment} from './chunkCorridorTypes.ts';
 import type {LocalTerrainFrame} from './localTerrainFrame.ts';
 export class LocalCanalMask{
  private publishedCanvas=document.createElement('canvas');
  private pixels:CanalMaskPixels|null=null;
+ private gradeField:CanalTerrainGradeField|null=null;
  get canvas():HTMLCanvasElement{return this.publishedCanvas;}
  readonly texture:THREE.CanvasTexture;
  constructor(){
@@ -43,7 +52,10 @@ export class LocalCanalMask{
   const c=candidate.getContext('2d');if(!c)throw new Error('Canal mask requires a 2D context');
   c.fillStyle='#000';c.fillRect(0,0,n,n);c.fillStyle='#fff';
   // Rasterize the wet ribbon and only the concrete that actually exists.
-  for(const ring of canalMaskSections(segs,frame)){
+  // Raster and grade index derive from the same detached polygon snapshot.
+  const sections=[...canalGradeSections(segs,frame)];
+  const grades=new CanalTerrainGradeField(sections,half,n);
+  for(const {ring} of sections){
    c.beginPath();
    ring.forEach(([x,z],i)=>{
     const px=(x+half)*scale,py=(z+half)*scale;
@@ -53,10 +65,22 @@ export class LocalCanalMask{
   }
   // Empty masks require no RGBA readback. A nonempty raster is packed before publication.
   const pixels=segs.length?new CanalMaskPixels(n,half,c.getImageData(0,0,n,n).data):null;
-  this.publishedCanvas=candidate;this.pixels=pixels;
+  this.publishedCanvas=candidate;this.pixels=pixels;this.gradeField=grades;
   this.texture.image=candidate;this.texture.needsUpdate=true;
  }
  /** CPU mirror of the current shader discard mask. */
  isMasked(eastM:number,southM:number):boolean{return this.pixels?.contains(eastM,southM)??false;}
- dispose(){this.texture.dispose();}
+ /** Only an actual masked location may acquire a hidden land-sheet grade.
+  * An unmatched covered pixel is an invalid ownership transaction, not dry land. */
+ requireMaskedGrade(eastM:number,southM:number):number{
+  if(!this.isMasked(eastM,southM))throw Error('Canal grade requested outside mask');
+  const grade=this.gradeField?.gradeAt(eastM,southM)??null;
+  if(grade===null)throw Error('Masked canal vertex has no finite grade owner');
+  return grade;
+ }
+ /** Finite edge refinement uses the same published polygon index, not raster sampling. */
+ touchesBoundary(triangle:ConstraintTriangle):boolean{return this.gradeField?.touchesBoundary(triangle)??false;}
+ /** Only exterior dry samples may consume this compact grade constraint. */
+ landTransitionAt(eastM:number,southM:number){return this.gradeField?.landTransitionAt(eastM,southM)??null;}
+ dispose(){this.texture.dispose();this.gradeField=null;}
 }

@@ -6,7 +6,10 @@
  * Depends on localCanalMask.ts, canalMaskPixels.ts, localTerrainFrame.ts,
  * chunkCorridorTypes.ts, assert. Consumer scripts/validateGeometry.mjs.
  * Metres, nearest red bytes and pixel coordinates; deterministic temporary fixtures.
+ * R235 checks grade publication and retained grade on failure; r235-audit.md.
+ * R236 verifies retained finite constraints after candidate failures; r236-audit.md.
  * Knowledge unified-construction.md, R96 register, CHANGELOG R96; candidate.
+ * R237 integration and dependencies in artifacts/r237-audit.md and CHANGELOG.md.
  */
 import assert from 'node:assert/strict';
 import {LocalCanalMask} from '../src/planet/localCanalMask.ts';
@@ -39,18 +42,30 @@ Object.defineProperty(globalThis,'document',{configurable:true,value:{createElem
 try{
  const mask=new LocalCanalMask(),frame=new LocalTerrainFrame(17.5,-88.2),a=frame.coordinate(0,-5),b=frame.coordinate(0,5);
  const seg:ResolvedWaterwaySegment={waterwayId:'fixture',kind:'canal',a:{e:0,s:-5,lat:a.latDeg,lon:a.lonDeg,elev:0},b:{e:0,s:5,lat:b.latDeg,lon:b.lonDeg,elev:0},len:10,ux:0,uz:1,nx:1,nz:0,halfW:1,waterY:0,bankTopY:1,bankTopAsl:1,curveDrop:0,crossingBreaks:[]};
+ // Candidate grade is paired with the same published raster transaction.
  const tex=mask.texture;
  mask.rebuild([seg],frame,310);const canvas=mask.canvas,version=tex.version;
  assert.equal(tex.image,canvas);assert.equal(mask.isMasked(0,0),true);assert.equal(mask.isMasked(20,20),false);
+ assert.ok(Math.abs(mask.requireMaskedGrade(0,0)-.92)<1e-12);
+ assert.throws(()=>mask.requireMaskedGrade(20,20));
+ // Finite polygons, not instrumented canvas pixels, own these two queries.
+ assert.ok(mask.touchesBoundary([[.5,-1],[2,-1],[.5,1]]));
+ assert.equal(mask.touchesBoundary([[20,20],[21,20],[20,21]]),false);
+ const transition=mask.landTransitionAt(2,0);assert.ok(transition&&transition.weight>0);
+ assert.equal(mask.landTransitionAt(20,20),null);
  for(const mode of ['context','draw','readback'] as const){
   failure=mode;assert.throws(()=>mask.rebuild([seg,seg],frame,310));
   assert.equal(mask.texture,tex);assert.equal(mask.canvas,canvas);assert.equal(tex.image,canvas);assert.equal(tex.version,version);
   assert.equal(mask.isMasked(0,0),true);assert.equal(mask.isMasked(20,20),false);
+  assert.ok(Math.abs(mask.requireMaskedGrade(0,0)-.92)<1e-12);
+  assert.deepEqual(mask.landTransitionAt(2,0),transition);
  }
  failure='none';assert.throws(()=>mask.rebuild([seg,{...seg,halfW:NaN}],frame,310),RangeError);
  assert.equal(tex.version,version);assert.equal(mask.canvas,canvas);assert.equal(mask.isMasked(0,0),true);
  const beforeReadback=readbacks;mask.rebuild([],frame,310);assert.equal(readbacks,beforeReadback);
  assert.equal(mask.texture,tex);assert.notEqual(mask.canvas,canvas);assert.equal(tex.image,mask.canvas);assert.equal(tex.version,version+1);assert.equal(mask.isMasked(0,0),false);
+ assert.throws(()=>mask.requireMaskedGrade(0,0));
  mask.rebuild([seg],frame,310);assert.equal(mask.isMasked(0,0),true);assert.equal(tex.version,version+2);
+ assert.ok(Math.abs(mask.requireMaskedGrade(0,0)-.92)<1e-12);
  mask.dispose();console.log(JSON.stringify({status:'PASS',pixelChecks,transactionFailureControls:4,successfulReplacementControls:3,readbacks}));
 }finally{if(original)Object.defineProperty(globalThis,'document',original);else Reflect.deleteProperty(globalThis,'document');}

@@ -8,17 +8,22 @@
  * completed base grid in tangent east/south metres and matching ownership bytes.
  * Returns the input or a detached geometry plus dry flags. Caller disposes new
  * geometries. Deterministic for stable source callbacks. No IO or L2 mutation.
- * Invalid attributes and nonfinite projections throw. Cannot resolve an island
- * entirely between samples, multiple transitions per edge or a surveyed vertical wall.
+ * R236 optional finite canal feature predicate discovers constraints between
+ * homogeneous samples; terrainConstraintIntersection.ts type contract.
+ * Invalid attributes and nonfinite projections throw. Unmapped islands,
+ * multiple transitions per edge and exact vertical walls remain unresolved.
+ * Vertex budget retained. Tests terrain-feature-refinement.ts; r236-audit.md.
  * Tests tests/local-terrain-surface.ts and tests/local-patch-publication.ts.
  * Decision and pending CHANGELOG.md entry in artifacts/r222-terrain-audit.md.
  * Implemented R222, browser validation pending.
+ * R237 integration and dependencies in artifacts/r237-audit.md and CHANGELOG.md.
  */
 import {BufferAttribute,BufferGeometry} from 'three';
 import {subdivideBoundaries} from './terrainBoundarySubdivision.ts';
 import {MAX_MICRO_TERRAIN_VERTICES} from './microTerrainGrid.ts';
 import type {LocalTerrainFrame} from './localTerrainFrame.ts';
 import type {TerrainVertex} from './microTerrainGeometry.ts';
+import type {ConstraintTriangle} from './terrainConstraintIntersection.ts';
 
 // Every original vertex has at most three forward edges in a rectangular
 // triangulation. Each edge adds at most one point per side of the boundary.
@@ -30,13 +35,15 @@ type Probe=(x:number,z:number)=>TerrainVertex;
 /** Stage new chart, position and color values together, leaving the immutable
  * base chart available for later rebuilds and independent native review. */
 export function refineTerrainBoundaries(base:BufferGeometry,frame:LocalTerrainFrame,
- initial:Uint8Array,dry:Uint8Array,probe:Probe):{geometry:BufferGeometry;dry:Uint8Array}{
+ initial:Uint8Array,dry:Uint8Array,probe:Probe,
+ featureTouches?:(triangle:ConstraintTriangle)=>boolean):{geometry:BufferGeometry;dry:Uint8Array}{
  const grid=base.getAttribute('aMicroXZ'),pos=base.getAttribute('position'),color=base.getAttribute('color');
  const count=grid.count,index=base.index?.array;
  if(!index||count>MAX_MICRO_TERRAIN_VERTICES||count!==initial.length||count!==dry.length||
     pos.count!==count||color.count!==count)throw Error('Invalid terrain boundary inputs');
- // Homogeneous grids need neither an index copy nor any extra source queries.
- if(initial.every(v=>v===initial[0]))return {geometry:base,dry};
+ // Homogeneous labels cannot rule out a narrow finite canal between vertices.
+ const homogeneous=initial.every(v=>v===initial[0]);
+ if(homogeneous&&!featureTouches)return {geometry:base,dry};
  const chart:number[]=[],positions:number[]=[],colors:number[]=[],extraDry:number[]=[],faces:number[]=[];
  const labels=Array.from(initial);
  const X=(i:number)=>i<count?grid.getX(i):chart[(i-count)*2];
@@ -60,7 +67,9 @@ export function refineTerrainBoundaries(base:BufferGeometry,frame:LocalTerrainFr
  const triangles=subdivideBoundaries(index,count===65*65?2:1,labels,(a,b)=>{
   const x=Math.fround((X(a)+X(b))/2),z=Math.fround((Z(a)+Z(b))/2);
   return append(x,z,probe(x,z));
- });
+ },featureTouches?(a,b,c)=>featureTouches([[X(a),Z(a)],[X(b),Z(b)],[X(c),Z(c)]]):undefined);
+ // Preserve base identity if no actual constraints admitted a subdivision.
+ if(homogeneous&&triangles===index)return {geometry:base,dry};
  const stride=labels.length;
 
  // Bracket each transition once, starting on the wet side when present.

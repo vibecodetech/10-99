@@ -1,0 +1,19 @@
+R235 2026-12-15 America/Belize — round 1/2 uncommitted
+Baseline HEAD 1da9c3c8eeb00e91702bf6a9b7eda8bc8fd369d4, version 0.1.162-alpha
+Cloudflare build 6cd50055-c743-4980-bec6-98cd8475c11a SUCCESS, exact HEAD
+Active Worker 842e72e5-6e11-4102-af7a-2246c10d29ba 100%, deployed 2026-12-15T23:33:48Z
+Owner visual rejection: persistent jagged terrain and missing canal walls on both sides; no new video measured
+Local Git remote lookup: Could not resolve host: github.com
+R234 retained baseline test: node --experimental-strip-types /tmp/r234/tests/canal-terrain-cutout.ts
+{"status":"PASS","checks":75,"syntheticWorstOldEdgeDropM":9.380645161290323}
+Baseline helper Git blob 2358b6c57107d2354a6d08b5ea8c0dadb0223da0; test 4222a3c76036bbb2a2d70515b4b74275ed27e29a — match published R234
+R235 first attempt node strip-only rejected a parameter property (ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX); explicit field replaces it; no adapter
+Final Node 22.16.0: node --experimental-strip-types tests/canal-terrain-grade.ts
+{"status":"PASS","grades":84,"controls":21,"oldFailures":87}
+Strict standalone TypeScript 5.8.3: tsc --noEmit --strict --target es2022 --module nodenext --moduleResolution nodenext --allowImportingTsExtensions src/planet/canalTerrainGrade.ts src/planet/bankClearanceWidth.ts — PASS
+New candidate blobs: canalTerrainGrade.ts 89a8577cb617c1a787d5f98c2dce3bf6484bcff9; bankClearanceWidth.ts 94a941c9bf8fa3353760e689090009c5672a12c3; canal-terrain-grade.ts 24054dfab3ebbb99cd113f2e84ad9316e236661b
+9 exact remote source/test blob IDs and 8 knowledge preimages recorded in guarded installer. Initial 35/36 unique anchors, corrected header anchor verified unique, both sampler signatures verified.
+Python installer first syntax error in quote delimiter corrected; python -m py_compile apply_r235.py PASS. Exact checkout replay NOT RUN. Full generated inventory NOT RUN.
+Full pinned application typecheck, world/geometry, real canvas, mesh integration, GPU, player, performance, owner acceptance — NOT RUN/OPEN for R235.
+GitHub issue archive https://github.com/vibecodetech/10-99/issues/35#issuecomment-7754068198
+No changes to committed branch, release identity, source data or reporting timer.

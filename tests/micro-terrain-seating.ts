@@ -8,8 +8,11 @@
  * Consumer: scripts/validateGeometry.mjs. WGS84 degrees, provisional legacy metres.
  * Fixed fixtures, temporary meshes; assertion failures propagate; no permanent writes.
  * R234 verifies every immutable chart coordinate reaches the sampling callback.
+ * R235 checks grade-controlled hidden vertices bypass unrelated seating. r235-audit.md.
  * Knowledge: unified-construction.md, geodesy-physics.md, R89 register, r234-audit.md. Candidate.
+ * R237 integration and dependencies in artifacts/r237-audit.md and CHANGELOG.md.
  */
+import {canalGradeSample} from '../src/planet/canalTerrainGrade.ts';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {GeospatialPipeline} from '../src/geospatial/geospatialPipeline.ts';
@@ -92,4 +95,8 @@ rebuildMicroTerrainGeometry(g,frame,(_la,_lo,x,z)=>{
  chartCalls++;return sample(1,true);
 });
 assert.equal(chartCalls,immutableChart.count);
+// Hidden grade-controlled vertices cannot be lowered by a seating callback.
+let hiddenCalls=0;
+rebuildMicroTerrainGeometry(g,frame,()=>canalGradeSample(sample(-2,false,0),1.42),()=>{hiddenCalls++;return -5;});
+assert.equal(hiddenCalls,0);assert.ok(near(g.getAttribute('position').getY(center),1.42));
 g.dispose();console.log(JSON.stringify({status:'PASS',positiveControls:positives,rejectionControls:negatives,actualMacalBed:bed,actualMacalStage:stage,wetMesh,dryMesh}));

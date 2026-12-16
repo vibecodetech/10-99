@@ -6,8 +6,14 @@
  * Transient local east/south metres from WGS84. Pure, deterministic. No
  * width edits or island fill. Invalid dimensions throw. Tiny runs are skipped.
  * Approximate tangent rotation. No guarantee below raster resolution.
- * R233 implemented. tests/canal-bank-seams.ts, r233-audit.md, CHANGELOG.md.
+ * R235 adds canalGradeSections for localCanalMask.ts; identical finite polygons
+ * carry constructed bank elevations. R236 marks open wall sections for the
+ * compact dry transition; wet ribbon/crossing openings remain distinct.
+ * R233 geometry retained. See r235-audit.md, r236-audit.md,
+ * tests/canal-bank-seams.ts and CHANGELOG.md. Implemented.
+ * R237 integration and dependencies in artifacts/r237-audit.md and CHANGELOG.md.
  */
+import type {CanalGradeSection} from './canalTerrainGrade.ts';
 import type {ResolvedWaterwaySegment as Segment} from './chunkCorridorTypes.ts';
 import type {LocalTerrainFrame} from './localTerrainFrame.ts';
 import {planChannelRibbonJoins} from './channelRibbonJoins.ts';
@@ -16,7 +22,8 @@ import {bankWallWidth} from './channelRoadClearance.ts';
 import {canalMaskFootprint} from './canalMaskFootprint.ts';
 
 type Point=readonly [number,number];
-export function* canalMaskSections(segments:readonly Segment[],frame:LocalTerrainFrame):Generator<readonly Point[]>{
+/** The exact same finite polygons carry their source-relative wall grade. */
+export function* canalGradeSections(segments:readonly Segment[],frame:LocalTerrainFrame):Generator<CanalGradeSection>{
  const joins=planChannelRibbonJoins(segments),banks=planBankSections(segments,joins);
  const a={x:0,y:0,z:0},b={x:0,y:0,z:0};
  for(const s of segments){
@@ -31,15 +38,18 @@ export function* canalMaskSections(segments:readonly Segment[],frame:LocalTerrai
   const cos=ux*s.ux+uz*s.uz,sin=uz*s.ux-ux*s.uz;
   const project=(t:number,x:number,z:number):Point=>[
    a.x+(b.x-a.x)*t+cos*x-sin*z,a.z+(b.z-a.z)*t+sin*x+cos*z];
+  // Copy coordinates: a/b are reused projection scratch, never retained references.
+  const section=(ring:readonly Point[],bank?:true):CanalGradeSection=>({ring,ax:a.x,az:a.z,bx:b.x,bz:b.z,...(bank?{bank}:{}),
+   startTopAsl:s.bankProfile?.startTopAsl??s.bankTopAsl,endTopAsl:s.bankProfile?.endTopAsl??s.bankTopAsl});
   const join=joins.get(s);
   // At a cut use only the actual wet ribbon. Preserve square terminal ends.
-  if(!join)yield base;
+  if(!join)yield section(base);
   else{
    const edge=(t:number,side:number):Point=>{
     const offset=t===0?join.start:join.end;
     return project(t,side*(offset?.x??s.nx*s.halfW),side*(offset?.z??s.nz*s.halfW));
    };
-   yield [edge(0,-1),edge(0,1),edge(1,1),edge(1,-1)];
+   yield section([edge(0,-1),edge(0,1),edge(1,1),edge(1,-1)]);
   }
   if(s.kind!=='canal')continue;
   // Centre the raster boundary inside solid concrete. A 48 cm wall hides
@@ -53,8 +63,14 @@ export function* canalMaskSections(segments:readonly Segment[],frame:LocalTerrai
    };
    for(const [l,r] of bankSpans(s,side)){
     const inner=s.halfW-width,outer=s.halfW+.45*width;
-    yield [point(l,inner),point(l,outer),point(r,outer),point(r,inner)];
+    // Only open-span wall polygons may constrain exterior dry land.
+    yield section([point(l,inner),point(l,outer),point(r,outer),point(r,inner)],true);
    }
   }
  }
+}
+
+/** Compatibility projection; mask and grade field share polygon generation. */
+export function* canalMaskSections(segments:readonly Segment[],frame:LocalTerrainFrame):Generator<readonly Point[]>{
+ for(const section of canalGradeSections(segments,frame))yield section.ring;
 }

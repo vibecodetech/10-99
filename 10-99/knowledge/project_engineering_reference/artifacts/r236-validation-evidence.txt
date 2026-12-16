@@ -1,0 +1,29 @@
+R236 — 2026-12-15 America/Belize — second uncommitted round
+R234 HEAD 1da9c3c8eeb00e91702bf6a9b7eda8bc8fd369d4 (confirmed GitHub); push workflow list empty.
+R236 independently reconfirmed Cloudflare: build 6cd50055-c743-4980-bec6-98cd8475c11a SUCCESS; version 842e72e5-6e11-4102-af7a-2246c10d29ba at 100%. No new deployment.
+3bd715af14dc9ec65c40085eabb98db43bb9bce3104c9f7329e5724a193fccd6  ../10-99_R235_uncommitted_overlay.zip
+Original R235 manifest 9/9 verified. git ls-remote: Could not resolve host: github.com.
+v22.16.0
+Version 5.8.3
+(node:884) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"status":"PASS","grades":84,"controls":21,"oldFailures":87}
+(node:895) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"status":"PASS","boundaryCases":36,"meshCases":24,"oldMisses":24,"budgetControls":2,"transitionCases":54,"transitionControls":4}
+Standalone strict TypeScript PASS
+Python installer syntax PASS
+Baseline recovered subdivision blob:
+97659bb116ceff96a43c46c8596ccf23c4398811
+Candidate Git blob SHA-1 identities:
+src/planet/canalTerrainGrade.ts b71e141baafe3c318bd2189757c257c7ca8b8512
+src/planet/terrainConstraintIntersection.ts c7d989b3f2da55db4bbed40d21dea3efddcbf872
+src/planet/terrainBoundarySubdivision.ts 26c585f0dcd64445e2830995fa10c104552ede11
+src/planet/terrainBankTransition.ts 5a60a2a4e145dfd093a068bb87cfda80ad21724f
+src/planet/bankClearanceWidth.ts 94a941c9bf8fa3353760e689090009c5672a12c3
+tests/terrain-feature-refinement.ts 1c685c89c4596867c233d5a3c266f1d1b55c1cf0
+tests/canal-terrain-grade.ts 24054dfab3ebbb99cd113f2e84ad9316e236661b
+19 frozen preimages recorded; 15 baseline anchors for 6 R236 integration paths verified unique via GitHub. Existing R235 post-transform anchors are guarded; complete checkout replay NOT RUN.
+No application build, actual Three.js mesh/canvas, actual wall/collision, GPU, browser, player, performance or new owner acceptance. Full inventory regeneration pending.
+
+Cloudflare active deployment 9f7e2cb2-207b-4d52-be60-824bae1dbb74, exact R234 build SHA confirmed again; hourly automation get action HTTP 404, no changes.

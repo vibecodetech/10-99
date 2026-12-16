@@ -1,3 +1,15 @@
+## R237 · 0.1.163-alpha · 15 December 2026 Belize
+
+Third round after R235 and R236. Shared terrain now samples constructed canal grades, refines finite boundaries, preserves parallel walls clear of pavement and blends competing dry bank grades. Implementation checkpoint only. Verify the exact hosted SHA and inspect both banks before visual closure. Next cadence is R238 and R239 uncommitted, then R240 cumulative publication unless superseded.
+
+[Audit and decisions](artifacts/r237-audit.md) · [Evidence](artifacts/r237-validation-evidence.txt) · [Dependency map](artifacts/generated-file-map.md) · [Complete register](artifacts/milestone-1-master-repair-register-r237.txt)
+
+## R236 — uncommitted 2/2 · 15 December 2026 America/Belize
+
+R235 grade and bank-clearance candidate retained. R236 discovers finite canal features inside homogeneous triangles and adds compact dry-bank transitions. Scoped numeric regressions PASS; integration, visual/physical, and performance gates OPEN. R234 remains deployed; R237 cumulative commit/changelog only after applicable validation.
+
+[R236 audit](artifacts/r236-audit.md) · [Evidence](artifacts/r236-validation-evidence.txt) · [Map](artifacts/r236-map.md) · [R235 audit](artifacts/r235-audit.md) · [Complete register](artifacts/milestone-1-master-repair-register-r236.txt)
+
 ## R234 · 0.1.162-alpha · 15 December 2026 · Belize
 
 Explicit commit request supersedes staging. Remove duplicate excavation at masked local canal vertices while preserving physical source beds, source dimensions and ordinary terrain sampling. Scoped numeric fixture 75 assertions PASS; full integration, deployed visual/physical and deformable terrain acceptance remain open. Next staged rounds R235 and R236, then R237 commit unless explicitly superseded. No milestone closure.
