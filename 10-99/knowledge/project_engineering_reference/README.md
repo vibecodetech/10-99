@@ -1,3 +1,7 @@
+## R249 · 0.1.171-alpha candidate · 16 December 2026 Belize
+
+Owner authorized one-shot Pocket Dimension development and commit. Isolated creative mode, local workspace/library persistence and portable exports implemented as a staged foundation; actual Earth placement, authenticated publication, physics and advanced modeling remain planned. Full integrated and owner validation pending; R248 terrain acceptance unchanged. [Audit and dependency delta](artifacts/r249-pocket-dimension.md)
+
 ## R248 · 0.1.170-alpha candidate · 16 December 2026 Belize
 
 R247 hosted 262/262 PASS and deployed; mixed-version owner footage shows residual precision defects. R248 adds geometry-driven multi-crossing shared-edge partition and original construction metric footprint projection. Exact isolated topology 63 configurations, 478 faces and five shared diagonal edges PASS. Integrated and owner acceptance pending; not a complete constrained interior triangulator. [Audit and dependency delta](artifacts/r248-breakline-audit.md) · [Evidence](artifacts/r248-evidence.txt)

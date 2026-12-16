@@ -1,6 +1,19 @@
 {
   "releases": [
     {
+      "version": "0.1.171-alpha",
+      "date": "2026-12-16",
+      "backend": [
+        "R249 adds a validated local metric workspace schema, revisioned browser-local saves, immutable local asset-library snapshots, portable JSON and GLB export without modifying Earth construction."
+      ],
+      "frontend": [
+        "Staged Pocket Dimension title entry, independent 3D workspace, primitive creation, orbit/pan/zoom, selection, numerical transforms and materials, undo/redo, save/reopen and local asset-library reuse."
+      ],
+      "limitations": [
+        "Full integrated and browser validation pending. Local sandbox is not authenticated admin publication; Earth placement, collision/physics simulation, arbitrary mesh editing and durable server storage remain planned. R248 terrain acceptance remains open."
+      ]
+    },
+    {
       "version": "0.1.170-alpha",
       "date": "2026-12-16",
       "backend": [

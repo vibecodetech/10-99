@@ -1,3 +1,13 @@
+/**
+ * File: src/index.ts — application startup and exclusive scene admission.
+ * Owns mode selection and startup errors, not world or creative data.
+ * Depends on xrblocks, planet/earthSceneScript.ts, world/narcoWorldRepo.ts,
+ * world/runtimeNetworkGuard.ts, pocket/pocketStudio.ts (lazy); consumer index.html.
+ * Public entry via DOMContentLoaded; local authoring branch bypasses Earth init.
+ * WGS84 gameplay versus local metric workspace; no simultaneous scene ownership.
+ * Failures surface in startup dialog. Knowledge: 10-99/knowledge/project_engineering_reference/artifacts/r249-pocket-dimension.md.
+ * Status: R249 candidate; tests/pocket-dimension.ts and existing browser smoke; CHANGELOG.md.
+ */
 import * as xb from 'xrblocks';
 
 import {EarthSceneScript} from './planet/earthSceneScript.ts';
@@ -28,6 +38,11 @@ function detectSoftwareWebGL(): boolean {
 async function start(): Promise<void> {
   // Enforce zero external geographical requests before any scene or UI mounts
   runtimeNetworkGuard.install();
+  // Pocket Dimension owns an isolated local scene; do not initialize Earth or XR.
+  if(new URL(location.href).searchParams.get('mode')==='pocket'){
+    const {mountPocketStudio}=await import('./pocket/pocketStudio.ts');
+    mountPocketStudio();return;
+  }
   // Fail unsupported renderers before initializing large geographical datasets.
   const isSoftwareGl = detectSoftwareWebGL();
   await narcoWorldRepo.init();

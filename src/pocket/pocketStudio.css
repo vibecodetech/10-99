@@ -1,0 +1,25 @@
+/* File: src/pocket/pocketStudio.css — scoped creative workspace layout.
+ * Owns desktop/responsive layout only; consumer pocketStudio.ts; depends on
+ * inherited src/index.css theme. No game HUD changes or state. CSS pixels.
+ * Knowledge: 10-99/knowledge/project_engineering_reference/artifacts/r249-pocket-dimension.md.
+ * Status: R249 candidate; browser acceptance pending. CHANGELOG.md.
+ */
+.pd-shell {position:fixed;inset:0;z-index:30;display:grid;grid-template-columns:220px minmax(0,1fr) 280px;grid-template-rows:auto minmax(0,1fr) auto;background:#101720;color:#e9edf3;font:14px system-ui,sans-serif;user-select:text;}
+.pd-shell header {grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid #354657;}
+.pd-shell header h1 {font-size:19px;margin:0;}
+.pd-shell header span {flex:1;color:#acb9c8;}
+.pd-shell .pd-side {overflow:auto;padding:12px;min-width:0;display:flex;flex-direction:column;gap:7px;background:#182330;}
+.pd-shell h2 {font-size:14px;margin:12px 0 3px;color:#efc477;}
+.pd-shell p {margin:4px 0;color:#acb9c8;}
+.pd-shell .pd-viewport {position:relative;min-height:0;min-width:0;overflow:hidden;}
+.pd-shell .pd-viewport canvas {position:absolute;inset:0;width:100%;height:100%;touch-action:none;}
+.pd-shell button,.pd-shell input {font:inherit;color:inherit;background:#233346;border:1px solid #496075;border-radius:5px;padding:7px;min-width:0;}
+.pd-shell button {cursor:pointer;text-align:left;overflow-wrap:anywhere;}
+.pd-shell button[aria-pressed=true] {border-color:#efc477;background:#3b382c;}
+.pd-shell button:disabled {opacity:.45;cursor:default;}
+.pd-shell button:focus-visible,.pd-shell input:focus-visible {outline:2px solid #efc477;}
+.pd-shell label {display:grid;gap:3px;font-size:12px;color:#b9c8d6;}
+.pd-shell input {width:100%;}
+.pd-shell input[type=color] {min-height:32px;}
+.pd-shell footer {grid-column:1/-1;padding:8px 12px;border-top:1px solid #354657;min-height:34px;overflow-wrap:anywhere;}
+@media(max-width:760px) {.pd-shell {grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(180px,1fr) minmax(100px,1fr) auto;}.pd-shell .pd-viewport {grid-column:1/-1;grid-row:2;}.pd-shell .pd-side {grid-row:3;}.pd-shell header h1 {font-size:16px;}}

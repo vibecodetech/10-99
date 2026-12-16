@@ -19,6 +19,7 @@
  * Tests: tests/browser/title_destination_ui.py, tests/browser/run_smoke.py, tests/scene-simulation-routing.ts. Knowledge: artifacts/operations.md, CHANGELOG.md.
  * Status: implemented; existing UI decomposition and runtime verification remain open.
  * R108 recovery: JSON telemetry includes chunk_buffers CPU lifecycle counts.
+ * R249: title navigation to index.ts exclusive creative branch; pocketStudio.ts owns creative session. See r249-pocket-dimension.md.
  */
 import {formatDistance,formatMph} from '../geodesy/customaryUnits.ts';
 import {GAME_VERSION} from '../releaseVersion.ts';
@@ -166,6 +167,11 @@ export class HudController {
     // The bundled notes view owns modal focus without changing world entry.
     this.titleChangelog = new TitleChangelogView(releaseNotes.releases, GAME_VERSION);
     hero.append(this.titleChangelog.element);
+    // R249: navigate to an isolated authoring session; no shared Earth mutations.
+    const pocketButton=document.createElement('button');pocketButton.className='btn';
+    pocketButton.textContent='Pocket Dimension';pocketButton.type='button';
+    pocketButton.onclick=()=>{const url=new URL(location.href);url.searchParams.set('mode','pocket');location.assign(url.href);};
+    hero.append(pocketButton);
 
     const titleFooter = document.createElement('div');
     titleFooter.className = 'title-footer';

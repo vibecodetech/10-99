@@ -2,6 +2,13 @@
 
 Companion to [overall release history](CHANGELOG.md) and [backend/engine changelog](CHANGELOG_BACKEND.md). Record only actual shipped or staged changes to playable world assets, rendering, controls, UI, character, vehicles, collision, streaming behavior or other observable mechanics. Each new entry must identify status (staged, deployed, runtime verified, owner accepted), actual affected locations/mechanics and reproducible smoke steps where applicable. Backend-only work must be explicitly labeled, never described as a new visual fix.
 
+## [0.1.171-alpha] — 2026-12-16 (R249)
+
+- Staged Pocket Dimension title entry, independent 3D workspace, primitive creation, orbit/pan/zoom, selection, numerical transforms and materials, undo/redo, save/reopen and local asset-library reuse.
+- Full integrated and browser validation pending. Local sandbox is not authenticated admin publication; Earth placement, collision/physics simulation, arbitrary mesh editing and durable server storage remain planned. R248 terrain acceptance remains open.
+
+[Engineering audit](10-99/knowledge/project_engineering_reference/artifacts/r249-pocket-dimension.md)
+
 ## [0.1.170-alpha] — 2026-12-16 (R248)
 
 - Engineering candidate: inspect residual grass-to-coping notches, underwater soil protrusions, and bridge approaches in the same recording route. Compare exact HUD versions.

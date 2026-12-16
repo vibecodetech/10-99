@@ -1,5 +1,13 @@
 # 10-99 game changelog
 
+## [0.1.171-alpha] — 2026-12-16
+
+- R249 adds a validated local metric workspace schema, revisioned browser-local saves, immutable local asset-library snapshots, portable JSON and GLB export without modifying Earth construction.
+- Staged Pocket Dimension title entry, independent 3D workspace, primitive creation, orbit/pan/zoom, selection, numerical transforms and materials, undo/redo, save/reopen and local asset-library reuse.
+- Full integrated and browser validation pending. Local sandbox is not authenticated admin publication; Earth placement, collision/physics simulation, arbitrary mesh editing and durable server storage remain planned. R248 terrain acceptance remains open.
+
+[Engineering audit](10-99/knowledge/project_engineering_reference/artifacts/r249-pocket-dimension.md)
+
 ## [0.1.170-alpha] — 2026-12-16
 
 - R248 introduces finite-ring intersection discovery and shared-edge partitioning before the existing terrain label transition pass; real channel footprint corners use the original construction metric rather than approximate tangent rotation.
