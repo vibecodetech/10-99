@@ -1,4 +1,5 @@
 /**
+ * R248 terrainBreaklineTopology.ts partitions finite edge intersections before sampled classification; full constrained interior triangulation remains open. See r248-breakline-audit.md.
  * R247 uses terrainTransitionPrecision.ts to resolve finite-feature edge brackets to 2 mm instead of 53.6 mm; shared index and face topology retained.
  * File: src/planet/terrainBoundaryMesh.ts — conforming local terrain boundaries.
  * L3 derived mesh only. Refine edges across water, natural ground and seated
@@ -20,6 +21,8 @@
  * R237 integration and dependencies in artifacts/r237-audit.md and CHANGELOG.md.
  */
 import {BufferAttribute,BufferGeometry} from 'three';
+import {partitionTerrainBreaklines} from './terrainBreaklineTopology.ts';
+import type {BreaklineRing} from './terrainBreaklineStations.ts';
 import {terrainTransitionBracket} from './terrainTransitionPrecision.ts';
 import {subdivideBoundaries} from './terrainBoundarySubdivision.ts';
 import {MAX_MICRO_TERRAIN_VERTICES} from './microTerrainGrid.ts';
@@ -38,14 +41,15 @@ type Probe=(x:number,z:number)=>TerrainVertex;
  * base chart available for later rebuilds and independent native review. */
 export function refineTerrainBoundaries(base:BufferGeometry,frame:LocalTerrainFrame,
  initial:Uint8Array,dry:Uint8Array,probe:Probe,
- featureTouches?:(triangle:ConstraintTriangle)=>boolean):{geometry:BufferGeometry;dry:Uint8Array}{
+ featureTouches?:(triangle:ConstraintTriangle)=>boolean,
+ featureRings?:(triangle:ConstraintTriangle)=>readonly BreaklineRing[]):{geometry:BufferGeometry;dry:Uint8Array}{
  const grid=base.getAttribute('aMicroXZ'),pos=base.getAttribute('position'),color=base.getAttribute('color');
  const count=grid.count,index=base.index?.array;
  if(!index||count>MAX_MICRO_TERRAIN_VERTICES||count!==initial.length||count!==dry.length||
     pos.count!==count||color.count!==count)throw Error('Invalid terrain boundary inputs');
  // Homogeneous labels cannot rule out a narrow finite canal between vertices.
  const homogeneous=initial.every(v=>v===initial[0]);
- if(homogeneous&&!featureTouches)return {geometry:base,dry};
+ if(homogeneous&&!featureTouches&&!featureRings)return {geometry:base,dry};
  const chart:number[]=[],positions:number[]=[],colors:number[]=[],extraDry:number[]=[],faces:number[]=[];
  const labels=Array.from(initial);
  const X=(i:number)=>i<count?grid.getX(i):chart[(i-count)*2];
@@ -66,10 +70,14 @@ export function refineTerrainBoundaries(base:BufferGeometry,frame:LocalTerrainFr
 
  // Refine bends before solving the final crossings. Both production base
  // grids reach the same nominal 2.42 m spacing near sampled transitions.
- const triangles=subdivideBoundaries(index,count===65*65?2:1,labels,(a,b)=>{
+ const subdivided=subdivideBoundaries(index,count===65*65?2:1,labels,(a,b)=>{
   const x=Math.fround((X(a)+X(b))/2),z=Math.fround((Z(a)+Z(b))/2);
   return append(x,z,probe(x,z));
  },featureTouches?(a,b,c)=>featureTouches([[X(a),Z(a)],[X(b),Z(b)],[X(c),Z(c)]]):undefined);
+ // R248 geometry-driven edge partition runs before the remaining sampled
+ // label transition pass. Every incident face receives the same edge indices.
+ const triangles=featureRings?partitionTerrainBreaklines(subdivided,i=>[X(i),Z(i)],featureRings,
+  ([x,z])=>append(x,z,probe(x,z))):subdivided;
  // Preserve base identity if no actual constraints admitted a subdivision.
  if(homogeneous&&triangles===index)return {geometry:base,dry};
  const stride=labels.length;

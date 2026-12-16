@@ -1,6 +1,19 @@
 {
   "releases": [
     {
+      "version": "0.1.170-alpha",
+      "date": "2026-12-16",
+      "backend": [
+        "R248 introduces finite-ring intersection discovery and shared-edge partitioning before the existing terrain label transition pass; real channel footprint corners use the original construction metric rather than approximate tangent rotation."
+      ],
+      "frontend": [
+        "Engineering candidate: inspect residual grass-to-coping notches, underwater soil protrusions, and bridge approaches in the same recording route. Compare exact HUD versions."
+      ],
+      "limitations": [
+        "Exact isolated topology modules passed strict TypeScript and 63 synthetic configurations (478 emitted faces) plus shared-edge and invalid/remote controls. Integrated grade, archived river projection, production build, performance and owner acceptance pending. This is not yet a full constrained interior triangulator or a survey. No added concealment assets."
+      ]
+    },
+    {
       "version": "0.1.169-alpha",
       "date": "2026-12-16",
       "backend": [

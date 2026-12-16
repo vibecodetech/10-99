@@ -1,4 +1,5 @@
 /**
+ * R248 stores the original chunk metre-per-degree metric on each resolved segment; no source dimension changes.
  * R247 tidal rivers now carry exact source-vertex bank profiles; renderer and terrain share endpoints.
  * R242 resolves local deeper bed constraints from the existing resident peer grid; no source or water-stage edits.
  * R241 waterwayJunctionOpenings.ts plans compatible wet contacts using resident grid and channelRoadClearance.ts; provisional stage and width. Tests waterway-junction-openings.ts; r241-waterway-junction-audit.md.
@@ -119,6 +120,7 @@ export function resolveChannelTopology(chunk:NarcoChunkData,metersPerLat:number,
       const startAsl=waterAsl+riverOffsets[i],endAsl=waterAsl+riverOffsets[i+1];
       waterwaySegments.push({
         waterwayId: ww.id,
+        constructionMetric:{metersPerLat,metersPerLon},
         kind,
         drainEnclosure:kind==='drain'?ww.enclosure?.kind:undefined,
         a: {e: va.loc.east, s: va.loc.south, lat: va.lat, lon: va.lon, elev: va.loc.elev},

@@ -1,3 +1,7 @@
+## R248 · 0.1.170-alpha candidate · 16 December 2026 Belize
+
+R247 hosted 262/262 PASS and deployed; mixed-version owner footage shows residual precision defects. R248 adds geometry-driven multi-crossing shared-edge partition and original construction metric footprint projection. Exact isolated topology 63 configurations, 478 faces and five shared diagonal edges PASS. Integrated and owner acceptance pending; not a complete constrained interior triangulator. [Audit and dependency delta](r248-breakline-audit.md) · [Evidence](r248-evidence.txt)
+
 ## R247 · 0.1.169-alpha candidate · 16 December 2026 Belize
 
 R246 hosted deployment succeeded but owner precision inspection failed. R247 narrows finite terrain brackets, prevents same-way exterior excavation at surviving bank contact, joins compatible river sections and aligns owned waterway diagnostics. Exact isolated helper 3960 cases and one negative control PASS; integrated mesh/hosted/owner acceptance pending. [Audit and dependency delta](r247-surface-precision-audit.md) · [Evidence](r247-evidence.txt)

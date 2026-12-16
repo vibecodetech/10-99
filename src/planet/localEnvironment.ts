@@ -1,4 +1,5 @@
 /**
+ * R248 passes resident finite breakline rings to the terrain mesher using the same published mask snapshot.
  * R242 removes canal fragment discard and hidden bank-height sampling. continuousChannelTerrain.ts + localCanalMask.ts retain continuous terrain triangles; DoubleSide is inspection visibility, not a substitute for geometry. See r242-terrain-integrity-audit.md.
  * src/planet/localEnvironment.ts — Local scene residency. Routes WGS84 requests to narcoChunk3dManager.ts for earthSceneScript.ts.
  * Implemented R211. See tests/architecture-stream.ts, r211-map.md, r211-release-audit.md and CHANGELOG.md.
@@ -542,7 +543,8 @@ export class LocalEnvironment extends THREE.Group {
     const base=this.microTerrainGeo;
     const next=refineTerrainBoundaries(base,frame,labels,dryVertices,
       (x,z)=>terrainVertex(frame,x,z,sample,support),
-      visibleCanals.length?triangle=>this.canalMask.touchesBoundary(triangle):undefined);
+      visibleCanals.length?triangle=>this.canalMask.touchesBoundary(triangle):undefined,
+      visibleCanals.length?triangle=>this.canalMask.boundaryRings(triangle):undefined);
     // Build the indirect index before publishing either side. Failed BVH
     // preparation must release the detached mesh but never the reusable grid.
     try{this.physicalTerrain=new LocalTerrainSurface(next.geometry,frame,next.dry);}

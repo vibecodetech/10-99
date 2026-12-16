@@ -1,0 +1,8 @@
+R248 evidence index — 2026-12-16 America/Belize
+Original video SHA256 78f4bfc9a09c6b19fd9dce65758c709ad8da81bd99094f600744110d1cf778c6
+Annotated screenshot SHA256 ee9b9dd2612965e6f57767c47b6fcdf32475267e98859fe358253a0feb67c9b0
+Contact sheet SHA256 cb4039047a9ba3e486fe352351a53136a371f22ab6162e26618948d2688f3e73
+R247 hosted: 262/262 geometry PASS; release check 0.1.169-alpha exact 65ed5af7b2090ad923ddd4efced30cd59a1efa0b.
+R248 isolated strict tsc PASS, exact blobs 1ef5cafb5b56f3d644a8643ba0cca9aa224c0bb6 and 63b09ef462ff40262543e52b4bd10fa3f16c5a44.
+Node v22.16.0: {cases:63,faces:478}; {sharedEdges:5}; finite crossing, collinear, remote, invalid and unchanged-identity assertions PASS.
+Integrated tests NOT RUN locally; git ls-remote failed DNS. Original binary evidence remains in conversation.

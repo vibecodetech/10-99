@@ -2,6 +2,13 @@
 
 Companion to [overall release history](CHANGELOG.md) and [backend/engine changelog](CHANGELOG_BACKEND.md). Record only actual shipped or staged changes to playable world assets, rendering, controls, UI, character, vehicles, collision, streaming behavior or other observable mechanics. Each new entry must identify status (staged, deployed, runtime verified, owner accepted), actual affected locations/mechanics and reproducible smoke steps where applicable. Backend-only work must be explicitly labeled, never described as a new visual fix.
 
+## [0.1.170-alpha] — 2026-12-16 (R248)
+
+- Engineering candidate: inspect residual grass-to-coping notches, underwater soil protrusions, and bridge approaches in the same recording route. Compare exact HUD versions.
+- Exact isolated topology modules passed strict TypeScript and 63 synthetic configurations (478 emitted faces) plus shared-edge and invalid/remote controls. Integrated grade, archived river projection, production build, performance and owner acceptance pending. This is not yet a full constrained interior triangulator or a survey. No added concealment assets.
+
+[Engineering audit](10-99/knowledge/project_engineering_reference/artifacts/r248-breakline-audit.md)
+
 ## [0.1.169-alpha] — 2026-12-16 (R247)
 
 - Staged: inspect small bank notches, water-side soil spikes, riverbed and retaining-wall joints, and the cyan waterway boundary overlay. Repeat the R246 route with overlays disabled and enabled separately.

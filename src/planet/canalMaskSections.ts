@@ -1,4 +1,5 @@
 /**
+ * R248 projects wet and retained corners through the original chunk metric at reference height; legacy synthetic no-metric fixtures retain their former chart.
  * R247 same-way identity accompanies finite grade rings to prevent adjacent-segment exterior excavation at retained contacts.
  * R246 retainedBankTerrain.ts derives a separate finite land-contact ring from actual surviving wall spans; ocean raster unchanged. See r246-bank-contact-audit.md.
  * R242 carries finite wet stage/depth separately from dry wall grade. Mask is for ocean ownership, not terrain deletion. See r242-terrain-integrity-audit.md.
@@ -42,8 +43,19 @@ export function* canalGradeSections(segments:readonly Segment[],frame:LocalTerra
   const length=Math.hypot(b.x-a.x,b.z-a.z);
   const ux=(b.x-a.x)/length,uz=(b.z-a.z)/length;
   const cos=ux*s.ux+uz*s.uz,sin=uz*s.ux-ux*s.uz;
-  const project=(t:number,x:number,z:number):Point=>[
-   a.x+(b.x-a.x)*t+cos*x-sin*z,a.z+(b.z-a.z)*t+sin*x+cos*z];
+  // Real segments carry the same inverse angular metric as the mesh writer.
+  // Project the exact offset corner at reference height instead of rotating
+  // an approximate metre vector. Older synthetic fixtures retain their chart.
+  const metric=s.constructionMetric,corner={x:0,y:0,z:0};
+  if(metric&&(![metric.metersPerLat,metric.metersPerLon].every(Number.isFinite)||metric.metersPerLat<=0||metric.metersPerLon<=0))throw RangeError('Invalid channel construction metric');
+  const project=(t:number,x:number,z:number):Point=>{
+   if(metric){
+    frame.point(s.a.lat+(s.b.lat-s.a.lat)*t-z/metric.metersPerLat,
+     s.a.lon+(s.b.lon-s.a.lon)*t+x/metric.metersPerLon,0,corner);
+    return [corner.x,corner.z];
+   }
+   return [a.x+(b.x-a.x)*t+cos*x-sin*z,a.z+(b.z-a.z)*t+sin*x+cos*z];
+  };
   // Copy coordinates: a/b are reused projection scratch, never retained references.
   const bed={startStage:s.inlandRiver?.startAsl??s.waterY+s.curveDrop,
    endStage:s.inlandRiver?.endAsl??s.waterY+s.curveDrop,depth:channelWaterAsl(s.kind)-channelBedAsl(s.kind)};
@@ -51,10 +63,10 @@ export function* canalGradeSections(segments:readonly Segment[],frame:LocalTerra
    startTopAsl:s.bankProfile?.startTopAsl??s.bankTopAsl,endTopAsl:s.bankProfile?.endTopAsl??s.bankTopAsl});
   const join=joins.get(s);
   // At a cut use only the actual wet ribbon. Preserve square terminal ends.
-  if(!join)yield section(base);
+  if(!join&&!metric)yield section(base);
   else{
    const edge=(t:number,side:number):Point=>{
-    const offset=t===0?join.start:join.end;
+    const offset=t===0?join?.start:join?.end;
     return project(t,side*(offset?.x??s.nx*s.halfW),side*(offset?.z??s.nz*s.halfW));
    };
    yield section([edge(0,-1),edge(0,1),edge(1,1),edge(1,-1)]);

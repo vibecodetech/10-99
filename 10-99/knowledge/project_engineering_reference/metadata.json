@@ -563,11 +563,13 @@
     "artifacts/milestone-1-master-repair-register-r245.txt",
     "artifacts/r246-bank-contact-audit.md",
     "artifacts/r247-surface-precision-audit.md",
-    "artifacts/r247-evidence.txt"
+    "artifacts/r247-evidence.txt",
+    "artifacts/r248-breakline-audit.md",
+    "artifacts/r248-evidence.txt"
   ],
   "scope": "unrestricted engineering constitution, detailed technical reference and full scoped source snapshot",
   "limitations": "Static AST/literal map; native symbols/link edges and semantic runtime mapping require manual verification; whole-engine precision compliance incomplete.",
-  "current_checkpoint": "R247 0.1.169-alpha candidate on 50572ffaf10b6aff12fab1eb435f0602cdaddf93. R246 hosted success but owner precision failed. See artifacts/r247-surface-precision-audit.md and r247-evidence.txt. Full hosted and owner acceptance pending.",
+  "current_checkpoint": "R248 0.1.170-alpha candidate on 65ed5af7b2090ad923ddd4efced30cd59a1efa0b. R247 deployed 262/262; owner precision incomplete. See artifacts/r248-breakline-audit.md and r248-evidence.txt. Integrated and owner acceptance pending.",
   "target_architecture": "Native C++20 binary64 CPU reference; Vulkan FP64 compute candidate; legacy browser comparison only",
   "strict_precision_status": "FAIL_BLOCKED",
   "controlling_roadmap": "artifacts/physical-world-roadmap.md",

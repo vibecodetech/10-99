@@ -1,4 +1,5 @@
 /**
+ * R248 waterway constructionMetric is written by channelTopology.ts and consumed by canalMaskSections.ts; legacy synthetic fixtures may omit it.
  * R242 junctionFoundationDepths written by channelTopology.ts and read by chunkChannelGeometry.ts; depth in legacy ASL metres.
  * R241 waterwayJunctionBreaks: channelTopology.ts writes; channelBankSections.ts, chunkChannelGeometry.ts, canalBankCutFace.ts, canalTerminalGeometry.ts read. See r241-waterway-junction-audit.md.
  * 10-99 System B — Infrastructure Corridor Topology Types and Shared Metric Math
@@ -189,6 +190,8 @@ export interface ResolvedWaterwaySegment {
   nz: number;
   halfW: number;
   waterY: number;
+  /** R248 original construction metric; inverse WGS84 offsets for terrain contact. */
+  constructionMetric?:Readonly<{metersPerLat:number;metersPerLon:number}>;
   /** Elevated channel endpoints (legacy field name); coastal ribbon otherwise. */
   inlandRiver?:{startWaterY:number;endWaterY:number;startAsl:number;endAsl:number};
   /** Shared elevated and canal bank heights via channelTopology.ts (R233, tests/canal-bank-seams.ts, r233-audit.md); legacy flat segment fixtures omit this. */

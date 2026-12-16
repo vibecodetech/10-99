@@ -1,4 +1,5 @@
 /**
+ * R248 publishes finite ring discovery to localCanalMask.ts; existing boolean query retains early termination. See r248-breakline-audit.md.
  * R247 prevents an incident same-way segment's exterior fade cutting through retained land contact. True wet containment and other ways are not suppressed.
  * R246 retained contact suppresses only its own exterior bed fade; wet union remains authoritative. Separate contact boundary participates in refinement. See r246-bank-contact-audit.md.
  * R245 bedAt returns the maximum unitless source influence over finite ribbons.
@@ -93,6 +94,11 @@ export class CanalTerrainGradeField{
   * A polygon may occur in several buckets; test each section once per triangle.
   * The bounded patch index makes an empty or remote constraint a cheap rejection. */
  touchesBoundary(t:ConstraintTriangle):boolean{
+  return !this.boundaryRings(t).next().done;
+ }
+ /** Yield actual finite rings from the same resident index. The raster-only
+  * bank ring also remains a discovery constraint for older callers. */
+ *boundaryRings(t:ConstraintTriangle):Generator<readonly CanalGradePoint[]>{
   if(!t.every(p=>p.every(Number.isFinite)))throw new RangeError('Invalid terrain constraint query');
   const limit=Math.ceil(this.halfM/CELL);
   const xs=t.map(p=>p[0]),zs=t.map(p=>p[1]);
@@ -102,10 +108,9 @@ export class CanalTerrainGradeField{
   for(let i=loX;i<=hiX;i++)for(let j=loZ;j<=hiZ;j++)for(const section of this.cells.get(`${i}_${j}`)??[]){
    if(seen.has(section))continue;
    seen.add(section);
-   if(triangleTouchesRingBoundary(t,section.ring)||
-      (section.retained&&triangleTouchesRingBoundary(t,section.retained.ring)))return true;
+   if(triangleTouchesRingBoundary(t,section.ring))yield section.ring;
+   if(section.retained&&triangleTouchesRingBoundary(t,section.retained.ring))yield section.retained.ring;
   }
-  return false;
  }
  /** Return the constructed grade at a masked chart location, or null outside
   * all finite polygons. Caller must independently enforce the actual raster. */

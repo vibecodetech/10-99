@@ -1,5 +1,13 @@
 # 10-99 game changelog
 
+## [0.1.170-alpha] — 2026-12-16
+
+- R248 introduces finite-ring intersection discovery and shared-edge partitioning before the existing terrain label transition pass; real channel footprint corners use the original construction metric rather than approximate tangent rotation.
+- Engineering candidate: inspect residual grass-to-coping notches, underwater soil protrusions, and bridge approaches in the same recording route. Compare exact HUD versions.
+- Exact isolated topology modules passed strict TypeScript and 63 synthetic configurations (478 emitted faces) plus shared-edge and invalid/remote controls. Integrated grade, archived river projection, production build, performance and owner acceptance pending. This is not yet a full constrained interior triangulator or a survey. No added concealment assets.
+
+[Engineering audit](10-99/knowledge/project_engineering_reference/artifacts/r248-breakline-audit.md)
+
 ## [0.1.169-alpha] — 2026-12-16
 
 - R247 narrows finite-feature terrain edge brackets from 53.6 mm to 2 mm, excludes adjacent same-way exterior excavation at surviving dry contacts, and reconciles compatible river water, bed and retaining joint sections. Waterway diagnostics follow actual visible owned wet ribbons.

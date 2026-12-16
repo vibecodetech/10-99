@@ -1,4 +1,5 @@
 /**
+ * R248 exposes finite rings from the existing atomic grade snapshot, not a second mask.
  * R242 exposes continuous bed constraint for localEnvironment.ts. Texture still owns ocean exclusion, not ground visibility.
  * src/planet/localCanalMask.ts — transient L3 channel cutout publication.
  * LocalCanalMask owns a stable R8 texture and CPU field for ./localEnvironment.ts
@@ -57,6 +58,8 @@ export class LocalCanalMask{
  }
  /** Finite edge refinement uses the same published polygon index, not raster sampling. */
  touchesBoundary(triangle:ConstraintTriangle):boolean{return this.gradeField?.touchesBoundary(triangle)??false;}
+ /** Same transactional snapshot supplies actual breakline rings to the mesh. */
+ boundaryRings(triangle:ConstraintTriangle){return this.gradeField?[...this.gradeField.boundaryRings(triangle)]:[];}
  /** Only exterior dry samples may consume this compact grade constraint. */
  landTransitionAt(eastM:number,southM:number){return this.gradeField?.landTransitionAt(eastM,southM)??null;}
  dispose(){this.texture.dispose();this.pixels=null;this.gradeField=null;}

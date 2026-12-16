@@ -1,4 +1,5 @@
 /**
+ * R248 runs the same two-sided grade thresholds through the new production finite-ring prepartition; see r248-breakline-audit.md.
  * R247 additionally checks actual ground-only water-side rays at 40/70 mm inside the wet edge, outside the concrete. See r247-surface-precision-audit.md.
  * tests/retained-bank-terrain.ts — finite land contact and actual terrain ray regression.
  * Depends on node:assert, three, ../src/planet/{retainedBankTerrain,canalMaskSections,
@@ -67,7 +68,7 @@ for(const angle of [0,17,43,79]){
   const base=createMicroTerrainGrid(software),labels=new Uint8Array(base.getAttribute('aMicroXZ').count);
   const sample=(_la:number,_lo:number,x:number,z:number)=>compose(field,x,z);
   const dry=rebuildMicroTerrainGeometry(base,frame,sample,undefined,labels);
-  const next=refineTerrainBoundaries(base,frame,labels,dry,(x,z)=>terrainVertex(frame,x,z,sample),t=>field.touchesBoundary(t));
+  const next=refineTerrainBoundaries(base,frame,labels,dry,(x,z)=>terrainVertex(frame,x,z,sample),t=>field.touchesBoundary(t),t=>[...field.boundaryRings(t)]);
   const mat=new MeshBasicMaterial({side:DoubleSide}),mesh=new Mesh(next.geometry,mat);
   const ray=new Raycaster(new Vector3(),new Vector3(0,-1,0));
   for(const side of [-1,1])for(let t=-35;t<=35;t+=.5)for(const d of [.95*.48+.07,.95*.48+.2]){
