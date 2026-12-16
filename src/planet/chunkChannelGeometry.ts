@@ -1,4 +1,5 @@
 /**
+ * R242 channelFoundationTransitions.ts grades surviving foundations to connected deeper beds without reintroducing internal walls. See r242-terrain-integrity-audit.md.
  * R240/241 recovered canalBankCutFace.ts and finite wet-junction cuts, separate from road breaks; tidal river bed buffer. Consumer chunkUrbanPropsBuilder.ts. Tests canal-bank-cut-face.ts and waterway-junction-openings.ts. Candidate; r241-waterway-junction-audit.md.
  * R231 channelRibbonJoins.ts shares finite bend sections for water and bed.
  * Deterministic L3 appends to caller buffers. R233 shared wall sections via channelBankSections.ts.
@@ -31,6 +32,7 @@
  * and coping follow the same endpoint profile. Source bank stages provisional.
  * Coping tops use canalCopingSupport.ts. Side collision and native integration remain unverified.
  */
+import {foundationStations,foundationBottomAt} from './channelFoundationTransitions.ts';
 import {emitCanalBankCutFace} from './canalBankCutFace.ts';
 import {pedestrianOpenSpans} from './roadCrossingIntervals.ts';
 import {appendCopingSupport} from './canalCopingSupport.ts';
@@ -133,10 +135,17 @@ export function emitChannelGeometry(waterSegs:readonly ResolvedWaterwaySegment[]
       const center=(t:number)=>section(t).at(side*wallOff);
       // A bridge permits a submerged foundation; an open water junction does not.
       const wetCuts=seg.waterwayJunctionBreaks?.[side===1?'right':'left']??[];
+      const depths=seg.junctionFoundationDepths?.[side===1?'right':'left']??[];
       for(const [l,r] of pedestrianOpenSpans(wetCuts)){
-        const g0=bankGrade(grade,l),g1=bankGrade(grade,r);
-        emitBankPrism(bankBuf,center(l),center(r),wallW,
-          {bottom:g0.bottom,top:g0.lowerTop},{bottom:g1.bottom,top:g1.lowerTop},axes(l,r));
+        // Subdivide only the retained foundation near actual deeper contacts.
+        // Upper bank, water surface and existing road reservations are unchanged.
+        const stations=foundationStations(l,r,seg.len,depths);
+        for(let i=1;i<stations.length;i++){
+          const a=stations[i-1],b=stations[i],g0=bankGrade(grade,a),g1=bankGrade(grade,b);
+          emitBankPrism(bankBuf,center(a),center(b),wallW,
+            {bottom:foundationBottomAt(g0.bottom,a,seg.len,seg.curveDrop,depths),top:g0.lowerTop},
+            {bottom:foundationBottomAt(g1.bottom,b,seg.len,seg.curveDrop,depths),top:g1.lowerTop},axes(a,b));
+        }
       }
       // Recovered R240 lining is limited to road reservations, never wet cuts.
       emitCanalBankCutFace(bankBuf,seg,side,grade,ax,az,bx,bz);

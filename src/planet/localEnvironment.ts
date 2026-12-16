@@ -1,4 +1,5 @@
 /**
+ * R242 removes canal fragment discard and hidden bank-height sampling. continuousChannelTerrain.ts + localCanalMask.ts retain continuous terrain triangles; DoubleSide is inspection visibility, not a substitute for geometry. See r242-terrain-integrity-audit.md.
  * src/planet/localEnvironment.ts — Local scene residency. Routes WGS84 requests to narcoChunk3dManager.ts for earthSceneScript.ts.
  * Implemented R211. See tests/architecture-stream.ts, r211-map.md, r211-release-audit.md and CHANGELOG.md.
  * 10-99 System B — Local High-Detail Environment Streamer
@@ -111,7 +112,7 @@ import {createGroundDetailTexture} from './biomeGeometryFactory.ts';
 import {NarcoChunk3dManager} from './narcoChunk3dManager.ts';
 import {ChunkConstructionProfile} from './chunkConstructionProfile.ts';
 import {LocalCanalMask} from './localCanalMask.ts';
-import {canalGradeSample} from './canalTerrainGrade.ts';
+import {continuousChannelSample} from './continuousChannelTerrain.ts';
 import {bankTransitionSample} from './terrainBankTransition.ts';
 import {LocalTerrainSurface} from './localTerrainSurface.ts';
 import {LocalTerrainFrame} from './localTerrainFrame.ts';
@@ -192,7 +193,8 @@ export class LocalEnvironment extends THREE.Group {
       map: this.groundDetailTex,
       roughness: 0.88,
       metalness: 0.04,
-      side: THREE.FrontSide,
+      // Keep the same continuous terrain surface visible from below during free flight.
+      side: THREE.DoubleSide,
     });
     this.microTerrainMat.onBeforeCompile = (shader) => {
       shader.uniforms.uCanalMask={value:this.canalMask.texture};
@@ -217,13 +219,14 @@ export class LocalEnvironment extends THREE.Group {
           `#include <clipping_planes_fragment>
            float microDist = length(vMicroXZ);
            if (microDist > uPatchClip) discard;
-           vec2 canalUv=vMicroXZ/${(PATCH_HALF_SIZE_M*2).toFixed(1)}+vec2(0.5);
-           if(texture2D(uCanalMask,canalUv).r>0.5) discard;`
+           // The channel mask is deliberately not a terrain visibility test.
+           vec2 canalUv=vMicroXZ/${(PATCH_HALF_SIZE_M*2).toFixed(1)}+vec2(0.5);`
         )
         .replace(
           '#include <color_fragment>',
           `#include <color_fragment>
-           if (uBakedBlend > 0.01) {
+           // Never drape land imagery over constructed wet beds.
+           if (uBakedBlend > 0.01 && texture2D(uCanalMask,canalUv).r<=0.5) {
              vec2 bUv = vec2(
                vMicroXZ.x / ${(PATCH_HALF_SIZE_M * 2).toFixed(1)} + 0.5,
                0.5 - vMicroXZ.y / ${(PATCH_HALF_SIZE_M * 2).toFixed(1)}
@@ -237,7 +240,7 @@ export class LocalEnvironment extends THREE.Group {
            }`
         );
     };
-    this.microTerrainMat.customProgramCacheKey = () => 'narco-micro-terrain-v5-canal-mask';
+    this.microTerrainMat.customProgramCacheKey = () => 'narco-micro-terrain-v6-continuous-bed';
 
     this.microTerrainMesh = new THREE.Mesh(this.microTerrainGeo, this.microTerrainMat);
     this.microTerrainMesh.receiveShadow = true;
@@ -509,17 +512,13 @@ export class LocalEnvironment extends THREE.Group {
     this.canalMask.rebuild(visibleCanals,frame,PATCH_HALF_SIZE_M);
     // Sample the stable chart once. Supplemental probes follow identical
     // terrain and infrastructure rules, including explicit water stages.
-    // The shader will discard these exact chart locations. Keep a continuous
-    // underlying land sheet instead of letting hidden carved vertices deform
-    // the visible bank. Refinement probes use this same sampling callback.
+    // Preserve the source excavation and every terrain triangle. A finite wet
+    // profile lowers the continuous sheet beneath the constructed bed. Dry
+    // bank seating still applies, but cannot raise soil inside a wet ribbon.
     const sample=(lat:number,lon:number,x:number,z:number)=>{
-      const masked=this.canalMask.isMasked(x,z),raw=this.pipeline.sampleTerrain(lat,lon,true,masked);
-      // Source DEM may already include a trench. Reconstruct the hidden
-      // land sheet from the actual bank grade, not the carved/raw elevation.
-      if(masked)return canalGradeSample(raw,this.canalMask.requireMaskedGrade(x,z));
-      // Exterior transition is confined to actual open bank sections and dry
-      // source samples. Ordinary infrastructure seating still runs afterwards.
-      return visibleCanals.length&&raw.isLand?bankTransitionSample(raw,this.canalMask.landTransitionAt(x,z)):raw;
+      const raw=this.pipeline.sampleTerrain(lat,lon,true);
+      const bank=visibleCanals.length&&raw.isLand?bankTransitionSample(raw,this.canalMask.landTransitionAt(x,z)):raw;
+      return continuousChannelSample(bank,this.canalMask.bedAt(x,z,bank.elevationMeters));
     };
     const support=hasInfra?(lat:number,lon:number)=>this.chunk3d.collision.queryInfrastructureSupportElev(lat,lon):undefined;
     const labels=new Uint8Array(this.microTerrainGeo.getAttribute('aMicroXZ').count);

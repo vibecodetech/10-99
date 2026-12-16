@@ -1,4 +1,5 @@
 /**
+ * R242 exposes continuous bed constraint for localEnvironment.ts. Texture still owns ocean exclusion, not ground visibility.
  * src/planet/localCanalMask.ts — transient L3 channel cutout publication.
  * LocalCanalMask owns a stable R8 texture and CPU field for ./localEnvironment.ts
  * and its ocean handoff. No hydraulic simulation, authored width or terrain edits.
@@ -42,7 +43,9 @@ export class LocalCanalMask{
   this.gradeField=grades;
   this.texture.needsUpdate=true;
  }
- /** CPU mirror of the current shader discard mask. */
+ /** Geometry constraint: never discard the underlying terrain. */
+ bedAt(eastM:number,southM:number,raw:number){return this.gradeField?.bedAt(eastM,southM,raw)??null;}
+ /** CPU mirror of the current ocean exclusion and conservative dry support mask. */
  isMasked(eastM:number,southM:number):boolean{return this.pixels?.contains(eastM,southM)??false;}
  /** Only an actual masked location may acquire a hidden land-sheet grade.
   * An unmatched covered pixel is an invalid ownership transaction, not dry land. */

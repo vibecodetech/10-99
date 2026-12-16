@@ -549,11 +549,14 @@
     "artifacts/r239-owner.webp",
     "artifacts/r239-audit.md",
     "artifacts/r239-validation-evidence.txt",
-    "artifacts/milestone-1-master-repair-register-r239.txt"
+    "artifacts/milestone-1-master-repair-register-r239.txt",
+    "artifacts/r241-waterway-junction-audit.md",
+    "artifacts/r242-terrain-integrity-audit.md",
+    "artifacts/r242-terrain-map.md"
   ],
   "scope": "unrestricted engineering constitution, detailed technical reference and full scoped source snapshot",
   "limitations": "Static AST/literal map; native symbols/link edges and semantic runtime mapping require manual verification; whole-engine precision compliance incomplete.",
-  "current_checkpoint": "R239 cumulative release 0.1.164-alpha on parent fe40c01861c020984a624f6a85427ecd88f3f885. See r239-audit.md and live release.json for deployment.",
+  "current_checkpoint": "R242 0.1.166-alpha candidate on parent b4b8ee54dc973258e06f1ada7d966816c9867b71. R241 hosted success but owner terrain integrity failed; see r242-terrain-integrity-audit.md and live release.json. Complete static inventory regeneration pending; scoped deltas R241/R242.",
   "target_architecture": "Native C++20 binary64 CPU reference; Vulkan FP64 compute candidate; legacy browser comparison only",
   "strict_precision_status": "FAIL_BLOCKED",
   "controlling_roadmap": "artifacts/physical-world-roadmap.md",

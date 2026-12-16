@@ -1,4 +1,5 @@
 /**
+ * R242 uses indexed finite wet profiles and continuousChannelTerrain.ts to retain soil beneath beds; legacy hidden grade API remains for historical regression only. See r242-terrain-integrity-audit.md.
  * File: src/planet/canalTerrainGrade.ts — finite canal land-sheet grade field.
  * L3 deterministic construction; owns transient polygon index and grade query.
  * Consumers canalMaskSections.ts (section contract), localCanalMask.ts (index),
@@ -17,6 +18,7 @@
  * r235-audit.md, r236-audit.md, tests/canal-terrain-grade.ts,
  * tests/terrain-feature-refinement.ts. No GPU acceptance.
  */
+import {BED_TRANSITION_M,channelBedConstraint,type BedProfile,type BedConstraint} from './continuousChannelTerrain.ts';
 import {triangleTouchesRingBoundary,type ConstraintTriangle} from './terrainConstraintIntersection.ts';
 import {BANK_TRANSITION_M,bankTransitionWeight,type BankGradeConstraint} from './terrainBankTransition.ts';
 export type CanalGradePoint=readonly [number,number];
@@ -25,6 +27,8 @@ export type CanalGradeSection=Readonly<{
  startTopAsl:number;endTopAsl:number;
  /** Only actual open-span retaining concrete may shape exterior dry land. */
  bank?:true;
+ /** Only actual finite wet ribbons supply a bed/stage profile. */
+ bed?:BedProfile;
 }>;
 const CELL=16;
 const SEATING_M=.08;
@@ -61,7 +65,8 @@ export class CanalTerrainGradeField{
     throw new RangeError('Invalid canal grade section');
    const xs=s.ring.map(p=>p[0]),zs=s.ring.map(p=>p[1]);
    // Limit index membership to the resident patch. Far channels add no cells.
-   const reach=this.tolerance+(s.bank?BANK_TRANSITION_M:0);
+   if(s.bed&&(![s.bed.startStage,s.bed.endStage,s.bed.depth].every(Number.isFinite)||s.bed.depth<=0))throw RangeError('Invalid channel bed profile');
+   const reach=Math.max(this.tolerance+(s.bank?BANK_TRANSITION_M:0),s.bed?BED_TRANSITION_M:0);
    const loX=Math.max(-limit,Math.floor((Math.min(...xs)-reach)/CELL));
    const hiX=Math.min(limit,Math.floor((Math.max(...xs)+reach)/CELL));
    const loZ=Math.max(-limit,Math.floor((Math.min(...zs)-reach)/CELL));
@@ -120,6 +125,23 @@ export class CanalTerrainGradeField{
    if(distance<best||grade===null||value<grade){best=distance;grade=value;}
   }
   return grade;
+ }
+ /** Reconstruct continuous ground beneath the finite union, including junctions.
+  * Choose the lowest applicable bed; wet classification comes only from a
+  * containing ribbon, not from its exterior transition. */
+ bedAt(x:number,z:number,raw:number):BedConstraint|null{
+  if(!Number.isFinite(raw))throw RangeError('Invalid raw channel terrain');
+  let elevation=raw,stage=Infinity,found=false,inside=false;
+  for(const s of this.candidates(x,z)){
+   if(!s.bed)continue;
+   const dx=s.bx-s.ax,dz=s.bz-s.az;
+   const t=clamp(((x-s.ax)*dx+(z-s.az)*dz)/(dx*dx+dz*dz),0,1);
+   const cut=channelBedConstraint(raw,s.bed,t,Math.sqrt(distanceSquared(s.ring,x,z)));
+   if(!cut)continue;
+   found=true;elevation=Math.min(elevation,cut.elevation);
+   if(cut.inside){inside=true;stage=Math.min(stage,cut.stage);}
+  }
+  return found?{elevation,stage:inside?stage:0,inside}:null;
  }
  /** Blend all open walls in reach to avoid a grade step at their bisector.
   * Keep the strongest compact envelope so duplicate support cannot extend

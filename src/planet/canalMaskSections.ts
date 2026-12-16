@@ -1,4 +1,5 @@
 /**
+ * R242 carries finite wet stage/depth separately from dry wall grade. Mask is for ocean ownership, not terrain deletion. See r242-terrain-integrity-audit.md.
  * R241 includes constructed tidal river wall coverage, not elevated natural rivers. Resident admission: chunkGpuCandidate.ts. See r241-waterway-junction-audit.md.
  * src/planet/canalMaskSections.ts — L3 terrain cutout polygon generation.
  * canalMaskSections reads ./chunkCorridorTypes.ts and ./localTerrainFrame.ts,
@@ -20,6 +21,7 @@ import type {LocalTerrainFrame} from './localTerrainFrame.ts';
 import {planChannelRibbonJoins} from './channelRibbonJoins.ts';
 import {bankSpans,planBankSections,bankSection} from './channelBankSections.ts';
 import {bankWallWidth} from './channelRoadClearance.ts';
+import {channelBedAsl,channelWaterAsl} from '../world/channelTerrainProfile.ts';
 import {canalMaskFootprint} from './canalMaskFootprint.ts';
 
 type Point=readonly [number,number];
@@ -40,7 +42,9 @@ export function* canalGradeSections(segments:readonly Segment[],frame:LocalTerra
   const project=(t:number,x:number,z:number):Point=>[
    a.x+(b.x-a.x)*t+cos*x-sin*z,a.z+(b.z-a.z)*t+sin*x+cos*z];
   // Copy coordinates: a/b are reused projection scratch, never retained references.
-  const section=(ring:readonly Point[],bank?:true):CanalGradeSection=>({ring,ax:a.x,az:a.z,bx:b.x,bz:b.z,...(bank?{bank}:{}),
+  const bed={startStage:s.inlandRiver?.startAsl??s.waterY+s.curveDrop,
+   endStage:s.inlandRiver?.endAsl??s.waterY+s.curveDrop,depth:channelWaterAsl(s.kind)-channelBedAsl(s.kind)};
+  const section=(ring:readonly Point[],bank?:true):CanalGradeSection=>({ring,ax:a.x,az:a.z,bx:b.x,bz:b.z,...(bank?{bank}:{bed}),
    startTopAsl:s.bankProfile?.startTopAsl??s.bankTopAsl,endTopAsl:s.bankProfile?.endTopAsl??s.bankTopAsl});
   const join=joins.get(s);
   // At a cut use only the actual wet ribbon. Preserve square terminal ends.

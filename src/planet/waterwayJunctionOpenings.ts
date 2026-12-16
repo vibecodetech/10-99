@@ -1,4 +1,5 @@
 /**
+ * R242 exports side-specific deeper peer bed constraints derived from the same finite junction reservations. No new wall across water. See r242-terrain-integrity-audit.md.
  * src/planet/waterwayJunctionOpenings.ts — L3 finite open-water boundary plan.
  * Owns deterministic local east/south metre rectangle clipping and station cuts.
  * Consumers: channelTopology.ts (bank reservations), chunkUrbanPropsBuilder.ts
@@ -11,6 +12,7 @@
  * inputs throw; zero-length contact cannot reserve a longitudinal span.
  * R241 candidate; see artifacts/r241-waterway-junction-audit.md, CHANGELOG.md.
  */
+import {channelBedAsl,channelWaterAsl} from '../world/channelTerrainProfile.ts';
 import {pedestrianOpenSpans} from './roadCrossingIntervals.ts';
 
 type Point={e:number;s:number};
@@ -80,6 +82,23 @@ export function channelJunctionBreaks(s:WaterwayFootprint,peers:readonly Waterwa
   if(r)right.push(r);
  }
  return {left,right,endOpen};
+}
+
+export type JunctionFoundationCut=Readonly<{lo:number;hi:number;bedAsl:number}>;
+/** Reuse the exact R241 openings. Only a deeper compatible wet peer can
+ * deepen the retained foundation on the corresponding side. */
+export function channelJunctionFoundationDepths(s:WaterwayFootprint,peers:readonly WaterwayFootprint[],wallWidth:number){
+ const left:JunctionFoundationCut[]=[],right:JunctionFoundationCut[]=[];
+ const bed=stage(s)+channelBedAsl(s.kind)-channelWaterAsl(s.kind);
+ for(const p of peers){
+  if(p===s||p.waterwayId===s.waterwayId||!openWater(p)||!compatible(s,p))continue;
+  const peerBed=stage(p)+channelBedAsl(p.kind)-channelWaterAsl(p.kind);
+  if(peerBed>=bed)continue;
+  const cuts=channelJunctionBreaks(s,[p],wallWidth);
+  for(const [lo,hi] of cuts.left)left.push({lo,hi,bedAsl:peerBed});
+  for(const [lo,hi] of cuts.right)right.push({lo,hi,bedAsl:peerBed});
+ }
+ return {left,right};
 }
 
 /** Reserve the full seawall/foundation/promenade footprint only at a mapped

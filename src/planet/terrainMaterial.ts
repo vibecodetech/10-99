@@ -1,4 +1,5 @@
 /**
+ * R242 retains terrain visibility from either side; local patch handoff remains unchanged. See r242-terrain-integrity-audit.md.
  * File: src/planet/terrainMaterial.ts — planetary terrain presentation.
  * Purpose: construct the shared terrain material and its live render uniforms.
  * Responsibilities: shader installation, physical mesh vertex color, water handoff and local cutout.
@@ -51,7 +52,8 @@ export function createTerrainMaterial():{material:THREE.MeshStandardMaterial;uni
       vertexColors: true,
       roughness: 0.88,
       metalness: 0.04,
-      side: THREE.FrontSide,
+      // Match local terrain inspection visibility without changing tile ownership.
+      side: THREE.DoubleSide,
     });
 
     material.onBeforeCompile = (shader) => {

@@ -1,4 +1,5 @@
 /**
+ * R242 resolves local deeper bed constraints from the existing resident peer grid; no source or water-stage edits.
  * R241 waterwayJunctionOpenings.ts plans compatible wet contacts using resident grid and channelRoadClearance.ts; provisional stage and width. Tests waterway-junction-openings.ts; r241-waterway-junction-audit.md.
  * R233 supplies canal vertex grades to chunkChannelGeometry.ts for shared coping.
  * See tests/canal-bank-seams.ts and r233-audit.md.
@@ -11,7 +12,7 @@
  * tests/canal-footbridge.ts, tests/canal-constraints.ts, r232-audit.md, CHANGELOG.md.
  * Implemented. Smoothed banks are estimates. Sampler failures propagate.
  */
-import {channelJunctionBreaks} from './waterwayJunctionOpenings.ts';
+import {channelJunctionBreaks,channelJunctionFoundationDepths} from './waterwayJunctionOpenings.ts';
 import {bankWallWidth} from './channelRoadClearance.ts';
 import {resolveWaterwayRail} from '../world/waterwayRailPolicy.ts';
 import {inlandRiverOffset} from '../world/inlandRiverDatum.ts';
@@ -173,7 +174,9 @@ export function resolveChannelTopology(chunk:NarcoChunkData,metersPerLat:number,
         for(const p of waterwayGrid.get(`${x}_${z}`)??[])peers.add(p);
       }
     }
-    s.waterwayJunctionBreaks=channelJunctionBreaks(s,[...peers],bankWallWidth(s));
+    const neighbours=[...peers],width=bankWallWidth(s);
+    s.waterwayJunctionBreaks=channelJunctionBreaks(s,neighbours,width);
+    s.junctionFoundationDepths=channelJunctionFoundationDepths(s,neighbours,width);
   }
 
   const findNearestWaterway = (e: number, s: number): ResolvedWaterwaySegment | null => {

@@ -1,6 +1,19 @@
 {
   "releases": [
     {
+      "version": "0.1.166-alpha",
+      "date": "2026-12-16",
+      "backend": [
+        "R242 replaces destructive channel terrain masking with finite downward bed constraints on the continuous terrain mesh. Retained foundations grade to adjoining deeper waterway beds without reintroducing transverse barriers."
+      ],
+      "frontend": [
+        "Engineering candidate: inspect river mouths and canal junctions from above and below water. Terrain must remain present without depending on walls or floor meshes to conceal missing ground."
+      ],
+      "limitations": [
+        "Exact scoped scalar modules passed 1661 local cases. Registered ground-only mesh, foundation and shader regressions, complete build, deployed runtime and owner acceptance are pending. Bed depths and local taper dimensions remain provisional."
+      ]
+    },
+    {
       "version": "0.1.165-alpha",
       "date": "2026-12-16",
       "backend": [

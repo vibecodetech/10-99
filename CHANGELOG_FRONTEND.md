@@ -2,6 +2,13 @@
 
 Companion to [overall release history](CHANGELOG.md) and [backend/engine changelog](CHANGELOG_BACKEND.md). Record only actual shipped or staged changes to playable world assets, rendering, controls, UI, character, vehicles, collision, streaming behavior or other observable mechanics. Each new entry must identify status (staged, deployed, runtime verified, owner accepted), actual affected locations/mechanics and reproducible smoke steps where applicable. Backend-only work must be explicitly labeled, never described as a new visual fix.
 
+## [0.1.166-alpha] — 2026-12-16 (R242)
+
+- Engineering candidate: inspect river mouths and canal junctions from above and below water. Terrain must remain present without depending on walls or floor meshes to conceal missing ground.
+- Exact scoped scalar modules passed 1661 local cases. Registered ground-only mesh, foundation and shader regressions, complete build, deployed runtime and owner acceptance are pending. Bed depths and local taper dimensions remain provisional.
+
+[Engineering audit](10-99/knowledge/project_engineering_reference/artifacts/r242-terrain-integrity-audit.md)
+
 ## [0.1.165-alpha] — 2026-12-16 (R240–R241)
 
 - Engineering candidate: connected river and canal openings, visible tidal beds and retained coastal support. Recheck Southern Foreshore, Carl Lindberg Rogers Street and Zietown Street.

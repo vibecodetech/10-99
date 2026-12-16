@@ -1,3 +1,7 @@
+## R242 · 0.1.166-alpha · 16 December 2026 Belize
+
+R241 deployed with 258/258 geometry suites but owner underwater inspection failed. R242 replaces destructive terrain masking with continuous soil geometry and grades retained foundations to deeper connected beds. Exact scoped modules: 1661 local assertion cases PASS; full integrated/hosted/runtime acceptance pending. No new concealment assets. [Audit](artifacts/r242-terrain-integrity-audit.md) · [Scoped dependency delta](artifacts/r242-terrain-map.md)
+
 ## R241 · 0.1.165-alpha · 16 December 2026 Belize
 
 Recovered R240 overlay (17/17 checksums) and reconstructed a shared waterway-junction candidate. Scoped helper and raw-source outlet fixture pass; full integrated validation, deployment, visual acceptance and inventory regeneration remain open. Preserve all previous repair records. [Audit and scoped dependency delta](artifacts/r241-waterway-junction-audit.md)

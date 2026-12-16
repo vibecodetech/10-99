@@ -1,4 +1,5 @@
 /**
+ * R242 junctionFoundationDepths written by channelTopology.ts and read by chunkChannelGeometry.ts; depth in legacy ASL metres.
  * R241 waterwayJunctionBreaks: channelTopology.ts writes; channelBankSections.ts, chunkChannelGeometry.ts, canalBankCutFace.ts, canalTerminalGeometry.ts read. See r241-waterway-junction-audit.md.
  * 10-99 System B — Infrastructure Corridor Topology Types and Shared Metric Math
  *
@@ -201,6 +202,8 @@ export interface ResolvedWaterwaySegment {
   bankBreaks?:{left:Array<[number,number]>;right:Array<[number,number]>};
   /** R241: finite compatible wet-footprint cuts, separate from road reservations. */
   waterwayJunctionBreaks?:{left:Array<[number,number]>;right:Array<[number,number]>;endOpen:boolean};
+  /** R242 adjacent deeper bed, only for retained foundation ends. */
+  junctionFoundationDepths?:{left:readonly import('./waterwayJunctionOpenings.ts').JunctionFoundationCut[];right:readonly import('./waterwayJunctionOpenings.ts').JunctionFoundationCut[]};
   /** Normalized evidence profile; null is explicitly unresolved. */
   rail?:WaterwayRailProfile|null;
   /** Explicit source evidence; undefined is unknown, not open. */

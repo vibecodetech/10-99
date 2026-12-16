@@ -2,6 +2,13 @@
 
 Companion to [overall release history](CHANGELOG.md) and [player-visible changelog](CHANGELOG_FRONTEND.md). This ledger includes offline construction, native engine, simulation, persistence, networking and validation changes. Internal improvements do not establish visual or physical acceptance. Staged entries are not deployed.
 
+## [0.1.166-alpha] — 2026-12-16 (R242)
+
+- R242 replaces destructive channel terrain masking with finite downward bed constraints on the continuous terrain mesh. Retained foundations grade to adjoining deeper waterway beds without reintroducing transverse barriers.
+- Exact scoped scalar modules passed 1661 local cases. Registered ground-only mesh, foundation and shader regressions, complete build, deployed runtime and owner acceptance are pending. Bed depths and local taper dimensions remain provisional.
+
+[Engineering audit](10-99/knowledge/project_engineering_reference/artifacts/r242-terrain-integrity-audit.md)
+
 ## [0.1.165-alpha] — 2026-12-16 (R240–R241)
 
 - R240–R241 recover finite canal lining and introduce a shared local wet-boundary plan for coastal structures, channel banks and tidal terrain-mask admission.
