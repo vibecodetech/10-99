@@ -1,0 +1,822 @@
+R238 local evidence. Uncommitted against fe40c01861c020984a624f6a85427ecd88f3f885. All elapsed times under shared runner load.
+
+## package-final
+Pages release checks PASS: {"name":"10-99","version":"0.1.163-alpha","commit":"fe40c01861c020984a624f6a85427ecd88f3f885","branch":"engineering/smoke-remediation","worldFiles":104,"worldManifestSha256":"a1cf73202d364beb3e5824bafd7a06a698b34f42471ac67dc1dba0c5c39b4137","productionFiles":194,"largestAssetBytes":13289531}
+
+## probe
+{
+  latDeg: 17.495391368730132,
+  lonDeg: -88.18698020372851,
+  blocked: true,
+  hitKind: 'bridge_railing',
+  normalEast: 0.7740012397343705,
+  normalNorth: -0.63318408136154
+}
+
+## slidebrowser
+{'http': 200, 'title': '10-99 — Planet Earth', 'navigation_to_dom_seconds': 0.633, 'navigation_to_title_seconds': 5.04}
+{'input_elapsed_seconds': 0.2559611339999037, 'limit_seconds': 30}
+45.967
+sprint False metres 3.33 states {'walk', 'run'}
+[(17.495376509894474, -88.18698348640972, 0.7700086045539078), (17.495385350112745, -88.18698218816478, 3.6652068185594677), (17.495392346646764, -88.18697937002834, 3.1618059882010523), (17.495397875837646, -88.18697465629977, 3.1626769861580364), (17.49540340540049, -88.18696994224813, 3.1627033161192633)]
+sprint True metres 5.66 states {'sprint'}
+[(17.495412428098515, -88.1869622502358, 5.732519352902176), (17.495422556142326, -88.18695361589629, 5.810121166974222), (17.495422556142326, -88.18695361589629, 5.810121166974222), (17.495442879996148, -88.18693628944538, 5.812535495074616)]
+PASS
+
+## check238
+Wrote 10-99/knowledge/project_engineering_reference/artifacts/generated-file-map.md for 1064 authored files.
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> 10-99@0.1.163-alpha lint
+> tsc --noEmit
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> 10-99@0.1.163-alpha test:unit
+> node tests/knowledge-paths.mjs && node tests/release-notes.mjs && node tests/release-ledgers.mjs && node tests/release-heading-admission.mjs && node --import tsx tests/building-footprint-index.ts && node tests/release-identity.mjs && node --import tsx tests/fixed-step-clock.ts && node --import tsx tests/building-envelope.ts && node --import tsx tests/waterway-dimensions.ts && node tests/building-height.mjs && node --import tsx tests/artifact-integrity.ts && node --import tsx tests/surface-parity.ts && node --import tsx tests/chunk-ram-cache.ts && node --import tsx tests/spawn-preparation.ts && node --import tsx tests/deferred-chunk-mirror.ts && node tests/building-storey-plan.mjs && node --import tsx tests/ocean-patch-topology.ts && node --import tsx tests/ocean-patch-material.ts && node --import tsx tests/ocean-patch-footprint.ts && node --import tsx tests/ocean-patch-shader.ts && node --import tsx tests/mapped-water-handoff.ts && node --import tsx tests/deck-grade-clip.ts
+
+Knowledge path PASS: 8 rejection controls, 3 positive controls
+RELEASE NOTES PASS: 27 negative controls, 4 positive controls, actual baked version
+Release ledger PASS: 15 rejection controls, 2 positive controls
+R151 heading admission PASS: 34 rejection assertions, 4 positive assertions
+Indexed building overlap predicate parity PASS
+Release identity regression PASS
+Fixed-step scheduling regression passed
+Building envelope tests passed
+LEVEL_ENVELOPE {"levels":1,"nominal":3.15,"beforeWallPerStorey":2.65,"afterWallPerStorey":3.15,"afterTotal":6.05}
+LEVEL_ENVELOPE {"levels":2,"nominal":3.15,"beforeWallPerStorey":2.65,"afterWallPerStorey":3.15,"afterTotal":9.2}
+LEVEL_ENVELOPE {"levels":6,"nominal":3.55,"beforeWallPerStorey":3.2433333333333336,"afterWallPerStorey":3.5499999999999994,"afterTotal":22.239999999999995}
+LEVEL_ENVELOPE {"levels":12,"nominal":3.55,"beforeWallPerStorey":3.3216666666666668,"afterWallPerStorey":3.5499999999999994,"afterTotal":43.53999999999999}
+R31 inferred integer-storey height and measured envelope controls PASS
+BUILDING_HEIGHT_EVIDENCE_PASS {"consistent":600,"ambiguousCount":2100,"retained":600,"legacyFailureControls":3,"measuredControls":3}
+Waterway dimensions verified
+Building height provenance, units and independent storeys verified
+Artifact integrity positive and negative controls passed
+Surface parity positive and negative controls passed
+R105 physical demand stage PASS: reservations, abandonment, competing publication, capacity and flush
+World IndexedDB upgrade blocked; using verified network artifacts
+Chunk RAM/sector cache race, demand, capacity, cooldown, hidden GPU queries and IndexedDB events PASS
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":2,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"load","reason":"superseded","generation":1,"chunkCount":1,"elapsedMs":6}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":2,"chunkCount":1,"elapsedMs":3}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":2,"chunkCount":1,"elapsedMs":8}
+SPAWN_PREPARATION_PHASE {"event":"construct_end","phase":"construct","reason":"none","generation":2,"chunkCount":1,"elapsedMs":8}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":3,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"failure","phase":"load","reason":"chunk_unavailable","generation":3,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_FAILURE {"reason":"chunk_unavailable","failedId":"bad","pendingIds":["bad"],"timeoutMs":80}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":4,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"reserve","reason":"superseded","generation":4,"chunkCount":1,"elapsedMs":10}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":6,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"failure","phase":"load","reason":"deadline","generation":6,"chunkCount":1,"elapsedMs":83}
+SPAWN_PREPARATION_FAILURE {"reason":"deadline","failedId":null,"pendingIds":["timeout"],"timeoutMs":80}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":2,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"failure","phase":"load","reason":"chunk_unavailable","generation":1,"chunkCount":2,"elapsedMs":1}
+SPAWN_PREPARATION_FAILURE {"reason":"chunk_unavailable","failedId":"failed","pendingIds":["failed","hung"],"timeoutMs":1000}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":7,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"reserve","reason":"superseded","generation":7,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":9,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":9,"chunkCount":1,"elapsedMs":3}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":9,"chunkCount":1,"elapsedMs":12}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"construct","reason":"superseded","generation":9,"chunkCount":1,"elapsedMs":12}
+Spawn reservation, cancellation, timeout and ready-only construction PASS
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":2,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":3,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"reserve","reason":"superseded","generation":2,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"reserve","reason":"superseded","generation":1,"chunkCount":1,"elapsedMs":6}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":3,"chunkCount":1,"elapsedMs":6}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":3,"chunkCount":1,"elapsedMs":8}
+SPAWN_PREPARATION_PHASE {"event":"construct_end","phase":"construct","reason":"none","generation":3,"chunkCount":1,"elapsedMs":8}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":1,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":1,"chunkCount":1,"elapsedMs":4}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"construct","reason":"superseded","generation":1,"chunkCount":1,"elapsedMs":4}
+R103 reentrant release ownership PASS
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":1,"chunkCount":1,"elapsedMs":3}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":3,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":3,"chunkCount":1,"elapsedMs":3}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":3,"chunkCount":1,"elapsedMs":4}
+SPAWN_PREPARATION_PHASE {"event":"construct_end","phase":"construct","reason":"none","generation":3,"chunkCount":1,"elapsedMs":4}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":4,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":4,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":5,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":5,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":5,"chunkCount":1,"elapsedMs":4}
+SPAWN_PREPARATION_PHASE {"event":"construct_end","phase":"construct","reason":"none","generation":5,"chunkCount":1,"elapsedMs":4}
+R103 actor authorization PASS: microtask retirement, one-use claim and generation replacement
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":1,"chunkCount":1,"elapsedMs":4}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"load","reason":"superseded","generation":1,"chunkCount":1,"elapsedMs":5}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":3,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":3,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":4,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":4,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":4,"chunkCount":1,"elapsedMs":3}
+SPAWN_PREPARATION_PHASE {"event":"construct_end","phase":"construct","reason":"none","generation":4,"chunkCount":1,"elapsedMs":3}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":5,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":5,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"load","reason":"superseded","generation":5,"chunkCount":1,"elapsedMs":3}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":6,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":6,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":6,"chunkCount":1,"elapsedMs":3}
+SPAWN_PREPARATION_PHASE {"event":"failure","phase":"construct","reason":"exception","generation":6,"chunkCount":1,"elapsedMs":3}
+Destination construction failed Error: fixture construction failed
+    at Object.construct (<checkout>/tests/spawn-preparation.ts:114:81)
+    at Object.claim (<checkout>/src/planet/spawnPreparation.ts:195:16)
+    at <anonymous> (<checkout>/tests/spawn-preparation.ts:115:26)
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":7,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":7,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":7,"chunkCount":1,"elapsedMs":3}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":1,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"failure","phase":"load","reason":"deadline","generation":1,"chunkCount":1,"elapsedMs":43}
+R104 destination publication boundary PASS: live lease, discard, replacement, vehicle exclusion, exception and expiry
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":1,"chunkCount":1,"elapsedMs":1}
+SPAWN_PREPARATION_PHASE {"event":"failure","phase":"load","reason":"deadline","generation":1,"chunkCount":1,"elapsedMs":203}
+R105 monotonic permit expiry PASS under blocked timer delivery
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"failure","phase":"load","reason":"deadline","generation":1,"chunkCount":1,"elapsedMs":182}
+SPAWN_PREPARATION_FAILURE {"reason":"deadline","failedId":null,"pendingIds":[],"timeoutMs":100}
+R105 monotonic load deadline PASS under blocked timer delivery
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":1,"chunkCount":1,"elapsedMs":4}
+SPAWN_PREPARATION_PHASE {"event":"cancelled","phase":"load","reason":"superseded","generation":1,"chunkCount":1,"elapsedMs":6}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":3,"chunkCount":1,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":3,"chunkCount":1,"elapsedMs":2}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":3,"chunkCount":1,"elapsedMs":3}
+SPAWN_PREPARATION_PHASE {"event":"construct_end","phase":"construct","reason":"none","generation":3,"chunkCount":1,"elapsedMs":4}
+R104 production ChunkRamCache integration PASS: actor demand, pinned unclaimed destination, discard eviction and claimed demand
+{"status":"PASS","reads":64,"residentLimit":3,"mirrorLimit":3,"initialStarts":3,"initialDenials":61,"flushes":20,"flushDenials":20,"settlementRecovery":true,"staleDispatchChecks":2,"failureControls":4,"verifiedReadIndependence":true}
+Building storey plan regression PASS
+PASS 15890 nondegenerate upward triangles; 5 rejected dimensions
+Ocean patch standard material CPU contract PASS
+Ocean mapped medium and retirement integration PASS
+PASS 1040 polygon edge probes; 19 rejected cases; 3 retirement cases; first ring pitch <0.24 m
+PASS 23 production footprint admission controls
+PASS 8 source composition controls; 12 missing or duplicate anchors rejected
+PASS 10 mapped-medium source controls; 5 rim geometry controls (CPU only)
+Mapped water handoff PASS: 58 controls, 10 rejected inputs
+PASS deck overlap, grade separation, sloped residual, finish, paint and ground path controls
+PASS foreign deck exclusion and sole physical ownership
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> 10-99@0.1.163-alpha test:world
+> node scripts/validateWorldArtifacts.mjs
+
+Verified packaged world: 6 artifact files, 5382 chunk records; failures=0
+R238_SLIDE_PASS {"travelled":5.175882389288069,"checks":24}
+PLAYER_FLIGHT_ACTOR_ASCENT {"steps":936,"simulatedSeconds":15.6,"altitudeM":100051.21527176909}
+Playable character flight: bounded velocity, actual body takeoff/hover, gravity return and spawn reset PASS
+Horizontal contact evidence PASS
+FINITE_BARRIER_SWEEP_PASS {"caps":240,"seams":60,"negative":300,"above":240,"inactive":60,"stopChecks":300,"sideExits":240,"capOverlap":240}
+GRADED_BARRIER_SWEEP {"tally":{"risingTop":120,"fallingBase":120,"sill":24,"clearLow":120,"clearOverhead":120,"clearOffset":120,"reverse":120,"stopChecks":240},"failures":{}}
+GRADED_BARRIER_BOUNDARY_PASS {"singleton":6,"split":6,"invalid":4}
+FINITE_BARRIER_RADIUS_COVERAGE {"tally":{"long":60,"stationary":60,"short":60,"above":60,"clear":60,"stop":60},"failures":{}}
+ORDERED_BARRIER_ENTRY {"tally":{"earliest":480,"stop":480,"order":480,"farOnly":120,"above":120,"clear":120,"normal":480},"failures":{}}
+INITIAL_OVERLAP_ORDER {"overlap":120,"retreat":120,"failures":{}}
+ORDERED_BARRIER_TIE_THICKNESS_PASS {"ties":12,"thickness":24}
+Legacy ray 6.750148112885654 independent legacy vertex error (m) 2.8030688297621946
+Geodetic bridge triangle samples 376 maximum delta metres 0.00009452458471059799 centerline movement steps 3062
+
+## slidebuild
+vite v8.4.0 building client environment for production...
+transforming...
+✓ 846 modules transformed.
+
+(!) outDir /workspace/scratch/b12c332b31e5/slide-dist is not inside project root and will not be emptied.
+Use --emptyOutDir to override.
+
+rendering chunks...
+computing gzip size...
+../slide-dist/index.html                                            2.02 kB │ gzip:     0.77 kB
+../slide-dist/assets/worker-_Lh8Vt-i.js                            41.90 kB
+../slide-dist/assets/basis_transcoder-o4Hde_L7.js                  57.52 kB
+../slide-dist/assets/draco_wasm_wrapper-fZCQGLGb.js                58.45 kB
+../slide-dist/assets/draco_wasm_wrapper-DxJM36Ib.js                58.76 kB
+../slide-dist/assets/draco_decoder-Z1_iN-Ht.wasm                  192.42 kB │ gzip:    64.11 kB
+../slide-dist/assets/draco_decoder-C32yEggz.wasm                  285.74 kB │ gzip:    89.66 kB
+../slide-dist/assets/basis_transcoder-VXdx5NbI.wasm               527.33 kB │ gzip:   248.94 kB
+../slide-dist/assets/draco_decoder-fzg4nYZr.js                    719.41 kB
+../slide-dist/assets/architecture.worker-C0Hw7eci.js           12,408.01 kB
+../slide-dist/assets/index-sRB6vUCj.css                            24.95 kB │ gzip:     5.11 kB
+../slide-dist/assets/PanelMaterialFactory2-B7Bsnbpv.js              0.07 kB │ gzip:     0.09 kB
+../slide-dist/assets/WebGPUDirectCompositor-ovsG29w4.js             0.07 kB │ gzip:     0.07 kB
+../slide-dist/assets/three.webgpu-rxEsfmae.js                       0.12 kB │ gzip:     0.12 kB
+../slide-dist/assets/SimulatorLightingEvents-Bs7HI1wS.js            0.29 kB │ gzip:     0.17 kB
+../slide-dist/assets/WebGPUDirectCompositor2-8_fkKKxy.js            0.47 kB │ gzip:     0.32 kB
+../slide-dist/assets/Pass-CfzI1Ggq.js                               0.69 kB │ gzip:     0.40 kB
+../slide-dist/assets/SimulatorDepthWebGPURenderer-DWoNpGKy.js       0.70 kB │ gzip:     0.44 kB
+../slide-dist/assets/rolldown-runtime-BLXQ4ufn.js                   0.77 kB │ gzip:     0.44 kB
+../slide-dist/assets/DayNightCycleWebGPU-CHb6Jfc3.js                0.78 kB │ gzip:     0.46 kB
+../slide-dist/assets/WebGPUOcclusionUtils-DT-MLYra.js               0.82 kB │ gzip:     0.51 kB
+../slide-dist/assets/ThreeDisposal-ByyJ91mK.js                      0.91 kB │ gzip:     0.42 kB
+../slide-dist/assets/ReticleWebGPUMaterial-DLuVHdoa.js              0.99 kB │ gzip:     0.58 kB
+../slide-dist/assets/WebGLDirectCompositor-DT3s5PTP.js              1.36 kB │ gzip:     0.50 kB
+../slide-dist/assets/WebGPURenderTargetCompositor-CC_LmYQf.js       1.57 kB │ gzip:     0.59 kB
+../slide-dist/assets/preload-helper-DdBB-4Xk.js                     1.71 kB │ gzip:     0.88 kB
+../slide-dist/assets/DepthMeshWebGPUMaterial-CN8RJ73x.js            1.75 kB │ gzip:     0.96 kB
+../slide-dist/assets/UITextInput-CoFLTa0T.js                        7.89 kB │ gzip:     2.57 kB
+../slide-dist/assets/WebGPUOcclusionPass-BXzkEUhn.js                8.30 kB │ gzip:     2.33 kB
+../slide-dist/assets/WebGPUUIMaterials-CSoicDog.js                  9.76 kB │ gzip:     3.56 kB
+../slide-dist/assets/HandPoses-DaabQczj.js                         10.57 kB │ gzip:     3.45 kB
+../slide-dist/assets/three.tsl-C3HpMTm2.js                         10.79 kB │ gzip:     3.74 kB
+../slide-dist/assets/DayNightCycle-Bat8MIm_.js                     13.04 kB │ gzip:     4.78 kB
+../slide-dist/assets/EditableText-B6QvSwnB.js                      18.89 kB │ gzip:     6.64 kB
+../slide-dist/assets/BufferGeometryUtils-C1M7dFdY.js               21.22 kB │ gzip:     6.53 kB
+../slide-dist/assets/PanelMaterialFactory-Dk8kQfUd.js              22.38 kB │ gzip:     5.32 kB
+../slide-dist/assets/src-DZwQYCgv.js                               45.70 kB │ gzip:    14.49 kB
+../slide-dist/assets/MeshBVH-CxgFNnxJ.js                           46.84 kB │ gzip:    15.36 kB
+../slide-dist/assets/audio_bundle-Wa-n1mbS.js                      48.99 kB │ gzip:    16.98 kB
+../slide-dist/assets/SimulatorElements-BvLvZjhJ.js                 51.70 kB │ gzip:    15.16 kB
+../slide-dist/assets/UIKitBackend-BBYdpHTB.js                      67.20 kB │ gzip:    20.59 kB
+../slide-dist/assets/Simulator-B0YzYtOg.js                         84.19 kB │ gzip:    22.33 kB
+../slide-dist/assets/vision_bundle-CO-jHA3f.js                    134.87 kB │ gzip:    39.95 kB
+../slide-dist/assets/openai-5E6WmbtX.js                           148.56 kB │ gzip:    35.38 kB
+../slide-dist/assets/three.core-D4wqXKuy.js                       324.29 kB │ gzip:    86.18 kB
+../slide-dist/assets/three.module-qnb5gnOi.js                     352.09 kB │ gzip:    84.64 kB
+../slide-dist/assets/web-B0Byau6f.js                              399.05 kB │ gzip:    74.62 kB
+../slide-dist/assets/ModelLoader-BYhQJqss.js                      421.48 kB │ gzip:   125.95 kB
+../slide-dist/assets/three.webgpu-dA_ZCPP2.js                     677.06 kB │ gzip:   188.70 kB
+../slide-dist/assets/dist-5rlv0wEG.js                             683.42 kB │ gzip:   377.07 kB
+../slide-dist/assets/spark.module-6hoDWgdM.js                   2,695.48 kB │ gzip:   954.30 kB
+../slide-dist/assets/index-BKN3ppRZ.js                         13,290.32 kB │ gzip: 6,540.09 kB
+
+[plugin builtin:vite-reporter]
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 4.76s
+
+## all238
+255
+PASS canal-terrain-cutout 0.79
+PASS terrain-feature-refinement 0.8
+PASS canal-terrain-grade 0.92
+PASS character-barrier-slide 1.36
+PASS bank-transition-overlap 1.97
+PASS channel-ribbon-joins 1.12
+PASS canal-bank-seams 1.8
+PASS hydrology-candidate-window 1.16
+PASS mesh-quad-normal-parity 1.13
+PASS chunk-traversal 0.88
+PASS road-ownership 1.55
+PASS architecture-stream 3.57
+PASS canal-constraints 5.13
+PASS search-dedup 0.49
+PASS corridor-reconstruction 1.63
+PASS physical-corridor-surfaces 3.19
+PASS geodetic-bridge-traversal 4.8
+PASS terrain-coverage 0.74
+PASS provisional-climate 1.2
+PASS terrain-grid-topology 0.51
+PASS terrain-grid-topology-mesh 3.38
+PASS north-front-traversal 21.95
+PASS canal-footbridge 27.38
+PASS terrain-resident-victim 1.7
+PASS terrain-tile-publication 1.04
+PASS terrain-cache-coarse-reclamation 2.05
+PASS terrain-cache-admission 9.19
+PASS terrain-cache-cleanup 1.49
+PASS terrain-mutation-gate 0.32
+PASS scene-membership-publication 0.29
+PASS terrain-entry-warmup 2.87
+PASS terrain-scene-membership 2.93
+PASS bootstrap-mirror-readiness 2.88
+PASS camera-clearance 0.47
+PASS terrain-buffer-budget 0.89
+PASS terrain-physical-projection 1.82
+PASS dump-truck 1.74
+PASS north-front-truck 1.77
+PASS road-surface-parity 0.9
+PASS waterway-precedence 0.46
+PASS swing-bridge-assembly 0.51
+PASS channel-road-continuity 0.53
+PASS north-front-landing 0.55
+PASS median-drain-parity 0.66
+PASS urban-engine-continuity 3.11
+PASS downtown-scale 3.91
+PASS albert-street-evidence 3.46
+PASS urban-detail-repair 4.86
+PASS albert-frontage-repair 8.29
+PASS mesh-box-buffer-parity 0.53
+PASS prop-building-clearance-index 1.62
+PASS mesh-disk-normal-parity 0.76
+PASS reality-first 0.96
+PASS hotel-crossings 2.15
+PASS road-geometry-ownership 50.09
+PASS building-openings 1.07
+PASS horizontal-contact-evidence 0.37
+PASS building-roof-parity 0.63
+PASS layered-surface-support 0.57
+PASS collision-query-admission 0.46
+PASS building-two-storeys 1.35
+PASS direct-physical-query-admission 0.75
+PASS analytic-surface-admission 0.85
+PASS collision-index-budget 0.42
+PASS collision-index-admission 0.62
+PASS prepared-collision-ownership 0.45
+PASS building-entry-vertical-access 0.43
+PASS building-envelope-source-contract 1.17
+PASS building-entry-contact-coverage 0.34
+PASS building-entry-admission 0.89
+PASS building-entry-side-contact 0.93
+PASS building-entry-plan-contract 0.38
+PASS building-facade-directional-clearance 0.56
+PASS building-entry-admission-native 1.17
+PASS building-access-resolution 0.43
+PASS coastal-building-ground 8.32
+PASS building-foundation-skirt 0.35
+PASS building-foundation-continuity 0.81
+PASS finite-short-barrier-contact 0.92
+PASS compound-building-massing 1.62
+PASS finite-barrier-sweep 0.49
+PASS graded-barrier-sweep 0.61
+PASS finite-barrier-radius-coverage 0.48
+PASS ordered-barrier-entry 0.52
+PASS building-footprint-index 0.5
+PASS building-ridge-roofs 0.47
+PASS building-room-partitions 1.09
+PASS building-multi-storeys 1.14
+PASS north-front-real-crossing 27.26
+PASS waterway-rail-policy 0.8
+PASS building-concave-stairs 0.85
+PASS road-dimension-policy 0.6
+PASS construction-coordinate-lru 0.55
+PASS building-construction-policy 1.51
+PASS construction-elevation-dependencies 0.74
+PASS chunk-construction-profile 0.32
+PASS construction-elevation-trace 0.69
+PASS resident-asset-signature 0.42
+PASS world-metric-scale 0.34
+PASS atlas-national-scale 0.37
+PASS hydrology-metric-bounds 0.81
+PASS channel-bank-grade 0.56
+PASS planet-mesh-scale 1.0
+PASS local-physical-offsets 0.89
+PASS local-terrain-scale 1.23
+PASS micro-terrain-transaction 1.32
+PASS local-canal-mask-transaction 0.6
+PASS micro-terrain-seating 1.95
+PASS archived-local-terrain-surface 1.98
+PASS terrain-stage-eligibility 1.93
+PASS character-view-input 1.55
+PASS scene-input-routing 0.55
+PASS foliage-stage-transaction 1.21
+PASS scene-world-presentation 0.48
+PASS free-flight-stage 1.24
+PASS scene-hud-presentation 0.32
+PASS scene-simulation-routing 0.42
+PASS location-preset-initialization 0.55
+PASS atlas-travel-gate 0.36
+PASS xr-entry-request 0.3
+PASS title-destination-catalogue 1.65
+PASS scene-flight-return 0.43
+PASS ground-relative-detail 2.78
+PASS local-frame-terrain 1.57
+PASS parked-vehicle-residency 1.27
+PASS owned-buffer-ledger 0.52
+PASS local-patch-publication 2.09
+PASS chunk-replacement-transaction 1.68
+PASS hydrology-metric-scale 0.46
+PASS settlement-ground-scale 0.62
+PASS resident-building-road-context 2.09
+PASS local-terrain-surface 10.91
+PASS resident-building-access-context 2.35
+PASS inland-terrain-continuity 1.5
+PASS bridge-profile-range 0.41
+PASS terrain-water-support 1.16
+PASS elevation-binary-contract 0.39
+PASS regional-heightfield 0.5
+PASS regional-heightfield-mosaic 0.76
+PASS masked-regional-heightfield 0.73
+PASS masked-terrain-query-batch 0.74
+PASS masked-regional-heightfield-mosaic 0.5
+PASS inland-bridge-grade 2.16
+PASS geoid-vertical-datum 0.47
+PASS authenticated-terrain-range 0.62
+PASS async-geoid-normalization 0.77
+PASS http-terrain-chunks 0.58
+PASS http-terrain-range 0.67
+PASS terrain-streaming-budget 0.45
+PASS sector-pack-invalidation 0.26
+PASS world-streaming-leases 0.37
+PASS chunk-inspection-demand 0.48
+PASS terrain-antimeridian-mosaic 0.81
+PASS terrain-mixed-resolution 1.06
+PASS terrain-periodic-seam 1.02
+PASS terrain-polar-ownership 0.59
+PASS async-masked-terrain-mosaic 1.68
+PASS terrain-asset-catalogue 0.74
+PASS async-terrain-chunk-frontier 0.92
+PASS player-terrain-patch-review 0.91
+PASS cube-sphere-geodetic-contract 0.32
+PASS physical-vertical-reference 0.4
+PASS terrain-polar-bulk 1.45
+PASS terrain-atlas-query-parity 1.31
+PASS dimensional-inspection 1.25
+PASS road-surface-appearance 1.39
+PASS road-paint-junction-parity 1.32
+PASS building-ground-access 0.69
+PASS street-frontage-median 0.7
+PASS storey-mask-repair 0.51
+PASS road-grade-continuity 1.26
+PASS princess-margaret-terminal 0.8
+PASS building-compound-grade 2.04
+PASS library-concrete-frontage 1.38
+PASS player-flight-altitude 0.43
+PASS flight-camera-near 0.37
+PASS character-flight 0.9
+PASS roundabout-curves 1.48
+PASS path-curve-continuity 1.04
+PASS global-land-mask 2.98
+PASS median-boundary-continuity 0.55
+PASS adaptive-median-caps 0.55
+PASS ribbon-boundary-join 0.7
+PASS median-station-continuity 0.64
+PASS sidewalk-continuation 0.87
+PASS road-width-defaults 6.79
+PASS drain-cover-continuity 0.73
+PASS curved-road-continuation 1.24
+PASS short-median-continuity 0.85
+PASS junction-gap-surfaces 1.24
+PASS narrow-median-taper 0.81
+PASS sidewalk-corner-returns 1.31
+PASS junction-corner-apron 1.08
+PASS median-road-footprints 0.75
+PASS measured-princess-margaret 12.56
+PASS civil-ownership-repair 0.86
+PASS roundabout-approach-sidewalks 14.4
+PASS inferred-sidewalk-fragments 13.38
+PASS roundabout-approach-widths 19.62
+PASS widening-dividers 5.48
+PASS paired-median-edge-fit 4.73
+PASS curb-finish-policy 15.2
+PASS ordinary-divider-polygons 0.84
+PASS median-way-continuation 6.67
+PASS complex-divider-polygons 6.54
+PASS compact-roundabout-ownership 1.85
+PASS civil-corridor-integration 33.07
+PASS median-owner-continuation 5.5
+PASS median-turf-seams 0.76
+PASS bridge-parity 125.59
+PASS split-roundabout-ownership 3.69
+PASS median-footprint-index 0.32
+PASS paired-carriageway-paint 5.66
+PASS civil-bounded-index 0.3
+PASS median-station-partition 0.56
+PASS civil-finish-paint 1.56
+PASS building-corridor-clearance 2.36
+PASS finite-channel-ownership 0.76
+PASS recorded-dry-ground 1.68
+PASS civil-physical-footprints 0.4
+PASS median-continuity-bounds 6.22
+PASS civil-area-partition 0.46
+PASS resident-civil-crossings 0.4
+PASS civil-physical-surfaces 0.36
+PASS civil-ground-replacement 0.35
+PASS civil-roundabout-holes 0.43
+PASS civil-native-occupancy 1.02
+PASS civil-relation-planning 0.92
+PASS civil-ground-grid-partition 1.34
+PASS recorded-dry-ground-policy 0.75
+PASS building-native-entry 0.6
+PASS building-native-entry-mesh 0.77
+PASS native-crossing-ladder 0.47
+PASS covered-culvert-surface 0.51
+PASS divider-area-reconstruction 7.96
+PASS civil-reviewed-ground 3.39
+PASS native-crossing-passage 2.01
+PASS native-civil-evidence 1.89
+PASS finite-sidewalk-polygon-mesh 0.6
+PASS road-semantics 0.18
+PASS civil-source-evidence 0.13
+PASS terrain-source-detail 0.12
+PASS source-archive-admission 0.16
+PASS archived-subsurface-migration 3.93
+PASS divider-road-edge-reconstruction 12.06
+PASS civil-relations 0.1
+PASS asset-batch-publication 0.11
+PASS site-source-evidence 0.08
+PASS catalogue-json 0.6
+PASS covered-waterway-overview 0.24
+PASS osm-pbf-extraction 1.78
+PASS elevation-baker-staging 4.59
+PASS global-land-mask-source 3.26
+PASS finite-sidewalk-vehicle-cuts 9.49
+PASS native-divider-sidewalk-ownership 26.13
+failed 0
+
+## atlasresult
+{'http': 200, 'title': '10-99 — Planet Earth', 'navigation_to_dom_seconds': 1.396, 'navigation_to_title_seconds': 6.257}
+{'input_elapsed_seconds': 2.411847044999945, 'limit_seconds': 30}
+Traceback (most recent call last):
+  File "<checkout>/../atlascheck.py", line 12, in <module>
+    print(ui.observe_enter(*pos)['input_to_verified_player_seconds'])
+          ^^^^^^^^^^^^^^^^^^^^^^
+  File "<checkout>/tests/browser/game_ui.py", line 90, in observe_enter
+    expect(self.page.locator('.hud-shell')).to_have_attribute('data-app-mode','playing',timeout=90000)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/sync_api/_generated.py", line 22107, in to_have_attribute
+    self._sync(
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_sync_base.py", line 115, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_assertions.py", line 349, in to_have_attribute
+    await self._expect_impl(
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_assertions.py", line 128, in _expect_impl
+    _record_soft_or_raise(
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_assertions.py", line 60, in _record_soft_or_raise
+    raise error
+AssertionError: Locator expected to have attribute 'playing'
+Actual value: title
+Call log:
+  - Expect "to_have_attribute" with timeout 90000ms
+  - waiting for locator(".hud-shell")
+    26 × locator resolved to <div inert="" data-app-mode="title" class="hud-shell hidden">…</div>
+       - unexpected value "title"
+  - Protocol error (Runtime.callFunctionOn): Page crashed.
+
+Aria snapshot:
+- text: 10-99 v0.1.163-alpha North Front Street · Belize City · urban coastal 17.4956° N · 88.1864° W · 7.44 ft (2.27 m) ASL · idle · 0.0 mph · 16:03 UTC
+- button "STR"
+- button "MAP"
+- button "HDG"
+- button "+"
+- button "−"
+- text: Belize City · Persistent Layer 2
+- button "Info (I)"
+- text: Land 2 m ASL · 380 m
+- button "Hide Controls (H)"
+- button "3rd Person (V)"
+- text: Solar UTC
+- slider: "16.2"
+- text: 16:03
+- button "Audio On"
+- button "Belize Spawn"
+- button "Full Map (M)"
+- button "Dev Mode (F2)"
+- complementary "Developer Exploration Tools":
+  - heading "10-99 Developer Tools (F2)" [level=2]
+  - button "Close"
+  - button "Explore"
+  - button "Measure"
+  - button "World Build"
+  - button "Diag"
+  - button "Verify"
+  - heading "Camera & Flight Mode (W/A/S/D · Q/E · Shift 5x)" [level=3]
+  - button "Enable Free-Flight Camera"
+  - text: Base Flight Speed 268.4 mph
+  - slider: "2.1"
+  - text: Altitude-Adaptive Flight Speed
+  - checkbox "Altitude-Adaptive Flight Speed" [checked]
+  - heading "Coordinate Teleport (WGS84)" [level=3]
+  - text: Lat (°)
+  - textbox: "17.4958"
+  - text: Lon (°)
+  - textbox: "-88.1862"
+  - text: Alt (m)
+  - textbox: "120"
+  - text: Spawn playable character at destination
+  - checkbox "Spawn playable character at destination"
+  - button "Teleport to Coordinate"
+  - heading "Americas & Global Gazetteer (172 Internal Places)" [level=3]
+  - textbox "Search Belize, Belmopan, San Pedro, Bogota, Orbit..."
+  - button "Belize Swing Bridge (Haulover Creek) city · Belize · ~2 m ASL · Historic steel swing bridge spanning Haulover Creek 17.5°, -88.2°"
+  - button "Baron Bliss Lighthouse & Belize Sign city · Belize · ~2 m ASL · Red-and-white lighthouse, Caribbean seawall & BELIZE monument 17.5°, -88.2°"
+  - button "Belcan Flag Roundabout city · Belize · ~2 m ASL · Flag Monument roundabout, BelCan Bridge & Manuel Esquivel Overpass 17.5°, -88.2°"
+  - button "Central Bank & Downtown Belize City city · Belize · ~2 m ASL · Downtown commercial district, cathedrals & coastal seawall 17.5°, -88.2°"
+  - button "Belize City city · Belize · ~2 m ASL (Coastal) 17.5°, -88.2°"
+  - button "Belmopan capital · Belize · ~76 m ASL 17.3°, -88.8°"
+  - button "San Ignacio town · Belize · ~82 m ASL 17.2°, -89.1°"
+  - button "Santa Elena town · Belize · ~88 m ASL 17.2°, -89.1°"
+  - button "San Pedro town · Belize · ~2 m ASL (Island) 17.9°, -88.0°"
+  - button "Caye Caulker Village village · Belize · ~1 m ASL (Caye) 17.7°, -88.0°"
+  - button "Orange Walk Town town · Belize · ~14 m ASL 18.1°, -88.6°"
+  - button "Corozal Town town · Belize · ~5 m ASL (Bay) 18.4°, -88.4°"
+  - button "Dangriga town · Belize · ~3 m ASL (Coastal) 17.0°, -88.2°"
+  - button "Placencia Village village · Belize · ~2 m ASL (Peninsula) 16.5°, -88.4°"
+  - button "Hopkins Village village · Belize · ~2 m ASL (Beach) 16.9°, -88.3°"
+  - button "Punta Gorda town · Belize · ~8 m ASL (Gulf of Honduras) 16.1°, -88.8°"
+  - button "Ladyville village · Belize · ~6 m ASL 17.6°, -88.3°"
+  - button "Hattieville village · Belize · ~12 m ASL 17.5°, -88.4°"
+  - button "Burrell Boom village · Belize · ~10 m ASL 17.6°, -88.4°"
+  - button "Sarteneja Village village · Belize · ~2 m ASL (Bay) 18.4°, -88.1°"
+  - button "Benque Viejo del Carmen town · Belize · ~105 m ASL 17.1°, -89.1°"
+  - button "Independence / Mango Creek village · Belize · ~9 m ASL 16.5°, -88.4°"
+  - button "Crooked Tree Village village · Belize · ~6 m ASL (Lagoon Island) 17.8°, -88.5°"
+  - button "Gales Point Manatee village · Belize · ~2 m ASL (Peninsula) 17.2°, -88.3°"
+  - button "Monkey River Town village · Belize · ~2 m ASL (Estuary) 16.4°, -88.5°"
+  - button "Mesoamerican Barrier Reef & Blue Hole natural landmark · Belize · -2 m to -124 m (Reef & Sinkhole) 17.3°, -87.5°"
+  - button "Victoria Peak (Maya Mountains) natural landmark · Belize · ~1,120 m ASL 16.8°, -88.6°"
+  - button "Guatemala City capital · Guatemala · ~1,500 m ASL 14.6°, -90.5°"
+  - button "Antigua Guatemala town · Guatemala · ~1,530 m ASL 14.6°, -90.7°"
+  - button "Flores town · Guatemala · ~127 m ASL (Lake Island) 16.9°, -89.9°"
+  - button "Puerto Barrios city · Guatemala · ~4 m ASL (Bay of Amatique) 15.7°, -88.6°"
+  - button "Livingston village · Guatemala · ~12 m ASL (Rio Dulce) 15.8°, -88.8°"
+  - button "Quetzaltenango (Xela) city · Guatemala · ~2,333 m ASL 14.8°, -91.5°"
+  - button "San Salvador capital · El Salvador · ~658 m ASL 13.7°, -89.2°"
+  - button "La Libertad town · El Salvador · ~10 m ASL (Pacific) 13.5°, -89.3°"
+  - button "Tegucigalpa capital · Honduras · ~990 m ASL 14.1°, -87.2°"
+  - button "San Pedro Sula city · Honduras · ~83 m ASL 15.5°, -88.0°"
+  - button "La Ceiba city · Honduras · ~5 m ASL (Caribbean) 15.8°, -86.8°"
+  - button "Coxen Hole (Roatan) town · Honduras · ~6 m ASL (Island) 16.3°, -86.5°"
+  - button "Trujillo town · Honduras · ~18 m ASL (Bay) 15.9°, -86.0°"
+  - button "Managua capital · Nicaragua · ~83 m ASL 12.1°, -86.2°"
+  - button "Granada city · Nicaragua · ~60 m ASL (Lake Nicaragua) 11.9°, -86.0°"
+  - button "Leon city · Nicaragua · ~109 m ASL 12.4°, -86.9°"
+  - button "Bluefields town · Nicaragua · ~18 m ASL (Bay) 12.0°, -83.8°"
+  - button "San Juan del Sur village · Nicaragua · ~6 m ASL (Crescent Bay) 11.3°, -85.9°"
+  - button "San Jose capital · Costa Rica · ~1,172 m ASL 9.9°, -84.1°"
+  - button "Puerto Limon city · Costa Rica · ~3 m ASL (Caribbean) 10.0°, -83.0°"
+  - button "Puntarenas town · Costa Rica · ~4 m ASL (Peninsula) 10.0°, -84.8°"
+  - button "Panama City capital · Panama · ~20 m ASL (Pacific / Canal) 9.0°, -79.5°"
+  - button "Colon city · Panama · ~6 m ASL (Caribbean / Canal) 9.4°, -79.9°"
+  - button "Bocas Town town · Panama · ~2 m ASL (Isla Colon) 9.3°, -82.2°"
+  - button "Havana capital · Cuba · ~15 m ASL 23.1°, -82.4°"
+  - button "Santiago de Cuba city · Cuba · ~42 m ASL (Sierra Maestra) 20.0°, -75.8°"
+  - button "Trinidad town · Cuba · ~60 m ASL 21.8°, -80.0°"
+  - button "Kingston capital · Jamaica · ~35 m ASL (Harbor / Blue Mtns) 18.0°, -76.8°"
+  - button "Montego Bay city · Jamaica · ~12 m ASL 18.5°, -77.9°"
+  - button "Nassau capital · Bahamas · ~7 m ASL 25.0°, -77.4°"
+  - button "Santo Domingo capital · Dominican Republic · ~14 m ASL 18.5°, -69.9°"
+  - button "Punta Cana town · Dominican Republic · ~8 m ASL (Coral Coast) 18.6°, -68.4°"
+  - button "Port-au-Prince capital · Haiti · ~38 m ASL (Gulf of Gonave) 18.5°, -72.3°"
+  - button "San Juan capital · Puerto Rico · ~18 m ASL 18.5°, -66.1°"
+  - button "George Town capital · Cayman Islands · ~3 m ASL 19.3°, -81.4°"
+  - button "Bridgetown capital · Barbados · ~4 m ASL 13.1°, -59.6°"
+  - button "Port of Spain capital · Trinidad & Tobago · ~12 m ASL 10.7°, -61.5°"
+  - button "Willemstad capital · Curacao · ~5 m ASL 12.1°, -68.9°"
+  - button "Castries capital · Saint Lucia · ~5 m ASL (Sheltered Harbor) 14.0°, -61.0°"
+  - button "Mexico City capital · Mexico · ~2,240 m ASL 19.4°, -99.1°"
+  - button "Cancun city · Mexico · ~10 m ASL (Caribbean) 21.2°, -86.9°"
+  - button "Playa del Carmen city · Mexico · ~6 m ASL (Riviera Maya) 20.6°, -87.1°"
+  - button "Tulum town · Mexico · ~12 m ASL 20.2°, -87.5°"
+  - button "Chetumal city · Mexico · ~9 m ASL (Chetumal Bay) 18.5°, -88.3°"
+  - button "Merida city · Mexico · ~10 m ASL 21.0°, -89.6°"
+  - button "Campeche city · Mexico · ~8 m ASL (Gulf of Mexico) 19.8°, -90.5°"
+  - button "Veracruz city · Mexico · ~10 m ASL (Gulf of Mexico) 19.2°, -96.1°"
+  - button "Oaxaca de Juarez city · Mexico · ~1,555 m ASL 17.1°, -96.7°"
+  - button "Acapulco city · Mexico · ~18 m ASL (Pacific Bay) 16.9°, -99.8°"
+  - button "Guadalajara city · Mexico · ~1,566 m ASL 20.7°, -103.3°"
+  - button "Monterrey city · Mexico · ~540 m ASL 25.7°, -100.3°"
+  - button "Culiacan city · Mexico · ~54 m ASL 24.8°, -107.4°"
+  - button "Mazatlan city · Mexico · ~8 m ASL (Pacific) 23.2°, -106.4°"
+  - button "Tijuana city · Mexico · ~28 m ASL 32.5°, -117.0°"
+  - button "Ciudad Juarez city · Mexico · ~1,137 m ASL (Chihuahuan Desert) 31.7°, -106.4°"
+  - button "Cabo San Lucas town · Mexico · ~15 m ASL (Land End) 22.9°, -109.9°"
+  - button "Miami city · United States · ~3 m ASL (Biscayne Bay) 25.8°, -80.2°"
+  - button "Key West town · United States · ~2 m ASL (Coral Island) 24.6°, -81.8°"
+  - button "New Orleans city · United States · ~2 m ASL (Mississippi Crescent) 30.0°, -90.1°"
+  - button "Houston city · United States · ~15 m ASL 29.8°, -95.4°"
+  - button "El Paso city · United States · ~1,140 m ASL 31.8°, -106.5°"
+  - button "Los Angeles city · United States · ~89 m ASL 34.1°, -118.2°"
+  - button "San Diego city · United States · ~19 m ASL (San Diego Bay) 32.7°, -117.2°"
+  - button "San Francisco city · United States · ~16 m ASL (Peninsula Hills) 37.8°, -122.4°"
+  - button "Seattle city · United States · ~56 m ASL (Puget Sound) 47.6°, -122.3°"
+  - button "Denver city · United States · ~1,609 m ASL (Mile High) 39.7°, -105.0°"
+  - button "Chicago city · United States · ~181 m ASL (Lake Michigan) 41.9°, -87.6°"
+  - button "Washington, D.C. capital · United States · ~15 m ASL (Potomac River) 38.9°, -77.0°"
+  - button "New York City city · United States · ~10 m ASL (Harbor) 40.7°, -74.0°"
+  - button "Boston city · United States · ~14 m ASL (Boston Harbor) 42.4°, -71.1°"
+  - button "Anchorage city · United States · ~31 m ASL (Cook Inlet) 61.2°, -149.9°"
+  - button "Honolulu city · United States · ~6 m ASL (Oahu) 21.3°, -157.9°"
+  - button "Toronto city · Canada · ~76 m ASL (Lake Ontario) 43.7°, -79.4°"
+  - button "Montreal city · Canada · ~36 m ASL (St. Lawrence) 45.5°, -73.6°"
+  - button "Vancouver city · Canada · ~18 m ASL (Burrard Inlet) 49.3°, -123.1°"
+  - button "Ottawa capital · Canada · ~70 m ASL (Ottawa River) 45.4°, -75.7°"
+  - button "Halifax city · Canada · ~20 m ASL (Atlantic Harbor) 44.6°, -63.6°"
+  - button "Nuuk capital · Greenland · ~15 m ASL (Arctic Fjord) 64.2°, -51.7°"
+  - button "Bogota capital · Colombia · ~2,640 m ASL (Andean Savanna) 4.7°, -74.1°"
+  - button "Medellin city · Colombia · ~1,495 m ASL (Aburra Valley) 6.2°, -75.6°"
+  - button "Cali city · Colombia · ~1,018 m ASL 3.5°, -76.5°"
+  - button "Cartagena de Indias city · Colombia · ~3 m ASL (Caribbean) 10.4°, -75.5°"
+  - button "Barranquilla city · Colombia · ~18 m ASL (Magdalena Mouth) 11.0°, -74.8°"
+  - button "Santa Marta city · Colombia · ~6 m ASL (Sierra Nevada Coast) 11.2°, -74.2°"
+  - button "Leticia town · Colombia · ~82 m ASL (Amazon River) -4.2°, -69.9°"
+  - button "Caracas capital · Venezuela · ~900 m ASL (Avila Valley) 10.5°, -66.9°"
+  - button "Maracaibo city · Venezuela · ~6 m ASL (Lake Maracaibo) 10.6°, -71.6°"
+  - button "Quito capital · Ecuador · ~2,850 m ASL (Equator Andes) -0.2°, -78.5°"
+  - button "Guayaquil city · Ecuador · ~4 m ASL (Guayas River) -2.2°, -79.9°"
+  - button "Cuenca city · Ecuador · ~2,560 m ASL -2.9°, -79.0°"
+  - button "Lima capital · Peru · ~154 m ASL (Pacific Cliffs) -12.0°, -77.0°"
+  - button "Cusco city · Peru · ~3,399 m ASL (Andes) -13.5°, -72.0°"
+  - button "Iquitos city · Peru · ~106 m ASL (Amazon River) -3.7°, -73.3°"
+  - button "La Paz capital · Bolivia · ~3,640 m ASL (Andean Canyon) -16.5°, -68.1°"
+  - button "Santa Cruz de la Sierra city · Bolivia · ~416 m ASL (Lowlands) -17.8°, -63.2°"
+  - button "Santiago capital · Chile · ~570 m ASL (Andes Wall) -33.4°, -70.7°"
+  - button "Valparaiso city · Chile · ~15 m to 280 m ASL (Hills) -33.0°, -71.6°"
+  - button "Punta Arenas city · Chile · ~34 m ASL (Strait of Magellan) -53.2°, -70.9°"
+  - button "Buenos Aires capital · Argentina · ~25 m ASL (Rio de la Plata) -34.6°, -58.4°"
+  - button "Cordoba city · Argentina · ~390 m ASL -31.4°, -64.2°"
+  - button "Mendoza city · Argentina · ~746 m ASL (Andes Foothills) -32.9°, -68.8°"
+  - button "Ushuaia town · Argentina · ~23 m ASL (Beagle Channel) -54.8°, -68.3°"
+  - button "Montevideo capital · Uruguay · ~43 m ASL (Rio de la Plata) -34.9°, -56.2°"
+  - button "Asuncion capital · Paraguay · ~54 m ASL (Paraguay River) -25.3°, -57.6°"
+  - button "Brasilia capital · Brazil · ~1,172 m ASL (Central Plateau) -15.8°, -47.9°"
+  - button "Sao Paulo city · Brazil · ~760 m ASL -23.6°, -46.6°"
+  - button "Rio de Janeiro city · Brazil · ~11 m ASL (Guanabara Bay) -22.9°, -43.2°"
+  - button "Salvador city · Brazil · ~8 m to 70 m ASL (Bay) -13.0°, -38.5°"
+  - button "Recife city · Brazil · ~4 m ASL (Reef Bridges) -8.1°, -34.9°"
+  - button "Manaus city · Brazil · ~92 m ASL (Rio Negro / Amazon) -3.1°, -60.0°"
+  - button "Belem city · Brazil · ~10 m ASL (Amazon Estuary) -1.5°, -48.5°"
+  - button "Georgetown capital · Guyana · ~1 m ASL (Seawall) 6.8°, -58.2°"
+  - button "Paramaribo capital · Suriname · ~3 m ASL (Suriname River) 5.9°, -55.2°"
+  - button "Cayenne capital · French Guiana · ~8 m ASL (Atlantic) 4.9°, -52.3°"
+  - button "Mount Aconcagua (Andes) natural landmark · Argentina · ~6,961 m ASL -32.7°, -70.0°"
+  - button "Atacama Desert Plateau natural landmark · Chile · ~2,400 m ASL -23.9°, -69.1°"
+  - button "Lake Titicaca natural landmark · Peru / Bolivia · ~3,812 m ASL -15.8°, -69.3°"
+  - button "Iguazu Falls natural landmark · Argentina / Brazil · ~195 m ASL -25.7°, -54.4°"
+  - button "Torres del Paine (Patagonia) natural landmark · Chile · ~2,500 m ASL (Granite Spires) -50.9°, -73.4°"
+  - button "Rocky Mountains (Mount Elbert) natural landmark · United States · ~4,401 m ASL 39.1°, -106.4°"
+  - button "Grand Canyon (South Rim) natural landmark · United States · ~2,100 m Rim / 730 m River 36.1°, -112.1°"
+  - button "Denali (Alaska Range) natural landmark · United States · ~6,190 m ASL 63.1°, -151.0°"
+  - button "Mount Everest (Himalayas) natural landmark · Nepal / China · ~8,849 m ASL 28.0°, 86.9°"
+  - button "Mariana Trench (Challenger Deep) natural landmark · Pacific Ocean · ~-10,984 m (Bathymetry) 11.4°, 142.6°"
+  - button "Sahara Desert (Hoggar) natural landmark · Algeria · ~1,400 m ASL 23.3°, 5.5°"
+  - button "London capital · United Kingdom · ~15 m ASL (Thames) 51.5°, -0.1°"
+  - button "Tokyo & Mount Fuji capital · Japan · ~3,776 m ASL (Fuji) 35.4°, 138.7°"
+  - button "Paris capital · France · ~35 m ASL (Seine) 48.9°, 2.4°"
+  - button "Madrid capital · Spain · ~667 m ASL 40.4°, -3.7°"
+  - button "Berlin capital · Germany · ~34 m ASL (Spree) 52.5°, 13.4°"
+  - button "Rome capital · Italy · ~21 m ASL (Tiber) 41.9°, 12.5°"
+  - button "Istanbul city · Turkey · ~40 m ASL (Bosphorus) 41.0°, 29.0°"
+  - button "Cairo capital · Egypt · ~23 m ASL (Nile) 30.0°, 31.2°"
+  - button "Lagos city · Nigeria · ~8 m ASL (Lagoon) 6.5°, 3.4°"
+  - button "Nairobi capital · Kenya · ~1,795 m ASL -1.3°, 36.8°"
+  - button "Cape Town capital · South Africa · ~25 m ASL (Table Bay) -33.9°, 18.4°"
+  - button "Dubai city · United Arab Emirates · ~5 m ASL (Persian Gulf) 25.2°, 55.3°"
+  - button "New Delhi capital · India · ~216 m ASL 28.6°, 77.2°"
+  - button "Beijing capital · China · ~43 m ASL 39.9°, 116.4°"
+  - button "Seoul capital · South Korea · ~38 m ASL (Han River) 37.6°, 127.0°"
+  - button "Singapore capital · Singapore · ~15 m ASL (Strait) 1.3°, 103.9°"
+  - button "Sydney city · Australia · ~15 m ASL (Harbour) -33.9°, 151.2°"
+  - button "Melbourne city · Australia · ~31 m ASL (Yarra) -37.8°, 145.0°"
+  - button "Antarctic Plateau natural landmark · Antarctica · ~2,800 m Ice Sheet -82.0°, 20.0°"
+  - button "Low Earth Orbit — Americas & Caribbean orbit · Space · Orbital Curvature & Atmosphere 17.5°, -84.0°"
+
+## atlasretry
+{'http': 200, 'title': '10-99 — Planet Earth', 'navigation_to_dom_seconds': 0.595, 'navigation_to_title_seconds': 4.585}
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":1,"chunkCount":6,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":1,"chunkCount":6,"elapsedMs":8}
+{'input_elapsed_seconds': 0.25823896199995033, 'limit_seconds': 30}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":1,"chunkCount":6,"elapsedMs":10121}
+SPAWN_PREPARATION_PHASE {"event":"construct_end","phase":"construct","reason":"none","generation":1,"chunkCount":6,"elapsedMs":24682}
+28.266
+SPAWN_PREPARATION_PHASE {"event":"begin","phase":"reserve","reason":"none","generation":2,"chunkCount":8,"elapsedMs":0}
+SPAWN_PREPARATION_PHASE {"event":"load_ready","phase":"load","reason":"none","generation":2,"chunkCount":8,"elapsedMs":57}
+SPAWN_PREPARATION_PHASE {"event":"construct_begin","phase":"construct","reason":"none","generation":2,"chunkCount":8,"elapsedMs":13272}
+SPAWN_PREPARATION_PHASE {"event":"construct_end","phase":"construct","reason":"none","generation":2,"chunkCount":8,"elapsedMs":35218}
+{'query': 'BelCan Bridge', 'hits': ['BelCan Bridge\nbridge · Belize\n17.50°, -88.20°'], 'target': {'lat': 17.5028085, 'lon': -88.1973005}, 'actual': {'lat': 17.50280850000038, 'lon': -88.1973005, 'alt_m': 2.782001645634251, 'mode': 'player', 'speed_mps': 0, 'heading_deg': 8.021409131831547, 'locomotion': 'idle', 'frame_ms': 133.40000000000873, 'max_frame_ms': 42531.700000000004, 'terrain_build_ms': 9.599999999860302, 'terrain_build_count': 1, 'terrain_coverage_failures': 0, 'terrain_cache_capacity': 760, 'terrain_admission_denials': 0, 'terrain_buffer_bytes': 3785760, 'terrain_buffer_capacity_bytes': 32747820, 'terrain_peak_buffer_bytes': 3795360, 'chunk_buffers': {'stagedBytes': 0, 'residentBytes': 215418972, 'retiredBytes': 0, 'uniqueBytes': 215418972, 'peakBytes': 432994996, 'owners': 8}, 'cached_tiles': 88, 'active_tiles': 42, 'origin_shifts': 219, 'raw': '17.5028° N\n·\n88.1973° W\n·\n9.13 ft (2.78 m) ASL\n·\nidle · 0.0 mph\n·\n16:07 UTC', 'region': 'BelCan Bridge (Bridge) · Belize City · urban coastal', 'precision': 'engine telemetry'}, 'hud_deviation_m': 0.0}
+ATLAS_PASS
+
+## hosted238
+{
+  "name": "10-99",
+  "version": "0.1.163-alpha",
+  "commit": "fe40c01861c020984a624f6a85427ecd88f3f885",
+  "branch": "engineering/smoke-remediation",
+  "worldFiles": 104,
+  "worldManifestSha256": "a1cf73202d364beb3e5824bafd7a06a698b34f42471ac67dc1dba0c5c39b4137",
+  "productionFiles": 194,
+  "largestAssetBytes": 13289531
+}
+c1d243d6d01723f18b9134fb456e2cda961be41876dc38c75cecaeac5211f14f  /tmp/livejs
+c1d243d6d01723f18b9134fb456e2cda961be41876dc38c75cecaeac5211f14f  dist/assets/index-C6bG2SmY.js
+R237 Cloudflare build 96f0dea0-544e-4efd-af59-30fb0aa21fc2 succeeded at 22:41 Belize on 15 December 2026. All 254 hosted geometry checks passed. Deployment 6a2749b7-bd46-4ae2-8ac4-e41ad0b73bd1 routed 100% to version 09e4f10b-8998-491b-ba17-2c21c965b2df. The [served manifest](https://10-99.10-99.workers.dev/release.json) matched R237 and the served main JS matched the local R237 bundle byte for byte. No GitHub Actions runs returned. The R237 local core run reported 14 PASS, 8 FAIL and 9 NOT VERIFIED, including cascading browser failure. The published build still has the railing stall.
+
+R238 passed all 255 geometry and source checks in five isolated parallel workers, TypeScript, unit tests, 5,382 packaged records and production build with a large bundle warning. Map regenerated for 1,064 authored files. A concurrent Atlas retest timed out before entering player mode. Once other tests stopped, a fresh untraced R238 Chromium run passed actual BelCan Bridge selection and spawn with the same UI assertions. Eight chunks reached load readiness after 57 ms and construction finished at 35.218 s from reservation. The earlier timeout, crash, remaining destinations and owner visual approval remain open. No hosted R238 test or milestone percentage.
+
+## R237 core browser report snapshot. Separate from focused R238 rerun
+SMOKE_CASE {"name": "01_release_identity", "status": "PASS", "required": true, "detail": {"name": "10-99", "version": "0.1.163-alpha", "commit": "1da9c3c8eeb00e91702bf6a9b7eda8bc8fd369d4", "branch": "engineering/smoke-remediation", "worldFiles": 104, "worldManifestSha256": "a1cf73202d364beb3e5824bafd7a06a698b34f42471ac67dc1dba0c5c39b4137", "productionFiles": 194, "largestAssetBytes": 13289531}, "started_seconds": 0.0, "elapsed_seconds": 0.03}
+SMOKE_CASE {"name": "02_software_webgl", "status": "PASS", "required": true, "detail": {"renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)", "browser": "158.0.8127.0"}, "started_seconds": 3.24, "elapsed_seconds": 0.09}
+SMOKE_CASE {"name": "03_title_screen", "status": "PASS", "required": true, "detail": {"http": 200, "title": "10-99 \u2014 Planet Earth", "navigation_to_dom_seconds": 2.796, "navigation_to_title_seconds": 6.152}, "started_seconds": 3.43, "elapsed_seconds": 6.51}
+SMOKE_CASE {"name": "03a_title_release_version", "status": "PASS", "required": true, "detail": {"surface": "title", "version": "0.1.163-alpha"}, "started_seconds": 24.2, "elapsed_seconds": 0.12}
+SMOKE_SPAWN_PHASE {"event": "begin", "phase": "reserve", "reason": "none", "generation": 1, "chunkCount": 6, "elapsedMs": 0}
+SMOKE_CASE {"name": "04b_startup_input_latency", "status": "PASS", "required": true, "detail": {"input_elapsed_seconds": 0.49282196899997643, "limit_seconds": 30}, "started_seconds": 28.12, "elapsed_seconds": 0.69}
+SMOKE_SPAWN_PHASE {"event": "load_ready", "phase": "load", "reason": "none", "generation": 1, "chunkCount": 6, "elapsedMs": 50}
+SMOKE_SPAWN_PHASE {"event": "construct_begin", "phase": "construct", "reason": "none", "generation": 1, "chunkCount": 6, "elapsedMs": 14833}
+SMOKE_CHUNK_CONSTRUCTION_PROFILE {"outcome": "returned", "timingValid": true, "elapsedMs": 26656.5, "readyChunks": 6, "retainedChunks": 0, "builtChunks": 6, "indexedChunks": 6, "phaseMs": {"prefetch": 0.20000000001164153, "demand": 4.2999999999883585, "context": 81.20000000001164, "topology": 9686.899999999965, "signature": 1541.100000000035, "retention": 0.09999999997671694, "mesh": 12838.20000000007, "accounting": 2.699999999953434, "index": 2500.5999999999767, "attachment": 0.09999999997671694, "publication": 1, "cleanup": 0.1000000000349246}, "meshPhaseMs": {"setup": 3.0000000000582077, "roads": 8908.200000000012, "nativeGround": 0.09999999997671694, "roadProjection": 370.80000000004657, "buildings": 941.4999999999418, "buildingProjection": 922.3999999999651, "signs": 157.60000000003492, "props": 1439.2000000000698, "propProjection": 50.899999999965075, "landmarks": 4.300000000046566, "landmarkProjection": 1.099999999976717, "instances": 1.599999999976717, "support": 36.90000000008149, "finalize": 0.5999999999185093, "cleanup": 0}}
+SMOKE_SPAWN_PHASE {"event": "construct_end", "phase": "construct", "reason": "none", "generation": 1, "chunkCount": 6, "elapsedMs": 41490}
+SMOKE_CASE {"name": "04_cold_swing_bridge_spawn", "status": "PASS", "required": true, "detail": {"lat": 17.495376395072167, "lon": -88.18698350327212, "alt_m": 2.555187053046021, "mode": "player", "speed_mps": 0, "heading_deg": 8.021409131831547, "locomotion": "idle", "frame_ms": 16.60000000000582, "max_frame_ms": 30482.100000000006, "terrain_build_ms": 9.199999999953434, "terrain_build_count": 2, "terrain_coverage_failures": 0, "terrain_cache_capacity": 760, "terrain_admission_denials": 0, "terrain_buffer_bytes": 1290600, "terrain_buffer_capacity_bytes": 32747820, "terrain_peak_buffer_bytes": 1300200, "chunk_buffers": {"stagedBytes": 0, "residentBytes": 212581024, "retiredBytes": 0, "uniqueBytes": 212581024, "peakBytes": 212581024, "owners": 6}, "cached_tiles": 30, "active_tiles": 15, "origin_shifts": 145, "raw": "17.4954\u00b0 N\n\u00b7\n88.1870\u00b0 W\n\u00b7\n8.38 ft (2.56 m) ASL\n\u00b7\nidle \u00b7 0.0 mph\n\u00b7\n16:18 UTC", "region": "Swing Bridge (Bridge) \u00b7 Belize City \u00b7 urban coastal", "precision": "engine telemetry", "input_to_verified_player_seconds": 46.146, "navigation_to_verified_player_seconds": 71.041}, "started_seconds": 28.81, "elapsed_seconds": 45.65}
+SMOKE_CASE {"name": "04a_hud_release_version", "status": "PASS", "required": true, "detail": {"surface": "hud", "version": "0.1.163-alpha"}, "started_seconds": 88.46, "elapsed_seconds": 0.09}
+SMOKE_CASE {"name": "05_swing_bridge_collision", "status": "PASS", "required": true, "detail": {"diagnostics": {"Frame Rate": "4 fps \u00b7 53.30 s overload time discarded", "Frame Time": "483.2 ms \u00b7 session max 30482.1 ms", "Terrain Frontier": "0 structural frontier failures", "Terrain CPU Build": "12.4 ms \u00b7 1 tiles built", "Native terrain review": "Disabled (research only)", "Flight Distance": "\u2014", "JS Heap Memory": "68.9 MB", "Terrain Tiles": "23 active / 13 queued", "Tile Cache": "70/760 tiles \u00b7 0 deferred this frame \u00b7 2.87/31.23 MiB buffers \u00b7 chunk CPU 202.73 MiB", "Deepest Active LOD": "LOD 4", "Streamed Triangles": "22.1k", "Floating Origin": "145 shifts", "Terrain Elevation": "2.56 m ASL (Cam 3 m)", "Active Settlement": "Belize City (167 indexed)", "Data Mode": "10-99 Layer 2 Persistent World (1:1 WGS84 \u00b7 0 Ext Calls) \u00b7 Layer 2 Independent", "Active Surface": "SIDEWALK", "Road / Structure": "Swing Bridge", "Surface Width": "5.05 ft (1.54 m)", "Vis / Col Elev": "Support 2.56 m \u00b7 run Verify for mesh probe", "Collider Sync": "Collider present \u00b7 parity unverified", "Active Colliders": "68447 strips \u00b7 1156 disks \u00b7 12654 bldgs \u00b7 49898 rails \u00b7 1 culverts", "Last Resolved Contact (historical)": "bridge_railing \u00b7 barrier segment \u00b7 chunk bz_r89_c58 \u00b7 17.49537600,-88.18698300 \u00b7 foot 2.553 m \u00b7 collider 2.555\u20133.615 m ASL", "Nearest Building": "Residential Structure (30.6 m away)", "Semantic Class": "residential (OSM: yes)", "W \u00d7 D \u00d7 H / footprint": "66.20 ft (20.18 m) \u00d7 71.89 ft (21.91 m) \u00d7 11.15 ft (3.40 m) \u00b7 footprint 2512.5 sq ft \u00b7 0.0577 ac", "Floors built / represented": "0/1 constructed \u00b7 8.69 ft (2.65 m) nominal/fl", "Door Clearance": "0.00 ft (0.00 m) (Player 5.91 ft (1.80 m))", "Base / Roof ASL": "Base 2.16 m \u00b7 Roof 5.56 m", "Scale Ratio": "1.89\u00d7 human height (1:1)", "Provenance": "OSM source footprint \u00b7 height provenance unavailable \u00b7 WGS84 source-derived extents (not surveyed) \u00b7 unverified concave roof profile; bounded flat proxy; requested gabled ridge unresolved \u00b7 procedural facade \u00b7 alternate provisional physical threshold steps; surveyed access/layout unresolved \u00b7 0 levels with provisional physical room divider; detailed layout unverified \u00b7 unresolved solid envelope; no simulated doors/windows/steps \u00b7 floor grade unresolved (71 samples, 7 wet, 0 invalid) \u00b7 construction outcome: grade-unresolved"}, "local_parity": [{"title": "Local rendered infrastructure / support parity", "status": "PASS", "detail": "Measured: Mesh 2.555 m \u00b7 support 2.555 m \u00b7 delta 0.6 mm (sidewalk) | Target: Registered support and independent mesh elevation within 5 mm"}], "all_verification_rows": [{"title": "WGS84 Oblate Spheroid Scale (1:1)", "status": "PASS", "detail": "Measured: Eq 12756.274 km \u00b7 Pol 12713.505 km \u00b7 1/f=298.257 | Target: Eq 12,756.274 km \u00b7 Pol 12,713.505 km"}, {"title": "Geodetic \u2194 ECEF Round-Trip Precision", "status": "PASS", "detail": "Measured: Max error 9.31e-10 m | Target: < 1.0e-4 m across global poles & equator"}, {"title": "Real-World Geodesic Distances", "status": "PASS", "detail": "Measured: Belize\u2013Miami 1233.2 km \u00b7 NYC\u2013London 5585.2 km | Target: Belize\u2013Miami ~1,236.5 km \u00b7 NYC\u2013London ~5,585.2 km"}, {"title": "Global Topography & Bathymetry Anchors", "status": "PASS", "detail": "Measured: Everest 8783m \u00b7 Belize 2.3m \u00b7 Mariana -9880m | Target: Everest ~8,849m \u00b7 Belize coastal \u00b7 Mariana ~-10,984m"}, {"title": "Floating-Origin 32-bit GPU Stability", "status": "PASS", "detail": "Measured: Err 5.55e-8 m \u00b7 Shifts 145 | Target: < 1.0e-4 m street-level precision"}, {"title": "Radial Planetary Gravity & Hemisphere Up-Vectors", "status": "PASS", "detail": "Measured: ENU ortho 1.1e-16 \u00b7 Syd.z=-0.56 | Target: Orthonormal ENU (<1e-9), negative Z normal in S. Hemisphere"}, {"title": "Dynamic Cube-Sphere Quadtree Streaming", "status": "PASS", "detail": "Measured: 26 active \u00b7 74 cached \u00b7 max LOD 4 | Target: >= 6 active WGS84 quadtree patches streaming"}, {"title": "Americas Gazetteer & Belize Street Resolution", "status": "PASS", "detail": "Measured: 167 places \u00b7 37 Americas countries \u00b7 Spawn: Regent St | Target: >= 85 settlements/landmarks + valid Belize City street resolved"}, {"title": "Runtime External Geographical Independence", "status": "NOT VERIFIED", "detail": "Measured: 0 external geo attempts \u00b7 9 10-99 Layer 2 loads | Target: 0 external requests; browser-level network trace required for PASS"}, {"title": "10-99 Layer 2 Persistent Belize World & Binary DEM", "status": "PASS", "detail": "Measured: 5382 chunks \u00b7 38283 roads \u00b7 172421 bldgs \u00b7 2 binary DEMs | Target: READY Belize manifest, >0 chunks/roads/buildings, >=1 binary DEM"}, {"title": "Global physical terrain source coverage", "status": "NOT VERIFIED", "detail": "Measured: Natural Earth 5.1.1 coastline; global DEM incomplete; no orbital texture | Target: Measured, datum-qualified terrain and validated geometry at every LOD"}, {"title": "Local rendered infrastructure / support parity", "status": "PASS", "detail": "Measured: Mesh 2.555 m \u00b7 support 2.555 m \u00b7 delta 0.6 mm (sidewalk) | Target: Registered support and independent mesh elevation within 5 mm"}, {"title": "Regional Physical Collision Coverage", "status": "NOT VERIFIED", "detail": "Measured: 68447 strips \u00b7 12654 solid bldgs \u00b7 49898 rails | Target: Independent traversal and regional geometry verification required"}]}, "started_seconds": 100.15, "elapsed_seconds": 7.24}
+SMOKE_CASE {"name": "06_forward_movement", "status": "PASS", "required": true, "detail": {"before": {"lat": 17.495376395077926, "lon": -88.18698350327212, "alt_m": 2.55518705338568, "mode": "player", "speed_mps": 0, "heading_deg": 8.021409131831547, "locomotion": "idle", "frame_ms": 866.6000000000058, "max_frame_ms": 30482.100000000006, "terrain_build_ms": 42.40000000002328, "terrain_build_count": 1, "terrain_coverage_failures": 0, "terrain_cache_capacity": 760, "terrain_admission_denials": 0, "terrain_buffer_bytes": 3871800, "terrain_buffer_capacity_bytes": 32747820, "terrain_peak_buffer_bytes": 3881400, "chunk_buffers": {"stagedBytes": 0, "residentBytes": 212581024, "retiredBytes": 0, "uniqueBytes": 212581024, "peakBytes": 212581024, "owners": 6}, "cached_tiles": 90, "active_tiles": 31, "origin_shifts": 145, "raw": "17.4954\u00b0 N\n\u00b7\n88.1870\u00b0 W\n\u00b7\n8.38 ft (2.56 m) ASL\n\u00b7\nidle \u00b7 0.0 mph\n\u00b7\n16:18 UTC", "region": "Swing Bridge (Bridge) \u00b7 Belize City \u00b7 urban coastal", "precision": "engine telemetry"}, "after": {"lat": 17.49538996600704, "lon": -88.18698139957296, "alt_m": 2.5560848627098456, "mode": "player", "speed_mps": 3.1627040739251773, "heading_deg": 8.021409131831547, "locomotion": "run", "frame_ms": 816.6000000000058, "max_frame_ms": 30482.100000000006, "terrain_build_ms": 15.100000000093132, "terrain_build_count": 1, "terrain_coverage_failures": 0, "terrain_cache_capacity": 760, "terrain_admission_denials": 0, "terrain_buffer_bytes": 5205420, "terrain_buffer_capacity_bytes": 32747820, "terrain_peak_buffer_bytes": 5215020, "chunk_buffers": {"stagedBytes": 0, "residentBytes": 212581024, "retiredBytes": 0, "uniqueBytes": 212581024, "peakBytes": 212581024, "owners": 6}, "cached_tiles": 121, "active_tiles": 44, "origin_shifts": 145, "raw": "17.4954\u00b0 N\n\u00b7\n88.1870\u00b0 W\n\u00b7\n8.39 ft (2.56 m) ASL\n\u00b7\nrun \u00b7 7.1 mph\n\u00b7\n16:18 UTC", "region": "Swing Bridge (Bridge) \u00b7 Belize City \u00b7 urban coastal", "precision": "engine telemetry"}, "max_hud_displacement_m": 1.52, "samples": [{"lat": 17.495382635090092, "lon": -88.18698258688477, "alt_m": 2.5555975154822845, "mode": "player", "speed_mps": 3.5882696813374215, "heading_deg": 8.021409131831547, "locomotion": "run", "frame_ms": 866.6999999999971, "max_frame_ms": 30482.100000000006, "terrain_build_ms": 15, "terrain_build_count": 1, "terrain_coverage_failures": 0, "terrain_cache_capacity": 760, "terrain_admission_denials": 0, "terrain_buffer_bytes": 3914820, "terrain_buffer_capacity_bytes": 32747820, "terrain_peak_buffer_bytes": 3924420, "chunk_buffers": {"stagedBytes": 0, "residentBytes": 212581024, "retiredBytes": 0, "uniqueBytes": 212581024, "peakBytes": 212581024, "owners": 6}, "cached_tiles": 91, "active_tiles": 34, "origin_shifts": 145, "raw": "17.4954\u00b0 N\n\u00b7\n88.1870\u00b0 W\n\u00b7\n8.38 ft (2.56 m) ASL\n\u00b7\nrun \u00b7 8.0 mph\n\u00b7\n16:18 UTC", "region": "Swing Bridge (Bridge) \u00b7 Belize City \u00b7 urban coastal", "precision": "engine telemetry"}, {"lat": 17.49538996600388, "lon": -88.18698139957503, "alt_m": 2.5560848624275008, "mode": "player", "speed_mps": 3.162616984267891, "heading_deg": 8.021409131831547, "locomotion": "run", "frame_ms": 916.6000000000058, "max_frame_ms": 30482.100000000006, "terrain_build_ms": 8.70000000006985, "terrain_build_count": 1, "terrain_coverage_failures": 0, "terrain_cache_capacity": 760, "terrain_admission_denials": 0, "terrain_buffer_bytes": 4000860, "terrain_buffer_capacity_bytes": 32747820, "terrain_peak_buffer_bytes": 4010460, "chunk_buffers": {"stagedBytes": 0, "residentBytes": 212581024, "retiredBytes": 0, "uniqueBytes": 212581024, "peakBytes": 212581024, "owners": 6}, "cached_tiles": 93, "active_tiles": 34, "origin_shifts": 145, "raw": "17.4954\u00b0 N\n\u00b7\n88.1870\u00b0 W\n\u00b7\n8.39 ft (2.56 m) ASL\n\u00b7\nrun \u00b7 7.1 mph\n\u00b7\n16:18 UTC", "region": "Swing Bridge (Bridge) \u00b7 Belize City \u00b7 urban coastal", "precision": "engine telemetry"}, {"lat": 17.49538996600692, "lon": -88.18698139957304, "alt_m": 2.556084862698773, "mode": "player", "speed_mps": 3.1627014440453975, "heading_deg": 8.021409131831547, "locomotion": "run", "frame_ms": 1033.300000000003, "max_frame_ms": 30482.100000000006, "terrain_build_ms": 14.900000000023283, "terrain_build_count": 1, "terrain_coverage_failures": 0, "terrain_cache_capacity": 760, "terrain_admission_denials": 0, "terrain_buffer_bytes": 4043880, "terrain_buffer_capacity_bytes": 32747820, "terrain_peak_buffer_bytes": 4053480, "chunk_buffers": {"stagedBytes": 0, "residentBytes": 212581024, "retiredBytes": 0, "uniqueBytes": 212581024, "peakBytes": 212581024, "owners": 6}, "cached_tiles": 94, "active_tiles": 34, "origin_shifts": 145, "raw": "17.4954\u00b0 N\n\u00b7\n88.1870\u00b0 W\n\u00b7\n8.39 ft (2.56 m) ASL\n\u00b7\nrun \u00b7 7.1 mph\n\u00b7\n16:18 UTC", "region": "Swing Bridge (Bridge) \u00b7 Belize City \u00b7 urban coastal", "precision": "engine telemetry"}, {"lat": 17.49538996600704, "lon": -88.18698139957296, "alt_m": 2.5560848627098456, "mode": "player", "speed_mps": 3.1627039945096898, "heading_deg": 8.021409131831547, "locomotion": "run", "frame_ms": 900, "max_frame_ms": 30482.100000000006, "terrain_build_ms": 13.900000000023283, "terrain_build_count": 1, "terrain_coverage_failures": 0, "terrain_cache_capacity": 760, "terrain_admission_denials": 0, "terrain_buffer_bytes": 4086900, "terrain_buffer_capacity_bytes": 32747820, "terrain_peak_buffer_bytes": 4096500, "chunk_buffers": {"stagedBytes": 0, "residentBytes": 212581024, "retiredBytes": 0, "uniqueBytes": 212581024, "peakBytes": 212581024, "owners": 6}, "cached_tiles": 95, "active_tiles": 36, "origin_shifts": 145, "raw": "17.4954\u00b0 N\n\u00b7\n88.1870\u00b0 W\n\u00b7\n8.39 ft (2.56 m) ASL\n\u00b7\nrun \u00b7 7.1 mph\n\u00b7\n16:18 UTC", "region": "Swing Bridge (Bridge) \u00b7 Belize City \u00b7 urban coastal", "precision": "engine telemetry"}, {"lat": 17.49538996600704, "lon": -88.18698139957296, "alt_m": 2.5560848627098456, "mode": "player", "speed_mps": 3.1627040715270383, "heading_deg": 8.021409131831547, "locomotion": "run", "frame_ms": 949.8999999999942, "max_frame_ms": 30482.100000000006, "terrain_build_ms": 17.099999999976717, "terrain_build_count": 1, "terrain_coverage_failures": 0, "terrain_cache_capacity": 760, "terrain_admission_denials": 0, "terrain_buffer_bytes": 4129920, "terrain_buffer_capacity_bytes": 32747820, "terrain_peak_buffer_bytes": 4139520, "chunk_buffers": {"stagedBytes": 0, "residentBytes": 212581024, "retiredBytes": 0, "uniqueBytes": 212581024, "peakBytes": 212581024, "owners": 6}, "cached_tiles": 96, "active_tiles": 36, "origin_shifts": 145, "raw": "17.4954\u00b0 N\n\u00b7\n88.1870\u00b0 W\n\u00b7\n8.39 ft (2.56 m) ASL\n\u00b7\nrun \u00b7 7.1 mph\n\u00b7\n16:18 UTC", "region": "Swing Bridge (Bridge) \u00b7 Belize City \u00b7 urban coastal", "precision": "engine telemetry"}, {"lat": 17.49538996600704, "lon": -88.18698139957296, "alt_m": 2.5560848627098456, "mode": "player", "speed_mps": 3.1627040739229906, "heading_deg": 8.021409131831547, "locomotion": "run", "frame_ms": 566.6000000000058, "max_frame_ms": 30482.100000000006, "terrain_build_ms": 9.699999999953434, "terrain_build_count": 1, "terrain_coverage_failures": 0, "terrain_cache_capacity": 760, "terrain_admission_denials": 0, "terrain_buffer_bytes": 4215960, "terrain_buffer_capacity_bytes": 32747820, "terrain_peak_buffer_bytes": 4225560, "chunk_buffers": {"stagedBytes": 0, "residentBytes": 212581024, "retiredBytes": 0, "uniqueBytes": 212581024, "peakBytes": 212581024, "owners": 6}, "cached_tiles": 98, "active_tiles": 36, "origin_shifts": 145, "raw": "17.4954\u00b0 N\n\u00b7\n88.1870\u00b0 W\n\u00b7\n8.39 ft (2.56 m) ASL\n\u00b7\nrun \u00b7 7.1 mph\n\u00b7\n16:18 UTC", "region": "Swing Bridge (Bridge) \u00b7 Belize City \u00b7 urban coastal", "precision": "engine telemetry"}, {"lat": 17.49538996600704, "lon": -88.18698139957296, "alt_m": 2.5560848627098456, "mode": "player", "speed_mps": 3.162704073925112, "heading_deg": 8.021409131831547, "locomotion": "run", "frame_ms": 916.6000000000058, "max_frame_ms": 30482.100000000006, "terrain_build_ms": 18.300000000046566, "terrain_build_count": 1, "terrain_coverage_failures": 0, "terrain_cache_capacity": 760, "terrain_admission_denials": 0, "terrain_buffer_bytes": 4258980, "terrain_buffer_capacity_bytes": 32747820, "terrain_peak_buffer_bytes": 4268580, "chunk_buffers": {"stagedBytes": 0, "residentBytes": 212581024, "retiredBytes": 0, "uniqueBytes": 212581024, "peakBytes": 212581024, "owners": 6}, "cached_tiles": 99, "active_tiles": 35, "origin_shifts": 145, "raw": "17.4954\u00b0 N\n\u00b7\n88.1870\u00b0 W\n\u00b7\n8.39 ft (2.56 m) ASL\n\u00b7\nrun \u00b7 7.1 mph\n\u00b7\n16:18 UTC", "region": "Swing Bridge (Bridge) \u00b7 Belize City \u00b7 urban coastal", "precision": "engine telemetry"}, {"lat": 17.49538996600704, "lon": -88.18698139957296, "alt_m": 2.5560848627098456, "mode": "player", "speed_mps": 3.1627040739251755, "heading_deg": 8.021409131831547, "locomotion": "run", "frame_ms": 1066.699999999997, "max_frame_ms": 30482.100000000006, "terrain_build_ms": 41.40000000002328, "terrain_build_count": 1, "terrain_coverage_failures": 0, "terrain_cache_capacity": 760, "terrain_admission_denials": 0, "terrain_buffer_bytes": 4302000, "terrain_buffer_capacity_bytes": 32747820, "terrain_peak_buffer_bytes": 4311600, "chunk_buffers": {"stagedBytes": 0, "residentBytes": 212581024, "retiredBytes": 0, "uniqueBytes": 212581024, "peakBytes": 212581024, "owners": 6}, "cached_tiles": 100, "active_tiles": 35, "origin_shifts": 145, "raw": "17.4954\u00b0 N\n\u00b7\n88.1870\u00b0 W\n\u00b7\n8.39 ft (2.56 m) ASL\n\u00b7\nrun \u00b7 7.1 mph\n\u00b7\n16:18 UTC", "region": "Swing Bridge (Bridge) \u00b7 Belize City \u00b7 urban coastal", "precision": "engine telemetry"}, {"lat": 17.49538996600704, "lon": -88.18698139957296, "alt_m": 2.5560848627098456, "mode": "player", "speed_mps": 3.1627040739251773, "heading_deg": 8.021409131831547, "locomotion": "run", "frame_ms": 783.2999999999884, "max_frame_ms": 30482.100000000006, "terrain_build_ms": 15.5, "terrain_build_count": 1, "terrain_coverage_failures": 0, "terrain_cache_capacity": 760, "terrain_admission_denials": 0, "terrain_buffer_bytes": 4388040, "terrain_buffer_capacity_bytes": 32747820, "terrain_peak_buffer_bytes": 4397640, "chunk_buffers": {"stagedBytes": 0, "residentBytes": 212581024, "retiredBytes": 0, "uniqueBytes": 212581024, "peakBytes": 212581024, "owners": 6}, "cached_tiles": 102, "active_tiles": 35, "origin_shifts": 145, "raw": "17.4954\u00b0 N\n\u00b7\n88.1870\u00b0 W\n\u00b7\n8.39 ft (2.56 m) ASL\n\u00b7\nrun \u00b7 7.1 mph\n\u00b7\n16:18 UTC", "region": "Swing Bridge (Bridge) \u00b7 Belize City \u00b7 urban coastal", "precision": "engine telemetry"}, {"lat": 17.49538996600704, "lon": -88.18698139957296, "alt_m": 2.5560848627098456, "mode": "player", "speed_mps": 3.1627040739251773, "heading_deg": 8.021409131831547, "locomotion": "run", "frame_ms": 899.9000000000087, "max_frame_ms": 30482.100000000006, "terrain_build_ms": 17, "terrain_build_count": 1, "terrain_coverage_failures": 0, "terrain_cache_capacity": 760, "terrain_admission_denials": 0, "terrain_buffer_bytes": 4431060, "terrain_buffer_capacity_bytes": 32747820, "terrain_peak_buffer_bytes": 4440660, "chunk_buffers": {"stagedBytes": 0, "residentBytes": 212581024, "retiredBytes": 0, "uniqueBytes": 212581024, "peakBytes": 212581024, "owners": 6}, "cached_tiles": 103, "active_tiles": 36, "origin_shifts": 145, "raw": "17.4954\u00b0 N\n\u00b7\n88.1870\u00b0 W\n\u00b7\n8.39 ft (2.56 m) ASL\n\u00b7\nrun \u00b7 7.1 mph\n\u00b7\n16:18 UTC", "region": "Swing Bridge (Bridge) \u00b7 Belize City \u00b7 urban coastal", "precision": "engine telemetry"}, {"lat": 17.49538996600704, "lon": -88.18698139957296, "alt_m": 2.5560848627098456, "mode": "player", "speed_mps": 3.1627040739251773, "heading_deg": 8.021409131831547, "locomotion": "run", "frame_ms": 750, "max_frame_ms": 30482.100000000006, "terrain_build_ms": 20.099999999976717, "terrain_build_count": 1, "terrain_coverage_failures": 0, "terrain_cache_capacity": 760, "terrain_admission_denials": 0, "terrain_buffer_bytes": 4474080, "terrain_buffer_capacity_bytes": 32747820, "terrain_peak_buffer_bytes": 4483680, "chunk_buffers": {"stagedBytes": 0, "residentBytes": 212581024, "retiredBytes": 0, "uniqueBytes": 212581024, "peakBytes": 212581024, "owners": 6}, "cached_tiles": 104, "active_tiles": 36, "origin_shifts": 145, "raw": "17.4954\u00b0 N\n\u00b7\n88.1870\u00b0 W\n\u00b7\n8.39 ft (2.56 m) ASL\n\u00b7\nrun \u00b7 7.1 mph\n\u00b7\n16:18 UTC", "region": "Swing Bridge (Bridge) \u00b7 Belize City \u00b7 urban coastal", "precision": "engine telemetry"}, {"lat": 17.49538996600704, "lon": -88.18698139957296, "alt_m": 2.5560848627098456, "mode": "player", "speed_mps": 3.1627040739251773, "heading_deg": 8.021409131831547, "locomotion": "run", "frame_ms": 533.3000000000029, "max_frame_ms": 30482.100000000006, "terrain_build_ms": 15.800000000046566, "terrain_build_count": 1, "terrain_coverage_failures": 0, "terrain_cache_capacity": 760, "terrain_admission_denials": 0, "terrain_buffer_bytes": 4560120, "terrain_buffer_capacity_bytes": 32747820, "terrain_peak_buffer_bytes": 4569720, "chunk_buffers": {"stagedBytes": 0, "residentBytes": 212581024, "retiredBytes": 0, "uniqueBytes": 212581024, "peakBytes": 212581024, "owners": 6}, "cached_tiles": 106, "active_tiles": 36, "origin_shifts": 145, "raw": "17.4954\u00b0 N\n\u00b7\n88.1870\u00b0 W\n\u00b7\n8.39 ft (2.56 m) ASL\n\u00b7\nrun \u00b7 7.1 mph\n\u00b7\n16:18 UTC", "region": "Swing Bridge (Bridge) \u00b7 Belize City \u00b7 urban coastal", "precision": "engine telemetry"}, {"lat": 17.49538996600704, "lon": -88.18698139957296, "alt_m": 2.5560848627098456, "mode": "player", "speed_mps": 3.1627040739251773, "heading_deg": 8.021409131831547, "locomotion": "run", "frame_ms": 850.0999999999913, "max_frame_ms": 30482.100000000006, "terrain_build_ms": 10.599999999976717, "terrain_build_count": 1, "terrain_coverage_failures": 0, "terrain_cache_capacity": 760, "terrain_admission_denials": 0, "terrain_buffer_bytes": 4603140, "terrain_buffer_capacity_bytes": 32747820, "terrain_peak_buffer_bytes": 4612740, "chunk_buffers": {"stagedBytes": 0, "residentBytes": 212581024, "retiredBytes": 0, "uniqueBytes": 212581024, "peakBytes": 212581024, "owners": 6}, "cached_tiles": 107, "active_tiles": 39, "origin_shifts": 145, "raw": "17.4954\u00b0 N\n\u00b7\n88.1870\u00b0 W\n\u00b7\n8.39 ft (2.56 m) ASL\n\u00b7\nrun \u00b7 7.1 mph\n\u00b7\n16:18 UTC", "region": "Swing Bridge (Bridge) \u00b7 Belize City \u00b7 urban coastal", "precision": "engine telemetry"}, {"lat": 17.49538996600704, "lon": -88.18698139957296, "alt_m": 2.5560848627098456, "mode": "player", "speed_mps": 3.1627040739251773, "heading_deg": 8.021409131831547, "locomotion": "run", "frame_ms": 933.2000000000116, "max_frame_ms": 30482.100000000006, "terrain_build_ms": 17.5, "terrain_build_count": 1, "terrain_coverage_failures": 0, "terrain_cache_capacity": 760, "terrain_admission_denials": 0, "terrain_buffer_bytes": 4646160, "terrain_buffer_capacity_bytes": 32747820, "terrain_peak_buffer_bytes": 4655760, "chunk_buffers": {"stagedBytes": 0, "residentBytes": 212581024, "retiredBytes": 0, "uniqueBytes": 212581024, "peakBytes": 212581024, "owners": 6}, "cached_tiles": 108, "active_tiles": 39, "origin_shifts": 145, "raw": "17.4954\u00b0 N\n\u00b7\n88.1870\u00b0 W\n\u00b7\n8.39 ft (2.56 m) ASL\n\u00b7\nrun \u00b7 7.1 mph\n\u00b7\n16:18 UTC", "region": "Swing Bridge (Bridge) \u00b7 Belize City \u00b7 urban coastal", "precision": "engine telemetry"}, {"lat": 17.49538996600704, "lon": -88.18698139957296, "alt_m": 2.5560848627098456, "mode": "player", "speed_mps": 3.1627040739251773, "heading_deg": 8.021409131831547, "locomotion": "run", "frame_ms": 300, "max_frame_ms": 30482.100000000006, "terrain_build_ms": 17.900000000023283, "terrain_build_count": 1, "terrain_coverage_failures": 0, "terrain_cache_capacity": 760, "terrain_admission_denials": 0, "terrain_buffer_bytes": 4732200, "terrain_buffer_capacity_bytes": 32747820, "terrain_peak_buffer_bytes": 4741800, "chunk_buffers": {"stagedBytes": 0, "residentBytes": 212581024, "retiredBytes": 0, "uniqueBytes": 212581024, "peakBytes": 212581024, "owners": 6}, "cached_tiles": 110, "active_tiles": 39, "origin_shifts": 145, "raw": "17.4954\u00b0 N\n\u00b7\n88.1870\u00b0 W\n\u00b7\n8.39 ft (2.56 m) ASL\n\u00b7\nrun \u00b7 7.1 mph\n\u00b7\n16:18 UTC", "region": "Swing Bridge (Bridge) \u00b7 Belize City \u00b7 urban coastal", "precision": "engine telemetry"}, {"lat": 17.49538996600704, "lon": -88.18698139957296, "alt_m": 2.5560848627098456, "mode": "player", "speed_mps": 3.1627040739251773, "heading_deg": 8.021409131831547, "locomotion": "run", "frame_ms": 833.3999999999942, "max_frame_ms": 30482.100000000006, "terrain_build_ms": 8, "terrain_build_count": 1, "terrain_coverage_failures": 0, "terrain_cache_capacity": 760, "terrain_admission_denials": 0, "terrain_buffer_bytes": 4775220, "terrain_buffer_capacity_bytes": 32747820, "terrain_peak_buffer_bytes": 4784820, "chunk_buffers": {"stagedBytes": 0, "residentBytes": 212581024, "retiredBytes": 0, "uniqueBytes": 212581024, "peakBytes": 212581024, "owners": 6}, "cached_tiles": 111, "active_tiles": 41, "origin_shifts": 145, "raw": "17.4954\u00b0 N\n\u00b7\n88.1870\u00b0 W\n\u00b7\n8.39 ft (2.56 m) ASL\n\u00b7\nrun \u00b7 7.1 mph\n\u00b7\n16:18 UTC", "region": "Swing Bridge (Bridge) \u00b7 Belize City \u00b7 urban coastal", "precision": "engine telemetry"}, {"lat": 17.49538996600704, "lon": -88.18698139957296, "alt_m": 2.5560848627098456, "mode": "player", "speed_mps": 3.1627040739251773, "heading_deg": 8.021409131831547, "locomotion": "run", "frame_ms": 949.8999999999942, "max_frame_ms": 30482.100000000006, "terrain_build_ms": 11.400000000023283, "terrain_build_count": 1, "terrain_coverage_failures": 0, "terrain_cache_capacity": 760, "terrain_admission_denials": 0, "terrain_buffer_bytes": 4818240, "terrain_buffer_capacity_bytes": 32747820, "terrain_peak_buffer_bytes": 4827840, "chunk_buffers": {"stagedBytes": 0, "residentBytes": 212581024, "retiredBytes": 0, "uniqueBytes": 212581024, "peakBytes": 212581024, "owners": 6}, "cached_tiles": 112, "active_tiles": 41, "origin_shifts": 145, "raw": "17.4954\u00b0 N\n\u00b7\n88.1870\u00b0 W\n\u00b7\n8.39 ft (2.56 m) ASL\n\u00b7\nrun \u00b7 7.1 mph\n\u00b7\n16:18 UTC", "region": "Swing Bridge (Bridge) \u00b7 Belize City \u00b7 urban coastal", "precision": "engine telemetry"}, {"lat": 17.49538996600704, "lon": -88.18698139957296, "alt_m": 2.5560848627098456, "mode": "player", "speed_mps": 3.1627040739251773, "heading_deg": 8.021409131831547, "locomotion": "run", "frame_ms": 766.7000000000116, "max_frame_ms": 30482.100000000006, "terrain_build_ms": 15.900000000023283, "terrain_build_count": 1, "terrain_coverage_failures": 0, "terrain_cache_capacity": 760, "terrain_admission_denials": 0, "terrain_buffer_bytes": 4904280, "terrain_buffer_capacity_bytes": 32747820, "terrain_peak_buffer_bytes": 4913880, "chunk_buffers": {"stagedBytes": 0, "residentBytes": 212581024, "retiredBytes": 0, "uniqueBytes": 212581024, "peakBytes": 212581024, "owners": 6}, "cached_tiles": 114, "active_tiles": 41, "origin_shifts": 145, "raw": "17.4954\u00b0 N\n\u00b7\n88.1870\u00b0 W\n\u00b7\n8.39 ft (2.56 m) ASL\n\u00b7\nrun \u00b7 7.1 mph\n\u00b7\n16:18 UTC", "region": "Swing Bridge (Bridge) \u00b7 Belize City \u00b7 urban coastal", "precision": "engine telemetry"}, {"lat": 17.49538996600704, "lon": -88.18698139957296, "alt_m": 2.5560848627098456, "mode": "player", "speed_mps": 3.1627040739251773, "heading_deg": 8.021409131831547, "locomotion": "run", "frame_ms": 833.2999999999884, "max_frame_ms": 30482.100000000006, "terrain_build_ms": 8.5, "terrain_build_count": 1, "terrain_coverage_failures": 0, "terrain_cache_capacity": 760, "terrain_admission_denials": 0, "terrain_buffer_bytes": 4947300, "terrain_buffer_capacity_bytes": 32747820, "terrain_peak_buffer_bytes": 4956900, "chunk_buffers": {"stagedBytes": 0, "residentBytes": 212581024, "retiredBytes": 0, "uniqueBytes": 212581024, "peakBytes": 212581024, "owners": 6}, "cached_tiles": 115, "active_tiles": 41, "origin_shifts": 145, "raw": "17.4954\u00b0 N\n\u00b7\n88.1870\u00b0 W\n\u00b7\n8.39 ft (2.56 m) ASL\n\u00b7\nrun \u00b7 7.1 mph\n\u00b7\n16:18 UTC", "region": "Swing Bridge (Bridge) \u00b7 Belize City \u00b7 urban coastal", "precision": "engine telemetry"}, {"lat": 17.49538996600704, "lon": -88.18698139957296, "alt_m": 2.5560848627098456, "mode": "player", "speed_mps": 3.1627040739251773, "heading_deg": 8.021409131831547, "locomotion": "run", "frame_ms": 783.2999999999884, "max_frame_ms": 30482.100000000006, "terrain_build_ms": 25.800000000046566, "terrain_build_count": 1, "terrain_coverage_failures": 0, "terrain_cache_capacity": 760, "terrain_admission_denials": 0, "terrain_buffer_bytes": 5033340, "terrain_buffer_capacity_bytes": 32747820, "terrain_peak_buffer_bytes": 5042940, "chunk_buffers": {"stagedBytes": 0, "residentBytes": 212581024, "retiredBytes": 0, "uniqueBytes": 212581024, "peakBytes": 212581024, "owners": 6}, "cached_tiles": 117, "active_tiles": 41, "origin_shifts": 145, "raw": "17.4954\u00b0 N\n\u00b7\n88.1870\u00b0 W\n\u00b7\n8.39 ft (2.56 m) ASL\n\u00b7\nrun \u00b7 7.1 mph\n\u00b7\n16:18 UTC", "region": "Swing Bridge (Bridge) \u00b7 Belize City \u00b7 urban coastal", "precision": "engine telemetry"}, {"lat": 17.49538996600704, "lon": -88.18698139957296, "alt_m": 2.5560848627098456, "mode": "player", "speed_mps": 3.1627040739251773, "heading_deg": 8.021409131831547, "locomotion": "run", "frame_ms": 250, "max_frame_ms": 30482.100000000006, "terrain_build_ms": 19.800000000046566, "terrain_build_count": 1, "terrain_coverage_failures": 0, "terrain_cache_capacity": 760, "terrain_admission_denials": 0, "terrain_buffer_bytes": 5119380, "terrain_buffer_capacity_bytes": 32747820, "terrain_peak_buffer_bytes": 5128980, "chunk_buffers": {"stagedBytes": 0, "residentBytes": 212581024, "retiredBytes": 0, "uniqueBytes": 212581024, "peakBytes": 212581024, "owners": 6}, "cached_tiles": 119, "active_tiles": 44, "origin_shifts": 145, "raw": "17.4954\u00b0 N\n\u00b7\n88.1870\u00b0 W\n\u00b7\n8.39 ft (2.56 m) ASL\n\u00b7\nrun \u00b7 7.1 mph\n\u00b7\n16:18 UTC", "region": "Swing Bridge (Bridge) \u00b7 Belize City \u00b7 urban coastal", "precision": "engine telemetry"}, {"lat": 17.49538996600704, "lon": -88.18698139957296, "alt_m": 2.5560848627098456, "mode": "player", "speed_mps": 3.1627040739251773, "heading_deg": 8.021409131831547, "locomotion": "run", "frame_ms": 250, "max_frame_ms": 30482.100000000006, "terrain_build_ms": 19.800000000046566, "terrain_build_count": 1, "terrain_coverage_failures": 0, "terrain_cache_capacity": 760, "terrain_admission_denials": 0, "terrain_buffer_bytes": 5119380, "terrain_buffer_capacity_bytes": 32747820, "terrain_peak_buffer_bytes": 5128980, "chunk_buffers": {"stagedBytes": 0, "residentBytes": 212581024, "retiredBytes": 0, "uniqueBytes": 212581024, "peakBytes": 212581024, "owners": 6}, "cached_tiles": 119, "active_tiles": 44, "origin_shifts": 145, "raw": "17.4954\u00b0 N\n\u00b7\n88.1870\u00b0 W\n\u00b7\n8.39 ft (2.56 m) ASL\n\u00b7\nrun \u00b7 7.1 mph\n\u00b7\n16:18 UTC", "region": "Swing Bridge (Bridge) \u00b7 Belize City \u00b7 urban coastal", "precision": "engine telemetry"}, {"lat": 17.49538996600704, "lon": -88.18698139957296, "alt_m": 2.5560848627098456, "mode": "player", "speed_mps": 3.1627040739251773, "heading_deg": 8.021409131831547, "locomotion": "run", "frame_ms": 816.6000000000058, "max_frame_ms": 30482.100000000006, "terrain_build_ms": 15.100000000093132, "terrain_build_count": 1, "terrain_coverage_failures": 0, "terrain_cache_capacity": 760, "terrain_admission_denials": 0, "terrain_buffer_bytes": 5205420, "terrain_buffer_capacity_bytes": 32747820, "terrain_peak_buffer_bytes": 5215020, "chunk_buffers": {"stagedBytes": 0, "residentBytes": 212581024, "retiredBytes": 0, "uniqueBytes": 212581024, "peakBytes": 212581024, "owners": 6}, "cached_tiles": 121, "active_tiles": 44, "origin_shifts": 145, "raw": "17.4954\u00b0 N\n\u00b7\n88.1870\u00b0 W\n\u00b7\n8.39 ft (2.56 m) ASL\n\u00b7\nrun \u00b7 7.1 mph\n\u00b7\n16:18 UTC", "region": "Swing Bridge (Bridge) \u00b7 Belize City \u00b7 urban coastal", "precision": "engine telemetry"}]}, "started_seconds": 118.95, "elapsed_seconds": 27.75}
+SMOKE_CASE {"name": "07_sprint", "status": "FAIL", "required": true, "detail": "Player displacement below 0.5 m after keyboard input; see samples", "started_seconds": 158.24, "elapsed_seconds": 26.41}
+SMOKE_CASE {"name": "08_jump", "status": "PASS", "required": true, "detail": {"before": {"lat": 17.495393946705914, "lon": -88.18697800596028, "alt_m": 2.5564767723236224, "mode": "player", "speed_mps": 3.0474468130516944e-21, "heading_deg": 8.021409131831547, "locomotion": "idle", "frame_ms": 900, "max_frame_ms": 30482.100000000006, "terrain_build_ms": 0, "terrain_build_count": 0, "terrain_coverage_failures": 0, "terrain_cache_capacity": 760, "terrain_admission_denials": 0, "terrain_buffer_bytes": 5764680, "terrain_buffer_capacity_bytes": 32747820, "terrain_peak_buffer_bytes": 5774280, "chunk_buffers": {"stagedBytes": 0, "residentBytes": 212581024, "retiredBytes": 0, "uniqueBytes": 212581024, "peakBytes": 212581024, "owners": 6}, "cached_tiles": 134, "active_tiles": 55, "origin_shifts": 145, "raw": "17.4954\u00b0 N\n\u00b7\n88.1870\u00b0 W\n\u00b7\n8.39 ft (2.56 m) ASL\n\u00b7\nidle \u00b7 0.0 mph\n\u00b7\n16:18 UTC", "region": "Swing Bridge (Bridge) \u00b7 Belize City \u00b7 urban coastal", "precision": "engine telemetry"}, "samples": [{"lat": 17.495393946705917, "lon": -88.18697800596028, "alt_m": 3.492088444530964, "mode": "player", "speed_mps": 9.057162573157556e-22, "heading_deg": 8.021409131831547, "locomotion": "jump", "frame_ms": 850, "max_frame_ms": 30482.100000000006, "terrain_build_ms": 0, "terrain_build_count": 0, "terrain_coverage_failures": 0, "terrain_cache_capacity": 760, "terrain_admission_denials": 0, "terrain_buffer_bytes": 5764680, "terrain_buffer_capacity_bytes": 32747820, "terrain_peak_buffer_bytes": 5774280, "chunk_buffers": {"stagedBytes": 0, "residentBytes": 212581024, "retiredBytes": 0, "uniqueBytes": 212581024, "peakBytes": 212581024, "owners": 6}, "cached_tiles": 134, "active_tiles": 55, "origin_shifts": 145, "raw": "17.4954\u00b0 N\n\u00b7\n88.1870\u00b0 W\n\u00b7\n11.46 ft (3.49 m) ASL\n\u00b7\njump \u00b7 0.0 mph\n\u00b7\n16:18 UTC", "region": "Swing Bridge (Bridge) \u00b7 Belize City \u00b7 urban coastal", "precision": "engine telemetry"}], "observed": true}, "started_seconds": 195.61, "elapsed_seconds": 1.98}
+SMOKE_CASE {"name": "09_camera_toggle", "status": "PASS", "required": true, "detail": {"before": "3rd Person (V)", "after": "1st Person (V)"}, "started_seconds": 208.61, "elapsed_seconds": 4.0}
+SMOKE_CASE {"name": "10_atlas_search_cleopatra", "status": "PASS", "required": true, "detail": {"query": "Cleopatra", "hits": ["Cleopatra White Polyclinic II\nhospital \u00b7 Belize\n17.50\u00b0, -88.20\u00b0"]}, "started_seconds": 223.98, "elapsed_seconds": 2.97}
+SMOKE_CASE {"name": "11_atlas_search_haulover_creek", "status": "PASS", "required": true, "detail": {"query": "Haulover Creek", "hits": ["Haulover Creek\nriver \u00b7 Belize\n17.50\u00b0, -88.19\u00b0", "Haulover Creek\nriver \u00b7 Belize\n17.50\u00b0, -88.19\u00b0", "Haulover Creek\nriver \u00b7 Belize\n17.50\u00b0, -88.19\u00b0", "Haulover Creek\nstream \u00b7 Belize\n17.51\u00b0, -88.24\u00b0", "Haulover Creek\nriver \u00b7 Belize\n17.51\u00b0, -88.23\u00b0", "Haulover Creek\nstream \u00b7 Belize\n17.52\u00b0, -88.24\u00b0", "Haulover Creek\nriver \u00b7 Belize\n17.51\u00b0, -88.22\u00b0", "Haulover Creek\nriver \u00b7 Belize\n17.51\u00b0, -88.23\u00b0", "Haulover Creek\nriver \u00b7 Belize\n17.51\u00b0, -88.22\u00b0", "Haulover Creek\nriver \u00b7 Belize\n17.51\u00b0, -88.23\u00b0", "Haulover Creek\nriver \u00b7 Belize\n17.51\u00b0, -88.21\u00b0", "Haulover Creek\nriver \u00b7 Belize\n17.51\u00b0, -88.21\u00b0"]}, "started_seconds": 241.99, "elapsed_seconds": 0.85}
+SMOKE_CASE {"name": "12_atlas_search_pallotti", "status": "PASS", "required": true, "detail": {"query": "Pallotti", "hits": ["Manuel Esquivel Overpass\nbridge \u00b7 Belize\n17.50\u00b0, -88.20\u00b0"]}, "started_seconds": 246.73, "elapsed_seconds": 0.87}
+SMOKE_CASE {"name": "13_visit_belcan_bridge", "status": "FAIL", "required": true, "detail": "Locator.click: Timeout 60000ms exceeded.\nCall log:\n  - waiting for locator(\".full-map-overlay\").locator(\".full-map-inspector\").get_by_role(\"button\", name=\"Spawn Character Here\", exact=True)\n    - locator resolved to <button type=\"button\" class=\"btn btn-sm btn-primary-sm\">Spawn Character Here</button>\n  - attempting click action\n    - waiting for element to be visible, enabled and stable\n", "started_seconds": 259.72, "elapsed_seconds": 92.36}
+SMOKE_SPAWN_PHASE {"event": "begin", "phase": "reserve", "reason": "none", "generation": 2, "chunkCount": 9, "elapsedMs": 0}
+SMOKE_SPAWN_PHASE {"event": "failure", "phase": "load", "reason": "deadline", "generation": 2, "chunkCount": 9, "elapsedMs": 59166}
+SMOKE_CASE {"name": "14_visit_manuel_esquivel", "status": "FAIL", "required": true, "detail": "Locator expected to be hidden\nActual value: visible \nCall log:\n  - Expect \"to_be_hidden\" with timeout 60000ms\n  - waiting for locator(\".full-map-overlay\")\n    2 \u00d7 locator resolved to <div role=\"dialog\" aria-busy=\"true\" aria-modal=\"true\" class=\"full-map-overlay\" aria-label=\"10-99 Earth Atlas\">\u2026</div>\n      - unexpected value \"visible\"\n\nAria snapshot:\n- dialog \"10-99 Earth Atlas\":\n  - text: 10-99 ATLAS PERSISTENT 1:1\n  - searchbox \"Search atlas streets or places\": Manuel Esquivel\n  - button \"Destinations \u25be\"\n  - button \"Street\"\n  - button \"Satellite\"\n  - button \"Terrain\"\n  - button \"Block (1:2k)\"\n  - button \"Belize City\"\n  - button \"Belize\"\n  - button \"Americas\"\n  - button \"Earth\"\n  - button \"Center Player\"\n  - button \"Close (M)\"\n  - text: Internal Atlas Layers Belize Streets & Buildings\n  - checkbox \"Belize Streets & Buildings\" [checked]\n  - text: Highways & Corridors\n  - checkbox \"Highways & Corridors\" [checked]\n  - text: Rivers & Waterways\n  - checkbox \"Rivers & Waterways\" [checked]\n  - text: National Borders\n  - checkbox \"National Borders\" [checked]\n  - text: Cities, Towns & Peaks\n  - checkbox \"Cities, Towns & Peaks\" [checked]\n  - text: Airports, Ports & Reefs\n  - checkbox \"Airports, Ports & Reefs\" [checked]\n  - text: WGS84 Lat/Lon Grid\n  - checkbox \"WGS84 Lat/Lon Grid\"\n  - button \"+\"\n  - button \"\u2212\"\n  - text: \"200 m Click anywhere to inspect or teleport (0 external calls) 10-99 Persistent World \u00b7 \u00a9 OpenStreetMap contributors (ODbL) \u00b7 SRTM/GEBCO DEM Sibun River (river) La Democracia, Belize \u00b7 Layer 2 Region (bz_r81_c41) 17.33858\u00b0, -88.52003\u00b0 \u00b7 25.6 m ASL \u00b7 39.41 km away Street: No mapped street within 85 m \u00b7 Place: Sibun River (river) \u00b7 0.03 km \u00b7 Biome: tropical rainforest LAYER 2 DATA IMPORTED \u00b7 REAL-TIME 3D RECONSTRUCTION\"\n  - button \"Spawn Character Here\"\n  - button \"Fly Camera Here\"\n  - status: Preparing destination\u2026", "started_seconds": 366.64, "elapsed_seconds": 88.56}
+SMOKE_CASE {"name": "15_visit_belcan_flag_roundabout", "status": "FAIL", "required": true, "detail": "Locator.get_attribute: Target crashed \nCall log:\n  - waiting for locator(\".dev-drawer\")\n", "started_seconds": 455.24, "elapsed_seconds": 0.01}
+SMOKE_CASE {"name": "16_visit_princess_margaret_drive", "status": "FAIL", "required": true, "detail": "Locator.get_attribute: Target crashed \nCall log:\n  - waiting for locator(\".dev-drawer\")\n", "started_seconds": 455.27, "elapsed_seconds": 0.01}
+SMOKE_CASE {"name": "17_visit_baron_bliss_lighthouse", "status": "FAIL", "required": true, "detail": "Locator.get_attribute: Target crashed \nCall log:\n  - waiting for locator(\".dev-drawer\")\n", "started_seconds": 455.29, "elapsed_seconds": 0.02}
+SMOKE_CASE {"name": "18_visit_belmopan", "status": "FAIL", "required": true, "detail": "Locator.get_attribute: Target crashed \nCall log:\n  - waiting for locator(\".dev-drawer\")\n", "started_seconds": 455.33, "elapsed_seconds": 0.02}
+SMOKE_CASE {"name": "runner_failure", "status": "FAIL", "required": true, "detail": "Locator.is_visible: Target crashed \nCall log:\n    - checking visibility of locator(\".full-map-overlay\")\n", "started_seconds": 463.41, "elapsed_seconds": 0.02}
+SMOKE_TOTAL {"PASS": 14, "FAIL": 8, "NOT VERIFIED": 9}

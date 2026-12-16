@@ -1,0 +1,21 @@
+# R238 · Character contact response
+
+[Hub](../README.md) · [R237](r237-audit.md) · [Evidence](r238-validation-evidence.txt) · [Inventory](generated-file-map.md) · [Register](milestone-1-master-repair-register-r238.txt) · [Roadmap](physical-world-roadmap.md) · [Quality](quality-register.md)
+
+[R237 stalled sprint capture](r238-07_sprint.png) · [R237 BelCan timeout capture](r238-13_visit_belcan_bridge.png)
+
+## Reproduction and decision
+
+[Published parent](https://github.com/vibecodetech/10-99/commit/fe40c01861c020984a624f6a85427ecd88f3f885) matched the 46-path candidate tree b91bebff3ea9ed3115a19ac99d546b6853a42bab. Staged code retains that version until the next release. R237 SwiftShader smoke recorded 1.52 m forward travel then Shift+W sprint speed 5.81 m/s and zero displacement. Rebuilt bz_r89_c58 using the [bridge fixture](../../../../tests/bridge-parity.ts) pipeline. At 17.495391368730132, -88.18698020372851 a 0.10 m north, 0.014 m east sweep returned the exact start and a bridge railing normal (0.774, -0.633). The first-entry safety margin can consume a complete step. Projecting velocity alone left position stuck.
+
+## Integration and tests
+
+[CharacterController.update](../../../../src/character/characterController.ts) owns ECEF integration, velocity and animation. For all characters using this controller, [slideAfterEntry](../../../../src/character/characterBarrierSlide.ts) uses the [local WGS84 metric](../../../../src/geodesy/localWgs84Metric.ts) to project only remaining displacement onto the tangent. It resubmits the path at the same radius and altitude to [WorldCollisionSystem](../../../../src/planet/worldCollisionSystem.ts). The [first entry](../../../../src/planet/firstBarrierEntry.ts) and [registry solver](../../../../src/planet/horizontalCollisionResolution.ts) remain authoritative. A second obstruction stops horizontal velocity for this substep. One extra query maximum. No controls, persistence, source data or dependencies added. No recursion or general polygon sweep. Long steps, invalid chart crossings, off-path pushout and direct building correction retain existing policy. This cannot guarantee all multi-contact corner behavior.
+
+[Regression](../../../../tests/character-barrier-slide.ts) runs in the [geometry registry](../../../../scripts/validateGeometry.mjs). Two frozen emitted rails bound 60 steps to 5.176 m travel. Independent signed distances check both clearances. 24 mirrored cases include a perpendicular corner and direct impacts. Local Chromium with SwiftShader, 800 by 500, production assets, same GameUI enter and move checks without trace/video, measured 3.33 m forward and 5.66 m sprint at Swing Bridge. Different runner load prevents timing comparisons. R237 full route also reported BelCan click timeout, nine-chunk load deadline and a browser target crash. Target crash invalidates later visits. No change to timeouts. Isolate Atlas travel, software renderer memory, construction time and rendering stalls next. Keep remaining [R237 limitations](r237-audit.md) open.
+
+## Validation update
+
+R237 Cloudflare build 96f0dea0-544e-4efd-af59-30fb0aa21fc2 succeeded at 22:41 Belize on 15 December 2026. All 254 hosted geometry checks passed. Deployment 6a2749b7-bd46-4ae2-8ac4-e41ad0b73bd1 routed 100% to version 09e4f10b-8998-491b-ba17-2c21c965b2df. The [served manifest](https://10-99.10-99.workers.dev/release.json) matched R237 and the served main JS matched the local R237 bundle byte for byte. No GitHub Actions runs returned. The R237 local core run reported 14 PASS, 8 FAIL and 9 NOT VERIFIED, including cascading browser failure. The published build still has the railing stall.
+
+R238 passed all 255 geometry and source checks in five isolated parallel workers, TypeScript, unit tests, 5,382 packaged records and production build with a large bundle warning. Map regenerated for 1,064 authored files. A concurrent Atlas retest timed out before entering player mode. Once other tests stopped, a fresh untraced R238 Chromium run passed actual BelCan Bridge selection and spawn with the same UI assertions. Eight chunks reached load readiness after 57 ms and construction finished at 35.218 s from reservation. The earlier timeout, crash, remaining destinations and owner visual approval remain open. No hosted R238 test or milestone percentage.

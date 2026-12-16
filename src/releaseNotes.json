@@ -1,6 +1,19 @@
 {
   "releases": [
     {
+      "version": "0.1.164-alpha",
+      "date": "2026-12-15",
+      "backend": [
+        "R238–R239 share a native linear distance field across channel cutouts and terrain support. Blocked character motion now checks tangent travel against active colliders."
+      ],
+      "frontend": [
+        "Canal edges follow diagonal banks without the old grid steps. Check low flyovers and walking or sprinting alongside railings."
+      ],
+      "limitations": [
+        "Tight corners and openings below texture resolution remain approximate. Full route and owner acceptance remain open."
+      ]
+    },
+    {
       "version": "0.1.163-alpha",
       "date": "2026-12-15",
       "backend": [

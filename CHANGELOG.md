@@ -1,5 +1,13 @@
 # 10-99 game changelog
 
+## [0.1.164-alpha] — 2026-12-15
+
+- R238–R239 share a native linear distance field across channel cutouts and terrain support. Blocked character motion now checks tangent travel against active colliders.
+- Canal edges follow diagonal banks without the old grid steps. Check low flyovers and walking or sprinting alongside railings.
+- Tight corners and openings below texture resolution remain approximate. Full route and owner acceptance remain open.
+
+[Engineering audit](10-99/knowledge/project_engineering_reference/artifacts/r239-audit.md)
+
 ## [0.1.163-alpha] — 2026-12-15
 
 - R235–R237 use constructed canal grades, refine finite boundaries between equal terrain labels and blend overlapping dry bank transitions. Parallel canal wall clearance now uses pavement width independently of railing evidence.

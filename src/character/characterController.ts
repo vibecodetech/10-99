@@ -1,5 +1,7 @@
 /**
  * File: src/character/characterController.ts — player simulation and orchestration.
+ * R238: ./characterBarrierSlide.ts rechecks remaining tangent travel after
+ * finite contact. See tests/character-barrier-slide.ts and r238-audit.md.
  * v0.1.54: characterFlight.ts provides independent Q player flight velocity.
  * R177 supplies local support/bed/water clearance to the flight policy and
  * removes high-speed lateral momentum when exiting flight. Shared ECEF integration and collision remain in this controller;
@@ -66,6 +68,7 @@ import type {WorldCollisionSystem} from '../planet/worldCollisionSystem.ts';
 import {PLAYER_FLIGHT,playerFlightVelocity} from './characterFlight.ts';
 import {HumanRig} from './humanRig.ts';
 import {CharacterCamera} from './characterCamera.ts';
+import {slideAfterEntry} from './characterBarrierSlide.ts';
 import {CharacterInput} from './characterInput.ts';
 
 export class CharacterController {
@@ -507,8 +510,14 @@ export class CharacterController {
         0.34,
       );
       if (hRes.blocked) {
-        this.geodetic.latDeg = hRes.latDeg;
-        this.geodetic.lonDeg = hRes.lonDeg;
+        // The first sweep can consume zero distance at a grazing rail.
+        // Validate the remaining tangent path before publishing position.
+        const slide=slideAfterEntry(this.collisionSystem,hRes,prevLat,prevLon,
+          this.geodetic.latDeg,this.geodetic.lonDeg,this.geodetic.altMeters,.34);
+        this.geodetic.latDeg = slide.position.latDeg;
+        this.geodetic.lonDeg = slide.position.lonDeg;
+        // Two contacts exhaust this substep. Do not report sprint through a corner.
+        if(slide.stop){this.vEast=0;this.vNorth=0;}
         // Remove inward velocity component while preserving smooth wall-tangent sliding
         const vn = this.vEast * hRes.normalEast + this.vNorth * hRes.normalNorth;
         if (vn < 0) {

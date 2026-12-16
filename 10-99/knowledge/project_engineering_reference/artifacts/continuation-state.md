@@ -1,3 +1,15 @@
+## R239 · 0.1.164-alpha · 15 December 2026 Belize
+
+The owner requested an early cumulative commit after R238. R239 replaces nearest-grid channel cuts with continuous distance sampling across all local terrain, ocean exclusion and CPU support queries. R238 includes checked tangent travel along barriers. Automated checks passed locally. Hosted and owner acceptance are separate. After publication keep R240 and R241 uncommitted and commit R242 with changelogs unless superseded.
+
+[Audit and decision](r239-audit.md) · [WebGL comparison](r239-webgl.png) · [Validation](r239-validation-evidence.txt) · [Inventory](generated-file-map.md) · [Full register](milestone-1-master-repair-register-r239.txt) · [Movement](r238-audit.md)
+
+## R238 · Uncommitted 1 of 2 · 15 December 2026 Belize
+
+R237 published 0.1.163-alpha. Browser replay found sprint state with no movement against Swing Bridge railing. R238 rechecks residual tangent motion against all active colliders. Focused CPU and browser checks passed. Full route acceptance remains open. R239 is the next uncommitted round. R240 is the cumulative commit and changelog round unless superseded.
+
+[Audit](r238-audit.md) · [Evidence](r238-validation-evidence.txt) · [Map](generated-file-map.md) · [Complete register](milestone-1-master-repair-register-r238.txt)
+
 ## R237 · 0.1.163-alpha · 15 December 2026 Belize
 
 Third round after R235 and R236. Shared terrain now samples constructed canal grades, refines finite boundaries, preserves parallel walls clear of pavement and blends competing dry bank grades. Implementation checkpoint only. Verify the exact hosted SHA and inspect both banks before visual closure. Next cadence is R238 and R239 uncommitted, then R240 cumulative publication unless superseded.

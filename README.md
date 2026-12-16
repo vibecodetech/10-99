@@ -2,7 +2,7 @@
 
 ## Development access
 
-[R237 terrain audit](10-99/knowledge/project_engineering_reference/artifacts/r237-audit.md) · [Current repair register](10-99/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r237.txt)
+[R239 canal edge and movement audit](10-99/knowledge/project_engineering_reference/artifacts/r239-audit.md) · [Current repair register](10-99/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r239.txt)
 
 [R223 terrain and door release](10-99/knowledge/project_engineering_reference/artifacts/r223-release-audit.md) · [Current R223 repair register](10-99/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r223.txt)
 
@@ -16,7 +16,7 @@
 
 [R208 engineering audit](10-99/knowledge/project_engineering_reference/artifacts/r208-release-audit.md) · [Full repair register](10-99/knowledge/project_engineering_reference/artifacts/milestone-1-master-repair-register-r208.txt)
 
-**Engineering release:** v0.1.163-alpha (source checkpoint; [live release manifest](https://10-99.10-99.workers.dev/release.json) identifies the actually deployed version).
+**Engineering release:** v0.1.164-alpha (source checkpoint; [live release manifest](https://10-99.10-99.workers.dev/release.json) identifies the actually deployed version).
 
 [Play 10-99](https://10-99.10-99.workers.dev/) · [Authoritative engineering source](https://github.com/vibecodetech/10-99/tree/engineering/smoke-remediation) · [Engineering knowledge base](https://github.com/vibecodetech/10-99/tree/engineering/smoke-remediation/10-99/knowledge/project_engineering_reference) · [Release history](https://github.com/vibecodetech/10-99/blob/engineering/smoke-remediation/CHANGELOG.md)
 
