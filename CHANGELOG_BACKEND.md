@@ -2,6 +2,13 @@
 
 Companion to [overall release history](CHANGELOG.md) and [player-visible changelog](CHANGELOG_FRONTEND.md). This ledger includes offline construction, native engine, simulation, persistence, networking and validation changes. Internal improvements do not establish visual or physical acceptance. Staged entries are not deployed.
 
+## [0.1.169-alpha] — 2026-12-16 (R247)
+
+- R247 narrows finite-feature terrain edge brackets from 53.6 mm to 2 mm, excludes adjacent same-way exterior excavation at surviving dry contacts, and reconciles compatible river water, bed and retaining joint sections. Waterway diagnostics follow actual visible owned wet ribbons.
+- 3960 isolated bracket cases plus one invalid control passed; registered two-sided mesh rays and emitted river seam/overlay tests await hosted execution. Exact constrained triangulation, independent cross-way intersections, raster ocean boundaries, building/ground seams, wet collision parity and owner acceptance remain open. No new concealment assets or surveyed precision claim.
+
+[Engineering audit](10-99/knowledge/project_engineering_reference/artifacts/r247-surface-precision-audit.md)
+
 ## [0.1.168-alpha] — 2026-12-16 (R246)
 
 - R246 separates surviving retaining-bank land contact from the ocean mask. The finite contact suppresses its own exterior bed fade and supplies a distinct dry terrain refinement label; wet overlaps and crossing openings retain their existing ownership.

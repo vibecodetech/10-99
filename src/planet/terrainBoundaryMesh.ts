@@ -1,4 +1,5 @@
 /**
+ * R247 uses terrainTransitionPrecision.ts to resolve finite-feature edge brackets to 2 mm instead of 53.6 mm; shared index and face topology retained.
  * File: src/planet/terrainBoundaryMesh.ts — conforming local terrain boundaries.
  * L3 derived mesh only. Refine edges across water, natural ground and seated
  * infrastructure. Does not change surveys, bed heights, water stage or support.
@@ -19,6 +20,7 @@
  * R237 integration and dependencies in artifacts/r237-audit.md and CHANGELOG.md.
  */
 import {BufferAttribute,BufferGeometry} from 'three';
+import {terrainTransitionBracket} from './terrainTransitionPrecision.ts';
 import {subdivideBoundaries} from './terrainBoundarySubdivision.ts';
 import {MAX_MICRO_TERRAIN_VERTICES} from './microTerrainGrid.ts';
 import type {LocalTerrainFrame} from './localTerrainFrame.ts';
@@ -80,19 +82,12 @@ export function refineTerrainBoundaries(base:BufferGeometry,frame:LocalTerrainFr
   const key=i*stride+j;
   let pair=edges.get(key);
   if(!pair){
-   let x=X(i),z=Z(i),u=X(j),w=Z(j);
-   let left:TerrainVertex|undefined,right:TerrainVertex|undefined;
-   // Stop once the entire bracket is within the 64-grid diagonal limit.
-   // Subdivided production edges usually need six probes instead of eight.
-   for(let step=0;step<8&&(x-u)**2+(z-w)**2>.0536**2;step++){
-    const mx=Math.fround((x+u)/2),mz=Math.fround((z+w)/2);
-    const sample=probe(mx,mz);
-    // A third material on a dry-to-dry edge cannot be assigned to either
-    // dry owner. Preserve the actual sampled classification in that case.
-    if(sample.label===labels[i]){x=mx;z=mz;left=sample;}
-    else{u=mx;w=mz;right=sample;}
-   }
-   pair=[left?append(x,z,left):i,right?append(u,w,right):j];
+   // A 5.36 cm bracket is wider than the inner face overlap of a
+   // typical retaining wall. Resolve finite-feature transitions to 2 mm.
+   // Non-feature terrain keeps the historical bounded sampling policy.
+   const result=terrainTransitionBracket([X(i),Z(i)],[X(j),Z(j)],labels[i],probe,!!featureTouches);
+   pair=[result.left?append(result.a[0],result.a[1],result.left):i,
+     result.right?append(result.b[0],result.b[1],result.right):j];
    edges.set(key,pair);
   }
   return reverse?[pair[1],pair[0]]:pair;

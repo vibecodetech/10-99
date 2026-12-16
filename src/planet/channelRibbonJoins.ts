@@ -1,4 +1,5 @@
 /**
+ * R247 admits same-way river joins under the existing width, stage, folding and endpoint guards. See r247-surface-precision-audit.md.
  * src/planet/channelRibbonJoins.ts — shared water and bed sections at open bends.
  * L3 shared by chunkChannelGeometry.ts, channelBankSections.ts and canalMaskSections.ts. Reads chunkCorridorTypes.ts
  * and ../constants.ts. planChannelRibbonJoins returns optional endpoint offsets
@@ -19,7 +20,8 @@ export function planChannelRibbonJoins(segments:readonly Segment[]):Map<Segment,
  const vertices=new Map<string,Incident[]>(),plans=new Map<Segment,Plan>();
  // Index actual endpoint identities rather than joining nearest neighbours.
  for(const segment of segments){
-  if(segment.kind==='river'||segment.drainCover)continue;
+  // Same-way rivers also need one shared wet edge, including natural inland bends.
+  if(segment.drainCover)continue;
   for(const end of [false,true]){
    const p=end?segment.b:segment.a;
    const key=JSON.stringify([segment.waterwayId,p.lat,p.lon]);
@@ -53,4 +55,11 @@ export function planChannelRibbonJoins(segments:readonly Segment[]):Map<Segment,
   plans.set(b,{...plans.get(b),start:section});
  }
  return plans;
+}
+
+/** Shared visible water section, including the actual joined endpoint datum.
+ * Consumers must not reconstruct a different boundary or arbitrary bank height. */
+export function channelRibbonSection(s:Segment,plan:Plan|undefined,end:boolean):Section{
+ const joined=end?plan?.end:plan?.start;
+ return joined??{x:s.nx*s.halfW,z:s.nz*s.halfW,y:(end?s.inlandRiver?.endWaterY:s.inlandRiver?.startWaterY)??s.waterY};
 }

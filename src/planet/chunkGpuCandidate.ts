@@ -1,4 +1,5 @@
 /**
+ * R247 preserves the construction-time visible waterway owner set for lazy diagnostics; see r247-surface-precision-audit.md.
  * R241 ownedCanals legacy field includes constructed tidal river ribbons with a finite bed; natural elevated rivers remain terrain-owned. See r241-waterway-junction-audit.md.
  * src/planet/chunkGpuCandidate.ts — Consumes architectureAsset.ts or chunkBuildingBuilder.ts fallback for narcoChunk3dManager.ts.
  * Implemented R211. See tests/architecture-stream.ts, r211-map.md, r211-release-audit.md and CHANGELOG.md.
@@ -94,6 +95,8 @@ export interface LoadedChunkGpu {
   buildingRecords: BuildingInspectRecord[];
   corridor: ResolvedChunkCorridor;
   ownedCanals: ResolvedChunkCorridor['waterwaySegments'];
+  /** Exact visible waterway owner set for lazy diagnostics; no extra geometry. */
+  ownedWaterwayIds?:ReadonlySet<string>;
   /** Native crossing evidence diagnostics, not a new permanent world asset. */
   civilCrossingAudit:CivilCrossingAudit;
   civilGroundAudit:CivilGroundAudit;
@@ -327,6 +330,7 @@ export function buildChunkGpuCandidate(this:ChunkGpuBuildContext,
       walkableBridges: roads.walkableBridges,
       buildingRecords: buildings.inspectRecords,
       corridor,
+      ownedWaterwayIds:new Set(corridor.waterwaySegments.filter(s=>ownsWaterway(s.waterwayId)).map(s=>s.waterwayId)),
       ownedCanals:corridor.waterwaySegments.filter(s=>(s.kind==='canal'||(s.kind==='river'&&!s.inlandRiver))&&ownsWaterway(s.waterwayId)),
       civilCrossingAudit:roads.civilCrossingAudit,
       civilGroundAudit:roads.civilGroundAudit,

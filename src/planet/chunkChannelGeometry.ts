@@ -1,4 +1,5 @@
 /**
+ * R247 shares channelRibbonSection with waterway diagnostics; same-way tidal river water/bed and retaining joints use common sections.
  * R242 channelFoundationTransitions.ts grades surviving foundations to connected deeper beds without reintroducing internal walls. See r242-terrain-integrity-audit.md.
  * R240/241 recovered canalBankCutFace.ts and finite wet-junction cuts, separate from road breaks; tidal river bed buffer. Consumer chunkUrbanPropsBuilder.ts. Tests canal-bank-cut-face.ts and waterway-junction-openings.ts. Candidate; r241-waterway-junction-audit.md.
  * R231 channelRibbonJoins.ts shares finite bend sections for water and bed.
@@ -36,7 +37,7 @@ import {foundationStations,foundationBottomAt} from './channelFoundationTransiti
 import {emitCanalBankCutFace} from './canalBankCutFace.ts';
 import {pedestrianOpenSpans} from './roadCrossingIntervals.ts';
 import {appendCopingSupport} from './canalCopingSupport.ts';
-import {planChannelRibbonJoins} from './channelRibbonJoins.ts';
+import {planChannelRibbonJoins,channelRibbonSection} from './channelRibbonJoins.ts';
 import {emitObservedCanalTerminal} from './canalTerminalGeometry.ts';
 import {railForSegment} from '../world/waterwayRailPolicy.ts';
 import {emitPhysicalMetalRailing} from './physicalMetalRailing.ts';
@@ -81,11 +82,9 @@ export function emitChannelGeometry(waterSegs:readonly ResolvedWaterwaySegment[]
 
     // Elevated river ribbons share source endpoint heights rather than sea level.
     const join=joins.get(seg);
-    const startY=join?.start?.y??seg.inlandRiver?.startWaterY??seg.waterY;
-    const endY=join?.end?.y??seg.inlandRiver?.endWaterY??seg.waterY;
-    // Use the same signed section for the floor and its water surface.
-    const ax=join?.start?.x??seg.nx*seg.halfW,az=join?.start?.z??seg.nz*seg.halfW;
-    const bx=join?.end?.x??seg.nx*seg.halfW,bz=join?.end?.z??seg.nz*seg.halfW;
+    // The visible water and diagnostics consume exactly these same sections.
+    const {x:ax,z:az,y:startY}=channelRibbonSection(seg,join,false);
+    const {x:bx,z:bz,y:endY}=channelRibbonSection(seg,join,true);
     pushQuadUV(
       waterBuf,
       seg.a.e - ax, startY, seg.a.s - az,

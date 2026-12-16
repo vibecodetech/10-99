@@ -1,4 +1,5 @@
 /**
+ * R247 tidal rivers now carry exact source-vertex bank profiles; renderer and terrain share endpoints.
  * R242 resolves local deeper bed constraints from the existing resident peer grid; no source or water-stage edits.
  * R241 waterwayJunctionOpenings.ts plans compatible wet contacts using resident grid and channelRoadClearance.ts; provisional stage and width. Tests waterway-junction-openings.ts; r241-waterway-junction-audit.md.
  * R233 supplies canal vertex grades to chunkChannelGeometry.ts for shared coping.
@@ -130,8 +131,9 @@ export function resolveChannelTopology(chunk:NarcoChunkData,metersPerLat:number,
         halfW,
         waterY: (startAsl+endAsl)*.5 - curveDrop,
         ...(elevated?{inlandRiver:{startAsl,endAsl,startWaterY:startAsl-va.loc.curveDrop,endWaterY:endAsl-vb.loc.curveDrop}}:{}),
-        // Adjacent canal and elevated segments share the same source-vertex coping height.
-        ...(elevated||kind==='canal'?{bankProfile:{startTopY:smoothedBank[i]-va.loc.curveDrop,
+        // Every retained river/canal and elevated segment uses shared vertex grades,
+        // rather than independent midpoint curvature at a joint.
+        ...(elevated||kind==='canal'||kind==='river'?{bankProfile:{startTopY:smoothedBank[i]-va.loc.curveDrop,
           endTopY:smoothedBank[i+1]-vb.loc.curveDrop,startTopAsl:smoothedBank[i],endTopAsl:smoothedBank[i+1]}}:{}),
         bankTopY: bankTopAsl - curveDrop,
         bankTopAsl,

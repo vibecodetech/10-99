@@ -1,4 +1,5 @@
 /**
+ * R247 same-way identity accompanies finite grade rings to prevent adjacent-segment exterior excavation at retained contacts.
  * R246 retainedBankTerrain.ts derives a separate finite land-contact ring from actual surviving wall spans; ocean raster unchanged. See r246-bank-contact-audit.md.
  * R242 carries finite wet stage/depth separately from dry wall grade. Mask is for ocean ownership, not terrain deletion. See r242-terrain-integrity-audit.md.
  * R241 includes constructed tidal river wall coverage, not elevated natural rivers. Resident admission: chunkGpuCandidate.ts. See r241-waterway-junction-audit.md.
@@ -46,7 +47,7 @@ export function* canalGradeSections(segments:readonly Segment[],frame:LocalTerra
   // Copy coordinates: a/b are reused projection scratch, never retained references.
   const bed={startStage:s.inlandRiver?.startAsl??s.waterY+s.curveDrop,
    endStage:s.inlandRiver?.endAsl??s.waterY+s.curveDrop,depth:channelWaterAsl(s.kind)-channelBedAsl(s.kind)};
-  const section=(ring:readonly Point[],bank?:true):CanalGradeSection=>({ring,ax:a.x,az:a.z,bx:b.x,bz:b.z,...(bank?{bank}:{bed}),
+  const section=(ring:readonly Point[],bank?:true):CanalGradeSection=>({ring,ax:a.x,az:a.z,bx:b.x,bz:b.z,waterwayId:s.waterwayId,...(bank?{bank}:{bed}),
    startTopAsl:s.bankProfile?.startTopAsl??s.bankTopAsl,endTopAsl:s.bankProfile?.endTopAsl??s.bankTopAsl});
   const join=joins.get(s);
   // At a cut use only the actual wet ribbon. Preserve square terminal ends.

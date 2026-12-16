@@ -1,0 +1,16 @@
+R247 evidence index — 2026-12-16 America/Belize
+Original video SHA256 3bc64f079455275c21ea53c8d8ee50ef5501acc5c23fbe7edd28d93c9be36069
+image(6).webp 5d6c7975760de4909849d6e0a30ce6d0046fd9d83bd66feb528fce3d1acf02ca
+image(7).webp 7195cc0191b06b515580f91c2c197b359a0ede9684fd711e7ae60a1361936ca6
+image(8).webp 0bf80b5621dca64bb67e063c57f846b19225de9cae7440d6580fbf5e7265bc37
+image(9).webp 56fd4e727d01179e5fab9380e7141e83dec7de14b5dacb42a810fcbe6f53e4d5
+image(10).webp 7ebcec38d5b37b97a6b9cf481f749be5f43817190501262ca7b2ad75b2c38f62
+image(20261216-162857).webp 073b5a1b1d29c8ea5fefc418aab7e807b7965ff8f3e0ac226524394b03b43ad3
+image(20261216-162937).webp 432102605f2f961af56bbf8dde1e0fabbb955921f8efe9fca448aa5fcf5ddfeb
+Extracted contact.jpg 9b5630897881d780f87e22408d94589a70a97e6165e713399228ff5f86b77728
+Baseline build e88cc08a-01de-4e44-b5a7-e6aebd666e55 success; R246 RETAINED BANK PASS {"scalar":260,"rays":4512,"oldDrops":240,"qualityModes":2}
+Local exact helper blob 743809e3b912d25368ea986128f7a553fb728ed0.
+tsc --strict --noEmit --target es2022 terrainTransitionPrecision.ts PASS.
+Node 22.16.0: { count:3960, worst:0.00189208984375, oldWorst:0.052734375, invalidControl:1 } PASS.
+git ls-remote https://github.com/vibecodetech/10-99.git HEAD: Could not resolve host: github.com.
+Integrated tests NOT RUN locally. Original binaries remain in owner conversation.

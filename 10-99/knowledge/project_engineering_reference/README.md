@@ -1,3 +1,7 @@
+## R247 · 0.1.169-alpha candidate · 16 December 2026 Belize
+
+R246 hosted deployment succeeded but owner precision inspection failed. R247 narrows finite terrain brackets, prevents same-way exterior excavation at surviving bank contact, joins compatible river sections and aligns owned waterway diagnostics. Exact isolated helper 3960 cases and one negative control PASS; integrated mesh/hosted/owner acceptance pending. [Audit and dependency delta](artifacts/r247-surface-precision-audit.md) · [Evidence](artifacts/r247-evidence.txt)
+
 ## R246 · 0.1.168-alpha candidate · 16 December 2026 Belize
 
 R245 hosted 259/259 geometry PASS and deployed, but owner bank-grade inspection FAIL. Finite retained-bank contact and distinct dry refinement label implemented; exact dimension-policy checks 1008 PASS, integrated grade rays and hosted acceptance pending. No concealment assets. [Audit, evidence and dependency delta](artifacts/r246-bank-contact-audit.md)

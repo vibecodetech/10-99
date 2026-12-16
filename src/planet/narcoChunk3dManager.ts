@@ -1,4 +1,5 @@
 /**
+ * R247 lazy waterway diagnostics consume the candidate's exact owner set. See r247-surface-precision-audit.md.
  * src/planet/narcoChunk3dManager.ts — Owns architectureStream.ts lifecycle and paired chunkGpuCandidate.ts publication for localEnvironment.ts.
  * R221 implemented locally. Reject duplicate prepared door owners before
  * attachment via ./buildingDoorRuntime.ts. Ownership decision, test evidence
@@ -203,7 +204,9 @@ export class NarcoChunk3dManager extends THREE.Group {
         entry.anchorLon,
         entry.metersPerLat,
         entry.metersPerLon,
-        this.debugMats
+        this.debugMats,
+        // Existing fixture entries can omit this field. Real candidates always publish it.
+        entry.ownedWaterwayIds? id=>entry.ownedWaterwayIds!.has(id):undefined
       );
       try{
         // Keep diagnostics detached until every projection has succeeded.

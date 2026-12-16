@@ -1,4 +1,5 @@
 /**
+ * R247 prevents an incident same-way segment's exterior fade cutting through retained land contact. True wet containment and other ways are not suppressed.
  * R246 retained contact suppresses only its own exterior bed fade; wet union remains authoritative. Separate contact boundary participates in refinement. See r246-bank-contact-audit.md.
  * R245 bedAt returns the maximum unitless source influence over finite ribbons.
  * Implemented. See tests/continuous-channel-terrain.ts and artifacts/r245-audit.md.
@@ -32,6 +33,8 @@ export type CanalGradeSection=Readonly<{
  bank?:true;
  /** Only actual finite wet ribbons supply a bed/stage profile. */
  bed?:BedProfile;
+ /** Optional real source-way identity shared by its incident finite segments. */
+ waterwayId?:string;
  /** Finite landward contact associated with precisely this wet profile. */
  retained?:Readonly<{owner:BedProfile;ring:readonly CanalGradePoint[]}>;
 }>;
@@ -146,14 +149,20 @@ export class CanalTerrainGradeField{
   // A surviving retaining bank terminates its own exterior bed fade.
   // A distinct overlapping wet ribbon remains authoritative, including
   // at a real junction. Identity is shared by the section producer.
-  const protectedOwners=new Set<BedProfile>();
-  for(const s of candidates)if(s.retained&&distanceSquared(s.retained.ring,x,z)===0)protectedOwners.add(s.retained.owner);
+  const protectedOwners=new Set<BedProfile>(),protectedWays=new Set<string>();
+  for(const s of candidates)if(s.retained&&distanceSquared(s.retained.ring,x,z)===0){
+   protectedOwners.add(s.retained.owner);
+   if(s.waterwayId)protectedWays.add(s.waterwayId);
+  }
   for(const s of candidates){
    if(!s.bed)continue;
    const dx=s.bx-s.ax,dz=s.bz-s.az;
    const t=clamp(((x-s.ax)*dx+(z-s.az)*dz)/(dx*dx+dz*dz),0,1);
    const cut=channelBedConstraint(raw,s.bed,t,Math.sqrt(distanceSquared(s.ring,x,z)));
-   if(!cut||(!cut.inside&&protectedOwners.has(s.bed)))continue;
+   // An adjacent segment of the same mapped way must not cut a dry
+   // notch at its own joint. True wet containment always wins, even for
+   // the same way; unrelated exterior constraints remain unchanged.
+   if(!cut||(!cut.inside&&(protectedOwners.has(s.bed)||(s.waterwayId!==undefined&&protectedWays.has(s.waterwayId)))))continue;
    // Tightest source ceiling wins independently of stage and bed depth.
    // Max keeps duplicate or reordered ribbons from amplifying the cut.
    weight=Math.max(weight,cut.weight);

@@ -1,4 +1,5 @@
 /**
+ * R247 waterwayBoundaryLines.ts follows exact visible joined wet sections and omits covered drains. Diagnostic only, no physical changes.
  * 10-99 System B — Infrastructure Diagnostic & Collision Overlay Builder
  *
  * Purpose:
@@ -24,6 +25,7 @@
 
 import * as THREE from 'three';
 
+import {waterwayBoundaryLines} from './waterwayBoundaryLines.ts';
 import {WGS84_MEAN_RADIUS} from '../constants.ts';
 import type {ResolvedChunkCorridor} from './chunkCorridorTopology.ts';
 import type {ChunkCollisionBundle} from './worldCollisionSystem.ts';
@@ -77,7 +79,8 @@ export function buildChunkDebugOverlays(
   anchorLon: number,
   metersPerLat: number,
   metersPerLon: number,
-  mats: InfraDebugMaterials
+  mats: InfraDebugMaterials,
+  ownsWaterway:(id:string)=>boolean=()=>true
 ): ChunkDebugOverlays {
   const geometries: THREE.BufferGeometry[] = [];
 
@@ -214,15 +217,8 @@ export function buildChunkDebugOverlays(
   // 3. Waterway Channel Boundaries & Crossing Break Markers
   const waterwayGroup = new THREE.Group();
   waterwayGroup.name = 'InfraWaterwayDebug';
-  const wwLines: number[] = [];
-  for (const w of corridor.waterwaySegments) {
-    const y = w.bankTopY + 0.35;
-    for (const side of [-1, 1]) {
-      const ox = side * w.nx * w.halfW;
-      const oz = side * w.nz * w.halfW;
-      wwLines.push(w.a.e + ox, y, w.a.s + oz, w.b.e + ox, y, w.b.s + oz);
-    }
-  }
+  // Inspect actual rendered wet edges, not flat bank-height approximations.
+  const wwLines=waterwayBoundaryLines(corridor.waterwaySegments,ownsWaterway);
   if (wwLines.length > 0) {
     const wGeo = new THREE.BufferGeometry();
     wGeo.setAttribute('position', new THREE.Float32BufferAttribute(wwLines, 3));

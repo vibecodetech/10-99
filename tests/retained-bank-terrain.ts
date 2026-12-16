@@ -1,4 +1,5 @@
 /**
+ * R247 additionally checks actual ground-only water-side rays at 40/70 mm inside the wet edge, outside the concrete. See r247-surface-precision-audit.md.
  * tests/retained-bank-terrain.ts — finite land contact and actual terrain ray regression.
  * Depends on node:assert, three, ../src/planet/{retainedBankTerrain,canalMaskSections,
  * canalTerrainGrade,terrainBankTransition,continuousChannelTerrain,localTerrainFrame,
@@ -25,7 +26,7 @@ import type {TerrainSample} from '../src/types.ts';
 const raw:TerrainSample={elevationMeters:1.42,isLand:true,landMask:1,colorR:.2,colorG:.5,colorB:.2,
  temperatureC:28,moisture:.5,vegetationDensity:0,biome:'grassland',provenance:'procedural-detail'};
 const frame=new LocalTerrainFrame(17.493786,-88.185392);
-let scalar=0,rays=0,oldDrops=0;
+let scalar=0,rays=0,oldDrops=0,wetRays=0;
 for(const angle of [0,17,43,79]){
  const rad=angle*Math.PI/180,ux=Math.cos(rad),uz=Math.sin(rad),nx=-uz,nz=ux;
  const xy=(t:number,d:number)=>[.137+t*ux+d*nx,-.213+t*uz+d*nz] as const;
@@ -77,9 +78,20 @@ for(const angle of [0,17,43,79]){
    assert.ok(hit&&Math.abs(hit.point.y-expected.y)<.005,'land-side grade discontinuity '+JSON.stringify({angle,software,t,d,actual:hit?.point.y,expected:expected.y}));
    rays++;
   }
+  // Independently test the channel side of the wall. The inner wall face
+  // overlaps the water ribbon by 24 mm; probes 40 and 70 mm inside are
+  // outside the concrete footprint and must not encounter high soil spikes.
+  for(const side of [-1,1])for(let t=-35;t<=35;t+=.5)for(const d of [.04,.07]){
+   const [x,z]=xy(t,side*(4-d));
+   const p=frame.coordinate(x,z),expected={x:0,y:0,z:0};frame.point(p.latDeg,p.lonDeg,-2.05,expected);
+   ray.ray.origin.set(expected.x,20,expected.z);
+   const hit=ray.intersectObject(mesh,false)[0];
+   assert.ok(hit&&Math.abs(hit.point.y-expected.y)<.005,'water-side bed intrusion '+JSON.stringify({angle,software,t,d,actual:hit?.point.y,expected:expected.y}));
+   wetRays++;
+  }
   if(next.geometry!==base)next.geometry.dispose();base.dispose();mat.dispose();
  }
 }
 assert.ok(oldDrops>0);assert.equal(retainedBankReach(.48),.8);assert.equal(retainedBankReach(.85),.95*.85+.12);
 assert.throws(()=>retainedBankReach(0),RangeError);
-console.log('R246 RETAINED BANK PASS',JSON.stringify({scalar,rays,oldDrops,qualityModes:2}));
+console.log('R246 RETAINED BANK PASS',JSON.stringify({scalar,rays,wetRays,oldDrops,qualityModes:2}));

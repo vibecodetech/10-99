@@ -2,6 +2,13 @@
 
 Companion to [overall release history](CHANGELOG.md) and [backend/engine changelog](CHANGELOG_BACKEND.md). Record only actual shipped or staged changes to playable world assets, rendering, controls, UI, character, vehicles, collision, streaming behavior or other observable mechanics. Each new entry must identify status (staged, deployed, runtime verified, owner accepted), actual affected locations/mechanics and reproducible smoke steps where applicable. Backend-only work must be explicitly labeled, never described as a new visual fix.
 
+## [0.1.169-alpha] — 2026-12-16 (R247)
+
+- Staged: inspect small bank notches, water-side soil spikes, riverbed and retaining-wall joints, and the cyan waterway boundary overlay. Repeat the R246 route with overlays disabled and enabled separately.
+- 3960 isolated bracket cases plus one invalid control passed; registered two-sided mesh rays and emitted river seam/overlay tests await hosted execution. Exact constrained triangulation, independent cross-way intersections, raster ocean boundaries, building/ground seams, wet collision parity and owner acceptance remain open. No new concealment assets or surveyed precision claim.
+
+[Engineering audit](10-99/knowledge/project_engineering_reference/artifacts/r247-surface-precision-audit.md)
+
 ## [0.1.168-alpha] — 2026-12-16 (R246)
 
 - Staged for all eligible retained canals and tidal river banks. Reinspect the repeating triangular depressions and blue strips on North Front Street and West Canal Street, including both terrain quality modes and bridge approaches.

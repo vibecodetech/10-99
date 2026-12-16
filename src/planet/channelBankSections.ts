@@ -1,4 +1,5 @@
 /**
+ * R247 applies paired wall miter admission to constructed tidal rivers as well as canals; natural inland rivers remain terrain-owned.
  * R241 bank spans share the waterwayJunctionBreaks contract from channelTopology.ts with renderer and mask. See r241-waterway-junction-audit.md.
  * src/planet/channelBankSections.ts — shared L3 wall, coping and terrain plan.
  * Reads ./chunkCorridorTypes.ts, ./channelRibbonJoins.ts, ./channelRoadClearance.ts
@@ -30,7 +31,7 @@ export function planBankSections(segments:readonly Segment[],joins=planChannelRi
  const plans=new Map<Segment,Sections>();
  const blocked=new Set<Offset>();
  for(const [s,join] of joins){
-  if(s.kind!=='canal')continue;
+  if(s.kind!=='canal'&&(s.kind!=='river'||s.inlandRiver))continue;
   for(const end of [false,true]){
    const p=end?join.end:join.start;
    if(!p)continue;
@@ -46,7 +47,7 @@ export function planBankSections(segments:readonly Segment[],joins=planChannelRi
  // The ribbon planner shares one object between incident ends. Reject a
  // mismatched pair together so a single shortened wall cannot open a crack.
  for(const [s,j] of joins){
-  if(s.kind!=='canal')continue;
+  if(s.kind!=='canal'&&(s.kind!=='river'||s.inlandRiver))continue;
   const unit=(p?:Offset)=>p&&!blocked.has(p)?{x:p.x/s.halfW,z:p.z/s.halfW}:undefined;
   plans.set(s,{start:unit(j.start),end:unit(j.end)});
  }

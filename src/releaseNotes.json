@@ -1,6 +1,19 @@
 {
   "releases": [
     {
+      "version": "0.1.169-alpha",
+      "date": "2026-12-16",
+      "backend": [
+        "R247 narrows finite-feature terrain edge brackets from 53.6 mm to 2 mm, excludes adjacent same-way exterior excavation at surviving dry contacts, and reconciles compatible river water, bed and retaining joint sections. Waterway diagnostics follow actual visible owned wet ribbons."
+      ],
+      "frontend": [
+        "Staged: inspect small bank notches, water-side soil spikes, riverbed and retaining-wall joints, and the cyan waterway boundary overlay. Repeat the R246 route with overlays disabled and enabled separately."
+      ],
+      "limitations": [
+        "3960 isolated bracket cases plus one invalid control passed; registered two-sided mesh rays and emitted river seam/overlay tests await hosted execution. Exact constrained triangulation, independent cross-way intersections, raster ocean boundaries, building/ground seams, wet collision parity and owner acceptance remain open. No new concealment assets or surveyed precision claim."
+      ]
+    },
+    {
       "version": "0.1.168-alpha",
       "date": "2026-12-16",
       "backend": [
