@@ -1,5 +1,9 @@
 # 10-99 game changelog
 
+## R260 — experimental input integrity checkpoint — 2026-12-16
+
+- Reject sparse sweep inputs and non-finite mesh output; add negative controls. Validation pending; no production integration or release increment.
+
 ## R259 — experimental recovery checkpoint — 2026-12-16
 
 - Archive native continuous sweep reference and standalone regression tests (246 assertions PASS). No production integration or version increment. [Audit](10-99/knowledge/project_engineering_reference/artifacts/r259-recovery.md)

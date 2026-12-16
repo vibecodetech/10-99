@@ -15,4 +15,8 @@ for(let i=0;i<m.indices.length;i+=3){const tri=m.indices.slice(i,i+3);check(new 
 for(const e of edges.values())check(e.length===2&&e[0]+e[1]===0);
 // Invalid inputs must reject explicitly.
 for(const fn of [()=>sweep(p,[1,1,1,0]),()=>sweep([[0,0,0],[0,0,0]],[1,1]),()=>sweep(p,[1,1,1,1],2)]){let rejected=false;try{fn();}catch{rejected=true;}check(rejected);}
+// Sparse coordinates and radii must fail at the input boundary, not during mesh assembly.
+for(const fn of [()=>sweep([[0,0,0],[0,1,0]],Array<number>(2)),()=>sweep([[0,0,0],Array<number>(3) as unknown as Point],[1,1]),()=>sweep(Array<Point>(2),[1,1])]){
+ let rejected=false;try{fn();}catch(e){rejected=e instanceof Error&&e.message==='Invalid sweep samples';}check(rejected);
+}
 console.log(`${checks} assertions PASS`);

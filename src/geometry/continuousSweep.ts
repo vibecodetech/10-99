@@ -4,7 +4,7 @@
  * Depends on ECMAScript Math; consumer tests/continuousSweep.ts; production wiring pending.
  * Exports sweep, Point; local metres, right-handed coordinates, deterministic input order.
  * Rejects invalid radii, coincident points and reversing tangents; no self-intersection guarantee.
- * Caller owns output arrays. Experimental R259; see 10-99/knowledge/project_engineering_reference/artifacts/r259-recovery.md.
+ * Caller owns output arrays. Experimental R260; see 10-99/knowledge/project_engineering_reference/artifacts/r259-recovery.md.
  */
 export type Point = readonly [number, number, number];
 const add=(a:Point,b:Point):Point=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
@@ -17,7 +17,11 @@ function unit(a:Point):Point {const l=Math.hypot(...a);if(!Number.isFinite(l)||l
 // Build shared rings using transported frames; caps close the two ends.
 export function sweep(points:readonly Point[],radii:readonly number[],sides=12){
  if(points.length<2||points.length!==radii.length||!Number.isInteger(sides)||sides<3||sides>128||points.length*sides>1000000)throw Error('Invalid sweep dimensions');
- if(points.some(p=>p.length!==3||p.some(v=>!Number.isFinite(v)))||radii.some(r=>!Number.isFinite(r)||r<=0))throw Error('Invalid sweep samples');
+ // Indexed checks reject sparse arrays as well as non-finite coordinates and radii.
+ for(let i=0;i<points.length;i++){
+  const p=points[i],r=radii[i];
+  if(!p||p.length!==3||!Number.isFinite(p[0])||!Number.isFinite(p[1])||!Number.isFinite(p[2])||!Number.isFinite(r)||r<=0)throw Error('Invalid sweep samples');
+ }
  const directions=points.slice(1).map((p,i)=>unit(sub(p,points[i])));
  const positions:number[]=[],indices:number[]=[];
  let u:Point=[0,0,0],previous:Point|undefined;
@@ -35,5 +39,7 @@ export function sweep(points:readonly Point[],radii:readonly number[],sides=12){
  const first=positions.length/3;positions.push(...points[0],...points[points.length-1]);
  const last=(points.length-1)*sides;
  for(let j=0;j<sides;j++){const k=(j+1)%sides;indices.push(first,k,j,first+1,last+j,last+k);}
+ // Finite inputs can still overflow during coordinate addition; never publish such a mesh.
+ if(positions.some(v=>!Number.isFinite(v)))throw Error('Non-finite sweep output');
  return {positions,indices};
 }

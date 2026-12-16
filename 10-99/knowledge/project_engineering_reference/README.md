@@ -1,3 +1,7 @@
+## R260 · experimental input integrity checkpoint
+
+Static audit and native input guards; validation pending. [Audit](artifacts/r260-recovery.md)
+
 ## R259 · experimental recovery checkpoint · 16 December 2026 Belize
 
 Native continuous sweep reference and standalone topology tests; 246 assertions passed locally. No production wiring, version bump or visual acceptance. [Audit](artifacts/r259-recovery.md)
