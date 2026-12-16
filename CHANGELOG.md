@@ -1,5 +1,9 @@
 # 10-99 game changelog
 
+## R259 — experimental recovery checkpoint — 2026-12-16
+
+- Archive native continuous sweep reference and standalone regression tests (246 assertions PASS). No production integration or version increment. [Audit](10-99/knowledge/project_engineering_reference/artifacts/r259-recovery.md)
+
 ## [0.1.176-alpha] — 2026-12-16
 
 - R256 introduces seeded tree architecture, four coastal profiles, dry and wet habitat checks, selectable forest members and conditional browser-local Earth overlays.

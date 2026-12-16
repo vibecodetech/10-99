@@ -1,3 +1,7 @@
+## R259 · experimental recovery checkpoint · 16 December 2026 Belize
+
+Native continuous sweep reference and standalone topology tests; 246 assertions passed locally. No production wiring, version bump or visual acceptance. [Audit](artifacts/r259-recovery.md)
+
 ## R256 · 0.1.176-alpha · 16 December 2026 Belize
 
 Individual trees, coastal transect, reusable members and conditional local Earth placements. Default forest cost 2,376,770 triangles. Local browser, terrain and ObjectLoader gates passed. Confirm hosted build, site coverage and visual performance separately. [Audit](artifacts/r256.md) · [Source map](artifacts/r256/map.md) · [Full register](artifacts/milestone-1-master-repair-register-r256.txt)
