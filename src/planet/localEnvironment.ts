@@ -84,6 +84,8 @@
  * for both base and refined samples. tests/local-patch-publication.ts,
  * artifacts/r244-publication-audit.md, CHANGELOG.md. Visual acceptance pending.
  * R237 integration and dependencies in artifacts/r237-audit.md and CHANGELOG.md.
+ * R256 implemented. plantedAssets.ts joins the terrain patch lifecycle and occupancy checks.
+ * Tests: tests/pocket-botany.ts, tests/foliage-stage-transaction.ts. ADR and map: artifacts/r256.md, CHANGELOG.md.
  */
 
 import * as THREE from 'three';
@@ -110,6 +112,7 @@ import {
   narcoWorldRepo,
   type ActiveStreetMatch,
 } from '../world/narcoWorldRepo.ts';
+import {PlantedAssets} from './plantedAssets.ts';
 import {BiomeFoliageLayer} from './biomeFoliageLayer.ts';
 import {createGroundDetailTexture} from './biomeGeometryFactory.ts';
 import {NarcoChunk3dManager} from './narcoChunk3dManager.ts';
@@ -133,6 +136,7 @@ export class LocalEnvironment extends THREE.Group {
   private readonly patchGroup = new THREE.Group();
   private readonly canalMask=new LocalCanalMask();
   private readonly foliage = new BiomeFoliageLayer();
+  private readonly planted=new PlantedAssets();
   private readonly settlements: SettlementBuilder;
   private readonly chunk3d: NarcoChunk3dManager;
 
@@ -248,7 +252,7 @@ export class LocalEnvironment extends THREE.Group {
     this.microTerrainMesh = new THREE.Mesh(this.microTerrainGeo, this.microTerrainMat);
     this.microTerrainMesh.receiveShadow = true;
     this.microTerrainMesh.frustumCulled = false;
-    this.patchGroup.add(this.microTerrainMesh, this.foliage);
+    this.patchGroup.add(this.microTerrainMesh, this.foliage,this.planted);
 
     this.settlements = new SettlementBuilder(this.pipeline);
     this.chunk3d = new NarcoChunk3dManager(this.pipeline, isSoftwareGl);
@@ -393,7 +397,7 @@ export class LocalEnvironment extends THREE.Group {
     this.patchClip.value=PATCH_OUTER_CLIP_M*(1-THREE.MathUtils.smoothstep(cameraClearanceM,1200,2400));
     const showLocalPatch=this.patchClip.value>1;
     this.patchGroup.visible=showLocalPatch;
-    this.foliage.visible=cameraClearanceM<1200;
+    this.planted.visible=this.foliage.visible=cameraClearanceM<1200;
     if (!showLocalPatch) {this.nativeReview?.suspend();this.requireFrameTerrainRevision(revision);return metrics;}
 
     const activeSettlementId = this.settlements.getActiveSettlement()?.id ?? null;
@@ -528,13 +532,11 @@ export class LocalEnvironment extends THREE.Group {
     const support=hasInfra?(lat:number,lon:number)=>this.chunk3d.collision.queryInfrastructureSupportElev(lat,lon):undefined;
     const labels=new Uint8Array(this.microTerrainGeo.getAttribute('aMicroXZ').count);
     const dryVertices=rebuildMicroTerrainGeometry(this.microTerrainGeo,frame,sample,support,labels);
-    this.foliage.populate(
-      this.pipeline,
-      frame,
-      (lat, lon) =>
-        this.chunk3d.isPointOccupied(lat, lon) ||
-        (!this.chunk3d.hasActiveGeometry() && this.settlements.isPointOnRoadOrPlot(lat, lon))
-    );
+    // Both native and authored plants respect occupied roads and persistent footprints.
+    const occupied=(lat:number,lon:number)=>this.chunk3d.isPointOccupied(lat,lon)||
+      (!this.chunk3d.hasActiveGeometry()&&this.settlements.isPointOnRoadOrPlot(lat,lon));
+    this.foliage.populate(this.pipeline,frame,occupied);
+    this.planted.refresh(frame,sample,occupied);
     // Anchor follows the complete mesh/mask/foliage build, never a partial sample pass.
     geodeticToEcef(centerLat, centerLon, 0, this.patchOriginEcef);
     setEnuQuaternion(centerLat, centerLon, this.patchQuat);
@@ -575,6 +577,7 @@ export class LocalEnvironment extends THREE.Group {
     this.physicalTerrain=null;
     this.chunk3d.dispose();
     this.foliage.dispose();
+    this.planted.dispose();
     this.groundDetailTex.dispose();
     this.bakedPatchTex.dispose();
     this.canalMask.dispose();

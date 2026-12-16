@@ -2,6 +2,13 @@
 
 Companion to [overall release history](CHANGELOG.md) and [player-visible changelog](CHANGELOG_FRONTEND.md). This ledger includes offline construction, native engine, simulation, persistence, networking and validation changes. Internal improvements do not establish visual or physical acceptance. Staged entries are not deployed.
 
+## [0.1.176-alpha] — 2026-12-16 (R256)
+
+- R256 introduces seeded tree architecture, four coastal profiles, dry and wet habitat checks, selectable forest members and conditional browser-local Earth overlays.
+- Habitat and anatomy are procedural approximations. Forest regeneration changes the western shelf. Local placements require matching terrain, have no physical collision and do not publish to other players.
+
+[Engineering audit](10-99/knowledge/project_engineering_reference/artifacts/r256.md)
+
 ## [0.1.175-alpha] — 2026-12-16 (R255)
 
 - R255 preserves static scene matrices through ObjectLoader, checks finite snapshot data and compares JSON numbers exactly with equivalent signed zeros.

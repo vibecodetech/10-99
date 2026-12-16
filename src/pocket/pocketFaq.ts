@@ -4,7 +4,9 @@
  * Depends on generated/recipe.ts; consumer pocketStudio.ts. SI units, local Y-up.
  * Example JSON is admitted by the same model validator. Source code is illustrative
  * engineering input only; arbitrary JS/TS upload execution is deliberately unsupported.
- * Knowledge: artifacts/pocket-asset-generation-faq.md. Status: R253 candidate.
+ * Knowledge: artifacts/pocket-asset-generation-faq.md. Status: R256 implemented.
+ * R256 implemented. Local asset selection and placement integration.
+ * Tests: tests/pocket-botany.ts, tests/foliage-stage-transaction.ts. ADR and map: artifacts/r256.md, CHANGELOG.md.
  */
 import {defaultForest} from './generated/recipe.ts';
 export const exampleWorkspace={
@@ -22,7 +24,8 @@ export function showPocketFaq(host:HTMLElement):void{
     ['How do I load the first forest?','Choose New one-acre forest in Dimensions. Select the forest root to adjust its position, rotation, scale, seed and layer attempt counts. Save, undo/redo, reopen, publish a local snapshot or export.'],
     ['How do I inspect a scene?','Orbit with left drag, pan with right drag and zoom with scroll. Enable free flight, focus the viewport, then WASD, Q/E or Ctrl/Space; Shift boosts speed. Frame scene or Enter forest trail to reset the view. Flight is not physical player simulation.'],
     ['What does an environment export include?','The authored root, terrain, trail, puddles, botanical meshes, grass and rocks. GLB exports static geometry/materials. Editable recipe JSON stores only the versioned generator inputs; it cannot reproduce the forest in an unrelated generator. Complete scene JSON embeds the actual geometry, instances, materials, camera and lights. Load it with Three.js ObjectLoader, not an AI rewrite. Pixel-identical rendering requires matching renderer settings and hardware.'],
-    ['Can I publish directly to Earth?','No. Earth placement requires approved source provenance, WGS84 position, orientation, terrain ownership, collision parity, LOD and performance review. The fictional oak/birch forest is not a surveyed Belize location.']
+    ['How do I reuse a plant?', 'Choose View tidal shore, click a tree or grass tuft and select Save as individual asset. Insert its saved copy into any open environment. The coastal catalogue also works in an empty studio.'],
+    ['Can I place an asset on Earth?', 'Add to Earth stores a visual placement in this browser. Choose coordinates, biome and habitat. Reopen Earth at that location. Incompatible sites and occupied footprints are skipped. Remove entries in Local Earth placements. These records do not change shared world data or collision.'],
   ]){add('h3',q);add('p',a);}
   add('h3','Example 1 — importable environment workspace JSON');
   add('pre',JSON.stringify(exampleWorkspace,null,2));

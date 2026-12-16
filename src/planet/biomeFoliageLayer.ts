@@ -1,5 +1,5 @@
 /**
- * NARCO System B — Biome-Matched Instanced Foliage & Underwater Reef Layer
+ * 10-99 System B — Biome-Matched Instanced Foliage & Underwater Reef Layer
  *
  * Purpose:
  *   Manages GPU-instanced local environmental vegetation and geological props
@@ -35,19 +35,23 @@
  * CPU instance bytes/counts intact; whole patch/GPU rollback not claimed.
  * Tests: tests/foliage-stage-transaction.ts; R91 register, CHANGELOG.md.
  * Status: implementation updated, visual validation pending.
+ * R256 implemented. ../botany/tree.ts and ../botany/habitat.ts own coastal forms and zonation.
+ * Tests: tests/pocket-botany.ts, tests/foliage-stage-transaction.ts. ADR and map: artifacts/r256.md, CHANGELOG.md.
  */
 
 import * as THREE from 'three';
 
+import {coast,coastalSpecies,profiles} from '../botany/habitat.ts';
+import {treeForm} from '../botany/tree.ts';
 import type {LocalTerrainFrame} from './localTerrainFrame.ts';
-import {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
+import type {GeospatialPipeline} from '../geospatial/geospatialPipeline.ts';
 import {hash2D} from '../geospatial/noise.ts';
 import {terrainWaterStage} from '../world/legacyTerrainSupport.ts';
 import {FoliageInstanceTransaction} from './foliageInstanceTransaction.ts';
 import {
   createBroadleafCrownGeometry,
   createConiferCrownGeometry,
-  createMangrovePropRootsGeometry,
+
   createPalmCrownGeometry,
   createPalmTrunkGeometry,
 } from './biomeGeometryFactory.ts';
@@ -59,8 +63,7 @@ export class BiomeFoliageLayer extends THREE.Group {
   private readonly broadleafCrownMesh: THREE.InstancedMesh;
   private readonly coniferTrunkMesh: THREE.InstancedMesh;
   private readonly coniferCrownMesh: THREE.InstancedMesh;
-  private readonly mangroveRootsMesh: THREE.InstancedMesh;
-  private readonly mangroveCrownMesh: THREE.InstancedMesh;
+  private readonly coastal:THREE.InstancedMesh[];
   private readonly rockMesh: THREE.InstancedMesh;
   private readonly coralMesh: THREE.InstancedMesh;
 
@@ -86,18 +89,20 @@ export class BiomeFoliageLayer extends THREE.Group {
     const treeTrunkGeo = new THREE.CylinderGeometry(0.18, 0.34, 4.8, 7);
     treeTrunkGeo.translate(0, 2.4, 0);
     this.broadleafTrunkMesh = this.makeInstanced(treeTrunkGeo, 0x5c4330, 0.94, 420, true);
-    this.broadleafCrownMesh = this.makeInstanced(createBroadleafCrownGeometry(), 0x346b34, 0.74, 420, true);
+    this.broadleafCrownMesh = this.makeInstanced(createBroadleafCrownGeometry(), 0xffffff, 0.74, 420, true, THREE.DoubleSide);
 
     const pineTrunkGeo = new THREE.CylinderGeometry(0.14, 0.28, 3.6, 6);
     pineTrunkGeo.translate(0, 1.8, 0);
     this.coniferTrunkMesh = this.makeInstanced(pineTrunkGeo, 0x4e3929, 0.94, 360, true);
-    this.coniferCrownMesh = this.makeInstanced(createConiferCrownGeometry(), 0x24492d, 0.78, 360, true);
+    this.coniferCrownMesh = this.makeInstanced(createConiferCrownGeometry(), 0xffffff, 0.78, 360, true, THREE.DoubleSide);
 
-    this.mangroveRootsMesh = this.makeInstanced(createMangrovePropRootsGeometry(), 0x5f4e3c, 0.92, 200, true);
-    const mangroveCrownGeo = new THREE.IcosahedronGeometry(2.15, 1);
-    mangroveCrownGeo.scale(1.25, 0.72, 1.25);
-    mangroveCrownGeo.translate(0, 3.25, 0);
-    this.mangroveCrownMesh = this.makeInstanced(mangroveCrownGeo, 0x2f6835, 0.72, 200, true);
+    // One colored whole-tree batch per species prevents root/crown mismatch.
+    this.coastal=coast.map((kind,i)=>{
+      const geometry=treeForm(kind,1099+i,false).geometry;
+      const mesh=this.makeInstanced(geometry,0xffffff,.78,200,true,THREE.DoubleSide);
+      mesh.name=profiles[kind].latin;mesh.userData.species=kind;
+      return mesh;
+    });
 
     const rockGeo = new THREE.DodecahedronGeometry(0.9, 1);
     rockGeo.scale(1.25, 0.65, 1.0);
@@ -116,10 +121,9 @@ export class BiomeFoliageLayer extends THREE.Group {
       this.broadleafCrownMesh,
       this.coniferTrunkMesh,
       this.coniferCrownMesh,
-      this.mangroveRootsMesh,
-      this.mangroveCrownMesh,
+      this.coastal[0],this.coastal[1],
       this.rockMesh,
-      this.coralMesh
+      this.coralMesh,this.coastal[2],this.coastal[3]
     ];
     this.add(...this.ownedMeshes);
   }
@@ -134,7 +138,7 @@ export class BiomeFoliageLayer extends THREE.Group {
   ): THREE.InstancedMesh {
     const mesh = new THREE.InstancedMesh(
       geo,
-      new THREE.MeshStandardMaterial({color, roughness, metalness: 0.02, side}),
+      new THREE.MeshStandardMaterial({color, roughness, metalness: 0.02, side,vertexColors:geo.hasAttribute("color")}),
       maxCount
     );
     mesh.castShadow = castShadow;
@@ -148,7 +152,7 @@ export class BiomeFoliageLayer extends THREE.Group {
     frame: LocalTerrainFrame,
     isOccupied: (lat: number, lon: number) => boolean
   ): void {
-    // Stage all ten owned instance buffers before touching resident data.
+    // Stage all twelve owned instance buffers before touching resident data.
     const transaction=new FoliageInstanceTransaction(this.ownedMeshes);
     try{
       // Capacity is immutable GPU allocation, not last frame's visible count.
@@ -156,7 +160,7 @@ export class BiomeFoliageLayer extends THREE.Group {
       let palmIdx = 0;
       let treeIdx = 0;
       let coniferIdx = 0;
-      let mangroveIdx = 0;
+      const counts=coast.map(()=>0);
       let rockIdx = 0;
       let coralIdx = 0;
 
@@ -207,17 +211,11 @@ export class BiomeFoliageLayer extends THREE.Group {
             transaction.setColorAt(this.coralMesh, coralIdx++, this.tempColor);
             continue;
           }
-          if (
-            sample.biome === 'mangrove_wetland' &&
-            // Keep the existing dry coastal band; wet roots use depth below local stage.
-            (depth===null ? sample.elevationMeters>-0.15 && sample.elevationMeters<2.2 : depth<0.15) &&
-            h1 < 0.58 &&
-            mangroveIdx < this.mangroveRootsMesh.instanceMatrix.count
-          ) {
-            transaction.setMatrixAt(this.mangroveRootsMesh, mangroveIdx, this.dummy.matrix);
-            transaction.setMatrixAt(this.mangroveCrownMesh, mangroveIdx, this.dummy.matrix);
-            this.tempColor.setRGB(0.14 + h2 * 0.06, 0.34 + h3 * 0.11, 0.14 + h1 * 0.05);
-            transaction.setColorAt(this.mangroveCrownMesh, mangroveIdx++, this.tempColor);
+          // Limit the whole tidal stand, not each species independently.
+          const species=coastalSpecies(lat,lon,sample.biome,sample.elevationMeters,depth,!!sample.isInlandWaterway,sample.vegetationDensity);
+          if(species&&h1<.58&&counts.reduce((a,b)=>a+b,0)<200){
+            const i=coast.indexOf(species);
+            transaction.setMatrixAt(this.coastal[i],counts[i]++,this.dummy.matrix);
             continue;
           }
           // Marine habitat is not terrestrial vegetation; dry elevation can be negative.
@@ -253,7 +251,7 @@ export class BiomeFoliageLayer extends THREE.Group {
           ) {
             transaction.setMatrixAt(this.coniferTrunkMesh, coniferIdx, this.dummy.matrix);
             transaction.setMatrixAt(this.coniferCrownMesh, coniferIdx, this.dummy.matrix);
-            this.tempColor.setRGB(0.1 + h2 * 0.05, 0.24 + h3 * 0.09, 0.13 + h1 * 0.05);
+            this.tempColor.setScalar(.83+h2*.32);
             transaction.setColorAt(this.coniferCrownMesh, coniferIdx++, this.tempColor);
             continue;
           }
@@ -264,7 +262,7 @@ export class BiomeFoliageLayer extends THREE.Group {
           ) {
             transaction.setMatrixAt(this.broadleafTrunkMesh, treeIdx, this.dummy.matrix);
             transaction.setMatrixAt(this.broadleafCrownMesh, treeIdx, this.dummy.matrix);
-            this.tempColor.setRGB(0.14 + h2 * 0.1, 0.31 + h3 * 0.14, 0.12 + h1 * 0.06);
+            this.tempColor.setScalar(.83+h2*.32);
             transaction.setColorAt(this.broadleafCrownMesh, treeIdx++, this.tempColor);
             continue;
           }
@@ -283,8 +281,7 @@ export class BiomeFoliageLayer extends THREE.Group {
         [this.broadleafCrownMesh, treeIdx],
         [this.coniferTrunkMesh, coniferIdx],
         [this.coniferCrownMesh, coniferIdx],
-        [this.mangroveRootsMesh, mangroveIdx],
-        [this.mangroveCrownMesh, mangroveIdx],
+        ...this.coastal.map((m,i):[THREE.InstancedMesh,number]=>[m,counts[i]]),
         [this.rockMesh, rockIdx],
         [this.coralMesh, coralIdx],
       ];

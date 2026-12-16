@@ -9,6 +9,8 @@
  * Failure checks retain resident matrix/color bytes, counts and update versions.
  * Knowledge: unified-construction.md, planetary-continuity.md, R91 register,
  * CHANGELOG.md. Candidate.
+ * R256 implemented. Local asset selection and placement integration.
+ * Tests: tests/pocket-botany.ts, tests/foliage-stage-transaction.ts. ADR and map: artifacts/r256.md, CHANGELOG.md.
  */
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
@@ -70,8 +72,13 @@ try{
  assert.throws(()=>new FoliageInstanceTransaction([meshes[0],meshes[0]]),/duplicate/);assert.deepEqual(snap(),valid);
  const tooLarge=new THREE.InstancedMesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial(),10001);
  try{assert.throws(()=>new FoliageInstanceTransaction([tooLarge]),/capacity/);}finally{tooLarge.dispose();tooLarge.geometry.dispose();(tooLarge.material as THREE.Material).dispose();}
+ // Each habitat must place its own geometry and exclude the other three.
+ for(const [bed,slot] of [[.04,6],[.3,7],[.8,10],[1.7,11]]){
+  const result=populate(make(bed,true,'mangrove_wetland'));
+  for(const i of [6,7,10,11])assert.equal(result[i]>0,i===slot);
+ }
  // Occupancy exclusion must clear all visible instances without reallocating.
- layer.populate(pipe,frame,()=>true);assert.deepEqual(counts(),Array(10).fill(0));
+ layer.populate(pipe,frame,()=>true);assert.deepEqual(counts(),Array(12).fill(0));
  console.log('PASS foliage habitat, failed publication, deterministic retry, invalid stage, occupancy and instance ownership');
 }finally{
  // Verify per-instance renderer resource disposal events as well as geometry/material.

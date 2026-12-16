@@ -9,8 +9,10 @@
  * WebGL failure propagates; exports only authored objects, not grid/light/helpers.
  * Knowledge: 10-99/knowledge/project_engineering_reference/artifacts/r249-pocket-dimension.md.
  * Snapshot dependency: pocketSceneSnapshot.ts; test tests/pocket-scene-snapshot.ts.
- * Status: R254 candidate; tests/pocket-editor-policy.ts, pocket-resource-index.ts, pocket-pointer.ts,
+ * Status: R256 implemented; tests/pocket-editor-policy.ts, pocket-resource-index.ts, pocket-pointer.ts,
  * pocket-forest-geometry.ts; browser/GPU acceptance pending; r253-forest.md.
+ * R256 implemented. generated/recipe.ts Member hit identity and coalesced requestAnimationFrame draws.
+ * Tests: tests/pocket-botany.ts, tests/foliage-stage-transaction.ts. ADR and map: artifacts/r256.md, CHANGELOG.md.
  */
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -23,6 +25,7 @@ import {PocketPointer} from './pocketPointer.ts';
 import {createObjectScene,applyObjectScene} from './pocketObjectScene.ts';
 import {disposeSceneResources} from './pocketSceneResources.ts';
 import {PocketFlight} from './pocketFlight.ts';
+import type {Member} from './generated/recipe.ts';
 import {trailCenter,surfaceHeight} from './generated/forestLayout.ts';
 
 export class PocketViewport{
@@ -71,7 +74,14 @@ export class PocketViewport{
     window.addEventListener('blur',this.resetPointer);
     this.observer=new ResizeObserver(this.resize);this.observer.observe(host);this.resize();
   }
-  private draw=():void=>{if(!this.disposed)this.renderer.render(this.scene,this.camera);};
+  private pendingFrame=0;
+  // Several inspector and camera changes can share a single render in the same frame.
+  private draw=():void=>{
+    if(this.disposed||this.pendingFrame)return;
+    this.pendingFrame=requestAnimationFrame(()=>{
+      this.pendingFrame=0;if(!this.disposed)this.renderer.render(this.scene,this.camera);
+    });
+  };
   private resize=():void=>{
     if(this.disposed)return;
     const w=Math.max(1,this.host.clientWidth),h=Math.max(1,this.host.clientHeight);
@@ -87,6 +97,15 @@ export class PocketViewport{
   };
   private resetPointer=():void=>{this.pointer.reset();};
   // Only a complete single-pointer click inside the visible viewport can select.
+  picked?:Member;
+  // Aim across the four zones without moving any authored object.
+  viewShore(id:string){
+    const root=this.resources.get(id);if(!root)throw Error('Missing shore');
+    root.updateMatrixWorld(true);
+    this.camera.position.copy(root.localToWorld(new THREE.Vector3(-40,5,13)));
+    this.controls.target.copy(root.localToWorld(new THREE.Vector3(-24,2,1)));
+    this.controls.update();this.draw();
+  }
   private pointerUp=(e:PointerEvent):void=>{
     if(!this.pointer.up(e))return;
     const b=this.renderer.domElement.getBoundingClientRect();
@@ -95,7 +114,13 @@ export class PocketViewport{
     const hit=this.raycaster.intersectObjects(this.content.children,true)[0];
     let node:THREE.Object3D|null=hit?.object??null;
     // Resolve a generated child surface to its single editable authored root.
-    while(node&&node.parent!==this.content)node=node.parent;
+    // Preserve a member's identity while walking back to the editable parent.
+    this.picked=undefined;
+    while(node&&node.parent!==this.content){
+      if(node.userData.member)this.picked=node.userData.member;
+      if(node.userData.batch&&hit.instanceId!==undefined)this.picked={kind:node.userData.batch,index:hit.instanceId};
+      node=node.parent;
+    }
     this.select(node?String(node.userData.pocketId):null);
   };
   setObjects(objects:readonly PocketObject[],selected:string|null,wireframe:boolean):void{
@@ -154,7 +179,7 @@ export class PocketViewport{
     }finally{disposeSceneResources(group);}
   }
   dispose():void{
-    if(this.disposed)return;this.disposed=true;
+    if(this.disposed)return;this.disposed=true;cancelAnimationFrame(this.pendingFrame);
     this.observer.disconnect();this.flight.dispose();this.controls.removeEventListener('change',this.draw);this.controls.dispose();
     const c=this.renderer.domElement;
     c.removeEventListener('pointerdown',this.pointerDown,true);c.removeEventListener('pointermove',this.pointerMove,true);

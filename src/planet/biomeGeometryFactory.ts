@@ -1,10 +1,10 @@
 /**
- * NARCO System B — Biome Vegetation & Ground Detail Geometry Factory
+ * 10-99 System B — Biome Vegetation & Ground Detail Geometry Factory
  *
  * Purpose:
  *   Constructs reusable procedural Three.js BufferGeometries and tileable
  *   surface detail textures for instanced biome vegetation (coconut palms,
- *   broadleaf rainforest canopies, mountain conifers, coastal mangroves) and
+ *   broadleaf rainforest canopies, mountain conifers, coastal foliage) and
  *   local micro-terrain surface detail.
  * Responsibilities:
  *   - Merge multi-part procedural foliage meshes into draw-call-efficient
@@ -21,10 +21,13 @@
  * Tests: urban-detail-repair.ts; CHANGELOG.md (0.1.11-alpha). No surveyed trees.
  *   - Procedural foliage silhouettes; future phases can swap in photogrammetry
  *     or botanical LOD assets via the same factory interface.
+ * R256 implemented. ../botany/plantMesh.ts builds street and biome sprays. Coastal trees use tree.ts separately.
+ * Tests: tests/pocket-botany.ts, tests/foliage-stage-transaction.ts. ADR and map: artifacts/r256.md, CHANGELOG.md.
  */
 
 import * as THREE from 'three';
 
+import {PlantMesh,radial} from '../botany/plantMesh.ts';
 import {hash2D} from '../geospatial/noise.ts';
 
 export function mergeBufferGeometries(
@@ -116,7 +119,7 @@ export function createPalmCrownGeometry(): THREE.BufferGeometry {
       const angle = (f / tier.count) * Math.PI * 2 + tier.phase;
       const cosA = Math.cos(angle);
       const sinA = Math.sin(angle);
-      const segs = 10;
+      const segs = 40;
       const verts: number[] = [];
       const idxs: number[] = [];
 
@@ -124,7 +127,7 @@ export function createPalmCrownGeometry(): THREE.BufferGeometry {
         const u = s / segs;
         const dist = u * tier.len;
         const archY = Math.sin(u * Math.PI * 0.68) * tier.pitchUp - u * u * tier.droop;
-        const halfW = tier.width * Math.sin(Math.pow(u, 0.7) * Math.PI) * 0.5;
+        const halfW = (s%2===0?.14:1)*tier.width * Math.sin(Math.pow(u, 0.7) * Math.PI) * 0.5;
         const droopEdge = halfW * 0.28;
 
         const cx = topX + cosA * dist;
@@ -155,60 +158,42 @@ export function createPalmCrownGeometry(): THREE.BufferGeometry {
   return mergeBufferGeometries(parts);
 }
 
-export function createBroadleafCrownGeometry(detail:1|2=1): THREE.BufferGeometry {
-  const lobes: Array<[number, number, number, number]> = [
-    [0, 6.2, 0, 2.15],
-    [1.35, 5.65, 0.65, 1.55],
-    [-1.25, 5.8, -0.75, 1.6],
-    [0.35, 5.45, -1.3, 1.45],
-    [-0.55, 6.95, 0.85, 1.4],
-  ];
-  const parts = lobes.map(([x, y, z, r]) => {
-    const g = new THREE.IcosahedronGeometry(r, detail);
-    // Small deterministic radial irregularity avoids a perfectly spherical crown.
-    const p=g.getAttribute('position');
-    for(let i=0;i<p.count;i++){
-      const px=p.getX(i),py=p.getY(i),pz=p.getZ(i);
-      const f=1+.09*Math.sin(px*7+py*4+pz*5)*Math.cos(pz*6-px*3);
-      p.setXYZ(i,px*f,py*f,pz*f);
+// Shared urban and biome crowns. Every spray sits on a fork, with an open core.
+export function createBroadleafCrownGeometry(detail:1|2=1):THREE.BufferGeometry{
+  const m=new PlantMesh(),bark=new THREE.Color(0x604535);
+  for(let i=0;i<14;i++){
+    const a=i*2.4,t=i/14,start=new THREE.Vector3(0,3.5+t*.64,0);
+    const end=radial(a,(2.36-t*1.45)*(1+.13*Math.sin(i)),5+t*2.95);
+    const fork=end.clone().lerp(start,.45);
+    m.stem(start,fork,.156,.091,bark);m.stem(fork,end,.094,.033,bark);
+    // Folded leaf sprays stand in for groups of individual blades at street scale.
+    for(let k=0;k<4+detail;k++){
+      const joint=fork.clone().lerp(end,k/(3+detail)),angle=a+k*2.4;
+      const tip=joint.clone().add(radial(angle,.64,.31));
+      m.stem(joint,tip,.041,.012,bark,4);
+      for(let l=0;l<6;l++){
+        const color=new THREE.Color(0x4b7d31).multiplyScalar(.62+t*.53+.16*Math.cos(l+i));
+        m.blade(tip,angle+l*2.4,.76,.29,color,Math.sin(l)*.56,'spray');
+      }
     }
-    g.computeVertexNormals();
-    g.scale(1.08, 0.86, 1.08);
-    g.translate(x, y, z);
-    return g;
-  });
-  return mergeBufferGeometries(parts);
-}
-
-export function createConiferCrownGeometry(): THREE.BufferGeometry {
-  const tiers: Array<[number, number, number]> = [
-    [2.2, 3.6, 3.4],
-    [1.75, 3.2, 5.3],
-    [1.25, 2.7, 7.0],
-    [0.72, 2.1, 8.4],
-  ];
-  const parts = tiers.map(([r, h, y]) => {
-    const g = new THREE.ConeGeometry(r, h, 7);
-    g.translate(0, y, 0);
-    return g;
-  });
-  return mergeBufferGeometries(parts);
-}
-
-export function createMangrovePropRootsGeometry(): THREE.BufferGeometry {
-  const parts: THREE.BufferGeometry[] = [];
-  const trunk = new THREE.CylinderGeometry(0.14, 0.22, 2.6, 6);
-  trunk.translate(0, 1.5, 0);
-  parts.push(trunk);
-  for (let i = 0; i < 6; i++) {
-    const ang = (i / 6) * Math.PI * 2;
-    const root = new THREE.CylinderGeometry(0.05, 0.07, 2.0, 5);
-    root.rotateZ(0.55);
-    root.rotateY(ang);
-    root.translate(Math.cos(ang) * 0.55, 0.72, Math.sin(ang) * 0.55);
-    parts.push(root);
   }
-  return mergeBufferGeometries(parts);
+  return m.finish();
+}
+// Tapered leader, descending whorls, needle sprays and pendant cones.
+export function createConiferCrownGeometry():THREE.BufferGeometry{
+  const m=new PlantMesh(),wood=new THREE.Color(0x634430);
+  m.stem(new THREE.Vector3(0,3.5,0),new THREE.Vector3(0,9.5,0),.14,.014,wood);
+  for(let i=0;i<54;i++){
+    const a=i*2.4,t=i/54,r=2.04*(1-t)+.12;
+    const center=new THREE.Vector3(0,2.95+t*6.5,0),end=center.clone().add(radial(a,r,-r*.22));
+    m.stem(center,end,.057,.009,wood,4);
+    for(let j=0;j<6;j++){
+      const color=new THREE.Color(0x305d38).multiplyScalar(.8+.36*t);
+      m.blade(center.clone().lerp(end,(j+1)/6),a+(j%2?1:-1)*.77,.58,.22,color,.36,'needle');
+    }
+    if(i%5===0)m.stem(end,end.clone().add(new THREE.Vector3(0,-.15,0)),.045,.009,wood);
+  }
+  return m.finish();
 }
 
 export function createGroundDetailTexture(): THREE.CanvasTexture {

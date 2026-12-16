@@ -1,3 +1,7 @@
+## R256 · 0.1.176-alpha · 16 December 2026 Belize
+
+Individual trees, coastal transect, reusable members and conditional local Earth placements. Default forest cost 2,376,770 triangles. Local browser, terrain and ObjectLoader gates passed. Confirm hosted build, site coverage and visual performance separately. [Audit](artifacts/r256.md) · [Source map](artifacts/r256/map.md) · [Full register](artifacts/milestone-1-master-repair-register-r256.txt)
+
 ## R255 · 0.1.175-alpha · authorized release · 16 December 2026 Belize
 
 The recovery checkpoint below is historical. PD-021 and rotated static matrix fidelity passed locally with locked Three.js. Deployment and owner review are separate. [Audit and map](artifacts/r255-release.md) · [Results](artifacts/r255-local-results.txt) · [Full register](artifacts/milestone-1-master-repair-register-r255.txt)

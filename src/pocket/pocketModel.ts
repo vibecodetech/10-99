@@ -9,7 +9,9 @@
  * Rejects malformed, nonfinite and oversized records; reviewed generator recipes only, no code/assets by URL.
  * Depends on generated/recipe.ts. Generated object scale is dimensionless, not primitive dimensions.
  * Knowledge: 10-99/knowledge/project_engineering_reference/artifacts/r249-pocket-dimension.md.
- * Status: R253 candidate; tests/pocket-dimension.ts, tests/pocket-forest.ts; CHANGELOG.md.
+ * Status: R256 implemented; tests/pocket-dimension.ts, tests/pocket-forest.ts; CHANGELOG.md.
+ * R256 implemented. assetPanel.ts and ../botany/earthSites.ts also consume validated objects.
+ * Tests: tests/pocket-botany.ts, tests/foliage-stage-transaction.ts. ADR and map: artifacts/r256.md, CHANGELOG.md.
  */
 import {defaultForest,validateRecipe,type GeneratedRecipe} from './generated/recipe.ts';
 export const shapes = ['box','sphere','cylinder','cone','plane'] as const;
@@ -75,7 +77,9 @@ export function validateWorkspace(value:unknown):PocketWorkspace{
   const objects=v.objects.map(validateObject);
   if(new Set(objects.map(o=>o.id)).size!==objects.length)throw Error('Duplicate object identity');
   // One full generated environment per workspace bounds geometry and export cost.
-  const generated=objects.filter(o=>o.shape==='generated').length;
+  const generated=objects.filter(o=>o.shape==='generated'&&!o.recipe?.member).length;
+  // Individual native specimens can coexist with a single terrain, under a separate GPU budget.
+  if(objects.filter(o=>o.recipe?.member).length>32)throw Error('Limit of 32 individual forest assets');
   if(generated>1||(generated&&v.kind!=='environment'))throw Error('One generated environment per environment workspace is permitted');
   return {schema:1,id:id(v.id),name:name(v.name),kind:v.kind,revision:integer(v.revision),objects};
 }

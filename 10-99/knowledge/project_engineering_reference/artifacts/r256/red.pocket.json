@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "id": "coastal-red",
+  "name": "Red mangrove",
+  "kind": "asset",
+  "revision": 0,
+  "objects": [
+    {
+      "id": "tree-red",
+      "name": "Red mangrove",
+      "shape": "generated",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "color": "#ffffff",
+      "roughness": 0.9,
+      "metalness": 0,
+      "recipe": {
+        "member": {
+          "kind": "red",
+          "index": 0
+        },
+        "id": "procedural-forest-v1",
+        "seed": 1099,
+        "trees": 42,
+        "bamboo": 24,
+        "stumps": 8,
+        "rocks": 55,
+        "grass": 28000,
+        "puddles": 16
+      }
+    }
+  ]
+}

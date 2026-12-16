@@ -115,3 +115,7 @@ Prompt for an external AI: "Load the provided complete Three.js scene JSON using
 ## How do I read a static transform in R255?
 
 After ObjectLoader.parse, call scene.updateMatrixWorld(true). Read the authored nodes’ matrix or matrixWorld. Their automatic local updates are disabled to avoid precision loss. Calling updateMatrix() will overwrite the stored matrix with the default editable transform. Use the recipe for editing. The inspection camera is independent. See the [decision and test](r255-release.md).
+
+## R256 individual assets
+
+Choose View tidal shore and click a plant or select one of the four catalogue buttons. Save as individual asset creates an independent workspace and library entry in one transaction. Use Insert in another environment. Add to Earth saves a conditional local visual record. Shared publication and collision remain open. See [habitat rules and native examples](r256.md).

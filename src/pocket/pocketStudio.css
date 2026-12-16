@@ -2,7 +2,9 @@
  * Owns desktop/responsive layout only; admitted by ../../index.html, styles pocketStudio.ts; depends on
  * inherited src/index.css theme. No game HUD changes or state. CSS pixels.
  * Knowledge: 10-99/knowledge/project_engineering_reference/artifacts/r249-pocket-dimension.md.
- * Status: R253 candidate; browser acceptance pending. CHANGELOG.md.
+ * Status: R256 implemented; browser acceptance pending. CHANGELOG.md.
+ * R256 implemented. assetPanel.ts owns destinations. PocketDatabase.saveIndividual is atomic.
+ * Tests: tests/pocket-botany.ts, tests/foliage-stage-transaction.ts. ADR and map: artifacts/r256.md, CHANGELOG.md.
  */
 .pd-shell {position:fixed;inset:0;z-index:30;display:grid;grid-template-columns:220px minmax(0,1fr) 280px;grid-template-rows:auto minmax(0,1fr) auto;background:#101720;color:#e9edf3;font:14px system-ui,sans-serif;user-select:text;}
 .pd-shell header {grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid #354657;}
@@ -28,3 +30,8 @@
 .pd-shell dialog.pd-faq::backdrop {background:#0009;}
 .pd-shell .pd-faq pre {white-space:pre-wrap;overflow-wrap:anywhere;padding:10px;background:#101720;border:1px solid #354657;user-select:text;}
 .pd-shell .pd-faq h3 {color:#efc477;font-size:15px;margin:15px 0 5px;}
+/* Keep placement menus readable in the narrow inspector. */
+.pd-shell details {font-size:13px;padding:8px 0;border-top:1px solid #405069;}
+.pd-shell summary {cursor:pointer;color:#efc477;font-weight:600;}
+.pd-shell details label,.pd-shell details button {margin-top:8px;}
+.pd-shell details select {width:100%;background:#233346;color:#f0f4fa;padding:7px;border:1px solid #496075;border-radius:4px;}

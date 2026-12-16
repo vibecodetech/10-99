@@ -10,11 +10,14 @@
  * Browser-local storage; primitives and reviewed generated environments; server publishing not implemented.
  * Depends on generated/recipe.ts and pocketFaq.ts; no arbitrary code execution.
  * Knowledge: 10-99/knowledge/project_engineering_reference/artifacts/r249-pocket-dimension.md.
- * Status: R254 candidate; tests/pocket-scene-snapshot.ts; tests/pocket-forest.ts and tests/pocket-forest-geometry.ts;
+ * Status: R256 implemented; tests/pocket-scene-snapshot.ts; tests/pocket-forest.ts and tests/pocket-forest-geometry.ts;
  * r253-forest.md; CHANGELOG.md.
+ * R256 implemented. assetPanel.ts owns destinations. PocketDatabase.saveIndividual is atomic.
+ * Tests: tests/pocket-botany.ts, tests/foliage-stage-transaction.ts. ADR and map: artifacts/r256.md, CHANGELOG.md.
  */
 import {copyWorkspace,newObject,newForestObject,newWorkspace,shapes,validateWorkspace,MAX_OBJECTS,
   type PocketObject,type PocketWorkspace,type PrimitiveShape,type Vec3} from './pocketModel.ts';
+import {individual,addCatalogue,addDestinations,listSites} from './assetPanel.ts';
 import {PocketDatabase} from './pocketDatabase.ts';
 import {PocketViewport} from './pocketViewport.ts';
 import {GAME_VERSION} from '../releaseVersion.ts';
@@ -49,7 +52,9 @@ export async function mountPocketStudio():Promise<void>{
   document.body.append(shell);
   let viewport:PocketViewport;
   // Route selection through the same exclusive action and error boundary as inspector commands.
-  try{viewport=new PocketViewport(viewportHost,id=>run(()=>{selected=id;viewport.setSelection(id);renderInspector();renderWorkspaces();}));}
+  try{viewport=new PocketViewport(viewportHost,id=>run(()=>{selected=id;viewport.setSelection(id);renderInspector();renderWorkspaces();
+    // Make the action visible even when the inspector is taller than the viewport.
+    inspector.querySelector('[data-individual]')?.scrollIntoView({block:'center'});}));}
   catch(error){store.close();shell.remove();throw error;}
 
   function report(message:string):void{status.textContent=message;}
@@ -74,7 +79,7 @@ export async function mountPocketStudio():Promise<void>{
   function mayLeave():boolean{return !dirty||confirm('Discard unsaved changes? Save first to preserve them.');}
   function requireDraft():PocketWorkspace{if(!draft)throw Error('Create or open a pocket dimension first');return draft;}
   function open(w:PocketWorkspace):void{
-    draft=validateWorkspace(w);selected=null;undo=[];redo=[];setDirty(false);refresh();viewport.frame();
+    viewport.picked=undefined;draft=validateWorkspace(w);selected=null;undo=[];redo=[];setDirty(false);refresh();viewport.frame();
     report('Opened '+w.name+' · revision '+w.revision);
   }
   function refresh():void{
@@ -173,6 +178,14 @@ export async function mountPocketStudio():Promise<void>{
   function renderWorkspaces():void{
     workspaces.replaceChildren(el('h2','Dimensions'),button('+ New asset',()=>create('asset')),
       button('+ New environment',()=>create('environment')),button('+ New one-acre forest',createForest),button('Refresh saved catalogue',async()=>{catalogue=await store.read();renderWorkspaces();report('Saved catalogue refreshed');}));
+    // A catalogue click adds a native specimen, or starts an unsaved asset when empty.
+    addCatalogue(workspaces,button,o=>{
+      if(!draft)open(newWorkspace(o.name,'asset'));
+      const before=selected;
+      try{selected=o.id;change([...requireDraft().objects,o]);viewport.frame();}
+      catch(error){selected=before;throw error;}
+    });
+    listSites(workspaces,button,renderWorkspaces);
     for(const w of catalogue.workspaces){
       const b=button(w.name+' · r'+w.revision,async()=>{if(mayLeave()){catalogue=await store.read();const latest=catalogue.workspaces.find(x=>x.id===w.id);if(!latest)throw Error('Workspace deleted');open(latest);}});
       b.setAttribute('aria-pressed',String(w.id===draft?.id));workspaces.append(b);
@@ -180,12 +193,20 @@ export async function mountPocketStudio():Promise<void>{
     if(draft){
       workspaces.append(el('h2','Objects · '+draft.objects.length));
       for(const o of draft.objects){
-        const b=button(o.name,()=>{selected=o.id;viewport.setSelection(o.id);renderInspector();renderWorkspaces();});
+        const b=button(o.name,()=>{viewport.picked=undefined;selected=o.id;viewport.setSelection(o.id);renderInspector();renderWorkspaces();});
         b.dataset.pocketObject=o.id;b.setAttribute('aria-pressed',String(o.id===selected));workspaces.append(b);
       }
     }
     workspaces.append(el('h2','Local asset library'));
     for(const a of catalogue.assets){
+      // Reuse the frozen snapshot without reopening or discarding the current draft.
+      if(draft?.kind==='environment'&&a.workspace.kind==='asset'&&a.workspace.objects.length===1){
+        workspaces.append(button('Insert '+a.workspace.name+' · v'+a.version,()=>{
+          const o=individual(a.workspace.objects[0]),before=selected;
+          try{selected=o.id;change([...requireDraft().objects,o]);viewport.frame();}
+          catch(error){selected=before;throw error;}
+        }));
+      }
       workspaces.append(button(a.workspace.name+' · v'+a.version+' · Open copy',()=>{if(mayLeave())return clone(a.workspace);}));
     }
     const picker=el('input');picker.type='file';picker.accept='.json,application/json';picker.setAttribute('aria-label','Import pocket workspace');
@@ -233,15 +254,31 @@ export async function mountPocketStudio():Promise<void>{
           }));
         }
       }
-      if(o.shape==='generated'&&o.recipe){
+      // Freeze the clicked member identity, but capture the latest committed field values on save.
+      const member=viewport.picked;
+      if(!o.recipe||o.recipe.member||member){
+        addDestinations(inspector,button,()=>{
+          const source=requireDraft().objects.find(x=>x.id===o.id);
+          if(!source)throw Error('Selected object unavailable');
+          return individual(source,member);
+        },async asset=>{
+          await store.saveIndividual({...newWorkspace(asset.name,'asset'),objects:[asset]});
+          catalogue=await store.read();renderWorkspaces();
+          report('Saved '+asset.name+' to the local asset library');
+        },()=>{renderWorkspaces();report('Saved locally · terrain checks run when Earth loads');});
+      }
+      if(o.shape==='generated'&&o.recipe&&!o.recipe.member){
         const recipe=o.recipe;
         inspector.append(el('h2','Forest generator v1'),el('p','Original footprint: 1 acre. Counts are attempt budgets; trail/spacing filters can reduce them.'),
+          button('View tidal shore',()=>viewport.viewShore(o.id)),
           button('Enter forest trail',()=>viewport.enterForest(o.id)),
           numericField('Seed',recipe.seed,0,4294967295,v=>replace(o.id,current=>({...current,recipe:{...current.recipe!,seed:v}}))));
         for(const key of Object.keys(forestLimits) as ForestCount[]){
           inspector.append(numericField(key+' attempts',recipe[key],0,forestLimits[key],v=>replace(o.id,current=>({...current,recipe:{...current.recipe!,[key]:v}}))));
         }
         inspector.append(button('Delete environment',()=>{selected=null;change(requireDraft().objects.filter(x=>x.id!==o.id));}));
+      }else if(o.recipe?.member){
+        inspector.append(button('Remove individual asset',()=>{selected=null;change(requireDraft().objects.filter(x=>x.id!==o.id));}));
       }else inspector.append(numericField('Roughness',o.roughness,0,1,v=>replace(o.id,current=>({...current,roughness:v}))),
         numericField('Metalness',o.metalness,0,1,v=>replace(o.id,current=>({...current,metalness:v}))),
         button('Duplicate',()=>{const w=requireDraft();if(w.objects.length>=MAX_OBJECTS)throw Error('Object limit reached');const current=w.objects.find(x=>x.id===o.id);if(!current)throw Error('Object no longer exists');const copy={...current,id:crypto.randomUUID(),name:current.name.slice(0,95)+' copy'};selected=copy.id;change([...w.objects,copy]);}),
@@ -263,5 +300,6 @@ export async function mountPocketStudio():Promise<void>{
     const object=newForestObject();open({...newWorkspace('One-acre procedural forest','environment'),objects:[object]});
     selected=object.id;setDirty(true);viewport.setSelection(selected);renderWorkspaces();renderInspector();viewport.enterForest(object.id);
     report('Forest preview · Save to keep this independent workspace');
+    if(new URL(location.href).searchParams.get('view')==='shore')viewport.viewShore(object.id);
   }else{refresh();report('Local sandbox · drag to orbit, right drag to pan, scroll to zoom, click to select. Back up important work with JSON export.');}
 }

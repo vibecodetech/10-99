@@ -1,5 +1,13 @@
 # 10-99 game changelog
 
+## [0.1.176-alpha] — 2026-12-16
+
+- R256 introduces seeded tree architecture, four coastal profiles, dry and wet habitat checks, selectable forest members and conditional browser-local Earth overlays.
+- Open a Pocket forest and choose View tidal shore. Pick a plant, save it as an individual asset or set a local Earth destination. The coastal catalogue includes red, black and white mangroves and buttonwood.
+- Habitat and anatomy are procedural approximations. Forest regeneration changes the western shelf. Local placements require matching terrain, have no physical collision and do not publish to other players.
+
+[Engineering audit](10-99/knowledge/project_engineering_reference/artifacts/r256.md)
+
 ## [0.1.175-alpha] — 2026-12-16
 
 - R255 preserves static scene matrices through ObjectLoader, checks finite snapshot data and compares JSON numbers exactly with equivalent signed zeros.

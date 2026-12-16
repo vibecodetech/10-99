@@ -11,6 +11,8 @@
  * Knowledge unified-construction.md, planetary-continuity.md; CHANGELOG R95.
  * R228: verify resident geographic anchor publication and retry withdrawal.
  * KB artifacts/r228-handoff-audit.md. Status: candidate regression.
+ * R256 implemented. Local asset selection and placement integration.
+ * Tests: tests/pocket-botany.ts, tests/foliage-stage-transaction.ts. ADR and map: artifacts/r256.md, CHANGELOG.md.
  */
 import assert from 'node:assert/strict';
 import {Group,Quaternion,Texture,Vector3} from 'three';
@@ -35,7 +37,7 @@ const state={
  },
  chunk3d:{syncAround:(lat:number,lon:number,o:FloatingOrigin,clearance:number,actor:boolean)=>{assert.equal(lat,focus.latDeg);assert.equal(lon,focus.lonDeg);assert.equal(o,origin);syncs++;admissions.push({clearance,actor});if(changeAt==='chunks')hydrate();},hasActiveGeometry:()=>false,getRevision:()=>1},
  settlements:{setGroundGeometryHidden:()=>{},update:(_f:GeodeticCoord,_o:FloatingOrigin,clearance:number)=>{settlements++;assert.equal(clearance,Math.max(0,camera.altMeters-bed));},getActiveSettlement:()=>null},
- patchGroup,patchClip:{value:290},foliage:{visible:true},canalMask:{texture},nativeReview:null,
+ patchGroup,patchClip:{value:290},planted:{visible:true},foliage:{visible:true},canalMask:{texture},nativeReview:null,
  lastAnchorLat:focus.latDeg,lastAnchorLon:focus.lonDeg,lastDemRev:revision,lastChunkRev:1,lastSettlementId:null,bakedRasterLoaded:false,
  patchOriginEcef:geodeticToEcef(focus.latDeg,focus.lonDeg,0),patchQuat:new Quaternion(),patchEast:new Vector3(),patchSouth:new Vector3(),
  rebuildLocalPatch:()=>{builds++;if(changeAt==='patch')hydrate();live.lastAnchorLat=focus.latDeg;live.lastAnchorLon=focus.lonDeg;},refreshBakedRegionalDrape:()=>{},

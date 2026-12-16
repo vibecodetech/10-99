@@ -3,11 +3,13 @@
  * Owns IndexedDB connection, one-record transactions and non-destructive legacy migration.
  * Depends on pocketStore.ts and browser IndexedDB; consumers pocketStudio.ts and
  * tests/browser/pocket_database_smoke.py. Does not own Earth, server storage or UI state.
- * Public PocketDatabase.open/read/save/remove/publish/close; metres via pocketModel.ts.
+ * Public PocketDatabase.open/read/save/remove/publish/saveIndividual/close; metres via pocketModel.ts.
  * Transactions resolve only on completion; errors abort. Legacy source retained, never rewritten.
  * Browser-local data remains subject to eviction; no cloud backup or authentication.
  * Knowledge: 10-99/knowledge/project_engineering_reference/artifacts/r251-pocket-audit.md.
- * Status: R251 uncommitted; CHANGELOG.md (R249 baseline).
+ * Status: R256 implemented; CHANGELOG.md (R249 baseline).
+ * R256 implemented. saveIndividual combines save and publish in one transaction.
+ * Tests: tests/pocket-botany.ts, tests/foliage-stage-transaction.ts. ADR and map: artifacts/r256.md, CHANGELOG.md.
  */
 import {PocketStore} from './pocketStore.ts';
 import type {PocketWorkspace,PocketAsset} from './pocketModel.ts';
@@ -63,5 +65,10 @@ export class PocketDatabase{
   save(value:PocketWorkspace):Promise<PocketWorkspace>{return this.transaction('readwrite',core=>core.save(value));}
   remove(id:string,revision:number):Promise<void>{return this.transaction('readwrite',core=>core.remove(id,revision));}
   publish(value:PocketWorkspace):Promise<PocketAsset>{return this.transaction('readwrite',core=>core.publish(value));}
+  // Roll back both writes if either catalogue limit is reached during extraction.
+  saveIndividual(value:PocketWorkspace):Promise<PocketAsset>{
+    if(value.kind!=='asset'||value.objects.length!==1)throw Error('One asset required');
+    return this.transaction('readwrite',core=>core.publish(core.save(value)));
+  }
   close():void{this.db.close();}
 }

@@ -10,6 +10,8 @@
  * Deterministic controls; errors must not silently mutate resident or navigation state.
  * R191: actual constructed TerrainQuadtree, not prototype bypass; KB r191-release-audit.md.
  * Knowledge planetary-continuity.md, quality-register.md, gameplay.md; CHANGELOG R94.
+ * R256 implemented. Local asset selection and placement integration.
+ * Tests: tests/pocket-botany.ts, tests/foliage-stage-transaction.ts. ADR and map: artifacts/r256.md, CHANGELOG.md.
  */
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
@@ -34,7 +36,7 @@ const fixture={pipeline:{samplePhysicalTerrain:(lat:number,lon:number)=>{assert.
  prefetchElevation:(_lat:number,_lon:number,local:boolean)=>{localPrefetch=local;},getElevationRevision:()=>1},
  chunk3d:{syncAround:(_lat:number,_lon:number,_o:FloatingOrigin,h:number)=>{chunkHeight=h;},hasActiveGeometry:()=>false,getRevision:()=>1},
  settlements:{setGroundGeometryHidden:()=>{},update:(_f:GeodeticCoord,_o:FloatingOrigin,h:number)=>{settlementHeight=h;},getActiveSettlement:()=>null},
- patchGroup,foliage,patchClip,canalMask:{texture},nativeReview:null,lastAnchorLat:focus.latDeg,lastAnchorLon:focus.lonDeg,lastDemRev:1,lastChunkRev:1,lastSettlementId:null,bakedRasterLoaded:false,
+ patchGroup,planted:{visible:true},foliage,patchClip,canalMask:{texture},nativeReview:null,lastAnchorLat:focus.latDeg,lastAnchorLon:focus.lonDeg,lastDemRev:1,lastChunkRev:1,lastSettlementId:null,bakedRasterLoaded:false,
  patchOriginEcef:geodeticToEcef(focus.latDeg,focus.lonDeg,0),patchQuat:new THREE.Quaternion(),patchEast:new THREE.Vector3(),patchSouth:new THREE.Vector3()};
 const env=Object.assign(Object.create(LocalEnvironment.prototype),fixture) as LocalEnvironment;
 const atmosphere=new AtmosphereSystem(true),scene=new THREE.Scene();
@@ -52,7 +54,7 @@ try{
    const expectedClip=290*(1-THREE.MathUtils.smoothstep(clearance,1200,2400));
    assert.equal(chunkHeight,clearance);assert.equal(settlementHeight,clearance);
    assert.equal(localPrefetch,clearance<18000);assert.equal(patchClip.value,expectedClip);
-   assert.equal(patchGroup.visible,expectedClip>1);assert.equal(foliage.visible,clearance<1200);
+   assert.equal(patchGroup.visible,expectedClip>1);assert.equal(foliage.visible,clearance<1200);assert.equal(fixture.planted.visible,foliage.visible);
    assert.equal(env.getCutoutState().radius,expectedClip>1?Math.max(0,expectedClip-.8):0);
    const metrics=cameraTerrainMetrics(cameraGeo.altMeters,{elevationMeters:bed,isLand:true});
    const ecef=geodeticToEcef(cameraGeo.latDeg,cameraGeo.lonDeg,cameraGeo.altMeters);

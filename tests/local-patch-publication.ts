@@ -15,6 +15,8 @@
  * R96 checks actual local terrain fallback withdrawal/retry and distinct chunk revision change.
  * R94 fixture supplies the physical bed independently of mesh sampling.
  * R86 register, unified-construction.md, planetary-continuity.md. Failures propagate.
+ * R256 implemented. Local asset selection and placement integration.
+ * Tests: tests/pocket-botany.ts, tests/foliage-stage-transaction.ts. ADR and map: artifacts/r256.md, CHANGELOG.md.
  */
 import assert from 'node:assert/strict';
 import {Mesh,Group,Quaternion,Vector3} from 'three';
@@ -44,7 +46,7 @@ const state={
  pipeline:{samplePhysicalTerrain:()=>sample(revision),prefetchElevation:()=>{},getElevationRevision:()=>revision,sampleTerrain:()=>{calls++;if(calls%17===0)guard('terrain');return sample(revision);}},
  chunk3d:{syncAround:()=>{},hasActiveGeometry:()=>false,getRevision:()=>revision+chunkOffset,getVisibleCanalSegments:()=>visibleWaterways},
  settlements:{setGroundGeometryHidden:()=>{},update:()=>{},getActiveSettlement:()=>null},
- patchGroup,patchClip:{value:290},foliage:{visible:true,populate:()=>guard('foliage')},
+ patchGroup,patchClip:{value:290},planted:{visible:true,refresh:()=>guard("planted")},foliage:{visible:true,populate:()=>guard('foliage')},
  canalMask:mask,microTerrainGeo:g,microTerrainMesh:new Mesh(g),
  nativeReview:{suspend:()=>{suspensions++;guard('cleanup');},request:()=>{requests++;}},
  patchOriginEcef:{x:0,y:0,z:0},patchQuat:new Quaternion(),patchEast:new Vector3(),patchSouth:new Vector3(),
@@ -57,7 +59,7 @@ const live=env as unknown as typeof state;
 update();assert.equal(live.lastDemRev,1);assert.ok(env.getCutoutState().radius>0);
 assert.equal(requests,1);assert.ok(patchGroup.visible);assert.ok(Math.abs(env.queryLocalTerrainElevation(focus.latDeg,focus.lonDeg)!-revision)<.00001);
 let cases=0;
-for(const stage of ['terrain','mask','bed','foliage','drape']){
+for(const stage of ['terrain','mask','bed','foliage','planted','drape']){
  revision++;const beforeRequests:number=requests,beforeSuspensions:number=suspensions,oldRev:number=live.lastDemRev;
  failedStage=stage;assert.throws(update,e=>e===marker);
  // The old completed revision must not describe a partial replacement. Invalidate

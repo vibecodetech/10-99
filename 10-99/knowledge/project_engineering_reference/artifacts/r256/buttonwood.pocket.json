@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "id": "coastal-buttonwood",
+  "name": "Buttonwood",
+  "kind": "asset",
+  "revision": 0,
+  "objects": [
+    {
+      "id": "tree-buttonwood",
+      "name": "Buttonwood",
+      "shape": "generated",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "color": "#ffffff",
+      "roughness": 0.9,
+      "metalness": 0,
+      "recipe": {
+        "member": {
+          "kind": "buttonwood",
+          "index": 0
+        },
+        "id": "procedural-forest-v1",
+        "seed": 1099,
+        "trees": 42,
+        "bamboo": 24,
+        "stumps": 8,
+        "rocks": 55,
+        "grass": 28000,
+        "puddles": 16
+      }
+    }
+  ]
+}

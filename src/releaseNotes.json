@@ -1,6 +1,19 @@
 {
   "releases": [
     {
+      "version": "0.1.176-alpha",
+      "date": "2026-12-16",
+      "backend": [
+        "R256 introduces seeded tree architecture, four coastal profiles, dry and wet habitat checks, selectable forest members and conditional browser-local Earth overlays."
+      ],
+      "frontend": [
+        "Open a Pocket forest and choose View tidal shore. Pick a plant, save it as an individual asset or set a local Earth destination. The coastal catalogue includes red, black and white mangroves and buttonwood."
+      ],
+      "limitations": [
+        "Habitat and anatomy are procedural approximations. Forest regeneration changes the western shelf. Local placements require matching terrain, have no physical collision and do not publish to other players."
+      ]
+    },
+    {
       "version": "0.1.175-alpha",
       "date": "2026-12-16",
       "backend": [

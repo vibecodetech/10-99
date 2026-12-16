@@ -6,7 +6,9 @@
  * Pure repeatable construction from a validated recipe; no runtime providers or side effects.
  * Counts are attempt budgets; rejected trail/spacing candidates are not silently relocated.
  * Source: owner submission 20261216-194449, SHA256 14e56af86920ab50281bfefc117153915a88295ec759cbdcafe90e38318ab18f.
- * Knowledge: artifacts/r253-forest.md. Status: R253 candidate, fictional not survey.
+ * Knowledge: artifacts/r253-forest.md. Status: R256 implemented, fictional not survey.
+ * R256 implemented. Western coastal shelf and upland exclusion replace the old western scatter.
+ * Tests: tests/pocket-botany.ts, tests/foliage-stage-transaction.ts. ADR and map: artifacts/r256.md, CHANGELOG.md.
  */
 import {validateRecipe,type ForestRecipe} from './recipe.ts';
 export const ACRE_SIDE=Math.sqrt(4046.8564224);
@@ -25,8 +27,11 @@ export function trailFactor(x:number,z:number):number{
   const t=Math.max(0,Math.min(1,(Math.abs(x-trailCenter(z))-1.3)/1.5));return t*t*(3-2*t);
 }
 export function terrainHeight(x:number,z:number):number{
-  return Math.sin(x*.07)*Math.cos(z*.07)*1.45+Math.sin(x*.19+z*.13)*.35+
-    Math.cos(x*.37-z*.29)*.12-(1-trailFactor(x,z))*.22;
+  // A shallow tidal shelf on the western edge grades back into the original terrain.
+  if(x<=-19)return Math.max(-.38,(x+28)*.155);
+  const mix=Math.min(1,(x+19)/4);
+  return (1-mix)*1.395+mix*(Math.sin(x*.07)*Math.cos(z*.07)*1.45+Math.sin(x*.19+z*.13)*.35+
+    Math.cos(x*.37-z*.29)*.12-(1-trailFactor(x,z))*.22);
 }
 export function surfaceHeight(x:number,z:number):number{
   // Match the actual 128x128 rendered terrain triangles, not the continuous formula between vertices.
@@ -47,7 +52,7 @@ export function forestLayout(input:ForestRecipe):ForestLayout{
       const x=grove?14+(rand()-.5)*10:(rand()-.5)*(ACRE_SIDE-2*margin);
       const z=grove?-10+(rand()-.5)*10:(rand()-.5)*(ACRE_SIDE-2*margin);
       const s={x,z,y:surfaceHeight(x,z),seed:Math.floor(rand()*4294967296),scale:.7+rand()*.7,angle:rand()*Math.PI*2};
-      if(trailFactor(x,z)<minTrail||spacing&&out.some(q=>Math.hypot(q.x-x,q.z-z)<spacing))continue;
+      if(x< -16||trailFactor(x,z)<minTrail||spacing&&out.some(q=>Math.hypot(q.x-x,q.z-z)<spacing))continue;
       out.push(s);
     }return out;
   }

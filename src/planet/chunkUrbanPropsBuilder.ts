@@ -41,6 +41,8 @@
  * No external IO; CHANGELOG.md (0.1.11-alpha).
   * v0.1.33: structural ElevationSampler supports exact revision memo and dependency tracing;
  * tests/construction-elevation-dependencies.ts. No change to terrain coordinates or units.
+ * R256 implemented. biomeGeometryFactory.ts emits colored double-sided tree crowns.
+ * Tests: tests/pocket-botany.ts, tests/foliage-stage-transaction.ts. ADR and map: artifacts/r256.md, CHANGELOG.md.
  */
 
 import * as THREE from 'three';
@@ -121,7 +123,7 @@ export function createSharedUrbanFoliageGeos(): SharedUrbanFoliageGeos {
   const palmTrunkMat = new THREE.MeshStandardMaterial({color: 0x847460, roughness: 0.9, metalness: 0.02});
   const palmCrownMat = new THREE.MeshStandardMaterial({color: 0x3b7d34, roughness: 0.68, metalness: 0.02, side: THREE.DoubleSide});
   const treeTrunkMat = new THREE.MeshStandardMaterial({color: 0x5c4634, roughness: 0.92, metalness: 0.02});
-  const treeCrownMat = new THREE.MeshStandardMaterial({color: 0x2f6831, roughness: 0.76, metalness: 0.02});
+  const treeCrownMat = new THREE.MeshStandardMaterial({color: 0xffffff, vertexColors:true, side:THREE.DoubleSide, roughness: 0.76, metalness: 0.02});
   const shrubMat = new THREE.MeshStandardMaterial({color: 0x3e7e34, roughness: 0.82, metalness: 0.02});
   const lampHeadMat = new THREE.MeshStandardMaterial({color: 0xf4f1e4, emissive: 0xfff0c8, emissiveIntensity: 0.45, roughness: 0.3, metalness: 0.2});
 

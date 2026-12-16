@@ -1,16 +1,18 @@
 /**
  * File: src/pocket/generated/forestVegetation.ts — tapered spline botanical meshes.
  * Owns tree/bamboo/stump/leaf generation from reviewed forest sites, no scene lifecycle.
- * Depends on three, BufferGeometryUtils, forestLayout.ts; consumer registry.ts.
- * Local metres, seeded shape variations; merged bark batches and instanced leaves.
+ * Depends on three, forestLayout.ts; consumer registry.ts.
+ * Local metres, seeded shape variations; individual bark meshes and instanced leaves.
  * Geometry is fictional botanical approximation, not survey/species certification.
  * No renderer, event listeners, network or collision. See artifacts/r253-forest.md.
- * Status: R253 candidate.
+ * Status: R256 implemented.
+ * R256 implemented. ../../botany/tree.ts owns seeded tree anatomy and shoot instances.
+ * Tests: tests/pocket-botany.ts, tests/foliage-stage-transaction.ts. ADR and map: artifacts/r256.md, CHANGELOG.md.
  */
 import * as THREE from 'three';
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {specimen} from '../../botany/tree.ts';
 import {seeded,type ForestLayout} from './forestLayout.ts';
-type V=THREE.Vector3;
+// Frenet frames keep the taper normal to the bending culm.
 function tube(curve:THREE.CatmullRomCurve3,segments:number,sides:number,start:number,end:number,buttress=false,bamboo=false):THREE.BufferGeometry{
   const frames=curve.computeFrenetFrames(segments,false),positions:number[]=[],indices:number[]=[];
   for(let i=0;i<=segments;i++){
@@ -28,60 +30,28 @@ function tube(curve:THREE.CatmullRomCurve3,segments:number,sides:number,start:nu
   }
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.setIndex(indices);g.computeVertexNormals();return g;
 }
-function leafGeometry():THREE.BufferGeometry{
-  // Owner's petiole, stipules, folded lamina and drooping apex topology.
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([
-    0,0,0,-.012,.002,.07,.012,.002,.07,-.045,.008,.025,.045,.008,.025,
-    -.13,.028,.19,0,-.012,.21,.13,.028,.19,-.15,.032,.31,0,-.018,.33,.15,.032,.31,
-    -.085,.015,.43,0,-.028,.44,.085,.015,.43,0,-.065,.54],3));
-  g.setIndex([0,3,1,0,2,4,0,1,2,1,5,6,1,6,2,2,6,7,5,8,6,6,8,9,6,9,7,7,9,10,8,11,9,9,11,12,9,12,10,10,12,13,11,14,12,12,14,13]);
-  g.computeVertexNormals();return g;
-}
+
+// Preserve a selectable root per physical plant instead of merging unrelated stems.
 export function addVegetation(group:THREE.Group,layout:ForestLayout):void{
-  const bark:Record<string,THREE.BufferGeometry[]>={oak:[],birch:[],bamboo:[],heartwood:[]};
-  const matrices:THREE.Matrix4[]=[],colors:THREE.Color[]=[],dummy=new THREE.Object3D();
-  function add(kind:string,g:THREE.BufferGeometry,offset:V){g.translate(offset.x,offset.y,offset.z);bark[kind].push(g);}
-  for(const s of layout.trees){
-    const rand=seeded(s.seed^97),origin=new THREE.Vector3(s.x,s.y-.12,s.z),h=s.height,r=s.radius;
-    const trunk=new THREE.CatmullRomCurve3([new THREE.Vector3(),new THREE.Vector3((rand()-.5)*.45,h*.35,(rand()-.5)*.45),new THREE.Vector3((rand()-.5)*.85,h*.7,(rand()-.5)*.85),new THREE.Vector3((rand()-.5)*.75,h,(rand()-.5)*.75)]);
-    add(s.species,tube(trunk,18,10,r,r*.2,s.species==='oak'),origin);
-    const count=7+Math.floor(rand()*5);
-    for(let b=0;b<count;b++){
-      const t=.42+b/count*.52,p=trunk.getPointAt(t),a=b*2.39996+rand()*.35,len=(2.1+rand()*2.3)*(1.15-t*.48),dx=Math.cos(a),dz=Math.sin(a);
-      const branch=new THREE.CatmullRomCurve3([p,p.clone().add(new THREE.Vector3(dx*len*.45,len*.24,dz*len*.45)),p.clone().add(new THREE.Vector3(dx*len*.82,len*.1,dz*len*.82)),p.clone().add(new THREE.Vector3(dx*len,len*.28,dz*len))]);
-      add(s.species,tube(branch,10,6,r*(1-t*.68)*.55,.022),origin);
-      for(let l=0;l<18;l++){
-        dummy.position.copy(branch.getPointAt(.3+rand()*.7)).add(origin);
-        dummy.rotation.set((rand()-.5)*1.1,rand()*Math.PI*2,(rand()-.5)*1.1);
-        dummy.scale.setScalar(.75+rand()*.85);dummy.updateMatrix();matrices.push(dummy.matrix.clone());
-        colors.push(new THREE.Color().setHSL(.26+(rand()-.5)*.07,.65,.28+rand()*.16));
+  for(const [index,s] of layout.trees.entries()){
+    const tree=specimen(s.species,s.seed,s.height,s.radius);
+    tree.position.set(s.x,s.y,s.z);tree.userData.member={kind:'trees',index};group.add(tree);
+  }
+  // Bamboo and cut wood retain independent identities including their caps.
+  for(const kind of ['bamboo','stumps'] as const)for(const [index,s] of layout[kind].entries()){
+    const rand=seeded(s.seed),bamboo=kind==='bamboo',h=bamboo?6+rand()*4.5:.65;
+    const r=bamboo?.065:.28+rand()*.24,x=bamboo?(rand()-.5)*1.8:0,z=bamboo?(rand()-.5)*1.8:0;
+    const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(),new THREE.Vector3(x*.2,h*.4,z*.2),new THREE.Vector3(x*.6,h*.75,z*.6),new THREE.Vector3(x,h,z)]);
+    const stem=new THREE.Mesh(tube(curve,16,10,r,bamboo?.025:r*.82,!bamboo,bamboo),
+      new THREE.MeshStandardMaterial({color:bamboo?0x668948:0x503d30,side:THREE.DoubleSide}));
+    stem.name=(bamboo?'bamboo':'stump')+' woody geometry';
+    stem.userData.member={kind,index};stem.position.set(s.x,s.y-.08,s.z);group.add(stem);
+    if(!bamboo){
+      // Nested end-grain rings distinguish bark, sapwood and heartwood.
+      for(const [i,color] of [0x584232,0xe1ba81,0xa46c43].entries()){
+        const cap=new THREE.Mesh(new THREE.CircleGeometry(r*(.82-i*.12),16),new THREE.MeshStandardMaterial({color}));
+        cap.rotation.x=-Math.PI/2;cap.position.y=h+i*.001;cap.name='heartwood woody geometry';stem.add(cap);
       }
     }
-  }
-  for(const s of layout.bamboo){
-    const rand=seeded(s.seed),h=6+rand()*4.5,x=(rand()-.5)*1.8,z=(rand()-.5)*1.8;
-    const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(),new THREE.Vector3(x*.2,h*.4,z*.2),new THREE.Vector3(x*.6,h*.75,z*.6),new THREE.Vector3(x,h,z)]);
-    add('bamboo',tube(curve,16,7,.065,.025,false,true),new THREE.Vector3(s.x,s.y-.1,s.z));
-  }
-  for(const s of layout.stumps){
-    const r=.28+seeded(s.seed)()*.24,origin=new THREE.Vector3(s.x,s.y-.08,s.z);
-    add('oak',tube(new THREE.CatmullRomCurve3([new THREE.Vector3(),new THREE.Vector3(0,.65,0)]),6,10,r,r*.82,true),origin);
-    // Strip UVs so every heartwood batch has an identical attribute layout.
-    const cap=new THREE.CircleGeometry(r*.82,12);cap.rotateX(-Math.PI/2);cap.deleteAttribute('uv');
-    add('heartwood',cap,origin.clone().add(new THREE.Vector3(0,.655,0)));
-  }
-  const palette:Record<string,number>={oak:0x4a3728,birch:0xd8d3c8,bamboo:0x5c7a38,heartwood:0xc49c6c};
-  for(const [kind,parts] of Object.entries(bark)){
-    if(!parts.length)continue;
-    const merged=mergeGeometries(parts);parts.forEach(g=>g.dispose());
-    if(!merged)throw Error('Forest geometry batch failed: '+kind);
-    const mesh=new THREE.Mesh(merged,new THREE.MeshStandardMaterial({color:palette[kind],roughness:kind==='bamboo'?.55:.9,side:THREE.DoubleSide}));
-    mesh.name=kind+' woody geometry';mesh.castShadow=true;group.add(mesh);
-  }
-  if(matrices.length){
-    const mesh=new THREE.InstancedMesh(leafGeometry(),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.62,side:THREE.DoubleSide}),matrices.length);
-    matrices.forEach((m,i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,colors[i]);});mesh.instanceMatrix.needsUpdate=true;
-    if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;mesh.computeBoundingBox();mesh.computeBoundingSphere();
-    mesh.name='Instanced botanical leaves';mesh.raycast=()=>{};group.add(mesh);
   }
 }
