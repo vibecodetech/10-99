@@ -2,6 +2,13 @@
 
 Companion to [overall release history](CHANGELOG.md) and [backend/engine changelog](CHANGELOG_BACKEND.md). Record only actual shipped or staged changes to playable world assets, rendering, controls, UI, character, vehicles, collision, streaming behavior or other observable mechanics. Each new entry must identify status (staged, deployed, runtime verified, owner accepted), actual affected locations/mechanics and reproducible smoke steps where applicable. Backend-only work must be explicitly labeled, never described as a new visual fix.
 
+## [0.1.178-alpha] — 2026-12-17
+
+- Detailed generated leaves now connect their surface triangles to the intended midrib and margins in Pocket specimens and shared Earth vegetation.
+- Topology is verified locally. Hosted rendering, visual fidelity, woody junctions and collision require separate evidence.
+
+[Audit](10-99/knowledge/project_engineering_reference/artifacts/r262-blades.md)
+
 ## [0.1.177-alpha] — 2026-12-17 (R259–R261)
 
 - New release identity and changelog entry only; no new player-visible vegetation geometry or gameplay mechanics in this build.

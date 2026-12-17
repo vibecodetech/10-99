@@ -4,7 +4,7 @@
  * Depends on none; consumers src/ui/hudController.ts, src/planet/chunkResidencyPlan.ts,
  * src/pocket/pocketSceneSnapshot.ts, scripts/validateReleaseVersion.mjs. Exact equality with package/lock and
  * latest changelog. No network or mutation. Preflight rejects mismatches.
- * Tests tests/release-notes.mjs and tests/browser/run_smoke.py. See r261-versioned-build.md and CHANGELOG.md.
- * Status: v0.1.177-alpha engineering release candidate; hosted validation separate.
+ * Tests tests/release-notes.mjs and tests/browser/run_smoke.py. See r262-blades.md and CHANGELOG.md.
+ * Status: v0.1.178-alpha engineering release candidate; hosted validation separate.
  */
-export const GAME_VERSION = '0.1.177-alpha';
+export const GAME_VERSION = '0.1.178-alpha';

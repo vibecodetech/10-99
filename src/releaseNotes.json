@@ -1,6 +1,19 @@
 {
   "releases": [
     {
+      "version": "0.1.178-alpha",
+      "date": "2026-12-17",
+      "backend": [
+        "PlantMesh.blade now records actual blade-row offsets across interleaved vein geometry. The production unit gate checks emitted connectivity for eight leaf shapes."
+      ],
+      "frontend": [
+        "Detailed generated leaves now connect their surface triangles to the intended midrib and margins in Pocket specimens and shared Earth vegetation."
+      ],
+      "limitations": [
+        "Topology is verified locally. Hosted rendering, visual fidelity, woody junctions and collision require separate evidence."
+      ]
+    },
+    {
       "version": "0.1.177-alpha",
       "date": "2026-12-17",
       "backend": [

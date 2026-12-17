@@ -1,5 +1,13 @@
 # 10-99 game changelog
 
+## [0.1.178-alpha] — 2026-12-17
+
+- PlantMesh.blade now records actual blade-row offsets across interleaved vein geometry. The production unit gate checks emitted connectivity for eight leaf shapes.
+- Detailed generated leaves now connect their surface triangles to the intended midrib and margins in Pocket specimens and shared Earth vegetation.
+- Topology is verified locally. Hosted rendering, visual fidelity, woody junctions and collision require separate evidence.
+
+[Audit](10-99/knowledge/project_engineering_reference/artifacts/r262-blades.md)
+
 ## [0.1.177-alpha] — 2026-12-17
 
 - R259–R260 archive a native continuous sweep kernel with shared rings, capped ends, sparse-input rejection and finite-output admission. R261 registers its topology and rejection regression in the standard unit-test gate.

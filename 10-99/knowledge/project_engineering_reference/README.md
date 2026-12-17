@@ -1,3 +1,7 @@
+## R262 · 0.1.178-alpha · Leaf surface topology
+
+PlantMesh.blade now records actual blade-row offsets across interleaved vein geometry. The production unit gate checks emitted connectivity for eight leaf shapes. [Audit and regression evidence](artifacts/r262-blades.md)
+
 ## R261 · owner-authorized versioned build · 0.1.177-alpha · 17 December 2026 Belize
 
 R260 Cloudflare build succeeded with unchanged release number. R261 synchronizes all release identities, preserves history, and adds continuous sweep regression to standard unit validation. Local release preflight, three release regression suites, 250 sweep assertions and scoped strict TypeScript PASS. Hosted build and runtime acceptance pending; no new production vegetation mesh or world asset mutation. [Audit and dependency delta](artifacts/r261-versioned-build.md) · [Prior audit](artifacts/r260-recovery.md) · [Full historical register](artifacts/milestone-1-master-repair-register-r256.txt)

@@ -4,7 +4,7 @@
  * PlantMesh, shoot and radial feed tree.ts and ../planet/biomeGeometryFactory.ts.
  * Local metres Y up. Fixed profiles, no I/O. Caller disposes emitted buffers.
  * Zero spans skipped, empty output rejects. Stylized anatomy, no physiology.
- * R256 implemented. tests/pocket-botany.ts, artifacts/r256.md, CHANGELOG.md.
+ * R262 implemented. Tests: tests/blade-topology.ts and tests/pocket-botany.ts. See artifacts/r262-blades.md and CHANGELOG.md.
  */
 import * as T from 'three';
 import {profiles,type Species} from './habitat.ts';
@@ -40,7 +40,7 @@ export class PlantMesh {
  blade(start:T.Vector3,angle:number,len:number,width:number,color:T.Color,rise:number,kind:Species|'spray'|'needle'){
   const side=radial(angle+Math.PI/2,1,0),along=radial(angle,1,rise);
   const simple=kind==='spray'||kind==='needle',steps=simple?2:kind==='oak'?14:6;
-  const first=this.xyz.length/3;
+  let previousRow=0;
   for(let j=0;j<=steps;j++){
    const t=j/steps,mid=start.clone().addScaledVector(along,len*t);
    mid.y+=len*(.11*Math.sin(t*Math.PI)-.17*t*t);
@@ -48,6 +48,8 @@ export class PlantMesh {
    const shape=kind==='white'?.42:kind==='buttonwood'?.95:.65;
    const margin=kind==='oak'&&j%2===0?.58:kind==='birch'&&j%2===0?.83:1;
    const w=width*margin*(kind==='white'&&j===steps?.19:Math.pow(Math.sin(Math.PI*t),shape));
+   // Vein geometry shares the output buffer, so record the actual row offset.
+   const currentRow=this.xyz.length/3;
    for(const s of [-1,0,1]){
     const p=mid.clone().addScaledVector(side,w*s);
     if(s)p.y-=w*.22;
@@ -56,9 +58,10 @@ export class PlantMesh {
    }
    // Share the central spine while closing both halves.
    if(j)for(let k=0;k<2;k++){
-    const i=first+(j-1)*3+k;
-    this.faces.push(i,i+1,i+3,i+1,i+4,i+3);
+    const a=previousRow+k,b=currentRow+k;
+    this.faces.push(a,a+1,b,a+1,b+1,b);
    }
+   previousRow=currentRow;
    // Lateral veins grow from the midrib towards the margin.
    if(!simple&&j>0&&j<steps-1){
     const vein=color.clone().multiplyScalar(1.45);

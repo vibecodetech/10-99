@@ -2,6 +2,13 @@
 
 Companion to [overall release history](CHANGELOG.md) and [player-visible changelog](CHANGELOG_FRONTEND.md). This ledger includes offline construction, native engine, simulation, persistence, networking and validation changes. Internal improvements do not establish visual or physical acceptance. Staged entries are not deployed.
 
+## [0.1.178-alpha] — 2026-12-17
+
+- PlantMesh.blade now records actual blade-row offsets across interleaved vein geometry. The production unit gate checks emitted connectivity for eight leaf shapes.
+- Topology is verified locally. Hosted rendering, visual fidelity, woody junctions and collision require separate evidence.
+
+[Audit](10-99/knowledge/project_engineering_reference/artifacts/r262-blades.md)
+
 ## [0.1.177-alpha] — 2026-12-17 (R259–R261)
 
 - R259–R260 archive a native continuous sweep kernel with shared rings, capped ends, sparse-input rejection and finite-output admission. R261 registers its topology and rejection regression in the standard unit-test gate.
