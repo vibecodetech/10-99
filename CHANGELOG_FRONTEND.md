@@ -2,6 +2,13 @@
 
 Companion to [overall release history](CHANGELOG.md) and [backend/engine changelog](CHANGELOG_BACKEND.md). Record only actual shipped or staged changes to playable world assets, rendering, controls, UI, character, vehicles, collision, streaming behavior or other observable mechanics. Each new entry must identify status (staged, deployed, runtime verified, owner accepted), actual affected locations/mechanics and reproducible smoke steps where applicable. Backend-only work must be explicitly labeled, never described as a new visual fix.
 
+## [0.1.181-alpha] — 2026-12-17
+
+- Regenerated foliage has brighter narrow midribs and lateral veins, more rounded coastal blades and tapered woody ends. Shared Pocket and Earth foliage use the revised generator.
+- Default forest 3,187,016 triangles under the existing 3,200,000 budget. Three instead of four retained shoots per fork; visual density, frame time, fork union and collision still require acceptance. Static exports retain their original geometry.
+
+[Audit](10-99/knowledge/project_engineering_reference/artifacts/r265-leaf-detail.md)
+
 ## [0.1.180-alpha] — 2026-12-17
 
 - Regenerated Pocket Dimension specimens and Earth vegetation now use anatomically shaped leaves attached by petioles to supporting twigs.

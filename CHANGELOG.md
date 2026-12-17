@@ -1,5 +1,13 @@
 # 10-99 game changelog
 
+## [0.1.181-alpha] — 2026-12-17
+
+- R265 reconstructs the lamina with surface-conforming vascular marks, a narrow petiole collar, finer coastal outlines and tapered terminal woody paths. Independent vascular and twig-tip fixtures enter the unit gate.
+- Regenerated foliage has brighter narrow midribs and lateral veins, more rounded coastal blades and tapered woody ends. Shared Pocket and Earth foliage use the revised generator.
+- Default forest 3,187,016 triangles under the existing 3,200,000 budget. Three instead of four retained shoots per fork; visual density, frame time, fork union and collision still require acceptance. Static exports retain their original geometry.
+
+[Audit](10-99/knowledge/project_engineering_reference/artifacts/r265-leaf-detail.md)
+
 ## [0.1.180-alpha] — 2026-12-17
 
 - R264 introduces shared species-specific leaf profiles and twig-relative opposite or alternate nodes, with petioles, curved blades, midribs, lower surfaces and diagnostic features. Integrated the leaf anatomy regression into the unit gate.

@@ -1,15 +1,16 @@
 /**
  * src/botany/leafAnatomy.ts — species profiles, phyllotaxis and leaf geometry.
- * Construction layer; uses Three vectors/colors and habitat.ts; writes into
+ * Construction layer; uses Three vectors/colors, habitat.ts and leafSurface.ts; writes into
  * PlantMesh via a type-only dependency. Consumers: plantMesh.ts and tree.ts.
  * Local metres, Y-up; deterministic and no I/O. Caller owns mesh lifetime.
  * Petiole and lamina share attachment coordinates; intersections are not Boolean unions.
  * Tests: tests/leaf-anatomy.ts; knowledge: artifacts/r264-leaf-anatomy.md.
- * R264 staged; biological dimensions are representative procedural values.
+ * R265 implemented; biological dimensions are representative procedural values.
  */
 import {Color,Vector3} from 'three';
 import {profiles,type Species} from './habitat.ts';
 import type {PlantMesh} from './plantMesh.ts';
+import {emitLamina} from './leafSurface.ts';
 
 // Distinguish the diagnostic structures without encoding one location or seed.
 export const anatomy = {
@@ -58,69 +59,12 @@ export function leafAttachments(kind:Species,start:Vector3,end:Vector3,count:num
 export function emitLeaf(mesh:PlantMesh,kind:Species,leaf:LeafAttachment,detailed:boolean){
  const form=anatomy[kind],{node,base,direction,side,normal,length}=leaf;
  const color=new Color(profiles[kind].leaf),petiole=new Color(kind==='white'?0xa94833:0x74884a);
- mesh.woodPath([node,base],[length*.014,length*.011],petiole,3);
- const rows=detailed?(kind==='oak'?14:10):5;
- // Midrib and side margins use longitudinal curvature in the same frame.
- function point(t:number,offset:number,lower:boolean){
-  const p=base.clone().addScaledVector(direction,length*t);
-  const width=length*form.width*Math.pow(Math.sin(Math.PI*t),form.apex);
-  const lobes=kind==='oak'&&Math.round(t*rows)%2===0?.65:1;
-  p.addScaledVector(side,offset*width*lobes);
-  p.addScaledVector(normal,length*(.085*Math.sin(Math.PI*t)-.07*t*t)-Math.abs(offset)*width*.19);
-  if(lower)p.addScaledVector(normal,-length*.006);
-  return p;
- }
- for(const lower of [false,true]){
-  const shade=lower?new Color(form.underside):color;
-  let previous:number[]=[];
-  for(let j=0;j<=rows;j++){
-   const t=j/rows;
-   // Single endpoint vertices avoid degenerate triangles at the petiole and apex.
-   const tip=j===rows,notched=kind==='white'&&tip;
-   const offsets=j===0||(tip&&!notched)?[0]:[-1,0,1];
-   const current=offsets.map(offset=>{
-    const p=point(t,offset,lower);
-    if(notched){
-     p.addScaledVector(side,offset*length*.055);
-     if(offset===0)p.addScaledVector(direction,-length*.035);
-    }
-    // Color the central vascular line independently from the lamina margins.
-    const midrib=offset===0&&!tip&&j!==0;
-    return mesh.vertex(p,shade,midrib?1.24:1);
-   });
-   const triangle=(a:number,b:number,c:number)=>lower?mesh.triangle(a,c,b):mesh.triangle(a,b,c);
-   if(previous.length===1&&j)for(let k=0;k<2;k++)triangle(previous[0],current[k],current[k+1]);
-   else if(current.length===1&&j)for(let k=0;k<2;k++)triangle(previous[k],current[0],previous[k+1]);
-   else if(j)for(let k=0;k<2;k++){
-    triangle(previous[k],current[k],previous[k+1]);
-    triangle(previous[k+1],current[k],current[k+1]);
-   }
-   // The vein marks interpolate along actual emitted half-row edges. A minute
-   // surface-normal lift avoids depth fighting without floating visible cylinders.
-   if(detailed&&j>1&&j<rows){
-    const middle=point(t,0,lower),tangent=direction.clone().multiplyScalar(length*.004);
-    const lift=normal.clone().multiplyScalar(length*(lower?-.0007:.0007));
-    for(const sign of [-1,1]){
-     const outer=point(t,sign,lower),end=middle.clone().lerp(outer,.88);
-     const veinColor=shade.clone().multiplyScalar(1.3);
-     const a=mesh.vertex(middle.clone().add(lift),veinColor);
-     const b=mesh.vertex(end.clone().add(lift),veinColor);
-     const c=mesh.vertex(middle.clone().add(lift).add(tangent),veinColor);
-     triangle(a,b,c);
-     // Diagnostic markings are stylized surface flecks, not simulated glands or hairs.
-     if((kind==='red'&&lower)||(kind==='black'&&!lower)){
-      const dot=middle.clone().lerp(outer,.56).add(lift);
-      const size=length*.004,ink=new Color(kind==='red'?0x777e49:0xe0e4d1);
-      const d=mesh.vertex(dot.clone().addScaledVector(side,-size),ink);
-      const e=mesh.vertex(dot.clone().addScaledVector(side,size),ink);
-      const f=mesh.vertex(dot.clone().addScaledVector(direction,size),ink);
-      triangle(d,e,f);
-     }
-    }
-   }
-   previous=current;
-  }
- }
+ // Use a rounded, tapered petiole with its final section buried inside the blade collar.
+ const neck=node.clone().lerp(base,.55);
+ neck.addScaledVector(normal,-length*.012);
+ if(detailed)mesh.woodPath([node,neck,base],[length*.017,length*.013,length*.010],petiole,5);
+ else mesh.woodPath([node,base],[length*.017,length*.010],petiole,4);
+ emitLamina(mesh,kind,leaf,form,color,detailed);
  // Visible gland pair at the petiole/blade transition; distinct from salt crystals.
  if(form.glands)for(const sign of [-1,1]){
   const root=base.clone().addScaledVector(direction,-length*.018).addScaledVector(side,sign*length*.009);

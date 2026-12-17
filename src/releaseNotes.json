@@ -1,6 +1,19 @@
 {
   "releases": [
     {
+      "version": "0.1.181-alpha",
+      "date": "2026-12-17",
+      "backend": [
+        "R265 reconstructs the lamina with surface-conforming vascular marks, a narrow petiole collar, finer coastal outlines and tapered terminal woody paths. Independent vascular and twig-tip fixtures enter the unit gate."
+      ],
+      "frontend": [
+        "Regenerated foliage has brighter narrow midribs and lateral veins, more rounded coastal blades and tapered woody ends. Shared Pocket and Earth foliage use the revised generator."
+      ],
+      "limitations": [
+        "Default forest 3,187,016 triangles under the existing 3,200,000 budget. Three instead of four retained shoots per fork; visual density, frame time, fork union and collision still require acceptance. Static exports retain their original geometry."
+      ]
+    },
+    {
       "version": "0.1.180-alpha",
       "date": "2026-12-17",
       "backend": [

@@ -4,8 +4,8 @@
  * Depends on three, habitat.ts and plantMesh.ts. treeForm feeds ../planet/biomeFoliageLayer.ts,
  * ../planet/biomeGeometryFactory.ts and specimen feeds ../pocket/generated/forestVegetation.ts
  * and registry.ts. Local metres, Y-up. Caller owns disposal. Deterministic numeric seeds.
- * Compact field representation uses folded foliage sprays. No physical collision.
- * R263 continuous woody paths. See artifacts/r263-woody-paths.md. Tests/pocket-botany.ts, artifacts/r256.md, CHANGELOG.md.
+ * Compact field representation uses shared botanical laminae. No physical collision.
+ * R265 taper terminal branches and share botanical leaf detail. See artifacts/r265-leaf-detail.md. Tests/pocket-botany.ts, artifacts/r256.md, CHANGELOG.md.
  */
 import * as T from 'three';
 import {profiles,type Species} from './habitat.ts';
@@ -56,13 +56,13 @@ export function treeForm(kind:Species,seed:number,detailed:boolean,height:number
   const span=radiusM*(.8+.24*random())*Math.sqrt(.85+.35*Math.sin(t*3.14)-t*.66);
   const elbow=joint.clone().add(radial(a,.48*span,span*.22));
   const end=elbow.clone().add(radial(a+.22,.52*span,span*.23));
-  m.woodPath([joint,elbow,end],[thick*.63,thick*.35,.018],bark,5);
+  m.woodPath([joint,elbow,elbow.clone().lerp(end,.82),end],[thick*.63,thick*.35,.012,.0018],bark,detailed?8:6);
   // Fork each limb at multiple heights, with an irregular crown and real twig attachments.
   const forks=detailed?7:4;
   for(let j=0;j<forks;j++){
    const start=j===0?joint.clone().lerp(elbow,.63):elbow.clone().lerp(end,(j-1)/(forks-2)),angle=a+(j%2?1:-1)*(.4+random()*1.24);
    const tip=start.clone().add(radial(angle,span*(.16+random()*.22),.14+random()*.58));
-   m.woodPath([start,tip],[.021,.006],bark,4);
+   m.woodPath([start,start.clone().lerp(tip,.72),tip],[.021,.008,.0012],bark,detailed?7:5);
    const n=detailed?7:4;
    for(let k=0;k<n;k++){
     const at=start.clone().lerp(tip,(k+1)/n),az=angle+k*2.4;
@@ -70,8 +70,8 @@ export function treeForm(kind:Species,seed:number,detailed:boolean,height:number
      // Instance a reusable leafy twig; the transform starts on its supporting fork.
      dummy.position.copy(at);dummy.rotation.set(-.9+random()*1.34,az,random()*.8);
      dummy.scale.setScalar(.81+random()*.39);dummy.updateMatrix();
-     // Keep distributed attachment points while limiting the cost of anatomical leaves.
-     if(k%2===0)shoots.push(dummy.matrix.clone());
+     // Use three distributed nodes per fork to bound additional vascular geometry.
+     if(k%3===0)shoots.push(dummy.matrix.clone());
     }else{
      // Ground-streamed batches aggregate distant leaves to keep triangle costs bounded.
      // Consume the established random sequence so future branch positions stay stable.

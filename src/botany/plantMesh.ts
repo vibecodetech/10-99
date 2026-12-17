@@ -4,7 +4,7 @@
  * PlantMesh, shoot and radial feed tree.ts and ../planet/biomeGeometryFactory.ts.
  * Local metres Y up. Fixed profiles, no I/O. Caller disposes emitted buffers.
  * Zero spans skipped, empty output rejects. Stylized anatomy, no physiology.
- * R264 staged. Tests: tests/leaf-anatomy.ts, tests/blade-topology.ts and tests/pocket-botany.ts. See artifacts/r264-leaf-anatomy.md and CHANGELOG.md.
+ * R265 implemented. Tests: tests/leaf-detail.ts, tests/leaf-anatomy.ts, tests/blade-topology.ts and tests/pocket-botany.ts. See artifacts/r265-leaf-detail.md and CHANGELOG.md.
  */
 import {sweep,type Point} from '../geometry/continuousSweep.ts';
 import * as T from 'three';
@@ -142,7 +142,7 @@ export function shoot(kind:Species){
 export function canopyShoot(kind:Species){
  const m=new PlantMesh(),p=profiles[kind];
  const tip=new V(0,p.length*.8,p.length*2.9);
- m.woodPath([new V(),tip],[.005,.0014],new T.Color(p.wood),3);
+ m.woodPath([new V(),tip.clone().multiplyScalar(.86),tip],[.005,.002,.0005],new T.Color(p.wood),5);
  emitLeafCluster(m,kind,new V(),tip,4,false);
  if(kind==='red')m.woodPath([tip,tip.clone().addScaledVector(tip.clone().normalize(),p.length*.3)],[.003,.0008],new T.Color(0xb66b56),3);
  return m.finish();
