@@ -1,3 +1,7 @@
+## R263 · 0.1.179-alpha · Woody bend continuity
+
+[Owner screenshot diagnosis, implementation and checks](artifacts/r263-woody-paths.md)
+
 ## R262 · 0.1.178-alpha · Leaf surface topology
 
 PlantMesh.blade now records actual blade-row offsets across interleaved vein geometry. The production unit gate checks emitted connectivity for eight leaf shapes. [Audit and regression evidence](artifacts/r262-blades.md)

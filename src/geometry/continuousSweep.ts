@@ -1,10 +1,10 @@
 /**
  * src/geometry/continuousSweep.ts — dependency-free closed tapered path mesh.
  * Geometry construction layer; owns temporary buffers, no rendering, physics or I/O.
- * Depends on ECMAScript Math; consumer tests/continuousSweep.ts; production wiring pending.
+ * Depends on ECMAScript Math; consumers src/botany/plantMesh.ts and tests/continuousSweep.ts.
  * Exports sweep, Point; local metres, right-handed coordinates, deterministic input order.
  * Rejects invalid radii, coincident points and reversing tangents; no self-intersection guarantee.
- * Caller owns output arrays. Experimental R260; see 10-99/knowledge/project_engineering_reference/artifacts/r259-recovery.md.
+ * Caller owns output arrays. Production woody paths R263; see 10-99/knowledge/project_engineering_reference/artifacts/r259-recovery.md.
  */
 export type Point = readonly [number, number, number];
 const add=(a:Point,b:Point):Point=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];

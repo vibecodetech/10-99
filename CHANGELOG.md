@@ -1,5 +1,13 @@
 # 10-99 game changelog
 
+## [0.1.179-alpha] — 2026-12-17
+
+- Tree construction now sweeps each full trunk, main limb, curved root and prop-root fork through shared cross-sections. One radius and frame at each bend replaces separate segment rims.
+- Regenerated Pocket trees and Earth vegetation use continuous bark surfaces along multi-span bends.
+- Independent woody paths intersect at forks. Fused branching solids, collision and owner close-up acceptance remain open. Previously exported static meshes retain their original vertices.
+
+[Audit](10-99/knowledge/project_engineering_reference/artifacts/r263-woody-paths.md)
+
 ## [0.1.178-alpha] — 2026-12-17
 
 - PlantMesh.blade now records actual blade-row offsets across interleaved vein geometry. The production unit gate checks emitted connectivity for eight leaf shapes.

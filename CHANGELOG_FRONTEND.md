@@ -2,6 +2,13 @@
 
 Companion to [overall release history](CHANGELOG.md) and [backend/engine changelog](CHANGELOG_BACKEND.md). Record only actual shipped or staged changes to playable world assets, rendering, controls, UI, character, vehicles, collision, streaming behavior or other observable mechanics. Each new entry must identify status (staged, deployed, runtime verified, owner accepted), actual affected locations/mechanics and reproducible smoke steps where applicable. Backend-only work must be explicitly labeled, never described as a new visual fix.
 
+## [0.1.179-alpha] — 2026-12-17
+
+- Regenerated Pocket trees and Earth vegetation use continuous bark surfaces along multi-span bends.
+- Independent woody paths intersect at forks. Fused branching solids, collision and owner close-up acceptance remain open. Previously exported static meshes retain their original vertices.
+
+[Audit](10-99/knowledge/project_engineering_reference/artifacts/r263-woody-paths.md)
+
 ## [0.1.178-alpha] — 2026-12-17
 
 - Detailed generated leaves now connect their surface triangles to the intended midrib and margins in Pocket specimens and shared Earth vegetation.

@@ -5,7 +5,7 @@
  * ../planet/biomeGeometryFactory.ts and specimen feeds ../pocket/generated/forestVegetation.ts
  * and registry.ts. Local metres, Y-up. Caller owns disposal. Deterministic numeric seeds.
  * Compact field representation uses folded foliage sprays. No physical collision.
- * Implemented R256. Tests/pocket-botany.ts, artifacts/r256.md, CHANGELOG.md.
+ * R263 continuous woody paths. See artifacts/r263-woody-paths.md. Tests/pocket-botany.ts, artifacts/r256.md, CHANGELOG.md.
  */
 import * as T from 'three';
 import {profiles,type Species} from './habitat.ts';
@@ -29,15 +29,12 @@ export function treeForm(kind:Species,seed:number,detailed:boolean,height:number
   if(kind==='red')bend.y+=random()*.19;
   const curve=new T.CatmullRomCurve3([origin,bend,knee,foot]);
   const segments=detailed?10:4;
-  let last=origin;
-  for(let j=1;j<=segments;j++){
-   const t=j/segments,next=curve.getPoint(t),width=.019+radius*.55*(1-t);
-   m.stem(last,next,width+radius*.65/segments,width,bark,6);
-   last=next;
-  }
+  // Adjacent curved spans share one cross-section at every sample.
+  const samples=curve.getPoints(segments);
+  m.woodPath(samples,samples.map((_,j)=>.019+radius*.55*(1-j/segments)),bark,6);
   if(kind==='red'){
    const fork=radial(a-.22,r*.85,-.32),elbow=knee.clone().lerp(fork,.42);
-   elbow.y+=.09;m.stem(knee,elbow,.042,.032,bark);m.stem(elbow,fork,.034,.018,bark);
+   elbow.y+=.09;m.woodPath([knee,elbow,fork],[.042,.032,.018],bark,5);
   }
   // Breathing roots follow shallow lateral cables rather than a uniform ring.
   if(kind==='black')for(let j=0;j<(detailed?22:8);j++){
@@ -46,20 +43,19 @@ export function treeForm(kind:Species,seed:number,detailed:boolean,height:number
   }
  }
  const shoots:T.Matrix4[]=[],dummy=new T.Object3D();
- let joint=base;
+ const trunk=[base],trunkRadii=[radius*1.18];
  const levels=detailed?13:9;
  // Trunk junctions are shared exactly with lateral branches.
  for(let i=0;i<levels;i++){
   const t=i/(levels-1),a=i*2.39996+random()*.39;
   const next=radial(a*.22,.11+t*.18,height*(.32+.66*t));
   const thick=radius*(1-.82*t);
-  m.stem(joint,next,thick*1.18,thick,bark,detailed?12:7);
-  joint=next;
+  trunk.push(next);trunkRadii.push(thick);
+  const joint=next;
   const span=radiusM*(.8+.24*random())*Math.sqrt(.85+.35*Math.sin(t*3.14)-t*.66);
   const elbow=joint.clone().add(radial(a,.48*span,span*.22));
   const end=elbow.clone().add(radial(a+.22,.52*span,span*.23));
-  m.stem(joint,elbow,thick*.63,thick*.35,bark);
-  m.stem(elbow,end,thick*.39,.018,bark);
+  m.woodPath([joint,elbow,end],[thick*.63,thick*.35,.018],bark,5);
   // Fork each limb at multiple heights, with an irregular crown and real twig attachments.
   const forks=detailed?7:4;
   for(let j=0;j<forks;j++){
@@ -81,6 +77,8 @@ export function treeForm(kind:Species,seed:number,detailed:boolean,height:number
    }
   }
  }
+ // Emit the complete bole after collecting the seeded attachment positions.
+ m.woodPath(trunk,trunkRadii,bark,detailed?12:7);
  return {geometry:m.finish(),shoots};
 }
 // One selectable group per tree. Shared geometry within each instanced shoot batch.

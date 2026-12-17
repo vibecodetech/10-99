@@ -1,11 +1,12 @@
 /**
  * File: src/botany/plantMesh.ts — indexed plant surface builder and twig geometry.
- * Owns temporary linear RGB and position/index arrays. Depends on three and habitat.ts.
+ * Owns temporary linear RGB and position/index arrays. Depends on three, habitat.ts and ../geometry/continuousSweep.ts.
  * PlantMesh, shoot and radial feed tree.ts and ../planet/biomeGeometryFactory.ts.
  * Local metres Y up. Fixed profiles, no I/O. Caller disposes emitted buffers.
  * Zero spans skipped, empty output rejects. Stylized anatomy, no physiology.
  * R262 implemented. Tests: tests/blade-topology.ts and tests/pocket-botany.ts. See artifacts/r262-blades.md and CHANGELOG.md.
  */
+import {sweep,type Point} from '../geometry/continuousSweep.ts';
 import * as T from 'three';
 import {profiles,type Species} from './habitat.ts';
 const V=T.Vector3;
@@ -20,6 +21,18 @@ export class PlantMesh {
   return this.xyz.push(p.x,p.y,p.z)/3-1;
  }
  triangle(a:number,b:number,c:number){this.faces.push(a,b,c);}
+ // Branch bends share ring indices so lighting normals span the entire curve.
+ woodPath(path:readonly T.Vector3[],radii:readonly number[],color:T.Color,sides:number){
+  const points=path.map((p):Point=>[p.x,p.y,p.z]);
+  const {positions,indices}=sweep(points,radii,sides);
+  const offset=this.xyz.length/3;
+  // Preserve the parallel attribute layout and rebase faces into this render batch.
+  for(let i=0;i<positions.length;i+=3){
+   this.xyz.push(positions[i],positions[i+1],positions[i+2]);
+   this.rgb.push(color.r,color.g,color.b);
+  }
+  for(const index of indices)this.faces.push(offset+index);
+ }
  // Swept taper with stable longitudinal ridges and overlapping branch joints.
  stem(a:T.Vector3,b:T.Vector3,r:number,end:number,c:T.Color,n=5){
   const axis=b.clone().sub(a);
