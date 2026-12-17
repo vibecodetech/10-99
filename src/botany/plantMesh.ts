@@ -1,13 +1,14 @@
 /**
  * File: src/botany/plantMesh.ts — indexed plant surface builder and twig geometry.
- * Owns temporary linear RGB and position/index arrays. Depends on three, habitat.ts and ../geometry/continuousSweep.ts.
+ * Owns temporary linear RGB and position/index arrays. Depends on three, habitat.ts leafAnatomy.ts and ../geometry/continuousSweep.ts.
  * PlantMesh, shoot and radial feed tree.ts and ../planet/biomeGeometryFactory.ts.
  * Local metres Y up. Fixed profiles, no I/O. Caller disposes emitted buffers.
  * Zero spans skipped, empty output rejects. Stylized anatomy, no physiology.
- * R262 implemented. Tests: tests/blade-topology.ts and tests/pocket-botany.ts. See artifacts/r262-blades.md and CHANGELOG.md.
+ * R264 staged. Tests: tests/leaf-anatomy.ts, tests/blade-topology.ts and tests/pocket-botany.ts. See artifacts/r264-leaf-anatomy.md and CHANGELOG.md.
  */
 import {sweep,type Point} from '../geometry/continuousSweep.ts';
 import * as T from 'three';
+import {emitLeafCluster} from './leafAnatomy.ts';
 import {profiles,type Species} from './habitat.ts';
 const V=T.Vector3;
 export const radial=(angle:number,r:number,y:number)=>new V(Math.cos(angle)*r,y,Math.sin(angle)*r);
@@ -98,27 +99,12 @@ export class PlantMesh {
 // One repeated terminal shoot. Opposite pairs on true mangroves, alternate elsewhere.
 export function shoot(kind:Species){
  const m=new PlantMesh(),p=profiles[kind],wood=new T.Color(p.wood),green=new T.Color(p.leaf);
- const paired=kind==='red'||kind==='white'||kind==='black',l=p.length;
+ const l=p.length;
  const stem=new V(0,l*.8,l*2.9),tip=stem.clone().multiplyScalar(1.08);
- m.stem(new V(),stem,.005,.0017,wood);
- m.stem(stem,tip,.004,.001,green,6);
- for(let i=0;i<14;i++){
-  const t=paired?(.2+.13*Math.floor(i/2)):(.18+.062*i);
-  const a=paired?Math.floor(i/2)*1.57+(i%2)*Math.PI:i*2.4;
-  const joint=stem.clone().multiplyScalar(t),start=joint.clone().add(radial(a,l*.19,l*.08));
-  m.stem(joint,start,.0017,.0013,kind==='white'?new T.Color(0xa94833):green,4);
-  if(kind==='white'||kind==='buttonwood'){
-   // A paired swelling at the blade base.
-   for(const sign of [-1,1])m.stem(start,start.clone().add(radial(a+sign*1.57,.002,.001)),.0015,.001,wood,5);
-  }
-  // Short pale lower lamina, tucked beneath the green surface on fertile black shoots.
-  if(kind==='black'){
-   const under=start.clone().add(new V(0,-.0005,0));
-   m.blade(under,a,l,l*.259,new T.Color(0xbac1a6),.23+.18*Math.sin(i),kind);
-  }
-  const shade=green.clone().multiplyScalar(.68+.5*t);
-  m.blade(start,a,l,kind==='buttonwood'?l*.17:l*.26,shade,.23+.18*Math.sin(i),kind);
- }
+ m.woodPath([new V(),stem,tip],[.005,.002,.001],wood,5);
+ emitLeafCluster(m,kind,new V(),stem,8,true);
+ // Red mangrove terminal stipule protects the emerging leaf pair.
+ if(kind==='red')m.woodPath([tip,tip.clone().addScaledVector(stem.clone().normalize(),l*.3)],[.003,.0008],new T.Color(0xb66b56),4);
  // Attach flowers to a pedicel on the shoot, with a contrasting throat.
  const flower=stem.clone().multiplyScalar(.73).add(new V(.022,.035,0));
  m.stem(stem.clone().multiplyScalar(.73),flower,.002,.001,green);
@@ -152,25 +138,12 @@ export function shoot(kind:Species){
  }
  return m.finish();
 }
-// A folded four-triangle silhouette per leaf replaces hidden veins in dense stands.
+// Compact shoot preserves botanical attachment and silhouette within the canopy budget.
 export function canopyShoot(kind:Species){
- const m=new PlantMesh(),p=profiles[kind],green=new T.Color(p.leaf);
- const length=kind==='oak'?.53:kind==='birch'?.39:.32;
- const tip=new V(0,.12,length);
- m.stem(new V(),tip,.006,.002,new T.Color(p.wood),3);
- for(let i=0;i<10;i++){
-  const paired=kind==='red'||kind==='white'||kind==='black';
-  const t=paired?.19+.2*Math.floor(i/2):.18+i*.09;
-  const a=paired?Math.floor(i/2)*1.57+(i%2)*Math.PI:i*2.4;
-  const start=tip.clone().multiplyScalar(t),l=length*.52;
-  const center=start.clone().add(radial(a,l*.49,l*.22));
-  const end=start.clone().add(radial(a,l,l*.13));
-  const side=radial(a+1.57,l*(kind==='buttonwood'?.17:.28),-.013);
-  const base=m.vertex(start,green,.67),left=m.vertex(center.clone().add(side),green,.84);
-  const right=m.vertex(center.clone().sub(side),green,.72),apex=m.vertex(end,green,1.25);
-  const rib=m.vertex(center,green,1.29);
-  m.triangle(base,left,rib);m.triangle(left,apex,rib);
-  m.triangle(apex,right,rib);m.triangle(right,base,rib);
- }
+ const m=new PlantMesh(),p=profiles[kind];
+ const tip=new V(0,p.length*.8,p.length*2.9);
+ m.woodPath([new V(),tip],[.005,.0014],new T.Color(p.wood),3);
+ emitLeafCluster(m,kind,new V(),tip,4,false);
+ if(kind==='red')m.woodPath([tip,tip.clone().addScaledVector(tip.clone().normalize(),p.length*.3)],[.003,.0008],new T.Color(0xb66b56),3);
  return m.finish();
 }

@@ -2,6 +2,13 @@
 
 Companion to [overall release history](CHANGELOG.md) and [player-visible changelog](CHANGELOG_FRONTEND.md). This ledger includes offline construction, native engine, simulation, persistence, networking and validation changes. Internal improvements do not establish visual or physical acceptance. Staged entries are not deployed.
 
+## [0.1.180-alpha] — 2026-12-17
+
+- R264 introduces shared species-specific leaf profiles and twig-relative opposite or alternate nodes, with petioles, curved blades, midribs, lower surfaces and diagnostic features. Integrated the leaf anatomy regression into the unit gate.
+- Canopy shoot density was reduced to stay within the forest triangle budget. Fine surface traits remain stylized; fused junctions, visual acceptance and frame-time performance are pending. Static exports retain their original geometry.
+
+[Audit](10-99/knowledge/project_engineering_reference/artifacts/r264-leaf-anatomy.md)
+
 ## [0.1.179-alpha] — 2026-12-17
 
 - Tree construction now sweeps each full trunk, main limb, curved root and prop-root fork through shared cross-sections. One radius and frame at each bend replaces separate segment rims.

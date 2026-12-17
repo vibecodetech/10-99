@@ -1,3 +1,7 @@
+## R264 · 0.1.180-alpha · Owner-authorized commit · 17 December 2026 Belize
+
+Species-specific leaf anatomy and twig attachment; 48 local anatomy fixtures, 12 shoot builds, 36 trunk fixtures, eight blade fixtures, scoped TypeScript and Pocket integration PASS on recovered candidate. Hosted build and close-up visual acceptance pending. [Audit and map](artifacts/r264-leaf-anatomy.md) · [Tracker](https://github.com/vibecodetech/10-99/issues/37)
+
 ## R263 · 0.1.179-alpha · Woody bend continuity
 
 [Owner screenshot diagnosis, implementation and checks](artifacts/r263-woody-paths.md)

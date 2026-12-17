@@ -2,6 +2,13 @@
 
 Companion to [overall release history](CHANGELOG.md) and [backend/engine changelog](CHANGELOG_BACKEND.md). Record only actual shipped or staged changes to playable world assets, rendering, controls, UI, character, vehicles, collision, streaming behavior or other observable mechanics. Each new entry must identify status (staged, deployed, runtime verified, owner accepted), actual affected locations/mechanics and reproducible smoke steps where applicable. Backend-only work must be explicitly labeled, never described as a new visual fix.
 
+## [0.1.180-alpha] — 2026-12-17
+
+- Regenerated Pocket Dimension specimens and Earth vegetation now use anatomically shaped leaves attached by petioles to supporting twigs.
+- Canopy shoot density was reduced to stay within the forest triangle budget. Fine surface traits remain stylized; fused junctions, visual acceptance and frame-time performance are pending. Static exports retain their original geometry.
+
+[Audit](10-99/knowledge/project_engineering_reference/artifacts/r264-leaf-anatomy.md)
+
 ## [0.1.179-alpha] — 2026-12-17
 
 - Regenerated Pocket trees and Earth vegetation use continuous bark surfaces along multi-span bends.

@@ -1,6 +1,19 @@
 {
   "releases": [
     {
+      "version": "0.1.180-alpha",
+      "date": "2026-12-17",
+      "backend": [
+        "R264 introduces shared species-specific leaf profiles and twig-relative opposite or alternate nodes, with petioles, curved blades, midribs, lower surfaces and diagnostic features. Integrated the leaf anatomy regression into the unit gate."
+      ],
+      "frontend": [
+        "Regenerated Pocket Dimension specimens and Earth vegetation now use anatomically shaped leaves attached by petioles to supporting twigs."
+      ],
+      "limitations": [
+        "Canopy shoot density was reduced to stay within the forest triangle budget. Fine surface traits remain stylized; fused junctions, visual acceptance and frame-time performance are pending. Static exports retain their original geometry."
+      ]
+    },
+    {
       "version": "0.1.179-alpha",
       "date": "2026-12-17",
       "backend": [

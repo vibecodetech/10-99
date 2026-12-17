@@ -10,10 +10,11 @@
 import * as T from 'three';
 import {profiles,type Species} from './habitat.ts';
 import {PlantMesh,radial,shoot,canopyShoot} from './plantMesh.ts';
+import {emitLeafCluster} from './leafAnatomy.ts';
 const V=T.Vector3;
 // Seeded branching, with separate paths for arching props, breathing roots and dry flares.
 export function treeForm(kind:Species,seed:number,detailed:boolean,height:number=profiles[kind].h,radius=height*.031){
- const m=new PlantMesh(),p=profiles[kind],bark=new T.Color(p.wood),leaf=new T.Color(p.leaf);
+ const m=new PlantMesh(),p=profiles[kind],bark=new T.Color(p.wood);
  let state=seed>>>0;
  const random=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296);
  const radiusM=p.w*height/p.h,rootCount=kind==='red'?12:7;
@@ -61,18 +62,21 @@ export function treeForm(kind:Species,seed:number,detailed:boolean,height:number
   for(let j=0;j<forks;j++){
    const start=j===0?joint.clone().lerp(elbow,.63):elbow.clone().lerp(end,(j-1)/(forks-2)),angle=a+(j%2?1:-1)*(.4+random()*1.24);
    const tip=start.clone().add(radial(angle,span*(.16+random()*.22),.14+random()*.58));
-   m.stem(start,tip,.021,.006,bark,4);
+   m.woodPath([start,tip],[.021,.006],bark,4);
    const n=detailed?7:4;
    for(let k=0;k<n;k++){
     const at=start.clone().lerp(tip,(k+1)/n),az=angle+k*2.4;
     if(detailed){
      // Instance a reusable leafy twig; the transform starts on its supporting fork.
      dummy.position.copy(at);dummy.rotation.set(-.9+random()*1.34,az,random()*.8);
-     dummy.scale.setScalar(.81+random()*.39);dummy.updateMatrix();shoots.push(dummy.matrix.clone());
+     dummy.scale.setScalar(.81+random()*.39);dummy.updateMatrix();
+     // Keep distributed attachment points while limiting the cost of anatomical leaves.
+     if(k%2===0)shoots.push(dummy.matrix.clone());
     }else{
      // Ground-streamed batches aggregate distant leaves to keep triangle costs bounded.
-     const size=.26+span*.17;
-     m.blade(at,az,size,size*.42,leaf.clone().multiplyScalar(.56+random()*.71),.55*random(),'spray');
+     // Consume the established random sequence so future branch positions stay stable.
+     random();random();
+     if(k===0)emitLeafCluster(m,kind,start,tip,4,false,az);
     }
    }
   }
