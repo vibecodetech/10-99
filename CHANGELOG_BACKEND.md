@@ -2,6 +2,13 @@
 
 Companion to [overall release history](CHANGELOG.md) and [player-visible changelog](CHANGELOG_FRONTEND.md). This ledger includes offline construction, native engine, simulation, persistence, networking and validation changes. Internal improvements do not establish visual or physical acceptance. Staged entries are not deployed.
 
+## [0.1.177-alpha] — 2026-12-17 (R259–R261)
+
+- R259–R260 archive a native continuous sweep kernel with shared rings, capped ends, sparse-input rejection and finite-output admission. R261 registers its topology and rejection regression in the standard unit-test gate.
+- The sweep is experimental and not wired into the vegetation renderer. Fused trunk/root/branch junctions, collision, visual acceptance and hosted validation remain separate gates.
+
+[Engineering audit](10-99/knowledge/project_engineering_reference/artifacts/r261-versioned-build.md)
+
 ## [0.1.176-alpha] — 2026-12-16 (R256)
 
 - R256 introduces seeded tree architecture, four coastal profiles, dry and wet habitat checks, selectable forest members and conditional browser-local Earth overlays.

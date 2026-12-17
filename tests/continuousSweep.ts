@@ -1,6 +1,6 @@
 /** tests/continuousSweep.ts — standalone topology and rejection regression.
- * Depends on ../src/geometry/continuousSweep.ts; no runtime consumers or I/O except report.
- * Local metres, deterministic fixtures; throws on failure. Experimental R259; see 10-99/knowledge/project_engineering_reference/artifacts/r259-recovery.md.
+ * Depends on ../src/geometry/continuousSweep.ts; consumer package.json test:unit; no runtime consumers or I/O except report.
+ * Local metres, deterministic fixtures; throws on failure. Experimental R261; see 10-99/knowledge/project_engineering_reference/artifacts/r259-recovery.md.
  */
 import {sweep,type Point} from '../src/geometry/continuousSweep';
 let checks=0;
@@ -19,4 +19,9 @@ for(const fn of [()=>sweep(p,[1,1,1,0]),()=>sweep([[0,0,0],[0,0,0]],[1,1]),()=>s
 for(const fn of [()=>sweep([[0,0,0],[0,1,0]],Array<number>(2)),()=>sweep([[0,0,0],Array<number>(3) as unknown as Point],[1,1]),()=>sweep(Array<Point>(2),[1,1])]){
  let rejected=false;try{fn();}catch(e){rejected=e instanceof Error&&e.message==='Invalid sweep samples';}check(rejected);
 }
+// Finite coordinates and radii can overflow while adding the ring offset.
+let overflowRejected=false;
+try{sweep([[Number.MAX_VALUE,0,0],[Number.MAX_VALUE,1,0]],[Number.MAX_VALUE,Number.MAX_VALUE]);}
+catch(e){overflowRejected=e instanceof Error&&e.message==='Non-finite sweep output';}
+check(overflowRejected);
 console.log(`${checks} assertions PASS`);

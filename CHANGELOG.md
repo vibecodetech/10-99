@@ -1,5 +1,13 @@
 # 10-99 game changelog
 
+## [0.1.177-alpha] — 2026-12-17
+
+- R259–R260 archive a native continuous sweep kernel with shared rings, capped ends, sparse-input rejection and finite-output admission. R261 registers its topology and rejection regression in the standard unit-test gate.
+- New release identity and changelog entry only; no new player-visible vegetation geometry or gameplay mechanics in this build.
+- The sweep is experimental and not wired into the vegetation renderer. Fused trunk/root/branch junctions, collision, visual acceptance and hosted validation remain separate gates.
+
+[Engineering audit](10-99/knowledge/project_engineering_reference/artifacts/r261-versioned-build.md)
+
 ## R260 — experimental input integrity checkpoint — 2026-12-16
 
 - Reject sparse sweep inputs and non-finite mesh output; add negative controls. Validation pending; no production integration or release increment.

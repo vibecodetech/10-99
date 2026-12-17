@@ -1,6 +1,19 @@
 {
   "releases": [
     {
+      "version": "0.1.177-alpha",
+      "date": "2026-12-17",
+      "backend": [
+        "R259–R260 archive a native continuous sweep kernel with shared rings, capped ends, sparse-input rejection and finite-output admission. R261 registers its topology and rejection regression in the standard unit-test gate."
+      ],
+      "frontend": [
+        "New release identity and changelog entry only; no new player-visible vegetation geometry or gameplay mechanics in this build."
+      ],
+      "limitations": [
+        "The sweep is experimental and not wired into the vegetation renderer. Fused trunk/root/branch junctions, collision, visual acceptance and hosted validation remain separate gates."
+      ]
+    },
+    {
       "version": "0.1.176-alpha",
       "date": "2026-12-16",
       "backend": [
